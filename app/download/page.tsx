@@ -468,21 +468,23 @@ export default function DownloadPage() {
                 </div>
               </div>
 
-              {/* 4. Apple macOS - COMING SOON */}
-              <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs flex flex-col justify-between group hover:border-border/80 transition-all">
-                <div className="space-y-4">
+              {/* 4. Apple macOS - NOW AVAILABLE (.DMG) */}
+              <div className="rounded-3xl border border-primary/30 bg-surface p-6 shadow-sm flex flex-col justify-between group hover:border-primary/60 transition-all relative overflow-hidden">
+                <div className="absolute top-0 right-0 h-28 w-28 bg-primary/10 rounded-full blur-2xl pointer-events-none -mr-10 -mt-10" />
+                <div className="space-y-4 relative">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-black/5 dark:bg-white/10 text-ink">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-primary">
                       <Laptop className="h-6 w-6" />
                     </span>
-                    <span className="rounded-full bg-link/15 border border-link/30 px-2.5 py-1 text-[11px] font-extrabold text-link uppercase tracking-wide">
-                      Coming Soon
+                    <span className="rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide flex items-center gap-1">
+                      <Download className="h-3 w-3" />
+                      v2.4.1 • .dmg
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-lg font-extrabold text-ink">Apple macOS</h3>
-                    <p className="text-xs text-muted font-medium mt-0.5">Apple Silicon M1-M4 & Intel</p>
+                    <p className="text-xs text-muted font-medium mt-0.5">Apple Silicon (M1, M2, M3, M4) • macOS 11+</p>
                   </div>
 
                   <p className="text-xs text-ink/75 leading-relaxed">
@@ -492,32 +494,35 @@ export default function DownloadPage() {
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
                     <li className="flex items-center gap-2">
                       <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Menu Bar Prayer Countdown</span>
+                      <span>Standalone Native Window with Traffic Lights</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Global ⌘K and Spacebar Tasbeeh</span>
+                      <span>Adhkār, Qur’an & Prayer Times Sync</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Multi-window Mushaf Tadabbur</span>
+                      <span>100% Offline Capability & Sound Effects</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Liquid Glass Native Sonoma UI</span>
+                      <span>Liquid Glass Native Sonoma & Sequoia UI</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="pt-6 mt-4 border-t border-border">
+                <div className="pt-6 mt-4 border-t border-border relative">
                   <a
-                    href="#waitlist-section"
-                    onClick={() => setWaitlistPlatforms({ ios: false, android: false, mac: true })}
-                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl border border-border bg-surface-hover hover:border-link/50 text-ink font-bold text-xs py-3 no-underline cursor-pointer"
+                    href="/downloads/Dhikrly-macOS.dmg"
+                    download="Dhikrly-macOS.dmg"
+                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-bold text-xs py-3 no-underline shadow-sm transition-all"
                   >
-                    <span>Join Mac Beta List</span>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted" />
+                    <Download className="h-4 w-4" />
+                    <span>Download for macOS (.dmg)</span>
                   </a>
+                  <p className="text-[10px] text-muted text-center mt-2 font-medium">
+                    Native Installer (.dmg) • Drag & drop to Applications
+                  </p>
                 </div>
               </div>
 
@@ -774,11 +779,11 @@ export default function DownloadPage() {
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
                         1
                       </span>
-                      <Apple className="h-4 w-4 text-muted" />
+                      <Download className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">In Safari Sonoma+</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Download & Open .dmg</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      In Safari (macOS Sonoma or Sequoia), click <strong>File</strong> in the top menu bar, then click <strong>‘Add to Dock…’</strong>
+                      Click the <strong>Download for macOS (.dmg)</strong> button above, then double-click the downloaded disk image to open the installer.
                     </p>
                   </div>
 
@@ -789,9 +794,9 @@ export default function DownloadPage() {
                       </span>
                       <Laptop className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Or In Google Chrome</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Drag into Applications</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Look at the right edge of the Chrome address bar and click the <strong>Install Dhikrly</strong> icon (or Menu → Save and Share → Install).
+                      In the installer window, drag the <strong>Dhikrly</strong> app icon into the <strong>Applications</strong> shortcut folder.
                     </p>
                   </div>
 
@@ -802,9 +807,9 @@ export default function DownloadPage() {
                       </span>
                       <CheckCircle2 className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Standalone Window & Dock</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Launch & Use Offline</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Dhikrly opens in its own discrete window without browser clutter, and stays pinned in your macOS Dock with instant launch!
+                      Open Dhikrly from Launchpad, Spotlight (⌘ + Space), or pin it to your macOS Dock. It runs seamlessly with full offline features!
                     </p>
                   </div>
                 </>

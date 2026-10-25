@@ -1,7 +1,8 @@
 {
   "name": "dhikrly",
-  "version": "2.4.0",
-  "private": true,
+  "productName": "Dhikrly",
+  "version": "2.4.1",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,7 +10,10 @@
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "backup:db": "bash scripts/backup-db.sh"
+    "backup:db": "bash scripts/backup-db.sh",
+    "electron:dev": "electron .",
+    "build:desktop": "bash scripts/build-desktop.sh",
+    "build:dmg": "bash scripts/build-desktop.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.2",
@@ -30,6 +34,8 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.3",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.7",
     "tailwindcss": "^4.2.1",

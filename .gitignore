@@ -19,6 +19,9 @@
 
 # production
 /build
+/dist
+*.dmg
+/public/downloads/*.dmg
 .env.local
 supabase-schema.sql
 # misc

@@ -642,3 +642,28 @@ input[type='time']::-webkit-calendar-picker-indicator {
     }
   }
 }
+
+/* ── macOS Desktop App & Hardware Acceleration Optimizations ── */
+.backdrop-blur-xl,
+.backdrop-blur-2xl,
+.backdrop-blur-md,
+.backdrop-blur-sm,
+.backdrop-blur {
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.desktop-app header.desktop-drag-header {
+  -webkit-app-region: drag;
+}
+
+.desktop-app header.desktop-drag-header a,
+.desktop-app header.desktop-drag-header button,
+.desktop-app header.desktop-drag-header input,
+.desktop-app header.desktop-drag-header select,
+.desktop-app header.desktop-drag-header [role="button"],
+.desktop-app header.desktop-drag-header nav {
+  -webkit-app-region: no-drag;
+}
+

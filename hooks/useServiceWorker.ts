@@ -4,11 +4,26 @@ import { useEffect } from 'react';
 
 export function useServiceWorker() {
   useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      !('serviceWorker' in navigator)
-    )
+    if (typeof window === 'undefined') return;
+
+    // Detect Electron desktop application
+    const isDesktop =
+      Boolean((window as any).dhikrlyDesktop?.isDesktop) ||
+      Boolean(navigator.userAgent && navigator.userAgent.includes('Electron'));
+
+    if (isDesktop) {
+      // Unregister any active service workers on localhost to eliminate proxy/caching overhead
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+          for (const reg of registrations) {
+            reg.unregister();
+          }
+        });
+      }
       return;
+    }
+
+    if (!('serviceWorker' in navigator)) return;
 
     const register = async () => {
       try {
@@ -24,7 +39,6 @@ export function useServiceWorker() {
               worker.state === 'installed' &&
               navigator.serviceWorker.controller
             ) {
-              // New content available — could prompt user to refresh
               console.info('[SW] New version available.');
             }
           });
