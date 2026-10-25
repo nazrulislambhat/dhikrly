@@ -18,6 +18,9 @@ jobs:
   release-mac:
     name: Build & Publish macOS (.dmg)
     runs-on: macos-14 # Native Apple Silicon M-series runner
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout Repository
@@ -58,6 +61,9 @@ jobs:
 
       - name: Build Desktop DMG
         run: npm run build:desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare Universal DMG Asset
         run: |
