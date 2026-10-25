@@ -672,48 +672,13 @@ export default function DuasTracker() {
                     </div>
                   </div>
 
-                  {/* Celestial Spiritual Horizon: 5 Stations of the Day */}
-                  <div className="mt-5 w-full pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-1.5 text-white/90 font-bold uppercase tracking-widest text-[10px]">
-                      <Compass className="h-3.5 w-3.5 text-amber-300" />
-                      <span>Sacred Day Rhythm</span>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {CELESTIAL_PHASES.map((phase) => {
-                        const isActive = timeGreeting.period === phase.periodId;
-                        return (
-                          <button
-                            key={phase.id}
-                            type="button"
-                            onClick={() => {
-                              setFilter(phase.filterTarget);
-                              const el = document.getElementById('daily-adhkar');
-                              if (el) el.scrollIntoView({ behavior: 'smooth' });
-                            }}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition-all cursor-pointer ${
-                              isActive
-                                ? 'bg-white text-stone-900 shadow-md ring-2 ring-white/60 font-extrabold scale-105'
-                                : 'bg-white/10 text-emerald-100 hover:bg-white/20'
-                            }`}
-                            title={`${phase.label} (${phase.hours})`}
-                          >
-                            <span>{phase.icon}</span>
-                            <span>{phase.label}</span>
-                            {isActive && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-ping" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  
                 </div>
 
                 {/* Right: Circular Radial Progress Dial */}
                 <div className="flex items-center gap-5 shrink-0 self-center md:self-auto">
                   <div
-                    className="relative grid h-28 w-28 place-items-center sm:h-32 sm:w-32"
+                    className="relative grid h-32 w-32 place-items-center sm:h-36 sm:w-36"
                     role="img"
                     aria-label={`${pct}% complete`}
                     suppressHydrationWarning
