@@ -546,8 +546,19 @@ function createWindow(port) {
   // Apply standard Chrome User Agent to avoid Google 403 disallowed_useragent
   mainWindow.webContents.setUserAgent(CHROME_USER_AGENT);
 
-  const appUrl = `http://127.0.0.1:${port}`;
+  const appUrl = `http://127.0.0.1:${port}?desktopApp=1`;
   mainWindow.loadURL(appUrl);
+
+  mainWindow.webContents.on('dom-ready', () => {
+    mainWindow.webContents
+      .executeJavaScript(`
+        try {
+          window.__IS_DHIKRLY_DMG__ = true;
+          document.documentElement.classList.add('desktop-app', 'dhikrly-dmg-app');
+        } catch (e) {}
+      `)
+      .catch(() => {});
+  });
 
   const wasOpenedAsHidden =
     app.getLoginItemSettings().wasOpenedAsHidden || process.argv.includes('--hidden');

@@ -16,15 +16,30 @@ export default function MacAppBanner() {
       return;
     }
 
-    // 2. If running inside the desktop app, do not show
-    const isDesktop =
+    // 2. If running inside the .dmg file (Native macOS app), NEVER show
+    const isDmgApp =
       Boolean((window as any).dhikrlyDesktop?.isDesktop) ||
-      Boolean(navigator.userAgent && navigator.userAgent.includes('Electron'));
-    if (isDesktop) {
+      Boolean((window as any).__IS_DHIKRLY_DMG__) ||
+      Boolean(document.documentElement.classList.contains('desktop-app')) ||
+      Boolean(document.documentElement.classList.contains('dhikrly-dmg-app')) ||
+      Boolean(window.location.port === '39482') ||
+      Boolean(window.location.search && window.location.search.includes('desktopApp=1')) ||
+      Boolean(navigator.userAgent && (navigator.userAgent.includes('Electron') || navigator.userAgent.includes('DhikrlyDesktop')));
+
+    if (isDmgApp) {
       return;
     }
 
-    // 3. If user previously dismissed, do not show
+    // 3. ONLY show on desktop web browser (not on mobile phones or tablets)
+    const isMobile =
+      window.innerWidth < 768 ||
+      /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(navigator.userAgent);
+
+    if (isMobile) {
+      return;
+    }
+
+    // 4. If user previously dismissed, do not show
     try {
       const isDismissed = localStorage.getItem(DISMISS_KEY) === 'true';
       if (!isDismissed) {
@@ -49,7 +64,7 @@ export default function MacAppBanner() {
   return (
     <aside
       aria-label="macOS App Announcement"
-      className="relative z-50 w-full bg-[#000000] border-b border-[#2d2d30] text-[#f5f5f7] px-3.5 sm:px-6 py-2.5 antialiased font-sans transition-all animate-in fade-in duration-200"
+      className="hidden md:block [.desktop-app_&]:!hidden [.dhikrly-dmg-app_&]:!hidden relative z-50 w-full bg-[#000000] border-b border-[#2d2d30] text-[#f5f5f7] px-3.5 sm:px-6 py-2.5 antialiased font-sans transition-all animate-in fade-in duration-200"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 sm:gap-4">
         {/* Left: Apple Icon & Announcement Text */}
