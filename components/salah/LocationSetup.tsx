@@ -48,35 +48,74 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
     : CITIES;
 
   const handleGPS = () => {
-    if (!navigator.geolocation) { setError('Geolocation not supported'); return; }
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by your browser.');
+      return;
+    }
     setLoading(true);
     setError('');
+
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         try {
           const { latitude: lat, longitude: lng } = pos.coords;
-          // Reverse geocode using a free API
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
-          );
-          const data = await res.json();
-          const city = data.address?.city || data.address?.town || data.address?.village || 'Your Location';
-          const country = data.address?.country || '';
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+          let city = 'My Location';
+          let country = '';
+
+          // 1. Try BigDataCloud reverse geocode (fast, no rate limits, CORS friendly)
+          try {
+            const bdcRes = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
+            );
+            if (bdcRes.ok) {
+              const bdcData = await bdcRes.json();
+              city = bdcData.city || bdcData.locality || bdcData.principalSubdivision || city;
+              country = bdcData.countryName || '';
+            }
+          } catch {
+            // 2. Fallback to OpenStreetMap
+            try {
+              const res = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+                { headers: { Accept: 'application/json' } }
+              );
+              if (res.ok) {
+                const data = await res.json();
+                city = data.address?.city || data.address?.town || data.address?.village || data.address?.suburb || city;
+                country = data.address?.country || '';
+              }
+            } catch {}
+          }
+
           onLocation({ lat, lng, city, country, timezone });
-        } catch {
-          // Fall back to coords only
+        } catch (e) {
+          console.warn('Location resolution fallback:', e);
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          onLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude, city: 'My Location', country: '', timezone });
+          onLocation({
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            city: 'My Location',
+            country: '',
+            timezone,
+          });
         } finally {
           setLoading(false);
         }
       },
-      () => {
+      (err) => {
         setLoading(false);
-        setError('Location denied. Please select a city below.');
+        console.warn('Geolocation error:', err);
+        if (err.code === 1) {
+          setError('Location permission was denied. Please allow location access in macOS System Settings > Privacy & Security > Location Services, or select your city below.');
+        } else if (err.code === 3) {
+          setError('Location request timed out. Please try again or select your city below.');
+        } else {
+          setError('Could not fetch location. Please select your city below.');
+        }
       },
-      { timeout: 8000 }
+      { timeout: 15000, enableHighAccuracy: false, maximumAge: 300000 }
     );
   };
 

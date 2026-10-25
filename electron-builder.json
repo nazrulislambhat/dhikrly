@@ -30,6 +30,11 @@
       ]
     }
   ],
+  "publish": {
+    "provider": "github",
+    "owner": "nazrulislambhat",
+    "repo": "dhikrly"
+  },
   "mac": {
     "category": "public.app-category.lifestyle",
     "target": [
@@ -44,7 +49,12 @@
     "hardenedRuntime": false,
     "gatekeeperAssess": false,
     "darkModeSupport": true,
-    "minimumSystemVersion": "11.0"
+    "minimumSystemVersion": "11.0",
+    "extendInfo": {
+      "NSLocationWhenInUseUsageDescription": "Dhikrly needs your location to calculate accurate prayer (Salah) and adhan times.",
+      "NSLocationUsageDescription": "Dhikrly needs your location to calculate accurate prayer (Salah) and adhan times.",
+      "NSLocationAlwaysAndWhenInUseUsageDescription": "Dhikrly needs your location to calculate accurate prayer (Salah) and adhan times."
+    }
   },
   "dmg": {
     "title": "Dhikrly Installer",

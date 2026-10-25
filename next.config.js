@@ -23,6 +23,16 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: '/downloads/Dhikrly-macOS.dmg',
+        destination: 'https://github.com/nazrulislambhat/dhikrly/releases/latest/download/Dhikrly-macOS.dmg',
+        permanent: false,
+      },
+      {
+        source: '/downloads/Dhikrly.dmg',
+        destination: 'https://github.com/nazrulislambhat/dhikrly/releases/latest/download/Dhikrly-macOS.dmg',
+        permanent: false,
+      },
+      {
         source: '/adhkaar',
         destination: '/adhkar',
         permanent: true,
