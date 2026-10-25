@@ -22,6 +22,9 @@ export interface PlannedAzanNotification {
 
 /** Check browser notification permission status */
 export function getNotificationPermission(): NotificationPermission | 'unsupported' {
+  if (typeof window !== 'undefined' && (window as any).dhikrlyDesktop?.isDesktop) {
+    return 'granted';
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
   }
@@ -30,6 +33,9 @@ export function getNotificationPermission(): NotificationPermission | 'unsupport
 
 /** Request browser notification permission */
 export async function requestNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
+  if (typeof window !== 'undefined' && (window as any).dhikrlyDesktop?.isDesktop) {
+    return 'granted';
+  }
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
   }
@@ -109,8 +115,12 @@ export async function checkAndFireAzanNotifications(
   now = new Date(),
 ): Promise<boolean> {
   if (!settings || !settings.timings) return false;
-  if (typeof window === 'undefined' || !('Notification' in window)) return false;
-  if (Notification.permission !== 'granted') return false;
+  if (typeof window === 'undefined') return false;
+
+  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
+  if (!isDesktop) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  }
 
   const firedMap = getAzanFiredToday(now);
   let firedAny = false;
@@ -168,20 +178,27 @@ export async function testAzanNotification(
   prayer: PrayerName = 'fajr',
   masjidName?: string,
 ): Promise<{ ok: boolean; message: string }> {
-  if (typeof window === 'undefined' || !('Notification' in window)) {
-    return { ok: false, message: 'Notifications are not supported in this browser.' };
+  if (typeof window === 'undefined') {
+    return { ok: false, message: 'Notifications are not supported in this environment.' };
   }
 
-  let permission = Notification.permission;
-  if (permission !== 'granted') {
-    permission = await Notification.requestPermission();
-  }
+  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
+  if (!isDesktop) {
+    if (!('Notification' in window)) {
+      return { ok: false, message: 'Notifications are not supported in this browser.' };
+    }
 
-  if (permission !== 'granted') {
-    return {
-      ok: false,
-      message: 'Notification permission was not granted. Please enable notifications in your browser settings.',
-    };
+    let permission = Notification.permission;
+    if (permission !== 'granted') {
+      permission = await Notification.requestPermission();
+    }
+
+    if (permission !== 'granted') {
+      return {
+        ok: false,
+        message: 'Notification permission was not granted. Please enable notifications in your browser settings.',
+      };
+    }
   }
 
   const label = PRAYER_LABELS[prayer].en;

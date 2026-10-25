@@ -1,0 +1,70 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.dhikrly.app",
+  "productName": "Dhikrly",
+  "afterPack": "scripts/after-pack.js",
+  "directories": {
+    "output": "dist",
+    "buildResources": "build"
+  },
+  "protocols": [
+    {
+      "name": "Dhikrly",
+      "schemes": [
+        "dhikrly"
+      ]
+    }
+  ],
+  "files": [
+    "electron/**/*",
+    "package.json"
+  ],
+  "extraResources": [
+    {
+      "from": ".next/standalone",
+      "to": "standalone",
+      "filter": [
+        "**/*",
+        "!**/*.map",
+        "!**/*.dmg"
+      ]
+    }
+  ],
+  "mac": {
+    "category": "public.app-category.lifestyle",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": [
+          "arm64"
+        ]
+      }
+    ],
+    "icon": "build/icon.icns",
+    "hardenedRuntime": false,
+    "gatekeeperAssess": false,
+    "darkModeSupport": true,
+    "minimumSystemVersion": "11.0"
+  },
+  "dmg": {
+    "title": "Dhikrly Installer",
+    "icon": "build/icon.icns",
+    "contents": [
+      {
+        "x": 130,
+        "y": 200,
+        "type": "file"
+      },
+      {
+        "x": 410,
+        "y": 200,
+        "type": "link",
+        "path": "/Applications"
+      }
+    ],
+    "window": {
+      "width": 540,
+      "height": 380
+    }
+  }
+}

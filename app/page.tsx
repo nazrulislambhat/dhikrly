@@ -1128,7 +1128,7 @@ export default function DuasTracker() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Support Dhikrly"
-                className="inline-flex h-[54px] items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#FFDD00] px-5 text-xs font-black text-amber-950 no-underline shadow-sm transition-all hover:scale-105 hover:bg-[#ffe234] active:scale-95"
+                className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#FFDD00] px-3 py-2 text-xs font-black text-amber-950 no-underline shadow-sm transition-all hover:scale-105 hover:bg-[#ffe234] active:scale-95"
               >
                 <Coffee className="h-4 w-4 text-amber-900" />
                 <span>Support Dhikrly</span>

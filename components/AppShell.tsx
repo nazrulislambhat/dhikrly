@@ -32,6 +32,7 @@ import {
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
+import MacAppBanner from '@/components/MacAppBanner';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import { usePro } from '@/hooks/usePro';
@@ -293,6 +294,7 @@ export default function AppShell({
   return (
     <div className="min-h-dvh flex flex-col">
       <UpdateBanner dark={dark} />
+      <MacAppBanner />
 
       {/* Global Quick Search Command Palette */}
       <CommandPaletteModal
@@ -303,9 +305,9 @@ export default function AppShell({
 
       {/* ── Responsive Header (Visible on Tablets & Desktops: md:flex) ── */}
       <header
-        className={`hidden md:sticky md:top-0 md:z-40 md:flex md:h-[4.75rem] md:items-center md:border-b md:backdrop-blur-xl ${surface} transition-colors`}
+        className={`desktop-drag-header hidden md:sticky md:top-0 md:z-40 md:flex md:h-[4.75rem] md:items-center md:border-b md:backdrop-blur-md ${surface} transition-colors`}
       >
-        <div className="mx-auto flex h-full w-[min(calc(100%-2rem),74rem)] items-center gap-4 px-3 lg:px-4">
+        <div className="mx-auto flex h-full w-[min(calc(100%-2rem),74rem)] items-center gap-4 px-3 lg:px-4 [.desktop-app_&]:pl-20">
           {/* Logo Mark */}
           <Link
             href="/"

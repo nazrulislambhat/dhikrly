@@ -68,6 +68,34 @@ export function useAuth() {
 
   /* ── Google OAuth ── */
   const signInWithGoogle = useCallback(async () => {
+    const isDesktop =
+      typeof window !== 'undefined' && Boolean((window as any).dhikrlyDesktop);
+
+    if (isDesktop) {
+      // In macOS desktop app:
+      // Request OAuth URL with skipBrowserRedirect: true so the PKCE code_verifier
+      // is preserved in the desktop app's localStorage, and open the URL in the
+      // user's default system browser (Safari, Chrome, etc.).
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          skipBrowserRedirect: true,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      });
+
+      if (error) return { error };
+
+      if (data?.url) {
+        (window as any).dhikrlyDesktop.openExternal(data.url);
+      }
+      return { error: null };
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
