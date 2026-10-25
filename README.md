@@ -261,42 +261,120 @@ Dhikrly is built from the ground up as a **Progressive Web App**:
 
 ## 🍏 Native macOS Desktop App (.dmg)
 
-Dhikrly is also distributed as an installable macOS application packaged inside a standalone `.dmg` disk image for Apple Silicon (M1/M2/M3/M4) running macOS 11+ (Big Sur through macOS Sequoia).
+Dhikrly is distributed as a high-performance, native macOS application packaged inside a standalone `.dmg` installer for Apple Silicon (M1/M2/M3/M4) running macOS 11+ (Big Sur through macOS Sequoia).
 
-### 1. DMG Build Commands
+---
 
-To build the macOS `.dmg` installer from scratch:
+### 1. Where Are DMG Downloads Hosted? (GitHub Releases)
 
+Because Git repositories enforce a strict **100 MB per-file limit** (`git push` will fail if compiled binaries are committed), compiled `.dmg` files (~215 MB) are kept in [`.gitignore`](.gitignore) and hosted on **GitHub Releases**:
+
+| Storage Layer | Size Limit | Bandwidth / Cost | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Git Repository** | 100 MB hard limit | ❌ Blocked on push | Source code only. `.dmg` and `dist/` are git-ignored. |
+| **GitHub Releases** | **2 GB per file** | **100% Free & Unlimited** | Houses `.dmg` installers and `latest-mac.yml` manifests on GitHub's fast CDN. |
+| **Next.js Web Redirect** | N/A | Zero server load | [`next.config.js`](next.config.js) automatically redirects `/downloads/Dhikrly-macOS.dmg` to the latest GitHub Release asset. |
+
+Visitors downloading from [dhikrly.com/download](https://dhikrly.com/download) receive fast, CDN-cached downloads directly from GitHub without burdening your web server or Vercel bandwidth.
+
+---
+
+### 2. ⚡ Fully Automated Releases (GitHub Actions CI/CD)
+
+You don't need to build `.dmg` installers on your local machine. Every release can be built and published automatically in the cloud via [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml).
+
+#### Option A: Release via Git Tag (Standard)
 ```bash
-# Automated pipeline: builds standalone Next.js bundle & packages the DMG
+# 1. Update version in package.json if needed (e.g. 2.4.1)
+# 2. Commit and push your changes to develop/main
+git add .
+git commit -m "feat: release v2.4.1"
+git push origin develop
+
+# 3. Create and push a version tag
+git tag v2.4.1
+git push origin v2.4.1
+```
+
+#### Option B: Release via 1-Click in GitHub Web UI
+1. Open your repository on GitHub.
+2. Go to the **Actions** tab.
+3. In the left sidebar, click **Build & Release macOS App**.
+4. Click **Run workflow** (it will auto-detect the version tag from `package.json` or you can enter a custom tag).
+
+#### What the Cloud Pipeline Executes:
+1. Spawns an official Apple Silicon runner (`macos-14`).
+2. Installs dependencies with `npm ci`.
+3. Runs `npm run build:desktop` (Next.js standalone build + Electron packaging).
+4. Generates both the versioned installer (`Dhikrly-2.4.1-arm64.dmg`) and a universal alias (`Dhikrly-macOS.dmg`).
+5. Publishes a new **GitHub Release** attaching:
+   - `Dhikrly-2.4.1-arm64.dmg`
+   - `Dhikrly-macOS.dmg` (for permanent website download links)
+   - `latest-mac.yml` (update manifest for the auto-updater)
+   - `Dhikrly-*.dmg.blockmap` (differential updates)
+
+---
+
+### 3. 🔄 In-App Auto-Updater (`electron-updater`)
+
+Dhikrly macOS features a seamless background auto-updater:
+- **Automatic Check**: On launch, the app queries GitHub Releases for updates based on the configured repository in [`electron-builder.json`](electron-builder.json).
+- **Silent Download**: If a newer version exists, it downloads the lightweight differential blockmap in the background without interrupting your worship or dhikr.
+- **1-Click Restart**: Once downloaded, an unobtrusive banner notifies the user with release notes and a **"Restart & Update"** button that quits the app, installs the new version, and relaunches automatically.
+
+---
+
+### 4. 🛠️ Local DMG Creation & Testing (Manual)
+
+If you want to build and test the macOS `.dmg` locally on your Mac:
+
+#### Prerequisites
+- macOS running on Apple Silicon (M1/M2/M3/M4) or Intel.
+- Node.js 18.18+ or 20+.
+- Xcode Command Line Tools installed (`xcode-select --install`).
+
+#### Build Commands
+```bash
+# Full automated pipeline: builds standalone Next.js & creates the DMG
 npm run build:desktop
 
 # Or use the shorthand alias:
 npm run build:dmg
 ```
 
-**What this script does:**
-1. Executes `next build` with `output: 'standalone'` enabled.
-2. Synchronizes `.next/static/` and `public/` into `.next/standalone/`.
-3. Runs `electron-builder --mac dmg --arm64` using `electron-builder.json`.
-4. Executes [`scripts/after-pack.js`](file:///Users/nazrul/code/dhikrly/scripts/after-pack.js) to preserve required `node_modules` inside the app bundle's `Contents/Resources/standalone/`.
-5. Outputs the final installer to `dist/Dhikrly-2.4.1-arm64.dmg` (~215 MB) and copies it to `public/downloads/Dhikrly-macOS.dmg` for direct downloads.
+#### Local Pipeline Breakdown:
+1. **Next.js Standalone Build**: Runs `next build` with `output: 'standalone'` enabled.
+2. **Asset Synchronization**: Copies `.next/static/` and `public/` into `.next/standalone/`.
+3. **App Icons Generation**: Uses macOS native `sips` and `iconutil` to generate high-resolution multi-scale icons (`build/icon.icns` and `electron/assets/tray-icon.png`).
+4. **Electron Packaging**: Runs `npx electron-builder --mac dmg --arm64`.
+5. **Standalone Preservation**: Executes [`scripts/after-pack.js`](scripts/after-pack.js) to guarantee standalone `node_modules` remain intact within the `.app` bundle.
+6. **Output**: The ready-to-use `.dmg` is generated in `dist/` (e.g. `dist/Dhikrly-2.4.1-arm64.dmg`).
 
-### 2. Local Desktop Development
+#### Testing the Local DMG
+1. Double-click the generated `.dmg` in `dist/`.
+2. Drag **Dhikrly** into your **Applications** folder.
+3. Launch Dhikrly from Applications or Spotlight.
+4. *(If macOS Gatekeeper flags an unnotarized local build, simply right-click the app in Applications and click **Open**, or run: `xattr -cr /Applications/Dhikrly.app`)*.
 
-To run the desktop application during local development:
+---
+
+### 5. Local Desktop Development Mode
+
+To develop the desktop shell with live hot-reloading:
 
 ```bash
-# 1. Start the Next.js development server
+# Terminal 1: Start Next.js development server
 npm run dev
 
-# 2. In a separate terminal, launch the Electron container
+# Terminal 2: Launch the Electron container pointing to local dev
 npm run electron:dev
 ```
 
-### 3. Desktop Architecture & Performance Engineering
+---
 
-- **In-Process Server Architecture (Zero Bouncing Dock Icon)**:
+### 6. Desktop Architecture & Performance Engineering
+
+- **In-Process Server Execution (Zero Bouncing Dock Icon)**:
   Instead of spawning a background shell or separate Node binary with `child_process.spawn()` (which triggers macOS LaunchServices to display an uninitialized terminal icon bouncing in the Dock), Next.js's standalone `server.js` is loaded directly in-process on Electron's libuv event loop using `require()`. Startup takes ~48ms with zero terminal popups.
 
 - **Apple Silicon Metal Hardware Acceleration (Zero Lag)**:
@@ -311,7 +389,9 @@ npm run electron:dev
 - **Origin-Pinned Persistence (`127.0.0.1:39482`)**:
   Local storage and IndexedDB caches are strictly origin- and port-scoped. By pinning the server to port `39482`, all prayer logs, adhkār counters, audio bookmarks, and custom du'as persist reliably across launches.
 
-### 4. Background Notifications & Menu Bar Operation
+---
+
+### 7. Background Notifications & Menu Bar Operation
 
 - **Will notifications work when the app window is closed?**
   **Yes!** On macOS, closing the window (clicking the red "X" or pressing `Cmd+W`) hides the window instead of destroying the process. Dhikrly continues running quietly in the background macOS Menu Bar (<0.1% CPU), keeping all prayer schedulers and dhikr timers active.
@@ -322,13 +402,14 @@ npm run electron:dev
   - **Notification Settings**
   - **Start at Login** (starts silently in the background on Mac boot)
   - **Test macOS Notification** (1-click verification)
+  - **Check for Updates**
   - **Quit Dhikrly** (`Cmd+Q`)
 
 - **Launch at Mac Startup**:
   Configured with `openAsHidden: true`. When you turn on or log in to your Mac, Dhikrly starts quietly in the background without getting in your way, so you never miss an Adhan or Morning/Evening Dhikr reminder even after a reboot.
 
-- **Native macOS Notification Center**:
-  All alerts are dispatched via macOS `UNUserNotificationCenter` with authentic chimes, high-resolution icons, and 1-click notification routing back into the app.
+- **Native macOS Notification Center & Permissions**:
+  All alerts are dispatched via macOS `UNUserNotificationCenter` with authentic chimes, high-resolution brand icons, and 1-click notification routing back into the app. Location permissions for prayer calculations are automatically handled with native macOS permission prompts.
 
 ---
 
