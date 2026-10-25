@@ -11,11 +11,22 @@ if (app.setName) {
 
 // ── Protect process.title from being overwritten by Next.js start-server ──
 // Next.js sets `process.title = "next-server (v16.1.7)"` which corrupts the macOS menu bar title.
-Object.defineProperty(process, 'title', {
-  value: 'Dhikrly',
-  writable: false,
-  configurable: true,
-});
+let appTitle = 'Dhikrly';
+try {
+  Object.defineProperty(process, 'title', {
+    get: () => appTitle,
+    set: (val) => {
+      // Ignore renaming to next-server
+      if (val && !val.includes('next-server')) {
+        appTitle = val;
+      }
+    },
+    configurable: true,
+    enumerable: true,
+  });
+} catch {
+  process.title = 'Dhikrly';
+}
 
 // ── macOS GPU Hardware Acceleration & Metal Optimization Flags ──
 app.commandLine.appendSwitch('enable-gpu-rasterization');
@@ -193,10 +204,7 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWindow) {
-      if (mainWindow.isMinimized()) mainWindow.restore();
-      mainWindow.focus();
-    }
+    showMainWindow();
   });
 }
 
