@@ -26,6 +26,7 @@ fi
 # 3. Ensure icon.icns and tray icons exist
 echo "→ 3/5 Verifying macOS icon assets..."
 mkdir -p electron/assets
+cp public/icon-512.png electron/assets/icon.png
 if [ ! -f electron/assets/tray-icon.png ]; then
   sips -z 18 18 public/icon-512.png --out electron/assets/tray-icon.png >/dev/null
   sips -z 36 36 public/icon-512.png --out electron/assets/tray-icon@2x.png >/dev/null

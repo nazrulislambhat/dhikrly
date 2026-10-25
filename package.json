@@ -20,6 +20,7 @@
     "@vercel/analytics": "^2.0.1",
     "@zxing/library": "^0.21.3",
     "adhan": "^4.4.3",
+    "electron-updater": "^6.8.11",
     "lucide-react": "^1.54.0",
     "next": "16.1.7",
     "postcss": "^8.5.8",

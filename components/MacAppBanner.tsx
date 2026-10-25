@@ -30,12 +30,26 @@ export default function MacAppBanner() {
       return;
     }
 
-    // 3. ONLY show on desktop web browser (not on mobile phones or tablets)
+    // 3. STRICT OS-LEVEL DETECTION: ONLY show for users on Apple macOS
+    // Exclude Windows, Linux, Android, and iOS/iPadOS
+    const ua = navigator.userAgent || '';
+    const platform =
+      (navigator as any).userAgentData?.platform || navigator.platform || '';
+
+    const isMacOs =
+      (/Macintosh|Mac OS X/i.test(ua) || /MacIntel|MacPPC|Mac68K|Mac/i.test(platform)) &&
+      !/Windows|Linux|Android|CrOS/i.test(ua);
+
+    // Filter out iOS / iPadOS (iPadOS reports MacIntel with touch points)
+    const isIos =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
     const isMobile =
       window.innerWidth < 768 ||
-      /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(navigator.userAgent);
+      /android|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i.test(ua);
 
-    if (isMobile) {
+    if (!isMacOs || isIos || isMobile) {
       return;
     }
 

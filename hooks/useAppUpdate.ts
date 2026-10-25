@@ -95,7 +95,35 @@ export function useAppUpdate() {
     };
   }, [checkForUpdate]);
 
+  // Listen for native desktop auto-updater status
+  useEffect(() => {
+    if (typeof window === 'undefined' || !(window as any).dhikrlyDesktop?.onAutoUpdaterStatus) return;
+
+    const cleanup = (window as any).dhikrlyDesktop.onAutoUpdaterStatus((data: any) => {
+      if (data?.status === 'downloaded' || data?.status === 'available') {
+        setUpdateAvailable(true);
+      }
+    });
+
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+    };
+  }, []);
+
   const applyUpdate = useCallback(() => {
+    // Desktop native auto-updater restart
+    if (typeof window !== 'undefined' && (window as any).dhikrlyDesktop?.quitAndInstallUpdate) {
+      if (changelog) {
+        localStorage.setItem(VERSION_KEY, changelog.current);
+      }
+      try {
+        (window as any).dhikrlyDesktop.quitAndInstallUpdate();
+        return;
+      } catch (e) {
+        console.warn('Desktop quitAndInstallUpdate error:', e);
+      }
+    }
+
     // Store new version
     if (changelog) {
       localStorage.setItem(VERSION_KEY, changelog.current);

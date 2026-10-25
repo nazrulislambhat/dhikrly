@@ -1,13 +1,15 @@
 const { app, BrowserWindow, shell, Menu, ipcMain, session, Notification, Tray, nativeImage } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const path = require('path');
 const http = require('http');
 const net = require('net');
 
-// Set application name early
+// Set application name and system model ID early for notification registration
 app.name = 'Dhikrly';
 if (app.setName) {
   app.setName('Dhikrly');
 }
+app.setAppUserModelId('com.dhikrly.app');
 
 // ── Register custom protocol scheme 'dhikrly://' ──
 if (process.defaultApp) {
@@ -131,19 +133,100 @@ function toggleMainWindow() {
   updateTrayMenu();
 }
 
+const appIconPngPath = path.join(__dirname, 'assets', 'icon.png');
+let appIconNativeImage = null;
+try {
+  appIconNativeImage = nativeImage.createFromPath(appIconPngPath);
+} catch (e) {
+  console.warn('Could not load app icon image:', e);
+}
+
+// ── Auto Updater Configuration ──
+autoUpdater.autoDownload = true;
+autoUpdater.autoInstallOnAppQuit = true;
+let updateStatus = { status: 'idle', info: null, progress: null };
+
+function setupAutoUpdater() {
+  if (!app.isPackaged) return;
+
+  autoUpdater.on('checking-for-update', () => {
+    updateStatus = { status: 'checking', info: null, progress: null };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+  });
+
+  autoUpdater.on('update-available', (info) => {
+    updateStatus = { status: 'available', info, progress: null };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+    showNativeNotification({
+      title: 'Dhikrly Update Available ✨',
+      body: `Version ${info.version} is downloading automatically in the background.`,
+    });
+    updateTrayMenu();
+  });
+
+  autoUpdater.on('update-not-available', (info) => {
+    updateStatus = { status: 'not-available', info, progress: null };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+  });
+
+  autoUpdater.on('download-progress', (progressObj) => {
+    updateStatus = { status: 'downloading', info: null, progress: progressObj };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+  });
+
+  autoUpdater.on('update-downloaded', (info) => {
+    updateStatus = { status: 'downloaded', info, progress: null };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+    showNativeNotification({
+      title: 'Dhikrly Update Ready 🚀',
+      body: `Version ${info.version} is downloaded. Restart Dhikrly to apply now.`,
+    });
+    updateTrayMenu();
+  });
+
+  autoUpdater.on('error', (err) => {
+    console.warn('[AutoUpdater] Error:', err?.message || err);
+    updateStatus = { status: 'error', error: err?.message || 'Check failed' };
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('auto-updater-status', updateStatus);
+    }
+  });
+
+  // Check silently on startup
+  setTimeout(() => {
+    try {
+      autoUpdater.checkForUpdates().catch(() => {});
+    } catch {}
+  }, 10000);
+}
+
 /**
- * Display a native macOS notification via Notification Center
+ * Display a native macOS notification via Notification Center with authentic app icon
  */
 function showNativeNotification({ title, body, icon, url, silent }) {
   if (!Notification.isSupported()) {
     return false;
   }
 
-  const defaultIcon = path.join(__dirname, '..', 'build', 'icon.icns');
+  let notifIcon = icon;
+  if (!notifIcon && appIconNativeImage && !appIconNativeImage.isEmpty()) {
+    notifIcon = appIconNativeImage;
+  }
+
   const notif = new Notification({
     title: title || 'Dhikrly',
     body: body || '',
-    icon: icon || defaultIcon,
+    icon: notifIcon,
     silent: Boolean(silent),
   });
 
@@ -176,7 +259,7 @@ function createTray() {
 }
 
 /**
- * Rebuild the Tray context menu with dynamic state (open/hide, login item)
+ * Rebuild the Tray context menu with dynamic state (open/hide, login item, auto-update)
  */
 function updateTrayMenu() {
   if (!tray) return;
@@ -222,6 +305,21 @@ function updateTrayMenu() {
           console.warn('Could not update login item settings:', e);
         }
         updateTrayMenu();
+      },
+    },
+    {
+      label: updateStatus.status === 'downloaded' ? '🚀 Restart to Update Dhikrly' : 'Check for Updates…',
+      click: () => {
+        if (updateStatus.status === 'downloaded') {
+          autoUpdater.quitAndInstall();
+        } else if (app.isPackaged) {
+          autoUpdater.checkForUpdates().catch(() => {});
+        } else {
+          showNativeNotification({
+            title: 'Development Mode',
+            body: 'Auto-updates are active on packaged release builds.',
+          });
+        }
       },
     },
     {
@@ -517,6 +615,7 @@ function createWindow(port) {
     minWidth: 960,
     minHeight: 640,
     title: 'Dhikrly',
+    icon: appIconNativeImage && !appIconNativeImage.isEmpty() ? appIconNativeImage : appIconPngPath,
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 18, y: 18 },
     backgroundColor: '#0a0d14',
@@ -601,8 +700,26 @@ app.on('before-quit', () => {
 
 app.whenReady().then(async () => {
   session.defaultSession.setUserAgent(CHROME_USER_AGENT);
+
+  // Auto-approve notifications and geolocation for the local Dhikrly app
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    if (permission === 'notifications' || permission === 'geolocation') {
+      callback(true);
+      return;
+    }
+    callback(false);
+  });
+
+  session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin) => {
+    if (permission === 'notifications' || permission === 'geolocation') {
+      return true;
+    }
+    return false;
+  });
+
   createMenu();
   createTray();
+  setupAutoUpdater();
 
   // Configure Launch at Login by default on macOS packaged app so notifications work even after rebooting
   try {
@@ -681,4 +798,23 @@ ipcMain.handle('set-login-item-settings', (event, { openAtLogin }) => {
 ipcMain.handle('show-main-window', (event, url) => {
   showMainWindow(url);
   return true;
+});
+
+// IPC: Auto Updater controls
+ipcMain.handle('check-for-updates', async () => {
+  if (!app.isPackaged) return { isPackaged: false, status: 'dev' };
+  try {
+    const result = await autoUpdater.checkForUpdates();
+    return { success: true, updateInfo: result?.updateInfo };
+  } catch (err) {
+    return { success: false, error: err?.message };
+  }
+});
+
+ipcMain.handle('quit-and-install-update', () => {
+  autoUpdater.quitAndInstall();
+});
+
+ipcMain.handle('get-update-status', () => {
+  return updateStatus;
 });
