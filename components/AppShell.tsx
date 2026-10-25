@@ -294,6 +294,7 @@ export default function AppShell({
   return (
     <div className="min-h-dvh flex flex-col">
       <UpdateBanner dark={dark} />
+      <MacAppBanner />
 
       {/* Global Quick Search Command Palette */}
       <CommandPaletteModal

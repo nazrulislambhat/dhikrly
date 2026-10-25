@@ -23,8 +23,14 @@ elif [ -f .env ]; then
   cp .env .next/standalone/
 fi
 
-# 3. Ensure icon.icns exists
+# 3. Ensure icon.icns and tray icons exist
 echo "→ 3/5 Verifying macOS icon assets..."
+mkdir -p electron/assets
+if [ ! -f electron/assets/tray-icon.png ]; then
+  sips -z 18 18 public/icon-512.png --out electron/assets/tray-icon.png >/dev/null
+  sips -z 36 36 public/icon-512.png --out electron/assets/tray-icon@2x.png >/dev/null
+fi
+
 if [ ! -f build/icon.icns ]; then
   mkdir -p build/Dhikrly.iconset
   sips -z 16 16     public/icon-512.png --out build/Dhikrly.iconset/icon_16x16.png >/dev/null

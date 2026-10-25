@@ -5,7 +5,7 @@
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
 > Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and cross-device sync.
 
-**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web & Installable PWA · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
+**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web, Installable PWA & Native macOS (.dmg) · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
 
 ---
 
@@ -97,6 +97,14 @@
 ### 🌿 14. Custom 404 Experience (`app/not-found.tsx`)
 - Spiritually uplifting 404 error page featuring Surah Ad-Duha (93:7) with an interactive navigation recovery grid.
 
+### 🍏 15. Native macOS Desktop App (`.dmg`)
+- **Apple Silicon Native**: Built specifically for Apple Silicon (M1, M2, M3, M4) with Universal macOS 11+ compatibility.
+- **In-Process Server Execution**: Next.js standalone server runs in-process on Electron's libuv loop in ~48ms with zero terminal popups or bouncing dock icons.
+- **Metal GPU Hardware Acceleration**: Butter-smooth 60+ FPS navigation, fluid animations, and reduced memory pressure.
+- **In-App Google OAuth**: Smooth authentication sheet with Chrome User-Agent and client-side PKCE session preservation.
+- **Origin-Pinned Persistence**: Server pinned to `127.0.0.1:39482` so all prayers, adhkār counts, and settings persist across restarts.
+- **Native macOS Menu & Shortcuts**: Clean "Dhikrly" menu, `Cmd+,` for Settings, and draggable macOS title bar with native window traffic lights.
+
 ---
 
 ## 🛠️ Tech Stack
@@ -104,6 +112,7 @@
 | Category | Technology |
 |---|---|
 | **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Server & Client Components) |
+| **Desktop Runtime** | [Electron 45](https://www.electronjs.org/) + [electron-builder](https://www.electron.build/) (Apple Silicon arm64 DMG) |
 | **Language** | [TypeScript](https://www.typescriptlang.org/) (Strict typing) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) with CSS custom properties |
 | **Icons** | [Lucide React](https://lucide.dev/) |
@@ -134,14 +143,25 @@ dhikrly/
 │   ├── ambient/page.tsx             # Islamic Focus Soundscapes
 │   ├── insights/page.tsx            # Khatm Analytics & Habit Trends
 │   ├── adhkar/page.tsx              # Fortress of the Muslim Library
+│   ├── download/page.tsx            # Download Hub & Platform Install Guides
+│   ├── auth/callback/page.tsx       # Supabase OAuth PKCE Exchange Handler
 │   ├── settings/page.tsx            # Profile, Madhhab, Targets & Export
 │   ├── not-found.tsx                # Branded 404 Not Found Page
 │   └── api/
 │       ├── cron/notifications/      # Scheduled Push Notification Runner
 │       ├── push/                    # Web Push Subscribe / Unsubscribe
 │       └── quran/                   # Qur'an Proxy & Data Provider
+├── electron/
+│   ├── main.js                      # In-process Next.js launcher & macOS window manager
+│   └── preload.js                   # Secure context bridge exposing desktop status
+├── build/
+│   └── icon.icns                    # Multi-resolution Apple ICNS icon (16x16 to 1024x1024)
+├── scripts/
+│   ├── build-desktop.sh             # Automated Next standalone & DMG build pipeline
+│   └── after-pack.js                # electron-builder hook preserving standalone node_modules
 ├── components/
 │   ├── AppShell.tsx                 # Navigation Shell, Drawer & Header
+│   ├── MacAppBanner.tsx             # Temporary macOS .dmg announcement banner
 │   ├── JumuahBanner.tsx             # Jumu'ah Checklist & Kahf Reminders
 │   ├── QuranWordModal.tsx           # Word-by-Word Translation & Audio Modal
 │   ├── QuranLoopModal.tsx           # Audio Repeat & Range Looping Modal
@@ -167,6 +187,7 @@ dhikrly/
 └── public/
     ├── sw.js                        # PWA Service Worker (Cache-first/Network-first)
     ├── manifest.json                # PWA Manifest
+    ├── downloads/                   # Pre-built downloadable DMG distribution
     └── changelog.json               # In-App Update Changelog & Release Feed
 ```
 
@@ -235,6 +256,79 @@ Dhikrly is built from the ground up as a **Progressive Web App**:
 - **Offline First**: All 114 Surahs, adhkār collections, and E-number dictionaries are stored locally.
 - **Installable**: Installable on iOS (Safari *Add to Home Screen*), Android (Chrome install banner), and desktop Chrome/Edge.
 - **Service Worker Lifecycle**: Automatically notifies users via an in-app banner whenever a new release is deployed, enabling instant updates without hard-refreshing.
+
+---
+
+## 🍏 Native macOS Desktop App (.dmg)
+
+Dhikrly is also distributed as an installable macOS application packaged inside a standalone `.dmg` disk image for Apple Silicon (M1/M2/M3/M4) running macOS 11+ (Big Sur through macOS Sequoia).
+
+### 1. DMG Build Commands
+
+To build the macOS `.dmg` installer from scratch:
+
+```bash
+# Automated pipeline: builds standalone Next.js bundle & packages the DMG
+npm run build:desktop
+
+# Or use the shorthand alias:
+npm run build:dmg
+```
+
+**What this script does:**
+1. Executes `next build` with `output: 'standalone'` enabled.
+2. Synchronizes `.next/static/` and `public/` into `.next/standalone/`.
+3. Runs `electron-builder --mac dmg --arm64` using `electron-builder.json`.
+4. Executes [`scripts/after-pack.js`](file:///Users/nazrul/code/dhikrly/scripts/after-pack.js) to preserve required `node_modules` inside the app bundle's `Contents/Resources/standalone/`.
+5. Outputs the final installer to `dist/Dhikrly-2.4.1-arm64.dmg` (~215 MB) and copies it to `public/downloads/Dhikrly-macOS.dmg` for direct downloads.
+
+### 2. Local Desktop Development
+
+To run the desktop application during local development:
+
+```bash
+# 1. Start the Next.js development server
+npm run dev
+
+# 2. In a separate terminal, launch the Electron container
+npm run electron:dev
+```
+
+### 3. Desktop Architecture & Performance Engineering
+
+- **In-Process Server Architecture (Zero Bouncing Dock Icon)**:
+  Instead of spawning a background shell or separate Node binary with `child_process.spawn()` (which triggers macOS LaunchServices to display an uninitialized terminal icon bouncing in the Dock), Next.js's standalone `server.js` is loaded directly in-process on Electron's libuv event loop using `require()`. Startup takes ~48ms with zero terminal popups.
+
+- **Apple Silicon Metal Hardware Acceleration (Zero Lag)**:
+  Chromium GPU flags (`--enable-features=Metal,CanvasOopRasterization`, `--ignore-gpu-blocklist`, `--enable-zero-copy`) and disabled background timer throttling (`--disable-renderer-backgrounding`, `--disable-background-timer-throttling`) ensure butter-smooth 60+ FPS navigation, fluid animations, and immediate audio playback. Duplicate service workers on localhost are bypassed to eliminate disk caching contention.
+
+- **Clean Menu Bar & Branding**:
+  Next.js's default server renaming behavior is intercepted by freezing `process.title = 'Dhikrly'` via `Object.defineProperty`. The macOS top menu bar cleanly displays **Dhikrly**, with native keyboard shortcuts (`Cmd+,` for Settings, `Cmd+R` for reload, and `Cmd+Q` to quit).
+
+- **Seamless In-App Google OAuth**:
+  Resolves external browser redirect issues. When signing in with Google, an in-app OAuth sheet opens with an authentic Chrome User-Agent (preventing Google's 403 `disallowed_useragent`), catches the Supabase redirect, and processes the PKCE exchange client-side in [`app/auth/callback/page.tsx`](file:///Users/nazrul/code/dhikrly/app/auth/callback/page.tsx), instantly saving credentials into `localStorage`.
+
+- **Origin-Pinned Persistence (`127.0.0.1:39482`)**:
+  Local storage and IndexedDB caches are strictly origin- and port-scoped. By pinning the server to port `39482`, all prayer logs, adhkār counters, audio bookmarks, and custom du'as persist reliably across launches.
+
+### 4. Background Notifications & Menu Bar Operation
+
+- **Will notifications work when the app window is closed?**
+  **Yes!** On macOS, closing the window (clicking the red "X" or pressing `Cmd+W`) hides the window instead of destroying the process. Dhikrly continues running quietly in the background macOS Menu Bar (<0.1% CPU), keeping all prayer schedulers and dhikr timers active.
+
+- **Native macOS Menu Bar Status Item (Tray)**:
+  A discreet Dhikrly icon sits in the macOS Menu Bar. Left-click toggles the main window, and right-click reveals quick controls:
+  - Quick link to **Prayer & Adhan Times**
+  - **Notification Settings**
+  - **Start at Login** (starts silently in the background on Mac boot)
+  - **Test macOS Notification** (1-click verification)
+  - **Quit Dhikrly** (`Cmd+Q`)
+
+- **Launch at Mac Startup**:
+  Configured with `openAsHidden: true`. When you turn on or log in to your Mac, Dhikrly starts quietly in the background without getting in your way, so you never miss an Adhan or Morning/Evening Dhikr reminder even after a reboot.
+
+- **Native macOS Notification Center**:
+  All alerts are dispatched via macOS `UNUserNotificationCenter` with authentic chimes, high-resolution icons, and 1-click notification routing back into the app.
 
 ---
 

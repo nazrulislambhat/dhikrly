@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import {
+  Apple,
   BellRing,
   Check,
   Copy,
@@ -68,7 +69,23 @@ type ExtendedNotificationOptions = NotificationOptions & {
 };
 
 export async function fireNotification(title: string, options: ExtendedNotificationOptions) {
-  if (typeof window === 'undefined' || !('Notification' in window)) return false;
+  if (typeof window === 'undefined') return false;
+
+  // 0. Native macOS Electron notification integration!
+  if ((window as any).dhikrlyDesktop?.sendNotification) {
+    try {
+      const shown = await (window as any).dhikrlyDesktop.sendNotification({
+        title,
+        body: options?.body,
+        url: (options as any)?.data?.url,
+      });
+      if (shown) return true;
+    } catch (e) {
+      console.warn('[Notifications] Desktop sendNotification failed:', e);
+    }
+  }
+
+  if (!('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
   // 1. Try Service Worker showNotification (standard for Chrome, Android, PWAs, macOS)
@@ -95,8 +112,11 @@ export async function fireNotification(title: string, options: ExtendedNotificat
 }
 
 export async function checkAndFireInApp(settings: NotifSettings) {
-  if (typeof window === 'undefined' || !('Notification' in window)) return;
-  if (Notification.permission !== 'granted') return;
+  if (typeof window === 'undefined') return;
+  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
+  if (!isDesktop) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  }
 
   const now = new Date();
   const todayKey = now.toISOString().slice(0, 10);
@@ -143,7 +163,10 @@ export function scheduleNotifications(settings?: NotifSettings): void {
     notifInterval = null;
   }
   if (!current.morningEnabled && !current.eveningEnabled) return;
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
+  if (!isDesktop) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  }
   void checkAndFireInApp(current);
   notifInterval = setInterval(() => void checkAndFireInApp(current), 30_000);
 }
@@ -197,6 +220,8 @@ export default function NotificationSettings({
   userId,
   onClose,
 }: NotificationSettingsProps) {
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [openAtLogin, setOpenAtLogin] = useState(true);
   const [settings, setSettings] = useState<NotifSettings>(
     () => load<NotifSettings>(NOTIFICATION_KEY, DEFAULT_SETTINGS),
   );
@@ -209,7 +234,21 @@ export default function NotificationSettings({
   const { isSubscribed, isLoading, subscribe, unsubscribe } = usePushSubscription();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
+    const desktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
+    setIsDesktop(desktop);
+    if (desktop) {
+      setPermission('granted');
+      if ((window as any).dhikrlyDesktop?.getLoginItemSettings) {
+        (window as any).dhikrlyDesktop
+          .getLoginItemSettings()
+          .then((res: any) => {
+            if (res && typeof res.openAtLogin === 'boolean') {
+              setOpenAtLogin(res.openAtLogin);
+            }
+          })
+          .catch(() => {});
+      }
+    } else if (typeof window !== 'undefined' && 'Notification' in window) {
       setPermission(Notification.permission);
     }
   }, []);
@@ -221,7 +260,7 @@ export default function NotificationSettings({
   };
 
   const handleTestNotification = async () => {
-    if (permission !== 'granted') {
+    if (!isDesktop && permission !== 'granted') {
       await requestPermission();
     }
     const sent = await fireNotification('Dhikrly — Daily Remembrance 🌙', {
@@ -236,7 +275,7 @@ export default function NotificationSettings({
       setTestSent(true);
       setTimeout(() => setTestSent(false), 3000);
     } else {
-      setErrorMsg('Could not display test notification. Please check browser permissions.');
+      setErrorMsg('Could not display test notification. Please check system permissions.');
     }
   };
 
@@ -255,7 +294,7 @@ export default function NotificationSettings({
     setErrorMsg('');
     setShowSqlHelp(false);
 
-    // Always save locally and schedule in-browser
+    // Always save locally and schedule in-browser / desktop
     save(NOTIFICATION_KEY, settings);
     scheduleNotifications(settings);
 
@@ -268,6 +307,12 @@ export default function NotificationSettings({
       } catch (err) {
         console.warn('Unsubscribe warning:', err);
       }
+      setStatus('saved');
+      setTimeout(() => setStatus('idle'), 2500);
+      return;
+    }
+
+    if (isDesktop) {
       setStatus('saved');
       setTimeout(() => setStatus('idle'), 2500);
       return;
@@ -303,7 +348,7 @@ export default function NotificationSettings({
 
     setStatus('saved');
     setTimeout(() => setStatus('idle'), 2500);
-  }, [settings, permission, userId, subscribe, unsubscribe]);
+  }, [settings, permission, userId, isDesktop, subscribe, unsubscribe]);
 
   const overlay = 'bg-black/60 backdrop-blur-md';
   const panel = 'bg-surface border-border text-ink';
@@ -333,9 +378,11 @@ export default function NotificationSettings({
                 Notification Reminders
               </h2>
               <p className={`text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
-                {isSubscribed
-                  ? 'Background Web Push active — works when closed'
-                  : 'Receive reminders even when Dhikrly is closed'}
+                {isDesktop
+                  ? 'macOS Native Notification Center active — runs in background'
+                  : isSubscribed
+                    ? 'Background Web Push active — works when closed'
+                    : 'Receive reminders even when Dhikrly is closed'}
               </p>
             </div>
           </div>
@@ -352,45 +399,83 @@ export default function NotificationSettings({
           </button>
         </div>
 
-        {/* Permission banner */}
-        <div
-          className={`mb-5 rounded-2xl border px-4 py-3 text-xs ${
-            permission === 'granted'
-              ? dark
-                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
-                : 'border-emerald-300/50 bg-emerald-50 text-emerald-800'
-              : permission === 'denied'
-                ? dark
-                  ? 'border-red-500/30 bg-red-500/10 text-red-400'
-                  : 'border-red-200 bg-red-50 text-red-600'
-                : dark
-                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
-          }`}
-        >
-          {permission === 'granted' && (
-            <span className="inline-flex items-center gap-2 font-medium">
-              <Check className="h-4 w-4" aria-hidden="true" /> Browser notification permission granted
-            </span>
-          )}
-          {permission === 'denied' && (
-            <span className="inline-flex items-center gap-2 font-medium">
-              <X className="h-4 w-4" aria-hidden="true" /> Notifications blocked — enable in browser/OS settings
-            </span>
-          )}
-          {permission === 'default' && (
-            <div className="flex items-center justify-between gap-3">
-              <span>Allow notifications to receive daily reminders</span>
-              <button
-                type="button"
-                onClick={requestPermission}
-                className="rounded-xl bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950"
-              >
-                Allow
-              </button>
+        {/* macOS Desktop App Background & Login Card */}
+        {isDesktop && (
+          <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs space-y-2.5">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
+                <Apple className="h-4 w-4" />
+                <span>macOS Notification Center Active</span>
+              </div>
+              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+                Native App
+              </span>
             </div>
-          )}
-        </div>
+            <p className="text-[11px] text-ink/80 leading-relaxed">
+              Dhikrly stays running quietly in your macOS Menu Bar when this window is closed. All prayer times and morning/evening dhikr notifications will fire on time with native macOS chimes.
+            </p>
+            <div className="flex items-center justify-between pt-2 border-t border-emerald-500/20">
+              <div>
+                <span className="text-[11px] font-bold text-ink block">Launch at Mac Startup</span>
+                <span className="text-[10px] text-muted block">Starts silently in menu bar on login</span>
+              </div>
+              <Toggle
+                enabled={openAtLogin}
+                onToggle={async () => {
+                  const nextState = !openAtLogin;
+                  setOpenAtLogin(nextState);
+                  if ((window as any).dhikrlyDesktop?.setLoginItemSettings) {
+                    await (window as any).dhikrlyDesktop.setLoginItemSettings({ openAtLogin: nextState });
+                  }
+                }}
+                color="violet"
+                dark={dark}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Browser Permission banner (hidden on native desktop app) */}
+        {!isDesktop && (
+          <div
+            className={`mb-5 rounded-2xl border px-4 py-3 text-xs ${
+              permission === 'granted'
+                ? dark
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
+                  : 'border-emerald-300/50 bg-emerald-50 text-emerald-800'
+                : permission === 'denied'
+                  ? dark
+                    ? 'border-red-500/30 bg-red-500/10 text-red-400'
+                    : 'border-red-200 bg-red-50 text-red-600'
+                  : dark
+                    ? 'border-amber-500/30 bg-amber-500/10 text-amber-300'
+                    : 'border-amber-200 bg-amber-50 text-amber-800'
+            }`}
+          >
+            {permission === 'granted' && (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Check className="h-4 w-4" aria-hidden="true" /> Browser notification permission granted
+              </span>
+            )}
+            {permission === 'denied' && (
+              <span className="inline-flex items-center gap-2 font-medium">
+                <X className="h-4 w-4" aria-hidden="true" /> Notifications blocked — enable in browser/OS settings
+              </span>
+            )}
+            {permission === 'default' && (
+              <div className="flex items-center justify-between gap-3">
+                <span>Allow notifications to receive daily reminders</span>
+                <button
+                  type="button"
+                  onClick={requestPermission}
+                  className="rounded-xl bg-emerald-800 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950"
+                >
+                  Allow
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Morning */}
         <div className="mb-4 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4">

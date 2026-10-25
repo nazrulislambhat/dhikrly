@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, Menu, ipcMain, session } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain, session, Notification, Tray, nativeImage } = require('electron');
 const path = require('path');
 const http = require('http');
 const net = require('net');
@@ -29,10 +29,163 @@ app.commandLine.appendSwitch('disable-background-timer-throttling');
 let mainWindow = null;
 let authWindow = null;
 let serverPort = null;
+let isQuitting = false;
+let tray = null;
 const DEDICATED_PORT = 39482;
 
 const CHROME_USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36';
+
+/**
+ * Show and focus the main window, optionally navigating to a specific URL
+ */
+function showMainWindow(url) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    if (serverPort) createWindow(serverPort);
+    return;
+  }
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  if (url && serverPort) {
+    const targetUrl = url.startsWith('http') ? url : `http://127.0.0.1:${serverPort}${url}`;
+    mainWindow.loadURL(targetUrl);
+  }
+  updateTrayMenu();
+}
+
+/**
+ * Toggle main window visibility from Tray icon
+ */
+function toggleMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    if (serverPort) createWindow(serverPort);
+    return;
+  }
+  if (mainWindow.isVisible()) {
+    mainWindow.hide();
+  } else {
+    mainWindow.show();
+    mainWindow.focus();
+  }
+  updateTrayMenu();
+}
+
+/**
+ * Display a native macOS notification via Notification Center
+ */
+function showNativeNotification({ title, body, icon, url, silent }) {
+  if (!Notification.isSupported()) {
+    return false;
+  }
+
+  const defaultIcon = path.join(__dirname, '..', 'build', 'icon.icns');
+  const notif = new Notification({
+    title: title || 'Dhikrly',
+    body: body || '',
+    icon: icon || defaultIcon,
+    silent: Boolean(silent),
+  });
+
+  notif.on('click', () => {
+    showMainWindow(url);
+  });
+
+  notif.show();
+  return true;
+}
+
+/**
+ * Initialize the macOS Menu Bar Status Item (Tray)
+ */
+function createTray() {
+  if (tray) return;
+
+  const iconPath = path.join(__dirname, 'assets', 'tray-icon.png');
+  const trayIcon = nativeImage.createFromPath(iconPath);
+  trayIcon.setTemplateImage(true);
+
+  tray = new Tray(trayIcon);
+  tray.setToolTip('Dhikrly — Daily Spiritual Sanctuary');
+
+  updateTrayMenu();
+
+  tray.on('click', () => {
+    toggleMainWindow();
+  });
+}
+
+/**
+ * Rebuild the Tray context menu with dynamic state (open/hide, login item)
+ */
+function updateTrayMenu() {
+  if (!tray) return;
+
+  const isWindowVisible = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible();
+  let openAtLogin = false;
+  try {
+    openAtLogin = app.getLoginItemSettings().openAtLogin;
+  } catch {
+    // ignore
+  }
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Dhikrly — Daily Sanctuary',
+      enabled: false,
+    },
+    { type: 'separator' },
+    {
+      label: isWindowVisible ? 'Hide Window' : 'Open Dhikrly',
+      click: () => toggleMainWindow(),
+    },
+    {
+      label: 'Prayer & Adhan Times…',
+      click: () => showMainWindow('/salah'),
+    },
+    {
+      label: 'Notification Settings…',
+      click: () => showMainWindow('/settings'),
+    },
+    { type: 'separator' },
+    {
+      label: 'Start at Login',
+      type: 'checkbox',
+      checked: openAtLogin,
+      click: (menuItem) => {
+        try {
+          app.setLoginItemSettings({
+            openAtLogin: menuItem.checked,
+            openAsHidden: true,
+          });
+        } catch (e) {
+          console.warn('Could not update login item settings:', e);
+        }
+        updateTrayMenu();
+      },
+    },
+    {
+      label: 'Test macOS Notification',
+      click: () => {
+        showNativeNotification({
+          title: 'Dhikrly — Alerts Active 🕌',
+          body: 'Background prayer times & dhikr notifications are running smoothly on your Mac.',
+        });
+      },
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit Dhikrly',
+      accelerator: 'CmdOrCtrl+Q',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+}
 
 // Ensure single app instance
 const gotTheLock = app.requestSingleInstanceLock();
@@ -309,6 +462,16 @@ function createMenu() {
       submenu: [
         { role: 'minimize' },
         { role: 'zoom' },
+        {
+          label: 'Close Window',
+          accelerator: 'CmdOrCtrl+W',
+          click: () => {
+            if (mainWindow) {
+              mainWindow.hide();
+              updateTrayMenu();
+            }
+          },
+        },
         ...(isMac
           ? [
               { type: 'separator' },
@@ -386,8 +549,14 @@ function createWindow(port) {
   const appUrl = `http://127.0.0.1:${port}`;
   mainWindow.loadURL(appUrl);
 
+  const wasOpenedAsHidden =
+    app.getLoginItemSettings().wasOpenedAsHidden || process.argv.includes('--hidden');
+
   mainWindow.once('ready-to-show', () => {
-    mainWindow.show();
+    if (!wasOpenedAsHidden) {
+      mainWindow.show();
+    }
+    updateTrayMenu();
   });
 
   // Intercept new window creations (e.g. window.open)
@@ -417,18 +586,48 @@ function createWindow(port) {
     shell.openExternal(url);
   });
 
+  // Intercept window close to keep Dhikrly running quietly in the background on macOS
+  mainWindow.on('close', (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      mainWindow.hide();
+      updateTrayMenu();
+      return false;
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
     if (authWindow && !authWindow.isDestroyed()) {
       authWindow.close();
       authWindow = null;
     }
+    updateTrayMenu();
   });
 }
+
+app.on('before-quit', () => {
+  isQuitting = true;
+});
 
 app.whenReady().then(async () => {
   session.defaultSession.setUserAgent(CHROME_USER_AGENT);
   createMenu();
+  createTray();
+
+  // Configure Launch at Login by default on macOS packaged app so notifications work even after rebooting
+  try {
+    const currentLogin = app.getLoginItemSettings();
+    if (app.isPackaged && !currentLogin.openAtLogin) {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        openAsHidden: true,
+      });
+      updateTrayMenu();
+    }
+  } catch (e) {
+    console.warn('Could not configure initial login item settings:', e);
+  }
 
   try {
     const port = await startNextServerInProcess();
@@ -440,11 +639,7 @@ app.whenReady().then(async () => {
   }
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      if (serverPort) {
-        createWindow(serverPort);
-      }
-    }
+    showMainWindow();
   });
 });
 
@@ -454,6 +649,7 @@ app.on('window-all-closed', () => {
   }
 });
 
+// IPC: Open external link or auth flow
 ipcMain.on('open-external', (event, url) => {
   if (url) {
     if (isAuthUrl(url)) {
@@ -462,4 +658,38 @@ ipcMain.on('open-external', (event, url) => {
       shell.openExternal(url);
     }
   }
+});
+
+// IPC: Native macOS Notification Center
+ipcMain.handle('show-notification', (event, payload) => {
+  return showNativeNotification(payload || {});
+});
+
+// IPC: macOS Launch at Login settings
+ipcMain.handle('get-login-item-settings', () => {
+  try {
+    return app.getLoginItemSettings();
+  } catch {
+    return { openAtLogin: false };
+  }
+});
+
+ipcMain.handle('set-login-item-settings', (event, { openAtLogin }) => {
+  try {
+    app.setLoginItemSettings({
+      openAtLogin: Boolean(openAtLogin),
+      openAsHidden: true,
+    });
+    updateTrayMenu();
+    return app.getLoginItemSettings();
+  } catch (e) {
+    console.warn('Failed to set login item settings:', e);
+    return { openAtLogin: false };
+  }
+});
+
+// IPC: Show main window
+ipcMain.handle('show-main-window', (event, url) => {
+  showMainWindow(url);
+  return true;
 });
