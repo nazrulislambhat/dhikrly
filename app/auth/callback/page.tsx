@@ -8,6 +8,8 @@ function CallbackHandler() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
+  const [isBrowserHandoff, setIsBrowserHandoff] = useState(false);
+  const [deepLinkUrl, setDeepLinkUrl] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -22,6 +24,41 @@ function CallbackHandler() {
           return;
         }
 
+        const isDesktopApp =
+          typeof window !== 'undefined' && Boolean((window as any).dhikrlyDesktop);
+        const isLocalLoopback =
+          typeof window !== 'undefined' &&
+          (window.location.hostname === '127.0.0.1' ||
+            window.location.hostname === 'localhost' ||
+            window.location.port === '39482');
+
+        // Case 1: External browser (Safari/Chrome) handling OAuth callback for desktop app
+        if (!isDesktopApp && isLocalLoopback) {
+          const searchAndHash = `${window.location.search || ''}${window.location.hash || ''}`;
+          const deepLink = `dhikrly://auth/callback${searchAndHash}`;
+
+          if (isMounted) {
+            setIsBrowserHandoff(true);
+            setDeepLinkUrl(deepLink);
+          }
+
+          // 1. Notify local in-process server to bring Dhikrly to front immediately
+          fetch(`/api/auth/desktop-handoff${searchAndHash}`).catch(() => {});
+
+          // 2. Trigger native macOS protocol scheme
+          window.location.href = deepLink;
+
+          // 3. Attempt to auto-close browser tab
+          setTimeout(() => {
+            try {
+              window.close();
+            } catch {}
+          }, 3000);
+
+          return;
+        }
+
+        // Case 2: Inside the Dhikrly native desktop app or standard web app
         const code = searchParams.get('code');
         if (code) {
           const { error: exchangeError } =
@@ -58,6 +95,34 @@ function CallbackHandler() {
       isMounted = false;
     };
   }, [searchParams, router]);
+
+  if (isBrowserHandoff) {
+    return (
+      <div className="flex flex-col items-center gap-5 text-center max-w-sm w-full p-8 bg-black border border-white/10 rounded-3xl shadow-2xl text-white">
+        <div className="h-16 w-16 rounded-full bg-emerald-500/20 text-emerald-400 grid place-items-center text-3xl font-bold">
+          ✓
+        </div>
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-white">Signed in to Dhikrly</h2>
+          <p className="text-xs text-stone-300 mt-2 leading-relaxed">
+            Authentication was successful. Returning you to the Dhikrly macOS app…
+          </p>
+        </div>
+
+        <a
+          href={deepLinkUrl}
+          className="w-full py-3 px-6 rounded-2xl bg-[#0071e3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2"
+        >
+          <span>Open Dhikrly App</span>
+          <span className="text-xs opacity-80">↗</span>
+        </a>
+
+        <p className="text-[11px] text-stone-400">
+          You can safely close this browser window.
+        </p>
+      </div>
+    );
+  }
 
   if (error) {
     return (

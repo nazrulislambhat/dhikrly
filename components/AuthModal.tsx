@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
 
@@ -12,7 +12,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ dark, onClose }: AuthModalProps) {
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } =
+  const { user, signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } =
     useAuth();
 
   const [view, setView] = useState<AuthView>('signin');
@@ -22,6 +22,14 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const isDesktop = typeof window !== 'undefined' && Boolean((window as any).dhikrlyDesktop);
+
+  useEffect(() => {
+    if (user) {
+      onClose();
+    }
+  }, [user, onClose]);
 
   const clearMessages = () => { setError(''); setSuccess(''); };
 
@@ -136,8 +144,27 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
               ) : (
                 <GoogleIcon />
               )}
-              {googleLoading ? 'Redirecting…' : 'Continue with Google'}
+              {googleLoading
+                ? isDesktop
+                  ? 'Opening your default browser…'
+                  : 'Redirecting…'
+                : 'Continue with Google'}
             </button>
+
+            {googleLoading && isDesktop && (
+              <div className="mb-4 -mt-2 p-3 rounded-xl border border-sky-500/20 bg-sky-500/10 text-center">
+                <p className="text-[11px] text-sky-400 font-medium leading-relaxed">
+                  Sign in in your default browser. Dhikrly will log you in and return here automatically.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setGoogleLoading(false)}
+                  className="mt-1.5 text-[10px] text-stone-400 hover:text-stone-200 underline"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
 
             {/* Divider */}
             <div className={`mb-4 flex items-center gap-3 ${mutedText}`}>

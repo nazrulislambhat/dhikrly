@@ -7,6 +7,14 @@
     "output": "dist",
     "buildResources": "build"
   },
+  "protocols": [
+    {
+      "name": "Dhikrly",
+      "schemes": [
+        "dhikrly"
+      ]
+    }
+  ],
   "files": [
     "electron/**/*",
     "package.json"

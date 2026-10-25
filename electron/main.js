@@ -9,6 +9,15 @@ if (app.setName) {
   app.setName('Dhikrly');
 }
 
+// ── Register custom protocol scheme 'dhikrly://' ──
+if (process.defaultApp) {
+  if (process.argv.length >= 2) {
+    app.setAsDefaultProtocolClient('dhikrly', process.execPath, [path.resolve(process.argv[1])]);
+  }
+} else {
+  app.setAsDefaultProtocolClient('dhikrly');
+}
+
 // ── Protect process.title from being overwritten by Next.js start-server ──
 // Next.js sets `process.title = "next-server (v16.1.7)"` which corrupts the macOS menu bar title.
 let appTitle = 'Dhikrly';
@@ -38,17 +47,17 @@ app.commandLine.appendSwitch('enable-features', 'VaapiVideoDecoder,CanvasOopRast
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 
 let mainWindow = null;
-let authWindow = null;
 let serverPort = null;
 let isQuitting = false;
 let tray = null;
+let pendingDeepLinkUrl = null;
 const DEDICATED_PORT = 39482;
 
 const CHROME_USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36';
 
 /**
- * Show and focus the main window, optionally navigating to a specific URL
+ * Show and focus the main window, bringing it to the front on macOS
  */
 function showMainWindow(url) {
   if (!mainWindow || mainWindow.isDestroyed()) {
@@ -56,6 +65,9 @@ function showMainWindow(url) {
     return;
   }
   if (mainWindow.isMinimized()) mainWindow.restore();
+  if (process.platform === 'darwin') {
+    app.focus({ steal: true });
+  }
   mainWindow.show();
   mainWindow.focus();
   if (url && serverPort) {
@@ -64,6 +76,43 @@ function showMainWindow(url) {
   }
   updateTrayMenu();
 }
+
+/**
+ * Handle custom scheme deep links (dhikrly://auth/callback?code=...)
+ */
+function handleDeepLink(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return;
+  try {
+    const normalized = rawUrl.replace(/^dhikrly:\/\//i, 'http://localhost/');
+    const parsed = new URL(normalized);
+
+    let targetPath = parsed.pathname || '';
+    if (!targetPath.startsWith('/')) targetPath = '/' + targetPath;
+
+    const fullTarget = `${targetPath}${parsed.search || ''}${parsed.hash || ''}`;
+    showMainWindow(fullTarget);
+  } catch (err) {
+    console.warn('Failed to parse deep link URL:', rawUrl, err);
+    showMainWindow();
+  }
+}
+
+// macOS deep link event listener
+app.on('open-url', (event, url) => {
+  event.preventDefault();
+  if (app.isReady() && mainWindow && serverPort) {
+    handleDeepLink(url);
+  } else {
+    pendingDeepLinkUrl = url;
+  }
+});
+
+// In-process handoff bridge for local Next.js server requests
+global.__dhikrlyHandoff = (searchAndHash) => {
+  if (serverPort) {
+    showMainWindow(`/auth/callback${searchAndHash || ''}`);
+  }
+};
 
 /**
  * Toggle main window visibility from Tray icon
@@ -203,81 +252,15 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (event, commandLine) => {
     showMainWindow();
-  });
-}
-
-/**
- * Check if a URL belongs to OAuth / Authentication flow
- */
-function isAuthUrl(rawUrl) {
-  try {
-    const u = new URL(rawUrl);
-    const host = u.hostname.toLowerCase();
-    const pathname = u.pathname.toLowerCase();
-    return (
-      host.endsWith('supabase.co') ||
-      host === 'accounts.google.com' ||
-      (host.endsWith('google.com') && (pathname.includes('/auth') || pathname.includes('/signin') || pathname.includes('/oauth')))
+    const deepLink = commandLine?.find(
+      (arg) => typeof arg === 'string' && arg.startsWith('dhikrly://')
     );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Handle OAuth login in a dedicated modal window with clean Chrome user agent
- */
-function handleOAuth(authUrl) {
-  if (authWindow && !authWindow.isDestroyed()) {
-    authWindow.focus();
-    authWindow.loadURL(authUrl);
-    return;
-  }
-
-  authWindow = new BrowserWindow({
-    width: 520,
-    height: 700,
-    parent: mainWindow || undefined,
-    modal: true,
-    title: 'Sign in with Google — Dhikrly',
-    backgroundColor: '#0a0d14',
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-      sandbox: true,
-      spellcheck: false,
-    },
-  });
-
-  authWindow.webContents.setUserAgent(CHROME_USER_AGENT);
-
-  const checkRedirect = (event, targetUrl) => {
-    if (
-      targetUrl.startsWith(`http://127.0.0.1:${serverPort}/auth/callback`) ||
-      targetUrl.startsWith(`http://localhost:${serverPort}/auth/callback`)
-    ) {
-      event.preventDefault();
-      if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.loadURL(targetUrl);
-        mainWindow.focus();
-      }
-      if (authWindow && !authWindow.isDestroyed()) {
-        authWindow.close();
-      }
-      authWindow = null;
+    if (deepLink) {
+      handleDeepLink(deepLink);
     }
-  };
-
-  authWindow.webContents.on('will-redirect', checkRedirect);
-  authWindow.webContents.on('will-navigate', checkRedirect);
-
-  authWindow.on('closed', () => {
-    authWindow = null;
   });
-
-  authWindow.loadURL(authUrl);
 }
 
 /**
@@ -583,10 +566,6 @@ function createWindow(port) {
     if (url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost')) {
       return { action: 'allow' };
     }
-    if (isAuthUrl(url)) {
-      handleOAuth(url);
-      return { action: 'deny' };
-    }
     shell.openExternal(url);
     return { action: 'deny' };
   });
@@ -594,11 +573,6 @@ function createWindow(port) {
   // Intercept top-level navigations (e.g. location.href = ...)
   mainWindow.webContents.on('will-navigate', (event, url) => {
     if (url.startsWith(`http://127.0.0.1:${port}`) || url.startsWith(`http://localhost:${port}`)) {
-      return;
-    }
-    if (isAuthUrl(url)) {
-      event.preventDefault();
-      handleOAuth(url);
       return;
     }
     event.preventDefault();
@@ -617,10 +591,6 @@ function createWindow(port) {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
-    if (authWindow && !authWindow.isDestroyed()) {
-      authWindow.close();
-      authWindow = null;
-    }
     updateTrayMenu();
   });
 }
@@ -651,6 +621,10 @@ app.whenReady().then(async () => {
   try {
     const port = await startNextServerInProcess();
     createWindow(port);
+    if (pendingDeepLinkUrl) {
+      handleDeepLink(pendingDeepLinkUrl);
+      pendingDeepLinkUrl = null;
+    }
   } catch (err) {
     console.error('Failed to start in-process Next.js server:', err);
     app.quit();
@@ -668,14 +642,10 @@ app.on('window-all-closed', () => {
   }
 });
 
-// IPC: Open external link or auth flow
+// IPC: Open external link in user's default system browser
 ipcMain.on('open-external', (event, url) => {
   if (url) {
-    if (isAuthUrl(url)) {
-      handleOAuth(url);
-    } else {
-      shell.openExternal(url);
-    }
+    shell.openExternal(url);
   }
 });
 

@@ -305,8 +305,8 @@ npm run electron:dev
 - **Clean Menu Bar & Branding**:
   Next.js's default server renaming behavior is intercepted by freezing `process.title = 'Dhikrly'` via `Object.defineProperty`. The macOS top menu bar cleanly displays **Dhikrly**, with native keyboard shortcuts (`Cmd+,` for Settings, `Cmd+R` for reload, and `Cmd+Q` to quit).
 
-- **Seamless In-App Google OAuth**:
-  Resolves external browser redirect issues. When signing in with Google, an in-app OAuth sheet opens with an authentic Chrome User-Agent (preventing Google's 403 `disallowed_useragent`), catches the Supabase redirect, and processes the PKCE exchange client-side in [`app/auth/callback/page.tsx`](file:///Users/nazrul/code/dhikrly/app/auth/callback/page.tsx), instantly saving credentials into `localStorage`.
+- **RFC 8252-Compliant System Browser Google OAuth & Protocol Return (`dhikrly://`)**:
+  Google strictly blocks embedded Electron webviews with *"Couldn’t sign you in: This browser or app may not be secure"*. Dhikrly natively routes Google authentication to your default system browser (Safari, Chrome, Arc, etc.) via `shell.openExternal`. Upon successful sign-in, the browser automatically hands off the authentication code back to the native Dhikrly macOS app using the registered `dhikrly://auth/callback` custom URL scheme and local loopback handoff bridge, instantly bringing Dhikrly back into focus and establishing your session.
 
 - **Origin-Pinned Persistence (`127.0.0.1:39482`)**:
   Local storage and IndexedDB caches are strictly origin- and port-scoped. By pinning the server to port `39482`, all prayer logs, adhkār counters, audio bookmarks, and custom du'as persist reliably across launches.
