@@ -49,7 +49,7 @@ fi
 
 # 4. Package with electron-builder
 echo "→ 4/5 Packaging macOS app and generating .dmg installer..."
-npx electron-builder --mac dmg --arm64
+npx electron-builder --mac dmg --arm64 --publish never
 
 # 5. Make DMG downloadable inside the web application
 echo "→ 5/5 Staging DMG for downloadable distribution..."
