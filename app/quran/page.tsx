@@ -99,16 +99,28 @@ interface MushafPageResponse {
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 
 async function fetchQuran<T>(query: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/api/quran?${query}`, { signal });
-  const result = (await response.json()) as T | { error?: string };
-  if (!response.ok) {
-    const message =
-      typeof result === 'object' && result && 'error' in result
-        ? result.error
-        : 'Could not load Quran data.';
-    throw new Error(message);
+  try {
+    const response = await fetch(`/api/quran?${query}`, { signal });
+    let result: unknown;
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error('Invalid response from server.');
+    }
+    if (!response.ok) {
+      const message =
+        typeof result === 'object' && result && 'error' in result
+          ? (result as { error: string }).error
+          : 'Could not load Quran data.';
+      throw new Error(message);
+    }
+    return result as T;
+  } catch (err) {
+    if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      throw err;
+    }
+    throw err;
   }
-  return result as T;
 }
 
 function languageName(code: string) {

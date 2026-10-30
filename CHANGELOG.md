@@ -1,0 +1,85 @@
+# Changelog
+
+All notable changes to Dhikrly are documented in this file and synchronized with [`public/changelog.json`](file:///Users/nazrul/code/dhikrly/public/changelog.json).
+
+---
+
+## [2.4.2] - 2026-10-30
+
+### Added
+- **Khushū‘ Flow Instant Batch Completion**: Added a 1-tap "Complete All" action button for high-count adhkār and du‘ās (100× and 1000×) on both the central Rosary disc and the quick-action pill strip.
+- **Dhikr Flow Keyboard Shortcut (<kbd>C</kbd>)**: Complete 100× and 1000× repetitions with a single key press without needing repeated taps.
+- **Authentic Apple Vector Branding**: Added pixel-perfect Apple vector icon component ([`components/AppleIcon.tsx`](file:///Users/nazrul/code/dhikrly/components/AppleIcon.tsx)) across macOS download banners, notification settings, and the multi-platform download hub.
+
+### Improved
+- **Settings Dynamic Island Floating Sync Pill**: Redesigned the bulky full-width sticky footer into a compact, responsive floating glass Dynamic Island pill centered at the viewport bottom with live saving spinner and mirrored desktop header status.
+- **Resolved Insights & Ṣalāh Analytics Crash**: Fixed client-side exception when clicking the "Ṣalāh Analytics" tab in `/insights` caused by unmounted state calculations and missing prayer labels (`PRAYER_LABELS[p]?.en` object child bug).
+- **Eliminated React Hydration Warnings**: Resolved 6 Next.js hydration mismatches on the Insights page with `suppressHydrationWarning` and safe client mount guards.
+- **Supabase Offline Safety & Token Refresh Silencing**: Disabled background token refresh, session persistence, and URL detection when Supabase is unconfigured, purging stale auth tokens and intercepting placeholder domain network calls (`net::ERR_NAME_NOT_RESOLVED` and `TypeError: Failed to fetch at installHook.js`).
+- **Data Robustness & Sanitization**: Guarded [`lib/salahStorage.ts`](file:///Users/nazrul/code/dhikrly/lib/salahStorage.ts) (`normalizeDayLog`) and [`lib/quranTracker.ts`](file:///Users/nazrul/code/dhikrly/lib/quranTracker.ts) (`computeQuranStats`) against null, corrupt, or undefined `localStorage` entries.
+- **React 19 Recharts Compatibility**: Overrode `react-is@^19.3.1` in package dependencies to prevent chart rendering failures under React 19.
+- **Service Worker Localhost Bypass**: Prevented service worker interference and offline caching on localhost and Next.js hot-reload chunks during local development.
+
+### Removed
+- Removed legacy full-width sticky footer bar in Settings in favor of the floating Dynamic Island sync pill.
+
+---
+
+## [2.4.1] - 2026-10-25
+
+### Added
+- **Official Apple macOS Application (.dmg Installer)**: Standalone desktop release packaged with Electron and self-contained Next.js runtime, featuring native traffic lights, macOS application menus, and one-click drag-to-Applications installation.
+- **Direct In-App macOS Download Hub (`/download`)**: Upgraded the macOS card to provide immediate one-click `.dmg` downloading with interactive step-by-step setup guides.
+- **Native Window Drag Regions**: Smooth window repositioning with designated top-header drag region and non-drag interactive controls.
+- **Full Native Desktop Auto-Updater**: Background update downloader via `electron-updater` with Tray menu status, in-app update banner integration, and 1-click restart-and-install.
+- **Chrome on Android Theme Color**: Configured dual light/dark adaptive meta theme-color tags and pre-hydration matching to seamlessly tint the Android mobile address bar.
+
+### Improved
+- **In-Process Server Architecture (Eliminated Bouncing Dock Terminal)**: Executed Next.js server directly in-process within Electron's main thread in 43ms, completely removing background child processes and eliminating the bouncing terminal Dock icon.
+- **macOS Metal & GPU Hardware Acceleration**: Enabled zero-copy GPU rasterization, Metal canvas acceleration, and 60/120 FPS ProMotion display optimization to eliminate interface lag.
+- **Compositor & Blur Layer Promotion**: Promoted frosted-glass navigation bars to dedicated GPU hardware layers using `transform: translateZ(0)` to eliminate scrolling stutter.
+- **System Default Browser Google OAuth & Deep Link Protocol Return (`dhikrly://`)**: Resolved Google's OAuth webview security blocker; authentication opens the system default browser, cleanly redirects back via `dhikrly://`, and completes PKCE session exchange into native app storage.
+- **Fixed macOS Notification Center & Authentic App Icon**: Packaged 512×512 PNG, registered `appUserModelId`, and auto-approved notification permissions for reliable alert display with the official mosque icon.
+- **macOS Native Geolocation & System Prompt**: Configured `NSLocationWhenInUseUsageDescription` in Info.plist for accurate prayer time location authorization.
+- **OS-Level macOS Detection for .dmg Announcement Banner**: Refined device detection to strictly display the Mac app banner on macOS desktop browsers while hiding on other platforms and inside the DMG itself.
+- **Restored Native macOS App Title & Settings Menu**: Removed `next-server (16.1.7)` title from top menu bar and added native "Settings…" (<kbd>⌘,</kbd>) shortcut.
+- **Persistent Local Storage & Dedicated Port**: Pinned desktop server to port 39482 for seamless data persistence across app restarts.
+- **Bypassed Service Worker in Desktop Mode**: Disabled PWA service worker caching on localhost to prevent proxy contention and request latency.
+
+---
+
+## [2.4.0] - 2026-10-23
+
+### Added
+- **Live App Accent Theme Engine**: Dynamic 6-color palette (Sacred Emerald, Sunset Amber, Oasis Teal, Sapphire Sky, Damask Rose, Night Amethyst) that updates CSS root variables in real time.
+- **User Profile Photo Fetch & Upload**: Google/OAuth avatar sync, client-side canvas compression (<35KB), and custom image URLs.
+- **Modern Monogram Initials Avatar**: Brand-accented monogram initials when no custom photo is provided.
+- **Qur’an Hifz Memorization Recall Mode**: Veiling toggle that blurs upcoming verses in the reader until tapped.
+- **Audio Repeat & Loop Presets**: Loop verses 1×, 3×, 5×, 10× for memorization review.
+- **Pre-Prayer Warning Timers**: Configure reminder alerts 5, 10, or 15 minutes before Azan time.
+- **Makrooh (Prohibited) Times Protection**: Alert guard against praying during forbidden windows (Sunrise, Zenith Zawāl, Sunset).
+- **Dhikr Ergonomics & Haptics**: Vibration intensity settings, acoustic bead clicks, and full-screen tap counter.
+- **Live Storage Diagnostics & Data Inspector**: Live counters for adhkār, streaks, bookmarks, prayer days, and byte usage.
+- **Complete JSON Backup Import & Restore**: Full data sovereignty for cross-device migration.
+- **Sunni Fiqh Library & Book Recommendations (`/books`)**: Curated jurisprudence works across the 4 Sunni Madhhabs with verified purchase links.
+- **Dedicated Multi-Platform Download & PWA Hub (`/download`)**: Showcase for native Apple iOS, Android, macOS, and PWA installation guides.
+
+---
+
+## [2.3.0] - 2026-10-16
+
+### Added
+- **Dhikrly Pro Architecture & Modal**: Type-safe pro tiers, preview modal, Halal Khidmah covenant, and offline test voucher engine.
+- **Dhikrly Pro Feature Pipeline Hub (`/pro`)**: Comprehensive roadmap showcasing upcoming features.
+- **Makrooh (Prohibited) Prayer Clocks**: Shurūq, Zawāl, and Ghurūb times with live countdowns on the Salah tracker.
+- **Live Geolocation Nearby Masjid Finder (`/masjids`)**: GPS-powered mosque locator with interactive radar sweep and Google Maps navigation.
+- **Regional Purchasing Power Parity (PPP) Pricing**: Localized Indian Rupee (₹) pricing with automatic country detection.
+
+---
+
+## [2.0.0] - 2026-10-16
+
+### Added
+- **Offline Qur’an Catalog**: All 114 Surahs pre-bundled locally with instant search and multi-provider audio fallbacks.
+- **Cloud Sync**: Supabase PostgreSQL cloud sync with multi-device synchronization.
+- **Continuous 360° Qibla Compass**: Liquid EMA damping and tilt compensation.

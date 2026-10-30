@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Apple, Download, ChevronRight, X } from 'lucide-react';
+import { Download, ChevronRight, X } from 'lucide-react';
+import AppleIcon from '@/components/AppleIcon';
 
 const BANNER_EXPIRY = new Date('2026-11-02T23:59:59Z').getTime();
 const DISMISS_KEY = 'dhikrly_macos_banner_dismissed_v1';
@@ -84,7 +85,7 @@ export default function MacAppBanner() {
         {/* Left: Apple Icon & Announcement Text */}
         <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1d1d1f] border border-[#3a3a3c] text-white shadow-xs">
-            <Apple className="h-4 w-4 fill-current text-white" aria-hidden="true" />
+            <AppleIcon className="h-4 w-4 text-white" aria-hidden="true" />
           </span>
           <p className="truncate text-[12px] sm:text-[13px] tracking-tight leading-snug">
             <strong className="font-semibold text-white mr-1.5">

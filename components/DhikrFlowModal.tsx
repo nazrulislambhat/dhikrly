@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   X,
   Volume2,
@@ -13,6 +13,7 @@ import {
   BookOpen,
   ArrowRight,
   Check,
+  CheckCheck,
 } from 'lucide-react';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
@@ -64,6 +65,25 @@ export default function DhikrFlowModal({
         ? currentDua.count
         : 1;
   }, [currentDua]);
+
+  const isLargeCount = useMemo(() => {
+    if (!currentDua) return false;
+    if (targetCount >= 100) return true;
+    if (typeof currentDua.count === 'string') {
+      return /100|1000/.test(currentDua.count);
+    }
+    return false;
+  }, [currentDua, targetCount]);
+
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
+
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current) {
+        clearTimeout(advanceTimerRef.current);
+      }
+    };
+  }, []);
 
   const isCurrentChecked = currentDua ? !!checked[currentDua.id] : false;
   const [tapCount, setTapCount] = useState<number>(isCurrentChecked ? targetCount : 0);
@@ -133,10 +153,10 @@ export default function DhikrFlowModal({
         } catch {}
       }
       // Gentle auto-advance to next unfinished dua after brief celebratory pause
-      const timeout = setTimeout(() => {
+      if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = setTimeout(() => {
         handleNext();
       }, 550);
-      return () => clearTimeout(timeout);
     } else {
       if (soundEnabled) playCheck();
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -146,6 +166,31 @@ export default function DhikrFlowModal({
       }
     }
   }, [currentDua, tapCount, targetCount, soundEnabled, isCurrentChecked, onToggle, handleNext]);
+
+  const handleCompleteAll = useCallback(() => {
+    if (!currentDua) return;
+
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current);
+    }
+
+    setTapCount(targetCount);
+
+    if (soundEnabled) playComplete();
+    if (!isCurrentChecked) {
+      onToggle(currentDua.id, false);
+    }
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate([30, 40, 50]);
+      } catch {}
+    }
+
+    // Gentle auto-advance to next unfinished dua after brief celebratory pause
+    advanceTimerRef.current = setTimeout(() => {
+      handleNext();
+    }, 600);
+  }, [currentDua, targetCount, soundEnabled, isCurrentChecked, onToggle, handleNext]);
 
   const handleResetCount = useCallback(() => {
     if (!currentDua) return;
@@ -172,6 +217,9 @@ export default function DhikrFlowModal({
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrev();
+      } else if (e.key.toLowerCase() === 'c' && isLargeCount && tapCount < targetCount) {
+        e.preventDefault();
+        handleCompleteAll();
       }
     };
 
@@ -375,8 +423,8 @@ export default function DhikrFlowModal({
                 {currentDua.title}
               </h1>
 
-              {/* Audio Listen Pill */}
-              <div className="mt-2 mb-5">
+              {/* Audio Listen Pill & Quick Actions */}
+              <div className="mt-2 mb-5 flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={handleAudioToggle}
@@ -398,6 +446,18 @@ export default function DhikrFlowModal({
                     </>
                   )}
                 </button>
+
+                {isLargeCount && tapCount < targetCount && (
+                  <button
+                    type="button"
+                    onClick={handleCompleteAll}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-light hover:bg-primary text-primary hover:text-white px-3.5 py-1.5 text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                    title={`Complete all ${targetCount} recitations at once`}
+                  >
+                    <CheckCheck className="h-3.5 w-3.5" />
+                    <span>Complete All ({targetCount}×)</span>
+                  </button>
+                )}
               </div>
 
               {/* Sacred Arabic Text Card with Calligraphy Accent */}
@@ -482,6 +542,19 @@ export default function DhikrFlowModal({
                   </span>
                 </div>
               </button>
+
+              {/* Complete All for 100x / 1000x duas */}
+              {isLargeCount && tapCount < targetCount && (
+                <button
+                  type="button"
+                  onClick={handleCompleteAll}
+                  className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary-light hover:bg-primary text-primary hover:text-white px-4 py-1.5 text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer"
+                  title={`Complete all ${targetCount} recitations at once`}
+                >
+                  <CheckCheck className="h-3.5 w-3.5" />
+                  <span>Complete all ({targetCount}×)</span>
+                </button>
+              )}
 
               <div className="mt-1.5 flex items-center gap-2 text-[10px] text-muted">
                 <span>Tap or press [Space]</span>

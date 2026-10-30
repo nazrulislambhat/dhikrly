@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import {
-  Apple,
   BellRing,
   Check,
   Copy,
@@ -14,6 +13,7 @@ import {
   AlertCircle,
   HelpCircle,
 } from 'lucide-react';
+import AppleIcon from '@/components/AppleIcon';
 import { load, save, NOTIFICATION_KEY } from '@/lib/storage';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import type { NotifSettings } from '@/types';
@@ -404,7 +404,7 @@ export default function NotificationSettings({
           <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
-                <Apple className="h-4 w-4" />
+                <AppleIcon className="h-4 w-4" />
                 <span>macOS Notification Center Active</span>
               </div>
               <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">

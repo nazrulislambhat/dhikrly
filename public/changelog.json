@@ -1,6 +1,28 @@
 {
-  "current": "2.4.1",
+  "current": "2.4.2",
   "releases": [
+    {
+      "version": "2.4.2",
+      "date": "2026-10-30",
+      "title": "Khushū‘ Batch Completion, Settings Dynamic Island Pill, Insights & Salah Analytics Hardening, Supabase Offline Safety & Apple Vector Branding",
+      "added": [
+        "Khushū‘ Flow Instant Batch Completion — added a 1-tap 'Complete All' button for 100× and 1000× high-count adhkār and du‘ās on both the central Rosary disc and quick action pill strip",
+        "Dhikr Flow Keyboard Shortcut (C) — added instant batch completion via the 'C' key to complete all repetitions without requiring hundreds of manual clicks",
+        "Authentic Apple Vector Branding — introduced pixel-perfect vector Apple logo component across the macOS download banner, multi-platform download hub (/download), and notification settings"
+      ],
+      "improved": [
+        "Settings Dynamic Island Floating Sync Pill — redesigned the heavy bottom sync bar into an elegant, compact floating glass pill with live saving spinner, backdrop blur, and mirrored desktop header status",
+        "Resolved Insights & Ṣalāh Analytics Crash — fixed client-side exception when clicking the 'Ṣalāh Analytics' tab caused by unmounted state calculations and missing prayer labels (PRAYER_LABELS[p]?.en object child bug)",
+        "Eliminated React Hydration Warnings — resolved 6 hydration mismatches on the Insights page with suppressHydrationWarning and safe client mount guards",
+        "Supabase Offline Safety & Token Refresh Silencing — disabled auto-refresh and session persistence when unconfigured, purging stale auth tokens and intercepting placeholder domain fetches to prevent net::ERR_NAME_NOT_RESOLVED and installHook.js errors",
+        "Robust Data Sanitization — protected salahStorage.ts and quranTracker.ts against corrupt, null, or undefined localStorage entries",
+        "React 19 Recharts Compatibility — pinned react-is@^19.3.1 override to eliminate chart rendering crashes under React 19",
+        "Service Worker Localhost Bypass — prevented service worker interference and offline caching on localhost and Next.js hot-reload chunks during local development"
+      ],
+      "removed": [
+        "Removed legacy full-width sticky footer bar in Settings in favor of the floating Dynamic Island sync pill"
+      ]
+    },
     {
       "version": "2.4.1",
       "date": "2026-10-25",

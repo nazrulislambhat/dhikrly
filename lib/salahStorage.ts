@@ -40,13 +40,39 @@ export function emptyDay(date: string): DayLog {
   };
 }
 
+export function normalizeDayLog(log: Partial<DayLog> | null | undefined, date: string): DayLog {
+  const empty = emptyDay(date);
+  if (!log || typeof log !== 'object') return empty;
+  return {
+    ...empty,
+    ...log,
+    date: log.date || date,
+    prayers: {
+      ...empty.prayers,
+      ...(log.prayers && typeof log.prayers === 'object' ? log.prayers : {}),
+    },
+    sunnah: {
+      ...empty.sunnah,
+      ...(log.sunnah && typeof log.sunnah === 'object' ? log.sunnah : {}),
+    },
+    tahajjud: {
+      ...empty.tahajjud,
+      ...(log.tahajjud && typeof log.tahajjud === 'object' ? log.tahajjud : {}),
+    },
+    nafl: {
+      ...empty.nafl,
+      ...(log.nafl && typeof log.nafl === 'object' ? log.nafl : {}),
+    },
+  };
+}
+
 export function getAllLogs(): Record<string, DayLog> {
   return loadSalah<Record<string, DayLog>>(LOG_KEY, {});
 }
 
 export function getDayLog(date: string): DayLog {
   const all = getAllLogs();
-  return all[date] ?? emptyDay(date);
+  return normalizeDayLog(all[date], date);
 }
 
 export function saveDayLog(log: DayLog): void {
@@ -190,7 +216,8 @@ export function saveLocalMasjidSettings(localMasjid: LocalMasjidSettings | null)
   saveLocalMasjidsList([item], item.id);
 }
 
-export function computeDayScore(log: DayLog): number {
+export function computeDayScore(log?: DayLog | null): number {
+  if (!log || !log.prayers || typeof log.prayers !== 'object') return 0;
   const prayers = Object.values(log.prayers);
   const prayed = prayers.filter(p => isPrayed(p)).length;
   return prayed / 5;
@@ -203,7 +230,7 @@ export function getRecentLogs(days: number): DayLog[] {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const key = d.toISOString().slice(0, 10);
-    result.push(all[key] ?? emptyDay(key));
+    result.push(normalizeDayLog(all[key], key));
   }
   return result;
 }

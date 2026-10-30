@@ -1,0 +1,99 @@
+import { describe, it, expect, vi } from 'vitest';
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
+import { computeDayScore, normalizeDayLog, emptyDay } from './salahStorage';
+import { computeQuranStats } from './quranTracker';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => {}, replace: () => {} }),
+  usePathname: () => '/insights',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+describe('Insights and Salah robustness', () => {
+  it('safely handles missing or corrupt prayers in computeDayScore', () => {
+    expect(computeDayScore(undefined)).toBe(0);
+    expect(computeDayScore(null)).toBe(0);
+    expect(computeDayScore({} as any)).toBe(0);
+    expect(computeDayScore({ date: '2026-10-29', prayers: null as any } as any)).toBe(0);
+    expect(computeDayScore({ date: '2026-10-29', prayers: undefined as any } as any)).toBe(0);
+
+    const validDay = emptyDay('2026-10-29');
+    validDay.prayers.fajr = 'prayed';
+    validDay.prayers.dhuhr = 'jamah';
+    expect(computeDayScore(validDay)).toBe(2 / 5);
+  });
+
+  it('normalizes partial or corrupted DayLog entries', () => {
+    const normalized = normalizeDayLog({ date: '2026-10-28' } as any, '2026-10-28');
+    expect(normalized.date).toBe('2026-10-28');
+    expect(normalized.prayers).toBeDefined();
+    expect(normalized.prayers.fajr).toBeNull();
+    expect(normalized.sunnah).toBeDefined();
+    expect(normalized.tahajjud).toBeDefined();
+  });
+
+  it('safely handles missing or invalid arrays in computeQuranStats', () => {
+    const stats = computeQuranStats({
+      completedSurahs: undefined as any,
+      logs: undefined as any,
+      updatedAt: '',
+    });
+    expect(stats.completedSurahsCount).toBe(0);
+    expect(stats.dailyTrend.length).toBeGreaterThan(0);
+  });
+
+  it('renders InsightsPage with corrupt or realistic localStorage without throwing', async () => {
+    const store: Record<string, string> = {
+      salah_log_v1: JSON.stringify({
+        '2026-10-28': {
+          date: '2026-10-28',
+        },
+      }),
+    };
+
+    (global as any).window = {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => true,
+      localStorage: {
+        getItem: (key: string) => store[key] || null,
+        setItem: (key: string, val: string) => { store[key] = val; },
+        removeItem: (key: string) => { delete store[key]; },
+      },
+      location: { origin: 'http://localhost:3000' },
+    };
+    (global as any).localStorage = (global.window as any).localStorage;
+    (global as any).document = {
+      documentElement: {
+        classList: {
+          toggle: () => {},
+        },
+      },
+    };
+
+    const InsightsPage = (await import('@/app/insights/page')).default;
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage));
+    expect(html).toContain('Spiritual Insights');
+  });
+
+  it('renders Salah Analytics tab (prayers tab) cleanly with BarChart and metrics', async () => {
+    const InsightsPage = (await import('@/app/insights/page')).default;
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'prayers' } as any));
+    expect(html).toContain('Prayer-by-Prayer Fulfillment');
+    expect(html).toContain('Personalized Spiritual Guidance');
+  });
+
+  it('renders Quran Tracker tab cleanly with BarChart and grid', async () => {
+    const InsightsPage = (await import('@/app/insights/page')).default;
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'quran' } as any));
+    expect(html).toContain('Qur’an Journey &amp; Reading Tracker');
+    expect(html).toContain('Daily Ayahs Read');
+  });
+
+  it('renders Milestones tab cleanly', async () => {
+    const InsightsPage = (await import('@/app/insights/page')).default;
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'milestones' } as any));
+    expect(html).toContain('Spiritual Milestones &amp; Badges');
+  });
+});

@@ -247,6 +247,7 @@ export default function SettingsPage() {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const [customUrlInput, setCustomUrlInput] = useState('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -387,46 +388,51 @@ export default function SettingsPage() {
   };
 
   const handleProfileSave = async () => {
+    setIsSaving(true);
     setStatusMessage('');
     setErrorMessage('');
-    save(PROFILE_KEY, profile);
-    saveSalahSettings(salahSettings);
-    save(QURAN_SETTINGS_KEY, quranSettings);
+    try {
+      save(PROFILE_KEY, profile);
+      saveSalahSettings(salahSettings);
+      save(QURAN_SETTINGS_KEY, quranSettings);
 
-    if (user) {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          avatar_url: profile.avatarUrl || null,
-          full_name: profile.displayName.trim(),
-          accent_color: profile.accentColor,
-          niyyah: profile.niyyah.trim(),
-          madhhab: profile.madhhab,
-          city: profile.city.trim(),
-          country: profile.country.trim(),
-          hijri_offset: profile.hijriOffset,
-          daily_dhikr_goal: profile.dailyDhikrGoal,
-          daily_quran_goal: profile.dailyQuranGoal,
-          clock_format: profile.clockFormat,
-          quran_reciter: profile.quranReciter,
-          arabic_font_size: profile.arabicFontSize,
-          haptic_enabled: profile.hapticEnabled,
-        },
-      });
+      if (user) {
+        const { error } = await supabase.auth.updateUser({
+          data: {
+            avatar_url: profile.avatarUrl || null,
+            full_name: profile.displayName.trim(),
+            accent_color: profile.accentColor,
+            niyyah: profile.niyyah.trim(),
+            madhhab: profile.madhhab,
+            city: profile.city.trim(),
+            country: profile.country.trim(),
+            hijri_offset: profile.hijriOffset,
+            daily_dhikr_goal: profile.dailyDhikrGoal,
+            daily_quran_goal: profile.dailyQuranGoal,
+            clock_format: profile.clockFormat,
+            quran_reciter: profile.quranReciter,
+            arabic_font_size: profile.arabicFontSize,
+            haptic_enabled: profile.hapticEnabled,
+          },
+        });
 
-      if (error) {
-        setErrorMessage(error.message);
-        return;
+        if (error) {
+          setErrorMessage(error.message);
+          return;
+        }
       }
-    }
 
-    // Notify other components (e.g. UserMenu)
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new Event('dhikrly:profile-updated'));
-    }
+      // Notify other components (e.g. UserMenu)
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:profile-updated'));
+      }
 
-    setHasUnsavedChanges(false);
-    setStatusMessage('All settings saved successfully across device and cloud!');
-    setTimeout(() => setStatusMessage(''), 3500);
+      setHasUnsavedChanges(false);
+      setStatusMessage('All settings saved successfully across device and cloud!');
+      setTimeout(() => setStatusMessage(''), 3500);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Upload Photo handler with instant client-side canvas compression to ~256x256 WebP/JPEG (<35KB)
@@ -838,6 +844,25 @@ export default function SettingsPage() {
 
             {/* Quick Dark Mode & Save Action */}
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleProfileSave()}
+                disabled={isSaving}
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                  hasUnsavedChanges
+                    ? 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover animate-pulse'
+                    : 'border border-border bg-surface hover:bg-surface/80 text-ink/80'
+                }`}
+                title="Save preferences"
+              >
+                {isSaving ? (
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" />
+                )}
+                <span>{isSaving ? 'Saving…' : hasUnsavedChanges ? 'Save Changes' : 'Saved'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setDark((v) => !v)}
@@ -2093,32 +2118,66 @@ export default function SettingsPage() {
             )}
           </div>
 
-          {/* Sticky Bottom Save Bar */}
-          <div className="sticky bottom-20 z-20 flex items-center justify-between gap-4 rounded-3xl border border-primary/40 bg-surface/95 p-4 shadow-xl backdrop-blur-xl">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary">
-              <Sparkles className="h-4 w-4 shrink-0 text-primary" />
-              <span>
-                {hasUnsavedChanges
-                  ? 'You have unsaved changes in your preferences.'
-                  : 'Settings synced and saved across device & cloud.'}
-              </span>
-            </div>
+          {/* Floating Compact Sync & Save Island */}
+          <aside
+            aria-label="Settings sync status"
+            className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+          >
+            <div
+              className={`flex items-center gap-2.5 sm:gap-3 rounded-full border px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs shadow-xl backdrop-blur-xl transition-all ${
+                hasUnsavedChanges
+                  ? 'border-primary/50 bg-surface/95 dark:bg-surface/95 shadow-primary/10 ring-2 ring-primary/20'
+                  : 'border-border/80 bg-surface/90 dark:bg-surface/90 shadow-black/10'
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                {hasUnsavedChanges ? (
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 animate-ping" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                  </span>
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                )}
+                <span
+                  className={`text-[11px] sm:text-xs font-semibold ${
+                    hasUnsavedChanges ? 'text-ink' : 'text-muted'
+                  }`}
+                >
+                  {hasUnsavedChanges
+                    ? 'Unsaved preferences'
+                    : 'Settings synced and saved across device & cloud.'}
+                </span>
+              </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleProfileSave()}
-                className={`inline-flex items-center gap-2 rounded-2xl px-6 py-2.5 text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer ${
-                  hasUnsavedChanges
-                    ? 'bg-primary text-primary-fg hover:bg-primary-hover animate-pulse'
-                    : 'bg-primary text-primary-fg hover:bg-primary-hover'
-                }`}
-              >
-                
-                <span>Save</span>
-              </button>
+              <div className="flex items-center gap-1.5 pl-1.5 border-l border-border/60">
+                <button
+                  type="button"
+                  onClick={() => void handleProfileSave()}
+                  disabled={isSaving}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold transition-all active:scale-95 cursor-pointer ${
+                    hasUnsavedChanges
+                      ? 'bg-primary text-primary-fg hover:bg-primary-hover shadow-xs'
+                      : 'text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/5'
+                  }`}
+                >
+                  {isSaving ? (
+                    <>
+                      <RefreshCw className="h-3 w-3 animate-spin text-current" />
+                      <span>Saving…</span>
+                    </>
+                  ) : hasUnsavedChanges ? (
+                    <>
+                      <Sparkles className="h-3 w-3" />
+                      <span>Save</span>
+                    </>
+                  ) : (
+                    <span>Sync</span>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          </aside>
         </div>
       </AppShell>
 
