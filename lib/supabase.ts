@@ -12,16 +12,36 @@ export const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY !== 'placeholder-anon-key'
 );
 
-if (!hasSupabaseConfig) {
-  // Only warn in dev/build, do not throw
+if (typeof window !== 'undefined' && !hasSupabaseConfig) {
+  try {
+    localStorage.removeItem('adhkar-auth');
+  } catch {
+    // Ignore storage access errors
+  }
 }
+
+const dummyFetch: typeof fetch = async () =>
+  new Response(
+    JSON.stringify({
+      error: 'unconfigured_supabase',
+      error_description: 'Supabase is not configured. Add valid credentials to .env.local',
+      message: 'Supabase is not configured',
+    }),
+    {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' },
+    }
+  );
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+    persistSession: hasSupabaseConfig,
+    autoRefreshToken: hasSupabaseConfig,
+    detectSessionInUrl: hasSupabaseConfig,
     storageKey: 'adhkar-auth',
+  },
+  global: {
+    fetch: !hasSupabaseConfig ? dummyFetch : undefined,
   },
 });
 

@@ -98,7 +98,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
               </div>
 
               {/* Right Side: Action Controls */}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
@@ -127,7 +127,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                   type="button"
                   onClick={dismissUpdate}
                   aria-label="Dismiss update"
-                  className="grid h-6 w-6 place-items-center rounded-full text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  className="grid h-6 w-6 absolute top-2 right-2 place-items-center rounded-full text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors hover:text-red-500 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

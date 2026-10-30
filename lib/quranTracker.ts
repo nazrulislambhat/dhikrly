@@ -233,7 +233,9 @@ export interface QuranStats {
 
 export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, referenceDate?: Date | string): QuranStats {
   const current = data || getQuranTrackerData();
-  const completedSet = new Set(current.completedSurahs);
+  const completedSurahs = Array.isArray(current?.completedSurahs) ? current.completedSurahs : [];
+  const logs = Array.isArray(current?.logs) ? current.logs : [];
+  const completedSet = new Set(completedSurahs);
 
   const surahProgressMap: Record<number, { completed: boolean; maxAyahRead: number; totalAyahs: number }> = {};
   for (const s of ALL_SURAHS) {
@@ -248,7 +250,7 @@ export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, refer
   let totalAyahsFromLogs = 0;
   const ayahsByDate: Record<string, number> = {};
 
-  for (const log of current.logs) {
+  for (const log of logs) {
     if (!log) continue;
     const sNum = Number(log.surahNumber);
     const prog = surahProgressMap[sNum];
@@ -267,7 +269,7 @@ export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, refer
 
   // Calculate distinct completed ayahs
   let totalAyahsCompleted = 0;
-  for (const num of current.completedSurahs) {
+  for (const num of completedSurahs) {
     const s = getSurahByNumber(num);
     if (s) totalAyahsCompleted += s.numberOfAyahs;
   }
@@ -275,7 +277,7 @@ export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, refer
   const effectiveTotalAyahs = Math.max(totalAyahsFromLogs, totalAyahsCompleted);
   const khatmProgressPct = Math.min(
     100,
-    Math.round((current.completedSurahs.length / TOTAL_QURAN_SURAHS) * 1000) / 10,
+    Math.round((completedSurahs.length / TOTAL_QURAN_SURAHS) * 1000) / 10,
   );
 
   // Build daily trend for past daysRange days
@@ -301,10 +303,10 @@ export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, refer
   dailyTrend.sort((a, b) => a.date.localeCompare(b.date));
 
   return {
-    completedSurahsCount: current.completedSurahs.length,
+    completedSurahsCount: completedSurahs.length,
     totalAyahsRead: effectiveTotalAyahs,
     khatmProgressPct,
-    completedSurahsList: current.completedSurahs,
+    completedSurahsList: completedSurahs,
     uniqueAyahsCount: totalAyahsCompleted,
     dailyTrend,
     surahProgressMap,

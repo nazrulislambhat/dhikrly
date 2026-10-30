@@ -6,13 +6,14 @@ export function useServiceWorker() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Detect Electron desktop application
+    // Detect Electron desktop application or local development environment
     const isDesktop =
       Boolean((window as any).dhikrlyDesktop?.isDesktop) ||
       Boolean(navigator.userAgent && navigator.userAgent.includes('Electron'));
+    const isDev = process.env.NODE_ENV === 'development';
 
-    if (isDesktop) {
-      // Unregister any active service workers on localhost to eliminate proxy/caching overhead
+    if (isDesktop || isDev) {
+      // Unregister any active service workers on localhost to eliminate proxy/caching overhead and dev server fetch errors
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.getRegistrations().then((registrations) => {
           for (const reg of registrations) {

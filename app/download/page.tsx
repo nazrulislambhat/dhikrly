@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
-  Apple,
   Smartphone,
   Laptop,
   Monitor,
@@ -31,6 +30,7 @@ import {
   HelpCircle,
   ExternalLink,
 } from 'lucide-react';
+import AppleIcon from '@/components/AppleIcon';
 import AppShell from '@/components/AppShell';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -367,7 +367,7 @@ export default function DownloadPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-black/5 dark:bg-white/10 text-ink">
-                      <Apple className="h-6 w-6" />
+                      <AppleIcon className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-link/15 border border-link/30 px-2.5 py-1 text-[11px] font-extrabold text-link uppercase tracking-wide">
                       Coming Soon
@@ -633,7 +633,7 @@ export default function DownloadPage() {
                     : 'text-muted hover:text-ink hover:bg-surface'
                 }`}
               >
-                <Apple className="h-3.5 w-3.5" />
+                <AppleIcon className="h-3.5 w-3.5" />
                 <span>iPhone / iPad</span>
               </button>
 
@@ -994,7 +994,7 @@ export default function DownloadPage() {
                         }
                         className="rounded text-primary focus:ring-primary h-4 w-4"
                       />
-                      <Apple className="h-3.5 w-3.5" />
+                      <AppleIcon className="h-3.5 w-3.5" />
                       <span>iOS TestFlight</span>
                     </label>
 

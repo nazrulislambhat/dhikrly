@@ -44,7 +44,7 @@ import {
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, emptyDay } from '@/lib/salahStorage';
+import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, emptyDay, normalizeDayLog } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
@@ -67,14 +67,14 @@ type TimeRange = '7' | '30' | '90';
 type InsightTab = 'overview' | 'quran' | 'prayers' | 'milestones';
 type SurahFilter = 'all' | 'completed' | 'remaining';
 
-export default function InsightsPage() {
+export default function InsightsPage({ initialTab = 'overview' }: { initialTab?: InsightTab } = {}) {
   const [mounted, setMounted] = useState<boolean>(false);
   const [dataVersion, setDataVersion] = useState<number>(0);
   const { user } = useAuth();
 
   const [dark, setDark] = useState<boolean>(false);
   const [timeRange, setTimeRange] = useState<TimeRange>('30');
-  const [activeTab, setActiveTab] = useState<InsightTab>('overview');
+  const [activeTab, setActiveTab] = useState<InsightTab>(initialTab);
 
   // Quran tracker modal state
   const [quranModalOpen, setQuranModalOpen] = useState<boolean>(false);
@@ -134,7 +134,7 @@ export default function InsightsPage() {
           const dict: Record<string, DayLog> = {};
           for (const row of rows) {
             if (row.date && row.log && typeof row.log === 'object') {
-              dict[row.date] = { ...emptyDay(row.date), ...(row.log as Partial<DayLog>), date: row.date };
+              dict[row.date] = normalizeDayLog(row.log as Partial<DayLog>, row.date);
             }
           }
           saveAllLogs(dict);
@@ -165,6 +165,27 @@ export default function InsightsPage() {
     consistencyScore,
     insightsList,
   } = useMemo(() => {
+    if (!mounted) {
+      return {
+        logs: [],
+        trendData: [],
+        prayerStats: PRAYERS.map((p) => ({
+          prayer: PRAYER_LABELS[p]?.en || p,
+          prayed: 0,
+          jamah: 0,
+          delayed: 0,
+          missed: 0,
+        })),
+        overallFulfillment: 0,
+        jamahCount: 0,
+        tahajjudCount: 0,
+        fajrOnTimeRate: 0,
+        sunnahCount: 0,
+        consistencyScore: 0,
+        insightsList: [],
+      };
+    }
+
     const rawLogs = getRecentLogs(daysCount);
 
     let totalScore = 0;
@@ -243,7 +264,7 @@ export default function InsightsPage() {
       const st = prayerFrequencies[p];
       const total = rawLogs.length || 1;
       return {
-        prayer: PRAYER_LABELS[p],
+        prayer: PRAYER_LABELS[p]?.en || p,
         prayed: Math.round((st.prayed / total) * 100),
         jamah: Math.round((st.jamah / total) * 100),
         delayed: Math.round((st.delayed / total) * 100),
@@ -312,7 +333,7 @@ export default function InsightsPage() {
       consistencyScore: avgScore,
       insightsList: insights,
     };
-  }, [daysCount, dataVersion]);
+  }, [daysCount, dataVersion, mounted]);
 
   // Compute Quran stats
   const quranStats: QuranStats = useMemo(() => {
@@ -502,6 +523,7 @@ export default function InsightsPage() {
             <BookOpen className="h-4 w-4" />
             <span>Qur’an Tracker & Khatm</span>
             <span
+              suppressHydrationWarning
               className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
                 activeTab === 'quran'
                   ? 'bg-emerald-900/40 text-emerald-100 dark:bg-emerald-900 dark:text-emerald-200'
@@ -537,6 +559,7 @@ export default function InsightsPage() {
             <Trophy className="h-4 w-4" />
             <span>Milestones & Badges</span>
             <span
+              suppressHydrationWarning
               className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
                 activeTab === 'milestones'
                   ? 'bg-emerald-900/40 text-emerald-100 dark:bg-emerald-900 dark:text-emerald-200'
@@ -563,7 +586,7 @@ export default function InsightsPage() {
                       <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                         Qur’an Khatm Progress
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
+                      <span suppressHydrationWarning className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
                         {quranStats.khatmProgressPct}% Completed
                       </span>
                     </div>
@@ -608,6 +631,7 @@ export default function InsightsPage() {
               {/* Progress bar */}
               <div className="mt-4 h-2 w-full rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
                 <div
+                  suppressHydrationWarning
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
                   style={{ width: `${Math.max(2, quranStats.khatmProgressPct)}%` }}
                 />
@@ -623,7 +647,7 @@ export default function InsightsPage() {
                     Consistency Score
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-extrabold text-emerald-700 dark:text-emerald-300">
                       {consistencyScore}%
                     </span>
                   </div>
@@ -633,6 +657,7 @@ export default function InsightsPage() {
                 </p>
                 <div className="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                   <div
+                    suppressHydrationWarning
                     className="h-full bg-emerald-500 rounded-full"
                     style={{ width: `${consistencyScore}%` }}
                   />
@@ -646,7 +671,7 @@ export default function InsightsPage() {
                     Farḍ Obligatory Prayers
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-[var(--app-ink)]">
+                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-extrabold text-[var(--app-ink)]">
                       {overallFulfillment}%
                     </span>
                   </div>
@@ -656,6 +681,7 @@ export default function InsightsPage() {
                 </p>
                 <div className="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                   <div
+                    suppressHydrationWarning
                     className="h-full bg-teal-500 rounded-full"
                     style={{ width: `${overallFulfillment}%` }}
                   />
@@ -669,7 +695,7 @@ export default function InsightsPage() {
                     Fajr Reliability
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-amber-600 dark:text-amber-300">
+                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-extrabold text-amber-600 dark:text-amber-300">
                       {fajrOnTimeRate}%
                     </span>
                   </div>
@@ -679,32 +705,34 @@ export default function InsightsPage() {
                 </p>
                 <div className="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                   <div
+                    suppressHydrationWarning
                     className="h-full bg-amber-500 rounded-full"
                     style={{ width: `${fajrOnTimeRate}%` }}
                   />
                 </div>
               </div>
 
-              {/* Jamā‘ah & Tahajjud */}
+              {/* Jamā‘ah & Night Vigil */}
               <div className={`${cardClass} p-5 flex flex-col justify-between`}>
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Jamā‘ah & Night Vigil
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-purple-600 dark:text-purple-300">
+                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-extrabold text-purple-600 dark:text-purple-300">
                       {jamahCount}
                     </span>
-                    <span className="text-xs text-[var(--app-muted)]">
+                    <span suppressHydrationWarning className="text-xs text-[var(--app-muted)]">
                       in mosque · {tahajjudCount} Tahajjud
                     </span>
                   </div>
                 </div>
-                <p className="mt-2 text-xs text-[var(--app-muted)]">
+                <p suppressHydrationWarning className="mt-2 text-xs text-[var(--app-muted)]">
                   {sunnahCount} total Sunnah prayers logged
                 </p>
                 <div className="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                   <div
+                    suppressHydrationWarning
                     className="h-full bg-purple-500 rounded-full"
                     style={{
                       width: `${Math.min(100, (jamahCount / (daysCount * 2)) * 100)}%`,
@@ -768,7 +796,7 @@ export default function InsightsPage() {
                       />
                       <Tooltip
                         content={({ active, payload }) => {
-                          if (!active || !payload?.length) return null;
+                          if (!active || !payload?.length || !payload[0]?.payload) return null;
                           const data = payload[0].payload;
                           return (
                             <div className="rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] p-3 shadow-lg">
@@ -847,10 +875,10 @@ export default function InsightsPage() {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Khatm Completed
                   </span>
-                  <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
                     {quranStats.khatmProgressPct}%
                   </div>
-                  <p className="text-[11px] text-[var(--app-muted)]">
+                  <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)]">
                     {quranStats.completedSurahsCount} of 114 Surahs
                   </p>
                 </div>
@@ -871,7 +899,7 @@ export default function InsightsPage() {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Daily Pace
                   </span>
-                  <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-teal-600 dark:text-teal-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-teal-600 dark:text-teal-300">
                     {avgAyahsPerDay}
                   </div>
                   <p className="text-[11px] text-[var(--app-muted)]">Ayahs / day in {daysCount}d</p>
@@ -881,7 +909,7 @@ export default function InsightsPage() {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Surahs Remaining
                   </span>
-                  <div className="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-300">
                     {114 - quranStats.completedSurahsCount}
                   </div>
                   <p className="text-[11px] text-[var(--app-muted)]">to complete Khatm</p>
@@ -890,15 +918,16 @@ export default function InsightsPage() {
 
               {/* Progress Bar with markers */}
               <div className="mt-6">
-                <div className="flex items-center justify-between text-xs text-[var(--app-muted)] mb-1.5 font-medium">
+                <div suppressHydrationWarning className="flex items-center justify-between text-xs text-[var(--app-muted)] mb-1.5 font-medium">
                   <span>Al-Fātihah (Surah 1)</span>
-                  <span className="font-bold text-[var(--app-ink)]">
+                  <span suppressHydrationWarning className="font-bold text-[var(--app-ink)]">
                     {quranStats.completedSurahsCount}/114 Surahs
                   </span>
                   <span>An-Nās (Surah 114)</span>
                 </div>
                 <div className="h-3 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden shadow-inner">
                   <div
+                    suppressHydrationWarning
                     className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 rounded-full transition-all duration-700"
                     style={{ width: `${Math.max(1, quranStats.khatmProgressPct)}%` }}
                   />
@@ -950,7 +979,7 @@ export default function InsightsPage() {
                       />
                       <Tooltip
                         content={({ active, payload }) => {
-                          if (!active || !payload?.length) return null;
+                          if (!active || !payload?.length || !payload[0]?.payload) return null;
                           const d = payload[0].payload;
                           const dateLabel = formatSafeDate(d?.date, {
                             weekday: 'short',
@@ -1009,6 +1038,7 @@ export default function InsightsPage() {
                   </button>
                   <button
                     type="button"
+                    suppressHydrationWarning
                     onClick={() => setSurahFilter('completed')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       surahFilter === 'completed'
@@ -1020,6 +1050,7 @@ export default function InsightsPage() {
                   </button>
                   <button
                     type="button"
+                    suppressHydrationWarning
                     onClick={() => setSurahFilter('remaining')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       surahFilter === 'remaining'
@@ -1219,12 +1250,12 @@ export default function InsightsPage() {
                           />
                           <Tooltip
                             content={({ active, payload }) => {
-                              if (!active || !payload?.length) return null;
+                              if (!active || !payload?.length || !payload[0]?.payload) return null;
                               const d = payload[0].payload;
                               return (
                                 <div className="rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] p-3 shadow-lg">
                                   <p className="text-xs font-bold text-[var(--app-ink)]">
-                                    {d.prayer}
+                                    {typeof d.prayer === 'object' ? d.prayer?.en : d.prayer}
                                   </p>
                                   <p className="text-xs text-emerald-600 font-semibold">
                                     Prayed: {d.prayed}%
@@ -1361,7 +1392,7 @@ export default function InsightsPage() {
                   Celebrate consistency in Ṣalāh, Adhkār, and Qur’an recitation on your journey of worship.
                 </p>
               </div>
-              <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+              <span suppressHydrationWarning className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {milestones.filter((m) => m.unlocked).length} / {milestones.length} Unlocked
               </span>
             </div>
@@ -1372,6 +1403,7 @@ export default function InsightsPage() {
                 return (
                   <div
                     key={m.id}
+                    suppressHydrationWarning
                     className={`flex flex-col items-center text-center p-4 rounded-2xl border transition-all ${
                       m.unlocked
                         ? 'border-emerald-500/30 bg-emerald-500/10 shadow-xs'
@@ -1379,6 +1411,7 @@ export default function InsightsPage() {
                     }`}
                   >
                     <span
+                      suppressHydrationWarning
                       className={`grid h-12 w-12 place-items-center rounded-2xl mb-3 ${
                         m.unlocked
                           ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-md'

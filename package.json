@@ -1,7 +1,7 @@
 {
   "name": "dhikrly",
   "productName": "Dhikrly",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "main": "electron/main.js",
   "scripts": {
     "dev": "next dev",
@@ -26,6 +26,7 @@
     "postcss": "^8.5.8",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "react-is": "^19.3.1",
     "recharts": "^2.12.7",
     "web-push": "^3.6.7"
   },
@@ -42,5 +43,8 @@
     "tailwindcss": "^4.2.1",
     "typescript": "^5",
     "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "react-is": "$react-is"
   }
 }

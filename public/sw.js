@@ -47,11 +47,19 @@ self.addEventListener('activate', (event) => {
 
 /* ── Fetch: network-first with cache fallback ── */
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET and chrome-extension requests
+  // Skip non-GET requests
   if (event.request.method !== 'GET') return;
-  if (event.request.url.startsWith('chrome-extension://')) return;
 
   const url = new URL(event.request.url);
+
+  // Skip chrome-extensions, Next.js internal HMR/bundles, and dynamic API endpoints
+  if (
+    url.protocol.startsWith('chrome-extension') ||
+    url.pathname.startsWith('/_next/') ||
+    url.pathname.startsWith('/api/')
+  ) {
+    return;
+  }
 
   // For same-origin requests use network-first strategy
   if (url.origin === location.origin) {
@@ -77,19 +85,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // For cross-origin (fonts, CDN) use cache-first
+  // For cross-origin (fonts, CDN) use cache-first with safe error fallback
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.status === 200) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, clone);
-          });
-        }
-        return response;
-      });
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, clone);
+            });
+          }
+          return response;
+        })
+        .catch(() => {
+          return new Response('', { status: 408, statusText: 'Network unavailable' });
+        });
     })
   );
 });

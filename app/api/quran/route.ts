@@ -304,10 +304,27 @@ export async function GET(request: Request) {
       }
 
       // Fallback via api.quran.com
-      const pageRes = await fetch(
-        `https://api.quran.com/api/v4/verses/by_page/${page}?words=false&translations=20&fields=text_uthmani,page_number`,
-        { next: { revalidate: DAY }, signal: AbortSignal.timeout(10_000) },
-      ).then((r) => r.json());
+      let pageRes: {
+        verses?: {
+          id: number;
+          verse_number: number;
+          verse_key: string;
+          text_uthmani: string;
+          page_number: number;
+          translations?: { text: string }[];
+        }[];
+      } = {};
+      try {
+        const upstreamRes = await fetch(
+          `https://api.quran.com/api/v4/verses/by_page/${page}?words=false&translations=20&fields=text_uthmani,page_number`,
+          { next: { revalidate: DAY }, signal: AbortSignal.timeout(10_000) },
+        );
+        if (upstreamRes.ok) {
+          pageRes = (await upstreamRes.json()) as typeof pageRes;
+        }
+      } catch (fallbackErr) {
+        console.warn(`Fallback api.quran.com page fetch failed for page ${page}:`, fallbackErr);
+      }
 
       const verses = (pageRes.verses ?? []) as {
         id: number;
