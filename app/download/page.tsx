@@ -478,7 +478,7 @@ export default function DownloadPage() {
                     </span>
                     <span className="rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide flex items-center gap-1">
                       <Download className="h-3 w-3" />
-                      v2.4.1 • .dmg
+                      v2.4.3 • .dmg
                     </span>
                   </div>
 
@@ -522,6 +522,9 @@ export default function DownloadPage() {
                   </a>
                   <p className="text-[10px] text-muted text-center mt-2 font-medium">
                     Native Installer (.dmg) • Drag & drop to Applications
+                  </p>
+                  <p className="text-[9.5px] text-muted/80 text-center mt-1 leading-snug">
+                    First open: Right-click &gt; Open, or run <code className="bg-black/5 dark:bg-white/10 px-1 py-0.5 rounded font-mono text-[9px]">xattr -cr /Applications/Dhikrly.app</code>
                   </p>
                 </div>
               </div>
