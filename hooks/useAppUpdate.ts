@@ -9,9 +9,9 @@ export interface Release {
   version: string;
   date: string;
   title: string;
-  added: string[];
-  improved: string[];
-  removed: string[];
+  added?: string[];
+  improved?: string[];
+  removed?: string[];
 }
 
 export interface Changelog {

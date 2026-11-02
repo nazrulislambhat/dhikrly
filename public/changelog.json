@@ -17,7 +17,8 @@
         "Data Sovereignty & Backup Key Alignment — aligned Qadā storage keys and added Khatm reading logs, daily todos, tasbeeh stats, and Pro status to JSON export/import/reset",
         "Freemium SaaS Positioning — updated Pro modal with transparent core-worship-free-forever terms, 7-day free trial CTA, and 1-click cancel guarantee",
         "Next.js App Router Compliance — moved isMuslimPrayerSpace into lib/masjidFilter.ts and sanitized page exports in zakat and insights"
-      ]
+      ],
+      "removed": []
     },
     {
       "version": "2.4.2",
