@@ -536,3 +536,4 @@ Q2 2027: AI Hifdh & Mobile Native Releases
 ---
 
 *Authored with care for the global Muslim Ummah. May Allah accept this work as a perpetual charity (Ṣadaqah Jāriyah).*
+
