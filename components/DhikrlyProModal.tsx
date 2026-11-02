@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { usePro } from '@/hooks/usePro';
 import { usePricing } from '@/hooks/usePricing';
+import { useAuth } from '@/hooks/useAuth';
+import { loadRazorpayScript } from '@/lib/loadRazorpay';
 import type { ProTier } from '@/lib/proStorage';
 
 interface DhikrlyProModalProps {
@@ -37,9 +39,11 @@ export default function DhikrlyProModal({
 }: DhikrlyProModalProps) {
   const { isPro, tier: activeTier, activateTier, deactivatePro, redeemCode } = usePro();
   const { region, isIndia, getPlan, setRegion } = usePricing();
+  const { user, session } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly' | 'lifetime'>(defaultPlan);
   const [promoInput, setPromoInput] = useState('');
   const [promoMessage, setPromoMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [checkoutStatus, setCheckoutStatus] = useState<{ text: string; isError: boolean } | null>(null);
   const [showPromoField, setShowPromoField] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
 
@@ -52,13 +56,166 @@ export default function DhikrlyProModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const handleActivate = () => {
+  const handleActivate = async () => {
+    if (isActivating) return;
     setIsActivating(true);
-    setTimeout(() => {
-      activateTier(selectedPlan as ProTier);
+    setCheckoutStatus(null);
+
+    const plan = getPlan(selectedPlan);
+
+    try {
+      // 1. Create order on server
+      const createOrderRes = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          planId: selectedPlan,
+          region,
+        }),
+      });
+
+      if (!createOrderRes.ok) {
+        const errorData = await createOrderRes.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to initialize payment order');
+      }
+
+      const orderData = await createOrderRes.json();
+      const { orderId, amount, currency, keyId, isMock } = orderData;
+
+      // 2. Handle Development / Mock fallback if keys not configured
+      if (isMock) {
+        const verifyRes = await fetch('/api/razorpay/verify-payment', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          },
+          body: JSON.stringify({
+            orderId,
+            paymentId: `pay_mock_${Date.now()}`,
+            signature: 'mock_signature',
+            planId: selectedPlan,
+            region,
+          }),
+        });
+
+        const verifyData = await verifyRes.json();
+        if (verifyData.success) {
+          activateTier(selectedPlan as ProTier);
+          setCheckoutStatus({
+            text: `Alhamdulillah! Test activation successful. Dhikrly Pro (${plan.title}) is now active.`,
+            isError: false,
+          });
+          setTimeout(() => {
+            onClose();
+          }, 1500);
+        } else {
+          setCheckoutStatus({
+            text: verifyData.error || 'Test payment verification failed',
+            isError: true,
+          });
+        }
+        setIsActivating(false);
+        return;
+      }
+
+      // 3. Live Razorpay Checkout
+      const scriptReady = await loadRazorpayScript();
+      if (!scriptReady || typeof window.Razorpay === 'undefined') {
+        throw new Error(
+          'Could not load the secure Razorpay checkout script. Please check your internet connection or ad-blocker.'
+        );
+      }
+
+      const razorpayOptions = {
+        key: keyId,
+        amount,
+        currency,
+        name: 'Dhikrly',
+        description: `${plan.title} · ${plan.price}`,
+        image: '/icons/icon-192.png',
+        order_id: orderId,
+        prefill: {
+          name: user?.user_metadata?.full_name || '',
+          email: user?.email || '',
+        },
+        theme: {
+          color: '#065f46', // emerald-800
+        },
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            setCheckoutStatus({
+              text: 'Verifying payment with secure server...',
+              isError: false,
+            });
+
+            const verifyRes = await fetch('/api/razorpay/verify-payment', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(session?.access_token
+                  ? { Authorization: `Bearer ${session.access_token}` }
+                  : {}),
+              },
+              body: JSON.stringify({
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+                planId: selectedPlan,
+                region,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              activateTier(selectedPlan as ProTier);
+              setCheckoutStatus({
+                text: `Alhamdulillah! Payment verified. Your ${plan.title} is now active.`,
+                isError: false,
+              });
+              setTimeout(() => {
+                onClose();
+              }, 1600);
+            } else {
+              setCheckoutStatus({
+                text: verifyData.error || 'Payment signature verification failed. Please contact support.',
+                isError: true,
+              });
+            }
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error verifying payment';
+            setCheckoutStatus({ text: msg, isError: true });
+          } finally {
+            setIsActivating(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsActivating(false);
+          },
+        },
+      };
+
+      const rzpInstance = new window.Razorpay(razorpayOptions);
+      rzpInstance.on('payment.failed', (response: any) => {
+        const errorDesc = response?.error?.description || 'Payment was unsuccessful or cancelled.';
+        setCheckoutStatus({ text: errorDesc, isError: true });
+        setIsActivating(false);
+      });
+
+      rzpInstance.open();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to complete checkout';
+      setCheckoutStatus({ text: msg, isError: true });
       setIsActivating(false);
-      onClose();
-    }, 600);
+    }
   };
 
   const handleRedeem = (e: React.FormEvent) => {
@@ -364,6 +521,24 @@ export default function DhikrlyProModal({
               Dhikrly is 100% ad-free and privacy-first. We never sell data. Obligatory prayer times, basic Quran reading, and Hisn al-Muslim adhkār will remain <strong>free forever</strong>. Pro directly sustains server costs and authentic research.
             </p>
           </div>
+
+          {/* Checkout Status Notification */}
+          {checkoutStatus && (
+            <div
+              className={`rounded-2xl border p-3.5 sm:p-4 text-xs font-semibold flex items-center gap-2.5 transition-all min-w-0 ${
+                checkoutStatus.isError
+                  ? 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400'
+                  : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
+              {checkoutStatus.isError ? (
+                <X className="h-4 w-4 shrink-0 text-red-500" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              )}
+              <span className="flex-1 break-words">{checkoutStatus.text}</span>
+            </div>
+          )}
 
           {/* Promo / Sponsor Code Toggle */}
           <div className="pt-2 border-t border-[var(--app-line)] min-w-0">

@@ -211,6 +211,7 @@ export default function DhikrlyProPage() {
   );
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [showModal, setShowModal] = useState(false);
+  const [selectedModalPlan, setSelectedModalPlan] = useState<'annual' | 'monthly' | 'lifetime'>('annual');
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoResult, setPromoResult] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -302,13 +303,13 @@ export default function DhikrlyProPage() {
               {/* Status Badge Box */}
               <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 sm:p-5 shadow-sm text-center sm:text-right shrink-0 w-full sm:w-auto sm:min-w-[220px] space-y-2">
                 <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
-                  <Construction className="h-4 w-4 shrink-0" />
-                  <span>Pro Feature Preview</span>
+                  <Crown className="h-4 w-4 shrink-0" />
+                  <span>Pro Membership</span>
                 </div>
                 <p className="text-xl sm:text-2xl font-black text-emerald-800 dark:text-emerald-300">
-                  {isPro ? `${tier.toUpperCase()} Active` : 'Preview Phase'}
+                  {isPro ? `${tier.toUpperCase()} Active` : 'Razorpay Ready'}
                 </p>
-                <p className="text-xs text-[var(--app-muted)]">Checkouts are simulated for testing</p>
+                <p className="text-xs text-[var(--app-muted)]">Secure checkout (₹ INR & $ USD)</p>
                 <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
                   Testers Code: <span className="font-mono font-bold text-amber-600 dark:text-amber-400">TESTPRO</span>
                 </div>
@@ -423,10 +424,13 @@ export default function DhikrlyProPage() {
                   <div className="pt-4 mt-4 border-t border-[var(--app-line)]">
                     <button
                       type="button"
-                      onClick={() => setShowModal(true)}
+                      onClick={() => {
+                        setSelectedModalPlan(t.id);
+                        setShowModal(true);
+                      }}
                       className="w-full rounded-2xl bg-gradient-to-r from-amber-600 to-amber-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-110 active:scale-95 transition-all text-center"
                     >
-                      <span>Preview {t.title}</span>
+                      <span>Get {t.title}</span>
                     </button>
                   </div>
                 </div>
@@ -651,7 +655,11 @@ export default function DhikrlyProPage() {
       </AppShell>
 
       {showModal && (
-        <DhikrlyProModal dark={dark} onClose={() => setShowModal(false)} />
+        <DhikrlyProModal
+          dark={dark}
+          onClose={() => setShowModal(false)}
+          defaultPlan={selectedModalPlan}
+        />
       )}
     </div>
   );
