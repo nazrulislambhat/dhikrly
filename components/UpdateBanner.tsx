@@ -270,7 +270,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
 }
 
 /* ── Single release entry ── */
-function ReleaseEntry({
+export function ReleaseEntry({
   release,
   dark,
   isLatest,
@@ -281,6 +281,10 @@ function ReleaseEntry({
 }) {
   const sectionTitle = `text-[10px] uppercase tracking-widest font-semibold mb-2 mt-3`;
   const item = `flex items-start gap-2 text-[13px] mb-1.5 leading-snug`;
+
+  const added = release.added ?? [];
+  const improved = release.improved ?? [];
+  const removed = release.removed ?? [];
 
   return (
     <div className={`mb-5 ${isLatest ? '' : 'opacity-70'}`}>
@@ -319,12 +323,12 @@ function ReleaseEntry({
         {release.title}
       </p>
 
-      {release.added.length > 0 && (
+      {added.length > 0 && (
         <>
           <p className={`${sectionTitle} ${dark ? 'text-emerald-500' : 'text-emerald-600'}`}>
             ✦ Added
           </p>
-          {release.added.map((line, i) => (
+          {added.map((line, i) => (
             <p key={i} className={`${item} ${dark ? 'text-stone-300' : 'text-stone-600'}`}>
               <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-emerald-500' : 'text-emerald-500'}`}>●</span>
               {line}
@@ -333,12 +337,12 @@ function ReleaseEntry({
         </>
       )}
 
-      {release.improved.length > 0 && (
+      {improved.length > 0 && (
         <>
           <p className={`${sectionTitle} ${dark ? 'text-amber-400' : 'text-amber-600'}`}>
             ↑ Improved
           </p>
-          {release.improved.map((line, i) => (
+          {improved.map((line, i) => (
             <p key={i} className={`${item} ${dark ? 'text-stone-300' : 'text-stone-600'}`}>
               <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-amber-400' : 'text-amber-500'}`}>●</span>
               {line}
@@ -347,12 +351,12 @@ function ReleaseEntry({
         </>
       )}
 
-      {release.removed.length > 0 && (
+      {removed.length > 0 && (
         <>
           <p className={`${sectionTitle} ${dark ? 'text-red-400' : 'text-red-500'}`}>
             ✕ Removed
           </p>
-          {release.removed.map((line, i) => (
+          {removed.map((line, i) => (
             <p key={i} className={`${item} ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
               <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-red-400' : 'text-red-400'}`}>●</span>
               {line}
