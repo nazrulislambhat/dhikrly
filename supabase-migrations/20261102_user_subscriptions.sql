@@ -43,3 +43,4 @@ drop trigger if exists set_user_subscriptions_updated_at on public.user_subscrip
 create trigger set_user_subscriptions_updated_at
   before update on public.user_subscriptions
   for each row execute function public.set_updated_at();
+
