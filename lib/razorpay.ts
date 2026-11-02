@@ -187,7 +187,8 @@ export interface RazorpayOrderResponse {
 }
 
 /**
- * Creates an order via Razorpay REST API or returns development mock if unconfigured.
+ * Creates an order via Razorpay REST API.
+ * Requires NEXT_PUBLIC_RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to be configured.
  */
 export async function createRazorpayOrder({
   amount,
@@ -203,16 +204,9 @@ export async function createRazorpayOrder({
   const { keyId, keySecret, isConfigured } = getRazorpayConfig();
 
   if (!isConfigured) {
-    // Development / Test Mock order
-    return {
-      id: `order_mock_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`,
-      amount,
-      currency,
-      receipt,
-      status: 'created',
-      notes,
-      isMock: true,
-    };
+    throw new Error(
+      'Razorpay credentials are not configured. Please add NEXT_PUBLIC_RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your environment variables.'
+    );
   }
 
   const authHeader = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
@@ -249,7 +243,6 @@ export async function createRazorpayOrder({
     receipt: data.receipt,
     status: data.status,
     notes: data.notes,
-    isMock: false,
   };
 }
 

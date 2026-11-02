@@ -49,6 +49,18 @@ export async function POST(req: NextRequest) {
       ...(userId ? { userId } : {}),
     };
 
+    const { keyId, isConfigured } = getRazorpayConfig();
+
+    if (!isConfigured) {
+      return NextResponse.json(
+        {
+          error:
+            'Razorpay payment gateway is not yet configured. Please set NEXT_PUBLIC_RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in your environment variables.',
+        },
+        { status: 503 }
+      );
+    }
+
     const order = await createRazorpayOrder({
       amount,
       currency,
@@ -56,14 +68,11 @@ export async function POST(req: NextRequest) {
       notes,
     });
 
-    const { keyId, isConfigured } = getRazorpayConfig();
-
     return NextResponse.json({
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
-      keyId: isConfigured ? keyId : 'rzp_test_mock_key',
-      isMock: Boolean(order.isMock),
+      keyId,
       planId,
       region: safeRegion,
     });

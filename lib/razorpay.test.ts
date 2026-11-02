@@ -210,26 +210,23 @@ describe('Webhook Signature Verification', () => {
   });
 });
 
-describe('Configuration & Development Mock Order', () => {
+describe('Configuration & Order Creation', () => {
   it('detects unconfigured environment cleanly', () => {
     const config = getRazorpayConfig();
     expect(typeof config.isConfigured).toBe('boolean');
   });
 
-  it('generates development mock order when unconfigured', async () => {
-    const order = await createRazorpayOrder({
-      amount: 119900,
-      currency: 'INR',
-      receipt: 'rcpt_test_001',
-      notes: { planId: 'annual' },
-    });
-
-    expect(order).toBeDefined();
-    expect(order.amount).toBe(119900);
-    expect(order.currency).toBe('INR');
-    if (order.isMock) {
-      expect(order.id.startsWith('order_mock_')).toBe(true);
-      expect(order.status).toBe('created');
+  it('throws an informative error when unconfigured', async () => {
+    const config = getRazorpayConfig();
+    if (!config.isConfigured) {
+      await expect(
+        createRazorpayOrder({
+          amount: 119900,
+          currency: 'INR',
+          receipt: 'rcpt_test_001',
+          notes: { planId: 'annual' },
+        })
+      ).rejects.toThrow(/Razorpay credentials are not configured/i);
     }
   });
 });

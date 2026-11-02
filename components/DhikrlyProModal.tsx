@@ -79,50 +79,16 @@ export default function DhikrlyProModal({
 
       if (!createOrderRes.ok) {
         const errorData = await createOrderRes.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to initialize payment order');
+        throw new Error(
+          errorData.error ||
+            'Payment gateway is currently being configured on the server. Please try again shortly or redeem a sponsor voucher below.'
+        );
       }
 
       const orderData = await createOrderRes.json();
-      const { orderId, amount, currency, keyId, isMock } = orderData;
+      const { orderId, amount, currency, keyId } = orderData;
 
-      // 2. Handle Development / Mock fallback if keys not configured
-      if (isMock) {
-        const verifyRes = await fetch('/api/razorpay/verify-payment', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-          },
-          body: JSON.stringify({
-            orderId,
-            paymentId: `pay_mock_${Date.now()}`,
-            signature: 'mock_signature',
-            planId: selectedPlan,
-            region,
-          }),
-        });
-
-        const verifyData = await verifyRes.json();
-        if (verifyData.success) {
-          activateTier(selectedPlan as ProTier);
-          setCheckoutStatus({
-            text: `Alhamdulillah! Test activation successful. Dhikrly Pro (${plan.title}) is now active.`,
-            isError: false,
-          });
-          setTimeout(() => {
-            onClose();
-          }, 1500);
-        } else {
-          setCheckoutStatus({
-            text: verifyData.error || 'Test payment verification failed',
-            isError: true,
-          });
-        }
-        setIsActivating(false);
-        return;
-      }
-
-      // 3. Live Razorpay Checkout
+      // 2. Load secure Razorpay Checkout Script
       const scriptReady = await loadRazorpayScript();
       if (!scriptReady || typeof window.Razorpay === 'undefined') {
         throw new Error(
@@ -302,7 +268,7 @@ export default function DhikrlyProModal({
                 <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                     <Check className="h-3.5 w-3.5" />
-                    7-Day Free Trial included
+                    Instant Pro Activation
                   </span>
                   <span className="text-[var(--app-muted)] text-[10px]">·</span>
                   <span className="text-[11px] text-stone-500">Cancel anytime with 1 click</span>
@@ -361,7 +327,7 @@ export default function DhikrlyProModal({
                 }`}
               >
                 <span className="absolute -top-1.5 right-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[9px] font-extrabold text-stone-950 uppercase tracking-wider shadow-sm shrink-0">
-                  7-Day Free Trial
+                  Most Popular · Save 33%
                 </span>
 
                 <div className="min-w-0">
@@ -548,12 +514,12 @@ export default function DhikrlyProModal({
                 onClick={() => setShowPromoField(true)}
                 className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline break-words text-left"
               >
-                Have a sponsor or VIP promo code? (e.g. TESTPRO or DHIKRLY2026)
+                Have a sponsor or VIP 1-Year promo code?
               </button>
             ) : (
               <form onSubmit={handleRedeem} className="space-y-2 min-w-0">
                 <label htmlFor="promo-input" className="block text-xs font-semibold text-stone-500">
-                  Enter Promo / Sponsor Code
+                  Enter 1-Year Pro Promo Code
                 </label>
                 <div className="flex gap-2 min-w-0">
                   <input
@@ -561,7 +527,7 @@ export default function DhikrlyProModal({
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="e.g. TESTPRO or DHIKRLY2026"
+                    placeholder="e.g. DHIKR-1YR-..."
                     className="flex-1 min-w-0 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs text-[var(--app-ink)] outline-none uppercase font-mono"
                   />
                   <button
@@ -595,7 +561,7 @@ export default function DhikrlyProModal({
               </p>
             </div>
             <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-              7-Day Free Trial · Cancel anytime with 1 click · No obligations
+              Instant Pro Activation · Cancel anytime with 1 click · No obligations
             </p>
           </div>
 
@@ -630,12 +596,12 @@ export default function DhikrlyProModal({
               <Crown className="h-4 w-4 shrink-0" />
               <span className="truncate">
                 {isActivating
-                  ? 'Activating...'
+                  ? 'Opening Checkout...'
                   : isPro
                     ? `Active: ${activeTier.toUpperCase()} Plan`
                     : selectedPlan === 'lifetime'
                       ? 'Claim Lifetime Waqf Pass'
-                      : `Start 7-Day Free Trial (${getPlan(selectedPlan).price})`}
+                      : `Upgrade to ${getPlan(selectedPlan).title} (${getPlan(selectedPlan).price})`}
               </span>
             </button>
           </div>

@@ -450,7 +450,7 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 | Plan | India (INR) | Global (USD) | Terms |
 |---|---|---|---|
 | **Free Forever** | ₹0 | $0 | Core Adhkār, 5 Daily Ṣalāh, 114 Surahs Qur'an, Qibla, Zero Ads |
-| **Annual Pro Pass** | ₹1,199 / yr | $24.99 / yr | 7-Day Free Trial, Save 33%, Billed Annually |
+| **Annual Pro Pass** | ₹1,199 / yr | $24.99 / yr | Save 33%, Billed Annually, Instant Activation |
 | **Monthly Pass** | ₹149 / mo | $2.99 / mo | Month-to-month flexibility, Cancel anytime |
 | **Lifetime Waqf Pass** | ₹2,499 one-time | $49.99 one-time | Lifetime VIP Access + Sponsors 1 Full Student Account |
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   applyPromoCode,
+  FIFTY_PROMO_CODES,
   getProStatus,
   PRO_FEATURES,
   saveProStatus,
@@ -55,13 +56,13 @@ describe('proStorage', () => {
       isPro: true,
       tier: 'annual',
       activatedAt: new Date().toISOString(),
-      promoCode: 'TESTPRO',
+      promoCode: 'DHIKR-1YR-8A2F',
     });
 
     const status = getProStatus();
     expect(status.isPro).toBe(true);
     expect(status.tier).toBe('annual');
-    expect(status.promoCode).toBe('TESTPRO');
+    expect(status.promoCode).toBe('DHIKR-1YR-8A2F');
   });
 
   it('handles expired pro status gracefully', () => {
@@ -79,18 +80,37 @@ describe('proStorage', () => {
     expect(status.tier).toBe('free');
   });
 
-  it('successfully applies valid promo codes', () => {
-    const resTest = applyPromoCode('TESTPRO');
-    expect(resTest.success).toBe(true);
-    expect(resTest.tier).toBe('lifetime');
-
-    const status = getProStatus();
-    expect(status.isPro).toBe(true);
-    expect(status.tier).toBe('lifetime');
-
+  it('successfully applies valid promo codes and grants 1-year Pro', () => {
     const resRamadan = applyPromoCode('ramadan');
     expect(resRamadan.success).toBe(true);
     expect(resRamadan.tier).toBe('annual');
+
+    const status = getProStatus();
+    expect(status.isPro).toBe(true);
+    expect(status.tier).toBe('annual');
+    expect(status.expiresAt).toBeDefined();
+
+    // Verify expiration is set approximately 1 year from now
+    const expiry = new Date(status.expiresAt!);
+    const now = new Date();
+    expect(expiry.getFullYear()).toBe(now.getFullYear() + 1);
+
+    // Test one of the 50 generated codes
+    const resFifty = applyPromoCode('DHIKR-1YR-8A2F');
+    expect(resFifty.success).toBe(true);
+    expect(resFifty.tier).toBe('annual');
+  });
+
+  it('contains exactly 50 unique 1-year promo codes that all apply cleanly', () => {
+    expect(FIFTY_PROMO_CODES).toHaveLength(50);
+    const uniqueSet = new Set(FIFTY_PROMO_CODES);
+    expect(uniqueSet.size).toBe(50);
+
+    for (const code of FIFTY_PROMO_CODES) {
+      const res = applyPromoCode(code);
+      expect(res.success).toBe(true);
+      expect(res.tier).toBe('annual');
+    }
   });
 
   it('rejects invalid promo codes with helpful message', () => {

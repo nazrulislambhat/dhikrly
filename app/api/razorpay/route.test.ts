@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { POST as createOrderHandler } from './create-order/route';
@@ -17,32 +18,23 @@ describe('/api/razorpay API routes', () => {
       expect(json.error).toMatch(/Invalid or missing planId/i);
     });
 
-    it('creates an INR annual order successfully', async () => {
+    it('returns 503 when Razorpay credentials are not yet configured', async () => {
+      const origKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      const origSecret = process.env.RAZORPAY_KEY_SECRET;
+      delete process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      delete process.env.RAZORPAY_KEY_SECRET;
+
       const req = new NextRequest('http://localhost:3000/api/razorpay/create-order', {
         method: 'POST',
         body: JSON.stringify({ planId: 'annual', region: 'IN' }),
       });
       const res = await createOrderHandler(req);
-      expect(res.status).toBe(200);
+      expect(res.status).toBe(503);
       const json = await res.json();
-      expect(json.orderId).toBeDefined();
-      expect(json.amount).toBe(119900);
-      expect(json.currency).toBe('INR');
-      expect(json.planId).toBe('annual');
-    });
+      expect(json.error).toContain('not yet configured');
 
-    it('creates a GLOBAL USD monthly order successfully', async () => {
-      const req = new NextRequest('http://localhost:3000/api/razorpay/create-order', {
-        method: 'POST',
-        body: JSON.stringify({ planId: 'monthly', region: 'GLOBAL' }),
-      });
-      const res = await createOrderHandler(req);
-      expect(res.status).toBe(200);
-      const json = await res.json();
-      expect(json.orderId).toBeDefined();
-      expect(json.amount).toBe(299);
-      expect(json.currency).toBe('USD');
-      expect(json.region).toBe('GLOBAL');
+      if (origKey) process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = origKey;
+      if (origSecret) process.env.RAZORPAY_KEY_SECRET = origSecret;
     });
   });
 
@@ -73,22 +65,63 @@ describe('/api/razorpay API routes', () => {
       expect(json.error).toMatch(/Invalid or missing planId/i);
     });
 
-    it('verifies development mock orders cleanly', async () => {
+    it('verifies payments with valid HMAC signature when configured', async () => {
+      const secret = 'test_secret_for_payment_verification_123';
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = 'rzp_live_test123';
+      process.env.RAZORPAY_KEY_SECRET = secret;
+
+      const orderId = 'order_valid_123';
+      const paymentId = 'pay_valid_456';
+      const signature = crypto
+        .createHmac('sha256', secret)
+        .update(`${orderId}|${paymentId}`)
+        .digest('hex');
+
       const req = new NextRequest('http://localhost:3000/api/razorpay/verify-payment', {
         method: 'POST',
         body: JSON.stringify({
-          orderId: `order_mock_${Date.now()}`,
-          paymentId: `pay_mock_${Date.now()}`,
-          signature: 'mock_signature',
-          planId: 'lifetime',
+          orderId,
+          paymentId,
+          signature,
+          planId: 'annual',
           region: 'IN',
         }),
       });
+
       const res = await verifyPaymentHandler(req);
       expect(res.status).toBe(200);
       const json = await res.json();
       expect(json.success).toBe(true);
-      expect(json.tier).toBe('lifetime');
+      expect(json.tier).toBe('annual');
+      expect(json.expiresAt).toBeDefined();
+
+      delete process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      delete process.env.RAZORPAY_KEY_SECRET;
+    });
+
+    it('rejects invalid HMAC payment signature', async () => {
+      const secret = 'test_secret_for_payment_verification_123';
+      process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = 'rzp_live_test123';
+      process.env.RAZORPAY_KEY_SECRET = secret;
+
+      const req = new NextRequest('http://localhost:3000/api/razorpay/verify-payment', {
+        method: 'POST',
+        body: JSON.stringify({
+          orderId: 'order_valid_123',
+          paymentId: 'pay_valid_456',
+          signature: 'invalid_tampered_signature_hex_0000',
+          planId: 'annual',
+          region: 'IN',
+        }),
+      });
+
+      const res = await verifyPaymentHandler(req);
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error).toMatch(/Invalid payment signature/i);
+
+      delete process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      delete process.env.RAZORPAY_KEY_SECRET;
     });
   });
 
@@ -129,4 +162,3 @@ describe('/api/razorpay API routes', () => {
     });
   });
 });
-

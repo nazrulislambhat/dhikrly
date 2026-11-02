@@ -196,8 +196,8 @@ const FAQS = [
     a: 'We are rolling out features progressively through 2026. You can preview the roadmap, test voucher codes right now, or test early builds as a student of knowledge.',
   },
   {
-    q: 'Can I test Pro features right now without paying?',
-    a: 'Yes! Billing is not yet active. You can enter testing voucher codes (such as TESTPRO or DHIKRLY2026) in our voucher tester below or in Settings to experience preview mode.',
+    q: 'Do you offer sponsor promo codes or student vouchers?',
+    a: 'Yes! If a Dhikrly patron or educator has gifted you a 1-year Pro voucher code, you can redeem it below or in your settings to immediately unlock 1 full year of Dhikrly Pro.',
   },
   {
     q: 'How does the 1-for-1 Student Waqf work?',
@@ -311,7 +311,7 @@ export default function DhikrlyProPage() {
                 </p>
                 <p className="text-xs text-[var(--app-muted)]">Secure checkout (₹ INR & $ USD)</p>
                 <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
-                  Testers Code: <span className="font-mono font-bold text-amber-600 dark:text-amber-400">TESTPRO</span>
+                  Instant 1-Click Activation
                 </div>
               </div>
             </div>
@@ -550,10 +550,10 @@ export default function DhikrlyProPage() {
                   <span className="grid h-7 w-7 place-items-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
                     <Sparkles className="h-4 w-4" />
                   </span>
-                  <h2 className="text-base sm:text-lg font-bold break-words">Beta Voucher & Tester Playground</h2>
+                  <h2 className="text-base sm:text-lg font-bold break-words">1-Year Sponsor Voucher Redemption</h2>
                 </div>
                 <p className="text-xs text-[var(--app-muted)] break-words">
-                  Want to test preview mode? Enter any of our beta testing vouchers: <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">TESTPRO</code>, <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">DHIKRLY2026</code>, or <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">STUDENT</code>.
+                  Have a sponsor or VIP gift voucher? Enter your 1-year Pro code below to immediately activate your pass.
                 </p>
               </div>
 
@@ -573,7 +573,7 @@ export default function DhikrlyProPage() {
                 type="text"
                 value={promoCodeInput}
                 onChange={(e) => setPromoCodeInput(e.target.value)}
-                placeholder="Enter voucher code (e.g. TESTPRO)"
+                placeholder="Enter 1-year voucher code"
                 className="flex-1 min-w-0 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs text-[var(--app-ink)] font-mono uppercase outline-none focus:border-emerald-500"
               />
               <button

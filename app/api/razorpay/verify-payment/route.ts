@@ -44,27 +44,27 @@ export async function POST(req: NextRequest) {
     }
 
     const { keySecret, isConfigured } = getRazorpayConfig();
-    const isMockOrder = orderId.startsWith('order_mock_');
 
-    let isValid = false;
-
-    if (!isConfigured || isMockOrder) {
-      // Allow development mock orders to verify cleanly
-      isValid = true;
-    } else {
-      if (!signature) {
-        return NextResponse.json(
-          { error: 'Payment signature is required for live transactions' },
-          { status: 400 }
-        );
-      }
-      isValid = verifyRazorpaySignature({
-        orderId,
-        paymentId,
-        signature,
-        secret: keySecret,
-      });
+    if (!isConfigured) {
+      return NextResponse.json(
+        { error: 'Razorpay is not yet configured on the server.' },
+        { status: 503 }
+      );
     }
+
+    if (!signature) {
+      return NextResponse.json(
+        { error: 'Payment signature is required for payment verification.' },
+        { status: 400 }
+      );
+    }
+
+    const isValid = verifyRazorpaySignature({
+      orderId,
+      paymentId,
+      signature,
+      secret: keySecret,
+    });
 
     if (!isValid) {
       return NextResponse.json(
@@ -125,7 +125,6 @@ export async function POST(req: NextRequest) {
       expiresAt,
       orderId,
       paymentId,
-      isMock: Boolean(isMockOrder || !isConfigured),
       message: 'Payment verified and Dhikrly Pro activated successfully.',
     });
   } catch (err: unknown) {
