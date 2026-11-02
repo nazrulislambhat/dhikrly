@@ -205,6 +205,7 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
   2. *Zawal* (solar zenith / midday) immediately preceding Dhuhr.
   3. Between ‘Asr and Maghrib sunset.
 * **Local Masjid Time Overrides:** Users can input their local mosque’s custom Iqāmah timings, which take precedence over generic astronomical calculations.
+* **Save & Sync Nimaz Engine:** Dedicated 1-tap Save & Sync action across the date navigation header, tracker sidebar, and completion footer that writes to `salah_log_v1`, triggers non-destructive cloud synchronization (`useSalahSync`), and broadcasts `dhikrly:salah-logs-updated` to immediately refresh all graphs, punctuality heatmaps, and habit trends across `/insights` and the home page.
 * **Masjid Locator (`/masjids`):** Searches OpenStreetMap Overpass and Nominatim APIs within a 5–50km radius. Uses `lib/masjidFilter.ts` to strictly filter out non-Muslim places of worship (temples, churches, gurdwaras, ruins) based on token analysis and explicit religious tags.
 
 #### Why It Works This Way

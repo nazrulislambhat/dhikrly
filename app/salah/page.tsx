@@ -9,11 +9,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Cloud,
   Landmark,
   LocateFixed,
   MapPinned,
   Pencil,
   Plus,
+  RefreshCw,
+  Save,
   Star,
 } from 'lucide-react';
 import { getHijriDate, getTodayKey, formatSafeDate } from '@/lib/dates';
@@ -21,11 +24,13 @@ import {
   DEFAULT_SALAH_SETTINGS,
   getSalahSettings,
   saveSalahSettings,
+  saveDayLog,
   getLocalMasjidsList,
   getActiveLocalMasjid,
   saveLocalMasjidsList,
   saveLocalMasjidSettings,
 } from '@/lib/salahStorage';
+import { markLocalEdit } from '@/lib/localEdits';
 import { getCurrentAndNextPrayer, formatTimeString } from '@/lib/prayerTimes';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { startAzanNotificationScheduler, getPlannedAzanList } from '@/lib/azanNotificationService';
@@ -171,6 +176,108 @@ export default function SalahPage() {
     onPullComplete: handlePullComplete,
     onRemoteLogUpdate: handleRemoteLogUpdate,
   });
+
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Dedicated Save & Sync handler for Nimaz page
+  const handleSaveAndSync = useCallback(async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    setSaveSuccess(false);
+
+    try {
+      // 1. Commit current day's log to localStorage
+      saveDayLog(log);
+
+      // 2. Mark local edits for prayers and sunnahs for zero-data-loss sync
+      for (const p of PRAYERS) {
+        if (log.prayers[p] !== null) {
+          markLocalEdit('salah', selectedDate, `prayer:${p}`);
+        }
+      }
+      const sunnahKeys = ['fajrPre', 'dhuhrPre', 'dhuhrPost', 'asrPre', 'maghribPost', 'ishaPost'] as const;
+      for (const s of sunnahKeys) {
+        if (log.sunnah?.[s]) {
+          markLocalEdit('salah', selectedDate, `sunnah:${s}`);
+        }
+      }
+
+      // 3. Trigger cloud sync if authenticated and online
+      if (user && hasSupabaseConfig && navigator.onLine) {
+        await manualSync();
+      }
+
+      // 4. Dispatch events to immediately refresh all graphs, heatmaps & insights across Dhikrly
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
+        window.dispatchEvent(new Event('dhikrly:salah-synced'));
+      }
+
+      setSaveSuccess(true);
+      setTimeout(() => {
+        setSaveSuccess(false);
+      }, 2500);
+    } catch (err) {
+      console.error('Error saving and syncing salah log:', err);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  }, [isSaving, log, selectedDate, user, manualSync]);
+
+  const renderSaveButton = (size: 'sm' | 'md' | 'lg' = 'md', className = '') => {
+    const isSm = size === 'sm';
+    const isLg = size === 'lg';
+
+    return (
+      <button
+        type="button"
+        onClick={handleSaveAndSync}
+        disabled={isSaving}
+        className={`inline-flex items-center justify-center gap-1.5 font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed ${
+          saveSuccess
+            ? dark
+              ? 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/50 shadow-sm'
+              : 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-600/30 shadow-sm'
+            : isSaving
+              ? dark
+                ? 'bg-emerald-600/30 text-emerald-300 ring-1 ring-emerald-400/30'
+                : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300'
+              : dark
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs'
+                : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs'
+        } ${
+          isSm
+            ? 'px-3 py-1.5 text-xs rounded-xl'
+            : isLg
+              ? 'w-full py-2.5 px-4 text-xs sm:text-sm rounded-xl'
+              : 'px-4 py-2 text-xs rounded-xl'
+        } ${className}`}
+        aria-label="Save and sync Nimaz log"
+        title="Save Nimaz log and update all insights and graphs across Dhikrly"
+      >
+        {isSaving ? (
+          <>
+            <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
+            <span>Saving &amp; Syncing...</span>
+          </>
+        ) : saveSuccess ? (
+          <>
+            <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-300 shrink-0" />
+            <span>Saved &amp; Synced!</span>
+          </>
+        ) : (
+          <>
+            <Cloud className="h-3.5 w-3.5 shrink-0" />
+            <span>Save &amp; Sync</span>
+          </>
+        )}
+      </button>
+    );
+  };
 
   // Tick every minute for live next-prayer countdown
   useEffect(() => {
@@ -646,27 +753,29 @@ export default function SalahPage() {
                 </button>
               </div>
 
-              {/* Quick Jump & Status Buttons */}
+              {/* Quick Jump & Save Buttons */}
               <div className="flex items-center gap-2 text-xs">
                 {!isToday ? (
                   <>
-                    <span className={`text-[11px] ${dark ? 'text-amber-400/90' : 'text-amber-700 font-medium'}`}>
+                    <span className={`hidden sm:inline text-[11px] ${dark ? 'text-amber-400/90' : 'text-amber-700 font-medium'}`}>
                       Historical Record
                     </span>
                     <button
                       type="button"
                       onClick={jumpToToday}
-                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95"
+                      className="inline-flex items-center gap-1 rounded-xl bg-stone-200/80 dark:bg-stone-800 px-2.5 py-1.5 font-semibold text-ink transition hover:bg-stone-300 dark:hover:bg-stone-700 active:scale-95"
+                      title="Jump to today"
                     >
-                      <span>Jump to Today</span>
+                      <span>Today</span>
                       <span>↩</span>
                     </button>
                   </>
                 ) : (
-                  <span className={`text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+                  <span className={`hidden sm:inline text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
                     Click date to change
                   </span>
                 )}
+                {renderSaveButton('sm')}
               </div>
             </div>
 
@@ -1097,6 +1206,30 @@ export default function SalahPage() {
                   );
                 })
               )}
+
+              {/* Save & Sync Nimaz Completion Card */}
+              <div
+                className={`mt-4 flex flex-col sm:flex-row items-center justify-between gap-3.5 rounded-2xl border p-4 sm:p-4.5 ${cardBase}`}
+              >
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                      dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-50 text-emerald-800'
+                    }`}
+                  >
+                    <Save className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold">Done logging your Nimaz?</h3>
+                    <p className={`text-[11px] sm:text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+                      Hit Save &amp; Sync to update streaks, backup to cloud, and refresh your graphs.
+                    </p>
+                  </div>
+                </div>
+                <div className="w-full sm:w-auto shrink-0">
+                  {renderSaveButton('md', 'w-full sm:w-auto')}
+                </div>
+              </div>
             </section>
 
             <aside className="space-y-3">
@@ -1136,14 +1269,17 @@ export default function SalahPage() {
                 <p suppressHydrationWarning className={`mt-2 text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
                   <strong className={dark ? 'text-emerald-200' : 'text-emerald-900'}>{fardDone} of 5</strong> prayers logged · {fardPct}%
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('insights')}
-                  className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
-                >
-                  <ChartColumnIncreasing className="h-4 w-4" aria-hidden="true" />
-                  View prayer insights
-                </button>
+                <div className="mt-4 space-y-2">
+                  {renderSaveButton('lg')}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('insights')}
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+                  >
+                    <ChartColumnIncreasing className="h-4 w-4" aria-hidden="true" />
+                    View prayer insights
+                  </button>
+                </div>
               </section>
               <div className="space-y-3">
             {/* Sunnah */}
