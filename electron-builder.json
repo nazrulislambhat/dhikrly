@@ -37,6 +37,7 @@
   },
   "mac": {
     "category": "public.app-category.lifestyle",
+    "identity": null,
     "target": [
       {
         "target": "dmg",

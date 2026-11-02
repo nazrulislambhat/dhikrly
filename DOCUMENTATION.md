@@ -418,6 +418,7 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 * **Port Pinning:** Pinned to `127.0.0.1:39482` so local storage, session cookies, and cached audio survive application restarts.
 * **Metal GPU Acceleration:** Enabled zero-copy GPU rasterization and ProMotion 120 FPS display optimization.
 * **External Google OAuth Protocol Return (`dhikrly://`):** To avoid Google's embedded webview blocking, authentication opens the system browser (Safari/Chrome) and returns credentials via the registered `dhikrly://` protocol scheme.
+* **Ad-Hoc Code Signing & Gatekeeper (`scripts/after-pack.js`):** Injects standalone Next.js bundles and applies `codesign --force --deep -s -` to preserve the cryptographic resource seal. On macOS 14/15, open-source users can clear browser quarantine via `xattr -cr /Applications/Dhikrly.app`.
 
 ---
 
