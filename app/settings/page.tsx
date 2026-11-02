@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Clock3,
   Compass,
+  Crown,
   Download,
   Eye,
   EyeOff,
@@ -354,6 +355,9 @@ export default function SettingsPage() {
     setProfile((prev) => {
       const updated = { ...prev, [field]: val };
       save(PROFILE_KEY, updated);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:profile-updated'));
+      }
       return updated;
     });
 
@@ -1002,8 +1006,8 @@ export default function SettingsPage() {
                       {ACCENT_PALETTES[accentColor]?.name || 'Sacred Emerald'}
                     </span>
                     {isPro && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-link/40 bg-link/10 px-2.5 py-0.5 text-[11px] font-bold text-link">
-                        <Sparkles className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                        <Crown className="h-3 w-3 text-amber-500" />
                         Pro {proTier.toUpperCase()}
                       </span>
                     )}

@@ -45,3 +45,4 @@ describe('/api/promo/redeem endpoint', () => {
     expect(expiry.getFullYear()).toBe(now.getFullYear() + 1);
   });
 });
+

@@ -79,3 +79,4 @@ insert into public.promo_codes (code, tier, duration_days) values
   ('DHIKR-1YR-3Y1Z', 'annual', 365),
   ('DHIKR-1YR-8A5B', 'annual', 365)
 on conflict (code) do nothing;
+

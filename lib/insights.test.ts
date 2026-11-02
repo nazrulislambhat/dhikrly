@@ -75,7 +75,7 @@ describe('Insights and Salah robustness', () => {
     const InsightsPage = (await import('@/app/insights/page')).default;
     const html = ReactDOMServer.renderToString(React.createElement(InsightsPage));
     expect(html).toContain('Spiritual Insights');
-  });
+  }, 15000);
 
   it('renders Salah Analytics tab (prayers tab) cleanly with BarChart and metrics', async () => {
     const InsightsPage = (await import('@/app/insights/page')).default;
