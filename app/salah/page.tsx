@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock3,
   Cloud,
+  Crown,
   Landmark,
   LocateFixed,
   MapPinned,
@@ -894,6 +895,7 @@ export default function SalahPage() {
                             >
                               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>Manage Mosques</span>
+                              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
                             </button>
                           </div>
                         </div>
@@ -967,6 +969,7 @@ export default function SalahPage() {
                             >
                               <Plus className="h-3 w-3" />
                               <span>Add ({masjidsList.length}/{MAX_LOCAL_MASJIDS})</span>
+                              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
                             </button>
                           )}
                         </div>

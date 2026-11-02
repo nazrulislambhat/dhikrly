@@ -247,6 +247,12 @@ export default function AppShell({
   const surface = 'border-border bg-surface/90 backdrop-blur-xl';
 
   useEffect(() => {
+    const handleOpen = () => setShowProModal(true);
+    window.addEventListener('dhikrly:open-pro-modal', handleOpen);
+    return () => window.removeEventListener('dhikrly:open-pro-modal', handleOpen);
+  }, []);
+
+  useEffect(() => {
     scheduleNotifications();
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {

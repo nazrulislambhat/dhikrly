@@ -8,6 +8,7 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  Crown,
   Eye,
   EyeOff,
   Headphones,
@@ -24,6 +25,7 @@ import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
+import { usePro, openProModal } from '@/hooks/usePro';
 import { AyahReaderSkeleton, MushafPageSkeleton } from '@/components/Skeleton';
 import {
   updateMediaMetadata,
@@ -221,6 +223,7 @@ export default function QuranPage() {
   const [wbwVerseCache, setWbwVerseCache] = useState<Record<string, QuranWord[]>>({});
 
   // Hifz (Memorization) Recite mode state
+  const { isPro } = usePro();
   const [hifzMode, setHifzMode] = useState(false);
   const [revealedVerses, setRevealedVerses] = useState<Record<string, boolean>>({});
 
@@ -1465,6 +1468,10 @@ export default function QuranPage() {
                   <button
                     type="button"
                     onClick={() => {
+                      if (!isPro) {
+                        openProModal();
+                        return;
+                      }
                       const next = !hifzMode;
                       setHifzMode(next);
                       if (next) {
@@ -1484,13 +1491,20 @@ export default function QuranPage() {
                       <Eye className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     )}
                     <span>Hifz Recite Mode</span>
+                    <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
                     {hifzMode && <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />}
                   </button>
 
                   {/* Audio Repeat & Looping Modal Trigger */}
                   <button
                     type="button"
-                    onClick={() => setRepeatModalOpen(true)}
+                    onClick={() => {
+                      if (!isPro) {
+                        openProModal();
+                        return;
+                      }
+                      setRepeatModalOpen(true);
+                    }}
                     className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all shadow-sm ${
                       rangeLoopActive || repeatCountTarget > 1 || repeatCountTarget === -1
                         ? 'border-emerald-500 bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 ring-1 ring-emerald-500'
@@ -1508,6 +1522,7 @@ export default function QuranPage() {
                         ? 'Repeat ∞'
                         : 'Loop & Memorize'}
                     </span>
+                    <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
                   </button>
                 </div>
 
