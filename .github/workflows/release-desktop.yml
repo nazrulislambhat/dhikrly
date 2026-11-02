@@ -2,8 +2,11 @@ name: Build & Release macOS App
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
+      - '[0-9]+.[0-9]+.[0-9]+'
   workflow_dispatch:
     inputs:
       release_tag:
@@ -37,6 +40,8 @@ jobs:
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             TAG="${{ github.ref_name }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="v${{ github.ref_name }}"
           elif [ -n "${{ github.event.inputs.release_tag }}" ]; then
             TAG="${{ github.event.inputs.release_tag }}"
           else
@@ -85,5 +90,6 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: false
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,6 +1,24 @@
 {
-  "current": "2.4.2",
+  "current": "2.4.3",
   "releases": [
+    {
+      "version": "2.4.3",
+      "date": "2026-11-02",
+      "title": "Guided First-Run Onboarding, Real Jumu'ah Times, Storage & Backup Hardening, GDPR Account Deletion & Automated macOS CI Releases",
+      "added": [
+        "Guided First-Run Onboarding Modal — 2-step setup on first visit with GPS auto-detection, popular global Islamic hubs, Madhhab selection, and notification onboarding",
+        "GDPR & App Store Account Deletion — self-serve permanent account and cloud data deletion with confirmation modal and server-side cascade cleanup",
+        "Branded Next.js Error Boundaries — added app/error.tsx and app/global-error.tsx featuring Surah Ali 'Imran (3:173) with recovery navigation",
+        "Technical SEO & Social Preview — dynamic sitemap.ts, robots.ts, and rich OpenGraph/Twitter summary card metadata",
+        "Automated macOS CI Pipeline on PR Merge — configured GitHub Actions to automatically build and publish macOS .dmg releases whenever a PR is merged into main"
+      ],
+      "improved": [
+        "Live Jumu'ah Banner Times — connected home page Jumu'ah mode directly to calculated prayer times for accurate local Dhuhr and Sa'at al-Istijābah windows",
+        "Data Sovereignty & Backup Key Alignment — aligned Qadā storage keys and added Khatm reading logs, daily todos, tasbeeh stats, and Pro status to JSON export/import/reset",
+        "Freemium SaaS Positioning — updated Pro modal with transparent core-worship-free-forever terms, 7-day free trial CTA, and 1-click cancel guarantee",
+        "Next.js App Router Compliance — moved isMuslimPrayerSpace into lib/masjidFilter.ts and sanitized page exports in zakat and insights"
+      ]
+    },
     {
       "version": "2.4.2",
       "date": "2026-10-30",
