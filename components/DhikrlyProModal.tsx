@@ -184,10 +184,10 @@ export default function DhikrlyProModal({
     }
   };
 
-  const handleRedeem = (e: React.FormEvent) => {
+  const handleRedeem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoInput.trim()) return;
-    const res = redeemCode(promoInput);
+    const res = await redeemCode(promoInput);
     setPromoMessage({ text: res.message, isError: !res.success });
     if (res.success) {
       setTimeout(() => {

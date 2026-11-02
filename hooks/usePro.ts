@@ -43,12 +43,48 @@ export function usePro() {
     setStatus(freeStatus);
   }, []);
 
-  const redeemCode = useCallback((code: string) => {
-    const res = applyPromoCode(code);
-    if (res.success) {
-      setStatus(getProStatus());
+  const redeemCode = useCallback(async (code: string) => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) {
+      return { success: false, message: 'Please enter a promo code.' };
     }
-    return res;
+
+    try {
+      const res = await fetch('/api/promo/redeem', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ code: clean }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (res.ok && data.success) {
+        const newStatus: ProStatus = {
+          isPro: true,
+          tier: (data.tier as ProTier) || 'annual',
+          activatedAt: new Date().toISOString(),
+          expiresAt: data.expiresAt,
+          promoCode: clean,
+        };
+        saveProStatus(newStatus);
+        setStatus(newStatus);
+        return { success: true, message: data.message, tier: newStatus.tier };
+      }
+
+      return {
+        success: false,
+        message: data.error || 'Failed to redeem promo code. Please try again.',
+      };
+    } catch {
+      // Local fallback if offline
+      const res = applyPromoCode(clean);
+      if (res.success) {
+        setStatus(getProStatus());
+      }
+      return res;
+    }
   }, []);
 
   return {

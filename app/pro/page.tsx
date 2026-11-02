@@ -228,10 +228,10 @@ export default function DhikrlyProPage() {
     save(SETTINGS_KEY, { ...existing, dark });
   }, [dark]);
 
-  const handleTestVoucher = (e: React.FormEvent) => {
+  const handleTestVoucher = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoCodeInput.trim()) return;
-    const res = redeemCode(promoCodeInput.trim());
+    const res = await redeemCode(promoCodeInput.trim());
     setPromoResult({ text: res.message, isError: !res.success });
   };
 
