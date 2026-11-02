@@ -326,9 +326,6 @@ export default function DhikrlyProModal({
                       : 'border-stone-200 bg-stone-50/70 hover:border-stone-300'
                 }`}
               >
-                <span className="absolute -top-1.5 right-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[9px] font-extrabold text-stone-950 uppercase tracking-wider shadow-sm shrink-0">
-                  Most Popular · Save 33%
-                </span>
 
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-[var(--app-ink)] break-words">Annual Pro</h3>

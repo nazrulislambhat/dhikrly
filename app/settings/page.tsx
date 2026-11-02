@@ -74,7 +74,7 @@ import {
 } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
 import type { SalahSettings } from '@/types/salah';
-import { usePro } from '@/hooks/usePro';
+import { usePro, openProModal } from '@/hooks/usePro';
 import { getVoiceGender, setVoiceGender, type VoiceGender } from '@/lib/duaAudio';
 import { QADA_STORAGE_KEY } from '@/lib/qadaStorage';
 import { QURAN_TRACKER_STORAGE_KEY } from '@/lib/quranTracker';
@@ -390,6 +390,10 @@ export default function SettingsPage() {
 
   // Change App Accent Color dynamically
   const handleAccentChange = (accent: AccentColorKey) => {
+    if (!isPro && accent !== 'emerald') {
+      openProModal();
+      return;
+    }
     setAccentColor(accent);
     applyAccentTheme(accent, dark);
     updateProfileField('accentColor', accent);
@@ -655,6 +659,10 @@ export default function SettingsPage() {
 
   // Export full JSON backup
   const handleExportData = () => {
+    if (!isPro) {
+      openProModal();
+      return;
+    }
     setIsExporting(true);
     try {
       const backup = {
@@ -1143,7 +1151,14 @@ export default function SettingsPage() {
                           >
                             {isSelected && <Check className="h-4 w-4 text-white" />}
                           </span>
-                          <span className="text-xs font-bold text-ink">{pal.name}</span>
+                          <div className="flex items-center gap-1">
+                            <span className="text-xs font-bold text-ink">{pal.name}</span>
+                            {pal.key !== 'emerald' && (
+                              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">
+                                PRO
+                              </span>
+                            )}
+                          </div>
                         </button>
                       );
                     })}
@@ -2150,6 +2165,7 @@ export default function SettingsPage() {
                     >
                       <Download className="h-4 w-4" />
                       <span>{isExporting ? 'Generating JSON…' : 'Export Spiritual Data (JSON)'}</span>
+                      <span className="rounded-full bg-amber-400 text-stone-950 px-1 py-0.2 text-[8px] font-black">PRO</span>
                     </button>
 
                     {/* Import / Restore Button */}

@@ -94,6 +94,13 @@ export function usePro() {
     activateTier,
     deactivatePro,
     redeemCode,
+    openProModal,
     mounted,
   };
+}
+
+export function openProModal(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('dhikrly:open-pro-modal'));
+  }
 }

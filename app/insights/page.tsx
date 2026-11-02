@@ -43,6 +43,8 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
+import ProGateCard from '@/components/ProGateCard';
+import { usePro } from '@/hooks/usePro';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, emptyDay, normalizeDayLog } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
@@ -75,6 +77,7 @@ export default function InsightsPage(props: {
   const [mounted, setMounted] = useState<boolean>(false);
   const [dataVersion, setDataVersion] = useState<number>(0);
   const { user } = useAuth();
+  const { isPro } = usePro();
 
   const [dark, setDark] = useState<boolean>(false);
   const [timeRange, setTimeRange] = useState<TimeRange>('30');
@@ -575,6 +578,30 @@ export default function InsightsPage(props: {
           </button>
         </div>
 
+        {/* Pro Paywall Gate Banner when user is not Pro */}
+        {!isPro && (
+          <div className="mb-8">
+            <ProGateCard
+              title="Spiritual Insights & Analytics"
+              subtitle="Comprehensive Self-Accounting (Muḥāsabah)"
+              description="Unlock deep spiritual habit heatmaps, prayer punctuality metrics, Qur’an Khatmah velocity forecasting, milestone badges, and exportable reports."
+              highlights={[
+                'Full prayer fulfillment breakdown (Farḍ, Jamā‘ah, Sunnah, and Tahajjud)',
+                'Qur’an reading pace & estimated Khatmah completion forecasting',
+                '30-day and 90-day spiritual consistency heatmaps and streak analytics',
+                'Spiritual milestone badges & achievements tracker',
+                'Exportable annual reports for personal muhasabah',
+              ]}
+              quote={{
+                arabic: 'حَاسِبُوا أَنْفُسَكُمْ قَبْلَ أَنْ تُحَاسَبُوا',
+                text: 'Take account of yourselves before you are taken to account, and weigh your deeds before they are weighed for you.',
+                source: '‘Umar ibn al-Khattāb (ra)',
+              }}
+            />
+          </div>
+        )}
+
+        <div className={`transition-all duration-300 ${!isPro ? 'select-none pointer-events-none opacity-60 filter blur-[1px]' : ''}`}>
         {/* -------------------- TAB 1: OVERVIEW -------------------- */}
         {activeTab === 'overview' && (
           <>
@@ -1434,6 +1461,7 @@ export default function InsightsPage(props: {
             </div>
           </section>
         )}
+        </div>
 
         {/* Quran Tracker Modal */}
         <QuranTrackerModal
