@@ -10,6 +10,7 @@ import {
   Clock3,
   Coffee,
   Compass,
+  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
@@ -42,6 +43,7 @@ export type AppSection =
   | 'salah'
   | 'quran'
   | 'tasbeeh'
+  | 'pro'
   | 'qibla'
   | 'ramadan'
   | 'masjids'
@@ -182,6 +184,14 @@ const HUB_CATEGORIES: HubCategory[] = [
   {
     title: 'Mind, Heart & Growth',
     items: [
+      {
+        href: '/pro',
+        label: 'Dhikrly Pro',
+        desc: 'AI Hifdh, cloud sync & student waqf',
+        section: 'pro',
+        Icon: Crown,
+        badge: 'Pro',
+      },
       {
         href: '/ambient',
         label: 'Ambient Focus',
@@ -376,6 +386,20 @@ export default function AppShell({
               );
             })}
 
+            {/* Pro Navigation Item */}
+            <Link
+              href="/pro"
+              aria-current={active === 'pro' ? 'page' : undefined}
+              className={`flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-bold no-underline transition-all ${
+                active === 'pro'
+                  ? 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-400/40 shadow-xs'
+                  : 'text-amber-700/90 dark:text-amber-400/90 hover:bg-amber-500/10 hover:text-amber-900 dark:hover:text-amber-200'
+              }`}
+            >
+              <Crown className="h-3.5 w-3.5 text-amber-500 shrink-0" aria-hidden="true" />
+              <span>Pro</span>
+            </Link>
+
             {/* Explore Dhikrly Hubs Dropdown */}
             <div className="relative" ref={desktopDropdownRef}>
               <button
@@ -556,6 +580,20 @@ export default function AppShell({
             </Link>
 
             <div className="flex items-center gap-2">
+              {/* Pro Link in Mobile Header */}
+              <Link
+                href="/pro"
+                className={`grid h-9 w-9 place-items-center rounded-full border shadow-xs cursor-pointer ${
+                  active === 'pro'
+                    ? 'border-amber-400 bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                    : 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                }`}
+                aria-label="Dhikrly Pro Membership"
+                title="Dhikrly Pro"
+              >
+                <Crown className="h-4 w-4" />
+              </Link>
+
               {/* Download Link in Mobile Header */}
               <Link
                 href="/download"
