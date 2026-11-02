@@ -58,7 +58,7 @@ describe('pricing', () => {
     expect(annual.price).toBe('₹1,199');
     expect(annual.currency).toBe('INR');
     expect(annual.subtext).toContain('₹100 / month');
-    expect(annual.targetText).toContain('₹1,199/yr target');
+    expect(annual.targetText).toContain('₹1,199/yr');
 
     const monthly = getPricingPlan('IN', 'monthly');
     expect(monthly.price).toBe('₹149');

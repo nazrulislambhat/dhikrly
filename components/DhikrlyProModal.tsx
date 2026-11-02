@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { usePro } from '@/hooks/usePro';
 import { usePricing } from '@/hooks/usePricing';
+import { useAuth } from '@/hooks/useAuth';
+import { loadRazorpayScript } from '@/lib/loadRazorpay';
 import type { ProTier } from '@/lib/proStorage';
 
 interface DhikrlyProModalProps {
@@ -37,9 +39,11 @@ export default function DhikrlyProModal({
 }: DhikrlyProModalProps) {
   const { isPro, tier: activeTier, activateTier, deactivatePro, redeemCode } = usePro();
   const { region, isIndia, getPlan, setRegion } = usePricing();
+  const { user, session } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly' | 'lifetime'>(defaultPlan);
   const [promoInput, setPromoInput] = useState('');
   const [promoMessage, setPromoMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [checkoutStatus, setCheckoutStatus] = useState<{ text: string; isError: boolean } | null>(null);
   const [showPromoField, setShowPromoField] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
 
@@ -52,19 +56,138 @@ export default function DhikrlyProModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const handleActivate = () => {
+  const handleActivate = async () => {
+    if (isActivating) return;
     setIsActivating(true);
-    setTimeout(() => {
-      activateTier(selectedPlan as ProTier);
+    setCheckoutStatus(null);
+
+    const plan = getPlan(selectedPlan);
+
+    try {
+      // 1. Create order on server
+      const createOrderRes = await fetch('/api/razorpay/create-order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          planId: selectedPlan,
+          region,
+        }),
+      });
+
+      if (!createOrderRes.ok) {
+        const errorData = await createOrderRes.json().catch(() => ({}));
+        throw new Error(
+          errorData.error ||
+            'Payment gateway is currently being configured on the server. Please try again shortly or redeem a sponsor voucher below.'
+        );
+      }
+
+      const orderData = await createOrderRes.json();
+      const { orderId, amount, currency, keyId } = orderData;
+
+      // 2. Load secure Razorpay Checkout Script
+      const scriptReady = await loadRazorpayScript();
+      if (!scriptReady || typeof window.Razorpay === 'undefined') {
+        throw new Error(
+          'Could not load the secure Razorpay checkout script. Please check your internet connection or ad-blocker.'
+        );
+      }
+
+      const razorpayOptions = {
+        key: keyId,
+        amount,
+        currency,
+        name: 'Dhikrly',
+        description: `${plan.title} · ${plan.price}`,
+        image: '/icons/icon-192.png',
+        order_id: orderId,
+        prefill: {
+          name: user?.user_metadata?.full_name || '',
+          email: user?.email || '',
+        },
+        theme: {
+          color: '#065f46', // emerald-800
+        },
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            setCheckoutStatus({
+              text: 'Verifying payment with secure server...',
+              isError: false,
+            });
+
+            const verifyRes = await fetch('/api/razorpay/verify-payment', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(session?.access_token
+                  ? { Authorization: `Bearer ${session.access_token}` }
+                  : {}),
+              },
+              body: JSON.stringify({
+                orderId: response.razorpay_order_id,
+                paymentId: response.razorpay_payment_id,
+                signature: response.razorpay_signature,
+                planId: selectedPlan,
+                region,
+              }),
+            });
+
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              activateTier(selectedPlan as ProTier);
+              setCheckoutStatus({
+                text: `Alhamdulillah! Payment verified. Your ${plan.title} is now active.`,
+                isError: false,
+              });
+              setTimeout(() => {
+                onClose();
+              }, 1600);
+            } else {
+              setCheckoutStatus({
+                text: verifyData.error || 'Payment signature verification failed. Please contact support.',
+                isError: true,
+              });
+            }
+          } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error verifying payment';
+            setCheckoutStatus({ text: msg, isError: true });
+          } finally {
+            setIsActivating(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setIsActivating(false);
+          },
+        },
+      };
+
+      const rzpInstance = new window.Razorpay(razorpayOptions);
+      rzpInstance.on('payment.failed', (response: any) => {
+        const errorDesc = response?.error?.description || 'Payment was unsuccessful or cancelled.';
+        setCheckoutStatus({ text: errorDesc, isError: true });
+        setIsActivating(false);
+      });
+
+      rzpInstance.open();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to complete checkout';
+      setCheckoutStatus({ text: msg, isError: true });
       setIsActivating(false);
-      onClose();
-    }, 600);
+    }
   };
 
-  const handleRedeem = (e: React.FormEvent) => {
+  const handleRedeem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoInput.trim()) return;
-    const res = redeemCode(promoInput);
+    const res = await redeemCode(promoInput);
     setPromoMessage({ text: res.message, isError: !res.success });
     if (res.success) {
       setTimeout(() => {
@@ -145,7 +268,7 @@ export default function DhikrlyProModal({
                 <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                     <Check className="h-3.5 w-3.5" />
-                    7-Day Free Trial included
+                    Instant Pro Activation
                   </span>
                   <span className="text-[var(--app-muted)] text-[10px]">·</span>
                   <span className="text-[11px] text-stone-500">Cancel anytime with 1 click</span>
@@ -204,7 +327,7 @@ export default function DhikrlyProModal({
                 }`}
               >
                 <span className="absolute -top-1.5 right-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[9px] font-extrabold text-stone-950 uppercase tracking-wider shadow-sm shrink-0">
-                  7-Day Free Trial
+                  Most Popular · Save 33%
                 </span>
 
                 <div className="min-w-0">
@@ -365,6 +488,24 @@ export default function DhikrlyProModal({
             </p>
           </div>
 
+          {/* Checkout Status Notification */}
+          {checkoutStatus && (
+            <div
+              className={`rounded-2xl border p-3.5 sm:p-4 text-xs font-semibold flex items-center gap-2.5 transition-all min-w-0 ${
+                checkoutStatus.isError
+                  ? 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400'
+                  : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
+              {checkoutStatus.isError ? (
+                <X className="h-4 w-4 shrink-0 text-red-500" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              )}
+              <span className="flex-1 break-words">{checkoutStatus.text}</span>
+            </div>
+          )}
+
           {/* Promo / Sponsor Code Toggle */}
           <div className="pt-2 border-t border-[var(--app-line)] min-w-0">
             {!showPromoField ? (
@@ -373,12 +514,12 @@ export default function DhikrlyProModal({
                 onClick={() => setShowPromoField(true)}
                 className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline break-words text-left"
               >
-                Have a sponsor or VIP promo code? (e.g. TESTPRO or DHIKRLY2026)
+                Have a sponsor or VIP 1-Year promo code?
               </button>
             ) : (
               <form onSubmit={handleRedeem} className="space-y-2 min-w-0">
                 <label htmlFor="promo-input" className="block text-xs font-semibold text-stone-500">
-                  Enter Promo / Sponsor Code
+                  Enter 1-Year Pro Promo Code
                 </label>
                 <div className="flex gap-2 min-w-0">
                   <input
@@ -386,7 +527,7 @@ export default function DhikrlyProModal({
                     type="text"
                     value={promoInput}
                     onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="e.g. TESTPRO or DHIKRLY2026"
+                    placeholder="e.g. DHIKR-1YR-..."
                     className="flex-1 min-w-0 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs text-[var(--app-ink)] outline-none uppercase font-mono"
                   />
                   <button
@@ -420,7 +561,7 @@ export default function DhikrlyProModal({
               </p>
             </div>
             <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-              7-Day Free Trial · Cancel anytime with 1 click · No obligations
+              Instant Pro Activation · Cancel anytime with 1 click · No obligations
             </p>
           </div>
 
@@ -455,12 +596,12 @@ export default function DhikrlyProModal({
               <Crown className="h-4 w-4 shrink-0" />
               <span className="truncate">
                 {isActivating
-                  ? 'Activating...'
+                  ? 'Opening Checkout...'
                   : isPro
                     ? `Active: ${activeTier.toUpperCase()} Plan`
                     : selectedPlan === 'lifetime'
                       ? 'Claim Lifetime Waqf Pass'
-                      : `Start 7-Day Free Trial (${getPlan(selectedPlan).price})`}
+                      : `Upgrade to ${getPlan(selectedPlan).title} (${getPlan(selectedPlan).price})`}
               </span>
             </button>
           </div>

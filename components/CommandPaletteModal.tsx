@@ -9,6 +9,7 @@ import {
   Clock3,
   Coffee,
   Compass,
+  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
@@ -197,6 +198,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/insights',
     Icon: LineChart,
     keywords: ['stats', 'analytics', 'charts', 'consistency', 'habits'],
+  },
+  {
+    id: 'pro',
+    title: 'Dhikrly Pro Membership',
+    subtitle: 'Unlock encrypted sync, AI Hifdh coach & sponsor a student',
+    category: 'Account',
+    href: '/pro',
+    Icon: Crown,
+    keywords: ['pro', 'membership', 'premium', 'pricing', 'subscribe', 'annual', 'lifetime', 'waqf', 'sponsor', 'student'],
   },
   {
     id: 'settings',

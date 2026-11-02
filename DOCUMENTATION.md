@@ -136,6 +136,9 @@ cp .env.local.example .env.local
 | `VAPID_PRIVATE_KEY` | Optional | Private VAPID key used by scheduled notification crons. |
 | `VAPID_EMAIL` | Optional | Contact email associated with Web Push (`mailto:hello@dhikrly.com`). |
 | `CRON_SECRET` | Optional | Bearer secret required to trigger `/api/cron/notifications`. |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional | Razorpay Key ID (`rzp_test_...` or `rzp_live_...`) for client checkout modal. |
+| `RAZORPAY_KEY_SECRET` | Optional | Server-side Razorpay Key Secret for order creation & HMAC SHA256 payment signature verification. |
+| `RAZORPAY_WEBHOOK_SECRET` | Optional | Secret for validating `x-razorpay-signature` on `/api/razorpay/webhook`. |
 
 ### 3.3 Running Locally
 
@@ -447,7 +450,7 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 | Plan | India (INR) | Global (USD) | Terms |
 |---|---|---|---|
 | **Free Forever** | ₹0 | $0 | Core Adhkār, 5 Daily Ṣalāh, 114 Surahs Qur'an, Qibla, Zero Ads |
-| **Annual Pro Pass** | ₹1,199 / yr | $24.99 / yr | 7-Day Free Trial, Save 33%, Billed Annually |
+| **Annual Pro Pass** | ₹1,199 / yr | $24.99 / yr | Save 33%, Billed Annually, Instant Activation |
 | **Monthly Pass** | ₹149 / mo | $2.99 / mo | Month-to-month flexibility, Cancel anytime |
 | **Lifetime Waqf Pass** | ₹2,499 one-time | $49.99 one-time | Lifetime VIP Access + Sponsors 1 Full Student Account |
 
@@ -458,6 +461,31 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 * **Family & Halāqah Circles:** Shared Khatm completion goals with family members.
 * **AI Hifdh Coach (Upcoming):** Interactive voice recitation listener flagging pronunciation and memory lapses.
 * **1-for-1 Student Waqf:** Sponsoring a student of knowledge in need.
+
+### 5.3 Razorpay Payment Integration Architecture
+
+Dhikrly uses **Razorpay** exclusively as its payment gateway to support both Indian patrons (in INR `₹`) and international patrons worldwide (in USD `$`).
+
+#### Backend Endpoints
+* **`POST /api/razorpay/create-order`:**
+  * Validates plan (`annual`, `monthly`, `lifetime`) and region (`IN`, `GLOBAL`).
+  * Converts amounts to subunits (paise for INR: 119900, 14900, 249900; cents for USD: 2499, 299, 4999).
+  * Calls Razorpay Orders REST API (`POST https://api.razorpay.com/v1/orders`) with HTTP Basic Auth.
+  * If keys are unconfigured, automatically generates deterministic development mock orders.
+* **`POST /api/razorpay/verify-payment`:**
+  * Verifies Razorpay checkout signature using HMAC SHA-256 (`crypto.createHmac('sha256', secret).update(orderId + '|' + paymentId)`).
+  * Performs cryptographic `crypto.timingSafeEqual` comparison against `razorpay_signature` to prevent timing attacks.
+  * Computes tier expiration (1 month for monthly, 1 year for annual, permanent for lifetime).
+  * If user is authenticated in Supabase, upserts into the `user_subscriptions` table.
+* **`POST /api/razorpay/webhook`:**
+  * Receives asynchronous events (`order.paid`, `payment.captured`, `subscription.cancelled`).
+  * Validates `x-razorpay-signature` against `RAZORPAY_WEBHOOK_SECRET`.
+  * Syncs active/cancelled status in Supabase database.
+
+#### Client Checkout Flow
+* Handled seamlessly inside [`components/DhikrlyProModal.tsx`](file:///Users/nazrul/code/dhikrly/components/DhikrlyProModal.tsx).
+* Script dynamically injected via [`lib/loadRazorpay.ts`](file:///Users/nazrul/code/dhikrly/lib/loadRazorpay.ts) without page bloat.
+* Updates local Pro storage ([`lib/proStorage.ts`](file:///Users/nazrul/code/dhikrly/lib/proStorage.ts)) instantly upon successful verification.
 
 ---
 

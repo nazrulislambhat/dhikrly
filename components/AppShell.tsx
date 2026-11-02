@@ -10,6 +10,7 @@ import {
   Clock3,
   Coffee,
   Compass,
+  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
@@ -36,12 +37,14 @@ import MacAppBanner from '@/components/MacAppBanner';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import { usePro } from '@/hooks/usePro';
+import { useUserProfile } from '@/hooks/useUserProfile';
 
 export type AppSection =
   | 'adhkar'
   | 'salah'
   | 'quran'
   | 'tasbeeh'
+  | 'pro'
   | 'qibla'
   | 'ramadan'
   | 'masjids'
@@ -183,6 +186,14 @@ const HUB_CATEGORIES: HubCategory[] = [
     title: 'Mind, Heart & Growth',
     items: [
       {
+        href: '/pro',
+        label: 'Dhikrly Pro',
+        desc: 'AI Hifdh, cloud sync & student waqf',
+        section: 'pro',
+        Icon: Crown,
+        badge: 'Pro',
+      },
+      {
         href: '/ambient',
         label: 'Ambient Focus',
         desc: 'Islamic soundscapes & dhikr breathing',
@@ -225,6 +236,7 @@ export default function AppShell({
 }: AppShellProps) {
   useServiceWorker();
   const { isPro } = usePro();
+  const profile = useUserProfile();
   const [showProModal, setShowProModal] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
@@ -289,7 +301,7 @@ export default function AppShell({
       item.section === active ||
       (item.section === 'ramadan' && active === 'ramadhan'),
   );
-  const isDropdownActive = Boolean(activeDropdownItem);
+  const isDropdownActive = Boolean(activeDropdownItem && active !== 'pro');
 
   return (
     <div className="min-h-dvh flex flex-col">
@@ -388,9 +400,7 @@ export default function AppShell({
                     : 'text-muted hover:bg-surface-hover hover:text-ink'
                 }`}
               >
-                <span>
-                  {activeDropdownItem ? activeDropdownItem.label : 'Explore'}
-                </span>
+                <span>Explore</span>
                 <ChevronDown
                   className={`h-3 w-3 transition-transform duration-200 ${desktopDropdownOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
@@ -507,14 +517,52 @@ export default function AppShell({
             <Link
               href="/settings"
               aria-label="Settings and Profile"
-              title="Settings & Profile"
-              className={`flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--app-line)] px-3 text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
+              title={isPro ? 'Settings & Profile (Pro Member)' : 'Settings & Profile'}
+              className={`relative flex min-h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
                 active === 'settings'
-                  ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200'
+                  ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200 border-primary/40'
                   : muted
               }`}
             >
-              <UserRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="relative flex items-center justify-center">
+                {profile.avatarUrl ? (
+                  <>
+                    <img
+                      src={profile.avatarUrl}
+                      alt="Profile"
+                      className="h-6 w-6 rounded-full object-cover ring-1 ring-border"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        img.style.display = 'none';
+                        const fallback = img.nextElementSibling as HTMLElement | null;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
+                    />
+                    <div
+                      style={{ display: 'none' }}
+                      className="h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25"
+                    >
+                      {profile.initials}
+                    </div>
+                  </>
+                ) : profile.displayName ? (
+                  <div className="h-6 w-6 flex items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25">
+                    {profile.initials}
+                  </div>
+                ) : (
+                  <UserRound className="h-4 w-4" aria-hidden="true" />
+                )}
+                {isPro && (
+                  <span
+                    className="absolute -top-1.5 -right-2 flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-1 py-0.2 text-[7.5px] font-black text-stone-950 shadow-xs border border-[var(--app-surface)] leading-none tracking-tight"
+                    title="Dhikrly Pro Active"
+                  >
+                    <Crown className="h-2 w-2 shrink-0 fill-current" />
+                    <span>PRO</span>
+                  </span>
+                )}
+              </div>
             </Link>
 
             <button
@@ -556,6 +604,58 @@ export default function AppShell({
             </Link>
 
             <div className="flex items-center gap-2">
+              {/* Profile & Settings in Mobile Header */}
+              <Link
+                href="/settings"
+                className={`relative grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-sakinah-500 hover:text-sakinah-900 dark:hover:text-sakinah-100 shadow-xs cursor-pointer ${
+                  active === 'settings'
+                    ? 'border-primary/40 bg-primary/10 text-primary'
+                    : ''
+                }`}
+                aria-label="Settings and Profile"
+                title={isPro ? 'Settings & Profile (Pro Member)' : 'Settings & Profile'}
+              >
+                <div className="relative flex items-center justify-center">
+                  {profile.avatarUrl ? (
+                    <>
+                      <img
+                        src={profile.avatarUrl}
+                        alt="Profile"
+                        className="h-6 w-6 rounded-full object-cover ring-1 ring-border"
+                        referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          img.style.display = 'none';
+                          const fallback = img.nextElementSibling as HTMLElement | null;
+                          if (fallback) fallback.style.display = 'flex';
+                        }}
+                      />
+                      <div
+                        style={{ display: 'none' }}
+                        className="h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25"
+                      >
+                        {profile.initials}
+                      </div>
+                    </>
+                  ) : profile.displayName ? (
+                    <div className="h-6 w-6 flex items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25">
+                      {profile.initials}
+                    </div>
+                  ) : (
+                    <UserRound className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {isPro && (
+                    <span
+                      className="absolute -top-1.5 -right-2 flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-1 py-0.2 text-[7.5px] font-black text-stone-950 shadow-xs border border-[var(--app-surface)] leading-none tracking-tight"
+                      title="Dhikrly Pro Active"
+                    >
+                      <Crown className="h-2 w-2 shrink-0 fill-current" />
+                      <span>PRO</span>
+                    </span>
+                  )}
+                </div>
+              </Link>
+
               {/* Download Link in Mobile Header */}
               <Link
                 href="/download"
