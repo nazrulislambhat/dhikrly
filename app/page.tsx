@@ -60,6 +60,7 @@ import UserMenu from '@/components/UserMenu';
 import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
 import JumuahBanner from '@/components/JumuahBanner';
+import OnboardingModal from '@/components/OnboardingModal';
 import { useChecked } from '@/hooks/useChecked';
 import { useStreak } from '@/hooks/useStreak';
 import { useToast } from '@/hooks/useToast';
@@ -203,9 +204,15 @@ export default function DuasTracker() {
   const [activeModal, setActiveModal] = useState<Modal>(null);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: string; timeStr: string } | null>(null);
+  const [calculatedTimes, setCalculatedTimes] = useState<{
+    dhuhr?: Date;
+    maghrib?: Date;
+    asr?: Date;
+  } | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
-  /* ── Load Next Prayer Time if Location is Set ── */
-  useEffect(() => {
+  /* ── Load Next Prayer Time and sa'at al-istijabah if Location is Set ── */
+  const loadPrayerTimes = useCallback(() => {
     try {
       const salahSettings = loadSalah<SalahSettings | null>('salah_settings_v1', null);
       if (salahSettings?.location) {
@@ -214,19 +221,41 @@ export default function DuasTracker() {
           new Date(),
           salahSettings.calcMethod ?? 'Karachi',
           salahSettings.asrMethod ?? 'Standard',
-        ).then((times) => {
-          const { next, nextTime } = getCurrentAndNextPrayer(times, new Date());
-          const capitalized = next.charAt(0).toUpperCase() + next.slice(1);
-          setNextPrayerInfo({
-            name: capitalized,
-            timeStr: formatTime(nextTime, salahSettings.location?.timezone),
-          });
-        }).catch(() => {});
+        )
+          .then((times) => {
+            setCalculatedTimes({
+              dhuhr: times.dhuhr,
+              maghrib: times.maghrib,
+              asr: times.asr,
+            });
+            const { next, nextTime } = getCurrentAndNextPrayer(times, new Date());
+            const capitalized = next.charAt(0).toUpperCase() + next.slice(1);
+            setNextPrayerInfo({
+              name: capitalized,
+              timeStr: formatTime(nextTime, salahSettings.location?.timezone),
+            });
+          })
+          .catch(() => {});
+      } else {
+        setCalculatedTimes(null);
+        setNextPrayerInfo(null);
+        if (
+          typeof window !== 'undefined' &&
+          localStorage.getItem('dhikrly_onboarding_completed_v1') !== 'true'
+        ) {
+          setShowOnboarding(true);
+        }
       }
     } catch {
       // Ignore
     }
   }, []);
+
+  useEffect(() => {
+    loadPrayerTimes();
+    window.addEventListener('dhikrly:salah-logs-updated', loadPrayerTimes);
+    return () => window.removeEventListener('dhikrly:salah-logs-updated', loadPrayerTimes);
+  }, [loadPrayerTimes]);
 
   /* ── Mount effect: Load saved preferences safely on client ── */
   useEffect(() => {
@@ -431,6 +460,16 @@ export default function DuasTracker() {
         )}
 
         {/* Modals */}
+        <OnboardingModal
+          dark={dark}
+          isOpen={showOnboarding}
+          onClose={() => setShowOnboarding(false)}
+          onComplete={() => {
+            setShowOnboarding(false);
+            loadPrayerTimes();
+          }}
+        />
+
         {activeModal === 'auth' && (
           <AuthModal dark={dark} onClose={() => setActiveModal(null)} />
         )}
@@ -463,7 +502,12 @@ export default function DuasTracker() {
 
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 sm:px-4 sm:py-6">
           {/* Jumu'ah Mode Banner (Active on Fridays or preview) */}
-          <JumuahBanner dark={dark} />
+          <JumuahBanner
+            dark={dark}
+            dhuhrTime={calculatedTimes?.dhuhr}
+            maghribTime={calculatedTimes?.maghrib}
+            asrTime={calculatedTimes?.asr}
+          />
 
           {/* ── Top Context Bar ── */}
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">

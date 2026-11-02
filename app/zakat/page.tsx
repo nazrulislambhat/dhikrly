@@ -40,8 +40,8 @@ const CURRENCIES: Record<string, CurrencyInfo> = {
   MYR: { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', defaultGoldPerGram: 382.0, defaultSilverPerGram: 4.65 },
 };
 
-export const GOLD_NISAB_GRAMS = 87.48; // 7.5 tolas / 87.48 grams of 24K gold
-export const SILVER_NISAB_GRAMS = 612.36; // 52.5 tolas / 612.36 grams of pure silver
+const GOLD_NISAB_GRAMS = 87.48; // 7.5 tolas / 87.48 grams of 24K gold
+const SILVER_NISAB_GRAMS = 612.36; // 52.5 tolas / 612.36 grams of pure silver
 
 export default function ZakatPage() {
   const [dark, setDark] = useState<boolean>(

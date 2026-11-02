@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dhikrly.com'),
   title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
   description:
     'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
@@ -14,9 +15,25 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   openGraph: {
     type: 'website',
+    siteName: 'Dhikrly',
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+    images: [
+      {
+        url: '/dhikrly-cover-4k.svg',
+        width: 1200,
+        height: 630,
+        alt: 'Dhikrly — Adhkār, Qur’an & Ṣalāh',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
+    description:
+      'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+    images: ['/dhikrly-cover-4k.svg'],
   },
 };
 

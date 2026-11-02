@@ -75,6 +75,10 @@ import { supabase } from '@/lib/supabase';
 import type { SalahSettings } from '@/types/salah';
 import { usePro } from '@/hooks/usePro';
 import { getVoiceGender, setVoiceGender, type VoiceGender } from '@/lib/duaAudio';
+import { QADA_STORAGE_KEY } from '@/lib/qadaStorage';
+import { QURAN_TRACKER_STORAGE_KEY } from '@/lib/quranTracker';
+import { DAILY_TODOS_STORAGE_KEY } from '@/components/DailyTodoWidget';
+import { PRO_STORAGE_KEY } from '@/lib/proStorage';
 
 export interface UserProfileSettings {
   displayName: string;
@@ -248,6 +252,8 @@ export default function SettingsPage() {
   const [customUrlInput, setCustomUrlInput] = useState('');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -649,7 +655,7 @@ export default function SettingsPage() {
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.4.0',
+        version: '2.4.3',
         exportedAt: new Date().toISOString(),
         profile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -660,8 +666,12 @@ export default function SettingsPage() {
         quranSettings: load(QURAN_SETTINGS_KEY, null),
         quranProgress: load(QURAN_PROGRESS_KEY, null),
         quranBookmarks: load(QURAN_BOOKMARKS_KEY, null),
-        qadaMissedPrayers: load('dhikrly_qada_v1', null),
+        quranTracker: load(QURAN_TRACKER_STORAGE_KEY, null),
+        qadaMissedPrayers: load(QADA_STORAGE_KEY, null) ?? load('dhikrly_qada_v1', null),
         zakatHistory: load('dhikrly_zakat_v1', null),
+        dailyTodos: load(DAILY_TODOS_STORAGE_KEY, null),
+        tasbeehLifetime: load('dhikrly_tasbeeh_lifetime_v1', null),
+        proStatus: load(PRO_STORAGE_KEY, null),
         notifications: load(NOTIFICATION_KEY, null),
       };
 
@@ -729,8 +739,15 @@ export default function SettingsPage() {
         }
         if (parsed.quranProgress) save(QURAN_PROGRESS_KEY, parsed.quranProgress);
         if (parsed.quranBookmarks) save(QURAN_BOOKMARKS_KEY, parsed.quranBookmarks);
-        if (parsed.qadaMissedPrayers) save('dhikrly_qada_v1', parsed.qadaMissedPrayers);
+        if (parsed.quranTracker) save(QURAN_TRACKER_STORAGE_KEY, parsed.quranTracker);
+        if (parsed.qadaMissedPrayers) {
+          save(QADA_STORAGE_KEY, parsed.qadaMissedPrayers);
+          save('dhikrly_qada_v1', parsed.qadaMissedPrayers);
+        }
         if (parsed.zakatHistory) save('dhikrly_zakat_v1', parsed.zakatHistory);
+        if (parsed.dailyTodos) save(DAILY_TODOS_STORAGE_KEY, parsed.dailyTodos);
+        if (parsed.tasbeehLifetime) save('dhikrly_tasbeeh_lifetime_v1', parsed.tasbeehLifetime);
+        if (parsed.proStatus) save(PRO_STORAGE_KEY, parsed.proStatus);
         if (parsed.notifications) save(NOTIFICATION_KEY, parsed.notifications);
 
         setStatusMessage('Spiritual data backup successfully restored! All records active.');
@@ -769,6 +786,41 @@ export default function SettingsPage() {
     }
   };
 
+  // Delete User Account and Cloud Data (GDPR & App Store compliance)
+  const handleDeleteAccount = async () => {
+    setIsDeletingAccount(true);
+    setErrorMessage('');
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        throw new Error('No active session found. Please sign in again before deleting.');
+      }
+      const res = await fetch('/api/auth/delete-account', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete account on server');
+      }
+      await signOut();
+      setShowDeleteConfirm(false);
+      setStatusMessage('Your account and all synced cloud records have been permanently deleted.');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1500);
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Could not delete account.');
+    } finally {
+      setIsDeletingAccount(false);
+    }
+  };
+
   // Safe Factory Reset
   const handleResetData = () => {
     if (
@@ -797,10 +849,16 @@ export default function SettingsPage() {
         QURAN_PROGRESS_KEY,
         QURAN_BOOKMARKS_KEY,
         QURAN_SETTINGS_KEY,
+        QURAN_TRACKER_STORAGE_KEY,
+        QADA_STORAGE_KEY,
         'dhikrly_qada_v1',
         'dhikrly_zakat_v1',
+        DAILY_TODOS_STORAGE_KEY,
+        'dhikrly_tasbeeh_lifetime_v1',
+        PRO_STORAGE_KEY,
         NOTIFICATION_KEY,
         SETTINGS_KEY,
+        'dhikrly_onboarding_completed_v1',
       ];
       keysToClear.forEach((k) => localStorage.removeItem(k));
       setProfile(DEFAULT_PROFILE);
@@ -974,16 +1032,26 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* Account Sign In / Sign Out Button */}
+              {/* Account Sign In / Sign Out & Delete Button */}
               <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
                 {user ? (
-                  <button
-                    type="button"
-                    onClick={() => void signOut()}
-                    className="min-h-10 rounded-xl border border-border px-4 text-xs font-semibold hover:bg-canvas transition-colors cursor-pointer text-ink"
-                  >
-                    Sign out
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="min-h-10 rounded-xl border border-border px-4 text-xs font-semibold hover:bg-canvas transition-colors cursor-pointer text-ink"
+                    >
+                      Sign out
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="min-h-10 rounded-xl border border-red-500/30 px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      title="Permanently delete your account and all synced data"
+                    >
+                      Delete Account
+                    </button>
+                  </>
                 ) : (
                   <button
                     type="button"
@@ -2182,6 +2250,55 @@ export default function SettingsPage() {
       </AppShell>
 
       {/* Modals */}
+      {showDeleteConfirm && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-account-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-red-500/30 bg-surface p-6 shadow-2xl text-ink space-y-4">
+            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-red-500/15">
+                <Trash2 className="h-5 w-5" />
+              </div>
+              <h3 id="delete-account-title" className="text-lg font-bold">
+                Delete Account & Cloud Data
+              </h3>
+            </div>
+            <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
+              Are you sure you want to permanently delete your Dhikrly account (<strong>{user?.email}</strong>) and all synced records?
+              This will erase all cloud records from the servers. This action is irreversible.
+            </p>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => setShowDeleteConfirm(false)}
+                className="rounded-xl border border-border px-4 py-2 text-xs font-semibold hover:bg-canvas transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={handleDeleteAccount}
+                className="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-xs font-bold transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
+              >
+                {isDeletingAccount ? (
+                  <>
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    <span>Deleting…</span>
+                  </>
+                ) : (
+                  <span>Permanently Delete</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showAuth && <AuthModal dark={dark} onClose={() => setShowAuth(false)} />}
       {showNotifications && (
         <NotificationSettings

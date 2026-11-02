@@ -124,42 +124,31 @@ export default function DhikrlyProModal({
 
         {/* Modal Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-7 space-y-5 min-w-0">
-          {/* Under Active Development Banner */}
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 sm:p-4 text-xs transition-all min-w-0">
+          {/* Freemium SaaS Value Proposition Banner */}
+          <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 sm:p-4 text-xs transition-all min-w-0">
             <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-              <span className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                <Construction className="h-4 w-4 sm:h-5 sm:w-5" />
+              <span className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
               </span>
               <div className="flex-1 space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="font-extrabold text-amber-900 dark:text-amber-200 text-xs sm:text-sm">
-                    Dhikrly Pro is Under Active Development
+                  <span className="font-extrabold text-emerald-950 dark:text-emerald-200 text-xs sm:text-sm">
+                    Core Worship is 100% Free Forever
                   </span>
-                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Pipeline Preview
+                  <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                    Zero Ads · Zero Tracking
                   </span>
                 </div>
                 <p className="text-[11px] text-[var(--app-muted)] leading-relaxed break-words">
-                  These features are currently in development and not yet live. Payments and billing are disabled during this phase. You can explore the full roadmap and pipeline at <strong className="text-[var(--app-ink)]">/pro</strong>, or test early access preview mode with voucher code <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-black/5 dark:bg-white/10 px-1 py-0.5 rounded">TESTPRO</code>.
+                  5 Daily Ṣalāh times, complete 114 Surahs Qur’an, Hisn al-Muslim Adhkār, and Qibla compass are completely free. Upgrade to <strong className="text-[var(--app-ink)]">Dhikrly Pro</strong> to unlock multi-device cloud synchronization, studio focus soundscapes, soul analytics, and 1-for-1 student sponsorship.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                  <Link
-                    href="/pro"
-                    onClick={onClose}
-                    className="inline-flex items-center gap-1 font-bold text-emerald-800 dark:text-emerald-300 hover:underline break-words"
-                  >
-                    <span>Upcoming features on /pro</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
-                  </Link>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                    <Check className="h-3.5 w-3.5" />
+                    7-Day Free Trial included
+                  </span>
                   <span className="text-[var(--app-muted)] text-[10px]">·</span>
-                  <Link
-                    href="/pipeline"
-                    onClick={onClose}
-                    className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300 hover:underline"
-                  >
-                    <span>Engineering Pipeline</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
-                  </Link>
+                  <span className="text-[11px] text-stone-500">Cancel anytime with 1 click</span>
                 </div>
               </div>
             </div>
@@ -425,13 +414,13 @@ export default function DhikrlyProModal({
         <div className="p-3.5 sm:p-5 border-t border-[var(--app-line)] bg-[var(--app-surface)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0 min-w-0">
           <div className="text-center sm:text-left min-w-0">
             <div className="flex items-center gap-1.5 justify-center sm:justify-start">
-              <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <p className="text-xs font-bold text-[var(--app-ink)] truncate">
                 {getPlan(selectedPlan).targetText}
               </p>
             </div>
             <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-              Under Development · Checkouts are simulated for testing preview.
+              7-Day Free Trial · Cancel anytime with 1 click · No obligations
             </p>
           </div>
 
@@ -452,7 +441,7 @@ export default function DhikrlyProModal({
                   onClick={deactivatePro}
                   className="rounded-2xl border border-red-500/30 px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-500/10 shrink-0"
                 >
-                  Reset
+                  Cancel Pro
                 </button>
               )}
             </div>
@@ -468,8 +457,10 @@ export default function DhikrlyProModal({
                 {isActivating
                   ? 'Activating...'
                   : isPro
-                    ? `Switch to ${selectedPlan.toUpperCase()}`
-                    : `Test Preview Pass (${selectedPlan.toUpperCase()})`}
+                    ? `Active: ${activeTier.toUpperCase()} Plan`
+                    : selectedPlan === 'lifetime'
+                      ? 'Claim Lifetime Waqf Pass'
+                      : `Start 7-Day Free Trial (${getPlan(selectedPlan).price})`}
               </span>
             </button>
           </div>

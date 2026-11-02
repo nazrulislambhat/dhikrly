@@ -67,7 +67,11 @@ type TimeRange = '7' | '30' | '90';
 type InsightTab = 'overview' | 'quran' | 'prayers' | 'milestones';
 type SurahFilter = 'all' | 'completed' | 'remaining';
 
-export default function InsightsPage({ initialTab = 'overview' }: { initialTab?: InsightTab } = {}) {
+export default function InsightsPage(props: {
+  params?: Promise<Record<string, string | string[] | undefined>>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const initialTab = (props as { initialTab?: InsightTab })?.initialTab ?? 'overview';
   const [mounted, setMounted] = useState<boolean>(false);
   const [dataVersion, setDataVersion] = useState<number>(0);
   const { user } = useAuth();
