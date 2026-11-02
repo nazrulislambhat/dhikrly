@@ -524,7 +524,7 @@ export default function AppShell({
               href="/settings"
               aria-label="Settings and Profile"
               title={isPro ? 'Settings & Profile (Pro Member)' : 'Settings & Profile'}
-              className={`relative flex min-h-9 shrink-0 p-[0.8] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
                 active === 'settings'
                   ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200 border-primary/40'
                   : muted
@@ -573,15 +573,15 @@ export default function AppShell({
 
             <button
               type="button"
-              className={`flex w-8 h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--app-line)] p-[0.8] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${muted}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${muted}`}
               onClick={onToggleDark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {dark ? (
-                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                <Sun className="h-4 w-4" aria-hidden="true" />
               ) : (
-                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                <Moon className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -685,7 +685,7 @@ export default function AppShell({
 
               <button
                 type="button"
-                className="grid h-8 w-8 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-dhikr-800 dark:text-dhikr-200 shadow-xs"
+                className="grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-dhikr-800 dark:text-dhikr-200 shadow-xs cursor-pointer"
                 onClick={onToggleDark}
                 aria-label={
                   dark ? 'Use light appearance' : 'Use dark appearance'
