@@ -21,7 +21,6 @@ import {
   Wand2,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { usePro, openProModal } from '@/hooks/usePro';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   getQadaState,
@@ -49,7 +48,6 @@ const PRAYER_LIST: PrayerMeta[] = [
 ];
 
 export default function QadaPage() {
-  const { isPro } = usePro();
   const [dark, setDark] = useState<boolean>(
     () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
   );
@@ -152,7 +150,6 @@ export default function QadaPage() {
             >
               <Wand2 className="h-4 w-4 text-emerald-600" />
               <span>Estimate Wizard</span>
-              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
             </button>
             <Link
               href="/salah"

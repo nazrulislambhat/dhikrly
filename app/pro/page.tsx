@@ -8,7 +8,6 @@ import {
   Clock3,
   Cloud,
   Coffee,
-  Crown,
   Headphones,
   HeartHandshake,
   HelpCircle,
@@ -245,7 +244,7 @@ export default function DhikrlyProPage() {
                     onClick={() => setShowModal(true)}
                     className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 px-4 py-3 text-xs font-black text-white shadow-lg shadow-emerald-900/15 hover:brightness-110 active:scale-95 transition-all text-center cursor-pointer"
                   >
-                    <Crown className="h-4 w-4 shrink-0" />
+                    <Sparkles className="h-4 w-4 shrink-0" />
                     <span>Explore Unlocked Sanctuary</span>
                   </button>
 

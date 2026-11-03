@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
         success: true,
         tier: 'annual',
         expiresAt,
-        message: 'Alhamdulillah! 1-Year Dhikrly Pro Membership unlocked successfully.',
+        message: 'Alhamdulillah! Dhikrly access unlocked successfully.',
       });
     }
 
@@ -134,7 +134,7 @@ export async function POST(req: NextRequest) {
       success: true,
       tier: 'annual',
       expiresAt,
-      message: 'Alhamdulillah! 1-Year Dhikrly Pro Membership unlocked successfully.',
+      message: 'Alhamdulillah! Dhikrly access unlocked successfully.',
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error redeeming promo code';

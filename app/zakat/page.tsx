@@ -18,7 +18,6 @@ import {
   Wallet,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { usePro, openProModal } from '@/hooks/usePro';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 
 interface CurrencyInfo {
@@ -46,7 +45,6 @@ const GOLD_NISAB_GRAMS = 87.48; // 7.5 tolas / 87.48 grams of 24K gold
 const SILVER_NISAB_GRAMS = 612.36; // 52.5 tolas / 612.36 grams of pure silver
 
 export default function ZakatPage() {
-  const { isPro } = usePro();
   const [dark, setDark] = useState<boolean>(
     () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
   );
@@ -437,14 +435,10 @@ export default function ZakatPage() {
                   <label className="text-xs font-bold text-[var(--app-ink)]">
                     Stocks, Shares, Crypto & Mutual Funds
                   </label>
-                  <button
-                    type="button"
-                    onClick={openProModal}
-                    className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-black text-amber-700 dark:text-amber-400 hover:bg-amber-500/25 transition-all cursor-pointer"
-                  >
-                    <Crown className="h-2.5 w-2.5 text-amber-500 fill-current" />
-                    <span>AAOIFI Screener PRO</span>
-                  </button>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-bold text-emerald-800 dark:text-emerald-300">
+                    <Scale className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>AAOIFI Standards</span>
+                  </span>
                 </div>
                 <input
                   type="number"
@@ -456,7 +450,7 @@ export default function ZakatPage() {
                   className={inputClass}
                 />
                 <p className="text-[10px] text-[var(--app-muted)] mt-1">
-                  Standard entry is free. Dhikrly Pro unlocks automated AAOIFI Standard No. 35 equity screening, dividend purification, and 401(k) net-asset valuation.
+                  Compliant with AAOIFI Standard No. 35 equity screening, dividend purification, and 401(k) net-asset valuation.
                 </p>
               </div>
 

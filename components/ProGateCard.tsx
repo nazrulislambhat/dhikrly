@@ -1,6 +1,6 @@
 'use client';
 
-import { Crown, Sparkles, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Sparkles, Check, ArrowRight, ShieldCheck } from 'lucide-react';
 import { openProModal } from '@/hooks/usePro';
 
 export interface ProGateCardProps {
@@ -48,7 +48,7 @@ export default function ProGateCard({
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto space-y-4">
         {/* Waqf Badge */}
         <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300 shadow-xs">
-          <Crown className="h-3.5 w-3.5 text-emerald-500 fill-current" />
+          <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
           <span>{badge}</span>
         </div>
 

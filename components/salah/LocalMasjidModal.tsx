@@ -33,7 +33,6 @@ import {
   requestNotificationPermission,
   testAzanNotification,
 } from '@/lib/azanNotificationService';
-import { usePro, openProModal } from '@/hooks/usePro';
 
 interface LocalMasjidModalProps {
   isOpen: boolean;
@@ -64,7 +63,6 @@ export default function LocalMasjidModal({
   initialPrayerFocus,
   onSave,
 }: LocalMasjidModalProps) {
-  const { isPro } = usePro();
   const [masjids, setMasjids] = useState<LocalMasjidItem[]>([]);
   const [activeId, setActiveId] = useState<string>('');
   const [editingId, setEditingId] = useState<string>('');

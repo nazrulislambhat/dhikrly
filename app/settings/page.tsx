@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   Clock3,
   Compass,
-  Crown,
   Download,
   Eye,
   EyeOff,
@@ -74,7 +73,6 @@ import {
 } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
 import type { SalahSettings } from '@/types/salah';
-import { usePro, openProModal } from '@/hooks/usePro';
 import { getVoiceGender, setVoiceGender, type VoiceGender } from '@/lib/duaAudio';
 import { QADA_STORAGE_KEY } from '@/lib/qadaStorage';
 import { QURAN_TRACKER_STORAGE_KEY } from '@/lib/quranTracker';
@@ -259,7 +257,6 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
 
-  const { isPro, tier: proTier } = usePro();
   const { user, loading, signOut } = useAuth();
 
   // Load initial settings on mount
@@ -1005,12 +1002,6 @@ export default function SettingsPage() {
                       <Palette className="h-3 w-3 text-primary" />
                       {ACCENT_PALETTES[accentColor]?.name || 'Sacred Emerald'}
                     </span>
-                    {isPro && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
-                        <Crown className="h-3 w-3 text-amber-500" />
-                        Pro {proTier.toUpperCase()}
-                      </span>
-                    )}
                   </div>
 
                   <h2 id="profile-title" className="text-xl sm:text-2xl font-black text-ink truncate">
@@ -1145,11 +1136,6 @@ export default function SettingsPage() {
                           </span>
                           <div className="flex items-center gap-1">
                             <span className="text-xs font-bold text-ink">{pal.name}</span>
-                            {pal.key !== 'emerald' && (
-                              <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">
-                                PRO
-                              </span>
-                            )}
                           </div>
                         </button>
                       );
@@ -2157,7 +2143,6 @@ export default function SettingsPage() {
                     >
                       <Download className="h-4 w-4" />
                       <span>{isExporting ? 'Generating JSON…' : 'Export Spiritual Data (JSON)'}</span>
-                      <span className="rounded-full bg-amber-400 text-stone-950 px-1 py-0.2 text-[8px] font-black">PRO</span>
                     </button>
 
                     {/* Import / Restore Button */}

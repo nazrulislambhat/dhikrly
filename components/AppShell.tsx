@@ -10,7 +10,6 @@ import {
   Clock3,
   Coffee,
   Compass,
-  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
@@ -36,7 +35,6 @@ import UpdateBanner from '@/components/UpdateBanner';
 import MacAppBanner from '@/components/MacAppBanner';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
-import { usePro } from '@/hooks/usePro';
 import { useUserProfile } from '@/hooks/useUserProfile';
 
 export type AppSection =
@@ -187,11 +185,10 @@ const HUB_CATEGORIES: HubCategory[] = [
     items: [
       {
         href: '/pro',
-        label: 'Dhikrly Pro',
-        desc: 'AI Hifdh, cloud sync & student waqf',
+        label: 'Support & Waqf',
+        desc: 'Donations, AI Hifdh & sustainability',
         section: 'pro',
-        Icon: Crown,
-        badge: 'Pro',
+        Icon: HeartHandshake,
       },
       {
         href: '/ambient',
@@ -235,7 +232,6 @@ export default function AppShell({
   children,
 }: AppShellProps) {
   useServiceWorker();
-  const { isPro } = usePro();
   const profile = useUserProfile();
   const [showProModal, setShowProModal] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
@@ -523,7 +519,7 @@ export default function AppShell({
             <Link
               href="/settings"
               aria-label="Settings and Profile"
-              title={isPro ? 'Settings & Profile (Pro Member)' : 'Settings & Profile'}
+              title="Settings & Profile"
               className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
                 active === 'settings'
                   ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200 border-primary/40'
@@ -558,15 +554,6 @@ export default function AppShell({
                   </div>
                 ) : (
                   <UserRound className="h-4 w-4" aria-hidden="true" />
-                )}
-                {isPro && (
-                  <span
-                    className="absolute -top-1.5 -right-2 flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-1 py-0.2 text-[7.5px] font-black text-stone-950 shadow-xs border border-[var(--app-surface)] leading-none tracking-tight"
-                    title="Dhikrly Pro Active"
-                  >
-                    <Crown className="h-2 w-2 shrink-0 fill-current" />
-                    <span>PRO</span>
-                  </span>
                 )}
               </div>
             </Link>
@@ -619,7 +606,7 @@ export default function AppShell({
                     : ''
                 }`}
                 aria-label="Settings and Profile"
-                title={isPro ? 'Settings & Profile (Pro Member)' : 'Settings & Profile'}
+                title="Settings & Profile"
               >
                 <div className="relative flex items-center justify-center">
                   {profile.avatarUrl ? (
@@ -649,15 +636,6 @@ export default function AppShell({
                     </div>
                   ) : (
                     <UserRound className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  {isPro && (
-                    <span
-                      className="absolute -top-1.5 -right-2 flex items-center gap-0.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-1 py-0.2 text-[7.5px] font-black text-stone-950 shadow-xs border border-[var(--app-surface)] leading-none tracking-tight"
-                      title="Dhikrly Pro Active"
-                    >
-                      <Crown className="h-2 w-2 shrink-0 fill-current" />
-                      <span>PRO</span>
-                    </span>
                   )}
                 </div>
               </Link>

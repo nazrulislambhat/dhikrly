@@ -2,12 +2,11 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Crown, HeartHandshake } from 'lucide-react';
+import { HeartHandshake } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { SyncStatus } from '@/hooks/useSync';
 import { hasSupabaseConfig } from '@/lib/supabase';
 import { useUserProfile } from '@/hooks/useUserProfile';
-import { usePro } from '@/hooks/usePro';
 
 interface UserMenuProps {
   user: User;
@@ -49,7 +48,6 @@ export default function UserMenu({
   }, []);
 
   const profile = useUserProfile();
-  const { isPro } = usePro();
   const initials = profile.initials || (user.email ? user.email.slice(0, 2).toUpperCase() : '??');
   const avatarUrl = profile.avatarUrl || (user.user_metadata?.avatar_url as string | undefined);
   const isSynced = !hasSupabaseConfig || syncStatus === 'synced';
@@ -118,15 +116,6 @@ export default function UserMenu({
           <span
             className={`absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-surface ${syncColor}`}
           />
-          {/* Pro badge on profile */}
-          {isPro && (
-            <span
-              className="absolute -bottom-1 -right-1 flex items-center justify-center rounded-full bg-gradient-to-r from-amber-400 to-amber-500 px-1 text-[7px] font-black text-stone-950 border border-surface shadow-xs leading-none"
-              title="Dhikrly Pro"
-            >
-              PRO
-            </span>
-          )}
         </div>
 
         {/* Sync label */}
@@ -174,12 +163,6 @@ export default function UserMenu({
               >
                 {profile.displayName || user.user_metadata?.full_name || 'Signed in'}
               </p>
-              {isPro && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400 shrink-0">
-                  <Crown className="h-2 w-2 text-amber-500" />
-                  <span>PRO</span>
-                </span>
-              )}
             </div>
             <p
               className={`truncate text-[10px] ${

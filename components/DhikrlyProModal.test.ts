@@ -48,3 +48,4 @@ describe('DhikrlyProModal (We Work on Donations & Out-of-Pocket Sustainability)'
     expect(html).toContain('We Work On Donations');
   });
 });
+

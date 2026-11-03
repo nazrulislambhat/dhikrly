@@ -25,7 +25,6 @@ import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
-import { usePro, openProModal } from '@/hooks/usePro';
 import { AyahReaderSkeleton, MushafPageSkeleton } from '@/components/Skeleton';
 import {
   updateMediaMetadata,
@@ -223,7 +222,6 @@ export default function QuranPage() {
   const [wbwVerseCache, setWbwVerseCache] = useState<Record<string, QuranWord[]>>({});
 
   // Hifz (Memorization) Recite mode state
-  const { isPro } = usePro();
   const [hifzMode, setHifzMode] = useState(false);
   const [revealedVerses, setRevealedVerses] = useState<Record<string, boolean>>({});
 
@@ -1513,7 +1511,6 @@ export default function QuranPage() {
                         ? 'Repeat ∞'
                         : 'Loop & Memorize'}
                     </span>
-                    <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">PRO</span>
                   </button>
                 </div>
 
