@@ -4,26 +4,26 @@ import ReactDOMServer from 'react-dom/server';
 import ProGateCard from '@/components/ProGateCard';
 import { openProModal } from '@/hooks/usePro';
 
-describe('ProGateCard and paywall gating', () => {
+describe('ProGateCard (100% Free Waqf Mode)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('renders ProGateCard with title, highlights, and unlock buttons cleanly', () => {
+  it('renders ProGateCard with title, highlights, and unlocked status cleanly', () => {
     const html = ReactDOMServer.renderToString(
       React.createElement(ProGateCard, {
         title: 'Spiritual Insights & Analytics',
         subtitle: 'Comprehensive Self-Accounting',
-        description: 'Unlock habit heatmaps and deep metrics.',
+        description: 'Deep habit heatmaps and metrics.',
         highlights: ['Full prayer breakdown', 'Khatmah velocity forecasting'],
       })
     );
 
     expect(html).toContain('Spiritual Insights &amp; Analytics');
     expect(html).toContain('Comprehensive Self-Accounting');
-    expect(html).toContain('Unlock Dhikrly Pro');
+    expect(html).toContain('Feature Unlocked');
     expect(html).toContain('Full prayer breakdown');
-    expect(html).toContain('Have a Promo Voucher?');
+    expect(html).toContain('100% Free Waqf');
   });
 
   it('openProModal dispatches dhikrly:open-pro-modal custom window event', () => {

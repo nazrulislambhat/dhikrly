@@ -221,18 +221,15 @@ create trigger set_user_data_updated_at
 create trigger set_push_subs_updated_at
   before update on public.push_subscriptions for each row execute function public.set_updated_at();
 
--- ── 8. user_subscriptions (Stripe Pro Tier) ─────────────────────────
+-- ── 8. user_subscriptions (100% Free Waqf) ───────────────────────────
 create table if not exists public.user_subscriptions (
   id                         uuid primary key default uuid_generate_v4(),
   user_id                    uuid not null references auth.users(id) on delete cascade,
-  tier                       text not null check (tier in ('monthly', 'annual', 'lifetime')),
+  tier                       text not null default 'lifetime' check (tier in ('monthly', 'annual', 'lifetime', 'free')),
   status                     text not null default 'active' check (status in ('active', 'cancelled', 'past_due', 'expired')),
-  provider                   text not null default 'stripe',
-  stripe_customer_id         text,
-  stripe_subscription_id     text,
-  stripe_checkout_session_id text,
+  provider                   text not null default 'waqf',
   amount                     integer not null default 0,
-  currency                   text not null default 'INR',
+  currency                   text not null default 'USD',
   current_period_start       timestamptz not null default now(),
   current_period_end         timestamptz,
   created_at                 timestamptz not null default now(),
@@ -243,8 +240,6 @@ create table if not exists public.user_subscriptions (
 create index if not exists user_subs_user_idx   on public.user_subscriptions(user_id);
 create index if not exists user_subs_status_idx on public.user_subscriptions(status);
 create index if not exists user_subs_tier_idx   on public.user_subscriptions(tier);
-create index if not exists user_subs_cust_idx   on public.user_subscriptions(stripe_customer_id);
-create index if not exists user_subs_stripe_sub on public.user_subscriptions(stripe_subscription_id);
 
 alter table public.user_subscriptions enable row level security;
 

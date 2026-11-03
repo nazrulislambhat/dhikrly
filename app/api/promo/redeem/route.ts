@@ -100,10 +100,9 @@ export async function POST(req: NextRequest) {
               user_id: userId,
               tier: 'annual',
               status: 'active',
-              provider: 'voucher',
-              stripe_checkout_session_id: `voucher_${cleanCode}`,
+              provider: 'waqf',
               amount: 0,
-              currency: 'INR',
+              currency: 'USD',
               current_period_start: new Date().toISOString(),
               current_period_end: expiresAt,
               updated_at: new Date().toISOString(),
@@ -119,7 +118,7 @@ export async function POST(req: NextRequest) {
         success: true,
         tier: 'annual',
         expiresAt,
-        message: 'Alhamdulillah! 1-Year Dhikrly Pro Membership unlocked successfully.',
+        message: 'Alhamdulillah! Dhikrly access unlocked successfully.',
       });
     }
 
@@ -135,7 +134,7 @@ export async function POST(req: NextRequest) {
       success: true,
       tier: 'annual',
       expiresAt,
-      message: 'Alhamdulillah! 1-Year Dhikrly Pro Membership unlocked successfully.',
+      message: 'Alhamdulillah! Dhikrly access unlocked successfully.',
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Error redeeming promo code';

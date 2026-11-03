@@ -201,12 +201,12 @@ const COMMAND_ITEMS: CommandItem[] = [
   },
   {
     id: 'pro',
-    title: 'Dhikrly Pro Membership',
-    subtitle: 'Unlock encrypted sync, AI Hifdh coach & sponsor a student',
+    title: 'Support Dhikrly & Community Waqf',
+    subtitle: 'We work on donations to keep every feature 100% free forever',
     category: 'Account',
     href: '/pro',
-    Icon: Crown,
-    keywords: ['pro', 'membership', 'premium', 'pricing', 'subscribe', 'annual', 'lifetime', 'waqf', 'sponsor', 'student'],
+    Icon: HeartHandshake,
+    keywords: ['support', 'donation', 'waqf', 'khidmah', 'coffee', 'contribute'],
   },
   {
     id: 'settings',

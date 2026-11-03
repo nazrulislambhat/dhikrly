@@ -24,7 +24,6 @@ import {
   Wind,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { usePro, openProModal } from '@/hooks/usePro';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import {
   updateMediaMetadata,
@@ -63,7 +62,6 @@ const TIMER_PRESETS = [
 ];
 
 export default function AmbientPage() {
-  const { isPro } = usePro();
   const [dark, setDark] = useState<boolean>(
     () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
   );
@@ -257,10 +255,6 @@ export default function AmbientPage() {
   };
 
   const handleTrackVolumeChange = async (id: AmbientTrackId, newVol: number) => {
-    if (!isPro && id !== 'rain' && id !== 'birds' && newVol > 0) {
-      openProModal();
-      return;
-    }
     setVolumes((prev) => ({ ...prev, [id]: newVol }));
     setActivePreset(null);
 
@@ -274,10 +268,6 @@ export default function AmbientPage() {
   };
 
   const applyPreset = async (preset: AmbientPreset) => {
-    if (!isPro && preset.id !== 'medinaRain') {
-      openProModal();
-      return;
-    }
     setActivePreset(preset.id);
     await ambientEngine.resume();
     ambientEngine.setMasterVolume(masterVolume);
@@ -442,14 +432,7 @@ export default function AmbientPage() {
                     <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
                       <PresetIcon className="h-4 w-4" />
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {preset.id !== 'medinaRain' && (
-                        <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">
-                          PRO
-                        </span>
-                      )}
-                      {isSelected && <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-                    </div>
+                    {isSelected && <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
                   </div>
                   <strong className="text-xs font-bold text-[var(--app-ink)]">{preset.name}</strong>
                   <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium" dir="rtl" lang="ar">
@@ -514,11 +497,6 @@ export default function AmbientPage() {
                       <div>
                         <div className="flex items-center gap-1.5">
                           <h3 className="text-sm font-bold text-[var(--app-ink)]">{track.name}</h3>
-                          {track.id !== 'rain' && track.id !== 'birds' && (
-                            <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-1 py-0.2 text-[8px] font-black text-amber-700 dark:text-amber-400">
-                              PRO
-                            </span>
-                          )}
                         </div>
                         <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium" dir="rtl" lang="ar">
                           {track.nameAr}

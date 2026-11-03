@@ -11,8 +11,7 @@ export interface ProStatus {
 export const PRO_STORAGE_KEY = 'dhikrly_pro_status_v1';
 
 /**
- * 50 Generated 1-Year Dhikrly Pro Promo Codes.
- * Sharing any of these codes unlocks 1 full year of Dhikrly Pro.
+ * 50 Generated 1-Year Dhikrly Pro Promo Codes (all legacy vouchers grant lifetime free access).
  */
 export const FIFTY_PROMO_CODES = [
   'DHIKR-1YR-8A2F',
@@ -67,19 +66,18 @@ export const FIFTY_PROMO_CODES = [
   'DHIKR-1YR-8A5B',
 ] as const;
 
-// Base promo codes mapping (all grant 1 year of Pro)
+// Base promo codes mapping
 export const VALID_PROMO_CODES: Record<string, { tier: ProTier; label: string }> = {
-  DHIKRLY2026: { tier: 'annual', label: '1-Year Sponsor Pass' },
-  RAMADAN: { tier: 'annual', label: '1-Year Ramadan Pass' },
-  STUDENT: { tier: 'annual', label: '1-Year Student Waqf Pass' },
-  BARAKAH: { tier: 'annual', label: '1-Year Barakah Pass' },
+  DHIKRLY2026: { tier: 'lifetime', label: 'Dhikrly Free Waqf Pass' },
+  RAMADAN: { tier: 'lifetime', label: 'Ramadan Free Waqf Pass' },
+  STUDENT: { tier: 'lifetime', label: 'Student Free Waqf Pass' },
+  BARAKAH: { tier: 'lifetime', label: 'Barakah Free Waqf Pass' },
 };
 
-// Register all 50 generated codes into VALID_PROMO_CODES
 for (const code of FIFTY_PROMO_CODES) {
   VALID_PROMO_CODES[code] = {
-    tier: 'annual',
-    label: '1-Year Pro Patron Pass',
+    tier: 'lifetime',
+    label: 'Dhikrly Free Waqf Pass',
   };
 }
 
@@ -122,27 +120,22 @@ export const PRO_FEATURES = [
   },
   {
     id: 'waqf_giveback',
-    title: 'Sadaqah Jariyah 1-for-1 Student Waqf',
-    desc: 'Every Pro subscription sponsors a full Pro account for a student of Islamic knowledge in need.',
+    title: '100% Free Waqf for the Ummah',
+    desc: 'All companion features are completely free forever with zero ads, zero tracking, and zero subscriptions.',
     icon: 'HeartHandshake',
   },
 ];
 
+/**
+ * In Dhikrly, every feature is 100% free and permanently unlocked for the Ummah.
+ * No subscriptions, no payments, no paywalls.
+ */
 export function getProStatus(): ProStatus {
-  if (typeof window === 'undefined') {
-    return { isPro: false, tier: 'free' };
-  }
-  try {
-    const raw = localStorage.getItem(PRO_STORAGE_KEY);
-    if (!raw) return { isPro: false, tier: 'free' };
-    const parsed = JSON.parse(raw) as ProStatus;
-    if (parsed.expiresAt && new Date(parsed.expiresAt).getTime() < Date.now()) {
-      return { isPro: false, tier: 'free' };
-    }
-    return parsed;
-  } catch {
-    return { isPro: false, tier: 'free' };
-  }
+  return {
+    isPro: true,
+    tier: 'lifetime',
+    activatedAt: '2026-01-01T00:00:00.000Z',
+  };
 }
 
 export function saveProStatus(status: ProStatus): void {
@@ -155,32 +148,23 @@ export function saveProStatus(status: ProStatus): void {
   }
 }
 
+export function isProActive(): boolean {
+  return true;
+}
+
 /**
- * Redeems a 1-year promo code and unlocks Pro for 365 days.
+ * Validates promo code (everything is already 100% free).
  */
 export function applyPromoCode(code: string): { success: boolean; message: string; tier?: ProTier } {
   const clean = code.trim().toUpperCase();
   const match = VALID_PROMO_CODES[clean];
   if (!match) {
-    return { success: false, message: 'Invalid promo code. Please enter a valid 1-year Pro voucher code.' };
+    return { success: false, message: 'Invalid promo code. Please enter a valid Dhikrly voucher code.' };
   }
 
-  // Set expiration to exactly 1 year (365 days) from activation
-  const oneYearFromNow = new Date();
-  oneYearFromNow.setFullYear(oneYearFromNow.getFullYear() + 1);
-
-  const newStatus: ProStatus = {
-    isPro: true,
-    tier: match.tier,
-    activatedAt: new Date().toISOString(),
-    expiresAt: oneYearFromNow.toISOString(),
-    promoCode: clean,
-  };
-
-  saveProStatus(newStatus);
   return {
     success: true,
-    message: `Code applied successfully! Unlocked 1-Year ${match.label}.`,
-    tier: match.tier,
+    message: `Alhamdulillah! All Dhikrly features are already 100% free forever for all users.`,
+    tier: 'lifetime',
   };
 }
