@@ -151,20 +151,49 @@ export function getActiveLocalMasjid(settings?: SalahSettings): LocalMasjidItem 
   return found ?? list[0];
 }
 
+/** Returns the list of tracked deleted masjid IDs (tombstones) */
+export function getDeletedMasjidIds(): string[] {
+  const s = getSalahSettings();
+  return Array.isArray(s.deletedMasjidIds) ? s.deletedMasjidIds : [];
+}
+
 /** Save list of up to 5 local masjids and active selection */
 export function saveLocalMasjidsList(
   masjids: LocalMasjidItem[],
   selectedId?: string | null,
 ): void {
   const current = getSalahSettings();
-  const capped = masjids.slice(0, MAX_LOCAL_MASJIDS);
+  const capped = (masjids || []).slice(0, MAX_LOCAL_MASJIDS);
   const activeId = selectedId !== undefined ? selectedId : (current.selectedMasjidId ?? capped[0]?.id ?? null);
   const activeMasjid = capped.find((m) => m.id === activeId) ?? capped[0] ?? null;
+
+  // Track any masjid that was in current list but is now removed
+  const currentList = Array.isArray(current.localMasjids) ? current.localMasjids : [];
+  const cappedIds = new Set(capped.map((m) => m.id));
+  const newDeletedIds: string[] = [];
+  for (const m of currentList) {
+    if (!cappedIds.has(m.id)) {
+      newDeletedIds.push(m.id);
+      if (m.name?.trim()) {
+        newDeletedIds.push(m.name.trim().toLowerCase().replace(/\s+/g, '_'));
+      }
+    }
+  }
+  if (current.localMasjid?.masjidName && capped.length === 0) {
+    if (current.localMasjid.selectedId) {
+      newDeletedIds.push(current.localMasjid.selectedId);
+    }
+    newDeletedIds.push(current.localMasjid.masjidName.trim().toLowerCase().replace(/\s+/g, '_'));
+  }
+
+  const existingDeleted = Array.isArray(current.deletedMasjidIds) ? current.deletedMasjidIds : [];
+  const allDeleted = Array.from(new Set([...existingDeleted, ...newDeletedIds]));
 
   const updated: SalahSettings = {
     ...current,
     localMasjids: capped,
-    selectedMasjidId: activeId,
+    selectedMasjidId: capped.length > 0 ? (activeMasjid?.id ?? null) : null,
+    deletedMasjidIds: allDeleted,
     // Keep localMasjid in sync for backward compatibility
     localMasjid: activeMasjid
       ? {
@@ -174,7 +203,7 @@ export function saveLocalMasjidsList(
           timings: activeMasjid.timings,
           updatedAt: activeMasjid.updatedAt,
           masjids: capped,
-          selectedId: activeId,
+          selectedId: activeMasjid.id,
         }
       : null,
   };
@@ -198,17 +227,21 @@ export function getLocalMasjidSettings(): LocalMasjidSettings | null {
 }
 
 export function saveLocalMasjidSettings(localMasjid: LocalMasjidSettings | null): void {
-  if (!localMasjid) {
+  if (!localMasjid || localMasjid.enabled === false) {
     saveLocalMasjidsList([], null);
     return;
   }
-  if (localMasjid.masjids && localMasjid.masjids.length > 0) {
-    saveLocalMasjidsList(localMasjid.masjids, localMasjid.selectedId);
+  if (Array.isArray(localMasjid.masjids)) {
+    saveLocalMasjidsList(localMasjid.masjids, localMasjid.selectedId ?? null);
+    return;
+  }
+  if (!localMasjid.masjidName?.trim()) {
+    saveLocalMasjidsList([], null);
     return;
   }
   const item: LocalMasjidItem = {
     id: localMasjid.selectedId || 'masjid_default',
-    name: localMasjid.masjidName,
+    name: localMasjid.masjidName.trim(),
     notes: localMasjid.notes,
     timings: localMasjid.timings || {},
     updatedAt: localMasjid.updatedAt || new Date().toISOString(),

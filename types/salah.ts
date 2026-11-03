@@ -91,6 +91,7 @@ export interface SalahSettings {
   localMasjid?: LocalMasjidSettings | null;
   localMasjids?: LocalMasjidItem[];
   selectedMasjidId?: string | null;
+  deletedMasjidIds?: string[];
 }
 
 export interface HeatmapCell {

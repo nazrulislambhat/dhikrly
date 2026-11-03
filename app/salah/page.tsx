@@ -330,7 +330,7 @@ export default function SalahPage() {
     if (user?.id && hasSupabaseConfig) {
       const list = getLocalMasjidsList(updated);
       const active = getActiveLocalMasjid(updated);
-      void pushLocalMasjidsToSupabase(user.id, list, active?.id ?? null);
+      void pushLocalMasjidsToSupabase(user.id, list, active?.id ?? null, updated.deletedMasjidIds);
     }
   };
 
