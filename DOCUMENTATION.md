@@ -136,9 +136,9 @@ cp .env.local.example .env.local
 | `VAPID_PRIVATE_KEY` | Optional | Private VAPID key used by scheduled notification crons. |
 | `VAPID_EMAIL` | Optional | Contact email associated with Web Push (`mailto:hello@dhikrly.com`). |
 | `CRON_SECRET` | Optional | Bearer secret required to trigger `/api/cron/notifications`. |
-| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Optional | Razorpay Key ID (`rzp_test_...` or `rzp_live_...`) for client checkout modal. |
-| `RAZORPAY_KEY_SECRET` | Optional | Server-side Razorpay Key Secret for order creation & HMAC SHA256 payment signature verification. |
-| `RAZORPAY_WEBHOOK_SECRET` | Optional | Secret for validating `x-razorpay-signature` on `/api/razorpay/webhook`. |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Optional | Stripe Publishable Key (`pk_test_...` or `pk_live_...`) for client checkout redirect. |
+| `STRIPE_SECRET_KEY` | Optional | Server-side Stripe Secret Key for Checkout Sessions & Customer Portal creation. |
+| `STRIPE_WEBHOOK_SECRET` | Optional | Secret for validating `stripe-signature` on `/api/stripe/webhook`. |
 
 ### 3.3 Running Locally
 
@@ -462,30 +462,33 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 * **AI Hifdh Coach (Upcoming):** Interactive voice recitation listener flagging pronunciation and memory lapses.
 * **1-for-1 Student Waqf:** Sponsoring a student of knowledge in need.
 
-### 5.3 Razorpay Payment Integration Architecture
+### 5.3 Stripe Payment Integration Architecture
 
-Dhikrly uses **Razorpay** exclusively as its payment gateway to support both Indian patrons (in INR `₹`) and international patrons worldwide (in USD `$`).
+Dhikrly uses **Stripe** exclusively as its payment gateway to support recurring subscriptions, autopay with 1-click self-serve cancellation, and one-time lifetime Waqf passes for both Indian patrons (in INR `₹`) and international patrons worldwide (in USD `$`).
 
 #### Backend Endpoints
-* **`POST /api/razorpay/create-order`:**
+* **`POST /api/stripe/create-checkout-session`:**
   * Validates plan (`annual`, `monthly`, `lifetime`) and region (`IN`, `GLOBAL`).
   * Converts amounts to subunits (paise for INR: 119900, 14900, 249900; cents for USD: 2499, 299, 4999).
-  * Calls Razorpay Orders REST API (`POST https://api.razorpay.com/v1/orders`) with HTTP Basic Auth.
-  * If keys are unconfigured, automatically generates deterministic development mock orders.
-* **`POST /api/razorpay/verify-payment`:**
-  * Verifies Razorpay checkout signature using HMAC SHA-256 (`crypto.createHmac('sha256', secret).update(orderId + '|' + paymentId)`).
-  * Performs cryptographic `crypto.timingSafeEqual` comparison against `razorpay_signature` to prevent timing attacks.
-  * Computes tier expiration (1 month for monthly, 1 year for annual, permanent for lifetime).
-  * If user is authenticated in Supabase, upserts into the `user_subscriptions` table.
-* **`POST /api/razorpay/webhook`:**
-  * Receives asynchronous events (`order.paid`, `payment.captured`, `subscription.cancelled`).
-  * Validates `x-razorpay-signature` against `RAZORPAY_WEBHOOK_SECRET`.
+  * Automatically creates a Stripe Checkout Session with `mode: 'subscription'` for recurring annual/monthly plans and `mode: 'payment'` for one-time lifetime Waqf passes.
+  * Injects line items with inline dynamic `price_data`, recurring intervals, and product descriptions without requiring pre-created Stripe price IDs.
+  * Links user metadata (`userId`, `planId`, `region`) and sets return redirect URLs.
+* **`GET /api/stripe/session-status`:**
+  * Retrieves session status via `stripe.checkout.sessions.retrieve(sessionId)`.
+  * Verifies payment status (`isPaid: session.payment_status === 'paid'`).
+  * If authenticated in Supabase, upserts into the `user_subscriptions` table with `stripe_customer_id`, `stripe_subscription_id`, and `stripe_checkout_session_id`.
+* **`POST /api/stripe/create-portal-session`:**
+  * Creates a self-serve Stripe Customer Billing Portal session (`stripe.billingPortal.sessions.create`).
+  * Allows users to update payment methods, download official invoices, or cancel recurring autopay in 1 click.
+* **`POST /api/stripe/webhook`:**
+  * Receives asynchronous events (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`).
+  * Cryptographically validates `stripe-signature` against `STRIPE_WEBHOOK_SECRET` via `stripe.webhooks.constructEvent`.
   * Syncs active/cancelled status in Supabase database.
 
 #### Client Checkout Flow
 * Handled seamlessly inside [`components/DhikrlyProModal.tsx`](file:///Users/nazrul/code/dhikrly/components/DhikrlyProModal.tsx).
-* Script dynamically injected via [`lib/loadRazorpay.ts`](file:///Users/nazrul/code/dhikrly/lib/loadRazorpay.ts) without page bloat.
-* Updates local Pro storage ([`lib/proStorage.ts`](file:///Users/nazrul/code/dhikrly/lib/proStorage.ts)) instantly upon successful verification.
+* Directly redirects to official hosted Stripe Checkout without DOM script injection bloat.
+* On return, verifies checkout session status and activates the Pro tier with a transparent breakdown of recurring autopay renewal dates and 1-click portal cancellation.
 
 ---
 

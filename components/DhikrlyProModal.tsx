@@ -7,45 +7,44 @@ import {
   Check,
   CheckCircle2,
   Cloud,
-  Construction,
   Crown,
   Headphones,
   HeartHandshake,
   LineChart,
-  Lock,
   Mic,
   Scale,
   ShieldCheck,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 import { usePro } from '@/hooks/usePro';
 import { usePricing } from '@/hooks/usePricing';
 import { useAuth } from '@/hooks/useAuth';
-import { loadRazorpayScript } from '@/lib/loadRazorpay';
 import type { ProTier } from '@/lib/proStorage';
 
 interface DhikrlyProModalProps {
   dark: boolean;
   onClose: () => void;
   defaultPlan?: 'annual' | 'monthly' | 'lifetime';
+  initialSessionId?: string;
 }
 
 export default function DhikrlyProModal({
   dark,
   onClose,
   defaultPlan = 'annual',
+  initialSessionId,
 }: DhikrlyProModalProps) {
   const { isPro, tier: activeTier, status, activateTier, deactivatePro, redeemCode } = usePro();
-  const { region, isIndia, getPlan, setRegion } = usePricing();
-  const { user, session } = useAuth();
+  const { region, getPlan, setRegion } = usePricing();
+  const { session } = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly' | 'lifetime'>(defaultPlan);
   const [promoInput, setPromoInput] = useState('');
   const [promoMessage, setPromoMessage] = useState<{ text: string; isError: boolean } | null>(null);
   const [checkoutStatus, setCheckoutStatus] = useState<{ text: string; isError: boolean } | null>(null);
   const [showPromoField, setShowPromoField] = useState(false);
   const [isActivating, setIsActivating] = useState(false);
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [successInfo, setSuccessInfo] = useState<{
     planTitle: string;
     tier: ProTier;
@@ -65,16 +64,73 @@ export default function DhikrlyProModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  // Check for session_id in URL or props on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = initialSessionId || urlParams.get('session_id');
+
+    if (sessionId) {
+      const verifySession = async () => {
+        try {
+          setCheckoutStatus({ text: 'Verifying your Stripe payment...', isError: false });
+          const res = await fetch(`/api/stripe/session-status?session_id=${encodeURIComponent(sessionId)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.isPaid) {
+              const planPricingId: 'annual' | 'monthly' | 'lifetime' =
+                data.tier === 'monthly' || data.tier === 'lifetime' ? data.tier : 'annual';
+              const planId: ProTier = planPricingId;
+              activateTier(planId);
+
+              const expires = data.expiresAt ? new Date(data.expiresAt) : new Date();
+              const expiresAtText =
+                planId === 'lifetime'
+                  ? 'Never (Lifetime Waqf)'
+                  : expires.toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    });
+
+              const durationLabel =
+                planId === 'lifetime'
+                  ? 'Lifetime Access'
+                  : planId === 'annual'
+                    ? '1 Full Year (Auto-Renewing)'
+                    : '30 Days Access (Auto-Renewing)';
+
+              setSuccessInfo({
+                planTitle: getPlan(planPricingId).title,
+                tier: planId,
+                durationLabel,
+                expiresAtText,
+                isVoucher: false,
+                paymentId: sessionId,
+              });
+              setCheckoutStatus(null);
+
+              // Clean URL query param without full reload
+              const cleanUrl = window.location.pathname;
+              window.history.replaceState({}, '', cleanUrl);
+            }
+          }
+        } catch {
+          // Ignore background fetch error
+        }
+      };
+
+      verifySession();
+    }
+  }, [initialSessionId, activateTier, getPlan]);
+
   const handleActivate = async () => {
     if (isActivating) return;
     setIsActivating(true);
-    setCheckoutStatus(null);
-
-    const plan = getPlan(selectedPlan);
+    setCheckoutStatus({ text: 'Redirecting to secure Stripe Checkout...', isError: false });
 
     try {
-      // 1. Create order on server
-      const createOrderRes = await fetch('/api/razorpay/create-order', {
+      const createRes = await fetch('/api/stripe/create-checkout-session', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -86,136 +142,60 @@ export default function DhikrlyProModal({
         }),
       });
 
-      if (!createOrderRes.ok) {
-        const errorData = await createOrderRes.json().catch(() => ({}));
+      if (!createRes.ok) {
+        const errorData = await createRes.json().catch(() => ({}));
         throw new Error(
           errorData.error ||
-            'Payment gateway is currently being configured on the server. Please try again shortly or redeem a sponsor voucher below.'
+            'Stripe payment gateway is currently being configured on the server. Please try again shortly or redeem a sponsor voucher below.'
         );
       }
 
-      const orderData = await createOrderRes.json();
-      const { orderId, amount, currency, keyId } = orderData;
-
-      // 2. Load secure Razorpay Checkout Script
-      const scriptReady = await loadRazorpayScript();
-      if (!scriptReady || typeof window.Razorpay === 'undefined') {
-        throw new Error(
-          'Could not load the secure Razorpay checkout script. Please check your internet connection or ad-blocker.'
-        );
+      const data = await createRes.json();
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        throw new Error('Did not receive a valid checkout URL from Stripe.');
       }
-
-      const razorpayOptions = {
-        key: keyId,
-        amount,
-        currency,
-        name: 'Dhikrly',
-        description: `${plan.title} · ${plan.price}`,
-        image: '/icons/icon-192.png',
-        order_id: orderId,
-        prefill: {
-          name: user?.user_metadata?.full_name || '',
-          email: user?.email || '',
-        },
-        theme: {
-          color: '#065f46', // emerald-800
-        },
-        handler: async (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id: string;
-          razorpay_signature: string;
-        }) => {
-          try {
-            setCheckoutStatus({
-              text: 'Verifying payment with secure server...',
-              isError: false,
-            });
-
-            const verifyRes = await fetch('/api/razorpay/verify-payment', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                ...(session?.access_token
-                  ? { Authorization: `Bearer ${session.access_token}` }
-                  : {}),
-              },
-              body: JSON.stringify({
-                orderId: response.razorpay_order_id,
-                paymentId: response.razorpay_payment_id,
-                signature: response.razorpay_signature,
-                planId: selectedPlan,
-                region,
-              }),
-            });
-
-            const verifyData = await verifyRes.json();
-            if (verifyData.success) {
-              activateTier(selectedPlan as ProTier);
-
-              const expires = new Date();
-              if (selectedPlan === 'annual') {
-                expires.setFullYear(expires.getFullYear() + 1);
-              } else if (selectedPlan === 'monthly') {
-                expires.setMonth(expires.getMonth() + 1);
-              }
-
-              const durationLabel =
-                selectedPlan === 'lifetime'
-                  ? 'Lifetime Access'
-                  : selectedPlan === 'annual'
-                    ? '1 Full Year (365 Days)'
-                    : '30 Days Access';
-
-              const expiresAtText =
-                selectedPlan === 'lifetime'
-                  ? 'Never (Lifetime Waqf)'
-                  : expires.toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    });
-
-              setSuccessInfo({
-                planTitle: plan.title,
-                tier: selectedPlan,
-                durationLabel,
-                expiresAtText,
-                isVoucher: false,
-                paymentId: response.razorpay_payment_id,
-              });
-              setCheckoutStatus(null);
-            } else {
-              setCheckoutStatus({
-                text: verifyData.error || 'Payment signature verification failed. Please contact support.',
-                isError: true,
-              });
-            }
-          } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error verifying payment';
-            setCheckoutStatus({ text: msg, isError: true });
-          } finally {
-            setIsActivating(false);
-          }
-        },
-        modal: {
-          ondismiss: () => {
-            setIsActivating(false);
-          },
-        },
-      };
-
-      const rzpInstance = new window.Razorpay(razorpayOptions);
-      rzpInstance.on('payment.failed', (response: any) => {
-        const errorDesc = response?.error?.description || 'Payment was unsuccessful or cancelled.';
-        setCheckoutStatus({ text: errorDesc, isError: true });
-        setIsActivating(false);
-      });
-
-      rzpInstance.open();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Unable to complete checkout';
+      const msg = err instanceof Error ? err.message : 'Unable to initiate Stripe checkout';
       setCheckoutStatus({ text: msg, isError: true });
       setIsActivating(false);
+    }
+  };
+
+  const handleOpenPortal = async () => {
+    if (isOpeningPortal) return;
+    setIsOpeningPortal(true);
+    try {
+      const res = await fetch('/api/stripe/create-portal-session', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({
+          returnUrl: window.location.href,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+      }
+
+      const err = await res.json().catch(() => ({}));
+      alert(
+        err.error ||
+          'To manage your subscription, please sign in to the account used during checkout.'
+      );
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Error opening billing portal';
+      alert(msg);
+    } finally {
+      setIsOpeningPortal(false);
     }
   };
 
@@ -261,8 +241,8 @@ export default function DhikrlyProModal({
       activeTier === 'lifetime'
         ? 'Lifetime Access'
         : activeTier === 'annual'
-          ? '1 Full Year (365 Days)'
-          : '30 Days Access',
+          ? '1 Full Year (Auto-Renewing)'
+          : '30 Days Access (Auto-Renewing)',
     expiresAtText: status?.expiresAt
       ? new Date(status.expiresAt).toLocaleDateString('en-US', {
           year: 'numeric',
@@ -315,7 +295,7 @@ export default function DhikrlyProModal({
                 type="button"
                 onClick={() => setShowStatusView((prev) => !prev)}
                 className="rounded-full bg-emerald-500/30 hover:bg-emerald-500/40 border border-emerald-400/40 px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold text-emerald-200 transition-colors cursor-pointer"
-                title="Toggle Pro status and zero auto-debit guarantee"
+                title="Toggle Pro status and subscription auto-debit info"
               >
                 Active · {activeTier.toUpperCase()} {isDisplayingStatus ? '← View Plans' : '· Auto-Debit Info →'}
               </button>
@@ -394,7 +374,7 @@ export default function DhikrlyProModal({
                 </div>
                 <div>
                   <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-semibold">
-                    Valid Until
+                    {displayData.tier === 'lifetime' ? 'Valid Until' : 'Renews On'}
                   </span>
                   <span className="font-bold text-[var(--app-ink)]">
                     {displayData.expiresAtText}
@@ -403,30 +383,54 @@ export default function DhikrlyProModal({
               </div>
 
               {displayData.paymentId && (
-                <div className="pt-2 text-[10px] text-stone-500 font-mono border-t border-amber-500/10">
-                  Payment Reference: {displayData.paymentId}
+                <div className="pt-2 text-[10px] text-stone-500 font-mono border-t border-amber-500/10 truncate">
+                  Reference: {displayData.paymentId}
                 </div>
               )}
             </div>
 
-            {/* THE PROMINENT AUTO-DEBIT GUARANTEE BOX */}
-            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5 space-y-2">
+            {/* AUTO-DEBIT & CANCELLATION EXPLANATION BOX */}
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5 space-y-2.5">
               <div className="flex items-center gap-2">
                 <span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 shrink-0">
                   <ShieldCheck className="h-4 w-4" />
                 </span>
                 <h4 className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-200">
-                  Will it auto-debit my card or UPI? (No · 100% One-Time Payment)
+                  {displayData.tier === 'lifetime'
+                    ? 'Will it auto-debit my card? (No · 100% One-Time Waqf Payment)'
+                    : 'How does Auto-Debit work? (Stripe Autopay · 1-Click Cancel Anytime)'}
                 </h4>
               </div>
 
               <div className="text-xs text-[var(--app-muted)] space-y-1.5 sm:pl-9 leading-relaxed">
-                <p>
-                  <strong className="text-[var(--app-ink)]">No, you will never be automatically charged.</strong> All Dhikrly memberships are strictly 100% one-time payments. We do not store your credit card, debit card, or UPI details, and we do not register recurring bank mandates or e-mandates.
-                </p>
-                <p>
-                  When your pass concludes on <strong className="text-[var(--app-ink)]">{displayData.expiresAtText}</strong>, your account simply reverts to our free tier with zero charge. You will never be charged without your explicit manual renewal.
-                </p>
+                {displayData.tier === 'lifetime' ? (
+                  <p>
+                    <strong className="text-[var(--app-ink)]">No, you will never be automatically charged again.</strong> The Lifetime Waqf Pass is a 100% one-time payment. We do not register recurring charges, and your lifetime access never expires while sponsoring 1 full student account as continuous Sadaqah Jariyah.
+                  </p>
+                ) : (
+                  <>
+                    <p>
+                      <strong className="text-[var(--app-ink)]">
+                        {displayData.tier === 'annual'
+                          ? 'Annual Autopay is active.'
+                          : 'Monthly Autopay is active.'}
+                      </strong> Your membership automatically renews on <strong className="text-[var(--app-ink)]">{displayData.expiresAtText}</strong> so your Quran voice coach, sync, and companion tools remain uninterrupted.
+                    </p>
+                    <p>
+                      <strong>You are in 100% control:</strong> You can cancel or pause auto-debit anytime in 1 click through the Stripe Customer Portal. If cancelled, your access continues normally until {displayData.expiresAtText} with zero recurring charges.
+                    </p>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={handleOpenPortal}
+                        disabled={isOpeningPortal}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600/40 bg-emerald-600/20 hover:bg-emerald-600/30 px-3 py-1.5 text-xs font-bold text-emerald-900 dark:text-emerald-200 transition-colors cursor-pointer"
+                      >
+                        <span>{isOpeningPortal ? 'Opening Portal...' : 'Manage or Cancel Autopay in Stripe Portal →'}</span>
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -510,7 +514,7 @@ export default function DhikrlyProModal({
                       </span>
                     </div>
                     <p className="text-[11px] text-[var(--app-muted)] leading-relaxed break-words">
-                      5 Daily Ṣalāh times, complete 114 Surahs Qur’an, Hisn al-Muslim Adhkār, and Qibla compass are completely free. Upgrade to <strong className="text-[var(--app-ink)]">Dhikrly Pro</strong> to unlock multi-device cloud synchronization, studio focus soundscapes, soul analytics, and 1-for-1 student sponsorship.
+                      5 Daily Ṣalāh times, complete 114 Surahs Qur’an, Hisn al-Muslim Adhkār, and Qibla compass are completely free. Upgrade to <strong className="text-[var(--app-ink)]">Dhikrly Pro</strong> via secure Stripe checkout to unlock multi-device cloud synchronization, studio focus soundscapes, soul analytics, and 1-for-1 student sponsorship.
                     </p>
                     <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
@@ -518,7 +522,7 @@ export default function DhikrlyProModal({
                         Instant Pro Activation
                       </span>
                       <span className="text-[var(--app-muted)] text-[10px]">·</span>
-                      <span className="text-[11px] text-stone-500">100% One-Time Payment · No Auto-Debit</span>
+                      <span className="text-[11px] text-stone-500">Stripe Autopay with 1-Click Cancellation</span>
                     </div>
                   </div>
                 </div>
@@ -607,7 +611,7 @@ export default function DhikrlyProModal({
                   >
                     <div className="min-w-0">
                       <h3 className="font-bold text-sm text-[var(--app-ink)] break-words">Monthly Pro</h3>
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400">Flexibility, 30 days access</p>
+                      <p className="text-[11px] text-stone-500 dark:text-stone-400">Flexibility, cancel anytime</p>
                     </div>
 
                     <div className="mt-3 min-w-0">
@@ -720,14 +724,14 @@ export default function DhikrlyProModal({
                 </div>
               </div>
 
-              {/* Halal Guarantee Banner with Auto-Debit Exemption */}
+              {/* Halal Guarantee Banner with Autopay Control */}
               <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 sm:p-4 text-xs min-w-0">
                 <div className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300 mb-1">
                   <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Our Halal & Ethical Commitment (No Auto-Debit)</span>
+                  <span>Our Halal & Ethical Commitment</span>
                 </div>
                 <p className="text-[11px] text-emerald-950 dark:text-emerald-200/90 leading-relaxed break-words">
-                  Dhikrly is 100% ad-free and privacy-first. We never sell data. All memberships are strictly <strong>one-time payments with zero automatic recurring debits</strong>. Obligatory prayer times, basic Quran reading, and Hisn al-Muslim adhkār will remain <strong>free forever</strong>. Pro directly sustains server costs and authentic research.
+                  Dhikrly is 100% ad-free and privacy-first. We never sell data. Obligatory prayer times, basic Quran reading, and Hisn al-Muslim adhkār will remain <strong>free forever</strong>. Pro directly sustains server costs and authentic research with full 1-click self-serve subscription cancellation.
                 </p>
               </div>
 
@@ -804,7 +808,7 @@ export default function DhikrlyProModal({
                   </p>
                 </div>
                 <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-                  100% One-Time Payment · No Auto-Debit · Instant Pro Activation
+                  Secure Stripe Checkout · Cancel Anytime in 1 Click · Instant Activation
                 </p>
               </div>
 
@@ -822,10 +826,11 @@ export default function DhikrlyProModal({
                   {isPro && (
                     <button
                       type="button"
-                      onClick={deactivatePro}
-                      className="rounded-2xl border border-red-500/30 px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-500/10 shrink-0"
+                      onClick={handleOpenPortal}
+                      disabled={isOpeningPortal}
+                      className="rounded-2xl border border-amber-500/40 px-3 py-2.5 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 shrink-0 cursor-pointer"
                     >
-                      Cancel Pro
+                      {isOpeningPortal ? 'Loading...' : 'Billing Portal'}
                     </button>
                   )}
                 </div>
@@ -839,7 +844,7 @@ export default function DhikrlyProModal({
                   <Crown className="h-4 w-4 shrink-0" />
                   <span className="truncate">
                     {isActivating
-                      ? 'Opening Checkout...'
+                      ? 'Opening Stripe Checkout...'
                       : isPro
                         ? `Active: ${activeTier.toUpperCase()} Plan`
                         : selectedPlan === 'lifetime'
