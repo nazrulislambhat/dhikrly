@@ -188,6 +188,7 @@ export async function createStripeCheckoutSession({
 
   const sessionParams: Stripe.Checkout.SessionCreateParams = {
     mode,
+    allow_promotion_codes: true,
     line_items: [lineItem],
     success_url: successUrl || defaultSuccessUrl,
     cancel_url: cancelUrl || defaultCancelUrl,
