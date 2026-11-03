@@ -135,4 +135,33 @@ describe('mergeLocalMasjids (Zero Data Loss)', () => {
     expect(names).toContain('Mosque 1');
     expect(names).toContain('Mosque 2');
   });
+
+  it('filters out deleted masjids when deletedIds are provided (tombstones)', () => {
+    const local: LocalMasjidItem[] = [sampleMasjidB]; // Only masjid_2 is active locally
+    const remote: LocalMasjidItem[] = [sampleMasjidA, sampleMasjidB]; // Remote still has masjid_1
+
+    // masjid_1 was deleted locally and tombstoned
+    const result = mergeLocalMasjids(local, remote, 'masjid_2', 'masjid_1', ['masjid_1']);
+
+    expect(result.masjids).toHaveLength(1);
+    expect(result.masjids[0].id).toBe('masjid_2');
+    expect(result.selectedId).toBe('masjid_2');
+  });
+
+  it('filters out deleted masjids by normalized name if ID differed', () => {
+    const remote: LocalMasjidItem[] = [
+      { id: 'masjid_remote_1', name: 'Central Mosque', updatedAt: '2026-10-20T10:00:00Z', timings: {} },
+    ];
+    const result = mergeLocalMasjids([], remote, null, null, ['central_mosque']);
+    expect(result.masjids).toHaveLength(0);
+    expect(result.selectedId).toBeNull();
+  });
+
+  it('returns empty list and null selectedId when all masjids are tombstoned', () => {
+    const local = [sampleMasjidA];
+    const remote = [sampleMasjidA];
+    const result = mergeLocalMasjids(local, remote, 'masjid_1', 'masjid_1', ['masjid_1']);
+    expect(result.masjids).toHaveLength(0);
+    expect(result.selectedId).toBeNull();
+  });
 });

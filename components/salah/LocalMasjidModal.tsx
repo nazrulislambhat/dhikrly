@@ -268,6 +268,38 @@ export default function LocalMasjidModal({
     const nextActive = activeId === currentEditingMasjid.id ? remaining[0].id : activeId;
     setActiveId(nextActive);
     setEditingId(remaining[0].id);
+
+    // Immediately persist deletion so modal close or page refresh doesn't resurrect the mosque
+    const validRemaining = remaining
+      .filter((m) => m.name.trim().length > 0)
+      .map((m, idx) => ({
+        ...m,
+        name: m.name.trim() || `Mosque #${idx + 1}`,
+        notes: m.notes?.trim() || undefined,
+        label: m.label?.trim() || undefined,
+        updatedAt: m.updatedAt || new Date().toISOString(),
+      }))
+      .slice(0, MAX_LOCAL_MASJIDS);
+
+    if (validRemaining.length === 0) {
+      onSave(null);
+      return;
+    }
+
+    const currentActive =
+      validRemaining.find((m) => m.id === nextActive) ?? validRemaining[0];
+
+    const newSettings: LocalMasjidSettings = {
+      enabled: true,
+      masjidName: currentActive.name,
+      notes: currentActive.notes,
+      timings: currentActive.timings || {},
+      updatedAt: new Date().toISOString(),
+      masjids: validRemaining,
+      selectedId: currentActive.id,
+    };
+
+    onSave(newSettings);
   };
 
   const handleSave = async () => {
