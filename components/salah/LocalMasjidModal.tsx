@@ -243,10 +243,6 @@ export default function LocalMasjidModal({
   };
 
   const handleAddMasjid = () => {
-    if (!isPro) {
-      openProModal();
-      return;
-    }
     if (masjids.length >= MAX_LOCAL_MASJIDS) return;
     const nextLabel = PRESET_LABELS[masjids.length] || 'Local';
     const newId = `masjid_${Date.now()}`;
@@ -277,10 +273,6 @@ export default function LocalMasjidModal({
   };
 
   const handleSave = async () => {
-    if (!isPro) {
-      openProModal();
-      return;
-    }
     // Check if any notification is requested but permission not granted
     const hasAnyNotif = masjids.some((m) =>
       Object.values(m.timings || {}).some((t) => t?.notifyAzan),
@@ -373,33 +365,6 @@ export default function LocalMasjidModal({
             <X className="h-5 w-5" />
           </button>
         </div>
-
-        {/* ── Dhikrly Pro Paywall Notice ── */}
-        {!isPro && (
-          <div className="mx-5 sm:mx-6 mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                <Crown className="h-4 w-4" />
-              </span>
-              <div>
-                <p className="font-bold text-amber-900 dark:text-amber-200">
-                  Dhikrly Pro Feature
-                </p>
-                <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80">
-                  Saving custom local mosque Iqāmah schedules and multi-masjid alerts requires Dhikrly Pro.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={openProModal}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-xs hover:scale-105 active:scale-95 transition-all cursor-pointer"
-            >
-              <span>Unlock Pro</span>
-              <Crown className="h-3 w-3 fill-current" />
-            </button>
-          </div>
-        )}
 
         {/* ── 5-Masjid Tab Strip ── */}
         <div className="flex items-center gap-2 overflow-x-auto border-b px-5 py-2.5 sm:px-6 border-inherit scrollbar-none">

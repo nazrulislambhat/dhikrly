@@ -257,10 +257,6 @@ export default function AmbientPage() {
   };
 
   const handleTrackVolumeChange = async (id: AmbientTrackId, newVol: number) => {
-    if (!isPro && id !== 'rain' && id !== 'birds' && newVol > 0) {
-      openProModal();
-      return;
-    }
     setVolumes((prev) => ({ ...prev, [id]: newVol }));
     setActivePreset(null);
 
@@ -274,10 +270,6 @@ export default function AmbientPage() {
   };
 
   const applyPreset = async (preset: AmbientPreset) => {
-    if (!isPro && preset.id !== 'medinaRain') {
-      openProModal();
-      return;
-    }
     setActivePreset(preset.id);
     await ambientEngine.resume();
     ambientEngine.setMasterVolume(masterVolume);

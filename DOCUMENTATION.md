@@ -136,9 +136,6 @@ cp .env.local.example .env.local
 | `VAPID_PRIVATE_KEY` | Optional | Private VAPID key used by scheduled notification crons. |
 | `VAPID_EMAIL` | Optional | Contact email associated with Web Push (`mailto:hello@dhikrly.com`). |
 | `CRON_SECRET` | Optional | Bearer secret required to trigger `/api/cron/notifications`. |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Optional | Stripe Publishable Key (`pk_test_...` or `pk_live_...`) for client checkout redirect. |
-| `STRIPE_SECRET_KEY` | Optional | Server-side Stripe Secret Key for Checkout Sessions & Customer Portal creation. |
-| `STRIPE_WEBHOOK_SECRET` | Optional | Secret for validating `stripe-signature` on `/api/stripe/webhook`. |
 
 ### 3.3 Running Locally
 
@@ -462,33 +459,12 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 * **AI Hifdh Coach (Upcoming):** Interactive voice recitation listener flagging pronunciation and memory lapses.
 * **1-for-1 Student Waqf:** Sponsoring a student of knowledge in need.
 
-### 5.3 Stripe Payment Integration Architecture
+### 5.3 Khidmah & Waqf Architecture (100% Free Forever)
 
-Dhikrly uses **Stripe** exclusively as its payment gateway to support recurring subscriptions, autopay with 1-click self-serve cancellation, and one-time lifetime Waqf passes for both Indian patrons (in INR `₹`) and international patrons worldwide (in USD `$`).
-
-#### Backend Endpoints
-* **`POST /api/stripe/create-checkout-session`:**
-  * Validates plan (`annual`, `monthly`, `lifetime`) and region (`IN`, `GLOBAL`).
-  * Converts amounts to subunits (paise for INR: 119900, 14900, 249900; cents for USD: 2499, 299, 4999).
-  * Automatically creates a Stripe Checkout Session with `mode: 'subscription'` for recurring annual/monthly plans and `mode: 'payment'` for one-time lifetime Waqf passes.
-  * Injects line items with inline dynamic `price_data`, recurring intervals, and product descriptions without requiring pre-created Stripe price IDs.
-  * Links user metadata (`userId`, `planId`, `region`) and sets return redirect URLs.
-* **`GET /api/stripe/session-status`:**
-  * Retrieves session status via `stripe.checkout.sessions.retrieve(sessionId)`.
-  * Verifies payment status (`isPaid: session.payment_status === 'paid'`).
-  * If authenticated in Supabase, upserts into the `user_subscriptions` table with `stripe_customer_id`, `stripe_subscription_id`, and `stripe_checkout_session_id`.
-* **`POST /api/stripe/create-portal-session`:**
-  * Creates a self-serve Stripe Customer Billing Portal session (`stripe.billingPortal.sessions.create`).
-  * Allows users to update payment methods, download official invoices, or cancel recurring autopay in 1 click.
-* **`POST /api/stripe/webhook`:**
-  * Receives asynchronous events (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`).
-  * Cryptographically validates `stripe-signature` against `STRIPE_WEBHOOK_SECRET` via `stripe.webhooks.constructEvent`.
-  * Syncs active/cancelled status in Supabase database.
-
-#### Client Checkout Flow
-* Handled seamlessly inside [`components/DhikrlyProModal.tsx`](file:///Users/nazrul/code/dhikrly/components/DhikrlyProModal.tsx).
-* Directly redirects to official hosted Stripe Checkout without DOM script injection bloat.
-* On return, verifies checkout session status and activates the Pro tier with a transparent breakdown of recurring autopay renewal dates and 1-click portal cancellation.
+Dhikrly operates without any payment gateways, paywalls, or commercial advertisements. Every feature is 100% free and permanently unlocked for all Muslims worldwide.
+* **Zero Subscriptions:** No credit card entry, no recurring bank mandates, no trial periods.
+* **Zero Ads:** Clean, spiritual contemplation without commercial tracking.
+* **Voluntary Patronage:** Operational server costs are voluntarily sustained by the maintainer and voluntary contributions via Buy Me a Coffee.
 
 ---
 

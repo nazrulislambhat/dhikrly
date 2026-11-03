@@ -390,10 +390,6 @@ export default function SettingsPage() {
 
   // Change App Accent Color dynamically
   const handleAccentChange = (accent: AccentColorKey) => {
-    if (!isPro && accent !== 'emerald') {
-      openProModal();
-      return;
-    }
     setAccentColor(accent);
     applyAccentTheme(accent, dark);
     updateProfileField('accentColor', accent);
@@ -659,10 +655,6 @@ export default function SettingsPage() {
 
   // Export full JSON backup
   const handleExportData = () => {
-    if (!isPro) {
-      openProModal();
-      return;
-    }
     setIsExporting(true);
     try {
       const backup = {
