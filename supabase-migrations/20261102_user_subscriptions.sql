@@ -22,6 +22,16 @@ create table if not exists public.user_subscriptions (
   constraint user_subscriptions_user_unique unique (user_id)
 );
 
+-- Safely add Stripe columns if the table already existed from a previous setup
+alter table public.user_subscriptions
+  add column if not exists stripe_customer_id text,
+  add column if not exists stripe_subscription_id text,
+  add column if not exists stripe_checkout_session_id text;
+
+-- Update default provider to stripe
+alter table public.user_subscriptions
+  alter column provider set default 'stripe';
+
 create index if not exists user_subs_user_idx   on public.user_subscriptions(user_id);
 create index if not exists user_subs_status_idx on public.user_subscriptions(status);
 create index if not exists user_subs_tier_idx   on public.user_subscriptions(tier);
