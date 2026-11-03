@@ -436,35 +436,27 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 
 ---
 
-## 5. Freemium SaaS Model & Monetization Architecture
+## 5. 100% Free Waqf & Community Donations Model
 
-* **Specification Component:** [`components/DhikrlyProModal.tsx`](file:///Users/nazrul/code/dhikrly/components/DhikrlyProModal.tsx)
-* **Roadmap Page:** [`app/pro/page.tsx`](file:///Users/nazrul/code/dhikrly/app/pro/page.tsx)
-* **Pricing Engine:** [`lib/pricing.ts`](file:///Users/nazrul/code/dhikrly/lib/pricing.ts)
+* **Donation & Sustainability Sanctuary Modal:** [`components/DhikrlyProModal.tsx`](file:///Users/nazrul/code/dhikrly/components/DhikrlyProModal.tsx)
+* **Roadmap & Khidmah Page:** [`app/pro/page.tsx`](file:///Users/nazrul/code/dhikrly/app/pro/page.tsx)
+* **Feature Unlocks:** [`lib/proStorage.ts`](file:///Users/nazrul/code/dhikrly/lib/proStorage.ts) & [`hooks/usePro.ts`](file:///Users/nazrul/code/dhikrly/hooks/usePro.ts)
 
-### 5.1 Plan Structure
+### 5.1 Out-of-Pocket Sustainability & Community Donations
+Dhikrly is operated purely as a Waqf and continuous charity (Sadaqah Jariyah) for the Ummah:
+* **Paying Out of Pocket:** All infrastructure expenses (high-availability cloud servers, real-time database sync, AI speech recognition models for Quran recitation checking, and Haramayn audio streaming CDNs) are currently paid out of pocket by the maintainer.
+* **Community Donations:** Voluntary contributions via Buy Me a Coffee (`https://buymeacoffee.com/nazrulislambhat`) make ongoing server bills sustainable and ease the personal financial burden.
+* **Preventing a Subscription Model:** Community donations directly prevent having to put up a subscription modal. While Dhikrly aims to keep 100% of all features free for every believer forever, a subscription model would only ever be considered in the future if server and computational bills outgrow what can be personally paid out of pocket.
+* **Zero Payment Gateways:** Zero Stripe, zero Razorpay, zero credit card requirements, and zero recurring bank debits.
+* **Zero Commercial Ads:** No user tracking or ad network scripts in the sacred worship experience.
 
-| Plan | India (INR) | Global (USD) | Terms |
-|---|---|---|---|
-| **Free Forever** | ₹0 | $0 | Core Adhkār, 5 Daily Ṣalāh, 114 Surahs Qur'an, Qibla, Zero Ads |
-| **Annual Pro Pass** | ₹1,199 / yr | $24.99 / yr | Save 33%, Billed Annually, Instant Activation |
-| **Monthly Pass** | ₹149 / mo | $2.99 / mo | Month-to-month flexibility, Cancel anytime |
-| **Lifetime Waqf Pass** | ₹2,499 one-time | $49.99 one-time | Lifetime VIP Access + Sponsors 1 Full Student Account |
-
-### 5.2 Pro Feature Matrix
-* **Encrypted Multi-Device Sync:** Unlimited phones, tablets, and desktop computers kept in real-time sync.
-* **Studio Ambient Soundscapes:** High-bitrate synthesized natural focus environments.
-* **Spiritual Soul Analytics:** Annual reflections, consistency trends, and monthly punctuality scorecards.
-* **Family & Halāqah Circles:** Shared Khatm completion goals with family members.
-* **AI Hifdh Coach (Upcoming):** Interactive voice recitation listener flagging pronunciation and memory lapses.
-* **1-for-1 Student Waqf:** Sponsoring a student of knowledge in need.
-
-### 5.3 Khidmah & Waqf Architecture (100% Free Forever)
-
-Dhikrly operates without any payment gateways, paywalls, or commercial advertisements. Every feature is 100% free and permanently unlocked for all Muslims worldwide.
-* **Zero Subscriptions:** No credit card entry, no recurring bank mandates, no trial periods.
-* **Zero Ads:** Clean, spiritual contemplation without commercial tracking.
-* **Voluntary Patronage:** Operational server costs are voluntarily sustained by the maintainer and voluntary contributions via Buy Me a Coffee.
+### 5.2 Permanently Unlocked Companion Features
+All companion features are fully unlocked for all users:
+* **AI Quran Memorization & Hifdh Coach:** Real-time voice listening checks recitation lapses and tracks weak ayahs.
+* **Encrypted Multi-Device Sync:** Unlimited devices kept in real-time sync with end-to-end encryption.
+* **Studio Ambient Soundscapes:** High-bitrate natural focus environments (Makkah rain, Madinah breeze).
+* **Spiritual Soul Analytics:** Daily reflections, consistency trends, and monthly punctuality scorecards.
+* **AAOIFI Zakat & Equity Screener:** Shariah-compliant equity and modern asset zakat screening.
 
 ---
 

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Crown } from 'lucide-react';
+import { Crown, HeartHandshake } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { SyncStatus } from '@/hooks/useSync';
 import { hasSupabaseConfig } from '@/lib/supabase';
@@ -328,19 +328,17 @@ export default function UserMenu({
               <span>Profile & Settings</span>
               <span className="text-[10px] text-muted">→</span>
             </Link>
-            {!isPro && (
-              <Link
-                href="/pro"
-                onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition-colors no-underline"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Crown className="h-3 w-3 text-amber-500" />
-                  Upgrade to Pro
-                </span>
-                <span className="text-[10px]">→</span>
-              </Link>
-            )}
+            <Link
+              href="/pro"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors no-underline"
+            >
+              <span className="flex items-center gap-1.5">
+                <HeartHandshake className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                Support Dhikrly (Donations)
+              </span>
+              <span className="text-[10px]">→</span>
+            </Link>
           </div>
 
           {/* Sign out */}

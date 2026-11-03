@@ -171,20 +171,20 @@ const FAQS = [
     a: 'Yes, absolutely. Every single feature in Dhikrly — including AI Quran Voice & Hifdh coaching, encrypted cloud sync, Haramayn studio audio soundscapes, spiritual habit analytics, and AAOIFI Zakat screening — is completely free for all Muslims worldwide.',
   },
   {
-    q: 'Are there any subscriptions, credit card requirements, or auto-debits?',
-    a: 'No. There are zero payment gateways, zero plans, zero subscriptions, and zero bank charges. You will never be asked to enter a credit card.',
+    q: 'How is Dhikrly funded and why do you ask for donations?',
+    a: 'We work on donations. Currently, we are paying out of our own pocket for everything — cloud server hosting, GPU inference for AI Quran voice coaching, audio streaming CDNs, and real-time database sync. It would be much easier if community members donate to help cover these ongoing infrastructure bills.',
+  },
+  {
+    q: 'Will Dhikrly ever introduce a subscription model?',
+    a: 'Our primary goal is to keep Dhikrly 100% free forever for the entire Ummah. Community donations directly prevent us from having to put up a subscription modal. If server bills grow beyond what we can personally pay out of pocket in the future, we may be forced to introduce a subscription model, but your donations today prevent that from ever happening.',
   },
   {
     q: 'Will Dhikrly ever display advertisements?',
     a: 'Never. Dhikrly will never display third-party ads, trackers, or commercial banners. Your sacred worship and contemplation will remain pure, undisturbed, and privacy-respecting forever.',
   },
   {
-    q: 'How is Dhikrly funded and maintained?',
-    a: 'Dhikrly is built and maintained as an open Waqf and Sadaqah Jariyah (continuous charity) for the Ummah. Server costs and domain expenses are voluntarily supported by the maintainer and voluntary patron contributions via Buy Me a Coffee.',
-  },
-  {
     q: 'How can I support Dhikrly?',
-    a: 'The greatest support you can offer is your sincere du’ā for our team, families, and forgiveness. If you wish to voluntarily assist with server hosting costs, you can support us on Buy Me a Coffee, or share Dhikrly with your family and friends.',
+    a: 'If you are able, donating on Buy Me a Coffee (https://buymeacoffee.com/nazrulislambhat) directly covers our server and GPU bills. If you cannot donate financially, your sincere du’ā for our team and families in Sujud or Tahajjud is priceless to us, as is sharing Dhikrly with your loved ones.',
   },
 ];
 
@@ -308,6 +308,47 @@ export default function DhikrlyProPage() {
                 <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed break-words">
                   No Muslim should ever have their prayer times, Qibla direction, Quran recitation, or spiritual reflection gated behind paywalls or disrupted by commercials. Dhikrly is operated purely as Waqf and Sadaqah Jariyah for the sake of Allah.
                 </p>
+              </div>
+            </div>
+          </section>
+
+          {/* We Work on Donations: The Out-of-Pocket Sustainability Model */}
+          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-amber-950/5 to-transparent p-4 sm:p-8 space-y-5 min-w-0">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+              <div className="space-y-2 max-w-3xl">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/20 px-3 py-0.5 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  <HeartHandshake className="h-3.5 w-3.5 shrink-0" />
+                  <span>Sustained by Community Donations</span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-[var(--app-ink)] font-serif">
+                  We Work on Donations & Pay Out of Pocket
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed">
+                  We are paying out of our own pocket for everything — high-memory GPU inference for Quran voice coaching, encrypted database replication, high-bitrate Haramayn soundscape CDNs, and edge servers.
+                </p>
+                <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed">
+                  <strong>It would be much easier if you donate.</strong> Your contributions directly prevent us from having to put up a subscription modal. We want everything to stay 100% free forever for all believers. If server bills outpace what we can personally pay out of pocket in the future, we may be forced to introduce a subscription model, but your donations right now keep that from ever happening.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0 w-full sm:w-auto">
+                <a
+                  href="https://buymeacoffee.com/nazrulislambhat"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-500/50 bg-[#FFDD00] hover:bg-[#ffe533] px-5 py-3 text-xs font-black text-stone-950 shadow-md transition-all active:scale-95 no-underline"
+                >
+                  <Coffee className="h-4 w-4 text-stone-900 shrink-0" />
+                  <span>Support on Buy Me a Coffee</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setShowModal(true)}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-3 text-xs font-bold text-[var(--app-ink)] hover:border-amber-500/40 transition-colors cursor-pointer"
+                >
+                  <span>Read Sustainability Story</span>
+                </button>
               </div>
             </div>
           </section>

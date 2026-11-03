@@ -1068,9 +1068,9 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setShowProModal(true)}
-                  className="min-h-10 rounded-xl border border-link/40 bg-link/10 px-3.5 text-xs font-bold text-link hover:bg-link/20 transition-all cursor-pointer"
+                  className="min-h-10 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
                 >
-                  Dhikrly Pro
+                  Support & Donations
                 </button>
               </div>
             </div>
