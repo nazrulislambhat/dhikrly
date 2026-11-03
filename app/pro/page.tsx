@@ -180,6 +180,10 @@ const PRO_FEATURES: ProFeature[] = [
 
 const FAQS = [
   {
+    q: 'Will my card or UPI automatically renew or auto-debit?',
+    a: 'No, absolutely not. All Dhikrly memberships and sponsor passes are strictly 100% one-time payments. We do not store your credit card, debit card, or UPI details, and we do not register recurring bank mandates or e-mandates. When your access period concludes, your account simply returns to our free tier with zero charge. You will never be charged without your explicit manual renewal.',
+  },
+  {
     q: 'Do you offer regional pricing for India (Purchasing Power Parity)?',
     a: 'Yes! To make Dhikrly Pro accessible worldwide, we offer localized Indian Rupee (₹) pricing for patrons in India (₹149/month, ₹1,199/year, or ₹2,499 for the lifetime waqf pass), while international patrons across the rest of the world are billed in US Dollars ($2.99/month, $24.99/year, $49.99 lifetime). You can toggle between INR and USD using the currency switcher anytime.',
   },
@@ -595,9 +599,21 @@ export default function DhikrlyProPage() {
             )}
 
             {isPro && (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-3 text-xs font-bold text-emerald-800 dark:text-emerald-200 min-w-0">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span className="break-words">You are currently in Pro Preview Mode ({tier.toUpperCase()}). All preview flags unlocked locally.</span>
+              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <span className="font-extrabold text-emerald-950 dark:text-emerald-200">
+                      Dhikrly Pro is Active ({tier.toUpperCase()})
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+                    ONE-TIME · NO AUTO-DEBIT
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--app-muted)] leading-relaxed">
+                  Your Pro membership was activated as a 100% one-time pass. There are <strong>zero recurring bank debits or automatic renewals</strong>. When your access concludes, your account gracefully returns to the free tier with zero charge.
+                </p>
               </div>
             )}
           </section>
