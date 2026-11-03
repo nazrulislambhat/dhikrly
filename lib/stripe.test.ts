@@ -126,3 +126,4 @@ describe('Stripe Configuration', () => {
     ).rejects.toThrow(/Stripe credentials are not configured/i);
   });
 });
+
