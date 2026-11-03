@@ -180,8 +180,8 @@ const PRO_FEATURES: ProFeature[] = [
 
 const FAQS = [
   {
-    q: 'Will my card or UPI automatically renew or auto-debit?',
-    a: 'No, absolutely not. All Dhikrly memberships and sponsor passes are strictly 100% one-time payments. We do not store your credit card, debit card, or UPI details, and we do not register recurring bank mandates or e-mandates. When your access period concludes, your account simply returns to our free tier with zero charge. You will never be charged without your explicit manual renewal.',
+    q: 'How does recurring autopay work with Stripe?',
+    a: 'For Annual and Monthly passes, subscriptions renew automatically at the end of each billing cycle (every 1 year or 1 month) via secure Stripe Autopay so your companion worship tools remain uninterrupted. You have full 1-click control: you can cancel or pause auto-debit anytime in your self-serve Stripe Customer Portal. For the Lifetime Waqf Pass, it is a 100% one-time contribution with zero auto-debit.',
   },
   {
     q: 'Do you offer regional pricing for India (Purchasing Power Parity)?',
@@ -216,11 +216,24 @@ export default function DhikrlyProPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [showModal, setShowModal] = useState(false);
   const [selectedModalPlan, setSelectedModalPlan] = useState<'annual' | 'monthly' | 'lifetime'>('annual');
+  const [returnSessionId, setReturnSessionId] = useState<string | null>(null);
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoResult, setPromoResult] = useState<{ text: string; isError: boolean } | null>(null);
 
   const { isPro, tier, redeemCode, deactivatePro } = usePro();
   const { region, isIndia, plans: pricingPlans, setRegion } = usePricing();
+
+  // Check for returning Stripe Checkout success
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const sessionId = urlParams.get('session_id');
+    const status = urlParams.get('status');
+    if (sessionId && status === 'success') {
+      setReturnSessionId(sessionId);
+      setShowModal(true);
+    }
+  }, []);
 
   /* ── Dark mode persistence & HTML class toggle ── */
   useEffect(() => {
@@ -311,7 +324,7 @@ export default function DhikrlyProPage() {
                   <span>Pro Membership</span>
                 </div>
                 <p className="text-xl sm:text-2xl font-black text-emerald-800 dark:text-emerald-300">
-                  {isPro ? `${tier.toUpperCase()} Active` : 'Razorpay Ready'}
+                  {isPro ? `${tier.toUpperCase()} Active` : 'Stripe Ready'}
                 </p>
                 <p className="text-xs text-[var(--app-muted)]">Secure checkout (₹ INR & $ USD)</p>
                 <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
@@ -608,11 +621,11 @@ export default function DhikrlyProPage() {
                     </span>
                   </div>
                   <span className="rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
-                    ONE-TIME · NO AUTO-DEBIT
+                    STRIPE MANAGED · 1-CLICK CANCEL
                   </span>
                 </div>
                 <p className="text-[11px] text-[var(--app-muted)] leading-relaxed">
-                  Your Pro membership was activated as a 100% one-time pass. There are <strong>zero recurring bank debits or automatic renewals</strong>. When your access concludes, your account gracefully returns to the free tier with zero charge.
+                  Your Pro membership is active. You have full self-serve control over your subscription and can manage or cancel auto-debit anytime in the Stripe Customer Portal.
                 </p>
               </div>
             )}
@@ -673,8 +686,12 @@ export default function DhikrlyProPage() {
       {showModal && (
         <DhikrlyProModal
           dark={dark}
-          onClose={() => setShowModal(false)}
+          onClose={() => {
+            setShowModal(false);
+            setReturnSessionId(null);
+          }}
           defaultPlan={selectedModalPlan}
+          initialSessionId={returnSessionId || undefined}
         />
       )}
     </div>

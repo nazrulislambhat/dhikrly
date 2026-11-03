@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
               tier: 'annual',
               status: 'active',
               provider: 'voucher',
-              razorpay_payment_id: `voucher_${cleanCode}`,
+              stripe_checkout_session_id: `voucher_${cleanCode}`,
               amount: 0,
               currency: 'INR',
               current_period_start: new Date().toISOString(),
