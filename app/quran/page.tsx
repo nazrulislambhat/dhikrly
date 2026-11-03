@@ -6,16 +6,12 @@ import {
   BookOpen,
   BookOpenText,
   Bookmark,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Crown,
   Eye,
   EyeOff,
   Headphones,
-  Lightbulb,
-  Mic,
-  MicOff,
   Pause,
   Play,
   Plus,
@@ -30,8 +26,6 @@ import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
 import { usePro, openProModal } from '@/hooks/usePro';
-import { useQuranVoiceRecognition } from '@/hooks/useQuranVoiceRecognition';
-import { playCheck } from '@/lib/sounds';
 import { AyahReaderSkeleton, MushafPageSkeleton } from '@/components/Skeleton';
 import {
   updateMediaMetadata,
@@ -250,71 +244,6 @@ export default function QuranPage() {
     chapter.arabicScript === 'indopak'
       ? chapter
       : null;
-
-  // AI Voice Recitation Coach state
-  const [voiceCoachEnabled, setVoiceCoachEnabled] = useState(false);
-  const [voiceHintAyah, setVoiceHintAyah] = useState<number | null>(null);
-  const [recentRecitedAyah, setRecentRecitedAyah] = useState<{ ayah: number; accuracy: number } | null>(null);
-
-  const activeVoiceTargetAyah = useMemo(() => {
-    if (!hifzMode || !visibleChapter) return null;
-    return (
-      visibleChapter.verses.find(
-        (v) => !revealedVerses[`${settings.surah}:${v.number}`]
-      ) || null
-    );
-  }, [hifzMode, visibleChapter, revealedVerses, settings.surah]);
-
-  const {
-    isSupported: isSpeechSupported,
-    isListening: isVoiceListening,
-    transcript: voiceTranscript,
-    interimText: voiceInterimText,
-    error: voiceError,
-    matchResult: voiceMatchResult,
-    startListening: startVoiceListening,
-    stopListening: stopVoiceListening,
-    resetTarget: resetVoiceTarget,
-  } = useQuranVoiceRecognition({
-    language: 'ar-SA',
-    accuracyThreshold: 0.7,
-    onVerseMatched: (res) => {
-      if (!activeVoiceTargetAyah) return;
-      playCheck();
-      const matchedAyahNum = activeVoiceTargetAyah.number;
-      setRecentRecitedAyah({ ayah: matchedAyahNum, accuracy: Math.round(res.accuracy * 100) });
-
-      // Reveal the matched Ayah
-      setRevealedVerses((prev) => ({
-        ...prev,
-        [`${settings.surah}:${matchedAyahNum}`]: true,
-      }));
-
-      // Scroll to the revealed Ayah smoothly
-      const elem = document.getElementById(`quran-ayah-${matchedAyahNum}`);
-      elem?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-      // Find the next unrevealed Ayah and update target
-      if (visibleChapter) {
-        const nextAyah = visibleChapter.verses.find(
-          (v) => v.number > matchedAyahNum && !revealedVerses[`${settings.surah}:${v.number}`]
-        );
-        if (nextAyah) {
-          resetVoiceTarget(nextAyah.arabic);
-        } else {
-          stopVoiceListening();
-        }
-      }
-    },
-  });
-
-  // Keep voice target synchronized when activeVoiceTargetAyah changes
-  useEffect(() => {
-    if (voiceCoachEnabled && isVoiceListening && activeVoiceTargetAyah) {
-      resetVoiceTarget(activeVoiceTargetAyah.arabic);
-    }
-  }, [voiceCoachEnabled, isVoiceListening, activeVoiceTargetAyah, resetVoiceTarget]);
-
   const currentJuz = useMemo(() => getJuzForPage(mushafPageNumber), [mushafPageNumber]);
   const playbackVerses = useMemo(() => {
     if (settings.viewMode !== 'mushaf') return visibleChapter?.verses ?? [];
@@ -1161,52 +1090,6 @@ export default function QuranPage() {
     }
   }, [revealedVerses, settings.surah, visibleChapter]);
 
-  const handleToggleVoiceCoach = useCallback(() => {
-    if (!isPro) {
-      openProModal();
-      return;
-    }
-    if (isVoiceListening) {
-      stopVoiceListening();
-      setVoiceCoachEnabled(false);
-    } else {
-      if (!hifzMode) {
-        setHifzMode(true);
-        hideAllVerses();
-      }
-      setVoiceCoachEnabled(true);
-      if (activeVoiceTargetAyah) {
-        startVoiceListening(activeVoiceTargetAyah.arabic);
-      } else if (visibleChapter && visibleChapter.verses.length > 0) {
-        startVoiceListening(visibleChapter.verses[0].arabic);
-      }
-    }
-  }, [
-    isPro,
-    isVoiceListening,
-    hifzMode,
-    hideAllVerses,
-    activeVoiceTargetAyah,
-    visibleChapter,
-    startVoiceListening,
-    stopVoiceListening,
-  ]);
-
-  const handleReciteSpecificAyah = useCallback(
-    (verseArabic: string, verseNumber: number) => {
-      if (!isPro) {
-        openProModal();
-        return;
-      }
-      setVoiceCoachEnabled(true);
-      resetVoiceTarget(verseArabic);
-      startVoiceListening(verseArabic);
-      const elem = document.getElementById(`quran-ayah-${verseNumber}`);
-      elem?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    },
-    [isPro, resetVoiceTarget, startVoiceListening]
-  );
-
   const handleWordClick = useCallback(
     async (surahNum: number, ayahNum: number, wordIndex: number, fallbackText: string) => {
       setWordModalLocation({ surah: surahNum, ayah: ayahNum });
@@ -1649,183 +1532,50 @@ export default function QuranPage() {
                 </div>
               </div>
 
-              {/* AI Voice Recitation Coach Banner when Hifz Mode is active */}
+              {/* Hifz Banner when active */}
               {hifzMode && (
-                <div className="mb-4 rounded-2xl border border-emerald-500/40 bg-gradient-to-br from-emerald-500/15 via-emerald-500/5 to-transparent p-4 sm:p-5 text-xs transition-all shadow-sm">
+                <div className="mb-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-950 dark:text-emerald-200 transition-all">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`grid h-10 w-10 place-items-center rounded-2xl transition-all ${
-                        isVoiceListening
-                          ? 'bg-emerald-600 text-white animate-pulse ring-4 ring-emerald-500/30 shadow-lg shadow-emerald-500/20'
-                          : 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                      }`}>
-                        {isVoiceListening ? <Mic className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
+                    <div className="flex items-center gap-2.5">
+                      <div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-sm">
+                        <EyeOff className="h-4 w-4" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-extrabold text-emerald-950 dark:text-emerald-200 text-sm">
-                            AI Quran Recitation Coach
-                          </p>
-                          <span className="rounded-full bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                            PRO
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[var(--app-muted)] mt-0.5">
-                          {isVoiceListening
-                            ? `Listening for Ayah ${activeVoiceTargetAyah?.number || '...'}. Recite aloud in Arabic from memory.`
-                            : 'Recite from heart into your microphone. The AI verifies your recall and automatically reveals each Ayah.'}
-                        </p>
+                        <p className="font-bold">Hifz Memorization Mode Active</p>
+                        <p className="text-[11px] opacity-80">Verses are veiled. Test your recall, then tap each verse to check.</p>
                       </div>
                     </div>
-
                     <div className="flex flex-wrap items-center gap-2">
-                      {/* Toggle Voice Coach Listening Button */}
                       <button
                         type="button"
-                        onClick={handleToggleVoiceCoach}
-                        className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all shadow-sm cursor-pointer ${
-                          isVoiceListening
-                            ? 'bg-red-600 text-white hover:bg-red-700 animate-pulse'
-                            : 'bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300'
-                        }`}
+                        onClick={revealNextAyah}
+                        className="rounded-xl bg-emerald-800 px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 transition-all"
                       >
-                        {isVoiceListening ? (
-                          <>
-                            <MicOff className="h-4 w-4" />
-                            <span>Stop Listening</span>
-                          </>
-                        ) : (
-                          <>
-                            <Mic className="h-4 w-4" />
-                            <span>Listen to My Recitation</span>
-                          </>
-                        )}
+                        Reveal Next Ayah
                       </button>
-
-                      {isVoiceListening && activeVoiceTargetAyah && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setVoiceHintAyah(activeVoiceTargetAyah.number)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
-                            title="Peek the first word of the Ayah to unblock your memory"
-                          >
-                            <Lightbulb className="h-3.5 w-3.5" />
-                            <span>Peek Hint</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={revealNextAyah}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
-                          >
-                            <span>Skip Ayah</span>
-                          </button>
-                        </>
-                      )}
-
                       <button
                         type="button"
                         onClick={revealAllVerses}
-                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
+                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-1.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                       >
                         Reveal All
                       </button>
                       <button
                         type="button"
                         onClick={hideAllVerses}
-                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-2 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
+                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-1.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                       >
                         Hide All
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          stopVoiceListening();
-                          setVoiceCoachEnabled(false);
-                          setHifzMode(false);
-                        }}
-                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-2 text-xs font-medium text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-all cursor-pointer"
+                        onClick={() => setHifzMode(false)}
+                        className="rounded-xl border border-[var(--app-line)] px-2.5 py-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-all"
                       >
-                        Exit
+                        Exit Mode
                       </button>
                     </div>
                   </div>
-
-                  {/* Live Voice Status Drawer */}
-                  {isVoiceListening && activeVoiceTargetAyah && (
-                    <div className="mt-4 pt-3.5 border-t border-emerald-500/20 space-y-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-                          <span className="font-bold text-emerald-900 dark:text-emerald-200">
-                            Target: Ayah {activeVoiceTargetAyah.number} of Surah {visibleChapter?.surah.name}
-                          </span>
-                        </div>
-                        {voiceMatchResult && (
-                          <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                            Word Recall: {voiceMatchResult.matchedWordsCount} / {voiceMatchResult.totalWordsCount} ({Math.round(voiceMatchResult.accuracy * 100)}%)
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Live Spoken Speech Preview */}
-                      <div className="rounded-xl border border-[var(--app-line)] bg-stone-500/5 px-3 py-2 text-xs">
-                        <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider block">
-                          Recognized Spoken Arabic:
-                        </span>
-                        <p className="font-arabic text-sm text-[var(--app-ink)] mt-0.5 min-h-[1.5rem]" dir="rtl">
-                          {(voiceTranscript + ' ' + voiceInterimText).trim() || (
-                            <span className="italic text-stone-400 font-sans text-xs not-arabic">
-                              Recite clearly into your mic in Arabic...
-                            </span>
-                          )}
-                        </p>
-                      </div>
-
-                      {/* Hint Callout */}
-                      {voiceHintAyah === activeVoiceTargetAyah.number && (
-                        <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-2.5 text-xs text-amber-900 dark:text-amber-200 flex items-center justify-between">
-                          <div>
-                            <span className="font-bold">Opening Hint: </span>
-                            <span className="font-arabic text-base font-bold" dir="rtl">
-                              {activeVoiceTargetAyah.arabic.trim().split(/\s+/).slice(0, 2).join(' ')}...
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setVoiceHintAyah(null)}
-                            className="text-[10px] font-bold underline cursor-pointer"
-                          >
-                            Dismiss
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Verification Celebration Toast */}
-                  {recentRecitedAyah && (
-                    <div className="mt-3 rounded-xl bg-emerald-500/20 border border-emerald-500/40 p-2.5 text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span>Māshā’Allāh! Ayah {recentRecitedAyah.ayah} recited accurately ({recentRecitedAyah.accuracy}% match).</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setRecentRecitedAyah(null)}
-                        className="text-[10px] font-bold text-stone-500 hover:text-stone-800 cursor-pointer"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Error notice if mic failed or unsupported */}
-                  {voiceError && (
-                    <div className="mt-3 rounded-xl bg-red-500/10 border border-red-500/30 p-2.5 text-xs font-semibold text-red-600 dark:text-red-400">
-                      {voiceError}
-                    </div>
-                  )}
                 </div>
               )}
 
@@ -2358,37 +2108,16 @@ export default function QuranPage() {
                                 {verse.arabic}
                               </p>
                             </div>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center p-4 gap-2">
-                              {isVoiceListening && activeVoiceTargetAyah?.number === verse.number ? (
-                                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-md animate-pulse">
-                                  <Mic className="h-4 w-4" />
-                                  <span>AI Listening to your recitation...</span>
-                                </div>
-                              ) : (
-                                <div className="flex flex-wrap items-center justify-center gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleReciteSpecificAyah(verse.arabic, verse.number);
-                                    }}
-                                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-md transition-transform hover:scale-105 dark:bg-emerald-400 dark:text-emerald-950 cursor-pointer"
-                                  >
-                                    <Mic className="h-3.5 w-3.5" />
-                                    <span>Recite with AI</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleRevealVerse(settings.surah, verse.number)}
-                                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
-                                  >
-                                    <Eye className="h-3.5 w-3.5" />
-                                    <span>Reveal</span>
-                                  </button>
-                                </div>
-                              )}
-                              <span className="text-[11px] text-[var(--app-muted)]">
-                                Recite aloud from memory to verify recall
+                            <div className="absolute inset-0 flex flex-col items-center justify-center p-4">
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-md transition-transform group-hover:scale-105 dark:bg-emerald-400 dark:text-emerald-950"
+                              >
+                                <Eye className="h-4 w-4" />
+                                <span>Ayah {verse.number} Hidden · Tap to Reveal & Check</span>
+                              </button>
+                              <span className="mt-2 text-[11px] text-[var(--app-muted)]">
+                                Recite first from memory, then verify
                               </span>
                             </div>
                           </div>
