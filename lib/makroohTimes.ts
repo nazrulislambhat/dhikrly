@@ -21,18 +21,29 @@ export interface PrayerWindow {
 /**
  * Returns the three forbidden / makrooh prayer times based on authentic Sunnah
  * (Hadith of Uqbah ibn Amir, Sahih Muslim 831).
+ *
+ * In the Hanafi madhhab, the pre-sunset makrooh window (isfirar al-shams / taghayyur) is shorter:
+ * approximately 10 minutes before Maghrib, compared to ~20 minutes in the Standard
+ * (Shafi'i, Maliki, Hanbali) jurisprudence.
  */
-export function getMakroohIntervals(times: PrayerTimesResult): MakroohInterval[] {
-  // 1. Sunrise (Tulu' ash-Shams): From sunrise until sun has risen a spear's length (~15-20 min)
+export function getMakroohIntervals(
+  times: PrayerTimesResult,
+  asrMethod: 'Standard' | 'Hanafi' = 'Standard',
+): MakroohInterval[] {
+  // 1. Sunrise (Tulu' ash-Shams): From sunrise until sun has risen a spear's length (~15 min)
   const sunriseStart = new Date(times.sunrise.getTime());
   const sunriseEnd = new Date(times.sunrise.getTime() + 15 * 60 * 1000);
 
-  // 2. Zenith / Zawal (Istiwa'): Sun at the exact meridian until it declines (~12-15 min before Dhuhr)
+  // 2. Zenith / Zawal (Istiwa'): Sun at the exact meridian until it declines (~15 min before Dhuhr)
   const zenithStart = new Date(times.dhuhr.getTime() - 15 * 60 * 1000);
   const zenithEnd = new Date(times.dhuhr.getTime());
 
-  // 3. Sunset (Ghurub): When sun turns dull pale yellow until complete sunset (~20 min before Maghrib)
-  const sunsetStart = new Date(times.maghrib.getTime() - 20 * 60 * 1000);
+  // 3. Sunset (Ghurub): When sun turns dull pale yellow until complete sunset.
+  // In Hanafi jurisprudence, the makrooh sunset period starts ~10 minutes before Maghrib,
+  // whereas in Standard calculation it is ~20 minutes.
+  const isHanafi = asrMethod === 'Hanafi';
+  const sunsetMinutes = isHanafi ? 10 : 20;
+  const sunsetStart = new Date(times.maghrib.getTime() - sunsetMinutes * 60 * 1000);
   const sunsetEnd = new Date(times.maghrib.getTime());
 
   return [
@@ -42,7 +53,7 @@ export function getMakroohIntervals(times: PrayerTimesResult): MakroohInterval[]
       nameAr: 'عند طلوع الشمس حتى ترتفع',
       start: sunriseStart,
       end: sunriseEnd,
-      description: 'From sunrise until the sun rises a spear’s length (~15–20 minutes).',
+      description: 'From sunrise until the sun rises a spear’s length (~15 minutes).',
       rule: 'All voluntary (nafl) prayers and prostrations are prohibited.',
       hadithRef: 'Sahih Muslim 831',
     },
@@ -58,11 +69,15 @@ export function getMakroohIntervals(times: PrayerTimesResult): MakroohInterval[]
     },
     {
       id: 'sunset',
-      name: 'Pre-Sunset Proscription (Ghurūb)',
+      name: isHanafi
+        ? 'Pre-Sunset Proscription (Ghurūb — Ḥanafī)'
+        : 'Pre-Sunset Proscription (Ghurūb)',
       nameAr: 'حين تتضيّف الشمس للغروب',
       start: sunsetStart,
       end: sunsetEnd,
-      description: 'When the sun pales and sets (~20 minutes before Maghrib adhan).',
+      description: isHanafi
+        ? 'When the sun pales and sets (~10 minutes before Maghrib in Ḥanafī fiqh).'
+        : 'When the sun pales and sets (~20 minutes before Maghrib adhan).',
       rule: 'Voluntary prayers prohibited (except obligatory Asr if delayed).',
       hadithRef: 'Sahih Muslim 831',
     },
@@ -75,12 +90,13 @@ export function getMakroohIntervals(times: PrayerTimesResult): MakroohInterval[]
 export function checkMakroohStatus(
   times: PrayerTimesResult,
   now = new Date(),
+  asrMethod: 'Standard' | 'Hanafi' = 'Standard',
 ): {
   isMakrooh: boolean;
   activeInterval: MakroohInterval | null;
   minutesRemaining: number;
 } {
-  const intervals = getMakroohIntervals(times);
+  const intervals = getMakroohIntervals(times, asrMethod);
   const active = intervals.find((int) => now >= int.start && now < int.end) ?? null;
 
   if (active) {

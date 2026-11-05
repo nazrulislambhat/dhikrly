@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Clock, Info } from 'lucide-react';
+import { AlarmClock, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Clock, Info } from 'lucide-react';
 import type { PrayerTimesResult } from '@/types/salah';
 import { getMakroohIntervals, checkMakroohStatus } from '@/lib/makroohTimes';
 import { formatTime } from '@/lib/prayerTimes';
@@ -11,6 +11,7 @@ interface MakroohTimesCardProps {
   timezone: string;
   dark: boolean;
   now?: Date;
+  asrMethod?: 'Standard' | 'Hanafi';
 }
 
 export default function MakroohTimesCard({
@@ -18,10 +19,11 @@ export default function MakroohTimesCard({
   timezone,
   dark,
   now = new Date(),
+  asrMethod = 'Standard',
 }: MakroohTimesCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const { isMakrooh, activeInterval, minutesRemaining } = checkMakroohStatus(times, now);
-  const intervals = getMakroohIntervals(times);
+  const { isMakrooh, activeInterval, minutesRemaining } = checkMakroohStatus(times, now, asrMethod);
+  const intervals = getMakroohIntervals(times, asrMethod);
 
   const cardBase = 'border-border bg-surface text-ink shadow-xs';
 
@@ -31,8 +33,8 @@ export default function MakroohTimesCard({
         {/* Status indicator */}
         <div className="flex items-center gap-3">
           {isMakrooh ? (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-500 dark:bg-amber-400/20 dark:text-amber-300">
-              <AlertTriangle className="h-5 w-5 animate-pulse" />
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-red-500/15 text-red-600 dark:bg-red-500/20 dark:text-red-400">
+              <AlarmClock className="h-5 w-5 animate-pulse" />
             </div>
           ) : (
             <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
@@ -45,13 +47,18 @@ export default function MakroohTimesCard({
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider ${
                   isMakrooh
-                    ? 'text-amber-600 dark:text-amber-400'
+                    ? 'text-red-600 dark:text-red-400'
                     : 'text-emerald-600 dark:text-emerald-400'
                 }`}
               >
                 {isMakrooh ? 'Makrooh Window Active' : 'Permissible Time to Pray'}
               </span>
               <span className="text-[10px] text-stone-400">• Sahih Muslim 831</span>
+              {asrMethod === 'Hanafi' && (
+                <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.2 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  Ḥanafī
+                </span>
+              )}
             </div>
             <p className="font-serif text-sm font-bold sm:text-base">
               {isMakrooh && activeInterval
@@ -89,7 +96,7 @@ export default function MakroohTimesCard({
                   key={int.id}
                   className={`rounded-xl border p-3 transition-all ${
                     isActive
-                      ? 'border-amber-400/60 bg-amber-500/10 ring-1 ring-amber-400/30'
+                      ? 'border-red-500/60 bg-red-500/10 ring-1 ring-red-400/30 dark:bg-red-950/30'
                       : dark
                         ? 'border-white/[0.06] bg-black/20'
                         : 'border-stone-200/60 bg-stone-50/70'
@@ -98,7 +105,7 @@ export default function MakroohTimesCard({
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <span className="text-xs font-bold text-[var(--app-ink)]">{int.name}</span>
                     {isActive && (
-                      <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[9px] font-extrabold text-amber-600 dark:text-amber-400 animate-pulse">
+                      <span className="rounded-full bg-red-500/20 px-2 py-0.5 text-[9px] font-extrabold text-red-600 dark:text-red-400 animate-pulse">
                         ACTIVE NOW
                       </span>
                     )}
@@ -106,7 +113,7 @@ export default function MakroohTimesCard({
                   <p className="font-arabic text-[11px] text-stone-400 mb-1.5" dir="rtl">
                     {int.nameAr}
                   </p>
-                  <p className="text-xs font-extrabold text-red-500 dark:text-emerald-300">
+                  <p className="text-xs font-extrabold text-red-500 dark:text-red-400">
                     {formatTime(int.start, timezone)} — {formatTime(int.end, timezone)}
                   </p>
                   <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400 leading-tight">
@@ -120,7 +127,7 @@ export default function MakroohTimesCard({
           <div className="flex items-start gap-2 rounded-xl bg-amber-500/5 dark:bg-amber-400/5 p-3 text-[11px] text-stone-600 dark:text-stone-300 border border-amber-500/15">
             <Info className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
             <p>
-              <strong>Fiqh Rule:</strong> The Prophet ﷺ forbade praying voluntary (nafl) prayers during these three times: while the sun is rising until it rises, at midday when the sun is at its zenith until it moves past the meridian, and while the sun is setting until it has set (Sahih Muslim 831). Obligatory missed prayers (Qadā) or Janāzah may be prayed according to majority opinion.
+              <strong>Fiqh Rule:</strong> The Prophet ﷺ forbade praying voluntary (nafl) prayers during these three times: while the sun is rising until it rises, at midday when the sun is at its zenith until it moves past the meridian, and while the sun is setting until it has set (Sahih Muslim 831). In the Ḥanafī school, the sunset prohibited duration begins ~10 minutes prior to Maghrib (when the sun pales and can be looked at directly), whereas in standard calculation it is ~20 minutes.
             </p>
           </div>
         </div>

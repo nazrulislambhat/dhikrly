@@ -14,8 +14,8 @@ describe('Makrooh Times & Prayer Windows', () => {
     midnight: new Date('2026-10-16T23:45:00Z'),
   };
 
-  it('calculates the 3 authentic Makrooh intervals correctly', () => {
-    const intervals = getMakroohIntervals(baseTimes);
+  it('calculates the 3 authentic Makrooh intervals correctly for Standard method', () => {
+    const intervals = getMakroohIntervals(baseTimes, 'Standard');
     expect(intervals).toHaveLength(3);
 
     const [sunrise, zenith, sunset] = intervals;
@@ -34,9 +34,44 @@ describe('Makrooh Times & Prayer Windows', () => {
     expect(sunset.id).toBe('sunset');
     expect(sunset.start.toISOString()).toBe('2026-10-16T17:45:00.000Z');
     expect(sunset.end.toISOString()).toBe('2026-10-16T18:05:00.000Z');
+    expect(sunset.name).toBe('Pre-Sunset Proscription (Ghurūb)');
   });
 
-  it('detects active Makrooh windows accurately', () => {
+  it('calculates the Hanafi sunset Makrooh window as ~10 minutes before Maghrib', () => {
+    const intervals = getMakroohIntervals(baseTimes, 'Hanafi');
+    expect(intervals).toHaveLength(3);
+
+    const sunset = intervals[2];
+    expect(sunset.id).toBe('sunset');
+    // Sunset: starts 10 min before Maghrib (17:55), ends at Maghrib (18:05)
+    expect(sunset.start.toISOString()).toBe('2026-10-16T17:55:00.000Z');
+    expect(sunset.end.toISOString()).toBe('2026-10-16T18:05:00.000Z');
+    expect(sunset.name).toContain('Ḥanafī');
+    expect(sunset.description).toContain('10 minutes');
+  });
+
+  it('accurately distinguishes Makrooh status between Hanafi and Standard fiqh', () => {
+    // 15 minutes before Maghrib (17:50 PM):
+    // Standard fiqh (20 min window) -> Makrooh is active
+    const standardAt15Before = checkMakroohStatus(baseTimes, new Date('2026-10-16T17:50:00Z'), 'Standard');
+    expect(standardAt15Before.isMakrooh).toBe(true);
+    expect(standardAt15Before.activeInterval?.id).toBe('sunset');
+    expect(standardAt15Before.minutesRemaining).toBe(15);
+
+    // Hanafi fiqh (10 min window) -> Makrooh is NOT yet active at 15 min before Maghrib
+    const hanafiAt15Before = checkMakroohStatus(baseTimes, new Date('2026-10-16T17:50:00Z'), 'Hanafi');
+    expect(hanafiAt15Before.isMakrooh).toBe(false);
+    expect(hanafiAt15Before.activeInterval).toBeNull();
+
+    // 7 minutes before Maghrib (17:58 PM):
+    // Both Standard and Hanafi -> Makrooh IS active
+    const hanafiAt7Before = checkMakroohStatus(baseTimes, new Date('2026-10-16T17:58:00Z'), 'Hanafi');
+    expect(hanafiAt7Before.isMakrooh).toBe(true);
+    expect(hanafiAt7Before.activeInterval?.id).toBe('sunset');
+    expect(hanafiAt7Before.minutesRemaining).toBe(7);
+  });
+
+  it('detects active Makrooh windows accurately across the day', () => {
     // During sunrise window (6:18 AM)
     const atSunrise = checkMakroohStatus(baseTimes, new Date('2026-10-16T06:18:00Z'));
     expect(atSunrise.isMakrooh).toBe(true);
