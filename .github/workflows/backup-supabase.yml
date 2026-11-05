@@ -29,14 +29,30 @@ jobs:
             exit 1
           fi
 
+          # Strip accidental surrounding quotes and leading/trailing whitespace
+          CLEAN_DB_URL=$(echo "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//')
+
+          if [[ ! "$CLEAN_DB_URL" =~ ^postgres(ql)?:// ]]; then
+            echo "❌ Error: SUPABASE_DB_URL must be a PostgreSQL connection URI starting with 'postgresql://' or 'postgres://'!"
+            echo "Current value starts with: $(echo "$CLEAN_DB_URL" | cut -c1-15)..."
+            exit 1
+          fi
+
+          if [[ "$CLEAN_DB_URL" == *"db."*".supabase.co"* ]]; then
+            echo "⚠️ Notice: Direct connection hostnames ('db.***.supabase.co') are IPv6-only on Supabase."
+            echo "If connection times out or fails to resolve, switch to the IPv4 Connection Pooler URI:"
+            echo "postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres"
+          fi
+
           mkdir -p backups
           TIMESTAMP=$(date +'%Y-%m-%d_%H%M%S')
           BACKUP_FILE="backups/dhikrly_supabase_${TIMESTAMP}.sql"
 
           export PGSSLMODE=require
+          export PGCONNECT_TIMEOUT=20
 
           echo "⏳ Running pg_dump for public schema and auth users..."
-          if pg_dump "$SUPABASE_DB_URL" \
+          if pg_dump --dbname="$CLEAN_DB_URL" \
             --schema=public \
             --schema=auth \
             --clean \
@@ -47,7 +63,7 @@ jobs:
             echo "✅ Successfully dumped public and auth schemas"
           else
             echo "⚠️ Notice: auth schema has restricted permissions, falling back to public schema..."
-            pg_dump "$SUPABASE_DB_URL" \
+            pg_dump --dbname="$CLEAN_DB_URL" \
               --schema=public \
               --clean \
               --if-exists \

@@ -20,6 +20,8 @@ if [ -z "$SUPABASE_DB_URL" ]; then
   exit 1
 fi
 
+CLEAN_DB_URL=$(echo "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//')
+
 mkdir -p backups
 
 export PGSSLMODE=require
@@ -29,7 +31,7 @@ BACKUP_FILE="backups/dhikrly_backup_${TIMESTAMP}.sql"
 
 echo "⏳ Backing up Supabase database (public + auth schemas)..."
 
-pg_dump "$SUPABASE_DB_URL" \
+pg_dump --dbname="$CLEAN_DB_URL" \
   --schema=public \
   --schema=auth \
   --clean \
