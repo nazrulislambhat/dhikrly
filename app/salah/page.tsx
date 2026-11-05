@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
+  AlarmClock,
   Bell,
   Calendar,
   ChartColumnIncreasing,
@@ -32,7 +33,7 @@ import {
   saveLocalMasjidSettings,
 } from '@/lib/salahStorage';
 import { markLocalEdit } from '@/lib/localEdits';
-import { getCurrentAndNextPrayer, formatTimeString } from '@/lib/prayerTimes';
+import { getCurrentAndNextPrayer, formatTimeString, formatTime } from '@/lib/prayerTimes';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { startAzanNotificationScheduler, getPlannedAzanList } from '@/lib/azanNotificationService';
 import { pullLocalMasjidsFromSupabase, pushLocalMasjidsToSupabase } from '@/lib/masjidSync';
@@ -69,7 +70,7 @@ import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
 import AppShell from '@/components/AppShell';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
-import { getPrayerWindows } from '@/lib/makroohTimes';
+import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
 
 type Tab = 'today' | 'insights' | 'masjid';
 
@@ -358,6 +359,11 @@ export default function SalahPage() {
     ? getCurrentAndNextPrayer(times, now)
     : { current: null, next: 'fajr' as const, minutesUntilNext: 0 };
 
+  const makroohStatus =
+    times && isToday
+      ? checkMakroohStatus(times, now, settings.asrMethod)
+      : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
+
   const bg = 'min-h-screen bg-canvas text-ink';
   const cardBase = 'border-border bg-surface text-ink shadow-sm';
   const tabActive = 'bg-primary-light text-primary shadow-xs';
@@ -522,6 +528,56 @@ export default function SalahPage() {
               maghribTime={times?.maghrib}
             />
           </div>
+
+          {/* Active Makrooh (Prohibited Prayer Time) Alarm Banner */}
+          {isToday && times && makroohStatus.isMakrooh && makroohStatus.activeInterval && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="relative mt-5 overflow-hidden rounded-2xl border-2 border-red-500/70 bg-gradient-to-br from-red-500/20 via-red-500/10 to-transparent p-4 sm:p-5 shadow-lg shadow-red-500/10 text-red-950 dark:text-red-100"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-red-600 text-white shadow-md animate-pulse">
+                    <AlarmClock className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                        Prohibited Prayer Time
+                      </span>
+                      <span className="text-xs font-bold text-red-700 dark:text-red-300">
+                        {makroohStatus.minutesRemaining} min remaining
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                        • Sahih Muslim 831
+                      </span>
+                      {settings.asrMethod === 'Hanafi' && (
+                        <span className="rounded-full bg-red-600/15 dark:bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-300">
+                          Ḥanafī Fiqh
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1 font-serif text-base sm:text-lg font-bold text-red-950 dark:text-red-100">
+                      {makroohStatus.activeInterval.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-red-900/90 dark:text-red-200/90">
+                      {makroohStatus.activeInterval.rule}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="self-end sm:self-auto rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-right shrink-0">
+                  <span className="block text-xs font-extrabold text-red-700 dark:text-red-300">
+                    {formatTime(makroohStatus.activeInterval.start, settings.location?.timezone)} — {formatTime(makroohStatus.activeInterval.end, settings.location?.timezone)}
+                  </span>
+                  <span className="text-[10px] font-medium text-red-800/80 dark:text-red-300/80">
+                    Voluntary (Nafl) Forbidden
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Next prayer banner (if today) or Historical banner (if past date) */}
           {!isToday ? (
@@ -1147,6 +1203,7 @@ export default function SalahPage() {
                   timezone={settings.location!.timezone}
                   dark={dark}
                   now={now}
+                  asrMethod={settings.asrMethod}
                 />
               )}
 
