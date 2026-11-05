@@ -127,8 +127,8 @@ export default function AmbientPage() {
 
           // Gradient color: emerald to gold
           const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
-          grad.addColorStop(0, dark ? '#34d399' : '#059669');
-          grad.addColorStop(1, dark ? '#10b981' : '#047857');
+          grad.addColorStop(0, dark ? '#5EEAD4' : '#0F766E');
+          grad.addColorStop(1, dark ? '#3AB5A5' : '#0B3B33');
 
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -137,7 +137,7 @@ export default function AmbientPage() {
         }
       } else {
         // Idle gentle waveform
-        ctx.strokeStyle = dark ? 'rgba(52, 211, 153, 0.2)' : 'rgba(5, 150, 105, 0.25)';
+        ctx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.2)' : 'rgba(15, 118, 110, 0.25)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         const midY = height / 2;
@@ -341,7 +341,7 @@ export default function AmbientPage() {
                 <span
                   className={`h-3 w-3 rounded-full transition-colors ${
                     isPlaying
-                      ? 'bg-emerald-500 shadow-[0_0_12px_#10b981] animate-pulse'
+                      ? 'bg-emerald-500 shadow-[0_0_12px_#3AB5A5] animate-pulse'
                       : 'bg-stone-400'
                   }`}
                 />

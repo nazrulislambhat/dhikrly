@@ -1838,8 +1838,8 @@ export default function QuranPage() {
                         key={mushafPage.page}
                         className={`relative isolate mx-auto min-h-[min(72vh,58rem)] w-[min(100%,46rem)] overflow-hidden rounded-[1.4rem] border px-4 pb-20 pt-7 transition-colors [transform-origin:left_center] sm:px-10 sm:pb-24 sm:pt-10 ${
                           dark
-                            ? 'border-primary/30 bg-[#121815] text-[#ecf4ef] shadow-[0_28px_70px_rgba(0,0,0,0.65),inset_0_0_0_1px_rgba(16,185,129,0.14),inset_0_2px_14px_rgba(0,0,0,0.45)]'
-                            : 'border-amber-800/20 bg-[#fcfaf5] text-[#14261d] shadow-[0_24px_60px_rgba(20,40,30,0.08),inset_0_0_0_1px_rgba(255,255,255,0.9),inset_0_2px_14px_rgba(180,150,100,0.08)]'
+                            ? 'border-primary/30 bg-[#0B2E28] text-[#F7F2E8] shadow-[0_28px_70px_rgba(0,0,0,0.65),inset_0_0_0_1px_rgba(58,181,165,0.14),inset_0_2px_14px_rgba(0,0,0,0.45)]'
+                            : 'border-amber-800/20 bg-[#FBF8F1] text-[#0F1C19] shadow-[0_24px_60px_rgba(20,40,30,0.08),inset_0_0_0_1px_rgba(255,255,255,0.9),inset_0_2px_14px_rgba(180,150,100,0.08)]'
                         } ${
                           pageFlipDirection === 'next'
                             ? 'animate-[mushaf-page-turn-next_420ms_cubic-bezier(0.2,0.75,0.2,1)_both]'

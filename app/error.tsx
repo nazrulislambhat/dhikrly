@@ -16,8 +16,8 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#f8faf8] dark:bg-[#0b0f0d] text-stone-900 dark:text-stone-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg rounded-3xl border border-amber-500/30 bg-white dark:bg-[#121c17] p-6 sm:p-8 shadow-2xl text-center space-y-6">
+    <div className="min-h-screen bg-[#FBF8F1] dark:bg-[#06201C] text-[#0F1C19] dark:text-[#F7F2E8] flex items-center justify-center p-4">
+      <div className="w-full max-w-lg rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0B2E28] p-6 sm:p-8 shadow-2xl text-center space-y-6">
         {/* Islamic Arch Decoration */}
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
           <Sparkles className="h-8 w-8" />
