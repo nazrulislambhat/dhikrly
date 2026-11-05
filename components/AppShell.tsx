@@ -263,7 +263,8 @@ export default function AppShell({
   useEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#0b0f0d' : '#f8faf8');
+      ?.setAttribute('content', dark ? '#06201C' : '#FBF8F1');
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   }, [dark]);
 
   // Global Cmd+K / Ctrl+K keyboard shortcut for Command Palette

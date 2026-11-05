@@ -10,25 +10,73 @@
   --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Plus Jakarta Sans', sans-serif;
   
-  /* ── Dedicated 5-Color Brand System ── */
-  --color-canvas: var(--app-bg);
-  --color-surface: var(--app-surface);
-  --color-surface-hover: var(--app-surface-hover);
-  --color-border: var(--app-border);
-  --color-ink: var(--app-ink);
-  --color-muted: var(--app-muted);
+  /* ── Dhikrly Official Brand Color System ── */
+  --color-dk-night: #06201C;
+  --color-dk-forest: #0B3B33;
+  --color-dk-emerald: #0F766E;
+  --color-dk-mint: #5EEAD4;
+  --color-dk-gold: #F2B934;
+  --color-dk-cream: #F7F2E8;
+  --color-dk-ink: #0A1412;
 
-  --color-primary: var(--app-primary);
+  --color-dk-emerald-50: #ECF9F6;
+  --color-dk-emerald-100: #D0F1EA;
+  --color-dk-emerald-200: #A3E3D7;
+  --color-dk-emerald-300: #6FCFC0;
+  --color-dk-emerald-400: #3AB5A5;
+  --color-dk-emerald-500: #1A9A8C;
+  --color-dk-emerald-600: #0F766E;
+  --color-dk-emerald-700: #0F5C52;
+  --color-dk-emerald-800: #0B453D;
+  --color-dk-emerald-900: #08322C;
+  --color-dk-emerald-950: #04201C;
+
+  --color-dk-gold-50: #FFF8E1;
+  --color-dk-gold-100: #FFEDB3;
+  --color-dk-gold-200: #FFE08A;
+  --color-dk-gold-300: #FBD05E;
+  --color-dk-gold-400: #F7C244;
+  --color-dk-gold-500: #F2B934;
+  --color-dk-gold-600: #D99A1E;
+  --color-dk-gold-700: #B27613;
+  --color-dk-gold-800: #8A5A10;
+  --color-dk-gold-900: #634010;
+
+  --color-dk-neutral-50: #FBF8F1;
+  --color-dk-neutral-100: #F7F2E8;
+  --color-dk-neutral-200: #EAE2D0;
+  --color-dk-neutral-300: #CFC8B6;
+  --color-dk-neutral-400: #9AA39E;
+  --color-dk-neutral-500: #6B7B77;
+  --color-dk-neutral-600: #4B5F5B;
+  --color-dk-neutral-700: #32443F;
+  --color-dk-neutral-800: #1B2B27;
+  --color-dk-neutral-900: #0F1C19;
+  --color-dk-neutral-950: #0A1412;
+
+  /* Semantic Theme Tokens */
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--app-surface-hover);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
   --color-primary-hover: var(--app-primary-hover);
   --color-primary-light: var(--app-primary-light);
   --color-primary-subtle: var(--app-primary-subtle);
   --color-primary-fg: var(--app-primary-fg);
-
-  --color-link: var(--app-link);
+  --color-accent: var(--accent);
+  --color-link: var(--accent);
   --color-link-hover: var(--app-link-hover);
   --color-link-light: var(--app-link-light);
   --color-link-subtle: var(--app-link-subtle);
   --color-link-fg: var(--app-link-fg);
+  --color-danger: var(--danger);
+
+  /* Legacy Aliases */
+  --color-canvas: var(--bg);
 
   /* Unified Aliases (High-contrast mappings guarantee existing components never break or lose contrast) */
   --color-dhikr-50: var(--scale-green-50);
@@ -91,184 +139,315 @@
   --color-stone-900: var(--scale-neutral-900);
   --color-stone-950: var(--scale-neutral-950);
 
-  --color-noor-50: var(--scale-orange-50);
-  --color-noor-100: var(--scale-orange-100);
-  --color-noor-200: var(--scale-orange-200);
-  --color-noor-300: var(--scale-orange-300);
-  --color-noor-400: var(--scale-orange-400);
-  --color-noor-500: var(--scale-orange-500);
-  --color-noor-600: var(--scale-orange-600);
-  --color-noor-700: var(--scale-orange-700);
-  --color-noor-800: var(--scale-orange-800);
-  --color-noor-900: var(--scale-orange-900);
-  --color-noor-950: var(--scale-orange-950);
+  --color-neutral-50: var(--scale-neutral-50);
+  --color-neutral-100: var(--scale-neutral-100);
+  --color-neutral-200: var(--scale-neutral-200);
+  --color-neutral-300: var(--scale-neutral-300);
+  --color-neutral-400: var(--scale-neutral-400);
+  --color-neutral-500: var(--scale-neutral-500);
+  --color-neutral-600: var(--scale-neutral-600);
+  --color-neutral-700: var(--scale-neutral-700);
+  --color-neutral-800: var(--scale-neutral-800);
+  --color-neutral-900: var(--scale-neutral-900);
+  --color-neutral-950: var(--scale-neutral-950);
 
-  --color-amber-50: var(--scale-orange-50);
-  --color-amber-100: var(--scale-orange-100);
-  --color-amber-200: var(--scale-orange-200);
-  --color-amber-300: var(--scale-orange-300);
-  --color-amber-400: var(--scale-orange-400);
-  --color-amber-500: var(--scale-orange-500);
-  --color-amber-600: var(--scale-orange-600);
-  --color-amber-700: var(--scale-orange-700);
-  --color-amber-800: var(--scale-orange-800);
-  --color-amber-900: var(--scale-orange-900);
-  --color-amber-950: var(--scale-orange-950);
+  --color-noor-50: var(--scale-gold-50);
+  --color-noor-100: var(--scale-gold-100);
+  --color-noor-200: var(--scale-gold-200);
+  --color-noor-300: var(--scale-gold-300);
+  --color-noor-400: var(--scale-gold-400);
+  --color-noor-500: var(--scale-gold-500);
+  --color-noor-600: var(--scale-gold-600);
+  --color-noor-700: var(--scale-gold-700);
+  --color-noor-800: var(--scale-gold-800);
+  --color-noor-900: var(--scale-gold-900);
+  --color-noor-950: var(--scale-gold-900);
+
+  --color-amber-50: var(--scale-gold-50);
+  --color-amber-100: var(--scale-gold-100);
+  --color-amber-200: var(--scale-gold-200);
+  --color-amber-300: var(--scale-gold-300);
+  --color-amber-400: var(--scale-gold-400);
+  --color-amber-500: var(--scale-gold-500);
+  --color-amber-600: var(--scale-gold-600);
+  --color-amber-700: var(--scale-gold-700);
+  --color-amber-800: var(--scale-gold-800);
+  --color-amber-900: var(--scale-gold-900);
+  --color-amber-950: var(--scale-gold-900);
+
+  --color-gold-50: var(--scale-gold-50);
+  --color-gold-100: var(--scale-gold-100);
+  --color-gold-200: var(--scale-gold-200);
+  --color-gold-300: var(--scale-gold-300);
+  --color-gold-400: var(--scale-gold-400);
+  --color-gold-500: var(--scale-gold-500);
+  --color-gold-600: var(--scale-gold-600);
+  --color-gold-700: var(--scale-gold-700);
+  --color-gold-800: var(--scale-gold-800);
+  --color-gold-900: var(--scale-gold-900);
+  --color-gold-950: var(--scale-gold-900);
 
   --radius-xl: 1.1rem;
   --radius-2xl: 1.4rem;
   --radius-3xl: 1.75rem;
   
-  --shadow-sm: 0 2px 8px rgb(27 94 67 / 6%);
-  --shadow-md: 0 8px 24px rgb(27 94 67 / 8%);
-  --shadow-lg: 0 16px 36px rgb(27 94 67 / 10%);
-  --shadow-glow: 0 0 32px -4px rgba(27, 94, 67, 0.35);
-  --shadow-glow-link: 0 0 32px -4px rgba(217, 107, 20, 0.35);
+  --shadow-sm: 0 2px 8px rgb(15 118 110 / 6%);
+  --shadow-md: 0 8px 24px rgb(15 118 110 / 8%);
+  --shadow-lg: 0 16px 36px rgb(15 118 110 / 10%);
+  --shadow-glow: 0 0 32px -4px rgba(15, 118, 110, 0.35);
+  --shadow-glow-link: 0 0 32px -4px rgba(217, 154, 30, 0.35);
 }
 
 @layer base {
-  :root {
-    /* ── App Specific 5-Color System (Light Mode) ── */
-    /* 1. Canvas Background */
-    --app-bg: #f8faf8;
+  :root,
+  [data-theme="light"] {
+    --dk-night: #06201C;
+    --dk-forest: #0B3B33;
+    --dk-emerald: #0F766E;
+    --dk-mint: #5EEAD4;
+    --dk-gold: #F2B934;
+    --dk-cream: #F7F2E8;
+    --dk-ink: #0A1412;
 
-    /* 2. Surface & Panels */
-    --app-surface: #ffffff;
-    --app-surface-hover: #f1f5f2;
-    --app-border: #e1e8e4;
+    --dk-emerald-50: #ECF9F6;
+    --dk-emerald-100: #D0F1EA;
+    --dk-emerald-200: #A3E3D7;
+    --dk-emerald-300: #6FCFC0;
+    --dk-emerald-400: #3AB5A5;
+    --dk-emerald-500: #1A9A8C;
+    --dk-emerald-600: #0F766E;
+    --dk-emerald-700: #0F5C52;
+    --dk-emerald-800: #0B453D;
+    --dk-emerald-900: #08322C;
+    --dk-emerald-950: #04201C;
 
-    /* 3. Text (Foreground) */
-    --app-ink: #111a15;
-    --app-muted: #5a6a62;
+    --dk-gold-50: #FFF8E1;
+    --dk-gold-100: #FFEDB3;
+    --dk-gold-200: #FFE08A;
+    --dk-gold-300: #FBD05E;
+    --dk-gold-400: #F7C244;
+    --dk-gold-500: #F2B934;
+    --dk-gold-600: #D99A1E;
+    --dk-gold-700: #B27613;
+    --dk-gold-800: #8A5A10;
+    --dk-gold-900: #634010;
 
-    /* 4. Brand Green (Primary) */
-    --app-primary: #165a3e;
-    --app-primary-hover: #124731;
-    --app-primary-light: #e6f4ed;
-    --app-primary-subtle: #f0f7f3;
-    --app-primary-fg: #ffffff;
+    --dk-neutral-50: #FBF8F1;
+    --dk-neutral-100: #F7F2E8;
+    --dk-neutral-200: #EAE2D0;
+    --dk-neutral-300: #CFC8B6;
+    --dk-neutral-400: #9AA39E;
+    --dk-neutral-500: #6B7B77;
+    --dk-neutral-600: #4B5F5B;
+    --dk-neutral-700: #32443F;
+    --dk-neutral-800: #1B2B27;
+    --dk-neutral-900: #0F1C19;
+    --dk-neutral-950: #0A1412;
 
-    /* 5. Brand Orange (Links & Accents) */
-    --app-link: #c25708;
-    --app-link-hover: #9a4204;
-    --app-link-light: #fef3e7;
-    --app-link-subtle: #fff8f0;
-    --app-link-fg: #ffffff;
+    --bg: #FBF8F1;
+    --surface: #FFFFFF;
+    --text: #0F1C19;
+    --muted: #4B5F5B;
+    --primary: #0F766E;
+    --accent: #D99A1E;
+    --border: #EAE2D0;
+    --danger: #E5484D;
 
-    /* High-contrast scales (Light Mode) */
-    --scale-neutral-50: #f8faf8;
-    --scale-neutral-100: #f1f4f2;
-    --scale-neutral-200: #e2e7e4;
-    --scale-neutral-300: #cbcfcd;
-    --scale-neutral-400: #949b97;
-    --scale-neutral-500: #5a6a62;
-    --scale-neutral-600: #444f49;
-    --scale-neutral-700: #313a35;
-    --scale-neutral-800: #202723;
-    --scale-neutral-900: #111a15;
-    --scale-neutral-950: #0a0f0d;
-
-    --scale-green-50: #f0f7f3;
-    --scale-green-100: #e6f4ed;
-    --scale-green-200: #b9dec9;
-    --scale-green-300: #7ebf99;
-    --scale-green-400: #429d6d;
-    --scale-green-500: #1b5e43;
-    --scale-green-600: #165a3e;
-    --scale-green-700: #124731;
-    --scale-green-800: #0e3424;
-    --scale-green-900: #0a2419;
-    --scale-green-950: #05130d;
-
-    --scale-orange-50: #fff8f0;
-    --scale-orange-100: #fef3e7;
-    --scale-orange-200: #fcd9b0;
-    --scale-orange-300: #f9b56f;
-    --scale-orange-400: #ee842a;
-    --scale-orange-500: #d96b14;
-    --scale-orange-600: #c25708;
-    --scale-orange-700: #9a4204;
-    --scale-orange-800: #733002;
-    --scale-orange-900: #481d00;
-    --scale-orange-950: #2b1100;
-
-    /* System Aliases */
+    /* Legacy App Mapping Aliases */
+    --app-bg: var(--bg);
+    --app-surface: var(--surface);
+    --app-surface-hover: #F7F2E8;
+    --app-border: var(--border);
+    --app-ink: var(--text);
+    --app-muted: var(--muted);
+    --app-primary: var(--primary);
+    --app-primary-hover: #0F5C52;
+    --app-primary-light: #ECF9F6;
+    --app-primary-subtle: #ECF9F6;
+    --app-primary-fg: #FFFFFF;
+    --app-link: var(--accent);
+    --app-link-hover: #B27613;
+    --app-link-light: #FFF8E1;
+    --app-link-subtle: #FFF8E1;
+    --app-link-fg: #FFFFFF;
     --app-accent: var(--app-primary);
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: var(--app-link);
+
+    /* Scales for Light Mode */
+    --scale-neutral-50: #FBF8F1;
+    --scale-neutral-100: #F7F2E8;
+    --scale-neutral-200: #EAE2D0;
+    --scale-neutral-300: #CFC8B6;
+    --scale-neutral-400: #9AA39E;
+    --scale-neutral-500: #6B7B77;
+    --scale-neutral-600: #4B5F5B;
+    --scale-neutral-700: #32443F;
+    --scale-neutral-800: #1B2B27;
+    --scale-neutral-900: #0F1C19;
+    --scale-neutral-950: #0A1412;
+
+    --scale-green-50: #ECF9F6;
+    --scale-green-100: #D0F1EA;
+    --scale-green-200: #A3E3D7;
+    --scale-green-300: #6FCFC0;
+    --scale-green-400: #3AB5A5;
+    --scale-green-500: #1A9A8C;
+    --scale-green-600: #0F766E;
+    --scale-green-700: #0F5C52;
+    --scale-green-800: #0B453D;
+    --scale-green-900: #08322C;
+    --scale-green-950: #04201C;
+
+    --scale-gold-50: #FFF8E1;
+    --scale-gold-100: #FFEDB3;
+    --scale-gold-200: #FFE08A;
+    --scale-gold-300: #FBD05E;
+    --scale-gold-400: #F7C244;
+    --scale-gold-500: #F2B934;
+    --scale-gold-600: #D99A1E;
+    --scale-gold-700: #B27613;
+    --scale-gold-800: #8A5A10;
+    --scale-gold-900: #634010;
   }
 
-  html.dark {
-    /* ── App Specific 5-Color System (Dark Mode - Obsidian Sanctuary) ── */
-    /* 1. Canvas Background */
-    --app-bg: #0b0f0d;
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #06201C;
+      --surface: #0B2E28;
+      --text: #F7F2E8;
+      --muted: #9FBDB6;
+      --primary: #3AB5A5;
+      --accent: #F2B934;
+      --border: #14473E;
+      --danger: #FF6B6B;
 
-    /* 2. Surface & Panels */
-    --app-surface: #121815;
-    --app-surface-hover: #19221e;
-    --app-border: rgba(255, 255, 255, 0.12);
+      --app-bg: #06201C;
+      --app-surface: #0B2E28;
+      --app-surface-hover: #0E3B33;
+      --app-border: #14473E;
+      --app-ink: #F7F2E8;
+      --app-muted: #9FBDB6;
+      --app-primary: #3AB5A5;
+      --app-primary-hover: #5EEAD4;
+      --app-primary-light: rgba(58, 181, 165, 0.16);
+      --app-primary-subtle: rgba(58, 181, 165, 0.08);
+      --app-primary-fg: #04201C;
+      --app-link: #F2B934;
+      --app-link-hover: #FFE08A;
+      --app-link-light: rgba(242, 185, 52, 0.16);
+      --app-link-subtle: rgba(242, 185, 52, 0.08);
+      --app-link-fg: #0A1412;
+      --app-accent: var(--app-primary);
+      --app-secondary: var(--app-primary-hover);
+      --app-line: var(--app-border);
+      --app-gold: var(--app-link);
 
-    /* 3. Text (Foreground) - Crisp, Radiant, AAA Contrast */
-    --app-ink: #f3f4f6;
-    --app-muted: #9ca3af;
+      --scale-neutral-50: #06201C;
+      --scale-neutral-100: #F7F2E8;
+      --scale-neutral-200: #EAE2D0;
+      --scale-neutral-300: #CFC8B6;
+      --scale-neutral-400: #9FBDB6;
+      --scale-neutral-500: #6B7B77;
+      --scale-neutral-600: #4B5F5B;
+      --scale-neutral-700: #14473E;
+      --scale-neutral-800: #0E3B33;
+      --scale-neutral-900: #0B2E28;
+      --scale-neutral-950: #06201C;
 
-    /* 4. Brand Green (Primary) - Luminous Sacred Emerald Jewel */
-    --app-primary: #10b981;
-    --app-primary-hover: #34d399;
-    --app-primary-light: rgba(16, 185, 129, 0.16);
-    --app-primary-subtle: rgba(16, 185, 129, 0.08);
-    --app-primary-fg: #021a10;
+      --scale-green-50: #04201C;
+      --scale-green-100: #ECF9F6;
+      --scale-green-200: #A3E3D7;
+      --scale-green-300: #6FCFC0;
+      --scale-green-400: #3AB5A5;
+      --scale-green-500: #1A9A8C;
+      --scale-green-600: #0F766E;
+      --scale-green-700: #0F5C52;
+      --scale-green-800: #0B453D;
+      --scale-green-900: #08322C;
+      --scale-green-950: #04201C;
 
-    /* 5. Brand Orange (Links & Accents) - Radiant Sunset Orange */
-    --app-link: #fb923c;
-    --app-link-hover: #fed7aa;
-    --app-link-light: rgba(251, 146, 60, 0.16);
-    --app-link-subtle: rgba(251, 146, 60, 0.08);
-    --app-link-fg: #1c0702;
+      --scale-gold-50: #634010;
+      --scale-gold-100: #FFF8E1;
+      --scale-gold-200: #FFE08A;
+      --scale-gold-300: #FBD05E;
+      --scale-gold-400: #F7C244;
+      --scale-gold-500: #F2B934;
+      --scale-gold-600: #D99A1E;
+      --scale-gold-700: #B27613;
+      --scale-gold-800: #8A5A10;
+      --scale-gold-900: #634010;
+      color-scheme: dark;
+    }
+  }
 
-    /* High-contrast scales (Dark Mode - Guarantees radiant light text for 100/200/300) */
-    --scale-neutral-50: #060907;
-    --scale-neutral-100: #f3f4f6; /* Crisp radiant text */
-    --scale-neutral-200: #e5e7eb;
-    --scale-neutral-300: #d1d5db;
-    --scale-neutral-400: #9ca3af; /* Muted readable text */
-    --scale-neutral-500: #6b7280;
-    --scale-neutral-600: #4b5563;
-    --scale-neutral-700: #374151;
-    --scale-neutral-800: #19221e;
-    --scale-neutral-900: #121815;
-    --scale-neutral-950: #0b0f0d;
+  html.dark,
+  [data-theme="dark"] {
+    --bg: #06201C;
+    --surface: #0B2E28;
+    --text: #F7F2E8;
+    --muted: #9FBDB6;
+    --primary: #3AB5A5;
+    --accent: #F2B934;
+    --border: #14473E;
+    --danger: #FF6B6B;
 
-    --scale-green-50: #04120a;
-    --scale-green-100: #ecfdf5;  /* Crisp radiant mint text */
-    --scale-green-200: #a7f3d0;  /* Luminous bright mint */
-    --scale-green-300: #6ee7b7;  /* Radiant emerald text */
-    --scale-green-400: #34d399;
-    --scale-green-500: #10b981;  /* Jewel emerald */
-    --scale-green-600: #059669;
-    --scale-green-700: #047857;
-    --scale-green-800: #064e3b;
-    --scale-green-900: #022c22;
-    --scale-green-950: #021a10;  /* Deep green-black for text on emerald buttons */
-
-    --scale-orange-50: #190900;
-    --scale-orange-100: #fff7ed; /* Crisp radiant warm text */
-    --scale-orange-200: #fde68a; /* Luminous warm gold */
-    --scale-orange-300: #fdba74; /* Radiant orange */
-    --scale-orange-400: #fb923c;
-    --scale-orange-500: #f97316;
-    --scale-orange-600: #ea580c;
-    --scale-orange-700: #c2410c;
-    --scale-orange-800: #7c2d12;
-    --scale-orange-900: #431407;
-    --scale-orange-950: #1c0702;
-
-    /* System Aliases */
+    --app-bg: #06201C;
+    --app-surface: #0B2E28;
+    --app-surface-hover: #0E3B33;
+    --app-border: #14473E;
+    --app-ink: #F7F2E8;
+    --app-muted: #9FBDB6;
+    --app-primary: #3AB5A5;
+    --app-primary-hover: #5EEAD4;
+    --app-primary-light: rgba(58, 181, 165, 0.16);
+    --app-primary-subtle: rgba(58, 181, 165, 0.08);
+    --app-primary-fg: #04201C;
+    --app-link: #F2B934;
+    --app-link-hover: #FFE08A;
+    --app-link-light: rgba(242, 185, 52, 0.16);
+    --app-link-subtle: rgba(242, 185, 52, 0.08);
+    --app-link-fg: #0A1412;
     --app-accent: var(--app-primary);
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: var(--app-link);
+
+    --scale-neutral-50: #06201C;
+    --scale-neutral-100: #F7F2E8;
+    --scale-neutral-200: #EAE2D0;
+    --scale-neutral-300: #CFC8B6;
+    --scale-neutral-400: #9FBDB6;
+    --scale-neutral-500: #6B7B77;
+    --scale-neutral-600: #4B5F5B;
+    --scale-neutral-700: #14473E;
+    --scale-neutral-800: #0E3B33;
+    --scale-neutral-900: #0B2E28;
+    --scale-neutral-950: #06201C;
+
+    --scale-green-50: #04201C;
+    --scale-green-100: #ECF9F6;
+    --scale-green-200: #A3E3D7;
+    --scale-green-300: #6FCFC0;
+    --scale-green-400: #3AB5A5;
+    --scale-green-500: #1A9A8C;
+    --scale-green-600: #0F766E;
+    --scale-green-700: #0F5C52;
+    --scale-green-800: #0B453D;
+    --scale-green-900: #08322C;
+    --scale-green-950: #04201C;
+
+    --scale-gold-50: #634010;
+    --scale-gold-100: #FFF8E1;
+    --scale-gold-200: #FFE08A;
+    --scale-gold-300: #FBD05E;
+    --scale-gold-400: #F7C244;
+    --scale-gold-500: #F2B934;
+    --scale-gold-600: #D99A1E;
+    --scale-gold-700: #B27613;
+    --scale-gold-800: #8A5A10;
+    --scale-gold-900: #634010;
     color-scheme: dark;
   }
 
@@ -286,8 +465,8 @@
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
     background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(27 94 67 / 6%), transparent 42rem),
-      radial-gradient(ellipse at 15% 100%, rgb(217 107 20 / 4%), transparent 36rem);
+      radial-gradient(ellipse at 85% -10%, rgba(15, 118, 110, 0.06), transparent 42rem),
+      radial-gradient(ellipse at 15% 100%, rgba(217, 154, 30, 0.04), transparent 36rem);
     background-attachment: fixed;
   }
 
@@ -350,14 +529,15 @@
   }
 }
 
-html:not(.dark) {
+html:not(.dark):not([data-theme="dark"]) {
   color-scheme: light;
 }
 
-html.dark body {
+html.dark body,
+[data-theme="dark"] body {
   background-image: 
-    radial-gradient(ellipse at 85% -10%, rgba(16, 185, 129, 0.05), transparent 44rem),
-    radial-gradient(ellipse at 15% 100%, rgba(251, 146, 60, 0.03), transparent 38rem);
+    radial-gradient(ellipse at 85% -10%, rgba(58, 181, 165, 0.06), transparent 44rem),
+    radial-gradient(ellipse at 15% 100%, rgba(242, 185, 52, 0.03), transparent 38rem);
 }
 
 /* ── Universal Clickable Cursor Rule ── */
@@ -403,17 +583,18 @@ select:disabled {
 
 /* ── Apple iOS Liquid Glass & Tactile Tokens ── */
 .ios-glass {
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--border);
 }
 
-.dark .ios-glass {
-  background: rgba(18, 24, 21, 0.82);
+.dark .ios-glass,
+[data-theme="dark"] .ios-glass {
+  background: rgba(11, 46, 40, 0.85);
   backdrop-filter: blur(24px) saturate(190%);
   -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
 }
 
 .ios-card {
@@ -600,12 +781,13 @@ input[type='time']::-webkit-calendar-picker-indicator {
 
 /* ── Selection colour ── */
 ::selection {
-  background: rgb(28 94 69 / 24%);
+  background: rgba(15, 118, 110, 0.25);
   color: inherit;
 }
 
-.dark ::selection {
-  background: rgb(92 174 139 / 30%);
+.dark ::selection,
+[data-theme="dark"] ::selection {
+  background: rgba(58, 181, 165, 0.35);
   color: inherit;
 }
 

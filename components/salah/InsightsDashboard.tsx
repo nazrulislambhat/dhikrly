@@ -168,11 +168,11 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
                 <YAxis domain={[0, 5]} hide />
                 <Tooltip
                   contentStyle={{
-                    background: dark ? '#121815' : '#fff',
-                    border: dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e7ece8',
+                    background: dark ? '#0B2E28' : '#FFFFFF',
+                    border: dark ? '1px solid #14473E' : '1px solid #EAE2D0',
                     borderRadius: 12,
                     fontSize: 11,
-                    color: dark ? '#edf6f2' : '#14221e',
+                    color: dark ? '#F7F2E8' : '#0F1C19',
                   }}
                   cursor={{ fill: dark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)' }}
                 />
@@ -182,10 +182,10 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
                       key={i}
                       fill={
                         entry.fard === 5
-                          ? '#10b981'
+                          ? dark ? '#3AB5A5' : '#0F766E'
                           : entry.fard >= 3
-                            ? '#8bbf9c'
-                            : dark ? 'rgba(255,255,255,0.12)' : '#e7ece8'
+                            ? '#6FCFC0'
+                            : dark ? '#14473E' : '#EAE2D0'
                       }
                     />
                   ))}
@@ -223,7 +223,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
                 <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fontSize: 9, fill: dark ? '#a8b8ae' : '#71827c' }} axisLine={false} tickLine={false} />
                 <Tooltip
                   formatter={(value) => [`${value}%`, 'Prayers completed']}
-                  contentStyle={{ background: dark ? '#121815' : '#fff', border: `1px solid ${dark ? '#ffffff20' : '#e7ece8'}`, borderRadius: 12, fontSize: 11 }}
+                  contentStyle={{ background: dark ? '#0B2E28' : '#FFFFFF', border: `1px solid ${dark ? '#14473E' : '#EAE2D0'}`, borderRadius: 12, fontSize: 11, color: dark ? '#F7F2E8' : '#0F1C19' }}
                 />
                 <Area type="monotone" dataKey="score" stroke={dark ? '#74c69d' : '#287750'} strokeWidth={2.5} fill="url(#prayerTrendFill)" activeDot={{ r: 4 }} />
               </AreaChart>

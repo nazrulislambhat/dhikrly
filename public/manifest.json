@@ -4,8 +4,8 @@
   "description": "Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f5f8f7",
-  "theme_color": "#f5f8f7",
+  "background_color": "#FBF8F1",
+  "theme_color": "#0F766E",
   "lang": "en",
   "categories": ["lifestyle", "productivity"],
   "icons": [

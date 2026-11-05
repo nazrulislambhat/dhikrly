@@ -1290,28 +1290,28 @@ export default function InsightsPage(props: {
                           <Bar
                             dataKey="jamah"
                             stackId="a"
-                            fill="#8b5cf6"
+                            fill={dark ? "#5EEAD4" : "#1A9A8C"}
                             name="Jamā‘ah"
                             radius={[0, 0, 0, 0]}
                           />
                           <Bar
                             dataKey="prayed"
                             stackId="a"
-                            fill="#10b981"
+                            fill={dark ? "#3AB5A5" : "#0F766E"}
                             name="Prayed"
                             radius={[0, 0, 0, 0]}
                           />
                           <Bar
                             dataKey="delayed"
                             stackId="a"
-                            fill="#f59e0b"
+                            fill={dark ? "#F2B934" : "#D99A1E"}
                             name="Delayed"
                             radius={[0, 0, 0, 0]}
                           />
                           <Bar
                             dataKey="missed"
                             stackId="a"
-                            fill="#ef4444"
+                            fill={dark ? "#FF6B6B" : "#E5484D"}
                             name="Missed"
                             radius={[4, 4, 0, 0]}
                           />
