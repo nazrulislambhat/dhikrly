@@ -601,17 +601,17 @@ export default function DuasTracker() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 {/* Left: Inspiring Headline & Context */}
                 <div>
-                  <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
+                  <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
                     <Sparkles className="h-3 w-3 text-amber-300" />
                     <span>{timeGreeting.title}</span>
                   </div>
 
-                  <h1 className="animate-text-reveal reveal-delay-1 mt-3 font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+                  <h1 className="scroll-reveal scroll-delay-1 mt-3 font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
                     Make room for what matters.
                   </h1>
 
                   <p
-                    className="animate-text-reveal reveal-delay-2 mt-1 font-quran text-xl sm:text-2xl text-emerald-200/90 font-normal"
+                    className="scroll-reveal scroll-delay-2 mt-1 font-quran text-xl sm:text-2xl text-emerald-200/90 font-normal"
                     dir="rtl"
                     lang="ar"
                     translate="no"
@@ -619,7 +619,7 @@ export default function DuasTracker() {
                     أَذْكَار يَوْمِيَّة · {timeGreeting.arabic}
                   </p>
 
-                  <p className="animate-text-reveal reveal-delay-3 mt-2 text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-md">
+                  <p className="scroll-reveal scroll-delay-3 mt-2 text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-md">
                     {done === total && total > 0
                       ? 'Alḥamdulillāh! All daily remembrances completed today. May Allah accept your devotion and bless your time.'
                       : done > 0

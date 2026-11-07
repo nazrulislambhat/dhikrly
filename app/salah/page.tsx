@@ -448,10 +448,10 @@ export default function SalahPage() {
           ) : (
             times && (
               <div
-                className={`relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-5 py-5 sm:px-7 hover-lift ${
+                className={`scroll-reveal relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-5 py-5 sm:px-7 hover-lift ${
                   dark
-                    ? 'border-emerald-300/20 bg-gradient-to-br from-[#123a30] via-[#142b25] to-[#101c19]'
-                    : 'border-emerald-800/10 bg-gradient-to-br from-[#e5f5e9] via-[#d6edda] to-[#c2e7d2] text-emerald-950 shadow-sm'
+                    ? 'border-[#6BBF59]/20 bg-gradient-to-br from-[#073B3A] via-[#0B4E4D] to-[#041D1C] text-[#F2F8EE]'
+                    : 'border-[#D2E7C9] bg-gradient-to-br from-[#F0F6EC] via-[#E2EFE0] to-[#D5E7D2] text-[#073B3A] shadow-sm'
                 }`}
               >
                 <div className="relative z-10">

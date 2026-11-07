@@ -255,16 +255,16 @@ export default function DhikrlyProPage() {
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
               <div className="space-y-3 max-w-2xl min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                  <Crown className="h-4 w-4 shrink-0" />
+                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
+                  <Crown className="h-4 w-4 shrink-0 text-[#DDB771]" />
                   <span className="truncate">DHIKRLY PRO · PLANS</span>
                 </div>
 
-                <h1 className="text-2xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
-                  Elevate Your <span className="text-amber-600 dark:text-amber-400 font-sans">Spiritual Journey</span>
+                <h1 className="scroll-reveal scroll-delay-1 text-2xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
+                  Elevate Your <span className="text-[#DDB771] font-sans">Spiritual Journey</span>
                 </h1>
 
-                <p className="text-xs sm:text-base text-[var(--app-muted)] leading-relaxed break-words">
+                <p className="scroll-reveal scroll-delay-2 text-xs sm:text-base text-[var(--app-muted)] leading-relaxed break-words">
                   Support sustainable, ad-free Islamic software. Unlock AI Quran memorization coaching, encrypted multi-device sync, studio soundscapes, and sponsor a student of knowledge.
                 </p>
 

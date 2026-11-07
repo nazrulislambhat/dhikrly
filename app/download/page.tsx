@@ -200,21 +200,21 @@ export default function DownloadPage() {
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
               <div className="lg:col-span-7 space-y-5 text-center sm:text-left">
                 {/* Top Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                   <span>Native Apps in Development · PWA Available Worldwide</span>
                 </div>
 
                 {/* Title */}
-                <h1 className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-display text-ink leading-[1.1]">
+                <h1 className="scroll-reveal scroll-delay-1 text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-display text-ink leading-[1.1]">
                   Carry Dhikrly On <br className="hidden sm:inline" />
-                  <span className="bg-gradient-to-r from-primary via-emerald-500 to-link bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-primary via-[#08A045] to-[#DDB771] bg-clip-text text-transparent">
                     Every Screen You Own.
                   </span>
                 </h1>
 
                 {/* Description */}
-                <p className="text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
+                <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
                   Native apps for <strong>Apple iOS</strong>, <strong>Android</strong>, and <strong>macOS</strong> are currently being crafted. In the meantime, you don’t have to wait: install our <strong>Progressive Web App (PWA)</strong> today — it installs in seconds, works 100% offline, and seamlessly syncs across all your devices in real-time.
                 </p>
 

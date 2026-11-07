@@ -281,14 +281,14 @@ export default function TasbeehPage() {
         {!isFullScreen && (
           <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                 <CircleDot className="h-3.5 w-3.5" />
                 <span>DIGITAL TASBĪḤ & REMEMBRANCE</span>
               </div>
-              <h1 className="animate-text-reveal reveal-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+              <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
                 Tasbīḥ Counter
               </h1>
-              <p className="animate-text-reveal reveal-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-xl">
+              <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-xl">
                 A tactile, responsive digital counter for daily dhikr with haptic feedback, acoustic clicks, and post-ṣalāh auto sequence.
               </p>
             </div>

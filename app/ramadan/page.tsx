@@ -195,19 +195,19 @@ export default function RamadanPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-dhikr-500/20 bg-dhikr-500/10 px-2.5 py-1 text-[11px] font-semibold text-dhikr-800 dark:text-dhikr-300">
+            <div className="scroll-reveal inline-flex items-center gap-1.5 rounded-full border border-dhikr-500/20 bg-dhikr-500/10 px-2.5 py-1 text-[11px] font-semibold text-dhikr-800 dark:text-dhikr-300">
               <MoonStar className="h-3 w-3" />
               <span>RAMADAN KAREEM · رَمَضَانُ كَرِيم</span>
             </div>
-            <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--app-ink)]">
+            <h1 className="scroll-reveal scroll-delay-1 mt-2 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--app-ink)]">
               Ramadan Companion
             </h1>
-            <p className="mt-0.5 text-xs text-[var(--app-muted)]">
+            <p className="scroll-reveal scroll-delay-2 mt-0.5 text-xs text-[var(--app-muted)]">
               Daily fasts, prayer countdowns, Qur’an Khatmah planner, and authentic supplications.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--app-line)] bg-white/40 dark:bg-white/[0.02] px-4 py-2.5 text-right">
+          <div className="scroll-reveal scroll-delay-3 rounded-2xl border border-[var(--app-line)] bg-white/40 dark:bg-white/[0.02] px-4 py-2.5 text-right">
             <p className="font-arabic text-sm sm:text-base font-semibold text-dhikr-800 dark:text-dhikr-300" dir="rtl" lang="ar">
               شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ
             </p>

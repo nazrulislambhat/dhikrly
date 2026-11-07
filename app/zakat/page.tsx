@@ -145,14 +145,14 @@ export default function ZakatPage() {
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
         <header className="mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
             <Scale className="h-3.5 w-3.5" />
             <span>THE THIRD PILLAR OF ISLAM</span>
           </div>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
             Zakāt & Nisāb Calculator
           </h1>
-          <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
             Assess your gold, silver, cash, and investments against current Nisāb thresholds to
             calculate your exact 2.5% Zakāt obligation with complete precision.
           </p>
