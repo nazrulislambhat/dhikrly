@@ -44,10 +44,10 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink antialiased selection:bg-primary/20">
       <AppShell active="about" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-3 py-10 sm:py-16 lg:px-6">
+        <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-8 sm:py-12">
           
           {/* ── 1. Centered Hero Section ── */}
-          <section className="text-center max-w-3xl mx-auto space-y-6">
+          <section className="text-center w-full space-y-6">
             <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary tracking-wide">
               <Sparkles className="h-3.5 w-3.5 text-[#DDB771]" />
               <span>FOUNDATION & ETHOS</span>
@@ -63,12 +63,12 @@ export default function AboutPage() {
 
             <ScrollRevealText
               as="h1"
-              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12]"
+              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12] max-w-4xl mx-auto"
             >
               A Minimalist Sanctuary for Daily Remembrance
             </ScrollRevealText>
 
-            <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto">
+            <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted leading-relaxed max-w-3xl mx-auto">
               Dhikrly is an independent, distraction-free companion engineered to help Muslims build effortless daily consistency in prayer, morning & evening adhkār, and Quran reflection — free of ads, social feeds, and digital clutter.
             </p>
 
@@ -90,7 +90,7 @@ export default function AboutPage() {
           </section>
 
           {/* ── 2. Hadith Anchor Quote Card ── */}
-          <section className="scroll-reveal scroll-delay-2 my-12 sm:my-16 max-w-3xl mx-auto">
+          <section className="scroll-reveal scroll-delay-2 my-10 sm:my-14 w-full">
             <div className="relative overflow-hidden rounded-2xl border border-[#DDB771]/30 bg-surface p-7 sm:p-10 shadow-sm text-center">
               <div className="pointer-events-none absolute -right-6 -bottom-6 text-[#DDB771]/10 font-arabic text-8xl select-none" aria-hidden="true">
                 ذ
@@ -102,7 +102,7 @@ export default function AboutPage() {
               >
                 «مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ»
               </p>
-              <blockquote className="text-sm sm:text-base font-serif italic text-muted max-w-xl mx-auto leading-relaxed">
+              <blockquote className="text-sm sm:text-base font-serif italic text-muted max-w-2xl mx-auto leading-relaxed">
                 “Whoever recites Āyat al-Kursī after every obligatory prayer, nothing prevents him from entering Paradise except death.”
               </blockquote>
               <cite className="block mt-3 text-xs font-semibold uppercase tracking-wider text-[#DDB771]">
@@ -183,7 +183,7 @@ export default function AboutPage() {
           </section>
 
           {/* ── 4. Why We Built Dhikrly (Editorial Narrative) ── */}
-          <section className="my-14 sm:my-20 max-w-3xl mx-auto space-y-6">
+          <section className="my-10 sm:my-14 w-full space-y-6">
             <div className="rounded-2xl border border-border bg-surface p-7 sm:p-10 space-y-5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                 ORIGIN STORY
@@ -206,7 +206,7 @@ export default function AboutPage() {
           </section>
 
           {/* ── 5. What Makes Dhikrly Unique ── */}
-          <section className="my-14 sm:my-20 space-y-10" aria-labelledby="features-heading">
+          <section className="my-10 sm:my-14 space-y-8" aria-labelledby="features-heading">
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <h2
                 id="features-heading"
@@ -263,7 +263,7 @@ export default function AboutPage() {
           </section>
 
           {/* ── 6. Scholarly Integrity & Open Invitation ── */}
-          <section className="my-14 sm:my-20 max-w-3xl mx-auto">
+          <section className="my-10 sm:my-14 w-full">
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-7 sm:p-9 space-y-4 text-center">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
                 <ShieldCheck className="h-4 w-4" />

@@ -721,11 +721,13 @@ export function useSync({
     window.addEventListener('online', retry);
     window.addEventListener('offline', offline);
     window.addEventListener('focus', retry);
+    window.addEventListener('dhikrly:sync-requested', retry);
     const interval = setInterval(retry, 30_000);
     return () => {
       window.removeEventListener('online', retry);
       window.removeEventListener('offline', offline);
       window.removeEventListener('focus', retry);
+      window.removeEventListener('dhikrly:sync-requested', retry);
       clearInterval(interval);
     };
   }, [user, flushQueue, readyUserId]);

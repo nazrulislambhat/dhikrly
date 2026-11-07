@@ -111,10 +111,10 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink antialiased selection:bg-primary/20">
       <AppShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-3 py-10 sm:py-16 lg:px-6">
+        <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-8 sm:py-12">
           
           {/* ── 1. Centered Hero Section ── */}
-          <section className="text-center max-w-3xl mx-auto space-y-6">
+          <section className="text-center w-full space-y-6">
             <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary tracking-wide">
               <MessageSquare className="h-3.5 w-3.5 text-[#DDB771]" />
               <span>DIRECT INQUIRIES & SUPPORT</span>
@@ -130,12 +130,12 @@ export default function ContactPage() {
 
             <ScrollRevealText
               as="h1"
-              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12]"
+              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12] max-w-4xl mx-auto"
             >
               We Welcome Every Pilgrim's Voice
             </ScrollRevealText>
 
-            <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto">
+            <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted leading-relaxed max-w-3xl mx-auto">
               Dhikrly is an independent waqf effort built with care for the Muslim community. Whether you spotted an Arabic diacritical mark to correct, have a feature request, or wish to say Salaam, every message is read personally.
             </p>
 
@@ -177,7 +177,7 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
               {CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat.id;
                 const IconComponent = cat.icon;
@@ -216,7 +216,7 @@ export default function ContactPage() {
           </section>
 
           {/* ── 3. Centered Interactive Message Composer ── */}
-          <section className="scroll-reveal scroll-delay-3 my-12 sm:my-16 max-w-2xl mx-auto">
+          <section className="scroll-reveal scroll-delay-3 my-10 sm:my-14 w-full">
             <div className="rounded-2xl border border-border bg-surface p-7 sm:p-10 space-y-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-border/80 pb-4">
                 <div>
@@ -312,7 +312,7 @@ export default function ContactPage() {
           </section>
 
           {/* ── 4. Reassurance & Response Time Guarantee ── */}
-          <section className="scroll-reveal my-12 text-center max-w-xl mx-auto space-y-4">
+          <section className="scroll-reveal my-10 text-center w-full space-y-4">
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 space-y-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary uppercase tracking-wider">
                 <Clock3 className="h-4 w-4" />

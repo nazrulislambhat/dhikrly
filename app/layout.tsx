@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import ScrollRevealProvider from '@/components/ScrollRevealProvider';
+import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning>
         <ScrollRevealProvider />
+        <OfflineSyncNotifier />
         {children}
       </body>
     </html>

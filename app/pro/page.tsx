@@ -247,7 +247,7 @@ export default function DhikrlyProPage() {
   return (
     <div className="min-h-dvh text-[var(--app-ink)] overflow-x-hidden">
       <AppShell active="pro" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8 sm:space-y-10 min-w-0">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10 min-w-0">
           {/* Header */}
           <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-4 sm:p-10 text-center sm:text-left min-w-0">
             <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />

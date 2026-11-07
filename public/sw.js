@@ -3,22 +3,35 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'adhkar-v2.3';
+const CACHE_NAME = 'dhikrly-v2.5';
 const STATIC_ASSETS = [
   '/',
+  '/adhkar',
+  '/salah',
+  '/quran',
+  '/tasbeeh',
+  '/tracker',
+  '/settings',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
 ];
 
-/* ── Install: pre-cache static assets ── */
+/* ── Install: pre-cache static assets with fault tolerance ── */
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(STATIC_ASSETS))
-    // NOTE: We do NOT call skipWaiting() here automatically.
-    // The page controls when to activate the new SW via postMessage.
+    caches.open(CACHE_NAME).then((cache) => {
+      // Use individual caching so one missing optional asset never breaks SW installation
+      return Promise.allSettled(
+        STATIC_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'no-cache' })
+            .then((res) => {
+              if (res.ok) return cache.put(asset, res);
+            })
+            .catch(() => {})
+        )
+      );
+    })
   );
 });
 
@@ -45,47 +58,67 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* ── Fetch: network-first with cache fallback ── */
+/* ── Fetch: intelligent offline caching strategy ── */
 self.addEventListener('fetch', (event) => {
   // Skip non-GET requests
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
 
-  // Skip chrome-extensions, Next.js internal HMR/bundles, and dynamic API endpoints
+  // Skip chrome-extensions, Next.js webpack hot reload, and dynamic API endpoints
   if (
     url.protocol.startsWith('chrome-extension') ||
-    url.pathname.startsWith('/_next/') ||
+    url.pathname.includes('webpack-hmr') ||
     url.pathname.startsWith('/api/')
   ) {
     return;
   }
 
-  // For same-origin requests use network-first strategy
+  // 1. Next.js Static Chunks & Build Artifacts: Cache-First (immutable by hash)
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => cached || new Response('', { status: 408 }));
+      })
+    );
+    return;
+  }
+
+  // 2. Same-origin pages / documents: Network-First with Cache & Shell fallback
   if (url.origin === location.origin) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          // Cache a clone of valid responses
           if (response && response.status === 200) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, clone);
-            });
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
         })
         .catch(() => {
-          // Fallback to cache when offline
-          return caches.match(event.request).then(
-            (cached) => cached || caches.match('/')
-          );
+          // If offline, attempt exact match, then navigation fallback
+          return caches.match(event.request).then((cached) => {
+            if (cached) return cached;
+            if (event.request.mode === 'navigate') {
+              return caches.match('/') || caches.match('/adhkar');
+            }
+            return new Response('Offline', { status: 503, statusText: 'Offline' });
+          });
         })
     );
     return;
   }
 
-  // For cross-origin (fonts, CDN) use cache-first with safe error fallback
+  // 3. Cross-origin static assets (fonts, audio, CDN icons): Cache-First
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -93,15 +126,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.status === 200) {
             const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, clone);
-            });
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
           return response;
         })
-        .catch(() => {
-          return new Response('', { status: 408, statusText: 'Network unavailable' });
-        });
+        .catch(() => new Response('', { status: 408, statusText: 'Network unavailable' }));
     })
   );
 });

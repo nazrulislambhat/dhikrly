@@ -25,38 +25,21 @@ import {
   Zap,
 } from 'lucide-react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import HeroCenteredSanctuary from '@/components/hero-variations/HeroCenteredSanctuary';
 import HeroSplitArchitectural from '@/components/hero-variations/HeroSplitArchitectural';
-import HeroAtmosphericEditorial from '@/components/hero-variations/HeroAtmosphericEditorial';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
-type HeroVariation = 'centered' | 'split' | 'atmospheric';
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [dark, setDark] = useState(false);
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('salah');
-  const [heroVariation, setHeroVariation] = useState<HeroVariation>('centered');
 
   useEffect(() => {
     setMounted(true);
     const saved = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
     setDark(saved.dark);
     document.documentElement.classList.toggle('dark', saved.dark);
-    try {
-      const savedVariation = localStorage.getItem('dhikrly_hero_variation_v1') as HeroVariation;
-      if (savedVariation && ['centered', 'split', 'atmospheric'].includes(savedVariation)) {
-        setHeroVariation(savedVariation);
-      }
-    } catch {}
   }, []);
-
-  const handleHeroChange = (variation: HeroVariation) => {
-    setHeroVariation(variation);
-    try {
-      localStorage.setItem('dhikrly_hero_variation_v1', variation);
-    } catch {}
-  };
 
   const toggleDark = () => {
     const next = !dark;
@@ -147,57 +130,8 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* ── Interactive Hero Variation Switcher (For User Testing & Approval) ── */}
-      <div className="bg-surface/90 border-b border-border/80 py-2.5 px-3 sticky top-14 z-40 backdrop-blur-md">
-        <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted">
-            <Sparkles className="h-3.5 w-3.5 text-[#DDB771]" />
-            <span className="font-mono text-[11px] uppercase tracking-wider text-ink font-bold">Hero Variation:</span>
-            <span className="hidden md:inline text-[11px] text-muted">Choose a layout to test & approve in real time</span>
-          </div>
-
-          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-canvas p-1 shadow-2xs overflow-x-auto max-w-full">
-            <button
-              type="button"
-              onClick={() => handleHeroChange('centered')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                heroVariation === 'centered'
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              1. Centered Sanctuary
-            </button>
-            <button
-              type="button"
-              onClick={() => handleHeroChange('split')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                heroVariation === 'split'
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              2. Split Architectural
-            </button>
-            <button
-              type="button"
-              onClick={() => handleHeroChange('atmospheric')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                heroVariation === 'atmospheric'
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              3. Atmospheric Forest
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Dynamic Hero Render ── */}
-      {heroVariation === 'centered' && <HeroCenteredSanctuary />}
-      {heroVariation === 'split' && <HeroSplitArchitectural />}
-      {heroVariation === 'atmospheric' && <HeroAtmosphericEditorial />}
+      {/* ── Main Hero Section: Split Architectural ── */}
+      <HeroSplitArchitectural />
 
       {/* ── Interactive App Showcase (Origin Brand Zoom Animation + Take Control Shell) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
