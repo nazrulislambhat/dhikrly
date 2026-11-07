@@ -306,12 +306,14 @@ export default function HeroSplitArchitectural() {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#08A045] animate-pulse" />
-                        {current ? `Current · ${PRAYER_LABELS[current].en}` : 'Before Fajr'}
+                        <span suppressHydrationWarning>
+                          {current ? `Current · ${PRAYER_LABELS[current].en}` : 'Before Fajr'}
+                        </span>
                       </span>
                       {location && (
                         <>
                           <span className="text-[10px] text-muted">•</span>
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted truncate max-w-[140px]">
+                          <span suppressHydrationWarning className="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted truncate max-w-[140px]">
                             <MapPin className="h-2.5 w-2.5 shrink-0" />
                             {location.city}
                           </span>
@@ -326,7 +328,7 @@ export default function HeroSplitArchitectural() {
                       </span>
                     </p>
 
-                    <p className="text-[11px] text-muted">
+                    <p suppressHydrationWarning className="text-[11px] text-muted">
                       Scheduled at{' '}
                       <strong className="text-ink font-semibold">
                         {times && location
@@ -337,7 +339,7 @@ export default function HeroSplitArchitectural() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-mono text-lg sm:text-xl font-black text-primary tracking-tight tabular-nums block">
+                    <span suppressHydrationWarning className="font-mono text-lg sm:text-xl font-black text-primary tracking-tight tabular-nums block">
                       {countdownFormatted}
                     </span>
                     <span className="block text-[10px] text-muted font-medium">
@@ -345,6 +347,37 @@ export default function HeroSplitArchitectural() {
                     </span>
                   </div>
                 </div>
+
+                {/* Mini 5-Prayer Timings Strip in Hero */}
+                {times && location && (
+                  <div className="pt-2 border-t border-border/60 grid grid-cols-5 gap-1 text-center">
+                    {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
+                      const isCur = current === p;
+                      const isNxt = next === p;
+                      const pDate = times[p];
+                      const formatted = pDate ? formatTime(pDate, location.timezone) : '—';
+                      return (
+                        <div
+                          key={p}
+                          className={`rounded px-1 py-1 transition-all ${
+                            isCur
+                              ? 'bg-primary text-white font-bold shadow-2xs'
+                              : isNxt
+                                ? 'bg-primary/15 text-primary font-bold'
+                                : 'bg-surface border border-border/40 text-muted'
+                          }`}
+                        >
+                          <div className="text-[9px] uppercase tracking-wider font-semibold">
+                            {PRAYER_LABELS[p].en.slice(0, 3)}
+                          </div>
+                          <div suppressHydrationWarning className="font-mono text-[9px] mt-0.5 font-medium">
+                            {formatted.replace(/\s?[AP]M/, '')}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
 
                 {/* Prohibited / Makrooh Window Banner in Hero (#FF3A20) */}
                 {makrooh.isMakrooh && (

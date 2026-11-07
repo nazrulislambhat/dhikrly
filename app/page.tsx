@@ -274,7 +274,7 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
               <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4.4 · Standalone Sanctuary
+                Dhikrly 2.4.4
               </span>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
@@ -326,12 +326,12 @@ export default function LandingPage() {
                         Live Nimaz Schedule
                       </span>
                       {location && (
-                        <span className="text-muted inline-flex items-center gap-1">
+                        <span suppressHydrationWarning className="text-muted inline-flex items-center gap-1">
                           • <MapPin className="h-3 w-3" /> {location.city}, {location.country}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono text-muted">
+                    <span suppressHydrationWarning className="text-[11px] font-mono text-muted">
                       Next: <strong className="text-primary">{PRAYER_LABELS[next].en} in {minutesUntilNext}m</strong>
                     </span>
                   </div>
@@ -367,7 +367,7 @@ export default function LandingPage() {
                             </span>
                           </div>
 
-                          <span className="text-sm font-semibold block mt-1 text-ink font-mono">
+                          <span suppressHydrationWarning className="text-sm font-semibold block mt-1 text-ink font-mono">
                             {timeStr}
                           </span>
 
@@ -376,7 +376,7 @@ export default function LandingPage() {
                               ● Current
                             </span>
                           ) : isNextPrayer ? (
-                            <span className="text-[9px] font-mono text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
+                            <span suppressHydrationWarning className="text-[9px] font-mono text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
                               Next ({minutesUntilNext}m)
                             </span>
                           ) : (

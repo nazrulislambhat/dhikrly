@@ -394,3 +394,4 @@ export function getClosestMasjid(
     timings: fallbackTimings,
   };
 }
+

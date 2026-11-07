@@ -65,3 +65,4 @@ describe('dailySanctuary', () => {
     expect(masjid.timings).toBeDefined();
   });
 });
+
