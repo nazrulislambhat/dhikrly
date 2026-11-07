@@ -177,12 +177,12 @@ export default function LandingPage() {
             {/* Native Window Bar */}
             <div className="flex items-center justify-between border-b border-border bg-surface-hover/70 px-4 py-2.5">
               <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                <span className="h-2.5 w-2.5 rounded-full bg-border" />
+                <span className="h-2.5 w-2.5 rounded-full bg-orange-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
               <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4 — {activeTab.toUpperCase()} ENGINE
+                Dhikrly 2.4
               </span>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
