@@ -1,4 +1,5 @@
-export type AccentColorKey = 'forest' | 'pine' | 'sunnah' | 'sage' | 'gold' | 'vermilion';
+export type PresetAccentKey = 'forest' | 'pine' | 'sunnah' | 'sage' | 'gold' | 'vermilion';
+export type AccentColorKey = PresetAccentKey | string;
 
 export interface AccentThemeDef {
   key: AccentColorKey;
@@ -35,7 +36,7 @@ export const PROHIBITED_TIME_COLOR = '#FF3A20';
  * 5. #DDB771 - Gilded Antique Gold
  * 6. #FF3A20 - Fiery Vermilion
  */
-export const ACCENT_PALETTES: Record<AccentColorKey, AccentThemeDef> = {
+export const ACCENT_PALETTES: Record<PresetAccentKey, AccentThemeDef> = {
   forest: {
     key: 'forest',
     name: 'Forest Sanctuary',
@@ -152,10 +153,10 @@ export const ACCENT_PALETTES: Record<AccentColorKey, AccentThemeDef> = {
   },
 };
 
-export const DEFAULT_ACCENT: AccentColorKey = 'forest';
+export const DEFAULT_ACCENT: PresetAccentKey = 'forest';
 export const ACCENT_STORAGE_KEY = 'dhikrly_accent_color_v1';
 
-const LEGACY_ACCENT_MAP: Record<string, AccentColorKey> = {
+const LEGACY_ACCENT_MAP: Record<string, PresetAccentKey> = {
   emerald: 'forest',
   teal: 'pine',
   sky: 'forest',
@@ -170,27 +171,152 @@ const LEGACY_ACCENT_MAP: Record<string, AccentColorKey> = {
   crimson: 'vermilion',
 };
 
+/**
+ * Normalizes a hex string into uppercase '#RRGGBB'.
+ * Accepts '#RGB', 'RGB', '#RRGGBB', 'RRGGBB'.
+ * Returns null if invalid.
+ */
+export function normalizeHex(input: string | null | undefined): string | null {
+  if (!input) return null;
+  const cleaned = input.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    const [r, g, b] = cleaned;
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) {
+    return `#${cleaned}`.toUpperCase();
+  }
+  return null;
+}
+
+export function isValidHex(input: string | null | undefined): boolean {
+  return normalizeHex(input) !== null;
+}
+
+export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const norm = normalizeHex(hex);
+  if (!norm) return null;
+  const num = parseInt(norm.slice(1), 16);
+  return {
+    r: (num >> 16) & 255,
+    g: (num >> 8) & 255,
+    b: num & 255,
+  };
+}
+
+export function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+  const toHex = (v: number) => clamp(v).toString(16).padStart(2, '0').toUpperCase();
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+/**
+ * Calculates accessible foreground color (white or deep sanctuary pine)
+ * based on the YIQ luminance formula.
+ */
+export function getContrastColor(hex: string): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return '#ffffff';
+  const yiq = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
+  return yiq >= 160 ? '#073B3A' : '#ffffff';
+}
+
+/**
+ * Adjusts brightness of a hex color by a given percentage (-100 to 100).
+ * Positive = lighter, Negative = darker.
+ */
+export function adjustBrightness(hex: string, percent: number): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) return hex;
+  const factor = 1 + percent / 100;
+  return rgbToHex(rgb.r * factor, rgb.g * factor, rgb.b * factor);
+}
+
+/**
+ * Generates dynamic AccentThemeDef for any custom hex code.
+ */
+export function generateCustomPalette(hex: string, name?: string): AccentThemeDef {
+  const norm = normalizeHex(hex) || '#0B6E4F';
+  const rgb = hexToRgb(norm) || { r: 11, g: 110, b: 79 };
+  const fg = getContrastColor(norm);
+
+  return {
+    key: norm,
+    name: name || `Custom (${norm})`,
+    dot: norm,
+    light: {
+      primary: norm,
+      primaryHover: adjustBrightness(norm, -12),
+      primaryLight: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)`,
+      primarySubtle: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.08)`,
+      primaryFg: fg,
+    },
+    dark: {
+      primary: norm,
+      primaryHover: adjustBrightness(norm, 15),
+      primaryLight: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`,
+      primarySubtle: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.12)`,
+      primaryFg: fg,
+    },
+  };
+}
+
+export function getAccentPalette(accent: AccentColorKey | string): AccentThemeDef {
+  if (accent in ACCENT_PALETTES) {
+    return ACCENT_PALETTES[accent as PresetAccentKey];
+  }
+  if (accent in LEGACY_ACCENT_MAP) {
+    const legacyKey = LEGACY_ACCENT_MAP[accent];
+    return ACCENT_PALETTES[legacyKey] || ACCENT_PALETTES[DEFAULT_ACCENT];
+  }
+  const customHex = normalizeHex(accent);
+  if (customHex) {
+    return generateCustomPalette(customHex);
+  }
+  return ACCENT_PALETTES[DEFAULT_ACCENT];
+}
+
+export function getAccentHex(accent: AccentColorKey | string): string {
+  return getAccentPalette(accent).dot;
+}
+
+export function getAccentName(accent: AccentColorKey | string): string {
+  return getAccentPalette(accent).name;
+}
+
 export function getSavedAccent(): AccentColorKey {
   if (typeof window === 'undefined') return DEFAULT_ACCENT;
   try {
     const raw = localStorage.getItem(ACCENT_STORAGE_KEY);
-    if (raw && raw in ACCENT_PALETTES) return raw as AccentColorKey;
-    if (raw && raw in LEGACY_ACCENT_MAP) return LEGACY_ACCENT_MAP[raw];
+    if (!raw) return DEFAULT_ACCENT;
+    if (raw in ACCENT_PALETTES) return raw as PresetAccentKey;
+    if (raw in LEGACY_ACCENT_MAP) return LEGACY_ACCENT_MAP[raw];
+    const customHex = normalizeHex(raw);
+    if (customHex) return customHex;
   } catch {}
   return DEFAULT_ACCENT;
 }
 
 export function applyAccentTheme(accent: AccentColorKey | string, isDark?: boolean) {
   if (typeof document === 'undefined') return;
-  const canonicalAccent: AccentColorKey = (accent in ACCENT_PALETTES)
-    ? (accent as AccentColorKey)
-    : (LEGACY_ACCENT_MAP[accent] || DEFAULT_ACCENT);
+
+  let canonicalAccent: AccentColorKey = DEFAULT_ACCENT;
+  if (accent in ACCENT_PALETTES) {
+    canonicalAccent = accent as PresetAccentKey;
+  } else if (accent in LEGACY_ACCENT_MAP) {
+    canonicalAccent = LEGACY_ACCENT_MAP[accent];
+  } else {
+    const custom = normalizeHex(accent);
+    if (custom) {
+      canonicalAccent = custom;
+    }
+  }
 
   const darkActive = typeof isDark === 'boolean'
     ? isDark
     : document.documentElement.classList.contains('dark');
 
-  const palette = ACCENT_PALETTES[canonicalAccent] || ACCENT_PALETTES.forest;
+  const palette = getAccentPalette(canonicalAccent);
   const colors = darkActive ? palette.dark : palette.light;
   const root = document.documentElement;
 

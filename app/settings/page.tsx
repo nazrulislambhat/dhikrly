@@ -27,6 +27,7 @@ import {
   Moon,
   Music,
   Palette,
+  Pipette,
   RefreshCw,
   Repeat,
   RotateCcw,
@@ -69,6 +70,10 @@ import {
   applyAccentTheme,
   DEFAULT_ACCENT,
   getSavedAccent,
+  getAccentHex,
+  getAccentName,
+  normalizeHex,
+  getContrastColor,
   type AccentColorKey,
 } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
@@ -234,6 +239,8 @@ export default function SettingsPage() {
   const [dark, setDark] = useState<boolean>(false);
   const [sound, setSound] = useState<boolean>(true);
   const [accentColor, setAccentColor] = useState<AccentColorKey>(DEFAULT_ACCENT);
+  const [customHexInput, setCustomHexInput] = useState<string>('');
+  const [customHexError, setCustomHexError] = useState<string>('');
   const [voiceGender, setVoiceGenderState] = useState<VoiceGender>('male');
   const [salahSettings, setSalahSettings] = useState<SalahSettings>(DEFAULT_SALAH_SETTINGS);
   const [quranSettings, setQuranSettings] = useState<QuranSettings>(DEFAULT_QURAN_SETTINGS);
@@ -256,6 +263,7 @@ export default function SettingsPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
+  const colorPickerInputRef = useRef<HTMLInputElement>(null);
 
   const { user, loading, signOut } = useAuth();
 
@@ -275,6 +283,9 @@ export default function SettingsPage() {
     const savedAccent = getSavedAccent();
     setAccentColor(savedAccent);
     applyAccentTheme(savedAccent, existing.dark);
+    if (savedAccent.startsWith('#')) {
+      setCustomHexInput(savedAccent);
+    }
 
     const savedQuran = load<QuranSettings>(QURAN_SETTINGS_KEY, DEFAULT_QURAN_SETTINGS);
     setQuranSettings(savedQuran);
@@ -283,6 +294,9 @@ export default function SettingsPage() {
     if (savedProfile.accentColor) {
       setAccentColor(savedProfile.accentColor);
       applyAccentTheme(savedProfile.accentColor, existing.dark);
+      if (savedProfile.accentColor.startsWith('#')) {
+        setCustomHexInput(savedProfile.accentColor);
+      }
     }
     setProfile(savedProfile);
 
@@ -390,8 +404,24 @@ export default function SettingsPage() {
     setAccentColor(accent);
     applyAccentTheme(accent, dark);
     updateProfileField('accentColor', accent);
-    setStatusMessage(`App accent color set to ${ACCENT_PALETTES[accent].name}!`);
+    setCustomHexError('');
+    if (accent.startsWith('#')) {
+      setCustomHexInput(accent);
+    }
+    setStatusMessage(`App accent color set to ${getAccentName(accent)}!`);
     setTimeout(() => setStatusMessage(''), 2500);
+  };
+
+  const handleCustomHexApply = (candidate?: string) => {
+    const raw = candidate !== undefined ? candidate : customHexInput;
+    const normalized = normalizeHex(raw);
+    if (!normalized) {
+      setCustomHexError('Please enter a valid 3- or 6-digit hex code (e.g. #3B82F6 or 10B981)');
+      return;
+    }
+    setCustomHexError('');
+    setCustomHexInput(normalized);
+    handleAccentChange(normalized);
   };
 
   const handleProfileSave = async () => {
@@ -1000,7 +1030,7 @@ export default function SettingsPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-bold text-ink">
                       <Palette className="h-3 w-3 text-primary" />
-                      {ACCENT_PALETTES[accentColor]?.name || 'Forest Sanctuary'}
+                      {getAccentName(accentColor)}
                     </span>
                   </div>
 
@@ -1109,44 +1139,165 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-4">
-                  <label className="block text-xs font-bold text-ink uppercase tracking-wider">
-                    Select Accent Palette
-                  </label>
+                <div className="mt-5 space-y-5">
+                  <div>
+                    <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-2.5">
+                      Sanctuary Presets
+                    </label>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    {Object.values(ACCENT_PALETTES).map((pal) => {
-                      const isSelected = accentColor === pal.key;
-                      return (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                      {Object.values(ACCENT_PALETTES).map((pal) => {
+                        const isSelected = accentColor === pal.key;
+                        return (
+                          <button
+                            key={pal.key}
+                            type="button"
+                            onClick={() => handleAccentChange(pal.key)}
+                            className={`flex flex-col items-center gap-2.5 rounded-2xl border p-3.5 transition-all cursor-pointer text-center ${
+                              isSelected
+                                ? 'border-primary bg-primary/15 ring-2 ring-primary/40 shadow-xs'
+                                : 'border-border bg-canvas hover:border-primary/40'
+                            }`}
+                          >
+                            <span
+                              className="h-8 w-8 rounded-full shadow-sm flex items-center justify-center transition-transform hover:scale-110"
+                              style={{ backgroundColor: pal.dot }}
+                            >
+                              {isSelected && <Check className="h-4 w-4 text-white" />}
+                            </span>
+                            <div className="flex flex-col items-center gap-0.5">
+                              <span className="text-xs font-bold text-ink">{pal.name}</span>
+                              <span className="text-[10px] font-mono text-ink/50 uppercase">{pal.dot}</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Custom HEX Code Section */}
+                  <div className="rounded-2xl border border-border bg-canvas/60 p-4 space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Pipette className="h-4 w-4 text-primary" />
+                        <label htmlFor="custom-hex-field" className="text-xs font-bold text-ink uppercase tracking-wider">
+                          Custom Hex Code
+                        </label>
+                      </div>
+                      <span className="text-[11px] font-mono text-ink/60">
+                        Type or pick any custom HEX (e.g. #3B82F6)
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                      {/* Color Picker Swatch Button & Hidden Native Input */}
+                      <div className="relative shrink-0">
                         <button
-                          key={pal.key}
                           type="button"
-                          onClick={() => handleAccentChange(pal.key)}
-                          className={`flex flex-col items-center gap-2.5 rounded-2xl border p-3.5 transition-all cursor-pointer text-center ${
-                            isSelected
-                              ? 'border-primary bg-primary/15 ring-2 ring-primary/40 shadow-xs'
-                              : 'border-border bg-canvas hover:border-primary/40'
-                          }`}
+                          onClick={() => colorPickerInputRef.current?.click()}
+                          title="Open color picker"
+                          className="h-11 w-11 rounded-xl border border-border shadow-xs flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer relative overflow-hidden"
+                          style={{ backgroundColor: getAccentHex(accentColor) }}
                         >
                           <span
-                            className="h-8 w-8 rounded-full shadow-sm flex items-center justify-center transition-transform hover:scale-110"
-                            style={{ backgroundColor: pal.dot }}
+                            className="text-[10px] font-bold"
+                            style={{ color: getContrastColor(getAccentHex(accentColor)) }}
                           >
-                            {isSelected && <Check className="h-4 w-4 text-white" />}
+                            HEX
                           </span>
-                          <div className="flex flex-col items-center gap-0.5">
-                            <span className="text-xs font-bold text-ink">{pal.name}</span>
-                            <span className="text-[10px] font-mono text-ink/50 uppercase">{pal.dot}</span>
-                          </div>
                         </button>
-                      );
-                    })}
+                        <input
+                          ref={colorPickerInputRef}
+                          type="color"
+                          value={getAccentHex(accentColor)}
+                          onChange={(e) => handleCustomHexApply(e.target.value)}
+                          className="sr-only"
+                          tabIndex={-1}
+                          aria-label="Choose custom accent color"
+                        />
+                      </div>
+
+                      {/* Text Input */}
+                      <div className="relative flex-1 min-w-0">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-ink/40 select-none">
+                          #
+                        </span>
+                        <input
+                          id="custom-hex-field"
+                          type="text"
+                          maxLength={7}
+                          value={customHexInput.replace(/^#/, '')}
+                          onChange={(e) => {
+                            setCustomHexInput(e.target.value);
+                            setCustomHexError('');
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleCustomHexApply();
+                            }
+                          }}
+                          placeholder={getAccentHex(accentColor).replace(/^#/, '') || '3B82F6'}
+                          className="w-full rounded-xl border border-border bg-surface pl-8 pr-24 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-ink/30"
+                        />
+                        {/* Live Swatch Preview in Input */}
+                        {normalizeHex(customHexInput) && (
+                          <span
+                            className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 rounded-md border border-black/10 shadow-xs"
+                            style={{ backgroundColor: normalizeHex(customHexInput)! }}
+                          />
+                        )}
+                      </div>
+
+                      {/* Apply Button */}
+                      <button
+                        type="button"
+                        onClick={() => handleCustomHexApply()}
+                        className="h-11 px-5 rounded-xl bg-primary text-primary-fg text-xs font-bold shadow-xs hover:bg-primary-hover active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                      >
+                        <Check className="h-4 w-4" />
+                        <span>Apply Hex</span>
+                      </button>
+                    </div>
+
+                    {customHexError && (
+                      <p className="text-xs text-red-500 font-medium flex items-center gap-1.5 pt-1">
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                        <span>{customHexError}</span>
+                      </p>
+                    )}
+
+                    {/* Quick Inspiration Swatches */}
+                    <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="text-[11px] font-medium text-ink/60">Inspirations:</span>
+                      {[
+                        { hex: '#2563EB', name: 'Sapphire' },
+                        { hex: '#8B5CF6', name: 'Lavender' },
+                        { hex: '#E11D48', name: 'Rose' },
+                        { hex: '#06B6D4', name: 'Cyan' },
+                        { hex: '#F97316', name: 'Sunset' },
+                      ].map((item) => (
+                        <button
+                          key={item.hex}
+                          type="button"
+                          onClick={() => handleCustomHexApply(item.hex)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-ink hover:border-primary/40 hover:bg-canvas transition-all cursor-pointer"
+                          title={`Apply ${item.name} (${item.hex})`}
+                        >
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: item.hex }}
+                          />
+                          <span>{item.name}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex items-center gap-3 text-xs text-primary font-semibold">
                     <Sparkles className="h-4 w-4 shrink-0" />
                     <span>
-                      Active palette: <strong>{ACCENT_PALETTES[accentColor]?.name} ({ACCENT_PALETTES[accentColor]?.dot})</strong>.
+                      Active palette: <strong>{getAccentName(accentColor)} ({getAccentHex(accentColor)})</strong>.
                       Applies dynamically to all buttons, badges, highlights, and borders.
                     </span>
                   </div>
