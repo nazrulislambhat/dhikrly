@@ -817,7 +817,7 @@ export default function LandingPage() {
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 scroll-reveal scroll-delay-2">
             <Link
-              href="/salah"
+              href="/adhkar"
               className="btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-primary text-white px-5 py-2.5 text-xs font-semibold shadow-2xs hover:bg-primary-hover transition whitespace-nowrap shrink-0"
             >
               <span>Launch Dhikrly Now</span>
