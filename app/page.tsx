@@ -197,18 +197,18 @@ export default function LandingPage() {
             <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
               {activeTab === 'salah' && (
                 <div className="space-y-4">
-                  {/* Active Makrooh Alarm Banner (Minimalist styling with tiny border radius) */}
-                  <div className="rounded-[4px] border border-red-500/40 bg-red-500/10 p-3.5 text-ink flex items-start justify-between gap-4">
+                  {/* Active Makrooh Alarm Banner (Minimalist styling with tiny border radius & #FF3A20 prohibited alert) */}
+                  <div className="rounded-[4px] border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-3.5 text-ink flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-red-600 text-white animate-pulse">
+                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-[#FF3A20] text-white animate-pulse">
                         <AlarmClock className="h-4 w-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="rounded-[2px] bg-red-600 px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider text-white">
+                          <span className="rounded-[2px] bg-[#FF3A20] px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider text-white">
                             Prohibited Prayer Time
                           </span>
-                          <span className="text-xs font-semibold text-red-600 dark:text-red-400">
+                          <span className="text-xs font-semibold text-[#FF3A20]">
                             Pre-Sunset Proscription (Ghurūb — Ḥanafī)
                           </span>
                         </div>
@@ -217,7 +217,7 @@ export default function LandingPage() {
                         </p>
                       </div>
                     </div>
-                    <span className="hidden sm:inline-block rounded-[3px] border border-red-500/30 px-2 py-1 text-xs font-mono font-bold text-red-600 dark:text-red-400">
+                    <span className="hidden sm:inline-block rounded-[3px] border border-[#FF3A20]/30 px-2 py-1 text-xs font-mono font-bold text-[#FF3A20]">
                       5m remaining
                     </span>
                   </div>

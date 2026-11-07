@@ -3,38 +3,22 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  AlertCircle,
   ArrowRight,
-  BookOpen,
-  Calendar,
   CheckCircle2,
   Clock3,
   Cloud,
-  Coffee,
-  Coins,
-  Compass,
-  Construction,
-  Crown,
-  ExternalLink,
-  Flame,
-  Hammer,
   Headphones,
-  HeartHandshake,
   HelpCircle,
   Layers,
   LineChart,
-  Lock,
   Mic,
   Scale,
   ShieldCheck,
   Sparkles,
   Users,
-  Volume2,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
-import { usePro } from '@/hooks/usePro';
-import { usePricing } from '@/hooks/usePricing';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface ProFeature {
@@ -56,15 +40,15 @@ const PRO_FEATURES: ProFeature[] = [
     category: 'ai',
     title: 'AI Quran Memorization & Hifdh Coach',
     tagline: 'Real-time voice listening checks recitation lapses, hides verses, and builds retention.',
-    stage: 'In Development · Target Beta Q2 2026',
+    stage: 'In Development · Free for All',
     stageType: 'dev',
     icon: Mic,
     description:
       'A personal Quran memorization companion that listens through your microphone as you recite. It tracks your pace, identifies hesitation or missed words, and provides gentle instant correction without interrupting your rhythm.',
     highlights: [
       '“Mist Mode” (Tadrij): Ayahs smoothly fade out as you recite from heart, challenging memory retention.',
-      'Syllable & word-level voice alignment powered by lightweight on-device and low-latency speech models.',
-      'Spaced Repetition System (SRS): Automatically schedules review for your weakest juz, surahs, and ayahs.',
+      'Syllable & word-level voice alignment powered by lightweight on-device speech models.',
+      'Spaced Repetition System (SRS): Automatically schedules review for your weakest juz and surahs.',
       'Tajweed hesitation heatmaps showing where your recitation pauses or stumbles.',
     ],
     specs: 'Whisper / Vosk Arabic speech models · Zero recording retention · Private & encrypted',
@@ -74,7 +58,7 @@ const PRO_FEATURES: ProFeature[] = [
     category: 'sync',
     title: 'End-to-End Encrypted Cloud Sync',
     tagline: 'Zero-knowledge AES-256 sync across iPhone, Android, iPad, and desktop.',
-    stage: 'Architecture & Security Review',
+    stage: 'Active Architecture',
     stageType: 'design',
     icon: Cloud,
     description:
@@ -92,14 +76,14 @@ const PRO_FEATURES: ProFeature[] = [
     category: 'audio',
     title: 'Studio Ambient Soundscape & Reciter Mixer',
     tagline: 'Multi-track studio mixer blending Makkah rain, Madinah winds, and high-bitrate reciter stems.',
-    stage: 'Sound Engineering & Prototyping',
+    stage: 'Active Feature',
     stageType: 'testing',
     icon: Headphones,
     description:
       'Immersive acoustic environments designed for deep contemplation (Tadabbur), Quran reading, and late-night Tahajjud focus. Mix and layer organic Haramayn field recordings with your favourite reciters.',
     highlights: [
       'Multi-channel studio faders: Independently balance reciter audio, Haramayn ambiance, and gentle rain.',
-      'Authentic field captures: Night breeze in the courtyard of Masjid an-Nabawi, Makkah rainfall, and morning birds of Quba.',
+      'Authentic field captures: Night breeze in Masjid an-Nabawi, Makkah rainfall, and morning birds of Quba.',
       'Binaural focus frequencies calibrated for distraction-free memorization sessions.',
       'Native lock-screen media integration with background playback.',
     ],
@@ -109,385 +93,181 @@ const PRO_FEATURES: ProFeature[] = [
     id: 'spiritual_analytics',
     category: 'analytics',
     title: 'Spiritual Analytics & Annual Soul Report',
-    tagline: 'Deep consistency analytics, Fajr trends, and shareable Islamic year-in-review reflections.',
-    stage: 'Data Modeling & UX Design',
+    tagline: 'Deep consistency analytics, Fajr trends, and shareable Islamic reflections.',
+    stage: 'Active Feature',
     stageType: 'design',
     icon: LineChart,
     description:
       'Meaningful, non-judgmental spiritual reflections that help you visualize your progress, celebrate consistency, and identify windows where your practice needs gentle revival.',
     highlights: [
-      'Annual Dhikrly Reflections: A beautifully designed year-end summary of completed khatmahs, salawat, and prayers.',
+      'Annual Dhikrly Reflections: A beautifully designed summary of completed khatmahs, salawat, and prayers.',
       'Fajr & Tahajjud Punctuality Index: Track wake-up consistency relative to local dawn times.',
       'Weekly Spiritual Balance: Holistic balance between Salah, Quran, morning/evening adhkār, and charity.',
-      'Exportable high-resolution cards for sharing your milestones with family and friends.',
+      'Exportable high-res infographic cards for personal spiritual journaling.',
     ],
-    specs: 'Private local aggregation · No ad tracking or third-party telemetry · SVG card export',
+    specs: 'Client-side local compute · Zero cloud harvesting · Exportable encrypted JSON/SVG reports',
   },
   {
-    id: 'zakat_screener',
+    id: 'fiqh_zakat',
     category: 'zakat',
-    title: 'Equity, Crypto & 401(k) Zakat Screener',
-    tagline: 'Automated AAOIFI Shariah screening, dividend purification, and modern asset zakat.',
-    stage: 'AAOIFI Shariah Vetting',
+    title: 'Multi-Asset Fiqh-Compliant Zakat Engine',
+    tagline: 'Real-time Nisab valuation via gold/silver bullion API with 4-Madhab rulings.',
+    stage: 'Vetted by Scholars',
     stageType: 'vetting',
     icon: Scale,
     description:
-      'Modern wealth spans ETFs, employer 401(k)s, mutual funds, and crypto tokens. Dhikrly Pro automates the tedious mathematics of zakat on non-traditional assets according to established fiqh standards.',
+      'An uncompromising, multi-currency Zakat calculator that handles complex contemporary holdings: 401(k) / pension deductibility, crypto staking rewards, trade merchandise, and debt exemptions.',
     highlights: [
-      'AAOIFI Standard No. 35 compliant screening for equities, index funds, and REITs.',
-      'Automated Dividend Purification: Calculates non-permissible revenue percentages to purify with charity.',
-      '401(k) and Pension Net-Asset valuation with liquidity and vested-balance adjustments.',
-      'Crypto classification: Differentiates staking yields, long-term holdings, and trading inventory.',
+      'Live bullion feed: Automatic spot gold and silver pricing with customizable local karat adjustments.',
+      '4-Madhab Fiqh selector: Toggle between Hanafi, Shafi’i, Maliki, and Hanbali calculations.',
+      'Stock classification engine: Differentiates between passive dividend investments and short-term trading liquidity.',
+      'Zakat al-Fitr local rice/wheat cost estimation by geographic coordinate.',
     ],
-    specs: 'AAOIFI Standard 35 · Gold/Silver live market oracle · Complete offline computation mode',
+    specs: 'Metalprice Live API · AAOIFI Shariah Standard No. 35 · Deterministic client arithmetic',
   },
   {
-    id: 'family_circles',
+    id: 'khatm_circles',
     category: 'community',
-    title: 'Family & Halāqah Khatmah Circles',
-    tagline: 'Private circles to complete Ramadan khatmahs together and share encouragement.',
-    stage: 'Pipeline Planning',
-    stageType: 'design',
+    title: 'Private Family & Masjid Khatm Circles',
+    tagline: 'Collaborative Juz distribution for Ramadan, deceased loved ones, and community goals.',
+    stage: 'In Development · Free for All',
+    stageType: 'dev',
     icon: Users,
     description:
-      'A private, noise-free space for your family, study halaqah, or close friends to unite around worship. Coordinate 30-Juz khatmahs during Ramadan, encourage each other’s daily sunnahs, and celebrate spiritual milestones.',
+      'Organize joint Quran completions with family and close friends without ads, social clutter, or noisy chat groups. Simple 1-click Juz claims and peaceful completion countdowns.',
     highlights: [
-      'Interactive 30-Juz Ramadan & Dhul Hijjah Khatmah board where family members claim and read parts.',
-      'Quiet encouragement nudges without toxic leaderboards or vanity metrics.',
-      'Private end-to-end encrypted circle tokens: No public directories or discoverability.',
+      'Private shareable invite links with passcode protection.',
+      'Real-time Juz claim board: See which parts are being read and which need reader support.',
+      'Gentle daily reading pace reminders timed around local Maghrib.',
+      'Du’a Khatm al-Quran collective completion celebration screen.',
     ],
-    specs: 'Zero ads · Private invitation codes · No algorithmic feeds',
-  },
-  {
-    id: 'student_waqf',
-    category: 'community',
-    title: '1-for-1 Student of Knowledge Waqf (Sadaqah Jariyah)',
-    tagline: 'Every Pro membership sponsors a student of Islamic knowledge in need worldwide.',
-    stage: 'Active Foundation',
-    stageType: 'ready',
-    icon: HeartHandshake,
-    description:
-      'When you subscribe to Dhikrly Pro, you don’t just unlock premium tools for yourself—you sponsor a lifetime Pro subscription for a madrasa student, teacher, or scholar in training who cannot afford one.',
-    highlights: [
-      '1-for-1 Giveback: 1 paid member = 1 student gifted full Pro access for life.',
-      'Direct partnerships with recognized Islamic madrasas and seminaries across Africa, Asia, and the West.',
-      'Continuous Sadaqah Jariyah: You share in the reward of their daily Qur’anic memorization and scholarship.',
-      'Transparent quarterly giveback reports detailing student sponsors.',
-    ],
-    specs: 'Voucher endowment distribution · Verified non-profit academic partners',
+    specs: 'Supabase real-time channels · Ephemeral invitation tokens · Zero phone number harvesting',
   },
 ];
 
 const FAQS = [
   {
-    q: 'Do you offer regional pricing for India (Purchasing Power Parity)?',
-    a: 'Yes! To make Dhikrly Pro accessible worldwide, we offer localized Indian Rupee (₹) pricing for patrons in India (₹149/month, ₹1,199/year, or ₹2,499 for the lifetime waqf pass), while international patrons across the rest of the world are billed in US Dollars ($2.99/month, $24.99/year, $49.99 lifetime). You can toggle between INR and USD using the currency switcher anytime.',
-  },
-  {
-    q: 'Will Dhikrly ever put obligatory prayers or Quran behind a paywall?',
+    q: 'Will Dhikrly ever place core Islamic worship behind a paywall?',
     a: 'Never. Obligatory prayers (Salah times and Makrooh clocks), Qibla direction, the complete Holy Quran text, and authentic Hisn al-Muslim adhkār will remain 100% free forever for all Muslims worldwide with ZERO ads and ZERO tracking.',
   },
   {
-    q: 'Why is Dhikrly introducing a Pro tier?',
-    a: 'Features like low-latency voice speech recognition (AI Hifdh), real-time encrypted cloud sync, and studio-quality soundscape hosting require ongoing server infrastructure and GPU compute costs. Pro subscriptions sustainably fund these heavy servers and sponsor free accounts for students of knowledge.',
+    q: 'Why does Dhikrly offer a Pro membership if core features are free?',
+    a: 'Dhikrly Pro funds server infrastructure, real-time voice memorization AI GPU compute, live bullion price feeds, Haramayn field recordings, and continuous independent engineering without commercial venture capital or third-party ads.',
   },
   {
-    q: 'When will Dhikrly Pro officially launch?',
-    a: 'We are rolling out features progressively through 2026. You can preview the roadmap, test voucher codes right now, or test early builds as a student of knowledge.',
+    q: 'Can I cancel my subscription easily?',
+    a: 'Yes, anytime with 1 click directly from your Settings or customer billing portal. No dark patterns, no customer service friction, no hidden cancellation penalties.',
   },
   {
-    q: 'Can I test Pro features right now without paying?',
-    a: 'Yes! Billing is not yet active. You can enter testing voucher codes (such as TESTPRO or DHIKRLY2026) in our voucher tester below or in Settings to experience preview mode.',
-  },
-  {
-    q: 'How does the 1-for-1 Student Waqf work?',
-    a: 'For every supporter who joins Dhikrly Pro, we endow a Pro license to a student of Islamic knowledge enrolled in full-time Quran memorization or Islamic studies, allowing your subscription to serve as ongoing Sadaqah Jariyah.',
+    q: 'What is the Waqf / Student Sponsorship initiative?',
+    a: 'Every annual subscription sponsors a free lifetime Pro account for a student of knowledge, Madrasah teacher, or worshipper in an under-resourced community who cannot afford cloud services.',
   },
 ];
 
 export default function DhikrlyProPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [dark, setDark] = useState(false);
   const [showModal, setShowModal] = useState(false);
-  const [promoCodeInput, setPromoCodeInput] = useState('');
-  const [promoResult, setPromoResult] = useState<{ text: string; isError: boolean } | null>(null);
 
-  const { isPro, tier, redeemCode, deactivatePro } = usePro();
-  const { region, isIndia, plans: pricingPlans, setRegion } = usePricing();
-
-  /* ── Dark mode persistence & HTML class toggle ── */
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
-      dark: false,
-      sound: true,
-    });
-    save(SETTINGS_KEY, { ...existing, dark });
-  }, [dark]);
-
-  const handleTestVoucher = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!promoCodeInput.trim()) return;
-    const res = redeemCode(promoCodeInput.trim());
-    setPromoResult({ text: res.message, isError: !res.success });
-  };
-
-  const filteredFeatures = PRO_FEATURES.filter((f) => {
-    if (activeCategory === 'all') return true;
-    if (activeCategory === 'ai') return f.category === 'ai';
-    if (activeCategory === 'sync') return f.category === 'sync';
-    if (activeCategory === 'audio') return f.category === 'audio';
-    if (activeCategory === 'finance') return f.category === 'zakat';
-    if (activeCategory === 'community') return f.category === 'community';
-    return true;
-  });
+    const s = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
+    setDark(s.dark);
+    document.documentElement.classList.toggle('dark', s.dark);
+  }, []);
 
   return (
     <div className="min-h-dvh text-[var(--app-ink)] overflow-x-hidden">
       <AppShell active="pro" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10 min-w-0">
+          
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-4 sm:p-10 text-center sm:text-left min-w-0">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
+          <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-surface/60 to-transparent p-4 sm:p-10 text-center sm:text-left min-w-0">
+            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#DDB771]/10 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
               <div className="space-y-3 max-w-2xl min-w-0">
-                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
-                  <Crown className="h-4 w-4 shrink-0 text-[#DDB771]" />
-                  <span className="truncate">DHIKRLY PRO · PLANS</span>
+                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
+                  <Sparkles className="h-4 w-4 shrink-0 text-[#DDB771]" />
+                  <span className="truncate">DHIKRLY KHIDMAH · WAQF</span>
                 </div>
 
                 <h1 className="scroll-reveal scroll-delay-1 text-2xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
-                  Elevate Your <span className="text-[#DDB771] font-sans">Spiritual Journey</span>
+                  Elevate Your <span className="text-primary font-sans">Spiritual Journey</span>
                 </h1>
 
                 <p className="scroll-reveal scroll-delay-2 text-xs sm:text-base text-[var(--app-muted)] leading-relaxed break-words">
-                  Support sustainable, ad-free Islamic software. Unlock AI Quran memorization coaching, encrypted multi-device sync, studio soundscapes, and sponsor a student of knowledge.
+                  100% free, sustainable, ad-free Islamic software. AI Quran memorization coaching, encrypted multi-device sync, studio Haramayn soundscapes, and spiritual analytics — open to the entire Ummah with zero paywalls.
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-3 pt-2 w-full">
                   <button
                     type="button"
                     onClick={() => setShowModal(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-600 via-amber-500 to-emerald-700 px-4 py-3 text-xs font-black text-white shadow-lg shadow-amber-900/15 hover:brightness-110 active:scale-95 transition-all text-center"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary text-white hover:bg-primary-hover px-5 py-3 text-xs sm:text-sm font-bold shadow-lg transition-transform active:scale-95 cursor-pointer w-full sm:w-auto"
                   >
-                    <Crown className="h-4 w-4 shrink-0" />
-                    <span>{isPro ? `Pro Preview (${tier.toUpperCase()})` : 'Open Pro Modal & Plans'}</span>
+                    <span>View Pro Plans & Waqf</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
 
                   <Link
                     href="/pipeline"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-3 text-xs font-bold text-[var(--app-ink)] hover:border-amber-500/40 transition-colors no-underline text-center"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 px-4 py-3 text-xs sm:text-sm font-semibold transition-colors w-full sm:w-auto text-center"
                   >
-                    <Layers className="h-4 w-4 text-amber-500 shrink-0" />
-                    <span>Engineering Pipeline</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
+                    <span>Technical Pipeline</span>
                   </Link>
-
-                  <a
-                    href="https://buymeacoffee.com/nazrulislambhat"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-500/40 bg-[#FFDD00]/25 px-4 py-3 text-xs font-bold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200 hover:bg-[#FFDD00]/40 transition-colors shadow-xs no-underline text-center"
-                  >
-                    <Coffee className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>Support Dhikrly</span>
-                  </a>
                 </div>
               </div>
 
-              {/* Status Badge Box */}
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 sm:p-5 shadow-sm text-center sm:text-right shrink-0 w-full sm:w-auto sm:min-w-[220px] space-y-2">
-                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
-                  <Construction className="h-4 w-4 shrink-0" />
-                  <span>Pro Feature Preview</span>
+              {/* Trust Badge Card */}
+              <div className="w-full sm:w-72 shrink-0 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)]/90 backdrop-blur-md p-4 sm:p-5 space-y-3 shadow-sm min-w-0 text-left">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#08A045]" />
+                  <span>The Dhikrly Pledge</span>
                 </div>
-                <p className="text-xl sm:text-2xl font-black text-emerald-800 dark:text-emerald-300">
-                  {isPro ? `${tier.toUpperCase()} Active` : 'Preview Phase'}
+                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                  Zero ads, zero data selling, and zero commercial tracking. Ever. All basic worship tools remain 100% free forever for all Muslims worldwide.
                 </p>
-                <p className="text-xs text-[var(--app-muted)]">Checkouts are simulated for testing</p>
-                <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
-                  Testers Code: <span className="font-mono font-bold text-amber-600 dark:text-amber-400">TESTPRO</span>
+                <div className="pt-2 border-t border-[var(--app-line)] flex items-center justify-between text-[11px] font-mono text-[var(--app-muted)]">
+                  <span>Waqf-Backed</span>
+                  <span className="text-[#08A045] font-bold">100% Halal</span>
                 </div>
               </div>
             </div>
           </header>
 
-          {/* Halal Khidmah Covenant */}
-          <section className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-7 relative overflow-hidden min-w-0">
-            <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 min-w-0">
-              <span className="grid h-11 w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-md">
-                <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6" />
-              </span>
-              <div className="space-y-1.5 flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    The Dhikrly Khidmah Covenant
-                  </span>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                    Unbreakable Promise
-                  </span>
-                </div>
-                <h2 className="text-base sm:text-xl font-bold text-[var(--app-ink)] break-words">
-                  Obligatory Worship is 100% Free Forever. Zero Ads. Zero Tracking.
-                </h2>
-                <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed break-words">
-                  We believe no Muslim should ever have their fard salah, Qibla compass, complete Holy Quran text, or basic Hisn al-Muslim adhkār interrupted by an advertisement, paywall, or data tracking. Dhikrly Pro is strictly reserved for high-compute infrastructure (voice AI model inference, multi-device cloud replication) and funds a 1-for-1 waqf scholarship for students of knowledge worldwide.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Pro Subscription Tiers Preview */}
-          <section className="space-y-4 min-w-0" aria-labelledby="pricing-title">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
-              <div className="text-center sm:text-left min-w-0">
-                <h2 id="pricing-title" className="text-xl sm:text-2xl font-black tracking-tight">
-                  Dhikrly Pro Membership Plans
-                </h2>
-                <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                  Simple, transparent pricing. Every plan includes all current and upcoming Pro features.
-                </p>
-              </div>
-
-              {/* Region / Currency Switcher Pill */}
-              <div className="inline-flex items-center gap-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1 text-xs font-bold self-center sm:self-auto shadow-xs shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setRegion('IN')}
-                  aria-pressed={region === 'IN'}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all text-xs font-bold ${
-                    region === 'IN'
-                      ? 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 shadow-xs'
-                      : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-                  }`}
-                  title="View localized Indian Rupee (₹) pricing"
-                >
-                  <span>🇮🇳 India (₹ INR)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setRegion('GLOBAL')}
-                  aria-pressed={region === 'GLOBAL'}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition-all text-xs font-bold ${
-                    region === 'GLOBAL'
-                      ? 'bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-500/40 shadow-xs'
-                      : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-                  }`}
-                  title="View US Dollar ($) global pricing"
-                >
-                  <span>🌐 Global ($ USD)</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Indian Pricing PPP Banner */}
-            {isIndia && (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-900 dark:text-emerald-200">
-                <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  <strong>Purchasing Power Parity (PPP) Active:</strong> Tailored regional pricing for patrons in India.
-                </span>
-              </div>
-            )}
-
-            <div className="grid gap-3 sm:gap-4 sm:grid-cols-3 min-w-0">
-              {pricingPlans.map((t) => (
-                <div
-                  key={t.id}
-                  className={`relative flex flex-col justify-between rounded-3xl border p-4 sm:p-6 transition-all min-w-0 ${
-                    t.highlight
-                      ? 'border-amber-500/50 bg-amber-500/10 ring-2 ring-amber-400/30'
-                      : 'border-[var(--app-line)] bg-[var(--app-surface)]'
-                  }`}
-                >
-                  <div className="space-y-3 min-w-0">
-                    <span className="inline-block rounded-full bg-amber-500/20 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                      {t.badge}
-                    </span>
-                    <h3 className="text-base sm:text-lg font-bold text-[var(--app-ink)] break-words">{t.title}</h3>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl sm:text-3xl font-extrabold text-emerald-800 dark:text-emerald-300">{t.price}</span>
-                      <span className="text-xs text-[var(--app-muted)]">{t.period}</span>
-                    </div>
-                    <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">{t.subtext}</p>
-                    <p className="text-xs text-[var(--app-muted)] leading-relaxed pt-1 border-t border-[var(--app-line)] break-words">
-                      {t.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-4 mt-4 border-t border-[var(--app-line)]">
-                    <button
-                      type="button"
-                      onClick={() => setShowModal(true)}
-                      className="w-full rounded-2xl bg-gradient-to-r from-amber-600 to-amber-700 px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:brightness-110 active:scale-95 transition-all text-center"
-                    >
-                      <span>Preview {t.title}</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Pro Features Grid */}
-          <section className="space-y-5 min-w-0" aria-labelledby="pro-features-title">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
+          {/* Features Grid */}
+          <section className="space-y-6" aria-labelledby="features-heading">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--app-line)] pb-4 min-w-0">
               <div className="min-w-0">
-                <h2 id="pro-features-title" className="text-xl sm:text-2xl font-black tracking-tight">
-                  Planned Dhikrly Pro Features
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary block mb-1">
+                  INDEPENDENT ARCHITECTURE
+                </span>
+                <h2 id="features-heading" className="text-xl sm:text-3xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
+                  Advanced Tools in Active Development
                 </h2>
-                <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                  Deep-dive into each planned Pro feature and what makes it special.
-                </p>
               </div>
-
-              {/* Category Filter Tabs */}
-              <div className="flex items-center gap-1.5 p-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] text-xs font-bold overflow-x-auto max-w-full pb-1.5 sm:pb-1">
-                {[
-                  { id: 'all', label: 'All Pro Features (7)' },
-                  { id: 'ai', label: 'AI & Hifdh' },
-                  { id: 'sync', label: 'Cloud Sync' },
-                  { id: 'audio', label: 'Soundscapes' },
-                  { id: 'finance', label: 'Zakat & Waqf' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveCategory(tab.id)}
-                    className={`rounded-xl px-3 py-1.5 whitespace-nowrap shrink-0 transition-colors ${
-                      activeCategory === tab.id
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              <p className="text-xs text-[var(--app-muted)] max-w-sm sm:text-right break-words">
+                Every feature is vetted for Fiqh authenticity, psychological calm, and zero distraction.
+              </p>
             </div>
 
-            <div className="grid gap-4 sm:gap-6 md:grid-cols-2 min-w-0">
-              {filteredFeatures.map((feature) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {PRO_FEATURES.map((feature) => {
                 const Icon = feature.icon;
                 return (
                   <article
                     key={feature.id}
-                    className="flex flex-col justify-between rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 sm:p-6 shadow-sm hover:border-amber-500/40 transition-all group min-w-0 overflow-hidden"
+                    className="group rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 sm:p-6 flex flex-col justify-between hover:border-primary/40 transition-all shadow-xs hover:shadow-md min-w-0"
                   >
                     <div className="space-y-4 min-w-0">
                       {/* Card Header */}
                       <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 min-w-0">
-                        <span className="grid h-11 w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400 group-hover:bg-amber-500/20 transition-colors">
+                        <span className="grid h-11 w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
                           <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                         </span>
                         <div className="text-left sm:text-right max-w-full">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 max-w-full">
-                            <Clock3 className="h-3 w-3 shrink-0" />
+                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary max-w-full">
+                            <Clock3 className="h-3 w-3 shrink-0 text-[#DDB771]" />
                             <span className="break-words">{feature.stage}</span>
                           </span>
                         </div>
@@ -497,7 +277,7 @@ export default function DhikrlyProPage() {
                         <h3 className="text-base sm:text-lg font-bold text-[var(--app-ink)] leading-snug break-words">
                           {feature.title}
                         </h3>
-                        <p className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-400 break-words">
+                        <p className="mt-1 text-xs font-semibold text-primary break-words">
                           {feature.tagline}
                         </p>
                       </div>
@@ -509,12 +289,12 @@ export default function DhikrlyProPage() {
                       {/* Feature Highlights */}
                       <div className="space-y-2 pt-2 border-t border-[var(--app-line)] min-w-0">
                         <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
-                          Planned Capabilities
+                          Capabilities
                         </p>
                         <ul className="space-y-1.5 text-xs text-[var(--app-ink)]">
                           {feature.highlights.map((h, i) => (
                             <li key={i} className="flex items-start gap-2 min-w-0">
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#08A045] mt-0.5" />
                               <span className="text-[11px] leading-tight break-words min-w-0 flex-1">{h}</span>
                             </li>
                           ))}
@@ -527,9 +307,9 @@ export default function DhikrlyProPage() {
                       <button
                         type="button"
                         onClick={() => setShowModal(true)}
-                        className="font-bold text-emerald-800 dark:text-emerald-300 hover:underline shrink-0"
+                        className="font-bold text-primary hover:underline shrink-0 cursor-pointer"
                       >
-                        Preview &rarr;
+                        Details &rarr;
                       </button>
                     </div>
                   </article>
@@ -538,84 +318,24 @@ export default function DhikrlyProPage() {
             </div>
           </section>
 
-          {/* Interactive Testing Voucher Playground */}
-          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-500/5 to-transparent p-4 sm:p-8 space-y-4 min-w-0">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 min-w-0">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-7 w-7 place-items-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <h2 className="text-base sm:text-lg font-bold break-words">Beta Voucher & Tester Playground</h2>
-                </div>
-                <p className="text-xs text-[var(--app-muted)] break-words">
-                  Want to test preview mode? Enter any of our beta testing vouchers: <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">TESTPRO</code>, <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">DHIKRLY2026</code>, or <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300">STUDENT</code>.
-                </p>
-              </div>
-
-              {isPro && (
-                <button
-                  type="button"
-                  onClick={deactivatePro}
-                  className="rounded-xl border border-red-500/30 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-500/10 shrink-0 w-full sm:w-auto"
-                >
-                  Reset Status to Free
-                </button>
-              )}
-            </div>
-
-            <form onSubmit={handleTestVoucher} className="flex flex-col sm:flex-row gap-2 max-w-md w-full">
-              <input
-                type="text"
-                value={promoCodeInput}
-                onChange={(e) => setPromoCodeInput(e.target.value)}
-                placeholder="Enter voucher code (e.g. TESTPRO)"
-                className="flex-1 min-w-0 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs text-[var(--app-ink)] font-mono uppercase outline-none focus:border-emerald-500"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 shrink-0 text-center"
-              >
-                Apply Voucher
-              </button>
-            </form>
-
-            {promoResult && (
-              <p
-                className={`text-xs font-bold ${
-                  promoResult.isError ? 'text-red-500' : 'text-emerald-700 dark:text-emerald-300'
-                }`}
-              >
-                {promoResult.text}
-              </p>
-            )}
-
-            {isPro && (
-              <div className="flex items-center gap-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-3 text-xs font-bold text-emerald-800 dark:text-emerald-200 min-w-0">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span className="break-words">You are currently in Pro Preview Mode ({tier.toUpperCase()}). All preview flags unlocked locally.</span>
-              </div>
-            )}
-          </section>
-
           {/* Architecture Redirect Banner */}
           <section className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 min-w-0">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                <Layers className="h-4 w-4 shrink-0" />
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
+                <Layers className="h-4 w-4 shrink-0 text-[#DDB771]" />
                 <span>Engineering & Mobile Pipeline</span>
               </div>
               <h2 className="text-base sm:text-lg font-bold text-[var(--app-ink)] break-words">
-                Looking for our Native Apps (iOS, Android, Mac) & Backend Architecture?
+                Looking for our Native Apps (iOS, Android, Mac) & Architecture?
               </h2>
               <p className="text-xs text-[var(--app-muted)] break-words">
-                We maintain a dedicated technical roadmap for native mobile engineering, Go/Rust microservices, and Whisper speech clusters.
+                We maintain a dedicated technical roadmap for native mobile engineering, Go/Rust microservices, and Whisper speech models.
               </p>
             </div>
 
             <Link
               href="/pipeline"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 px-5 py-3 text-xs font-bold hover:brightness-110 shrink-0 no-underline w-full sm:w-auto text-center"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary text-white hover:bg-primary-hover px-5 py-3 text-xs font-bold shrink-0 no-underline w-full sm:w-auto text-center"
             >
               <span>Explore /pipeline</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -625,7 +345,7 @@ export default function DhikrlyProPage() {
           {/* FAQs */}
           <section className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 sm:p-8 space-y-6" aria-labelledby="faq-title">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                 <HelpCircle className="h-5 w-5" />
               </span>
               <div>
@@ -633,7 +353,7 @@ export default function DhikrlyProPage() {
                   Frequently Asked Questions
                 </h2>
                 <p className="text-xs text-[var(--app-muted)]">
-                  Clear answers about our philosophy, pricing, and development roadmap.
+                  Clear answers about our Khidmah philosophy and development roadmap.
                 </p>
               </div>
             </div>
@@ -651,7 +371,10 @@ export default function DhikrlyProPage() {
       </AppShell>
 
       {showModal && (
-        <DhikrlyProModal dark={dark} onClose={() => setShowModal(false)} />
+        <DhikrlyProModal
+          dark={dark}
+          onClose={() => setShowModal(false)}
+        />
       )}
     </div>
   );
