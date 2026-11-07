@@ -478,7 +478,7 @@ export default function DownloadPage() {
                     </span>
                     <span className="rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide flex items-center gap-1">
                       <Download className="h-3 w-3" />
-                      v2.4.3 • .dmg
+                      v2.4.4 • .dmg
                     </span>
                   </div>
 

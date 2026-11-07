@@ -186,12 +186,7 @@ export default function LandingPage() {
             >
               Qur’an
             </Link>
-            <Link
-              href="/tracker"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Tracker
-            </Link>
+            
             <Link
               href="/download"
               className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
@@ -759,13 +754,7 @@ export default function LandingPage() {
                 <p className="text-xs text-muted mt-2 leading-relaxed">
                   No gamification badges, no notifications spam, no vanity metrics. Built to help you remember Allah with tranquility and presence of heart (Khushū‘).
                 </p>
-                <Link
-                  href="/tracker"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-4 hover:underline group-hover:text-primary-hover"
-                >
-                  <span>View daily tracker</span>
-                  <ArrowRight className="h-3 w-3 arrow-nudge" />
-                </Link>
+                
               </div>
             </div>
           </div>
@@ -838,11 +827,17 @@ export default function LandingPage() {
       {/* ── Minimal Footer ── */}
       <footer className="border-t border-border py-8 text-xs text-muted bg-surface/50">
         <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-ink font-display lowercase">dhikrly</span>
-            <span>·</span>
-            <span>100% Free & Open-Source</span>
-          </div>
+          <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
+            <span className="grid h-6 w-6 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
+              ذ
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
+                dhikrly
+              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            </span>
+          </Link>
 
           <div className="flex items-center gap-4">
             <Link href="/about" className="hover:text-ink transition">

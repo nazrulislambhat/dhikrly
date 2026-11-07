@@ -10,7 +10,6 @@ const STATIC_ASSETS = [
   '/salah',
   '/quran',
   '/tasbeeh',
-  '/tracker',
   '/settings',
   '/manifest.json',
   '/icon-192.png',
