@@ -335,20 +335,6 @@ export default function AppShell({
             </span>
           </Link>
 
-          {/* Quick Search Trigger (Cmd+K) */}
-          <button
-            type="button"
-            onClick={() => setShowCommandPalette(true)}
-            className="hidden lg:flex items-center gap-2 rounded-[4px] border border-border bg-surface text-muted hover:text-ink px-2.5 py-1 text-xs font-medium transition-all hover:border-primary/40 cursor-pointer whitespace-nowrap shrink-0 btn-interactive"
-            title="Search tools, prayers and duas (Cmd+K)"
-          >
-            <Search className="h-3 w-3 text-muted" />
-            <span>Search</span>
-            <span className="inline-flex items-center gap-0.5 rounded-[2px] border border-border/80 px-1 py-0.2 text-[9px] font-mono text-muted">
-              <Command className="h-2 w-2" />K
-            </span>
-          </button>
-
           {/* Main 4 Navigation Tabs */}
           <nav
             className="flex items-center gap-1 py-1 shrink-0"
@@ -414,10 +400,13 @@ export default function AppShell({
                         setDesktopDropdownOpen(false);
                         setShowCommandPalette(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-[4px] border border-border px-2.5 py-1 text-[11px] font-medium text-muted hover:text-ink"
+                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-border px-2.5 py-1 text-[11px] font-medium text-muted hover:text-ink hover:border-primary/40 transition-colors cursor-pointer"
                     >
                       <Search className="h-3 w-3" />
                       <span>Search All</span>
+                      <span className="inline-flex items-center gap-0.5 rounded-[2px] border border-border/80 px-1 py-0.2 text-[9px] font-mono text-muted">
+                        <Command className="h-2 w-2" />K
+                      </span>
                     </button>
                   </div>
 
