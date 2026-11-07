@@ -1,48 +1,33 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   ArrowRight,
-  Check,
   CheckCircle2,
-  Cloud,
-  Construction,
-  Crown,
-  Headphones,
+  Coffee,
+  Cpu,
+  Globe,
+  Heart,
   HeartHandshake,
-  LineChart,
-  Lock,
-  Mic,
-  Scale,
+  Server,
   ShieldCheck,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
-import { usePro } from '@/hooks/usePro';
-import { usePricing } from '@/hooks/usePricing';
-import type { ProTier } from '@/lib/proStorage';
+import { PRO_FEATURES } from '@/lib/proStorage';
 
 interface DhikrlyProModalProps {
   dark: boolean;
   onClose: () => void;
-  defaultPlan?: 'annual' | 'monthly' | 'lifetime';
+  defaultPlan?: string;
+  initialSessionId?: string;
 }
 
 export default function DhikrlyProModal({
   dark,
   onClose,
-  defaultPlan = 'annual',
 }: DhikrlyProModalProps) {
-  const { isPro, tier: activeTier, activateTier, deactivatePro, redeemCode } = usePro();
-  const { region, isIndia, getPlan, setRegion } = usePricing();
-  const [selectedPlan, setSelectedPlan] = useState<'annual' | 'monthly' | 'lifetime'>(defaultPlan);
-  const [promoInput, setPromoInput] = useState('');
-  const [promoMessage, setPromoMessage] = useState<{ text: string; isError: boolean } | null>(null);
-  const [showPromoField, setShowPromoField] = useState(false);
-  const [isActivating, setIsActivating] = useState(false);
-
   // Close with Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -52,425 +37,244 @@ export default function DhikrlyProModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  const handleActivate = () => {
-    setIsActivating(true);
-    setTimeout(() => {
-      activateTier(selectedPlan as ProTier);
-      setIsActivating(false);
-      onClose();
-    }, 600);
-  };
-
-  const handleRedeem = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!promoInput.trim()) return;
-    const res = redeemCode(promoInput);
-    setPromoMessage({ text: res.message, isError: !res.success });
-    if (res.success) {
-      setTimeout(() => {
-        onClose();
-      }, 1200);
-    }
-  };
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="pro-modal-title"
+      aria-labelledby="donations-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
     >
       <div
         className={`relative w-full max-w-2xl max-h-[94vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden min-w-0 ${
           dark
-            ? 'bg-[#12221d] border-amber-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
-            : 'bg-white border-amber-500/30 text-stone-900 shadow-2xl'
+            ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
+            : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
         }`}
       >
-        {/* Top Decorative Banner with Islamic Arch Effect */}
-        <div className="relative bg-gradient-to-r from-emerald-900 via-[#133c30] to-emerald-950 px-4 py-5 sm:px-8 sm:py-8 text-white overflow-hidden shrink-0">
-          <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-amber-400/15 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none" />
+        {/* Top Decorative Banner */}
+        <div className="relative bg-gradient-to-r from-emerald-950 via-[#133c30] to-emerald-900 px-4 py-5 sm:px-8 sm:py-7 text-white overflow-hidden shrink-0">
+          <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
 
           {/* Close Button */}
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="absolute top-3.5 right-3.5 grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors"
+            className="absolute top-3.5 right-3.5 grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="flex items-center gap-2 mb-2 pr-8 sm:pr-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
-              <Crown className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 shrink-0" />
-              <span>Dhikrly Pro Membership</span>
+              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 shrink-0" />
+              <span>We Work On Donations · 100% Free Waqf</span>
             </span>
-            {isPro && (
-              <span className="rounded-full bg-emerald-500/30 border border-emerald-400/40 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-emerald-200">
-                Active · {activeTier.toUpperCase()}
-              </span>
-            )}
           </div>
 
-          <h2 id="pro-modal-title" className="font-serif text-xl sm:text-3xl font-extrabold tracking-tight text-amber-100 break-words pr-8 sm:pr-0">
-            Elevate Your Daily Spiritual Connection
+          <h2
+            id="donations-modal-title"
+            className="font-serif text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-100 break-words pr-8 sm:pr-0"
+          >
+            We Work On Donations
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-stone-200/90 max-w-xl leading-relaxed break-words">
-            Unlock AI Quran memorization coaching, encrypted multi-device cloud backup, studio soundscapes, and sponsor a student of knowledge.
+            Dhikrly is 100% free with no paywalls or ads. We are currently paying out of pocket for all infrastructure. It would be much easier if you donate to keep everything free.
           </p>
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-7 space-y-5 min-w-0">
-          {/* Under Active Development Banner */}
-          <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 sm:p-4 text-xs transition-all min-w-0">
-            <div className="flex items-start gap-2.5 sm:gap-3 min-w-0">
-              <span className="grid h-8 w-8 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400">
-                <Construction className="h-4 w-4 sm:h-5 sm:w-5" />
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 min-w-0">
+          {/* Honest Reality Card: Paying Out of Pocket */}
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 sm:p-5 text-xs transition-all min-w-0 space-y-3">
+            <div className="flex items-start gap-3 min-w-0">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                <HeartHandshake className="h-5 w-5" />
               </span>
               <div className="flex-1 space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="font-extrabold text-amber-900 dark:text-amber-200 text-xs sm:text-sm">
-                    Dhikrly Pro is Under Active Development
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-extrabold text-amber-950 dark:text-amber-200 text-sm">
+                    We Are Paying Out of Pocket for Everything
                   </span>
-                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                    Pipeline Preview
+                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                    Community Sustained
                   </span>
                 </div>
-                <p className="text-[11px] text-[var(--app-muted)] leading-relaxed break-words">
-                  These features are currently in development and not yet live. Payments and billing are disabled during this phase. You can explore the full roadmap and pipeline at <strong className="text-[var(--app-ink)]">/pro</strong>, or test early access preview mode with voucher code <code className="font-mono font-bold text-emerald-800 dark:text-emerald-300 bg-black/5 dark:bg-white/10 px-1 py-0.5 rounded">TESTPRO</code>.
+                <p className="text-xs text-stone-800 dark:text-stone-200 leading-relaxed break-words">
+                  Right now, <strong>we are paying out of our own pocket for everything</strong> — cloud server hosting, encrypted database sync, AI speech recognition models for Quran Hifdh recitation checking, and high-bitrate Haramayn audio streams.
                 </p>
-                <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                  <Link
-                    href="/pro"
-                    onClick={onClose}
-                    className="inline-flex items-center gap-1 font-bold text-emerald-800 dark:text-emerald-300 hover:underline break-words"
-                  >
-                    <span>Upcoming features on /pro</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
-                  </Link>
-                  <span className="text-[var(--app-muted)] text-[10px]">·</span>
-                  <Link
-                    href="/pipeline"
-                    onClick={onClose}
-                    className="inline-flex items-center gap-1 font-semibold text-amber-700 dark:text-amber-300 hover:underline"
-                  >
-                    <span>Engineering Pipeline</span>
-                    <ArrowRight className="h-3 w-3 shrink-0" />
-                  </Link>
-                </div>
               </div>
             </div>
-          </div>
 
-          {/* Plan Selector Cards */}
-          <div className="min-w-0">
-            <div className="flex items-center justify-between mb-3 min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Select Your Membership Plan
+            {/* Why your donation matters */}
+            <div className="rounded-xl border border-amber-600/20 bg-amber-50/70 dark:bg-black/30 p-3.5 space-y-2 text-stone-800 dark:text-stone-200">
+              <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300 text-xs">
+                <Heart className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 fill-amber-500/30" />
+                <span>It Would Be Easier If You Donate</span>
+              </div>
+              <p className="text-[11px] leading-relaxed break-words">
+                It would be so much easier if you donate. Every voluntary contribution helps cover these ongoing monthly server and compute bills so we don&apos;t have to carry the financial burden all on our own.
               </p>
-              <div className="inline-flex items-center gap-1 rounded-xl border border-[var(--app-line)] bg-stone-100 dark:bg-white/5 p-0.5 text-[11px] font-bold shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setRegion('IN')}
-                  aria-pressed={region === 'IN'}
-                  className={`rounded-lg px-2 py-0.5 transition-colors ${
-                    region === 'IN'
-                      ? 'bg-amber-500/20 text-amber-900 dark:text-amber-300 font-extrabold shadow-xs'
-                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
-                  }`}
-                  title="Switch to Indian Rupee (₹) pricing"
-                >
-                  🇮🇳 INR (₹)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRegion('GLOBAL')}
-                  aria-pressed={region === 'GLOBAL'}
-                  className={`rounded-lg px-2 py-0.5 transition-colors ${
-                    region === 'GLOBAL'
-                      ? 'bg-amber-500/20 text-amber-900 dark:text-amber-300 font-extrabold shadow-xs'
-                      : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
-                  }`}
-                  title="Switch to US Dollar ($) pricing"
-                >
-                  🌐 USD ($)
-                </button>
-              </div>
+              <p className="text-[11px] leading-relaxed break-words border-t border-amber-500/20 pt-2 font-medium">
+                <strong>Why donate?</strong> Your support directly <strong>prevents us from having to put up a subscription modal</strong>. We want to keep Dhikrly 100% free forever for the entire Ummah. However, if server bills outgrow what we can personally pay out of pocket in the future, we may be forced to introduce a subscription model. Donating today prevents that from happening and keeps every feature free for all believers.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 min-w-0">
-              {/* Annual Plan (Most Popular) */}
-              <button
-                type="button"
-                onClick={() => setSelectedPlan('annual')}
-                className={`relative flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 text-left transition-all min-w-0 overflow-hidden ${
-                  selectedPlan === 'annual'
-                    ? 'border-amber-500 bg-amber-500/10 ring-2 ring-amber-400/40'
-                    : dark
-                      ? 'border-white/10 bg-white/[0.03] hover:border-white/20'
-                      : 'border-stone-200 bg-stone-50/70 hover:border-stone-300'
-                }`}
+            {/* Prominent Donation CTA */}
+            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+              <a
+                href="https://buymeacoffee.com/nazrulislambhat"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/50 bg-[#FFDD00] hover:bg-[#ffe533] px-5 py-2.5 text-xs font-black text-stone-950 shadow-md transition-all active:scale-95 no-underline cursor-pointer"
               >
-                <span className="absolute -top-1.5 right-3 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-2 py-0.5 text-[9px] font-extrabold text-stone-950 uppercase tracking-wider shadow-sm shrink-0">
-                  7-Day Free Trial
-                </span>
-
-                <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[var(--app-ink)] break-words">Annual Pro</h3>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Save 30% yearly</p>
-                </div>
-
-                <div className="mt-3 min-w-0">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">
-                      {getPlan('annual').price}
-                    </span>
-                    <span className="text-xs text-stone-500 dark:text-stone-400">
-                      {getPlan('annual').period}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold mt-0.5">
-                    {getPlan('annual').subtext}
-                  </p>
-                </div>
-              </button>
-
-              {/* Monthly Plan */}
-              <button
-                type="button"
-                onClick={() => setSelectedPlan('monthly')}
-                className={`flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 text-left transition-all min-w-0 overflow-hidden ${
-                  selectedPlan === 'monthly'
-                    ? 'border-amber-500 bg-amber-500/10 ring-2 ring-amber-400/40'
-                    : dark
-                      ? 'border-white/10 bg-white/[0.03] hover:border-white/20'
-                      : 'border-stone-200 bg-stone-50/70 hover:border-stone-300'
-                }`}
-              >
-                <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-[var(--app-ink)] break-words">Monthly Pro</h3>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Flexibility, cancel anytime</p>
-                </div>
-
-                <div className="mt-3 min-w-0">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-extrabold text-emerald-800 dark:text-emerald-300">
-                      {getPlan('monthly').price}
-                    </span>
-                    <span className="text-xs text-stone-500 dark:text-stone-400">
-                      {getPlan('monthly').period}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-stone-400 mt-0.5">
-                    {getPlan('monthly').subtext}
-                  </p>
-                </div>
-              </button>
-
-              {/* Lifetime / Waqf Supporter */}
-              <button
-                type="button"
-                onClick={() => setSelectedPlan('lifetime')}
-                className={`flex flex-col justify-between rounded-2xl border p-3.5 sm:p-4 text-left transition-all min-w-0 overflow-hidden ${
-                  selectedPlan === 'lifetime'
-                    ? 'border-amber-500 bg-amber-500/10 ring-2 ring-amber-400/40'
-                    : dark
-                      ? 'border-white/10 bg-white/[0.03] hover:border-white/20'
-                      : 'border-stone-200 bg-stone-50/70 hover:border-stone-300'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase">
-                    <Sparkles className="h-2.5 w-2.5 shrink-0" />
-                    <span>Lifetime Patron</span>
-                  </div>
-                  <h3 className="font-bold text-sm text-[var(--app-ink)] break-words">Waqf Supporter</h3>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400">Pay once, own forever</p>
-                </div>
-
-                <div className="mt-3 min-w-0">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-extrabold text-amber-700 dark:text-amber-300">
-                      {getPlan('lifetime').price}
-                    </span>
-                    <span className="text-xs text-stone-500 dark:text-stone-400">
-                      {getPlan('lifetime').period}
-                    </span>
-                  </div>
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-bold mt-0.5 break-words">
-                    {getPlan('lifetime').subtext}
-                  </p>
-                </div>
-              </button>
+                <Coffee className="h-4 w-4 text-stone-900 shrink-0" />
+                <span>Support via Buy Me a Coffee</span>
+              </a>
+              <span className="text-[10px] text-stone-600 dark:text-stone-400 text-center sm:text-right">
+                One-time or monthly · Zero credit card data stored by us
+              </span>
             </div>
           </div>
 
-          {/* Feature Checklist Comparison */}
-          <div className="min-w-0">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">
-              Included in Dhikrly Pro ✨
+          {/* Out-of-Pocket Expense Breakdown */}
+          <div className="min-w-0 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1.5">
+              <Server className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span>Where Your Donations Go (Our Out-of-Pocket Bills)</span>
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 min-w-0">
-              {[
-                {
-                  Icon: Mic,
-                  title: 'AI Quran Voice & Hifdh Coach',
-                  desc: 'Listens as you recite, conceals ayahs, and highlights mistakes in real time.',
-                },
-                {
-                  Icon: Cloud,
-                  title: 'Encrypted Cloud Sync',
-                  desc: 'Sync prayer logs, tasbeeh counts, and custom du‘ās across all your devices.',
-                },
-                {
-                  Icon: Headphones,
-                  title: 'Studio Soundscape Studio',
-                  desc: 'Multi-track mixer blending Makkah rain, Madinah wind, and studio reciters.',
-                },
-                {
-                  Icon: LineChart,
-                  title: 'Annual Reflections Report',
-                  desc: 'Spotify-Wrapped-style spiritual analytics & shareable infographic cards.',
-                },
-                {
-                  Icon: Scale,
-                  title: 'Equity & Crypto Zakat Screener',
-                  desc: 'Automated AAOIFI Shariah calculations for investment portfolios & 401(k).',
-                },
-                {
-                  Icon: HeartHandshake,
-                  title: '1-for-1 Student Waqf Giveback',
-                  desc: 'Your membership funds a free Pro account for an Islamic student in need.',
-                },
-              ].map(({ Icon, title, desc }) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+              <div
+                className={`rounded-2xl border p-3 min-w-0 space-y-1 ${
+                  dark ? 'border-white/[0.06] bg-black/20' : 'border-stone-200/60 bg-stone-50/60'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Cpu className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h5 className="text-xs font-bold text-[var(--app-ink)]">AI Quran Speech GPU Inference</h5>
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+                  Real-time Whisper speech models that listen to your recitation and catch missed ayahs.
+                </p>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-3 min-w-0 space-y-1 ${
+                  dark ? 'border-white/[0.06] bg-black/20' : 'border-stone-200/60 bg-stone-50/60'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Server className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h5 className="text-xs font-bold text-[var(--app-ink)]">High-Availability Cloud Servers</h5>
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+                  Edge servers powering fast prayer time calculations, Hijri calendar sync, and Qibla tracking.
+                </p>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-3 min-w-0 space-y-1 ${
+                  dark ? 'border-white/[0.06] bg-black/20' : 'border-stone-200/60 bg-stone-50/60'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Globe className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h5 className="text-xs font-bold text-[var(--app-ink)]">Haramayn Audio Streaming CDN</h5>
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+                  Lossless streaming of Makkah rain, Madinah winds, and high-bitrate reciter audio tracks globally.
+                </p>
+              </div>
+
+              <div
+                className={`rounded-2xl border p-3 min-w-0 space-y-1 ${
+                  dark ? 'border-white/[0.06] bg-black/20' : 'border-stone-200/60 bg-stone-50/60'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h5 className="text-xs font-bold text-[var(--app-ink)]">Zero Ads Forever Guarantee</h5>
+                </div>
+                <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+                  We refuse to sell your data or place distracting advertisements in your sacred prayer moments.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Sincere Du'a Callout */}
+          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs flex items-start gap-3">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <div className="space-y-1 flex-1">
+              <p className="font-bold text-emerald-950 dark:text-emerald-200">
+                Can&apos;t donate financially? Keep us in your du&apos;ā
+              </p>
+              <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-relaxed">
+                Your sincere du&apos;ā for our team, forgiveness, and steadfastness during Sujud or Tahajjud is priceless. Sharing Dhikrly with your family and friends is also a wonderful form of Sadaqah.
+              </p>
+            </div>
+          </div>
+
+          {/* Unlocked Features Summary */}
+          <div className="min-w-0 space-y-2 pt-1 border-t border-[var(--app-line)]">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                Currently 100% Free & Unlocked For You ✨
+              </h4>
+              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
+                No Paywall Active
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
+              {PRO_FEATURES.map((feature) => (
                 <div
-                  key={title}
-                  className={`flex items-start gap-2.5 sm:gap-3 rounded-2xl border p-3 sm:p-3.5 min-w-0 ${
-                    dark ? 'border-white/[0.06] bg-black/20' : 'border-stone-200/60 bg-stone-50/60'
-                  }`}
+                  key={feature.id}
+                  className="flex items-center gap-2 text-xs text-[var(--app-ink)]"
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:bg-amber-400/20 dark:text-amber-300">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h5 className="text-xs font-bold text-[var(--app-ink)] break-words">{title}</h5>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-tight mt-0.5 break-words">{desc}</p>
-                  </div>
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span className="text-[11px] font-medium truncate">{feature.title}</span>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* Halal Guarantee Banner */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 sm:p-4 text-xs min-w-0">
-            <div className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300 mb-1">
-              <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Our Halal & Ethical Commitment</span>
-            </div>
-            <p className="text-[11px] text-emerald-950 dark:text-emerald-200/90 leading-relaxed break-words">
-              Dhikrly is 100% ad-free and privacy-first. We never sell data. Obligatory prayer times, basic Quran reading, and Hisn al-Muslim adhkār will remain <strong>free forever</strong>. Pro directly sustains server costs and authentic research.
-            </p>
-          </div>
-
-          {/* Promo / Sponsor Code Toggle */}
-          <div className="pt-2 border-t border-[var(--app-line)] min-w-0">
-            {!showPromoField ? (
-              <button
-                type="button"
-                onClick={() => setShowPromoField(true)}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline break-words text-left"
-              >
-                Have a sponsor or VIP promo code? (e.g. TESTPRO or DHIKRLY2026)
-              </button>
-            ) : (
-              <form onSubmit={handleRedeem} className="space-y-2 min-w-0">
-                <label htmlFor="promo-input" className="block text-xs font-semibold text-stone-500">
-                  Enter Promo / Sponsor Code
-                </label>
-                <div className="flex gap-2 min-w-0">
-                  <input
-                    id="promo-input"
-                    type="text"
-                    value={promoInput}
-                    onChange={(e) => setPromoInput(e.target.value)}
-                    placeholder="e.g. TESTPRO or DHIKRLY2026"
-                    className="flex-1 min-w-0 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs text-[var(--app-ink)] outline-none uppercase font-mono"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 px-4 py-2 text-xs font-bold shrink-0"
-                  >
-                    Apply
-                  </button>
-                </div>
-                {promoMessage && (
-                  <p
-                    className={`text-xs font-semibold break-words ${
-                      promoMessage.isError ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
-                  >
-                    {promoMessage.text}
-                  </p>
-                )}
-              </form>
-            )}
-          </div>
         </div>
 
         {/* Bottom CTA Bar */}
-        <div className="p-3.5 sm:p-5 border-t border-[var(--app-line)] bg-[var(--app-surface)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0 min-w-0">
+        <div className="p-4 sm:p-5 border-t border-[var(--app-line)] bg-[var(--app-surface)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0 min-w-0">
           <div className="text-center sm:text-left min-w-0">
             <div className="flex items-center gap-1.5 justify-center sm:justify-start">
-              <span className="inline-block h-2 w-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
               <p className="text-xs font-bold text-[var(--app-ink)] truncate">
-                {getPlan(selectedPlan).targetText}
+                100% Free · Sustained by Your Donations
               </p>
             </div>
             <p className="text-[10px] text-stone-500 dark:text-stone-400 mt-0.5">
-              Under Development · Checkouts are simulated for testing preview.
+              Zero Subscriptions Today · Help Keep It Free Forever
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <Link
-                href="/pro"
-                onClick={onClose}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[var(--app-line)] px-3 py-2.5 text-xs font-semibold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors no-underline text-center"
-              >
-                <span>Roadmap</span>
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-
-              {isPro && (
-                <button
-                  type="button"
-                  onClick={deactivatePro}
-                  className="rounded-2xl border border-red-500/30 px-3 py-2.5 text-xs font-semibold text-red-600 hover:bg-red-500/10 shrink-0"
-                >
-                  Reset
-                </button>
-              )}
-            </div>
+          <div className="flex items-center justify-end gap-2">
+            <a
+              href="https://buymeacoffee.com/nazrulislambhat"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-amber-500/40 bg-[#FFDD00]/25 px-4 py-2.5 text-xs font-bold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200 hover:bg-[#FFDD00]/40 transition-colors no-underline text-center cursor-pointer"
+            >
+              <Coffee className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+              <span>Donate</span>
+            </a>
 
             <button
               type="button"
-              onClick={handleActivate}
-              disabled={isActivating}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 px-4 py-2.5 sm:py-3 text-xs font-extrabold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 active:scale-95 transition-all disabled:opacity-50 text-center"
+              onClick={onClose}
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md hover:brightness-110 active:scale-95 transition-all text-center cursor-pointer"
             >
-              <Crown className="h-4 w-4 shrink-0" />
-              <span className="truncate">
-                {isActivating
-                  ? 'Activating...'
-                  : isPro
-                    ? `Switch to ${selectedPlan.toUpperCase()}`
-                    : `Test Preview Pass (${selectedPlan.toUpperCase()})`}
-              </span>
+              <span>Continue to Worship</span>
             </button>
           </div>
         </div>

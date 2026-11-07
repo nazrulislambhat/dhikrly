@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Crown,
   Flame,
   Minus,
   MoonStar,
@@ -145,7 +146,7 @@ export default function QadaPage() {
             <button
               type="button"
               onClick={() => setShowWizard(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
             >
               <Wand2 className="h-4 w-4 text-emerald-600" />
               <span>Estimate Wizard</span>

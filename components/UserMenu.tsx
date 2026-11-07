@@ -1,9 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { HeartHandshake } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { SyncStatus } from '@/hooks/useSync';
 import { hasSupabaseConfig } from '@/lib/supabase';
+import { useUserProfile } from '@/hooks/useUserProfile';
 
 interface UserMenuProps {
   user: User;
@@ -44,8 +47,9 @@ export default function UserMenu({
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const initials = user.email ? user.email.slice(0, 2).toUpperCase() : '??';
-  const avatarUrl = user.user_metadata?.avatar_url as string | undefined;
+  const profile = useUserProfile();
+  const initials = profile.initials || (user.email ? user.email.slice(0, 2).toUpperCase() : '??');
+  const avatarUrl = profile.avatarUrl || (user.user_metadata?.avatar_url as string | undefined);
   const isSynced = !hasSupabaseConfig || syncStatus === 'synced';
   const isSyncInProgress = syncStatus === 'syncing' || manualSyncing;
 
@@ -151,13 +155,15 @@ export default function UserMenu({
               dark ? 'bg-white/[0.03]' : 'bg-stone-50'
             }`}
           >
-            <p
-              className={`text-[11px] font-medium ${
-                dark ? 'text-stone-200' : 'text-stone-700'
-              }`}
-            >
-              {user.user_metadata?.full_name ?? 'Signed in'}
-            </p>
+            <div className="flex items-center justify-between gap-1.5">
+              <p
+                className={`text-[11px] font-bold truncate ${
+                  dark ? 'text-stone-200' : 'text-stone-700'
+                }`}
+              >
+                {profile.displayName || user.user_metadata?.full_name || 'Signed in'}
+              </p>
+            </div>
             <p
               className={`truncate text-[10px] ${
                 dark ? 'text-stone-500' : 'text-stone-400'
@@ -290,6 +296,33 @@ export default function UserMenu({
               )}
             </div>
           )}
+
+          {/* Profile & Settings Link */}
+          <div className="mb-1 space-y-1">
+            <Link
+              href="/settings"
+              onClick={() => setOpen(false)}
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-semibold transition-colors no-underline ${
+                dark
+                  ? 'text-stone-300 hover:bg-white/[0.05]'
+                  : 'text-stone-700 hover:bg-stone-100'
+              }`}
+            >
+              <span>Profile & Settings</span>
+              <span className="text-[10px] text-muted">→</span>
+            </Link>
+            <Link
+              href="/pro"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors no-underline"
+            >
+              <span className="flex items-center gap-1.5">
+                <HeartHandshake className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                Support Dhikrly (Donations)
+              </span>
+              <span className="text-[10px]">→</span>
+            </Link>
+          </div>
 
           {/* Sign out */}
           <button

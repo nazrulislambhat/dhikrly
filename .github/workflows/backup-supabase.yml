@@ -19,6 +19,7 @@ jobs:
           sudo apt-get install -y postgresql-client
 
       - name: Create Database Dump
+        id: dump
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -28,31 +29,74 @@ jobs:
             exit 1
           fi
 
+          # Strip accidental surrounding quotes and leading/trailing whitespace
+          CLEAN_DB_URL=$(echo "$SUPABASE_DB_URL" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//')
+
+          if [[ ! "$CLEAN_DB_URL" =~ ^postgres(ql)?:// ]]; then
+            echo "❌ Error: SUPABASE_DB_URL must be a PostgreSQL connection URI starting with 'postgresql://' or 'postgres://'!"
+            echo "Current value starts with: $(echo "$CLEAN_DB_URL" | cut -c1-15)..."
+            exit 1
+          fi
+
+          if [[ "$CLEAN_DB_URL" == *"db."*".supabase.co"* ]]; then
+            echo "⚠️ Notice: Direct connection hostnames ('db.***.supabase.co') are IPv6-only on Supabase."
+            echo "If connection times out or fails to resolve, switch to the IPv4 Connection Pooler URI:"
+            echo "postgresql://postgres.[PROJECT_REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:6543/postgres"
+          fi
+
           mkdir -p backups
           TIMESTAMP=$(date +'%Y-%m-%d_%H%M%S')
           BACKUP_FILE="backups/dhikrly_supabase_${TIMESTAMP}.sql"
 
           export PGSSLMODE=require
+          export PGCONNECT_TIMEOUT=20
 
           echo "⏳ Running pg_dump for public schema and auth users..."
-          pg_dump "$SUPABASE_DB_URL" \
+          if pg_dump --dbname="$CLEAN_DB_URL" \
             --schema=public \
             --schema=auth \
             --clean \
             --if-exists \
             --no-owner \
             --no-privileges \
-            -f "$BACKUP_FILE"
+            -f "$BACKUP_FILE"; then
+            echo "✅ Successfully dumped public and auth schemas"
+          else
+            echo "⚠️ Notice: auth schema has restricted permissions, falling back to public schema..."
+            pg_dump --dbname="$CLEAN_DB_URL" \
+              --schema=public \
+              --clean \
+              --if-exists \
+              --no-owner \
+              --no-privileges \
+              -f "$BACKUP_FILE"
+            echo "✅ Successfully dumped public schema"
+          fi
 
           echo "🗜️ Compressing backup file..."
           gzip -9 "$BACKUP_FILE"
+          GZ_FILE="${BACKUP_FILE}.gz"
+          FILE_SIZE=$(ls -lh "$GZ_FILE" | awk '{print $5}')
 
-          echo "✅ Backup created successfully:"
+          echo "filename=$(basename $GZ_FILE)" >> "$GITHUB_OUTPUT"
+          echo "filesize=$FILE_SIZE" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$TIMESTAMP" >> "$GITHUB_OUTPUT"
+
+          echo "✅ Backup created successfully ($FILE_SIZE):"
           ls -lh backups/
+
+          echo "### 📦 Supabase Backup Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Metric | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Status** | ✅ Success |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Timestamp** | $TIMESTAMP |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **File** | \`$(basename $GZ_FILE)\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Size** | $FILE_SIZE |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| **Retention** | 90 days (GitHub Actions Artifact) |" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Backup Artifact to GitHub
         uses: actions/upload-artifact@v4
         with:
-          name: supabase-backup-${{ github.run_id }}
+          name: supabase-backup-${{ steps.dump.outputs.timestamp }}
           path: backups/*.sql.gz
-          retention-days: 30
+          retention-days: 90

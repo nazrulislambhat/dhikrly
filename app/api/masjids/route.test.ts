@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
-import { isMuslimPrayerSpace } from './validator';
+import { isMuslimPrayerSpace } from '@/lib/masjidFilter';
 
 describe('/api/masjids route & filtering', () => {
   describe('isMuslimPrayerSpace filter unit tests', () => {
@@ -272,7 +272,6 @@ describe('/api/masjids route & filtering', () => {
             json: async () => ({ elements: [] }),
           });
         }) as unknown as typeof fetch;
-
         // Delhi coordinates: 28.6139, 77.2090
         const req = new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&radius=5');
         const res = await GET(req);

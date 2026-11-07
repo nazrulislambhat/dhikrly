@@ -3,61 +3,56 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   getProStatus,
-  saveProStatus,
   applyPromoCode,
   type ProStatus,
   type ProTier,
 } from '@/lib/proStorage';
 
+/**
+ * usePro Hook:
+ * Dhikrly is 100% free forever for all users.
+ * All companion worship features, AI coaching, sync, and soundscapes are permanently unlocked.
+ */
 export function usePro() {
-  const [status, setStatus] = useState<ProStatus>({ isPro: false, tier: 'free' });
-  const [mounted, setMounted] = useState(false);
+  const [status, setStatus] = useState<ProStatus>(getProStatus());
 
   useEffect(() => {
-    setMounted(true);
     setStatus(getProStatus());
-
     const handleUpdate = () => setStatus(getProStatus());
     window.addEventListener('dhikrly:pro-updated', handleUpdate);
     return () => window.removeEventListener('dhikrly:pro-updated', handleUpdate);
   }, []);
 
-  const activateTier = useCallback((tier: ProTier) => {
-    const expiresAt = new Date();
-    if (tier === 'monthly') expiresAt.setMonth(expiresAt.getMonth() + 1);
-    else if (tier === 'annual') expiresAt.setFullYear(expiresAt.getFullYear() + 1);
-
-    const newStatus: ProStatus = {
-      isPro: tier !== 'free',
-      tier,
-      activatedAt: new Date().toISOString(),
-      expiresAt: tier === 'lifetime' || tier === 'free' ? undefined : expiresAt.toISOString(),
-    };
-    saveProStatus(newStatus);
-    setStatus(newStatus);
+  const activateTier = useCallback((_tier: ProTier) => {
+    // All features are already permanently unlocked
   }, []);
 
   const deactivatePro = useCallback(() => {
-    const freeStatus: ProStatus = { isPro: false, tier: 'free' };
-    saveProStatus(freeStatus);
-    setStatus(freeStatus);
+    // All features are already permanently unlocked
   }, []);
 
-  const redeemCode = useCallback((code: string) => {
-    const res = applyPromoCode(code);
-    if (res.success) {
-      setStatus(getProStatus());
+  const redeemCode = useCallback(async (code: string) => {
+    const clean = code.trim().toUpperCase();
+    if (!clean) {
+      return { success: false, message: 'Please enter a code.' };
     }
-    return res;
+    return applyPromoCode(clean);
   }, []);
 
   return {
-    isPro: mounted ? status.isPro : false,
-    tier: mounted ? status.tier : 'free',
-    status: mounted ? status : { isPro: false, tier: 'free' as const },
+    isPro: true,
+    tier: 'lifetime' as const,
+    status,
     activateTier,
     deactivatePro,
     redeemCode,
-    mounted,
+    openProModal,
+    mounted: true,
   };
+}
+
+export function openProModal(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('dhikrly:open-pro-modal'));
+  }
 }

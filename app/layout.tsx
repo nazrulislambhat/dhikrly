@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import './globals.css';
@@ -67,6 +68,7 @@ export default function RootLayout({
         <ScrollRevealProvider />
         <OfflineSyncNotifier />
         {children}
+        <SpeedInsights />
       </body>
     </html>
   );

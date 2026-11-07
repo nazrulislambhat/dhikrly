@@ -21,6 +21,12 @@ export interface AccentThemeDef {
 }
 
 /**
+ * Prohibited / Makrooh prayer windows & destructive action alert color:
+ * #FF3A20 (Fiery Sun Vermilion)
+ */
+export const PROHIBITED_TIME_COLOR = '#FF3A20';
+
+/**
  * Dhikrly 5-Color System:
  * 1. #073B3A - Deep Pine Teal
  * 2. #0B6E4F - Forest Sanctuary

@@ -22,5 +22,16 @@ module.exports = async function (context) {
         fs.copyFileSync(srcEnv, dstEnv);
       }
     }
+
+    // Re-sign the entire app bundle with an ad-hoc signature so macOS Gatekeeper
+    // and Apple Silicon kernel accept the modified app bundle as valid on disk.
+    const appPath = path.join(appOutDir, 'Dhikrly.app');
+    console.log('Applying ad-hoc code signature to Dhikrly.app...');
+    try {
+      execSync(`codesign --force --deep -s - "${appPath}"`, { stdio: 'inherit' });
+      console.log('✔ Successfully signed Dhikrly.app with valid ad-hoc signature');
+    } catch (err) {
+      console.error('Failed to ad-hoc sign Dhikrly.app:', err);
+    }
   }
 };

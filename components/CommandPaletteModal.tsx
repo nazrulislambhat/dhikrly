@@ -9,6 +9,7 @@ import {
   Clock3,
   Coffee,
   Compass,
+  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
@@ -197,6 +198,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     href: '/insights',
     Icon: LineChart,
     keywords: ['stats', 'analytics', 'charts', 'consistency', 'habits'],
+  },
+  {
+    id: 'pro',
+    title: 'Support Dhikrly & Community Waqf',
+    subtitle: 'We work on donations to keep every feature 100% free forever',
+    category: 'Account',
+    href: '/pro',
+    Icon: HeartHandshake,
+    keywords: ['support', 'donation', 'waqf', 'khidmah', 'coffee', 'contribute'],
   },
   {
     id: 'settings',

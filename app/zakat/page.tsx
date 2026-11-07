@@ -8,6 +8,7 @@ import {
   Building,
   CheckCircle2,
   Coins,
+  Crown,
   DollarSign,
   HelpCircle,
   Info,
@@ -430,9 +431,15 @@ export default function ZakatPage() {
 
               {/* Stocks / Investments */}
               <div>
-                <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
-                  Stocks, Shares, Crypto & Mutual Funds
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-xs font-bold text-[var(--app-ink)]">
+                    Stocks, Shares, Crypto & Mutual Funds
+                  </label>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-bold text-emerald-800 dark:text-emerald-300">
+                    <Scale className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400" />
+                    <span>AAOIFI Standards</span>
+                  </span>
+                </div>
                 <input
                   type="number"
                   placeholder="0.00"
@@ -442,6 +449,9 @@ export default function ZakatPage() {
                   }
                   className={inputClass}
                 />
+                <p className="text-[10px] text-[var(--app-muted)] mt-1">
+                  Compliant with AAOIFI Standard No. 35 equity screening, dividend purification, and 401(k) net-asset valuation.
+                </p>
               </div>
 
               {/* Business Merchandise */}

@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
-  OsmElement,
-  NominatimItem,
-  MasjidItem,
   isMuslimPrayerSpace,
-} from './validator';
+  type OsmElement,
+  type NominatimItem,
+  type MasjidItem,
+} from '@/lib/masjidFilter';
 
 export const runtime = 'nodejs';
 

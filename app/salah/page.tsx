@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
+  AlarmClock,
   Bell,
   Calendar,
   ChartColumnIncreasing,
@@ -9,11 +10,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Cloud,
+  Crown,
   Landmark,
   LocateFixed,
   MapPinned,
   Pencil,
   Plus,
+  RefreshCw,
+  Save,
   Star,
 } from 'lucide-react';
 import { getHijriDate, getTodayKey, formatSafeDate } from '@/lib/dates';
@@ -21,12 +26,14 @@ import {
   DEFAULT_SALAH_SETTINGS,
   getSalahSettings,
   saveSalahSettings,
+  saveDayLog,
   getLocalMasjidsList,
   getActiveLocalMasjid,
   saveLocalMasjidsList,
   saveLocalMasjidSettings,
 } from '@/lib/salahStorage';
-import { getCurrentAndNextPrayer, formatTimeString } from '@/lib/prayerTimes';
+import { markLocalEdit } from '@/lib/localEdits';
+import { getCurrentAndNextPrayer, formatTimeString, formatTime } from '@/lib/prayerTimes';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { startAzanNotificationScheduler, getPlannedAzanList } from '@/lib/azanNotificationService';
 import { pullLocalMasjidsFromSupabase, pushLocalMasjidsToSupabase } from '@/lib/masjidSync';
@@ -63,7 +70,7 @@ import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
 import AppShell from '@/components/AppShell';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
-import { getPrayerWindows } from '@/lib/makroohTimes';
+import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
 
 type Tab = 'today' | 'insights' | 'masjid';
 
@@ -172,6 +179,108 @@ export default function SalahPage() {
     onRemoteLogUpdate: handleRemoteLogUpdate,
   });
 
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  // Dedicated Save & Sync handler for Nimaz page
+  const handleSaveAndSync = useCallback(async () => {
+    if (isSaving) return;
+    setIsSaving(true);
+    setSaveSuccess(false);
+
+    try {
+      // 1. Commit current day's log to localStorage
+      saveDayLog(log);
+
+      // 2. Mark local edits for prayers and sunnahs for zero-data-loss sync
+      for (const p of PRAYERS) {
+        if (log.prayers[p] !== null) {
+          markLocalEdit('salah', selectedDate, `prayer:${p}`);
+        }
+      }
+      const sunnahKeys = ['fajrPre', 'dhuhrPre', 'dhuhrPost', 'asrPre', 'maghribPost', 'ishaPost'] as const;
+      for (const s of sunnahKeys) {
+        if (log.sunnah?.[s]) {
+          markLocalEdit('salah', selectedDate, `sunnah:${s}`);
+        }
+      }
+
+      // 3. Trigger cloud sync if authenticated and online
+      if (user && hasSupabaseConfig && navigator.onLine) {
+        await manualSync();
+      }
+
+      // 4. Dispatch events to immediately refresh all graphs, heatmaps & insights across Dhikrly
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
+        window.dispatchEvent(new Event('dhikrly:salah-synced'));
+      }
+
+      setSaveSuccess(true);
+      setTimeout(() => {
+        setSaveSuccess(false);
+      }, 2500);
+    } catch (err) {
+      console.error('Error saving and syncing salah log:', err);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  }, [isSaving, log, selectedDate, user, manualSync]);
+
+  const renderSaveButton = (size: 'sm' | 'md' | 'lg' = 'md', className = '') => {
+    const isSm = size === 'sm';
+    const isLg = size === 'lg';
+
+    return (
+      <button
+        type="button"
+        onClick={handleSaveAndSync}
+        disabled={isSaving}
+        className={`inline-flex items-center justify-center gap-1.5 font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-75 disabled:cursor-not-allowed ${
+          saveSuccess
+            ? dark
+              ? 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/50 shadow-sm'
+              : 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-600/30 shadow-sm'
+            : isSaving
+              ? dark
+                ? 'bg-emerald-600/30 text-emerald-300 ring-1 ring-emerald-400/30'
+                : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300'
+              : dark
+                ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs'
+                : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs'
+        } ${
+          isSm
+            ? 'px-3 py-1.5 text-xs rounded-xl'
+            : isLg
+              ? 'w-full py-2.5 px-4 text-xs sm:text-sm rounded-xl'
+              : 'px-4 py-2 text-xs rounded-xl'
+        } ${className}`}
+        aria-label="Save and sync Nimaz log"
+        title="Save Nimaz log and update all insights and graphs across Dhikrly"
+      >
+        {isSaving ? (
+          <>
+            <RefreshCw className="h-3.5 w-3.5 animate-spin shrink-0" />
+            <span>Saving &amp; Syncing...</span>
+          </>
+        ) : saveSuccess ? (
+          <>
+            <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-300 shrink-0" />
+            <span>Saved &amp; Synced!</span>
+          </>
+        ) : (
+          <>
+            <Cloud className="h-3.5 w-3.5 shrink-0" />
+            <span>Save &amp; Sync</span>
+          </>
+        )}
+      </button>
+    );
+  };
+
   // Tick every minute for live next-prayer countdown
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
@@ -222,7 +331,7 @@ export default function SalahPage() {
     if (user?.id && hasSupabaseConfig) {
       const list = getLocalMasjidsList(updated);
       const active = getActiveLocalMasjid(updated);
-      void pushLocalMasjidsToSupabase(user.id, list, active?.id ?? null);
+      void pushLocalMasjidsToSupabase(user.id, list, active?.id ?? null, updated.deletedMasjidIds);
     }
   };
 
@@ -249,6 +358,11 @@ export default function SalahPage() {
   const { current, next, minutesUntilNext } = times && isToday
     ? getCurrentAndNextPrayer(times, now)
     : { current: null, next: 'fajr' as const, minutesUntilNext: 0 };
+
+  const makroohStatus =
+    times && isToday
+      ? checkMakroohStatus(times, now, settings.asrMethod)
+      : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
 
   const bg = 'min-h-screen bg-canvas text-ink';
   const cardBase = 'border-border bg-surface text-ink shadow-sm';
@@ -416,6 +530,56 @@ export default function SalahPage() {
               maghribTime={times?.maghrib}
             />
           </div>
+
+          {/* Active Makrooh (Prohibited Prayer Time) Alarm Banner */}
+          {isToday && times && makroohStatus.isMakrooh && makroohStatus.activeInterval && (
+            <div
+              role="alert"
+              aria-live="assertive"
+              className="relative mt-5 overflow-hidden rounded-2xl border-2 border-red-500/70 bg-gradient-to-br from-red-500/20 via-red-500/10 to-transparent p-4 sm:p-5 shadow-lg shadow-red-500/10 text-red-950 dark:text-red-100"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-red-600 text-white shadow-md animate-pulse">
+                    <AlarmClock className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-red-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                        Prohibited Prayer Time
+                      </span>
+                      <span className="text-xs font-bold text-red-700 dark:text-red-300">
+                        {makroohStatus.minutesRemaining} min remaining
+                      </span>
+                      <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                        • Sahih Muslim 831
+                      </span>
+                      {settings.asrMethod === 'Hanafi' && (
+                        <span className="rounded-full bg-red-600/15 dark:bg-red-500/20 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-300">
+                          Ḥanafī Fiqh
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-1 font-serif text-base sm:text-lg font-bold text-red-950 dark:text-red-100">
+                      {makroohStatus.activeInterval.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-red-900/90 dark:text-red-200/90">
+                      {makroohStatus.activeInterval.rule}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="self-end sm:self-auto rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-right shrink-0">
+                  <span className="block text-xs font-extrabold text-red-700 dark:text-red-300">
+                    {formatTime(makroohStatus.activeInterval.start, settings.location?.timezone)} — {formatTime(makroohStatus.activeInterval.end, settings.location?.timezone)}
+                  </span>
+                  <span className="text-[10px] font-medium text-red-800/80 dark:text-red-300/80">
+                    Voluntary (Nafl) Forbidden
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Next prayer banner (if today) or Historical banner (if past date) */}
           {!isToday ? (
@@ -648,27 +812,29 @@ export default function SalahPage() {
                 </button>
               </div>
 
-              {/* Quick Jump & Status Buttons */}
+              {/* Quick Jump & Save Buttons */}
               <div className="flex items-center gap-2 text-xs">
                 {!isToday ? (
                   <>
-                    <span className={`text-[11px] ${dark ? 'text-amber-400/90' : 'text-amber-700 font-medium'}`}>
+                    <span className={`hidden sm:inline text-[11px] ${dark ? 'text-amber-400/90' : 'text-amber-700 font-medium'}`}>
                       Historical Record
                     </span>
                     <button
                       type="button"
                       onClick={jumpToToday}
                       className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+                      title="Jump to today"
                     >
-                      <span>Jump to Today</span>
+                      <span>Today</span>
                       <span>↩</span>
                     </button>
                   </>
                 ) : (
-                  <span className={`text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+                  <span className={`hidden sm:inline text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
                     Click date to change
                   </span>
                 )}
+                {renderSaveButton('sm')}
               </div>
             </div>
 
@@ -1039,6 +1205,7 @@ export default function SalahPage() {
                   timezone={settings.location!.timezone}
                   dark={dark}
                   now={now}
+                  asrMethod={settings.asrMethod}
                 />
               )}
 
@@ -1100,6 +1267,30 @@ export default function SalahPage() {
                   );
                 })
               )}
+
+              {/* Save & Sync Nimaz Completion Card */}
+              <div
+                className={`mt-4 flex flex-col sm:flex-row items-center justify-between gap-3.5 rounded-2xl border p-4 sm:p-4.5 ${cardBase}`}
+              >
+                <div className="flex items-center gap-3 w-full sm:w-auto">
+                  <div
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                      dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-50 text-emerald-800'
+                    }`}
+                  >
+                    <Save className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold">Done logging your Nimaz?</h3>
+                    <p className={`text-[11px] sm:text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+                      Hit Save &amp; Sync to update streaks, backup to cloud, and refresh your graphs.
+                    </p>
+                  </div>
+                </div>
+                <div className="w-full sm:w-auto shrink-0">
+                  {renderSaveButton('md', 'w-full sm:w-auto')}
+                </div>
+              </div>
             </section>
 
             <aside className="space-y-3">
