@@ -1,4 +1,4 @@
-export type AccentColorKey = 'forest' | 'pine' | 'sunnah' | 'sage' | 'gold';
+export type AccentColorKey = 'forest' | 'pine' | 'sunnah' | 'sage' | 'gold' | 'vermilion';
 
 export interface AccentThemeDef {
   key: AccentColorKey;
@@ -27,12 +27,13 @@ export interface AccentThemeDef {
 export const PROHIBITED_TIME_COLOR = '#FF3A20';
 
 /**
- * Dhikrly 5-Color System:
+ * Dhikrly 6-Color System:
  * 1. #073B3A - Deep Pine Teal
  * 2. #0B6E4F - Forest Sanctuary
  * 3. #08A045 - Vivid Sunnah Green
  * 4. #6BBF59 - Apple Sage
  * 5. #DDB771 - Gilded Antique Gold
+ * 6. #FF3A20 - Fiery Vermilion
  */
 export const ACCENT_PALETTES: Record<AccentColorKey, AccentThemeDef> = {
   forest: {
@@ -130,6 +131,25 @@ export const ACCENT_PALETTES: Record<AccentColorKey, AccentThemeDef> = {
       primaryFg: '#073B3A',
     },
   },
+  vermilion: {
+    key: 'vermilion',
+    name: 'Fiery Vermilion',
+    dot: '#FF3A20',
+    light: {
+      primary: '#FF3A20',
+      primaryHover: '#D92A13',
+      primaryLight: 'rgba(255, 58, 32, 0.16)',
+      primarySubtle: 'rgba(255, 58, 32, 0.08)',
+      primaryFg: '#ffffff',
+    },
+    dark: {
+      primary: '#FF3A20',
+      primaryHover: '#FF5A43',
+      primaryLight: 'rgba(255, 58, 32, 0.22)',
+      primarySubtle: 'rgba(255, 58, 32, 0.12)',
+      primaryFg: '#ffffff',
+    },
+  },
 };
 
 export const DEFAULT_ACCENT: AccentColorKey = 'forest';
@@ -142,6 +162,12 @@ const LEGACY_ACCENT_MAP: Record<string, AccentColorKey> = {
   amber: 'gold',
   rose: 'gold',
   violet: 'pine',
+  vermilion: 'vermilion',
+  ff3a20: 'vermilion',
+  '#ff3a20': 'vermilion',
+  '#FF3A20': 'vermilion',
+  red: 'vermilion',
+  crimson: 'vermilion',
 };
 
 export function getSavedAccent(): AccentColorKey {
@@ -154,13 +180,17 @@ export function getSavedAccent(): AccentColorKey {
   return DEFAULT_ACCENT;
 }
 
-export function applyAccentTheme(accent: AccentColorKey, isDark?: boolean) {
+export function applyAccentTheme(accent: AccentColorKey | string, isDark?: boolean) {
   if (typeof document === 'undefined') return;
+  const canonicalAccent: AccentColorKey = (accent in ACCENT_PALETTES)
+    ? (accent as AccentColorKey)
+    : (LEGACY_ACCENT_MAP[accent] || DEFAULT_ACCENT);
+
   const darkActive = typeof isDark === 'boolean'
     ? isDark
     : document.documentElement.classList.contains('dark');
 
-  const palette = ACCENT_PALETTES[accent] || ACCENT_PALETTES.forest;
+  const palette = ACCENT_PALETTES[canonicalAccent] || ACCENT_PALETTES.forest;
   const colors = darkActive ? palette.dark : palette.light;
   const root = document.documentElement;
 
@@ -172,8 +202,8 @@ export function applyAccentTheme(accent: AccentColorKey, isDark?: boolean) {
   root.style.setProperty('--app-accent', colors.primary);
 
   try {
-    localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    localStorage.setItem(ACCENT_STORAGE_KEY, canonicalAccent);
   } catch {}
 
-  window.dispatchEvent(new CustomEvent('dhikrly:accent-changed', { detail: { accent } }));
+  window.dispatchEvent(new CustomEvent('dhikrly:accent-changed', { detail: { accent: canonicalAccent } }));
 }

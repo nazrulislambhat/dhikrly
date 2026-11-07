@@ -9,6 +9,7 @@
         "Live Ṣalāh Timings & Precision Countdown — dynamic prayer calculation on landing page and hero with current prayer indicator and second-by-second countdown to next prayer",
         "Live Interface Preview Overhaul — real-time 5-prayer astronomical schedule, closest local community mosque preview with upcoming Iqāmah/Azān timings, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter",
         "Interactive On-Device Tasbīḥ Counter — live counter widget in hero preview featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, acoustic click feedback, starting from 0 with zero cloud overhead",
+        "Fiery Vermilion (#FF3A20) Live Accent Theme — added #FF3A20 to selectable app accent palettes in Settings with real-time UI switching, root CSS variable updates, and anti-FOUC head bootstrap script",
         "Compact Offline Floating Pill Notifier — ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts",
         "Prohibited / Makrooh Prayer Time Alert (#FF3A20) — dedicated fiery alert vermilion (#FF3A20) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews",
         "Enhanced Offline PWA Service Worker — pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback"

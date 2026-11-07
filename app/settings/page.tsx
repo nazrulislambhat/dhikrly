@@ -1114,7 +1114,7 @@ export default function SettingsPage() {
                     Select Accent Palette
                   </label>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                     {Object.values(ACCENT_PALETTES).map((pal) => {
                       const isSelected = accentColor === pal.key;
                       return (
@@ -1134,8 +1134,9 @@ export default function SettingsPage() {
                           >
                             {isSelected && <Check className="h-4 w-4 text-white" />}
                           </span>
-                          <div className="flex items-center gap-1">
+                          <div className="flex flex-col items-center gap-0.5">
                             <span className="text-xs font-bold text-ink">{pal.name}</span>
+                            <span className="text-[10px] font-mono text-ink/50 uppercase">{pal.dot}</span>
                           </div>
                         </button>
                       );
@@ -1145,7 +1146,7 @@ export default function SettingsPage() {
                   <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex items-center gap-3 text-xs text-primary font-semibold">
                     <Sparkles className="h-4 w-4 shrink-0" />
                     <span>
-                      Active palette: <strong>{ACCENT_PALETTES[accentColor]?.name}</strong>.
+                      Active palette: <strong>{ACCENT_PALETTES[accentColor]?.name} ({ACCENT_PALETTES[accentColor]?.dot})</strong>.
                       Applies dynamically to all buttons, badges, highlights, and borders.
                     </span>
                   </div>
