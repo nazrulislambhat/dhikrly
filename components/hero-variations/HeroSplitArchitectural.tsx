@@ -8,12 +8,20 @@ import {
   Sparkles,
   RotateCcw,
   Sliders,
-  CheckCircle2,
   ChevronDown,
   Volume2,
+  Clock3,
+  AlarmClock,
+  MapPin,
 } from 'lucide-react';
 import ScrollRevealText from '@/components/ScrollRevealText';
 import { playCheck } from '@/lib/sounds';
+import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
+import { PRAYER_LABELS } from '@/types/salah';
+import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
+import { checkMakroohStatus } from '@/lib/makroohTimes';
+import { getSalahSettings } from '@/lib/salahStorage';
+import { getEffectiveLocation } from '@/lib/dailySanctuary';
 
 interface DhikrOption {
   id: string;
@@ -97,12 +105,61 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
 ];
 
 export default function HeroSplitArchitectural() {
+  // ── Live Ṣalāh Timings & Second-by-Second Timer ──
+  const [now, setNow] = useState<Date>(new Date());
+  const [location, setLocation] = useState<SalahLocation | null>(null);
+  const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+
   // Frequent Adhkar Selection (Local on-device only — zero cloud latency)
   const [selectedDhikrId, setSelectedDhikrId] = useState<string>('subhanallah');
   const [count, setCount] = useState<number>(0);
   const [maxCount, setMaxCount] = useState<number>(33);
   const [isEditingMax, setIsEditingMax] = useState<boolean>(false);
   const [customMaxInput, setCustomMaxInput] = useState<string>('33');
+
+  // Load effective location and calculate prayer times
+  useEffect(() => {
+    const loc = getEffectiveLocation();
+    setLocation(loc);
+
+    const settings = getSalahSettings();
+    const today = new Date();
+
+    calculatePrayerTimes(loc, today, settings.calcMethod, settings.asrMethod)
+      .then((res) => setTimes(res))
+      .catch(() => {});
+
+    // Live clock ticker every second for precision countdown
+    const ticker = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+
+    return () => clearInterval(ticker);
+  }, []);
+
+  // Compute live current and next prayer
+  const { current, next, nextTime } = times
+    ? getCurrentAndNextPrayer(times, now)
+    : {
+        current: null,
+        next: 'fajr' as PrayerName,
+        nextTime: new Date(now.getTime() + 1800000),
+      };
+
+  // Check Makrooh / Prohibited Prayer Status
+  const makrooh = times
+    ? checkMakroohStatus(times, now, getSalahSettings().asrMethod)
+    : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
+
+  // Calculate formatted countdown string (hours, minutes, seconds)
+  const diffSec = Math.max(0, Math.floor((nextTime.getTime() - now.getTime()) / 1000));
+  const cdH = Math.floor(diffSec / 3600);
+  const cdM = Math.floor((diffSec % 3600) / 60);
+  const cdS = diffSec % 60;
+  const countdownFormatted =
+    cdH > 0
+      ? `${cdH}h ${cdM.toString().padStart(2, '0')}m ${cdS.toString().padStart(2, '0')}s`
+      : `${cdM}m ${cdS.toString().padStart(2, '0')}s`;
 
   const activeDhikr =
     FREQUENT_ADHKAR.find((d) => d.id === selectedDhikrId) || FREQUENT_ADHKAR[0];
@@ -162,7 +219,7 @@ export default function HeroSplitArchitectural() {
           <div className="lg:col-span-7 space-y-6 text-center sm:text-left">
             <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono font-semibold text-muted shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-[#08A045] animate-pulse" />
-              <span>v2.4.3 · HIGH-PRECISION STANDALONE RUNTIME</span>
+              <span>v2.4.4 · HIGH-PRECISION STANDALONE RUNTIME</span>
             </div>
 
             <ScrollRevealText
@@ -228,36 +285,77 @@ export default function HeroSplitArchitectural() {
               {/* Header Widget Bar */}
               <div className="flex items-center justify-between border-b border-border/70 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#08A045]" />
+                  <span className="h-2 w-2 rounded-full bg-[#08A045] animate-pulse" />
                   <span className="text-xs font-mono font-bold text-ink uppercase tracking-wider">
-                    Interactive Preview
+                    Live Sanctuary Widget
                   </span>
                 </div>
                 <span className="text-[10px] font-mono uppercase tracking-wider text-[#08A045] font-semibold bg-[#08A045]/10 px-2 py-0.5 rounded-full">
-                  Fast On-Device
+                  Real-Time Engine
                 </span>
               </div>
 
-              {/* Prayer Capsule */}
-              <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                    Next Prayer
-                  </span>
-                  <p className="text-base sm:text-lg font-serif font-bold text-ink mt-0.5">
-                    Maghrib · المَغْرِب
-                  </p>
-                  <p className="text-[11px] text-muted">
-                    Sunnah timing · 18 mins remaining
-                  </p>
+              {/* ── Live Prayer Capsule with Real-Time Countdown Timer ── */}
+              <Link
+                href="/salah"
+                className="block rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 transition-all p-3.5 space-y-2 group shadow-2xs cursor-pointer"
+                title="View full Ṣalāh Schedule"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#08A045] animate-pulse" />
+                        {current ? `Current · ${PRAYER_LABELS[current].en}` : 'Before Fajr'}
+                      </span>
+                      {location && (
+                        <>
+                          <span className="text-[10px] text-muted">•</span>
+                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted truncate max-w-[140px]">
+                            <MapPin className="h-2.5 w-2.5 shrink-0" />
+                            {location.city}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <p className="text-base sm:text-lg font-serif font-bold text-ink mt-0.5 group-hover:text-primary transition-colors">
+                      Next: {PRAYER_LABELS[next].en}{' '}
+                      <span className="font-arabic font-normal text-sm text-muted">
+                        ({PRAYER_LABELS[next].ar})
+                      </span>
+                    </p>
+
+                    <p className="text-[11px] text-muted">
+                      Scheduled at{' '}
+                      <strong className="text-ink font-semibold">
+                        {times && location
+                          ? formatTime(nextTime, location.timezone)
+                          : '—'}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="font-mono text-lg sm:text-xl font-black text-primary tracking-tight tabular-nums block">
+                      {countdownFormatted}
+                    </span>
+                    <span className="block text-[10px] text-muted font-medium">
+                      until {PRAYER_LABELS[next].en}
+                    </span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <span className="font-mono text-lg sm:text-xl font-black text-primary">
-                    18:42
-                  </span>
-                  <span className="block text-[10px] text-muted">Local Time</span>
-                </div>
-              </div>
+
+                {/* Prohibited / Makrooh Window Banner in Hero (#FF3A20) */}
+                {makrooh.isMakrooh && (
+                  <div className="pt-2 border-t border-[#FF3A20]/20 flex items-center gap-1.5 text-[11px] text-[#FF3A20] font-semibold">
+                    <AlarmClock className="h-3.5 w-3.5 animate-pulse shrink-0 text-[#FF3A20]" />
+                    <span className="truncate">
+                      Prohibited prayer window active ({makrooh.minutesRemaining}m remaining)
+                    </span>
+                  </div>
+                )}
+              </Link>
 
               {/* Interactive Demo Tasbih Counter (Starts from 0, with Frequent Adhkar Dropdown & Custom Goal) */}
               <div className="rounded-xl border border-border bg-canvas p-4 text-center space-y-3">

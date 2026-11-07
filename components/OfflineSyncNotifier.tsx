@@ -7,40 +7,6 @@ export default function OfflineSyncNotifier() {
   const [isOffline, setIsOffline] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [justSynced, setJustSynced] = useState(false);
-  const [pendingCount, setPendingCount] = useState(0);
-
-  // Helper to count queued updates in localStorage
-  const countQueuedItems = useCallback((): number => {
-    if (typeof window === 'undefined') return 0;
-    try {
-      let count = 0;
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (
-          key &&
-          (key.startsWith('adhkar_sync_queue') ||
-            key.startsWith('salah_sync_queue') ||
-            key.startsWith('dhikrly_masjid_sync_queue'))
-        ) {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              count += parsed.length;
-            }
-          }
-        }
-      }
-      return count;
-    } catch {
-      return 0;
-    }
-  }, []);
-
-  // Update pending queue count
-  const updatePending = useCallback(() => {
-    setPendingCount(countQueuedItems());
-  }, [countQueuedItems]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -48,19 +14,16 @@ export default function OfflineSyncNotifier() {
     // Initial state check
     const online = navigator.onLine;
     setIsOffline(!online);
-    updatePending();
 
     const handleOffline = () => {
       setIsOffline(true);
       setJustSynced(false);
       setIsSyncing(false);
-      updatePending();
     };
 
     const handleOnline = () => {
       setIsOffline(false);
       setIsSyncing(true);
-      updatePending();
 
       // Dispatch both the native online event and dhikrly custom sync trigger
       window.dispatchEvent(new Event('dhikrly:sync-requested'));
@@ -69,7 +32,6 @@ export default function OfflineSyncNotifier() {
       const timer = window.setTimeout(() => {
         setIsSyncing(false);
         setJustSynced(true);
-        updatePending();
 
         // Auto-dismiss the success confirmation toast after 3.5 seconds
         const dismissTimer = window.setTimeout(() => {
@@ -93,7 +55,6 @@ export default function OfflineSyncNotifier() {
       } else if (currentOnline && isOffline) {
         handleOnline();
       }
-      updatePending();
     }, 6000);
 
     return () => {
@@ -101,7 +62,7 @@ export default function OfflineSyncNotifier() {
       window.removeEventListener('online', handleOnline);
       clearInterval(heartbeat);
     };
-  }, [isOffline, updatePending]);
+  }, [isOffline]);
 
   // Test manual sync or re-check online connection
   const handleManualCheck = () => {
@@ -114,11 +75,8 @@ export default function OfflineSyncNotifier() {
       setTimeout(() => {
         setIsSyncing(false);
         setJustSynced(true);
-        updatePending();
         setTimeout(() => setJustSynced(false), 3500);
       }, 1800);
-    } else {
-      updatePending();
     }
   };
 
@@ -139,7 +97,7 @@ export default function OfflineSyncNotifier() {
         <div className="inline-flex items-center gap-2 rounded-full border border-[#08A045]/50 bg-[#073B3A]/95 text-white shadow-xl backdrop-blur-md px-3.5 py-1.5 text-xs font-medium">
           <CheckCircle2 className="h-3.5 w-3.5 text-[#6BBF59] shrink-0" />
           <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
-          <span className="text-[#6BBF59] text-[11px] hidden sm:inline">• All data synced</span>
+          <span className="text-[#6BBF59] text-[11px] whitespace-nowrap">• All data synced</span>
           <button
             type="button"
             onClick={() => setJustSynced(false)}
@@ -186,12 +144,7 @@ export default function OfflineSyncNotifier() {
         <span className="h-2 w-2 rounded-full bg-[#DDB771] animate-pulse shrink-0" />
         <WifiOff className="h-3.5 w-3.5 text-[#DDB771] shrink-0" />
         <span className="font-semibold whitespace-nowrap">Offline</span>
-        <span className="text-[#D8EAD2]/80 text-[11px] hidden sm:inline">• Saved locally, will auto-sync</span>
-        {pendingCount > 0 && (
-          <span className="rounded-full bg-[#DDB771]/20 text-[#DDB771] text-[10px] font-mono px-1.5 py-0.2 font-bold shrink-0">
-            {pendingCount} queued
-          </span>
-        )}
+        <span className="text-[#D8EAD2]/85 text-[11px] whitespace-nowrap">• Will sync once online</span>
         <button
           type="button"
           onClick={handleManualCheck}
@@ -199,7 +152,7 @@ export default function OfflineSyncNotifier() {
           title="Check connection"
         >
           <RefreshCw className="h-2.5 w-2.5" />
-          <span>Check</span>
+          <span className="hidden sm:inline">Check</span>
         </button>
       </div>
     </aside>

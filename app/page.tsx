@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   AlarmClock,
   ArrowRight,
+  Bell,
   BookOpen,
   Check,
   CheckCircle2,
@@ -15,8 +16,12 @@ import {
   HeartHandshake,
   Landmark,
   Layers,
+  MapPin,
   Moon,
+  RefreshCw,
+  RotateCcw,
   ShieldCheck,
+  Sliders,
   Smartphone,
   Sparkles,
   Sun,
@@ -26,6 +31,18 @@ import {
 } from 'lucide-react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import HeroSplitArchitectural from '@/components/hero-variations/HeroSplitArchitectural';
+import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
+import { PRAYER_LABELS } from '@/types/salah';
+import { calculatePrayerTimes, formatTime, formatTimeString, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
+import { checkMakroohStatus } from '@/lib/makroohTimes';
+import { getSalahSettings } from '@/lib/salahStorage';
+import {
+  getEffectiveLocation,
+  getDailyQuranVerse,
+  getDailyAdhkarDua,
+  getClosestMasjid,
+} from '@/lib/dailySanctuary';
+import { playCheck } from '@/lib/sounds';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
 
@@ -34,11 +51,47 @@ export default function LandingPage() {
   const [dark, setDark] = useState(false);
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('salah');
 
+  // ── Live Ṣalāh Timings & Countdown State ──
+  const [now, setNow] = useState<Date>(new Date());
+  const [location, setLocation] = useState<SalahLocation | null>(null);
+  const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+
+  // ── Daily Refreshing Adhkār Du'a & Interactive Custom Counter ──
+  const [dhikrOffset, setDhikrOffset] = useState(0);
+  const [dhikrCount, setDhikrCount] = useState(0);
+  const [dhikrTarget, setDhikrTarget] = useState(33);
+  const [isEditingDhikrTarget, setIsEditingDhikrTarget] = useState(false);
+  const [customDhikrTargetInput, setCustomDhikrTargetInput] = useState('33');
+
+  // ── Daily Refreshing Quran Verse ──
+  const [quranOffset, setQuranOffset] = useState(0);
+
   useEffect(() => {
     setMounted(true);
     const saved = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
     setDark(saved.dark);
     document.documentElement.classList.toggle('dark', saved.dark);
+
+    const loc = getEffectiveLocation();
+    setLocation(loc);
+
+    const settings = getSalahSettings();
+    const today = new Date();
+    calculatePrayerTimes(loc, today, settings.calcMethod, settings.asrMethod)
+      .then((res) => setTimes(res))
+      .catch(() => {});
+
+    // Set initial dhikr target from today's daily dhikr
+    const initialDhikr = getDailyAdhkarDua(today, 0);
+    setDhikrTarget(initialDhikr.defaultCount || 33);
+    setCustomDhikrTargetInput(String(initialDhikr.defaultCount || 33));
+
+    // Live clock ticker every second for countdown and current prayer updates
+    const ticker = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+
+    return () => clearInterval(ticker);
   }, []);
 
   const toggleDark = () => {
@@ -46,6 +99,45 @@ export default function LandingPage() {
     setDark(next);
     document.documentElement.classList.toggle('dark', next);
     save(SETTINGS_KEY, { dark: next });
+  };
+
+  // Compute live current and next prayer
+  const { current, next, minutesUntilNext } = times
+    ? getCurrentAndNextPrayer(times, now)
+    : { current: null, next: 'fajr' as PrayerName, minutesUntilNext: 0 };
+
+  // Live Makrooh status
+  const makrooh = times
+    ? checkMakroohStatus(times, now, getSalahSettings().asrMethod)
+    : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
+
+  // Daily Quran Verse & Daily Adhkār Du'a
+  const dailyVerse = getDailyQuranVerse(now, quranOffset);
+  const dailyDhikr = getDailyAdhkarDua(now, dhikrOffset);
+  const closestMasjid = getClosestMasjid(location || getEffectiveLocation(), times);
+
+  // When switching daily dhikr, update target count
+  const handleNextDhikr = () => {
+    const nextOffset = dhikrOffset + 1;
+    setDhikrOffset(nextOffset);
+    const nextDhikr = getDailyAdhkarDua(now, nextOffset);
+    setDhikrCount(0);
+    setDhikrTarget(nextDhikr.defaultCount || 33);
+    setCustomDhikrTargetInput(String(nextDhikr.defaultCount || 33));
+    setIsEditingDhikrTarget(false);
+  };
+
+  // Increment Adhkar counter with acoustic tap and haptics
+  const handleDhikrTap = () => {
+    try {
+      playCheck();
+    } catch {}
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(15);
+      } catch {}
+    }
+    setDhikrCount((prev) => prev + 1);
   };
 
   if (!mounted) {
@@ -133,7 +225,7 @@ export default function LandingPage() {
       {/* ── Main Hero Section: Split Architectural ── */}
       <HeroSplitArchitectural />
 
-      {/* ── Interactive App Showcase (Origin Brand Zoom Animation + Take Control Shell) ── */}
+      {/* ── Interactive App Showcase (Live Interface Preview) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 scroll-reveal">
@@ -150,10 +242,10 @@ export default function LandingPage() {
             <div className="inline-flex items-center rounded-[4px] border border-border bg-surface p-0.5 overflow-x-auto max-w-full">
               {(
                 [
-                  { id: 'salah', label: 'Ṣalāh' },
-                  { id: 'adhkar', label: 'Adhkār' },
-                  { id: 'quran', label: 'Qur’an' },
-                  { id: 'masjid', label: 'Masjid Sync' },
+                  { id: 'salah', label: 'Live Ṣalāh' },
+                  { id: 'adhkar', label: 'Daily Adhkār' },
+                  { id: 'quran', label: 'Daily Qur’an' },
+                  { id: 'masjid', label: 'Closest Masjid' },
                 ] as const
               ).map((tab) => (
                 <button
@@ -182,7 +274,7 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
               <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4
+                Dhikrly 2.4.4 · Standalone Sanctuary
               </span>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
@@ -195,128 +287,382 @@ export default function LandingPage() {
 
             {/* Inner App Canvas with Origin Brand Zoom Target */}
             <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
+              
+              {/* ── Tab 1: Live Ṣalāh Timings ── */}
               {activeTab === 'salah' && (
                 <div className="space-y-4">
-                  {/* Active Makrooh Alarm Banner (Minimalist styling with tiny border radius & #FF3A20 prohibited alert) */}
-                  <div className="rounded-[4px] border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-3.5 text-ink flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-[#FF3A20] text-white animate-pulse">
-                        <AlarmClock className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-[2px] bg-[#FF3A20] px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider text-white">
-                            Prohibited Prayer Time
-                          </span>
-                          <span className="text-xs font-semibold text-[#FF3A20]">
-                            Pre-Sunset Proscription (Ghurūb — Ḥanafī)
-                          </span>
+                  {/* Active Makrooh Alarm Banner (with #FF3A20 prohibited alert color) */}
+                  {makrooh.isMakrooh && makrooh.activeInterval && (
+                    <div className="rounded-[4px] border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-3.5 text-ink flex items-start justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-[#FF3A20] text-white animate-pulse">
+                          <AlarmClock className="h-4 w-4" />
                         </div>
-                        <p className="text-xs text-muted mt-0.5">
-                          Voluntary (Nafl) prayers prohibited · 10 min before Maghrib in Ḥanafī Fiqh (Sahih Muslim 831).
-                        </p>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-[2px] bg-[#FF3A20] px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider text-white">
+                              Prohibited Prayer Time
+                            </span>
+                            <span className="text-xs font-semibold text-[#FF3A20]">
+                              {makrooh.activeInterval.name}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted mt-0.5">
+                            Voluntary (Nafl) prayers prohibited · {makrooh.activeInterval.rule}
+                          </p>
+                        </div>
                       </div>
+                      <span className="rounded-[3px] border border-[#FF3A20]/30 px-2 py-1 text-xs font-mono font-bold text-[#FF3A20] shrink-0">
+                        {makrooh.minutesRemaining}m remaining
+                      </span>
                     </div>
-                    <span className="hidden sm:inline-block rounded-[3px] border border-[#FF3A20]/30 px-2 py-1 text-xs font-mono font-bold text-[#FF3A20]">
-                      5m remaining
+                  )}
+
+                  {/* Header Meta: Real Location & Status */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-1 border-b border-border/60">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                        <Clock3 className="h-3.5 w-3.5" />
+                        Live Nimaz Schedule
+                      </span>
+                      {location && (
+                        <span className="text-muted inline-flex items-center gap-1">
+                          • <MapPin className="h-3 w-3" /> {location.city}, {location.country}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-mono text-muted">
+                      Next: <strong className="text-primary">{PRAYER_LABELS[next].en} in {minutesUntilNext}m</strong>
                     </span>
                   </div>
 
-                  {/* Prayer Schedule Row Preview */}
+                  {/* Live Prayer Schedule Row Preview */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-                    {[
-                      { name: 'Fajr', time: '05:12 AM', active: false },
-                      { name: 'Dhuhr', time: '12:28 PM', active: false },
-                      { name: 'Asr', time: '03:45 PM', active: true },
-                      { name: 'Maghrib', time: '06:05 PM', active: false },
-                      { name: 'Isha', time: '07:32 PM', active: false },
-                    ].map((p) => (
-                      <div
-                        key={p.name}
-                        className={`rounded-[4px] border p-3 transition ${
-                          p.active
-                            ? 'border-primary/50 bg-primary/10 text-primary font-bold'
-                            : 'border-border bg-surface text-muted'
-                        }`}
-                      >
-                        <span className="text-[10px] uppercase tracking-wider block">{p.name}</span>
-                        <span className="text-sm font-semibold block mt-1 text-ink">{p.time}</span>
-                        {p.active && (
-                          <span className="text-[9px] font-mono text-primary uppercase block mt-1">
-                            Current
+                    {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
+                      const isCurrentPrayer = current === p;
+                      const isNextPrayer = next === p;
+                      const prayerDate = times ? times[p] : null;
+                      const timeStr =
+                        prayerDate && location
+                          ? formatTime(prayerDate, location.timezone)
+                          : '—';
+
+                      return (
+                        <div
+                          key={p}
+                          className={`rounded-[4px] border p-3 transition-all ${
+                            isCurrentPrayer
+                              ? 'border-primary/50 bg-primary/10 text-primary font-bold shadow-2xs'
+                              : isNextPrayer
+                                ? 'border-[#DDB771]/50 bg-[#DDB771]/10 text-ink'
+                                : 'border-border bg-surface text-muted'
+                          }`}
+                        >
+                          <div className="flex items-center justify-center gap-1">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold">
+                              {PRAYER_LABELS[p].en}
+                            </span>
+                            <span className="font-arabic text-[11px] opacity-75">
+                              ({PRAYER_LABELS[p].ar})
+                            </span>
+                          </div>
+
+                          <span className="text-sm font-semibold block mt-1 text-ink font-mono">
+                            {timeStr}
                           </span>
+
+                          {isCurrentPrayer ? (
+                            <span className="text-[9px] font-mono text-primary uppercase font-bold block mt-1 tracking-wider">
+                              ● Current
+                            </span>
+                          ) : isNextPrayer ? (
+                            <span className="text-[9px] font-mono text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
+                              Next ({minutesUntilNext}m)
+                            </span>
+                          ) : (
+                            <span className="text-[9px] text-muted block mt-1">Daily Farḍ</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* ── Tab 2: Daily Refreshing Adhkār Du'a with Custom Counter ── */}
+              {activeTab === 'adhkar' && (
+                <div className="space-y-4">
+                  {/* Meta Bar + Shuffle Action */}
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        Daily Remembrance
+                      </span>
+                      <span className="text-[11px] text-muted hidden sm:inline">
+                        {dailyDhikr.category}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleNextDhikr}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-primary transition cursor-pointer"
+                      title="Shuffle to another authentic daily remembrance"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Next Du‘ā</span>
+                    </button>
+                  </div>
+
+                  {/* Du'a Body */}
+                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                    <div>
+                      <h3 className="text-xs font-bold text-ink">{dailyDhikr.title}</h3>
+                      <p
+                        className="font-arabic text-xl sm:text-2xl font-bold text-ink leading-loose text-right mt-2"
+                        dir="rtl"
+                        lang="ar"
+                      >
+                        {dailyDhikr.arabic}
+                      </p>
+                      <p className="text-xs text-primary font-medium mt-2 italic leading-relaxed">
+                        {dailyDhikr.transliteration}
+                      </p>
+                      <p className="text-xs text-muted mt-1 leading-relaxed">
+                        “{dailyDhikr.translation}”
+                      </p>
+                      <div className="mt-2 pt-2 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted">
+                        <span>
+                          <strong>Virtue:</strong> {dailyDhikr.virtue}
+                        </span>
+                        <span className="font-mono text-[9px] opacity-75">{dailyDhikr.source}</span>
+                      </div>
+                    </div>
+
+                    {/* Interactive Custom Counter Controller */}
+                    <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
+                      {/* Counter Progress & Goal Controller */}
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs font-mono font-medium text-muted">
+                          Count: <strong className="text-ink text-sm">{dhikrCount}</strong> /{' '}
+                          {dhikrTarget}
+                        </span>
+
+                        {isEditingDhikrTarget ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const parsed = parseInt(customDhikrTargetInput, 10);
+                              if (!isNaN(parsed) && parsed > 0) setDhikrTarget(parsed);
+                              setIsEditingDhikrTarget(false);
+                            }}
+                            className="inline-flex items-center gap-1"
+                          >
+                            <input
+                              type="number"
+                              min="1"
+                              max="9999"
+                              value={customDhikrTargetInput}
+                              onChange={(e) => setCustomDhikrTargetInput(e.target.value)}
+                              className="w-14 rounded border border-primary px-1.5 py-0.5 text-xs font-mono font-bold text-ink bg-surface focus:outline-none"
+                              autoFocus
+                            />
+                            <button
+                              type="submit"
+                              className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold cursor-pointer"
+                            >
+                              Set
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomDhikrTargetInput(String(dhikrTarget));
+                              setIsEditingDhikrTarget(true);
+                            }}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-canvas hover:border-primary/40 text-[10px] font-mono text-muted hover:text-ink transition cursor-pointer"
+                            title="Set custom counter target"
+                          >
+                            <Sliders className="h-2.5 w-2.5 text-[#DDB771]" />
+                            <span>Goal: {dhikrTarget}</span>
+                          </button>
                         )}
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
 
-              {activeTab === 'adhkar' && (
-                <div className="space-y-3">
-                  <div className="rounded-[4px] border border-border p-4 bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-muted">
-                        MORNING ATHKĀR · 1 OF 32
-                      </span>
-                      <p className="text-lg font-arabic font-bold text-ink mt-1" dir="rtl">
-                        أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ
-                      </p>
-                      <p className="text-xs text-muted mt-1">
-                        We have entered a new morning, and with it all dominion belongs to Allah.
-                      </p>
-                    </div>
+                      {/* Tapper Button & Reset */}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleDhikrTap}
+                          className={`inline-flex items-center gap-1.5 rounded-[4px] px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
+                            dhikrCount >= dhikrTarget
+                              ? 'bg-[#08A045] hover:bg-[#0B6E4F] text-white ring-2 ring-[#08A045]/40 animate-pulse'
+                              : 'bg-primary hover:bg-primary-hover text-white'
+                          }`}
+                        >
+                          <span>
+                            {dhikrCount >= dhikrTarget ? 'Goal Fulfilled ✓' : 'Tap to Count +1'}
+                          </span>
+                        </button>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="rounded-[4px] border border-border px-3 py-2 text-xs font-mono font-bold text-ink">
-                        1 / 1
-                      </span>
-                      <button
-                        type="button"
-                        className="rounded-[4px] bg-primary text-white px-3 py-2 text-xs font-semibold"
-                      >
-                        Completed ✓
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => setDhikrCount(0)}
+                          className="p-1.5 rounded-[4px] border border-border text-muted hover:text-ink transition cursor-pointer"
+                          title="Reset counter to 0"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
               )}
 
+              {/* ── Tab 3: Daily Refreshing Qur’an Verse ── */}
               {activeTab === 'quran' && (
-                <div className="space-y-3">
-                  <div className="rounded-[4px] border border-border p-4 bg-surface">
-                    <div className="flex items-center justify-between border-b border-border pb-2 mb-3 text-xs text-muted">
-                      <span className="font-semibold text-ink">Surah Al-Kahf (18:1)</span>
-                      <span>Juz 15 · Hafs</span>
+                <div className="space-y-4">
+                  {/* Meta Bar + Shuffle Action */}
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                        Daily Verse of Tadabbur
+                      </span>
+                      <span className="text-[11px] text-muted">Juz {dailyVerse.juz}</span>
                     </div>
-                    <p className="text-xl sm:text-2xl font-arabic font-bold text-ink leading-loose text-right" dir="rtl">
-                      الْحَمْدُ لِلَّهِ الَّذِي أَنزَلَ عَلَىٰ عَبْدِهِ الْكِتَابَ وَلَمْ يَجْعَل لَّهُ عِوَجًا ۜ
+
+                    <button
+                      type="button"
+                      onClick={() => setQuranOffset((prev) => prev + 1)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-primary transition cursor-pointer"
+                      title="Read next inspiring daily verse"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      <span>Next Verse</span>
+                    </button>
+                  </div>
+
+                  {/* Quran Card */}
+                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                    <div className="flex items-center justify-between border-b border-border pb-2 text-xs">
+                      <span className="font-semibold text-ink">
+                        Surah {dailyVerse.surahName} ({dailyVerse.reference})
+                      </span>
+                      <span className="font-arabic font-bold text-sm text-muted" dir="rtl">
+                        {dailyVerse.surahArabic}
+                      </span>
+                    </div>
+
+                    <p
+                      className="text-xl sm:text-2xl font-arabic font-bold text-ink leading-loose text-right"
+                      dir="rtl"
+                      lang="ar"
+                    >
+                      {dailyVerse.arabic}
                     </p>
-                    <p className="text-xs text-muted mt-3">
-                      [All] praise is due to Allah, who has sent down upon His Servant the Book and has not made therein any deviance.
+
+                    <p className="text-xs text-primary font-medium italic mt-2 leading-relaxed">
+                      {dailyVerse.transliteration}
                     </p>
+
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      “{dailyVerse.translation}”
+                    </p>
+
+                    <div className="mt-3 pt-2.5 border-t border-border/60 flex items-start gap-2 bg-primary/5 rounded p-2.5 text-xs">
+                      <Sparkles className="h-3.5 w-3.5 text-[#DDB771] shrink-0 mt-0.5" />
+                      <p className="text-[11px] text-muted leading-relaxed">
+                        <strong className="text-ink">Tadabbur:</strong> {dailyVerse.reflection}
+                      </p>
+                    </div>
                   </div>
                 </div>
               )}
 
+              {/* ── Tab 4: Closest Masjid ── */}
               {activeTab === 'masjid' && (
-                <div className="space-y-3">
-                  <div className="rounded-[4px] border border-border p-4 bg-surface flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="grid h-8 w-8 place-items-center rounded-[3px] border border-border bg-surface-hover text-ink">
-                        <Landmark className="h-4 w-4" />
+                <div className="space-y-4">
+                  {/* Top Meta Bar */}
+                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                        {closestMasjid.isCustom ? 'Active Local Mosque' : 'Nearby Congregation'}
+                      </span>
+                      <span className="text-[11px] text-muted">• {closestMasjid.distance}</span>
+                    </div>
+
+                    <Link
+                      href="/salah"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                    >
+                      <span>Manage Mosques</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+
+                  {/* Mosque Details Card */}
+                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="grid h-10 w-10 place-items-center rounded-[3px] border border-border bg-surface-hover text-ink shrink-0 mt-0.5">
+                          <Landmark className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-sm font-bold text-ink">{closestMasjid.name}</h3>
+                            <span className="rounded-[2px] bg-primary/10 px-1.5 py-0.2 text-[9px] font-bold text-primary">
+                              {closestMasjid.label}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-muted mt-0.5 flex items-center gap-1">
+                            <MapPin className="h-3 w-3 shrink-0" />
+                            <span>{closestMasjid.address}</span>
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-xs font-bold text-ink block">Central Community Mosque</span>
-                        <span className="text-[11px] text-muted">Azaan 15m before Iqāmah · Push enabled</span>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-1 rounded bg-[#08A045]/10 text-[#08A045]">
+                          <Bell className="h-3 w-3" />
+                          Azaan alerts ready
+                        </span>
                       </div>
                     </div>
-                    <span className="rounded-[4px] bg-emerald-500/10 px-2.5 py-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                      Synced
-                    </span>
+
+                    {/* Mosque 5-Prayer Timings Grid */}
+                    <div className="pt-2 border-t border-border/60">
+                      <div className="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+                        {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
+                          const t = closestMasjid.timings[p];
+                          const isCurrentPrayer = current === p;
+                          return (
+                            <div
+                              key={p}
+                              className={`rounded p-1.5 border ${
+                                isCurrentPrayer
+                                  ? 'border-primary/40 bg-primary/10'
+                                  : 'border-border/60 bg-canvas'
+                              }`}
+                            >
+                              <div className="font-bold uppercase text-[9px] text-muted">
+                                {PRAYER_LABELS[p].en.slice(0, 3)}
+                              </div>
+                              <div className="text-[10px] text-muted mt-0.5 font-mono">
+                                {t?.azanTime ? formatTimeString(t.azanTime) : '—'}
+                              </div>
+                              <div className="text-[10px] font-semibold text-primary font-mono mt-0.5 truncate">
+                                {t?.iqamahTime ? formatTimeString(t.iqamahTime) : '—'}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
+
             </div>
           </div>
         </div>

@@ -4,10 +4,12 @@
     {
       "version": "2.4.4",
       "date": "2026-11-07",
-      "title": "Split Architectural Sanctuary Hero, Fast On-Device Interactive Tasbīḥ, Full Offline Mode & Prohibited Time Color Alerts",
+      "title": "Split Architectural Sanctuary Hero, Live Ṣalāh Engine, Daily Tadabbur Verse, Custom Counter Du'ā & Floating Offline Pill",
       "added": [
+        "Live Ṣalāh Timings & Precision Countdown — dynamic prayer calculation on landing page and hero with current prayer indicator and second-by-second countdown to next prayer",
+        "Live Interface Preview Overhaul — real-time 5-prayer astronomical schedule, closest local community mosque preview with upcoming Iqāmah/Azān timings, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter",
         "Interactive On-Device Tasbīḥ Counter — live counter widget in hero preview featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, acoustic click feedback, starting from 0 with zero cloud overhead",
-        "Compact Offline Floating Pill Notifier — redesigned the offline sync notification into an ultra-compact floating glass pill with gold pulse dot, queued count badge, and seamless reconnection sync confirmation",
+        "Compact Offline Floating Pill Notifier — ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts",
         "Prohibited / Makrooh Prayer Time Alert (#FF3A20) — dedicated fiery alert vermilion (#FF3A20) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews",
         "Enhanced Offline PWA Service Worker — pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback"
       ],

@@ -7,8 +7,10 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 ## [2.4.4] - 2026-11-07
 
 ### Added
+- **Live Ṣalāh Timings & Precision Countdown**: Real-time astronomical prayer calculation across the home landing page and hero with current prayer indicator, live second-by-second countdown to next prayer, and active Makrooh alerts.
+- **Live Interface Preview Overhaul**: Added live 5-prayer astronomical timings, closest community mosque preview with upcoming Iqāmah/Azān schedule, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter.
 - **Fast On-Device Interactive Tasbīḥ Counter**: Live hero preview widget featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, and acoustic click feedback, starting from 0 with zero cloud overhead.
-- **Compact Offline Floating Pill Notifier**: Redesigned offline sync notification into an ultra-compact floating glass pill with gold pulse dot, queued count badge, and seamless reconnection sync confirmation.
+- **Compact Offline Floating Pill Notifier**: Ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts.
 - **Prohibited / Makrooh Prayer Time Alert (`#FF3A20`)**: Dedicated fiery alert vermilion (`#FF3A20`) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews.
 - **Enhanced Offline PWA Service Worker**: Pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback.
 
