@@ -115,82 +115,88 @@
   --color-amber-900: var(--scale-orange-900);
   --color-amber-950: var(--scale-orange-950);
 
-  --radius-xl: 1.1rem;
-  --radius-2xl: 1.4rem;
-  --radius-3xl: 1.75rem;
+  /* ── Minimalist Tiny Border Radii ── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
   
-  --shadow-sm: 0 2px 8px rgb(27 94 67 / 6%);
-  --shadow-md: 0 8px 24px rgb(27 94 67 / 8%);
-  --shadow-lg: 0 16px 36px rgb(27 94 67 / 10%);
-  --shadow-glow: 0 0 32px -4px rgba(27, 94, 67, 0.35);
-  --shadow-glow-link: 0 0 32px -4px rgba(217, 107, 20, 0.35);
+  --shadow-sm: 0 1px 2px 0 rgba(10, 24, 20, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(10, 24, 20, 0.05), 0 2px 4px -2px rgba(10, 24, 20, 0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(10, 24, 20, 0.06), 0 4px 6px -4px rgba(10, 24, 20, 0.03);
+  --shadow-glow: none;
+  --shadow-glow-link: none;
 }
 
 @layer base {
   :root {
-    /* ── App Specific 5-Color System (Light Mode) ── */
+    /* ── Sanctuary & Cypress Brand System (Light Mode: Alabaster Linen) ── */
     /* 1. Canvas Background */
-    --app-bg: #f8faf8;
+    --app-bg: #FBF9F5;
 
     /* 2. Surface & Panels */
-    --app-surface: #ffffff;
-    --app-surface-hover: #f1f5f2;
-    --app-border: #e1e8e4;
+    --app-surface: #FFFFFF;
+    --app-surface-hover: #F5F2EB;
+    --app-border: #E8E2D5;
 
-    /* 3. Text (Foreground) */
-    --app-ink: #111a15;
-    --app-muted: #5a6a62;
+    /* 3. Text (Foreground) - Deep Carbon with Pine Undertone */
+    --app-ink: #121816;
+    --app-muted: #586561;
 
-    /* 4. Brand Green (Primary) */
-    --app-primary: #165a3e;
-    --app-primary-hover: #124731;
-    --app-primary-light: #e6f4ed;
-    --app-primary-subtle: #f0f7f3;
-    --app-primary-fg: #ffffff;
+    /* 4. Brand Cypress (Primary) - Noble Sanctuary Pine */
+    --app-primary: #0A382C;
+    --app-primary-hover: #07271F;
+    --app-primary-light: #EBF5F1;
+    --app-primary-subtle: #F3FAF6;
+    --app-primary-fg: #FFFFFF;
 
-    /* 5. Brand Orange (Links & Accents) */
-    --app-link: #c25708;
-    --app-link-hover: #9a4204;
-    --app-link-light: #fef3e7;
-    --app-link-subtle: #fff8f0;
-    --app-link-fg: #ffffff;
+    /* 5. Antique Champagne Brass (Restrained Accent) */
+    --app-link: #99732E;
+    --app-link-hover: #7D5D22;
+    --app-link-light: #FBF5EA;
+    --app-link-subtle: #FDFBF6;
+    --app-link-fg: #FFFFFF;
 
     /* High-contrast scales (Light Mode) */
-    --scale-neutral-50: #f8faf8;
-    --scale-neutral-100: #f1f4f2;
-    --scale-neutral-200: #e2e7e4;
-    --scale-neutral-300: #cbcfcd;
-    --scale-neutral-400: #949b97;
-    --scale-neutral-500: #5a6a62;
-    --scale-neutral-600: #444f49;
-    --scale-neutral-700: #313a35;
-    --scale-neutral-800: #202723;
-    --scale-neutral-900: #111a15;
-    --scale-neutral-950: #0a0f0d;
+    --scale-neutral-50: #FBF9F5;
+    --scale-neutral-100: #F5F2EB;
+    --scale-neutral-200: #E8E2D5;
+    --scale-neutral-300: #D8D0C0;
+    --scale-neutral-400: #9B9E9A;
+    --scale-neutral-500: #586561;
+    --scale-neutral-600: #424D4A;
+    --scale-neutral-700: #2E3835;
+    --scale-neutral-800: #1D2523;
+    --scale-neutral-900: #121816;
+    --scale-neutral-950: #0A0E0D;
 
-    --scale-green-50: #f0f7f3;
-    --scale-green-100: #e6f4ed;
-    --scale-green-200: #b9dec9;
-    --scale-green-300: #7ebf99;
-    --scale-green-400: #429d6d;
-    --scale-green-500: #1b5e43;
-    --scale-green-600: #165a3e;
-    --scale-green-700: #124731;
-    --scale-green-800: #0e3424;
-    --scale-green-900: #0a2419;
-    --scale-green-950: #05130d;
+    --scale-green-50: #F3FAF6;
+    --scale-green-100: #EBF5F1;
+    --scale-green-200: #CBE5DA;
+    --scale-green-300: #9ECBB9;
+    --scale-green-400: #57A689;
+    --scale-green-500: #1A6B56;
+    --scale-green-600: #0E4E3E;
+    --scale-green-700: #0A382C;
+    --scale-green-800: #07271F;
+    --scale-green-900: #041913;
+    --scale-green-950: #020C09;
 
-    --scale-orange-50: #fff8f0;
-    --scale-orange-100: #fef3e7;
-    --scale-orange-200: #fcd9b0;
-    --scale-orange-300: #f9b56f;
-    --scale-orange-400: #ee842a;
-    --scale-orange-500: #d96b14;
-    --scale-orange-600: #c25708;
-    --scale-orange-700: #9a4204;
-    --scale-orange-800: #733002;
-    --scale-orange-900: #481d00;
-    --scale-orange-950: #2b1100;
+    /* Brushed antique brass scale replacing generic orange */
+    --scale-orange-50: #FDFBF6;
+    --scale-orange-100: #FBF5EA;
+    --scale-orange-200: #F4E5CA;
+    --scale-orange-300: #E5CCA0;
+    --scale-orange-400: #BD9957;
+    --scale-orange-500: #99732E;
+    --scale-orange-600: #7D5D22;
+    --scale-orange-700: #5D4417;
+    --scale-orange-800: #3E2D0D;
+    --scale-orange-900: #221805;
+    --scale-orange-950: #120C02;
 
     /* System Aliases */
     --app-accent: var(--app-primary);
@@ -200,69 +206,69 @@
   }
 
   html.dark {
-    /* ── App Specific 5-Color System (Dark Mode - Obsidian Sanctuary) ── */
+    /* ── Sanctuary & Cypress Brand System (Dark Mode: Midnight Obsidian) ── */
     /* 1. Canvas Background */
-    --app-bg: #0b0f0d;
+    --app-bg: #060B09;
 
     /* 2. Surface & Panels */
-    --app-surface: #121815;
-    --app-surface-hover: #19221e;
-    --app-border: rgba(255, 255, 255, 0.12);
+    --app-surface: #0D1513;
+    --app-surface-hover: #13201D;
+    --app-border: rgba(226, 238, 233, 0.09);
 
-    /* 3. Text (Foreground) - Crisp, Radiant, AAA Contrast */
-    --app-ink: #f3f4f6;
-    --app-muted: #9ca3af;
+    /* 3. Text (Foreground) - Moonlit Alabaster Porcelain */
+    --app-ink: #F5F8F7;
+    --app-muted: #8B9E98;
 
-    /* 4. Brand Green (Primary) - Luminous Sacred Emerald Jewel */
-    --app-primary: #10b981;
-    --app-primary-hover: #34d399;
-    --app-primary-light: rgba(16, 185, 129, 0.16);
-    --app-primary-subtle: rgba(16, 185, 129, 0.08);
-    --app-primary-fg: #021a10;
+    /* 4. Brand Cypress (Primary) - Illuminated Jade */
+    --app-primary: #14B8A6;
+    --app-primary-hover: #2DD4BF;
+    --app-primary-light: rgba(20, 184, 166, 0.14);
+    --app-primary-subtle: rgba(20, 184, 166, 0.07);
+    --app-primary-fg: #021410;
 
-    /* 5. Brand Orange (Links & Accents) - Radiant Sunset Orange */
-    --app-link: #fb923c;
-    --app-link-hover: #fed7aa;
-    --app-link-light: rgba(251, 146, 60, 0.16);
-    --app-link-subtle: rgba(251, 146, 60, 0.08);
-    --app-link-fg: #1c0702;
+    /* 5. Gilded Antique Gold */
+    --app-link: #D4AF37;
+    --app-link-hover: #F1D37A;
+    --app-link-light: rgba(212, 175, 55, 0.14);
+    --app-link-subtle: rgba(212, 175, 55, 0.07);
+    --app-link-fg: #1B1202;
 
-    /* High-contrast scales (Dark Mode - Guarantees radiant light text for 100/200/300) */
-    --scale-neutral-50: #060907;
-    --scale-neutral-100: #f3f4f6; /* Crisp radiant text */
-    --scale-neutral-200: #e5e7eb;
-    --scale-neutral-300: #d1d5db;
-    --scale-neutral-400: #9ca3af; /* Muted readable text */
-    --scale-neutral-500: #6b7280;
-    --scale-neutral-600: #4b5563;
-    --scale-neutral-700: #374151;
-    --scale-neutral-800: #19221e;
-    --scale-neutral-900: #121815;
-    --scale-neutral-950: #0b0f0d;
+    /* High-contrast scales (Dark Mode) */
+    --scale-neutral-50: #060B09;
+    --scale-neutral-100: #F5F8F7;
+    --scale-neutral-200: #E5EBE8;
+    --scale-neutral-300: #C8D4CF;
+    --scale-neutral-400: #8B9E98;
+    --scale-neutral-500: #647570;
+    --scale-neutral-600: #465550;
+    --scale-neutral-700: #2C3834;
+    --scale-neutral-800: #192522;
+    --scale-neutral-900: #0D1513;
+    --scale-neutral-950: #060B09;
 
-    --scale-green-50: #04120a;
-    --scale-green-100: #ecfdf5;  /* Crisp radiant mint text */
-    --scale-green-200: #a7f3d0;  /* Luminous bright mint */
-    --scale-green-300: #6ee7b7;  /* Radiant emerald text */
-    --scale-green-400: #34d399;
-    --scale-green-500: #10b981;  /* Jewel emerald */
-    --scale-green-600: #059669;
-    --scale-green-700: #047857;
-    --scale-green-800: #064e3b;
-    --scale-green-900: #022c22;
-    --scale-green-950: #021a10;  /* Deep green-black for text on emerald buttons */
+    --scale-green-50: #03140F;
+    --scale-green-100: #EDFAF5;
+    --scale-green-200: #B7EBD9;
+    --scale-green-300: #7CDABB;
+    --scale-green-400: #3DC29C;
+    --scale-green-500: #14B8A6;
+    --scale-green-600: #0F9687;
+    --scale-green-700: #0B6B61;
+    --scale-green-800: #074740;
+    --scale-green-900: #042925;
+    --scale-green-950: #021412;
 
-    --scale-orange-50: #190900;
-    --scale-orange-100: #fff7ed; /* Crisp radiant warm text */
-    --scale-orange-200: #fde68a; /* Luminous warm gold */
-    --scale-orange-300: #fdba74; /* Radiant orange */
-    --scale-orange-400: #fb923c;
-    --scale-orange-500: #f97316;
-    --scale-orange-600: #ea580c;
-    --scale-orange-700: #c2410c;
-    --scale-orange-800: #7c2d12;
-    --scale-orange-900: #431407;
-    --scale-orange-950: #1c0702;
+    --scale-orange-50: #171103;
+    --scale-orange-100: #FCF7EC;
+    --scale-orange-200: #F6E6C5;
+    --scale-orange-300: #ECCD89;
+    --scale-orange-400: #DFB756;
+    --scale-orange-500: #D4AF37;
+    --scale-orange-600: #B28E25;
+    --scale-orange-700: #846817;
+    --scale-orange-800: #55420C;
+    --scale-orange-900: #2D2305;
+    --scale-orange-950: #140F01;
 
     /* System Aliases */
     --app-accent: var(--app-primary);
@@ -665,5 +671,149 @@ input[type='time']::-webkit-calendar-picker-indicator {
 .desktop-app header.desktop-drag-header [role="button"],
 .desktop-app header.desktop-drag-header nav {
   -webkit-app-region: no-drag;
+}
+
+/* ── Origin Brand (https://www.originbrand.io) Fluid Image Zoom Animation ── */
+.origin-zoom-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 6px);
+}
+
+.origin-zoom-target {
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.75s ease;
+  will-change: transform;
+}
+
+.origin-zoom-card:hover .origin-zoom-target,
+.group:hover .origin-zoom-target {
+  transform: scale(1.045);
+}
+
+/* Architectural hairline and app container constraints */
+.hairline-border {
+  border: 1px solid var(--app-border);
+}
+
+/* Standard Unified Responsive App Container (1152px max-width matching all pages) */
+.app-container-max,
+.app-container {
+  width: min(calc(100% - 2rem), 72rem);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Action button utilities: never break text into awkward multi-line stacks */
+.btn-nowrap {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Modern Minimal UX Animation System (Subtle, purposeful motion) ── */
+
+/* Text Reveal Animation */
+@keyframes textReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-text-reveal {
+  opacity: 0;
+  animation: textReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+/* Stagger Delays for Cascade Reveals */
+.reveal-delay-1 {
+  animation-delay: 70ms;
+}
+.reveal-delay-2 {
+  animation-delay: 140ms;
+}
+.reveal-delay-3 {
+  animation-delay: 210ms;
+}
+.reveal-delay-4 {
+  animation-delay: 290ms;
+}
+.reveal-delay-5 {
+  animation-delay: 370ms;
+}
+
+/* Tactile Card & Panel Hover Lift */
+.hover-lift {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.24s ease;
+  will-change: transform;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px -4px rgba(10, 56, 44, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  border-color: color-mix(in srgb, var(--app-primary) 35%, var(--app-border));
+}
+
+html.dark .hover-lift:hover {
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 2px 8px -1px rgba(20, 184, 166, 0.12);
+  border-color: color-mix(in srgb, var(--app-primary) 40%, var(--app-border));
+}
+
+/* Tactile Interactive Button */
+.btn-interactive {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.18s ease,
+              background-color 0.18s ease,
+              border-color 0.18s ease,
+              color 0.18s ease;
+  will-change: transform;
+}
+
+.btn-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.btn-interactive:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Arrow & Icon Micro-Interactions */
+.group:hover .arrow-nudge {
+  transform: translateX(3px);
+}
+.arrow-nudge {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.group:hover .icon-nudge {
+  transform: scale(1.1);
+}
+.icon-nudge {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Smooth Tab / Filter Chip Hover */
+.chip-interactive {
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.18s ease,
+              border-color 0.18s ease;
+}
+
+.chip-interactive:hover {
+  transform: translateY(-0.5px);
+}
+
+.chip-interactive:active {
+  transform: translateY(0) scale(0.97);
 }
 

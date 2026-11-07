@@ -26,21 +26,21 @@ export default function MakroohTimesCard({
   const cardBase = 'border-border bg-surface text-ink shadow-xs';
 
   return (
-    <div className={`rounded-2xl border p-4 transition-all ${cardBase}`}>
+    <div className={`rounded-[6px] border p-4 transition-all ${cardBase}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status indicator */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           {isMakrooh ? (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-500 dark:bg-amber-400/20 dark:text-amber-300">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[4px] bg-amber-500/15 text-amber-500 dark:bg-amber-400/20 dark:text-amber-300">
               <AlertTriangle className="h-5 w-5 animate-pulse" />
             </div>
           ) : (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
               <CheckCircle2 className="h-5 w-5" />
             </div>
           )}
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span
                 className={`text-[10px] font-bold uppercase tracking-wider ${
@@ -51,9 +51,9 @@ export default function MakroohTimesCard({
               >
                 {isMakrooh ? 'Makrooh Window Active' : 'Permissible Time to Pray'}
               </span>
-              <span className="text-[10px] text-stone-400">• Sahih Muslim 831</span>
+              <span className="text-[10px] text-stone-400 hidden sm:inline">• Sahih Muslim 831</span>
             </div>
-            <p className="font-serif text-sm font-bold sm:text-base">
+            <p className="font-serif text-sm font-bold sm:text-base truncate">
               {isMakrooh && activeInterval
                 ? `${activeInterval.name} (${minutesRemaining}m remaining)`
                 : 'All voluntary & nafl prayers permissible right now'}
@@ -65,7 +65,7 @@ export default function MakroohTimesCard({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
+          className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
             dark
               ? 'border-white/10 text-stone-300 hover:bg-white/5'
               : 'border-stone-200 text-stone-600 hover:bg-stone-50'
@@ -73,7 +73,7 @@ export default function MakroohTimesCard({
           aria-expanded={expanded}
         >
           <Clock className="h-3.5 w-3.5" />
-          <span>{expanded ? 'Hide Prohibited Times' : 'View 3 Makrooh Times'}</span>
+          <span>{expanded ? 'Hide Times' : '3 Makrooh Times'}</span>
           {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
       </div>
@@ -87,7 +87,7 @@ export default function MakroohTimesCard({
               return (
                 <div
                   key={int.id}
-                  className={`rounded-xl border p-3 transition-all ${
+                  className={`rounded-[4px] border p-3 transition-all ${
                     isActive
                       ? 'border-amber-400/60 bg-amber-500/10 ring-1 ring-amber-400/30'
                       : dark

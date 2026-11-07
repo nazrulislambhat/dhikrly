@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { GET, isMuslimPrayerSpace } from './route';
+import { describe, expect, it, vi } from 'vitest';
+import { GET } from './route';
+import { isMuslimPrayerSpace } from './validator';
 
 describe('/api/masjids route & filtering', () => {
   describe('isMuslimPrayerSpace filter unit tests', () => {
@@ -233,34 +234,76 @@ describe('/api/masjids route & filtering', () => {
     });
 
     it('returns ONLY authentic Muslim masjids and zero non-Muslim places', async () => {
-      // Delhi coordinates: 28.6139, 77.2090
-      const req = new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&radius=5');
-      const res = await GET(req);
-      expect(res.status).toBe(200);
-      const data = await res.json();
-      expect(Array.isArray(data.masjids)).toBe(true);
-      expect(data.count).toBeGreaterThan(0);
+      const originalFetch = global.fetch;
+      try {
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+          if (typeof url === 'string' && url.includes('nominatim.openstreetmap.org')) {
+            return Promise.resolve({
+              ok: true,
+              json: async () => [
+                {
+                  place_id: 101,
+                  osm_id: 201,
+                  osm_type: 'node',
+                  lat: '28.6140',
+                  lon: '77.2091',
+                  class: 'amenity',
+                  type: 'place_of_worship',
+                  name: 'Jama Masjid Delhi',
+                  tags: { religion: 'muslim', amenity: 'place_of_worship' },
+                  extratags: { religion: 'muslim', female: 'yes', wudu: 'yes' },
+                },
+                {
+                  place_id: 102,
+                  osm_id: 202,
+                  osm_type: 'node',
+                  lat: '28.6150',
+                  lon: '77.2100',
+                  class: 'amenity',
+                  type: 'place_of_worship',
+                  name: 'Hanuman Temple',
+                  tags: { religion: 'hindu', amenity: 'place_of_worship' },
+                },
+              ],
+            });
+          }
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({ elements: [] }),
+          });
+        }) as unknown as typeof fetch;
 
-      // Verify that NO returned masjid contains non-Muslim temple/mandir/church terms
-      const forbiddenTerms = [
-        'mandir',
-        'temple',
-        'church',
-        'gurdwara',
-        'cathedral',
-        'ashram',
-        'shri ram',
-        'hanuman',
-        'shiva',
-        'durga',
-      ];
+        // Delhi coordinates: 28.6139, 77.2090
+        const req = new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&radius=5');
+        const res = await GET(req);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(Array.isArray(data.masjids)).toBe(true);
+        expect(data.count).toBeGreaterThan(0);
 
-      for (const masjid of data.masjids) {
-        const nameLower = masjid.name.toLowerCase();
-        for (const term of forbiddenTerms) {
-          expect(nameLower).not.toContain(term);
+        // Verify that NO returned masjid contains non-Muslim temple/mandir/church terms
+        const forbiddenTerms = [
+          'mandir',
+          'temple',
+          'church',
+          'gurdwara',
+          'cathedral',
+          'ashram',
+          'shri ram',
+          'hanuman',
+          'shiva',
+          'durga',
+        ];
+
+        for (const masjid of data.masjids) {
+          const nameLower = masjid.name.toLowerCase();
+          for (const term of forbiddenTerms) {
+            expect(nameLower).not.toContain(term);
+          }
         }
+      } finally {
+        global.fetch = originalFetch;
       }
-    }, 20000);
+    });
   });
 });

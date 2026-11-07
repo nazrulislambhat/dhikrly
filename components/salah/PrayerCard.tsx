@@ -127,7 +127,7 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`relative rounded-2xl border p-4 transition-all ${cardClass}`}>
+    <div className={`relative rounded-[6px] border p-4 hover-lift transition-all ${cardClass}`}>
       {/* Current / Next badge */}
       {(isCurrent || isNext) && (
         <span className={`absolute -top-2.5 left-4 rounded-full px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest ${

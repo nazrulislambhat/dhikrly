@@ -191,7 +191,7 @@ export default function RamadanPage() {
 
   return (
     <AppShell active="ramadan" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),70rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
         <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>

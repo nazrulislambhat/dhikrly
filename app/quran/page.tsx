@@ -1292,17 +1292,17 @@ export default function QuranPage() {
         dark={dark}
         onToggleDark={() => setDark((value) => !value)}
       >
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 pb-12 sm:px-4 sm:py-7 lg:px-4">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 pb-12 sm:py-6 lg:px-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300 mb-2">
+              <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300 mb-2">
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>THE NOBLE QUR'AN · القُرْآن الكَرِيم</span>
               </div>
-              <h1 className={`mt-0.5 truncate font-ui text-2xl font-bold tracking-[-0.045em] sm:text-3xl ${dark ? 'text-stone-900 dark:text-stone-100' : 'text-stone-900'}`}>
+              <h1 className={`animate-text-reveal reveal-delay-1 mt-0.5 truncate font-ui text-2xl font-bold tracking-[-0.045em] sm:text-3xl ${dark ? 'text-stone-900 dark:text-stone-100' : 'text-stone-900'}`}>
                 {currentSurah?.englishName ?? 'Read & listen'}
               </h1>
-              <p className={`mt-0.5 text-xs ${muted}`} suppressHydrationWarning>
+              <p className={`animate-text-reveal reveal-delay-2 mt-0.5 text-xs ${muted}`} suppressHydrationWarning>
                 {mounted && progress.lastRead && lastReadSurah
                   ? `Last read: ${lastReadSurah.englishName} · Verse ${progress.lastRead.ayah}`
                   : 'Read, listen, and reflect with word-by-word pronunciation and memorization tools'}
@@ -1312,9 +1312,9 @@ export default function QuranPage() {
               <button
                 type="button"
                 onClick={() => setTrackerOpen(true)}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-emerald-800 px-3.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[4px] bg-emerald-800 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 whitespace-nowrap shrink-0 cursor-pointer btn-interactive group"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 shrink-0 icon-nudge" />
                 <span>Track Reading</span>
               </button>
               {mounted && progress.lastRead && (
@@ -1323,7 +1323,7 @@ export default function QuranPage() {
                   onClick={() => {
                     if (progress.lastRead) openLocation(progress.lastRead);
                   }}
-                  className={`hidden min-h-11 rounded-xl border px-3 text-xs font-medium sm:block ${card}`}
+                  className={`hidden min-h-9 rounded-[4px] border px-3 text-xs font-medium sm:block whitespace-nowrap shrink-0 cursor-pointer btn-interactive ${card}`}
                 >
                   Continue reading
                 </button>
@@ -1334,14 +1334,14 @@ export default function QuranPage() {
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Open Quran settings"
                 title="Quran settings"
-                className={`grid h-11 w-11 place-items-center rounded-xl border text-lg ${card}`}
+                className={`grid h-9 w-9 place-items-center rounded-[4px] border text-lg shrink-0 cursor-pointer btn-interactive ${card}`}
               >
-                <Settings2 className="h-5 w-5" aria-hidden="true" />
+                <Settings2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </header>
 
-          <section className={`mb-4 rounded-2xl border px-4 py-3 ${card}`} aria-label="Daily Quran reading progress">
+          <section className={`mb-4 rounded-[6px] border px-4 py-3 hover-lift ${card}`} aria-label="Daily Quran reading progress">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xs font-semibold">Today’s reading & Khatm Tracker</h2>
@@ -1355,13 +1355,13 @@ export default function QuranPage() {
                 <button
                   type="button"
                   onClick={() => setTrackerOpen(true)}
-                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/20 transition-all"
+                  className="rounded-[4px] border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   + Log to Tracker
                 </button>
                 <Link
                   href="/insights"
-                  className="rounded-xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                  className="rounded-[4px] border border-[var(--app-line)] px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all whitespace-nowrap shrink-0"
                 >
                   View Graphs →
                 </Link>

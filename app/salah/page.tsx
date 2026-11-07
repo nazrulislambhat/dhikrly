@@ -260,7 +260,7 @@ export default function SalahPage() {
     return (
       <div className="min-h-screen bg-canvas text-ink">
         <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-          <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-8 lg:px-4">
+          <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-6">
             <header className="mb-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300 mb-2">
                 <Clock3 className="h-3.5 w-3.5" />
@@ -328,21 +328,21 @@ export default function SalahPage() {
       />
 
       <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-6">
         {/* ── Header ── */}
         <header className="mb-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300 mb-2">
+              <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300 mb-2">
                 <Clock3 className="h-3.5 w-3.5" />
                 <span>DAILY PRAYERS & SUNNAH SCHEDULE</span>
               </div>
               <h1
-                className={`font-serif text-[clamp(24px,4vw,32px)] font-semibold tracking-tight ${dark ? 'text-stone-100' : 'text-stone-900'}`}
+                className={`animate-text-reveal reveal-delay-1 font-serif text-[clamp(24px,4vw,32px)] font-semibold tracking-tight ${dark ? 'text-stone-100' : 'text-stone-900'}`}
               >
                 Daily Ṣalāh
               </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+              <div className="animate-text-reveal reveal-delay-2 mt-1 flex flex-wrap items-center gap-2 text-xs">
                 <span suppressHydrationWarning className={`font-semibold uppercase tracking-[0.14em] ${dark ? 'text-emerald-300/80' : 'text-emerald-800/80'}`}>
                   {getHijriDate()}
                 </span>
@@ -358,10 +358,10 @@ export default function SalahPage() {
             </div>
 
             {/* Auth + change location */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {authLoading ? (
                 <div
-                  className={`h-7 w-20 animate-pulse rounded-full ${dark ? 'bg-white/5' : 'bg-stone-100'}`}
+                  className={`h-7 w-20 animate-pulse rounded-[4px] ${dark ? 'bg-white/5' : 'bg-stone-100'}`}
                 />
               ) : user ? (
                 <UserMenu
@@ -376,17 +376,19 @@ export default function SalahPage() {
                 />
               ) : (
                 <button
+                  type="button"
                   onClick={() => setShowAuthModal(true)}
-                  className={`rounded-full border px-3.5 py-1.5 text-[11px] font-semibold transition-all hover:scale-105 active:scale-95 ${
+                  className={`rounded-[4px] border px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
                     dark
                       ? 'border-emerald-400/30 text-emerald-200/80 hover:border-emerald-400/50 hover:text-emerald-200'
                       : 'border-emerald-600/30 text-emerald-800 hover:border-emerald-600 hover:text-emerald-900'
                   }`}
                 >
-                  ↑ Sync / Login
+                  Sync / Login
                 </button>
               )}
               <button
+                type="button"
                 aria-label="Change prayer location"
                 title="Change location"
                 onClick={() => {
@@ -394,13 +396,13 @@ export default function SalahPage() {
                   setSettings(updated);
                   saveSalahSettings(updated);
                 }}
-                className={`rounded-full border px-3 py-1.5 text-[10px] uppercase tracking-widest transition-all ${
+                className={`rounded-[4px] border px-2.5 py-1.5 text-xs transition-all shrink-0 cursor-pointer btn-interactive group ${
                   dark
                     ? 'border-white/10 text-stone-500 hover:text-stone-300'
                     : 'border-stone-200 text-stone-400 hover:text-stone-600'
                 }`}
               >
-                <LocateFixed className="h-4 w-4" aria-hidden="true" />
+                <LocateFixed className="h-4 w-4 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -418,7 +420,7 @@ export default function SalahPage() {
           {/* Next prayer banner (if today) or Historical banner (if past date) */}
           {!isToday ? (
             <div
-              className={`relative mt-5 flex flex-col sm:flex-row min-h-24 sm:items-center justify-between gap-4 overflow-hidden rounded-2xl border px-5 py-4 sm:px-7 ${
+              className={`relative mt-5 flex flex-col sm:flex-row min-h-24 sm:items-center justify-between gap-4 overflow-hidden rounded-[6px] border px-5 py-4 sm:px-7 hover-lift ${
                 dark
                   ? 'border-amber-400/20 bg-gradient-to-br from-[#2a2415] via-[#201c13] to-[#16140e]'
                   : 'border-amber-200 bg-gradient-to-br from-[#fef8e7] via-[#fbf2d5] to-[#f4e8c1] text-amber-950 shadow-sm'
@@ -438,7 +440,7 @@ export default function SalahPage() {
               <button
                 type="button"
                 onClick={jumpToToday}
-                className="relative z-10 shrink-0 self-start sm:self-auto rounded-xl px-4 py-2 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-all"
+                className="relative z-10 shrink-0 self-start sm:self-auto rounded-[4px] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-all cursor-pointer btn-interactive"
               >
                 Jump to Today ↩
               </button>
@@ -446,7 +448,7 @@ export default function SalahPage() {
           ) : (
             times && (
               <div
-                className={`relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-2xl border px-5 py-5 sm:px-7 ${
+                className={`relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-5 py-5 sm:px-7 hover-lift ${
                   dark
                     ? 'border-emerald-300/20 bg-gradient-to-br from-[#123a30] via-[#142b25] to-[#101c19]'
                     : 'border-emerald-800/10 bg-gradient-to-br from-[#e5f5e9] via-[#d6edda] to-[#c2e7d2] text-emerald-950 shadow-sm'
@@ -536,22 +538,22 @@ export default function SalahPage() {
 
         {/* ── Tab strip ── */}
         <div
-          className={`mb-5 flex rounded-2xl border p-1.5 ${dark ? 'border-white/[0.07] bg-white/[0.03]' : 'border-[var(--app-line)] bg-stone-100/70'}`}
+          className={`mb-5 flex rounded-[6px] border p-1 ${dark ? 'border-white/[0.07] bg-white/[0.03]' : 'border-[var(--app-line)] bg-stone-100/70'}`}
         >
           {(['today', 'insights', 'masjid'] as Tab[]).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl py-2 text-xs font-semibold transition-all ${
+              className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[4px] py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeTab === tab ? tabActive : tabInactive
               }`}
             >
               {tab === 'today' ? (
-                <><Clock3 className="h-4 w-4" aria-hidden="true" /> Today</>
+                <><Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" /> <span>Today</span></>
               ) : tab === 'insights' ? (
-                <><ChartColumnIncreasing className="h-4 w-4" aria-hidden="true" /> Insights</>
+                <><ChartColumnIncreasing className="h-4 w-4 shrink-0" aria-hidden="true" /> <span>Insights</span></>
               ) : (
-                <><MapPinned className="h-4 w-4" aria-hidden="true" /> Masjids</>
+                <><MapPinned className="h-4 w-4 shrink-0" aria-hidden="true" /> <span>Masjids</span></>
               )}
             </button>
           ))}
@@ -562,14 +564,14 @@ export default function SalahPage() {
           <div className="space-y-4">
             {/* Date Navigation & Historical Picker Bar */}
             <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 sm:px-5 ${cardBase}`}
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-[6px] border px-4 py-3 sm:px-5 ${cardBase}`}
             >
               {/* Navigation Arrows & Date Label with Picker */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={goToPreviousDay}
-                  className={`grid h-9 w-9 place-items-center rounded-xl border transition-all active:scale-95 ${
+                  className={`grid h-8 w-8 place-items-center rounded-[4px] border transition-all active:scale-95 shrink-0 cursor-pointer ${
                     dark
                       ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10'
                       : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -580,9 +582,9 @@ export default function SalahPage() {
                   <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                <div className="relative inline-block">
+                <div className="relative inline-block shrink-0">
                   <div
-                    className={`flex items-center gap-2 rounded-xl border px-3.5 py-1.5 transition-all ${
+                    className={`flex items-center gap-2 rounded-[4px] border px-3 py-1.5 transition-all whitespace-nowrap ${
                       !isToday
                         ? dark
                           ? 'border-amber-400/40 bg-amber-400/10 text-amber-200 font-semibold'
@@ -610,7 +612,7 @@ export default function SalahPage() {
                           ? `Yesterday · ${formatSafeDate(yesterdayStr, { weekday: 'short', month: 'short', day: 'numeric' }, yesterdayStr)}`
                           : formatSafeDate(selectedDate, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }, selectedDate)}
                     </span>
-                    <Pencil className="h-3 w-3 opacity-50" />
+                    <Pencil className="h-3 w-3 opacity-50 shrink-0" />
                   </div>
                   {/* Invisible native date input overlaid on top so clicking opens native calendar picker */}
                   <input
@@ -632,12 +634,12 @@ export default function SalahPage() {
                   type="button"
                   onClick={goToNextDay}
                   disabled={isToday}
-                  className={`grid h-9 w-9 place-items-center rounded-xl border transition-all ${
+                  className={`grid h-8 w-8 place-items-center rounded-[4px] border transition-all shrink-0 ${
                     isToday
                       ? 'cursor-not-allowed opacity-30 border-transparent'
                       : dark
-                        ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10 active:scale-95'
-                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 active:scale-95'
+                        ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10 active:scale-95 cursor-pointer'
+                        : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 active:scale-95 cursor-pointer'
                   }`}
                   aria-label="Next day"
                   title={isToday ? 'Today is the latest date' : 'Next day'}
@@ -656,7 +658,7 @@ export default function SalahPage() {
                     <button
                       type="button"
                       onClick={jumpToToday}
-                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95"
+                      className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <span>Jump to Today</span>
                       <span>↩</span>
@@ -1139,10 +1141,10 @@ export default function SalahPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('insights')}
-                  className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20"
+                  className="mt-4 inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-[4px] bg-emerald-50 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-200 dark:hover:bg-emerald-500/20 whitespace-nowrap cursor-pointer"
                 >
-                  <ChartColumnIncreasing className="h-4 w-4" aria-hidden="true" />
-                  View prayer insights
+                  <ChartColumnIncreasing className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>View prayer insights</span>
                 </button>
               </section>
               <div className="space-y-3">
@@ -1241,7 +1243,7 @@ export default function SalahPage() {
                       setEditingMasjidIdForModal(activeMasjid?.id);
                       setShowLocalMasjidModal(true);
                     }}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                    className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                       dark
                         ? 'bg-emerald-400/15 text-emerald-300 hover:bg-emerald-400/25'
                         : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
@@ -1265,7 +1267,7 @@ export default function SalahPage() {
 
             <button
               onClick={() => setShowHeatmap((v) => !v)}
-              className={`w-full rounded-xl border px-4 py-2.5 text-[11px] uppercase tracking-widest transition-all ${
+              className={`w-full rounded-[4px] border px-4 py-2 text-[11px] uppercase tracking-widest whitespace-nowrap transition-all cursor-pointer ${
                 dark
                   ? 'border-white/[0.07] text-stone-600 hover:text-stone-400'
                   : 'border-stone-200 text-stone-400 hover:text-stone-600'

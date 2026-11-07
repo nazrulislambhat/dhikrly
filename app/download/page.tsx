@@ -165,7 +165,7 @@ export default function DownloadPage() {
   return (
     <div className="min-h-dvh text-ink">
       <AppShell active="download" dark={dark} onToggleDark={handleToggleDark}>
-        <div className="mx-auto w-[min(calc(100%-2rem),76rem)] px-2 py-6 sm:py-10 lg:px-4 space-y-10 sm:space-y-12">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-10 lg:px-4 space-y-10 sm:space-y-12">
           
           {/* ── Standalone Mode Banner (if already installed) ── */}
           {isStandalone && (

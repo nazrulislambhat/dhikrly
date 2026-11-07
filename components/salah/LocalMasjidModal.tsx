@@ -736,14 +736,14 @@ export default function LocalMasjidModal({
               <button
                 type="button"
                 onClick={handleDeleteCurrentMasjid}
-                className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 transition"
+                className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 transition whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete this mosque</span>
+                <span>Delete Mosque</span>
               </button>
             )}
-            <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1">
-              <Cloud className="h-3 w-3 text-emerald-500" />
+            <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1 whitespace-nowrap">
+              <Cloud className="h-3 w-3 text-emerald-500 shrink-0" />
               <span>Synced with Account</span>
             </span>
           </div>
@@ -752,7 +752,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={onClose}
-              className={`rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-[4px] border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                 dark ? 'border-white/10 hover:bg-white/5 text-stone-300' : 'border-stone-200 hover:bg-stone-50 text-stone-700'
               }`}
             >
@@ -761,10 +761,10 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              Save & Sync All Mosques
+              <span>Save & Sync</span>
             </button>
           </div>
         </div>

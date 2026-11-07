@@ -134,9 +134,9 @@ export default function JumuahBanner({
         <button
           type="button"
           onClick={() => setForcePreview(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Sparkles className="h-3 w-3 text-amber-500" />
+          <Sparkles className="h-3 w-3 text-amber-500 shrink-0" />
           <span>Preview Jumu’ah Mode</span>
         </button>
       </div>
@@ -290,10 +290,10 @@ export default function JumuahBanner({
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors"
+            className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{expanded ? 'Hide Details' : 'View All Sunan'}</span>
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {expanded ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
           </button>
         </div>
 

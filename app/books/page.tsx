@@ -160,7 +160,7 @@ export default function FiqhBooksPage() {
   return (
     <div className="min-h-dvh text-ink">
       <AppShell active="books" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),76rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
           {/* Header & Hadith Showcase */}
           <header className={`${cardClass} overflow-hidden relative`}>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">

@@ -825,30 +825,30 @@ export default function SettingsPage() {
   return (
     <div className="min-h-dvh text-ink">
       <AppShell active="settings" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),76rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
           {/* Header Title */}
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
+              <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
                 <Palette className="h-3.5 w-3.5" />
                 <span>SACRED SPACE & APP PREFERENCES</span>
               </div>
-              <h1 className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl text-ink">
+              <h1 className="animate-text-reveal reveal-delay-1 mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl text-ink">
                 Profile & Settings
               </h1>
-              <p className="mt-1.5 text-sm text-ink/75 max-w-2xl">
+              <p className="animate-text-reveal reveal-delay-2 mt-1.5 text-sm text-ink/75 max-w-2xl">
                 Personalize your profile picture, live accent color, Qur’an hifz veiling, prayer
                 calibration, haptics, and data sovereignty.
               </p>
             </div>
 
             {/* Quick Dark Mode & Save Action */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => void handleProfileSave()}
                 disabled={isSaving}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
                   hasUnsavedChanges
                     ? 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover animate-pulse'
                     : 'border border-border bg-surface hover:bg-surface/80 text-ink/80'

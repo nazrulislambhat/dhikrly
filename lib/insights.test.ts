@@ -72,28 +72,28 @@ describe('Insights and Salah robustness', () => {
       },
     };
 
-    const InsightsPage = (await import('@/app/insights/page')).default;
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage));
+    const { InsightsView } = await import('@/components/insights/InsightsView');
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView));
     expect(html).toContain('Spiritual Insights');
   });
 
   it('renders Salah Analytics tab (prayers tab) cleanly with BarChart and metrics', async () => {
-    const InsightsPage = (await import('@/app/insights/page')).default;
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'prayers' } as any));
+    const { InsightsView } = await import('@/components/insights/InsightsView');
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'prayers' }));
     expect(html).toContain('Prayer-by-Prayer Fulfillment');
     expect(html).toContain('Personalized Spiritual Guidance');
   });
 
   it('renders Quran Tracker tab cleanly with BarChart and grid', async () => {
-    const InsightsPage = (await import('@/app/insights/page')).default;
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'quran' } as any));
+    const { InsightsView } = await import('@/components/insights/InsightsView');
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'quran' }));
     expect(html).toContain('Qur’an Journey &amp; Reading Tracker');
     expect(html).toContain('Daily Ayahs Read');
   });
 
   it('renders Milestones tab cleanly', async () => {
-    const InsightsPage = (await import('@/app/insights/page')).default;
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsPage, { initialTab: 'milestones' } as any));
+    const { InsightsView } = await import('@/components/insights/InsightsView');
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'milestones' }));
     expect(html).toContain('Spiritual Milestones &amp; Badges');
   });
 });

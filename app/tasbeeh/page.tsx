@@ -276,36 +276,36 @@ export default function TasbeehPage() {
 
   return (
     <AppShell active="tasbeeh" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className={`mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 ${isFullScreen ? 'max-w-2xl' : ''}`}>
+      <div className={`mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-5 sm:py-6 lg:px-4 ${isFullScreen ? 'max-w-xl' : ''}`}>
         {/* Header (hidden in full-screen mode) */}
         {!isFullScreen && (
           <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+              <div className="animate-text-reveal inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
                 <CircleDot className="h-3.5 w-3.5" />
                 <span>DIGITAL TASBĪḤ & REMEMBRANCE</span>
               </div>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+              <h1 className="animate-text-reveal reveal-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
                 Tasbīḥ Counter
               </h1>
-              <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
+              <p className="animate-text-reveal reveal-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-xl">
                 A tactile, responsive digital counter for daily dhikr with haptic feedback, acoustic clicks, and post-ṣalāh auto sequence.
               </p>
             </div>
 
             {/* Quick Action Badges */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={startPostSalahSequence}
-                className={`flex items-center gap-1.5 rounded-2xl border px-3.5 py-2.5 text-xs font-bold transition-all ${
+                className={`animate-text-reveal reveal-delay-3 flex items-center gap-1.5 rounded-[4px] border px-3 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
                   sequenceMode
                     ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 shadow-xs'
                     : 'border-[var(--app-line)] bg-[var(--app-surface)] hover:bg-emerald-500/10'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                <span>Post-Ṣalāh 100 Dhikr Routine</span>
+                <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <span>Post-Ṣalāh Dhikr</span>
               </button>
             </div>
           </header>
@@ -322,7 +322,7 @@ export default function TasbeehPage() {
                     key={p.id}
                     type="button"
                     onClick={() => selectPreset(p)}
-                    className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all ${
+                    className={`flex items-center gap-2 rounded-[4px] border px-3 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       isSelected
                         ? 'border-emerald-600 bg-emerald-800 text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950'
                         : 'border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
@@ -360,7 +360,7 @@ export default function TasbeehPage() {
             <button
               type="button"
               onClick={() => setSequenceMode(false)}
-              className="text-xs font-bold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 underline"
+              className="text-xs font-bold text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               Exit Routine
             </button>
