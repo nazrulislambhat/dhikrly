@@ -26,6 +26,7 @@ import {
   BookOpen,
   CalendarCheck,
   CircleDot,
+  Clock3,
   Layers,
   HelpCircle,
   ExternalLink,
@@ -40,6 +41,49 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 type InstallPlatform = 'ios' | 'android' | 'mac' | 'windows';
+
+const SCREENSHOT_GALLERY = [
+  {
+    id: 'quran' as const,
+    title: 'The Holy Qur’an & Audio Recitation',
+    tag: 'Holy Qur’an',
+    src: '/screenshots/quran-reader.png',
+    route: '/quran',
+    description:
+      'Authentic Indo-Pak & Uthmani scripts, isolated word-by-word analysis, continuous recitation with Mishary Rashid Alafasy, and Hifz active recall veiling.',
+    badges: ['Indo-Pak & Uthmani', 'Word-by-Word Analysis', 'Hifz Active Recall', 'Continuous Audio'],
+  },
+  {
+    id: 'salah' as const,
+    title: 'Live Ṣalāh Schedule & Makrooh Timers',
+    tag: 'Ṣalāh Schedule',
+    src: '/screenshots/salah-schedule.png',
+    route: '/salah',
+    description:
+      'High-precision astronomical prayer calculation, live countdown to upcoming prayer, proscribed Makrooh timers with warm warning indicators, and local mosque sync.',
+    badges: ['10 Calculation Fiqhs', 'Prohibited Time Warnings', 'Local Mosque Sync', 'Precision Qibla'],
+  },
+  {
+    id: 'adhkar' as const,
+    title: 'Daily Adhkār & Interactive Tasbīḥ Counter',
+    tag: 'Daily Adhkār',
+    src: '/screenshots/adhkar-counter.png',
+    route: '/adhkar',
+    description:
+      'Morning and evening Fortress of the Muslim supplications with tactile haptic beads, authentic Arabic calligraphy, transliteration, and 16-week consistency heatmap.',
+    badges: ['Morning & Evening Adhkār', 'Haptic Bead Counter', '16-Week Heatmap', 'Custom Du‘as'],
+  },
+  {
+    id: 'insights' as const,
+    title: 'Spiritual Soul Analytics & Khatm Insights',
+    tag: 'Spiritual Analytics',
+    src: '/screenshots/insights-analytics.png',
+    route: '/insights',
+    description:
+      'Complete visual Khatmah progress matrix of all 114 Surahs, 7-day recitation bar charts, and 30-day prayer punctuality scorecards.',
+    badges: ['114-Surah Visual Matrix', '7-Day Recitation Bars', 'Prayer Consistency', '100% Private'],
+  },
+];
 
 export default function DownloadPage() {
   const [mounted, setMounted] = useState(false);
@@ -61,6 +105,9 @@ export default function DownloadPage() {
 
   // FAQ open toggles
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  // Active screenshot tab in gallery
+  const [activeScreenshotTab, setActiveScreenshotTab] = useState<'quran' | 'salah' | 'adhkar' | 'insights'>('quran');
 
   useEffect(() => {
     setMounted(true);
@@ -588,8 +635,8 @@ export default function DownloadPage() {
               <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-border/80 bg-black/40 p-2 shadow-xl group">
                 <div className="relative rounded-2xl overflow-hidden">
                   <Image
-                    src="/download-sync-devices.png"
-                    alt="Dhikrly active sync mesh connecting iPhone, iPad, and Mac"
+                    src="/screenshots/insights-analytics.png"
+                    alt="Dhikrly active cloud sync across devices showing Spiritual Analytics"
                     width={1024}
                     height={576}
                     className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
@@ -605,6 +652,114 @@ export default function DownloadPage() {
               </div>
 
             </div>
+          </section>
+
+          {/* ── Screenshots from the Sanctuary: Desktop & Mobile Interface Tour ── */}
+          <section className={`${cardClass} space-y-6`} aria-labelledby="screenshots-heading">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                  INTERFACE GALLERY
+                </span>
+                <h2 id="screenshots-heading" className="text-2xl sm:text-3xl font-extrabold text-ink">
+                  Screenshots from the Sanctuary
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-muted max-w-sm">
+                Explore the authentic typography, Makrooh timers, and distraction-free design engineered into Dhikrly.
+              </p>
+            </div>
+
+            {/* Gallery Tabs */}
+            <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-canvas border border-border" role="tablist">
+              {[
+                { id: 'quran' as const, label: 'Holy Qur’an & Audio', icon: BookOpen },
+                { id: 'salah' as const, label: 'Live Ṣalāh Schedule', icon: Clock3 },
+                { id: 'adhkar' as const, label: 'Daily Adhkār & Tasbīḥ', icon: Sparkles },
+                { id: 'insights' as const, label: 'Spiritual Analytics', icon: Layers },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const isSelected = activeScreenshotTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveScreenshotTab(tab.id)}
+                    className={`flex-1 min-w-[8.5rem] flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-primary text-primary-fg shadow-xs'
+                        : 'text-muted hover:text-ink hover:bg-surface'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Screenshot Presentation Card */}
+            {(() => {
+              const current = SCREENSHOT_GALLERY.find((item) => item.id === activeScreenshotTab) || SCREENSHOT_GALLERY[0];
+              return (
+                <div className="space-y-4">
+                  {/* macOS Window Mockup Container */}
+                  <div className="rounded-2xl sm:rounded-3xl border border-border/90 bg-black/60 overflow-hidden shadow-2xl group">
+                    {/* Native macOS Window Header Bar */}
+                    <div className="flex items-center justify-between border-b border-white/10 bg-surface/90 backdrop-blur-md px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <span className="h-3 w-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/50" />
+                        <span className="h-3 w-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/50" />
+                        <span className="h-3 w-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/50" />
+                      </div>
+                      <span className="text-xs font-mono font-semibold text-ink/75 truncate px-2">
+                        Dhikrly — {current.title}
+                      </span>
+                      <Link
+                        href={current.route}
+                        className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+                      >
+                        <span>Open Live</span>
+                        <ArrowRight className="h-3 w-3" />
+                      </Link>
+                    </div>
+
+                    {/* Screenshot Image with Smooth Hover Scale */}
+                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-black/50">
+                      <Image
+                        src={current.src}
+                        alt={current.title}
+                        width={1920}
+                        height={1080}
+                        priority
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      />
+                      <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10" />
+                    </div>
+                  </div>
+
+                  {/* Feature Highlights Row */}
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-canvas border border-border">
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold text-ink">{current.title}</h3>
+                      <p className="text-xs text-muted leading-relaxed max-w-2xl">{current.description}</p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5 self-start sm:self-center shrink-0">
+                      {current.badges.map((b) => (
+                        <span
+                          key={b}
+                          className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-primary/20 bg-primary/10 text-primary whitespace-nowrap"
+                        >
+                          {b}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </section>
 
           {/* ── Interactive Step-by-Step PWA Installation Guide ── */}

@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   AlarmClock,
   ArrowRight,
   Bell,
   BookOpen,
+  Camera,
   Check,
   CheckCircle2,
   Clock3,
@@ -65,6 +67,9 @@ export default function LandingPage() {
 
   // ── Daily Refreshing Quran Verse ──
   const [quranOffset, setQuranOffset] = useState(0);
+
+  // ── Screenshot vs Interactive View Toggle ──
+  const [showScreenshotView, setShowScreenshotView] = useState<boolean>(false);
 
   useEffect(() => {
     setMounted(true);
@@ -268,9 +273,24 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
                 <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
-              <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4.4
-              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowScreenshotView((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
+                    showScreenshotView
+                      ? 'border-primary bg-primary text-primary-fg shadow-2xs'
+                      : 'border-border bg-surface text-ink hover:border-primary/40'
+                  }`}
+                  title="Toggle between Live Interactive Widget and macOS Retina Screenshot"
+                >
+                  <Camera className="h-3 w-3" />
+                  <span>{showScreenshotView ? 'Showing App Screenshot' : 'View Retina Screenshot'}</span>
+                </button>
+                <span className="text-[11px] font-mono text-muted hidden sm:inline">
+                  Dhikrly 2.4.4
+                </span>
+              </div>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
                 className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
@@ -280,8 +300,46 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {/* Inner App Canvas with Origin Brand Zoom Target */}
-            <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
+            {showScreenshotView ? (
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-black/60 group">
+                <Image
+                  src={
+                    activeTab === 'salah'
+                      ? '/screenshots/salah-schedule.png'
+                      : activeTab === 'adhkar'
+                      ? '/screenshots/adhkar-counter.png'
+                      : activeTab === 'quran'
+                      ? '/screenshots/quran-reader.png'
+                      : '/screenshots/salah-schedule.png'
+                  }
+                  alt={`Dhikrly ${activeTab} screenshot`}
+                  width={1920}
+                  height={1080}
+                  priority
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                />
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-2.5 rounded-xl bg-surface/90 backdrop-blur-md border border-border/60 text-xs shadow-md">
+                  <span className="font-bold text-ink truncate pr-2">
+                    {activeTab === 'salah'
+                      ? 'Live Ṣalāh Timings & Makrooh Prohibited Prayer Countdown'
+                      : activeTab === 'adhkar'
+                      ? 'Daily Adhkār, Fortress of the Muslim & 16-Week Heatmap'
+                      : activeTab === 'quran'
+                      ? 'Holy Qur’an Reader with Authentic Arabic Calligraphy & Audio'
+                      : 'Closest Local Mosque Times & Automatic Iqāmah Sync'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowScreenshotView(false)}
+                    className="text-[10px] font-extrabold text-primary hover:underline shrink-0"
+                  >
+                    Switch to Live Widget →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Inner App Canvas with Origin Brand Zoom Target */
+              <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
               
               {/* ── Tab 1: Live Ṣalāh Timings ── */}
               {activeTab === 'salah' && (
@@ -657,8 +715,8 @@ export default function LandingPage() {
                   </div>
                 </div>
               )}
-
             </div>
+            )}
           </div>
         </div>
       </section>
@@ -761,34 +819,84 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Cover Visual Showcase (Origin Brand Zoom) ── */}
-      <section className="py-12 border-b border-border bg-surface/30">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="origin-zoom-card group rounded-[6px] border border-border bg-black overflow-hidden shadow-sm scroll-reveal">
-            <div className="origin-zoom-target relative aspect-[16/9] w-full flex items-center justify-center p-8 bg-gradient-to-br from-[#041D1C] via-[#073B3A] to-[#0B6E4F] text-white">
-              {/* Subtle background glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(107,191,89,0.18)_0%,transparent_70%)] pointer-events-none" />
+      {/* ── Visual App Tour & Cover Showcase (Origin Brand Zoom) ── */}
+      <section className="py-14 sm:py-16 border-b border-border bg-surface/30">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 scroll-reveal">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
+                APP INTERFACE TOUR
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">
+                Built for deep presence and tranquility.
+              </h2>
+            </div>
+            <Link
+              href="/download"
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-primary text-primary-fg px-3.5 py-2 text-xs font-bold hover:bg-primary-hover transition whitespace-nowrap shrink-0 self-start sm:self-center"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" />
+              <span>Get Desktop & PWA</span>
+            </Link>
+          </div>
 
-              <div className="relative z-10 text-center max-w-lg space-y-3">
-                <span className="font-arabic text-5xl sm:text-7xl font-bold text-[#F2F8EE] block scroll-reveal-text scroll-delay-1">
-                  ذِكْرلي
-                </span>
-                <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#6BBF59] block scroll-reveal-text scroll-delay-2">
-                  DHIKRLY NATIVE ARCHITECTURE
-                </span>
-                <p className="text-xs text-[#8DBEA9] leading-relaxed max-w-md mx-auto scroll-reveal scroll-delay-3">
-                  Available as an offline progressive web app for iOS & Android, and standalone desktop software for macOS & Windows.
-                </p>
-                <div className="pt-2 scroll-reveal scroll-delay-4">
-                  <Link
-                    href="/download"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#DDB771] text-[#041D1C] px-4 py-2 text-xs font-bold hover:bg-white transition whitespace-nowrap shrink-0"
-                  >
-                    <span>Download Native App</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                  </Link>
-                </div>
+          <div className="origin-zoom-card group rounded-2xl border border-border bg-black/80 overflow-hidden shadow-2xl scroll-reveal">
+            {/* Window bar */}
+            <div className="flex items-center justify-between border-b border-white/10 bg-surface/90 backdrop-blur-md px-4 py-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
               </div>
+              <span className="text-xs font-mono text-ink/75 truncate">
+                Dhikrly — Holy Qur’an, Live Ṣalāh & Fortress of the Muslim
+              </span>
+              <span className="text-[10px] font-bold text-primary font-mono uppercase">
+                macOS / iOS / Android
+              </span>
+            </div>
+
+            {/* Split Grid: Holy Quran Reader and Adhkar Counter Screenshots */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border/40">
+              <Link href="/quran" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
+                <Image
+                  src="/screenshots/quran-reader.png"
+                  alt="Holy Quran Reader in Dhikrly"
+                  width={1200}
+                  height={750}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
+                      The Holy Qur’an
+                    </span>
+                    <h3 className="text-sm font-bold text-white">
+                      Indo-Pak & Uthmani Scripts with Word-by-Word Audio
+                    </h3>
+                  </div>
+                </div>
+              </Link>
+
+              <Link href="/adhkar" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
+                <Image
+                  src="/screenshots/adhkar-counter.png"
+                  alt="Daily Adhkar and Tasbih Counter in Dhikrly"
+                  width={1200}
+                  height={750}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
+                      Fortress of the Muslim
+                    </span>
+                    <h3 className="text-sm font-bold text-white">
+                      Tactile Bead Counter & 16-Week Consistency Heatmap
+                    </h3>
+                  </div>
+                </div>
+              </Link>
             </div>
           </div>
         </div>

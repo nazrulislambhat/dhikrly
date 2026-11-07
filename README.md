@@ -9,6 +9,18 @@
 
 ---
 
+## 📸 App Screenshots
+
+| 📖 Holy Qur’an Reader & Audio Recitation | 🕌 Live Ṣalāh Schedule & Makrooh Alert |
+| :---: | :---: |
+| <img src="public/screenshots/quran-reader.png" alt="Holy Quran Reader" width="540" /> | <img src="public/screenshots/salah-schedule.png" alt="Live Salah Schedule" width="540" /> |
+
+| 📿 Daily Adhkār & Interactive Tasbīḥ | 📊 Spiritual Soul Analytics & Khatm Insights |
+| :---: | :---: |
+| <img src="public/screenshots/adhkar-counter.png" alt="Daily Adhkar Counter" width="540" /> | <img src="public/screenshots/insights-analytics.png" alt="Spiritual Soul Analytics" width="540" /> |
+
+---
+
 ## ✨ Features Overview
 
 ### 🕌 1. Jumu'ah Mode
