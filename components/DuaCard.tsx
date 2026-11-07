@@ -127,7 +127,7 @@ export default function DuaCard({
 
   return (
     <article
-      className={`group relative rounded-[6px] border hover-lift transition-all ${
+      className={`group relative rounded-[6px] border hover-lift transition-all scroll-reveal ${
         checked
           ? dark
             ? 'border-primary/40 bg-gradient-to-b from-primary/15 to-surface shadow-xs'
@@ -292,7 +292,7 @@ export default function DuaCard({
       <div className="px-4 sm:px-5">
         <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 border-b border-black/[0.04] dark:border-white/[0.05]">
           <h3
-            className={`font-display text-base sm:text-lg font-bold tracking-tight transition-colors ${
+            className={`font-display text-base sm:text-lg font-bold tracking-tight transition-colors scroll-reveal-text ${
               checked ? 'text-primary' : 'text-ink'
             }`}
           >

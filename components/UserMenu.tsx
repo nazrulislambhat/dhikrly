@@ -60,14 +60,14 @@ export default function UserMenu({
           : 'Sync failed';
 
   const syncColor = !hasSupabaseConfig
-    ? 'bg-sky-400'
+    ? 'bg-[#DDB771]'
     : syncStatus === 'synced'
-      ? 'bg-emerald-500'
+      ? 'bg-[#08A045]'
       : syncStatus === 'error'
         ? 'bg-red-500'
         : syncStatus === 'offline'
           ? 'bg-stone-400'
-          : 'bg-amber-400 animate-pulse';
+          : 'bg-[#DDB771] animate-pulse';
 
   const panel = 'border-border bg-surface text-ink shadow-2xl';
 
@@ -171,14 +171,14 @@ export default function UserMenu({
           {!hasSupabaseConfig ? (
             <div
               className={`mb-2 rounded-xl px-3 py-2 text-[10px] ${
-                dark ? 'bg-sky-500/10 text-sky-300' : 'bg-sky-50 text-sky-700'
+                dark ? 'bg-[#DDB771]/15 text-[#DDB771]' : 'bg-[#DDB771]/10 text-[#073B3A]'
               }`}
             >
               <div className="flex items-center gap-1.5 font-medium mb-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#DDB771]" />
                 Local Mode
               </div>
-              <p className={`text-[9px] ${dark ? 'text-sky-400/80' : 'text-sky-600'}`}>
+              <p className={`text-[9px] ${dark ? 'text-[#DDB771]/80' : 'text-[#073B3A]/80'}`}>
                 Cloud sync disabled (Supabase not configured in .env.local).
               </p>
             </div>

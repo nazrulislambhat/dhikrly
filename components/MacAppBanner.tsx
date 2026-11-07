@@ -79,19 +79,19 @@ export default function MacAppBanner() {
   return (
     <aside
       aria-label="macOS App Announcement"
-      className="hidden md:block [.desktop-app_&]:!hidden [.dhikrly-dmg-app_&]:!hidden relative z-50 w-full bg-[#000000] border-b border-[#2d2d30] text-[#f5f5f7] px-3.5 sm:px-6 py-2.5 antialiased font-sans transition-all animate-in fade-in duration-200"
+      className="hidden md:block [.desktop-app_&]:!hidden [.dhikrly-dmg-app_&]:!hidden relative z-50 w-full bg-[#073B3A] border-b border-[#0B6E4F]/40 text-[#F2F8EE] px-3.5 sm:px-6 py-2.5 antialiased font-sans transition-all animate-in fade-in duration-200"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 sm:gap-4">
         {/* Left: Apple Icon & Announcement Text */}
         <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1d1d1f] border border-[#3a3a3c] text-white shadow-xs">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#041D1C] border border-[#6BBF59]/30 text-white shadow-xs">
             <AppleIcon className="h-4 w-4 text-white" aria-hidden="true" />
           </span>
           <p className="truncate text-[12px] sm:text-[13px] tracking-tight leading-snug">
             <strong className="font-semibold text-white mr-1.5">
               Dhikrly for macOS is now available!
             </strong>
-            <span className="hidden md:inline text-[#a1a1a6] font-normal">
+            <span className="hidden md:inline text-[#8DBEA9] font-normal">
               Native Apple Silicon (.dmg) installer with offline speed and full privacy.
             </span>
           </p>
@@ -102,7 +102,7 @@ export default function MacAppBanner() {
           <a
             href="/downloads/Dhikrly-macOS.dmg"
             download="Dhikrly-macOS.dmg"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] active:bg-[#0062c4] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-all active:scale-95 no-underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0B6E4F] hover:bg-[#08A045] active:bg-[#073B3A] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition-all active:scale-95 no-underline cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Download .dmg</span>
@@ -110,7 +110,7 @@ export default function MacAppBanner() {
 
           <Link
             href="/download"
-            className="hidden sm:inline-flex items-center gap-0.5 text-[#2997ff] hover:text-[#52aaff] text-xs font-medium transition-colors no-underline group cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-0.5 text-[#DDB771] hover:text-[#6BBF59] text-xs font-medium transition-colors no-underline group cursor-pointer"
           >
             <span>Learn more</span>
             <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -120,7 +120,7 @@ export default function MacAppBanner() {
             type="button"
             onClick={handleDismiss}
             aria-label="Dismiss banner"
-            className="grid h-7 w-7 place-items-center rounded-full text-[#86868b] hover:text-white hover:bg-[#1d1d1f] active:scale-95 transition-all cursor-pointer"
+            className="grid h-7 w-7 place-items-center rounded-full text-[#8DBEA9] hover:text-white hover:bg-[#041D1C] active:scale-95 transition-all cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>

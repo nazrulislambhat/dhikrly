@@ -1,4 +1,4 @@
-export type AccentColorKey = 'emerald' | 'amber' | 'teal' | 'sky' | 'rose' | 'violet';
+export type AccentColorKey = 'forest' | 'pine' | 'sunnah' | 'sage' | 'gold';
 
 export interface AccentThemeDef {
   key: AccentColorKey;
@@ -20,131 +20,130 @@ export interface AccentThemeDef {
   };
 }
 
+/**
+ * Dhikrly 5-Color System:
+ * 1. #073B3A - Deep Pine Teal
+ * 2. #0B6E4F - Forest Sanctuary
+ * 3. #08A045 - Vivid Sunnah Green
+ * 4. #6BBF59 - Apple Sage
+ * 5. #DDB771 - Gilded Antique Gold
+ */
 export const ACCENT_PALETTES: Record<AccentColorKey, AccentThemeDef> = {
-  emerald: {
-    key: 'emerald',
-    name: 'Sacred Emerald',
-    dot: '#10b981',
+  forest: {
+    key: 'forest',
+    name: 'Forest Sanctuary',
+    dot: '#0B6E4F',
     light: {
-      primary: '#0d5e42',
-      primaryHover: '#094430',
-      primaryLight: 'rgba(13, 94, 66, 0.16)',
-      primarySubtle: 'rgba(13, 94, 66, 0.08)',
+      primary: '#0B6E4F',
+      primaryHover: '#073B3A',
+      primaryLight: 'rgba(11, 110, 79, 0.16)',
+      primarySubtle: 'rgba(11, 110, 79, 0.08)',
       primaryFg: '#ffffff',
     },
     dark: {
-      primary: '#10b981',
-      primaryHover: '#34d399',
-      primaryLight: 'rgba(16, 185, 129, 0.16)',
-      primarySubtle: 'rgba(16, 185, 129, 0.08)',
-      primaryFg: '#021a10',
+      primary: '#6BBF59',
+      primaryHover: '#08A045',
+      primaryLight: 'rgba(107, 191, 89, 0.16)',
+      primarySubtle: 'rgba(107, 191, 89, 0.08)',
+      primaryFg: '#073B3A',
     },
   },
-  amber: {
-    key: 'amber',
-    name: 'Sunset Amber',
-    dot: '#f59e0b',
+  pine: {
+    key: 'pine',
+    name: 'Deep Pine',
+    dot: '#073B3A',
     light: {
-      primary: '#c25708',
-      primaryHover: '#9a4204',
-      primaryLight: 'rgba(194, 87, 8, 0.16)',
-      primarySubtle: 'rgba(194, 87, 8, 0.08)',
+      primary: '#073B3A',
+      primaryHover: '#0B6E4F',
+      primaryLight: 'rgba(7, 59, 58, 0.16)',
+      primarySubtle: 'rgba(7, 59, 58, 0.08)',
       primaryFg: '#ffffff',
     },
     dark: {
-      primary: '#f59e0b',
-      primaryHover: '#fbbf24',
-      primaryLight: 'rgba(245, 158, 11, 0.16)',
-      primarySubtle: 'rgba(245, 158, 11, 0.08)',
-      primaryFg: '#1c0d02',
+      primary: '#0B6E4F',
+      primaryHover: '#6BBF59',
+      primaryLight: 'rgba(11, 110, 79, 0.2)',
+      primarySubtle: 'rgba(11, 110, 79, 0.1)',
+      primaryFg: '#ffffff',
     },
   },
-  teal: {
-    key: 'teal',
-    name: 'Oasis Teal',
-    dot: '#14b8a6',
+  sunnah: {
+    key: 'sunnah',
+    name: 'Vivid Sunnah',
+    dot: '#08A045',
     light: {
-      primary: '#0f766e',
-      primaryHover: '#115e59',
-      primaryLight: 'rgba(15, 118, 110, 0.16)',
-      primarySubtle: 'rgba(15, 118, 110, 0.08)',
+      primary: '#08A045',
+      primaryHover: '#0B6E4F',
+      primaryLight: 'rgba(8, 160, 69, 0.16)',
+      primarySubtle: 'rgba(8, 160, 69, 0.08)',
       primaryFg: '#ffffff',
     },
     dark: {
-      primary: '#14b8a6',
-      primaryHover: '#2dd4bf',
-      primaryLight: 'rgba(20, 184, 166, 0.16)',
-      primarySubtle: 'rgba(20, 184, 166, 0.08)',
-      primaryFg: '#021a17',
+      primary: '#08A045',
+      primaryHover: '#6BBF59',
+      primaryLight: 'rgba(8, 160, 69, 0.2)',
+      primarySubtle: 'rgba(8, 160, 69, 0.1)',
+      primaryFg: '#ffffff',
     },
   },
-  sky: {
-    key: 'sky',
-    name: 'Sapphire Sky',
-    dot: '#38bdf8',
+  sage: {
+    key: 'sage',
+    name: 'Apple Sage',
+    dot: '#6BBF59',
     light: {
-      primary: '#0369a1',
-      primaryHover: '#075985',
-      primaryLight: 'rgba(3, 105, 161, 0.16)',
-      primarySubtle: 'rgba(3, 105, 161, 0.08)',
-      primaryFg: '#ffffff',
+      primary: '#6BBF59',
+      primaryHover: '#0B6E4F',
+      primaryLight: 'rgba(107, 191, 89, 0.2)',
+      primarySubtle: 'rgba(107, 191, 89, 0.1)',
+      primaryFg: '#073B3A',
     },
     dark: {
-      primary: '#38bdf8',
-      primaryHover: '#7dd3fc',
-      primaryLight: 'rgba(56, 189, 248, 0.16)',
-      primarySubtle: 'rgba(56, 189, 248, 0.08)',
-      primaryFg: '#041624',
+      primary: '#6BBF59',
+      primaryHover: '#08A045',
+      primaryLight: 'rgba(107, 191, 89, 0.2)',
+      primarySubtle: 'rgba(107, 191, 89, 0.1)',
+      primaryFg: '#073B3A',
     },
   },
-  rose: {
-    key: 'rose',
-    name: 'Damask Rose',
-    dot: '#fb7185',
+  gold: {
+    key: 'gold',
+    name: 'Antique Gold',
+    dot: '#DDB771',
     light: {
-      primary: '#be123c',
-      primaryHover: '#9f1239',
-      primaryLight: 'rgba(190, 18, 60, 0.16)',
-      primarySubtle: 'rgba(190, 18, 60, 0.08)',
-      primaryFg: '#ffffff',
+      primary: '#DDB771',
+      primaryHover: '#0B6E4F',
+      primaryLight: 'rgba(221, 183, 113, 0.2)',
+      primarySubtle: 'rgba(221, 183, 113, 0.1)',
+      primaryFg: '#073B3A',
     },
     dark: {
-      primary: '#fb7185',
-      primaryHover: '#fda4af',
-      primaryLight: 'rgba(251, 113, 133, 0.16)',
-      primarySubtle: 'rgba(251, 113, 133, 0.08)',
-      primaryFg: '#24040a',
-    },
-  },
-  violet: {
-    key: 'violet',
-    name: 'Night Amethyst',
-    dot: '#a78bfa',
-    light: {
-      primary: '#6d28d9',
-      primaryHover: '#5b21b6',
-      primaryLight: 'rgba(109, 40, 217, 0.16)',
-      primarySubtle: 'rgba(109, 40, 217, 0.08)',
-      primaryFg: '#ffffff',
-    },
-    dark: {
-      primary: '#a78bfa',
-      primaryHover: '#c4b5fd',
-      primaryLight: 'rgba(167, 139, 250, 0.16)',
-      primarySubtle: 'rgba(167, 139, 250, 0.08)',
-      primaryFg: '#14092b',
+      primary: '#DDB771',
+      primaryHover: '#6BBF59',
+      primaryLight: 'rgba(221, 183, 113, 0.2)',
+      primarySubtle: 'rgba(221, 183, 113, 0.1)',
+      primaryFg: '#073B3A',
     },
   },
 };
 
-export const DEFAULT_ACCENT: AccentColorKey = 'emerald';
+export const DEFAULT_ACCENT: AccentColorKey = 'forest';
 export const ACCENT_STORAGE_KEY = 'dhikrly_accent_color_v1';
+
+const LEGACY_ACCENT_MAP: Record<string, AccentColorKey> = {
+  emerald: 'forest',
+  teal: 'pine',
+  sky: 'forest',
+  amber: 'gold',
+  rose: 'gold',
+  violet: 'pine',
+};
 
 export function getSavedAccent(): AccentColorKey {
   if (typeof window === 'undefined') return DEFAULT_ACCENT;
   try {
     const raw = localStorage.getItem(ACCENT_STORAGE_KEY);
     if (raw && raw in ACCENT_PALETTES) return raw as AccentColorKey;
+    if (raw && raw in LEGACY_ACCENT_MAP) return LEGACY_ACCENT_MAP[raw];
   } catch {}
   return DEFAULT_ACCENT;
 }
@@ -155,7 +154,7 @@ export function applyAccentTheme(accent: AccentColorKey, isDark?: boolean) {
     ? isDark
     : document.documentElement.classList.contains('dark');
 
-  const palette = ACCENT_PALETTES[accent] || ACCENT_PALETTES.emerald;
+  const palette = ACCENT_PALETTES[accent] || ACCENT_PALETTES.forest;
   const colors = darkActive ? palette.dark : palette.light;
   const root = document.documentElement;
 

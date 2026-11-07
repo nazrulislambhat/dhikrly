@@ -79,21 +79,21 @@ describe('Insights and Salah robustness', () => {
 
   it('renders Salah Analytics tab (prayers tab) cleanly with BarChart and metrics', async () => {
     const { InsightsView } = await import('@/components/insights/InsightsView');
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'prayers' }));
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView as any, { initialTab: 'prayers' }));
     expect(html).toContain('Prayer-by-Prayer Fulfillment');
     expect(html).toContain('Personalized Spiritual Guidance');
   });
 
   it('renders Quran Tracker tab cleanly with BarChart and grid', async () => {
     const { InsightsView } = await import('@/components/insights/InsightsView');
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'quran' }));
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView as any, { initialTab: 'quran' }));
     expect(html).toContain('Qur’an Journey &amp; Reading Tracker');
     expect(html).toContain('Daily Ayahs Read');
   });
 
   it('renders Milestones tab cleanly', async () => {
     const { InsightsView } = await import('@/components/insights/InsightsView');
-    const html = ReactDOMServer.renderToString(React.createElement(InsightsView, { initialTab: 'milestones' }));
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView as any, { initialTab: 'milestones' }));
     expect(html).toContain('Spiritual Milestones &amp; Badges');
   });
 });

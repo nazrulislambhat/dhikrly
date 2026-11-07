@@ -35,7 +35,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'مطر الروضة',
     description: 'Gentle raindrops falling softly on courtyard umbrellas',
     icon: 'CloudRain',
-    color: 'from-blue-500/20 to-cyan-500/10',
+    color: 'from-[#0B6E4F]/20 to-[#6BBF59]/10',
     defaultVolume: 0.6,
   },
   {
@@ -53,7 +53,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'سكينة الليل',
     description: '432Hz deep harmonic meditative warmth for Tahajjud',
     icon: 'Moon',
-    color: 'from-purple-500/20 to-indigo-500/10',
+    color: 'from-[#073B3A]/25 to-[#DDB771]/15',
     defaultVolume: 0.45,
   },
   {

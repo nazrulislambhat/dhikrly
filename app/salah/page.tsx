@@ -1064,7 +1064,7 @@ export default function SalahPage() {
                   ))}
                 </div>
               ) : (
-                PRAYERS.map((prayer) => {
+                PRAYERS.map((prayer, pIdx) => {
                   const window = times ? getPrayerWindows(times)[prayer] : null;
                   const prayerMasjids: MasjidPrayerItem[] = masjidsList.map((m) => ({
                     id: m.id,
@@ -1075,37 +1075,38 @@ export default function SalahPage() {
                   }));
 
                   return (
-                    <PrayerCard
-                      key={prayer}
-                      prayer={prayer}
-                      status={log.prayers[prayer]}
-                      time={window?.start ?? prayerTimeMap[prayer]}
-                      endTime={window?.end}
-                      endLabel={window?.endLabel}
-                      timezone={settings.location!.timezone}
-                      isCurrent={isToday && current === prayer}
-                      isNext={isToday && next === prayer && current !== prayer}
-                      dark={dark}
-                      allMasjids={prayerMasjids}
-                      activeMasjidTab={selectedMasjidTab}
-                      onSelectMasjidTab={(tabId) => setSelectedMasjidTab(tabId)}
-                      onEditLocalTiming={(targetMasjidId) => {
-                        setPrayerFocusForModal(prayer);
-                        setEditingMasjidIdForModal(targetMasjidId || activeMasjid?.id);
-                        setShowLocalMasjidModal(true);
-                      }}
-                      onStatusChange={(s: PrayerStatus) => updatePrayer(prayer, s)}
-                    />
+                    <div key={prayer} className={`scroll-reveal scroll-delay-${(pIdx % 5) + 1}`}>
+                      <PrayerCard
+                        prayer={prayer}
+                        status={log.prayers[prayer]}
+                        time={window?.start ?? prayerTimeMap[prayer]}
+                        endTime={window?.end}
+                        endLabel={window?.endLabel}
+                        timezone={settings.location!.timezone}
+                        isCurrent={isToday && current === prayer}
+                        isNext={isToday && next === prayer && current !== prayer}
+                        dark={dark}
+                        allMasjids={prayerMasjids}
+                        activeMasjidTab={selectedMasjidTab}
+                        onSelectMasjidTab={(tabId) => setSelectedMasjidTab(tabId)}
+                        onEditLocalTiming={(targetMasjidId) => {
+                          setPrayerFocusForModal(prayer);
+                          setEditingMasjidIdForModal(targetMasjidId || activeMasjid?.id);
+                          setShowLocalMasjidModal(true);
+                        }}
+                        onStatusChange={(s: PrayerStatus) => updatePrayer(prayer, s)}
+                      />
+                    </div>
                   );
                 })
               )}
             </section>
 
             <aside className="space-y-3">
-              <section className={`rounded-2xl border p-5 ${cardBase}`} aria-label="Daily prayer tracker">
+              <section className={`rounded-2xl border p-5 ${cardBase} scroll-reveal`} aria-label="Daily prayer tracker">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-sm font-bold">Prayer tracker</h2>
+                    <h2 className="text-sm font-bold scroll-reveal-text">Prayer tracker</h2>
                     <p className={`mt-1 text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
                       Your day, one prayer at a time
                     </p>

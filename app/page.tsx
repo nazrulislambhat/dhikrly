@@ -199,12 +199,12 @@ export default function LandingPage() {
       {/* ── Interactive App Showcase (Origin Brand Zoom Animation + Take Control Shell) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 scroll-reveal">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
                 LIVE INTERFACE PREVIEW
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display scroll-reveal-text scroll-delay-1">
                 Engineered like a native desktop app.
               </h2>
             </div>
@@ -236,7 +236,7 @@ export default function LandingPage() {
           </div>
 
           {/* App Frame Container */}
-          <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface shadow-sm overflow-hidden">
+          <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface shadow-sm overflow-hidden scroll-reveal scroll-delay-2">
             {/* Native Window Bar */}
             <div className="flex items-center justify-between border-b border-border bg-surface-hover/70 px-4 py-2.5">
               <div className="flex items-center gap-1.5">
@@ -388,23 +388,23 @@ export default function LandingPage() {
       {/* ── Minimal Bento Grid ── */}
       <section className="py-14 sm:py-20 border-b border-border">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="mb-10">
+          <div className="mb-10 scroll-reveal">
             <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
               ENGINEERED ATTRIBUTES
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display scroll-reveal-text scroll-delay-1">
               Substance over decorative noise.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Feature 1 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition">
+            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-1">
               <div className="origin-zoom-target">
                 <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <Clock3 className="h-4 w-4 text-primary" />
                 </div>
-                <h3 className="text-base font-bold text-ink font-display">
+                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-2">
                   Astronomical Sunnah Accuracy
                 </h3>
                 <p className="text-xs text-muted mt-2 leading-relaxed">
@@ -421,12 +421,12 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 2 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition">
+            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-2">
               <div className="origin-zoom-target">
                 <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <WifiOff className="h-4 w-4 text-primary" />
                 </div>
-                <h3 className="text-base font-bold text-ink font-display">
+                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-3">
                   Local-First, Zero Cloud Dependency
                 </h3>
                 <p className="text-xs text-muted mt-2 leading-relaxed">
@@ -443,12 +443,12 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 3 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition">
+            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-3">
               <div className="origin-zoom-target">
                 <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <Landmark className="h-4 w-4 text-primary" />
                 </div>
-                <h3 className="text-base font-bold text-ink font-display">
+                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-4">
                   Local Mosque Timings Sync
                 </h3>
                 <p className="text-xs text-muted mt-2 leading-relaxed">
@@ -465,12 +465,12 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 4 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition">
+            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-4">
               <div className="origin-zoom-target">
                 <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <Sparkles className="h-4 w-4 text-primary" />
                 </div>
-                <h3 className="text-base font-bold text-ink font-display">
+                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-5">
                   Distraction-Free Experience
                 </h3>
                 <p className="text-xs text-muted mt-2 leading-relaxed">
@@ -492,25 +492,25 @@ export default function LandingPage() {
       {/* ── Cover Visual Showcase (Origin Brand Zoom) ── */}
       <section className="py-12 border-b border-border bg-surface/30">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="origin-zoom-card group rounded-[6px] border border-border bg-black overflow-hidden shadow-sm">
-            <div className="origin-zoom-target relative aspect-[16/9] w-full flex items-center justify-center p-8 bg-gradient-to-br from-[#0c1613] via-[#08100e] to-[#040807] text-white">
+          <div className="origin-zoom-card group rounded-[6px] border border-border bg-black overflow-hidden shadow-sm scroll-reveal">
+            <div className="origin-zoom-target relative aspect-[16/9] w-full flex items-center justify-center p-8 bg-gradient-to-br from-[#041D1C] via-[#073B3A] to-[#0B6E4F] text-white">
               {/* Subtle background glow */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.12)_0%,transparent_70%)] pointer-events-none" />
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(107,191,89,0.18)_0%,transparent_70%)] pointer-events-none" />
 
               <div className="relative z-10 text-center max-w-lg space-y-3">
-                <span className="font-arabic text-5xl sm:text-7xl font-bold text-emerald-100/90 block">
+                <span className="font-arabic text-5xl sm:text-7xl font-bold text-[#F2F8EE] block scroll-reveal-text scroll-delay-1">
                   ذِكْرلي
                 </span>
-                <span className="text-xs font-mono uppercase tracking-[0.25em] text-emerald-400 block">
+                <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#6BBF59] block scroll-reveal-text scroll-delay-2">
                   DHIKRLY NATIVE ARCHITECTURE
                 </span>
-                <p className="text-xs text-stone-400 leading-relaxed max-w-md mx-auto">
+                <p className="text-xs text-[#8DBEA9] leading-relaxed max-w-md mx-auto scroll-reveal scroll-delay-3">
                   Available as an offline progressive web app for iOS & Android, and standalone desktop software for macOS & Windows.
                 </p>
-                <div className="pt-2">
+                <div className="pt-2 scroll-reveal scroll-delay-4">
                   <Link
                     href="/download"
-                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-white text-black px-4 py-2 text-xs font-bold hover:bg-stone-200 transition whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#DDB771] text-[#041D1C] px-4 py-2 text-xs font-bold hover:bg-white transition whitespace-nowrap shrink-0"
                   >
                     <span>Download Native App</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -525,14 +525,14 @@ export default function LandingPage() {
       {/* ── Bottom Call To Action ── */}
       <section className="py-16 text-center">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display scroll-reveal-text">
             Begin with presence of mind.
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto">
+          <p className="mt-2 text-xs sm:text-sm text-muted max-w-md mx-auto scroll-reveal scroll-delay-1">
             Dhikrly runs directly in your browser with zero sign-up required.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 scroll-reveal scroll-delay-2">
             <Link
               href="/salah"
               className="btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-primary text-white px-5 py-2.5 text-xs font-semibold shadow-2xs hover:bg-primary-hover transition whitespace-nowrap shrink-0"

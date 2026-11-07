@@ -721,7 +721,7 @@ export default function DuasTracker() {
           </div>
 
           {/* ── 4 Daily Spiritual Pillars Hub ── */}
-          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 scroll-reveal">
             {[
               {
                 href: '#daily-adhkar',
@@ -795,12 +795,12 @@ export default function DuasTracker() {
               aria-label="Daily Remembrances Collection"
             >
               {/* Collection Header */}
-              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 scroll-reveal">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--app-ink)]">
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--app-ink)] scroll-reveal-text">
                     Daily Remembrances
                   </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 scroll-reveal-text scroll-delay-1">
                     Authentic athkār and prophetic supplications for daily barakah
                   </p>
                 </div>
@@ -956,7 +956,7 @@ export default function DuasTracker() {
 
             {/* Right: Companion Sidebar Rail */}
             <aside
-              className="grid min-w-0 content-start gap-4 min-[1100px]:sticky min-[1100px]:top-24"
+              className="grid min-w-0 content-start gap-4 min-[1100px]:sticky min-[1100px]:top-24 scroll-reveal scroll-delay-1"
               aria-label="Your Spiritual Companion"
             >
               {/* 4 Stat Cards in 2x2 Grid */}
@@ -1047,7 +1047,7 @@ export default function DuasTracker() {
           </div>
 
           {/* ── Footer ── */}
-          <footer className="mt-16 border-t border-border pt-8 pb-12 text-center">
+          <footer className="mt-16 border-t border-border pt-8 pb-12 text-center scroll-reveal">
             <p
               className="font-arabic text-2xl text-primary/85"
               dir="rtl"

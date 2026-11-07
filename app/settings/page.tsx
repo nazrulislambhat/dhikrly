@@ -941,7 +941,7 @@ export default function SettingsPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-bold text-ink">
                       <Palette className="h-3 w-3 text-primary" />
-                      {ACCENT_PALETTES[accentColor]?.name || 'Sacred Emerald'}
+                      {ACCENT_PALETTES[accentColor]?.name || 'Forest Sanctuary'}
                     </span>
                     {isPro && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-link/40 bg-link/10 px-2.5 py-0.5 text-[11px] font-bold text-link">
@@ -1051,7 +1051,7 @@ export default function SettingsPage() {
                     Select Accent Palette
                   </label>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                     {Object.values(ACCENT_PALETTES).map((pal) => {
                       const isSelected = accentColor === pal.key;
                       return (
