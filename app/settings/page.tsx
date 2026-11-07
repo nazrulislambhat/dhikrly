@@ -1297,7 +1297,7 @@ export default function SettingsPage() {
                   <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex items-center gap-3 text-xs text-primary font-semibold">
                     <Sparkles className="h-4 w-4 shrink-0" />
                     <span>
-                      Active palette: <strong>{getAccentName(accentColor)} ({getAccentHex(accentColor)})</strong>.
+                      Active palette: <strong>({getAccentHex(accentColor)})</strong>.
                       Applies dynamically to all buttons, badges, highlights, and borders.
                     </span>
                   </div>
