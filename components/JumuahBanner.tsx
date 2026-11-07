@@ -282,8 +282,8 @@ export default function JumuahBanner({
       </div>
 
       {/* Sunnah Checklist Progress Bar */}
-      <div className="mt-6 border-t border-white/10 pt-4">
-        <div className="flex items-center justify-between text-xs mb-2">
+      <div className="mt-6 border-t border-white/10 pt-4 min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 min-w-0 max-w-full">
           <span className="font-bold text-stone-200">
             Friday Sunan Checklist ({completedCount} of {totalSunnahs} fulfilled)
           </span>

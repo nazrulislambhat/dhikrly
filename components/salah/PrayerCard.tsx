@@ -127,7 +127,7 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`relative rounded-[6px] border p-4 hover-lift transition-all ${cardClass}`}>
+    <div className={`relative rounded-[6px] border p-4 hover-lift transition-all min-w-0 max-w-full overflow-hidden ${cardClass}`}>
       {/* Current / Next badge */}
       {(isCurrent || isNext) && (
         <span className={`absolute -top-2.5 left-4 rounded-full px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest ${
@@ -228,12 +228,12 @@ export default function PrayerCard({
                     }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300">
-                        <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{m.name}:</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300 min-w-0">
+                        <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate max-w-[120px] sm:max-w-none">{m.name}:</span>
                         {m.label && (
                           <span
-                            className={`rounded px-1.5 py-0.2 text-[9px] font-medium ${
+                            className={`rounded px-1.5 py-0.2 text-[9px] font-medium shrink-0 ${
                               dark ? 'bg-white/10 text-stone-300' : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >

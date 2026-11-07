@@ -535,7 +535,7 @@ export default function AppShell({
       </header>
 
       {/* ── Main Content Area ── */}
-      <main className="min-h-dvh min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
+      <main className="min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
         {/* Mobile Top Header (Visible on screens < 768px: md:hidden) */}
         <div className="sticky top-0 z-30 flex min-h-14 items-center border-b border-border bg-canvas/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-xl md:hidden">
           <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center justify-between">

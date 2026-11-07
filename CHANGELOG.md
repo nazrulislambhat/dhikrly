@@ -8,11 +8,12 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ### Added
 - **Fast On-Device Interactive Tasbīḥ Counter**: Live hero preview widget featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, and acoustic click feedback, starting from 0 with zero cloud overhead.
-- **Global Offline Mode & Sanctuary Sync Notifier**: Universal floating offline banner and reconnection toast informing users that prayers, adhkār, and tasbīḥ are safely stored on-device and will auto-sync on reconnect.
+- **Compact Offline Floating Pill Notifier**: Redesigned offline sync notification into an ultra-compact floating glass pill with gold pulse dot, queued count badge, and seamless reconnection sync confirmation.
 - **Prohibited / Makrooh Prayer Time Alert (`#FF3A20`)**: Dedicated fiery alert vermilion (`#FF3A20`) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews.
 - **Enhanced Offline PWA Service Worker**: Pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback.
 
 ### Improved
+- **Eliminated Mobile Horizontal Scroll on Ṣalāh Page**: Resolved viewport overflow on mobile viewports (<420px) across local masjid tables, prayer cards, date navigation picker, and Sunan checklist.
 - **Locked in Split Architectural Hero Layout**: Permanently set Split Architectural design as primary hero and purged temporary layout testing switcher.
 - **Harmonized Container Widths Across App Shell**: Aligned Terms of Service, Privacy Policy, Pro, and subpages to 72rem container width matching the landing page.
 - **Centered Sanctuary Redesign for About & Contact**: Refined editorial layout with interactive message dispatcher and quote cards.

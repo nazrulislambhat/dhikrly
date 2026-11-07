@@ -28,7 +28,7 @@ export default function MakroohTimesCard({
   const cardBase = 'border-border bg-surface text-ink shadow-xs';
 
   return (
-    <div className={`rounded-[6px] border p-4 transition-all ${cardBase}`}>
+    <div className={`rounded-[6px] border p-4 transition-all min-w-0 max-w-full overflow-hidden ${cardBase}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status indicator */}
         <div className="flex items-center gap-3 min-w-0">
