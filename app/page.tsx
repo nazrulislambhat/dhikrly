@@ -25,20 +25,38 @@ import {
   Zap,
 } from 'lucide-react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import HeroCenteredSanctuary from '@/components/hero-variations/HeroCenteredSanctuary';
+import HeroSplitArchitectural from '@/components/hero-variations/HeroSplitArchitectural';
+import HeroAtmosphericEditorial from '@/components/hero-variations/HeroAtmosphericEditorial';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
+type HeroVariation = 'centered' | 'split' | 'atmospheric';
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [dark, setDark] = useState(false);
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('salah');
+  const [heroVariation, setHeroVariation] = useState<HeroVariation>('centered');
 
   useEffect(() => {
     setMounted(true);
     const saved = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
     setDark(saved.dark);
     document.documentElement.classList.toggle('dark', saved.dark);
+    try {
+      const savedVariation = localStorage.getItem('dhikrly_hero_variation_v1') as HeroVariation;
+      if (savedVariation && ['centered', 'split', 'atmospheric'].includes(savedVariation)) {
+        setHeroVariation(savedVariation);
+      }
+    } catch {}
   }, []);
+
+  const handleHeroChange = (variation: HeroVariation) => {
+    setHeroVariation(variation);
+    try {
+      localStorage.setItem('dhikrly_hero_variation_v1', variation);
+    } catch {}
+  };
 
   const toggleDark = () => {
     const next = !dark;
@@ -119,7 +137,7 @@ export default function LandingPage() {
             </button>
 
             <Link
-              href="/salah"
+              href="/adhkar"
               className="inline-flex items-center gap-1.5 rounded-[4px] bg-ink text-surface px-3 py-1.5 text-xs font-semibold shadow-2xs hover:opacity-90 transition whitespace-nowrap shrink-0 btn-interactive group"
             >
               <span>Launch App</span>
@@ -129,72 +147,57 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* ── Main Hero Section ── */}
-      <section className="pt-16 pb-12 sm:pt-24 sm:pb-16 border-b border-border">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          {/* Eyebrow Pill */}
-          <div className="animate-text-reveal inline-flex items-center gap-2 rounded-[4px] border border-border bg-surface px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider text-muted mb-6 shadow-2xs whitespace-nowrap">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>MINIMAL ARCHITECTURE · HIGH PRECISION</span>
+      {/* ── Interactive Hero Variation Switcher (For User Testing & Approval) ── */}
+      <div className="bg-surface/90 border-b border-border/80 py-2.5 px-3 sticky top-14 z-40 backdrop-blur-md">
+        <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted">
+            <Sparkles className="h-3.5 w-3.5 text-[#DDB771]" />
+            <span className="font-mono text-[11px] uppercase tracking-wider text-ink font-bold">Hero Variation:</span>
+            <span className="hidden md:inline text-[11px] text-muted">Choose a layout to test & approve in real time</span>
           </div>
 
-          {/* Headline */}
-          <h1 className="animate-text-reveal reveal-delay-1 text-4xl sm:text-6xl font-extrabold tracking-tight text-ink font-display leading-[1.08] max-w-2xl">
-            Daily remembrance, distilled to perfection.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="animate-text-reveal reveal-delay-2 mt-5 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
-            A distraction-free Islamic companion engineered with architectural precision. Precise Sunnah prayer timings with Ḥanafī Makrooh alerts, authentic Adhkār, complete Qur’an, and multi-device sync — zero noise, zero tracking.
-          </p>
-
-          {/* Action CTAs */}
-          <div className="animate-text-reveal reveal-delay-3 mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/salah"
-              className="btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-primary text-white px-5 py-2.5 text-sm font-semibold shadow-2xs hover:bg-primary-hover transition whitespace-nowrap shrink-0"
+          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-canvas p-1 shadow-2xs overflow-x-auto max-w-full">
+            <button
+              type="button"
+              onClick={() => handleHeroChange('centered')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                heroVariation === 'centered'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-muted hover:text-ink'
+              }`}
             >
-              <span>Launch Ṣalāh</span>
-              <ArrowRight className="h-4 w-4 shrink-0 arrow-nudge" />
-            </Link>
-
-            <Link
-              href="/adhkar"
-              className="btn-interactive inline-flex items-center gap-2 rounded-[4px] border border-border bg-surface text-ink px-4 py-2.5 text-sm font-semibold hover:bg-surface-hover hover:border-primary/40 transition whitespace-nowrap shrink-0 shadow-2xs"
+              1. Centered Sanctuary
+            </button>
+            <button
+              type="button"
+              onClick={() => handleHeroChange('split')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                heroVariation === 'split'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-muted hover:text-ink'
+              }`}
             >
-              <span>Explore Adhkār</span>
-            </Link>
-
-            <Link
-              href="/download"
-              className="btn-interactive group inline-flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-xs font-medium text-muted hover:text-ink transition whitespace-nowrap shrink-0"
+              2. Split Architectural
+            </button>
+            <button
+              type="button"
+              onClick={() => handleHeroChange('atmospheric')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                heroVariation === 'atmospheric'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-muted hover:text-ink'
+              }`}
             >
-              <Download className="h-3.5 w-3.5 shrink-0 icon-nudge" />
-              <span>macOS & PWA</span>
-            </Link>
-          </div>
-
-          {/* Micro spec list */}
-          <div className="animate-text-reveal reveal-delay-4 mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-border text-xs text-muted">
-            <div className="flex items-center gap-2 group">
-              <Check className="h-3.5 w-3.5 text-primary shrink-0 icon-nudge" />
-              <span>Offline PWA Ready</span>
-            </div>
-            <div className="flex items-center gap-2 group">
-              <Check className="h-3.5 w-3.5 text-primary shrink-0 icon-nudge" />
-              <span>Ḥanafī Makrooh Alerts</span>
-            </div>
-            <div className="flex items-center gap-2 group">
-              <Check className="h-3.5 w-3.5 text-primary shrink-0 icon-nudge" />
-              <span>Zero Cloud Obligation</span>
-            </div>
-            <div className="flex items-center gap-2 group">
-              <Check className="h-3.5 w-3.5 text-primary shrink-0 icon-nudge" />
-              <span>Local Mosque Sync</span>
-            </div>
+              3. Atmospheric Forest
+            </button>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* ── Dynamic Hero Render ── */}
+      {heroVariation === 'centered' && <HeroCenteredSanctuary />}
+      {heroVariation === 'split' && <HeroSplitArchitectural />}
+      {heroVariation === 'atmospheric' && <HeroAtmosphericEditorial />}
 
       {/* ── Interactive App Showcase (Origin Brand Zoom Animation + Take Control Shell) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
