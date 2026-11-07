@@ -305,12 +305,12 @@ export default function LandingPage() {
                 <Image
                   src={
                     activeTab === 'salah'
-                      ? '/screenshots/salah-schedule.png'
+                      ? '/screenshots/desktop-salah-hub.png'
                       : activeTab === 'adhkar'
-                      ? '/screenshots/adhkar-counter.png'
+                      ? '/screenshots/desktop-hero-sanctuary.png'
                       : activeTab === 'quran'
                       ? '/screenshots/quran-reader.png'
-                      : '/screenshots/salah-schedule.png'
+                      : '/screenshots/desktop-salah-hub.png'
                   }
                   alt={`Dhikrly ${activeTab} screenshot`}
                   width={1920}
@@ -321,9 +321,9 @@ export default function LandingPage() {
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-2.5 rounded-xl bg-surface/90 backdrop-blur-md border border-border/60 text-xs shadow-md">
                   <span className="font-bold text-ink truncate pr-2">
                     {activeTab === 'salah'
-                      ? 'Live Ṣalāh Timings & Makrooh Prohibited Prayer Countdown'
+                      ? 'Live Ṣalāh Timings & Next Prayer (5:02 AM) Countdown'
                       : activeTab === 'adhkar'
-                      ? 'Daily Adhkār, Fortress of the Muslim & 16-Week Heatmap'
+                      ? 'Daily Adhkār & Subḥānallāh Interactive Counter'
                       : activeTab === 'quran'
                       ? 'Holy Qur’an Reader with Authentic Arabic Calligraphy & Audio'
                       : 'Closest Local Mosque Times & Automatic Iqāmah Sync'}
@@ -856,47 +856,111 @@ export default function LandingPage() {
               </span>
             </div>
 
-            {/* Split Grid: Holy Quran Reader and Adhkar Counter Screenshots */}
+            {/* Split Grid: Desktop Screenshots */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border/40">
-              <Link href="/quran" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
+              <Link href="/salah" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
                 <Image
-                  src="/screenshots/quran-reader.png"
-                  alt="Holy Quran Reader in Dhikrly"
+                  src="/screenshots/desktop-salah-hub.png"
+                  alt="Daily Ṣalāh Hub & Mosque Schedule in Dhikrly"
                   width={1200}
                   height={750}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
-                      The Holy Qur’an
+                      Daily Ṣalāh Schedule
                     </span>
                     <h3 className="text-sm font-bold text-white">
-                      Indo-Pak & Uthmani Scripts with Word-by-Word Audio
+                      Live Astronomical Times, Makrooh Alerts & Local Mosque Sync
                     </h3>
                   </div>
                 </div>
               </Link>
 
-              <Link href="/adhkar" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
+              <Link href="/settings" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
                 <Image
-                  src="/screenshots/adhkar-counter.png"
-                  alt="Daily Adhkar and Tasbih Counter in Dhikrly"
+                  src="/screenshots/desktop-settings-theme.jpg"
+                  alt="Custom Theme Engine in Dhikrly"
                   width={1200}
                   height={750}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-4">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
                   <div>
                     <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
-                      Fortress of the Muslim
+                      Sanctuary Customizer
                     </span>
                     <h3 className="text-sm font-bold text-white">
-                      Tactile Bead Counter & 16-Week Consistency Heatmap
+                      6 Curated Color Presets & Infinite Custom HEX Themes
                     </h3>
                   </div>
                 </div>
               </Link>
+            </div>
+
+            {/* Mobile PWA Showcase Grid */}
+            <div className="p-4 sm:p-6 bg-canvas/60 border-t border-border">
+              <div className="text-center mb-4">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-primary block mb-1">
+                  MOBILE PROGRESSIVE WEB APP
+                </span>
+                <h3 className="text-sm sm:text-base font-bold text-ink">
+                  Engineered to feel native on iPhone & Android
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                {/* Phone 1 */}
+                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
+                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
+                    <Image
+                      src="/screenshots/mobile-salah-dashboard.jpg"
+                      alt="Mobile Ṣalāh countdown and prayer status"
+                      width={677}
+                      height={1024}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="pt-2 px-1 text-center">
+                    <span className="text-xs font-bold text-ink block truncate">Ṣalāh Countdown Hub</span>
+                    <span className="text-[10px] text-muted block">Live countdown to next prayer</span>
+                  </div>
+                </div>
+
+                {/* Phone 2 */}
+                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
+                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
+                    <Image
+                      src="/screenshots/mobile-adhkar-flow.jpg"
+                      alt="Mobile Daily Adhkār and Khushū' flow"
+                      width={677}
+                      height={1024}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="pt-2 px-1 text-center">
+                    <span className="text-xs font-bold text-ink block truncate">Khushū’ Adhkār Flow</span>
+                    <span className="text-[10px] text-muted block">Midday calm, focus & streak counter</span>
+                  </div>
+                </div>
+
+                {/* Phone 3 */}
+                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
+                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
+                    <Image
+                      src="/screenshots/mobile-salah-prayers.png"
+                      alt="Mobile Slide to Finish Prayer cards"
+                      width={677}
+                      height={1024}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                  <div className="pt-2 px-1 text-center">
+                    <span className="text-xs font-bold text-ink block truncate">Slide-to-Finish Cards</span>
+                    <span className="text-[10px] text-muted block">Tactile prayer completion tracking</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

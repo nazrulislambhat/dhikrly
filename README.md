@@ -11,13 +11,19 @@
 
 ## 📸 App Screenshots
 
-| 📖 Holy Qur’an Reader & Audio Recitation | 🕌 Live Ṣalāh Schedule & Makrooh Alert |
+### Desktop & Web Sanctuary
+| 🕌 Daily Ṣalāh Hub & Mosque Schedule | ⏱️ Live Desktop Sanctuary Workspace |
 | :---: | :---: |
-| <img src="public/screenshots/quran-reader.png" alt="Holy Quran Reader" width="540" /> | <img src="public/screenshots/salah-schedule.png" alt="Live Salah Schedule" width="540" /> |
+| <img src="public/screenshots/desktop-salah-hub.png" alt="Daily Salah Hub" width="540" /> | <img src="public/screenshots/desktop-hero-sanctuary.png" alt="Live Desktop Sanctuary" width="540" /> |
 
-| 📿 Daily Adhkār & Interactive Tasbīḥ | 📊 Spiritual Soul Analytics & Khatm Insights |
+| 🎨 Theme Engine & Sanctuary Presets | 🔍 Halal Food & E-Number Scanner |
 | :---: | :---: |
-| <img src="public/screenshots/adhkar-counter.png" alt="Daily Adhkar Counter" width="540" /> | <img src="public/screenshots/insights-analytics.png" alt="Spiritual Soul Analytics" width="540" /> |
+| <img src="public/screenshots/desktop-settings-theme.jpg" alt="Theme Engine and Presets" width="540" /> | <img src="public/screenshots/desktop-halal-scanner.jpg" alt="Halal Food Scanner" width="540" /> |
+
+### Mobile PWA (iOS & Android)
+| 🕌 Mobile Ṣalāh & Countdown | 📿 Daily Adhkār & Khushū' Flow | 🤲 Tactile Prayer Sliders |
+| :---: | :---: | :---: |
+| <img src="public/screenshots/mobile-salah-dashboard.jpg" alt="Mobile Salah Countdown" width="320" /> | <img src="public/screenshots/mobile-adhkar-flow.jpg" alt="Mobile Adhkar Flow" width="320" /> | <img src="public/screenshots/mobile-salah-prayers.png" alt="Mobile Prayer Cards" width="320" /> |
 
 ---
 

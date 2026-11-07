@@ -44,6 +44,46 @@ type InstallPlatform = 'ios' | 'android' | 'mac' | 'windows';
 
 const SCREENSHOT_GALLERY = [
   {
+    id: 'salah' as const,
+    title: 'Daily Ṣalāh Schedule & Sunnah Calendar',
+    tag: 'Ṣalāh Schedule',
+    src: '/screenshots/desktop-salah-hub.png',
+    route: '/salah',
+    description:
+      'Astronomical prayer calculations, live countdown to upcoming prayer, proscribed Makrooh timers, and automatic local mosque sync.',
+    badges: ['Live Ṣalāh Hub', 'Next Prayer Countdown', 'Mosque Alerts', 'Makrooh Fiqh'],
+  },
+  {
+    id: 'workspace' as const,
+    title: 'Live Sanctuary Desktop Workspace',
+    tag: 'Workspace',
+    src: '/screenshots/desktop-hero-sanctuary.png',
+    route: '/',
+    description:
+      'Distraction-free desktop sanctuary with real-time prayer schedule, Subḥānallāh interactive counter, and daily verified du‘as.',
+    badges: ['Real-Time Engine', 'Subḥānallāh Counter', '0 Ads or Trackers', '100% Offline-First'],
+  },
+  {
+    id: 'settings' as const,
+    title: 'Sanctuary Presets & Theme Engine',
+    tag: 'Themes & Presets',
+    src: '/screenshots/desktop-settings-theme.jpg',
+    route: '/settings',
+    description:
+      'Personalize your spiritual sanctuary with 6 curated palette presets (Forest, Pine, Sunnah, Sage, Gold, Vermilion) or your own custom hex codes.',
+    badges: ['6 Curated Presets', 'Custom HEX Input', 'Offline Pilgrim', 'Zero Telemetry'],
+  },
+  {
+    id: 'halal' as const,
+    title: 'Halal Food & E-Number Additive Scanner',
+    tag: 'Halal Scanner',
+    src: '/screenshots/desktop-halal-scanner.jpg',
+    route: '/halal',
+    description:
+      'Scan packaged product barcodes or search E-numbers to instantly identify Halal, Mushbooh (doubtful), and Haram food additives.',
+    badges: ['Barcode Scanner', 'E-Number Dictionary', 'Dietary Fiqh', 'Instant Verification'],
+  },
+  {
     id: 'quran' as const,
     title: 'The Holy Qur’an & Audio Recitation',
     tag: 'Holy Qur’an',
@@ -52,36 +92,6 @@ const SCREENSHOT_GALLERY = [
     description:
       'Authentic Indo-Pak & Uthmani scripts, isolated word-by-word analysis, continuous recitation with Mishary Rashid Alafasy, and Hifz active recall veiling.',
     badges: ['Indo-Pak & Uthmani', 'Word-by-Word Analysis', 'Hifz Active Recall', 'Continuous Audio'],
-  },
-  {
-    id: 'salah' as const,
-    title: 'Live Ṣalāh Schedule & Makrooh Timers',
-    tag: 'Ṣalāh Schedule',
-    src: '/screenshots/salah-schedule.png',
-    route: '/salah',
-    description:
-      'High-precision astronomical prayer calculation, live countdown to upcoming prayer, proscribed Makrooh timers with warm warning indicators, and local mosque sync.',
-    badges: ['10 Calculation Fiqhs', 'Prohibited Time Warnings', 'Local Mosque Sync', 'Precision Qibla'],
-  },
-  {
-    id: 'adhkar' as const,
-    title: 'Daily Adhkār & Interactive Tasbīḥ Counter',
-    tag: 'Daily Adhkār',
-    src: '/screenshots/adhkar-counter.png',
-    route: '/adhkar',
-    description:
-      'Morning and evening Fortress of the Muslim supplications with tactile haptic beads, authentic Arabic calligraphy, transliteration, and 16-week consistency heatmap.',
-    badges: ['Morning & Evening Adhkār', 'Haptic Bead Counter', '16-Week Heatmap', 'Custom Du‘as'],
-  },
-  {
-    id: 'insights' as const,
-    title: 'Spiritual Soul Analytics & Khatm Insights',
-    tag: 'Spiritual Analytics',
-    src: '/screenshots/insights-analytics.png',
-    route: '/insights',
-    description:
-      'Complete visual Khatmah progress matrix of all 114 Surahs, 7-day recitation bar charts, and 30-day prayer punctuality scorecards.',
-    badges: ['114-Surah Visual Matrix', '7-Day Recitation Bars', 'Prayer Consistency', '100% Private'],
   },
 ];
 
@@ -107,7 +117,7 @@ export default function DownloadPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Active screenshot tab in gallery
-  const [activeScreenshotTab, setActiveScreenshotTab] = useState<'quran' | 'salah' | 'adhkar' | 'insights'>('quran');
+  const [activeScreenshotTab, setActiveScreenshotTab] = useState<'salah' | 'workspace' | 'settings' | 'halal' | 'quran'>('salah');
 
   useEffect(() => {
     setMounted(true);
@@ -673,10 +683,11 @@ export default function DownloadPage() {
             {/* Gallery Tabs */}
             <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-canvas border border-border" role="tablist">
               {[
-                { id: 'quran' as const, label: 'Holy Qur’an & Audio', icon: BookOpen },
                 { id: 'salah' as const, label: 'Live Ṣalāh Schedule', icon: Clock3 },
-                { id: 'adhkar' as const, label: 'Daily Adhkār & Tasbīḥ', icon: Sparkles },
-                { id: 'insights' as const, label: 'Spiritual Analytics', icon: Layers },
+                { id: 'workspace' as const, label: 'Desktop Sanctuary', icon: Sparkles },
+                { id: 'settings' as const, label: 'Themes & Presets', icon: Sliders },
+                { id: 'halal' as const, label: 'Halal Food Scanner', icon: ShieldCheck },
+                { id: 'quran' as const, label: 'Holy Qur’an & Audio', icon: BookOpen },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = activeScreenshotTab === tab.id;
@@ -1017,6 +1028,48 @@ export default function DownloadPage() {
               )}
 
             </div>
+
+            {/* Live Mobile Experience Card for iOS / Android */}
+            {(selectedGuide === 'ios' || selectedGuide === 'android') && (
+              <div className="pt-4 border-t border-border flex flex-col md:flex-row items-center gap-6 rounded-2xl bg-canvas p-4 sm:p-6">
+                <div className="w-full md:w-1/3 max-w-[14rem] shrink-0 mx-auto">
+                  <div className="rounded-3xl border-2 border-border bg-black/80 p-2 shadow-xl group">
+                    <div className="relative aspect-[9/14] rounded-2xl overflow-hidden">
+                      <Image
+                        src={selectedGuide === 'ios' ? '/screenshots/mobile-salah-dashboard.jpg' : '/screenshots/mobile-adhkar-flow.jpg'}
+                        alt="Installed Dhikrly PWA on Mobile"
+                        width={677}
+                        height={1024}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-3 text-center md:text-left flex-1">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-primary/20 bg-primary/10 text-primary">
+                    <Smartphone className="h-3 w-3" />
+                    <span>Native Standalone PWA Experience</span>
+                  </span>
+                  <h3 className="text-lg font-bold text-ink">
+                    Runs like a native App Store application.
+                  </h3>
+                  <p className="text-xs text-muted leading-relaxed">
+                    Once added to your home screen, Dhikrly opens without browser address bars, features tactile bottom tab navigation, operates 100% offline, and never shows ads or telemetry trackers.
+                  </p>
+                  <div className="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
+                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
+                      Full-Screen Experience
+                    </span>
+                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
+                      Zero App Store Bloat
+                    </span>
+                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
+                      Real-Time Cloud Sync
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* ── Feature Comparison Matrix ── */}
