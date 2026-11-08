@@ -18,7 +18,9 @@ import {
   Plus,
   RotateCcw,
   Search,
-  Sparkles,
+  Heart,
+  Sun,
+  Play,
   Star,
   Volume2,
   VolumeX,
@@ -602,7 +604,7 @@ export default function DuasTracker() {
                 {/* Left: Inspiring Headline & Context */}
                 <div>
                   <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
-                    <Sparkles className="h-3 w-3 text-amber-300" />
+                    <Sun className="h-3 w-3 text-amber-300" />
                     <span>{timeGreeting.title}</span>
                   </div>
 
@@ -636,7 +638,7 @@ export default function DuasTracker() {
                       className="tap-bounce btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-white px-3.5 py-2 text-xs font-extrabold text-stone-900 shadow-md hover:bg-white/90 transition-all cursor-pointer whitespace-nowrap shrink-0"
                       title="Enter full-screen focused recitation sanctuary"
                     >
-                      <Sparkles className="h-4 w-4 text-emerald-700 animate-spin-slow shrink-0" />
+                      <Play className="h-4 w-4 text-emerald-700 shrink-0 fill-current" />
                       <span>Start Khushū‘ Flow</span>
                     </button>
 
@@ -725,7 +727,7 @@ export default function DuasTracker() {
             {[
               {
                 href: '#daily-adhkar',
-                Icon: Sparkles,
+                Icon: Heart,
                 title: 'Daily Adhkār',
                 desc: `${done} of ${total} finished`,
                 badge: pct === 100 ? '100% Done' : `${pending} left`,
@@ -918,7 +920,7 @@ export default function DuasTracker() {
               <div className="grid gap-4 sm:grid-cols-2">
                 {filtered.length === 0 && (
                   <div className="col-span-full rounded-3xl border border-dashed border-stone-300 dark:border-white/10 p-12 text-center">
-                    <Sparkles className="mx-auto h-8 w-8 text-stone-400" />
+                    <Heart className="mx-auto h-8 w-8 text-stone-400" />
                     <h3 className="mt-2 text-sm font-bold text-[var(--app-ink)]">
                       No remembrances found
                     </h3>

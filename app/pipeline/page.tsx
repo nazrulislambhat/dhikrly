@@ -28,7 +28,7 @@ import {
   Server,
   ShieldCheck,
   Smartphone,
-  Sparkles,
+  Heart,
   Terminal,
   Zap,
 } from 'lucide-react';
@@ -580,7 +580,7 @@ export default function EngineeringPipelinePage() {
           {/* Bottom Navigation Callout */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5">
             <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-emerald-600" />
+              <Heart className="h-5 w-5 text-emerald-600" />
               <div>
                 <p className="text-xs font-bold">Have an architecture suggestion or security feedback?</p>
                 <p className="text-[11px] text-[var(--app-muted)]">We welcome contributions, code audits, and optimizations from the community.</p>

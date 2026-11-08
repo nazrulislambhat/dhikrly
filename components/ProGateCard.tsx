@@ -1,6 +1,6 @@
 'use client';
 
-import { Sparkles, Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Zap, Check, ArrowRight, ShieldCheck } from 'lucide-react';
 import { openProModal } from '@/hooks/usePro';
 
 export interface ProGateCardProps {
@@ -48,7 +48,7 @@ export default function ProGateCard({
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto space-y-4">
         {/* Waqf Badge */}
         <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300 shadow-xs">
-          <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
+          <Zap className="h-3.5 w-3.5 text-emerald-500" />
           <span>{badge}</span>
         </div>
 
@@ -110,7 +110,7 @@ export default function ProGateCard({
             onClick={openProModal}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
-            <Sparkles className="h-4 w-4" />
+            <Zap className="h-4 w-4" />
             <span>Feature Unlocked · Enjoy Dhikrly</span>
             <ArrowRight className="h-4 w-4" />
           </button>

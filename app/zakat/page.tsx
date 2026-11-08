@@ -13,7 +13,6 @@ import {
   HelpCircle,
   Info,
   Scale,
-  Sparkles,
   TrendingUp,
   Wallet,
 } from 'lucide-react';

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  Sparkles,
+  Heart,
   ShieldCheck,
   HeartHandshake,
   BookOpen,
@@ -49,7 +49,7 @@ export default function AboutPage() {
           {/* ── 1. Centered Hero Section ── */}
           <section className="text-center w-full space-y-6">
             <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary tracking-wide">
-              <Sparkles className="h-3.5 w-3.5 text-[#DDB771]" />
+              <Heart className="h-3.5 w-3.5 text-[#DDB771]" />
               <span>FOUNDATION & ETHOS</span>
             </div>
 
@@ -232,7 +232,7 @@ export default function AboutPage() {
 
               <div className="scroll-reveal scroll-delay-2 rounded-xl border border-border bg-surface p-5 space-y-2.5">
                 <div className="h-8 w-8 rounded-lg bg-[#DDB771]/15 text-[#DDB771] grid place-items-center">
-                  <Sparkles className="h-4 w-4" />
+                  <Heart className="h-4 w-4" />
                 </div>
                 <h4 className="font-bold text-sm text-ink">Morning & Evening Adhkār</h4>
                 <p className="text-xs text-muted leading-relaxed">
@@ -307,7 +307,7 @@ export default function AboutPage() {
                 href="/adhkar"
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface text-ink px-5 py-2.5 text-xs font-bold hover:bg-surface-hover transition-all shadow-xs cursor-pointer active:scale-95"
               >
-                <Sparkles className="h-4 w-4 text-[#DDB771]" />
+                <Heart className="h-4 w-4 text-[#DDB771]" />
                 <span>Morning & Evening Adhkār</span>
               </Link>
             </div>

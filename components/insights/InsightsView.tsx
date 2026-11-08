@@ -35,7 +35,7 @@ import {
   ListChecks,
   MoonStar,
   Plus,
-  Sparkles,
+  ShieldCheck,
   Sunrise,
   Trash2,
   Trophy,
@@ -317,7 +317,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
         title: 'Sunnah Protection',
         text: `Logged ${totalSunnah} Sunnah prayers. The Sunnah acts as a fortress guarding your Farḍ.`,
         type: 'positive',
-        icon: Sparkles,
+        icon: ShieldCheck,
       });
     }
 
@@ -396,7 +396,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
         title: 'Devoted Student (300+ Ayahs)',
         desc: 'Logged reading of over 300 Ayahs of the Holy Qur’an',
         unlocked: quranStats.totalAyahsRead >= 300,
-        icon: Sparkles,
+        icon: BookOpen,
       },
       {
         id: 'm7',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Repeat2, X, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { Repeat2, X, Play, RotateCcw, BookOpen } from 'lucide-react';
 
 interface QuranLoopModalProps {
   dark: boolean;
@@ -150,7 +150,7 @@ export default function QuranLoopModal({
             </div>
 
             <div className={`rounded-2xl border p-4 ${card} text-xs text-[var(--app-muted)] flex items-start gap-2.5`}>
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+              <BookOpen className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
               <span>
                 Tip: Set to <strong>3×</strong> or <strong>5×</strong> while following the Arabic script to memorize new passages faster.
               </span>

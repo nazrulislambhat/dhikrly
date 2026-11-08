@@ -18,7 +18,6 @@ import {
   Search,
   Share2,
   ShoppingCart,
-  Sparkles,
   Store,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
@@ -227,7 +226,7 @@ export default function FiqhBooksPage() {
             {expandedRoadmap && (
               <div className="mt-6 pt-6 border-t border-border space-y-4">
                 <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-primary" />
+                  <BookOpen className="h-4 w-4 text-primary" />
                   <span>The Traditional Four-Stage Sunni Curriculum Roadmap</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">

@@ -13,7 +13,7 @@ import {
   Landmark,
   Plus,
   RotateCcw,
-  Sparkles,
+  Zap,
   Star,
   Trash2,
   Volume2,
@@ -543,7 +543,7 @@ export default function LocalMasjidModal({
               }`}
             >
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 <span className="text-xs font-semibold">Quick setup:</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -557,7 +557,7 @@ export default function LocalMasjidModal({
                         : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
                     }`}
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Zap className="h-3.5 w-3.5" />
                     Pre-fill Azaan from calculated times
                   </button>
                 )}

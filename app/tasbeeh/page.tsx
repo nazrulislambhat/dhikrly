@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Check,
+  CheckCircle2,
   ChevronRight,
   CircleDot,
   Maximize2,
   Minimize2,
   RotateCcw,
-  Sparkles,
   Undo2,
   Volume2,
   VolumeX,
@@ -373,7 +373,7 @@ export default function TasbeehPage() {
                     : 'border-[var(--app-line)] bg-[var(--app-surface)] hover:bg-emerald-500/10'
                 }`}
               >
-                <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-amber-500 shrink-0" />
                 <span>Post-Ṣalāh Dhikr</span>
               </button>
             </div>

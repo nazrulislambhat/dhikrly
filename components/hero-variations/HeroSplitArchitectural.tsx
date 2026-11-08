@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Download,
-  Sparkles,
+  Heart,
   RotateCcw,
   Sliders,
   ChevronDown,
@@ -248,7 +248,7 @@ export default function HeroSplitArchitectural() {
                 href="/adhkar"
                 className="btn-interactive inline-flex items-center gap-2 rounded-xl border border-border bg-surface text-ink px-4 py-2.5 text-sm font-semibold hover:bg-surface-hover hover:border-primary/40 transition whitespace-nowrap shrink-0 shadow-2xs active:scale-95 cursor-pointer"
               >
-                <Sparkles className="h-4 w-4 text-[#DDB771]" />
+                <Heart className="h-4 w-4 text-[#DDB771]" />
                 <span>Explore Adhkār</span>
               </Link>
 

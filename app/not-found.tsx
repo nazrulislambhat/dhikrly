@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   Compass,
   BookOpen,
-  Sparkles,
+  Heart,
   Clock3,
   Home,
   ArrowRight,
@@ -28,7 +28,7 @@ export default function NotFoundPage() {
       title: 'Daily Adhkār',
       desc: 'Morning and evening remembrances & Fortress of the Muslim',
       href: '/',
-      icon: Sparkles,
+      icon: Heart,
       badge: 'Home',
     },
     {

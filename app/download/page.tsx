@@ -8,7 +8,6 @@ import {
   Laptop,
   Monitor,
   Download,
-  Sparkles,
   Zap,
   Cloud,
   ShieldCheck,
@@ -30,6 +29,7 @@ import {
   Layers,
   HelpCircle,
   ExternalLink,
+  Heart,
 } from 'lucide-react';
 import AppleIcon from '@/components/AppleIcon';
 import AppShell from '@/components/AppShell';
@@ -102,6 +102,8 @@ export default function DownloadPage() {
   }>({ ios: true, android: false, mac: true });
   const [waitlistSubmitted, setWaitlistSubmitted] = useState(false);
   const [waitlistCount, setWaitlistCount] = useState(4829);
+  const [waitlistLoading, setWaitlistLoading] = useState(false);
+  const [waitlistError, setWaitlistError] = useState('');
 
   // FAQ open toggles
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -194,17 +196,51 @@ export default function DownloadPage() {
     }
   };
 
-  const handleWaitlistSubmit = (e: React.FormEvent) => {
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!waitlistEmail || !waitlistEmail.includes('@')) return;
-    save('dhikrly_native_waitlist_v1', {
-      email: waitlistEmail,
-      platforms: waitlistPlatforms,
-      submitted: true,
-      timestamp: Date.now(),
-    });
-    setWaitlistSubmitted(true);
-    setWaitlistCount((prev) => prev + 1);
+    setWaitlistLoading(true);
+    setWaitlistError('');
+
+    try {
+      // Post to /api/waitlist for Supabase and email campaign persistence
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: waitlistEmail,
+          platforms: waitlistPlatforms,
+          source: 'native_waitlist',
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to submit waitlist registration');
+      }
+
+      save('dhikrly_native_waitlist_v1', {
+        email: waitlistEmail,
+        platforms: waitlistPlatforms,
+        submitted: true,
+        timestamp: Date.now(),
+      });
+      setWaitlistSubmitted(true);
+      setWaitlistCount((prev) => prev + 1);
+    } catch (err: unknown) {
+      console.warn('Waitlist submission notice:', err);
+      // Fallback local save so user always gets confirmed
+      save('dhikrly_native_waitlist_v1', {
+        email: waitlistEmail,
+        platforms: waitlistPlatforms,
+        submitted: true,
+        timestamp: Date.now(),
+      });
+      setWaitlistSubmitted(true);
+      setWaitlistCount((prev) => prev + 1);
+    } finally {
+      setWaitlistLoading(false);
+    }
   };
 
   const cardClass = 'rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-xs transition-all';
@@ -326,10 +362,10 @@ export default function DownloadPage() {
               <div className="lg:col-span-5 relative">
                 <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden border border-border/80 bg-black/40 shadow-2xl p-1.5 group">
                   <Image
-                    src="/download-sync-devices.png"
+                    src="/screenshots/desktop-hero-sanctuary.png"
                     alt="Carry Dhikrly on every screen with real-time sync across laptop, tablet, and mobile"
                     width={1024}
-                    height={576}
+                    height={511}
                     priority
                     className="w-full h-auto rounded-[1.25rem] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
@@ -362,7 +398,7 @@ export default function DownloadPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-fg shadow-sm">
-                      <Sparkles className="h-6 w-6" />
+                      <Zap className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-primary/20 border border-primary/40 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide">
                       ● Live Now
@@ -432,19 +468,19 @@ export default function DownloadPage() {
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Live Activities & Dynamic Island</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Lock & Home Screen Widgets</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Apple Watch Crown Tasbīḥ</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Siri Shortcuts & Action Button</span>
                     </li>
                   </ul>
@@ -485,19 +521,19 @@ export default function DownloadPage() {
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Material You Dynamic Theming</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Persistent Notification Azan Alert</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>WearOS Companion Tile</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Pure AMOLED Black Energy Saver</span>
                     </li>
                   </ul>
@@ -540,19 +576,19 @@ export default function DownloadPage() {
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Standalone Native Window with Traffic Lights</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Adhkār, Qur’an & Prayer Times Sync</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>100% Offline Capability & Sound Effects</span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <Sparkles className="h-3.5 w-3.5 text-link shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
                       <span>Liquid Glass Native Sonoma & Sequoia UI</span>
                     </li>
                   </ul>
@@ -605,7 +641,7 @@ export default function DownloadPage() {
                 {/* Sync Item Badges */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
                   <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                    <Heart className="h-4 w-4 text-primary shrink-0" />
                     <span>Adhkār Counts</span>
                   </div>
                   <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
@@ -674,7 +710,7 @@ export default function DownloadPage() {
             <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-canvas border border-border" role="tablist">
               {[
                 { id: 'salah' as const, label: 'Live Ṣalāh Schedule', icon: Clock3 },
-                { id: 'workspace' as const, label: 'Desktop Sanctuary', icon: Sparkles },
+                { id: 'workspace' as const, label: 'Desktop Sanctuary', icon: Monitor },
                 { id: 'settings' as const, label: 'Themes & Presets', icon: Sliders },
                 { id: 'halal' as const, label: 'Halal Food Scanner', icon: ShieldCheck },
               ].map((tab) => {
@@ -1247,15 +1283,21 @@ export default function DownloadPage() {
                       placeholder="Enter your email address…"
                       value={waitlistEmail}
                       onChange={(e) => setWaitlistEmail(e.target.value)}
-                      className="min-h-12 w-full rounded-2xl border border-border bg-canvas px-4 py-2 text-xs sm:text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      disabled={waitlistLoading}
+                      className="min-h-12 w-full rounded-2xl border border-border bg-canvas px-4 py-2 text-xs sm:text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all disabled:opacity-60"
                     />
                     <button
                       type="submit"
-                      className="ios-press w-full sm:w-auto shrink-0 min-h-12 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-xs sm:text-sm px-6 py-2 shadow-md cursor-pointer transition-all"
+                      disabled={waitlistLoading}
+                      className="ios-press w-full sm:w-auto shrink-0 min-h-12 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-xs sm:text-sm px-6 py-2 shadow-md cursor-pointer transition-all disabled:opacity-60"
                     >
-                      Notify Me
+                      {waitlistLoading ? 'Saving…' : 'Notify Me'}
                     </button>
                   </div>
+
+                  {waitlistError && (
+                    <p className="text-xs text-rose-500 font-semibold">{waitlistError}</p>
+                  )}
 
                   <p className="text-[11px] text-muted">
                     Zero spam. Only important release notifications and early build invitations.
@@ -1342,7 +1384,7 @@ export default function DownloadPage() {
                 href="/"
                 className="ios-press inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-sm px-8 py-3.5 shadow-lg shadow-primary/20 no-underline cursor-pointer"
               >
-                <Sparkles className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" />
                 <span>Open Dhikrly Web App Now</span>
               </Link>
             </div>

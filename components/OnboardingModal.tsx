@@ -10,7 +10,7 @@ import {
   MapPin,
   MoonStar,
   Search,
-  Sparkles,
+  Heart,
   X,
   ArrowRight,
 } from 'lucide-react';
@@ -176,7 +176,7 @@ export default function OnboardingModal({
 
           <div className="flex items-center gap-2 mb-1.5">
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-200">
-              <Sparkles className="h-3 w-3 text-amber-300" />
+              <Heart className="h-3 w-3 text-amber-300" />
               <span>Welcome to Dhikrly</span>
             </span>
             <span className="text-xs text-stone-300">· Step {step} of 2</span>

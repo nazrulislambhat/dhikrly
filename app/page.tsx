@@ -24,7 +24,6 @@ import {
   ShieldCheck,
   Sliders,
   Smartphone,
-  Sparkles,
   Sun,
   Volume2,
   WifiOff,
@@ -653,7 +652,7 @@ export default function LandingPage() {
                     </p>
 
                     <div className="mt-3 pt-2.5 border-t border-border/60 flex items-start gap-2 bg-primary/5 rounded p-2.5 text-xs">
-                      <Sparkles className="h-3.5 w-3.5 text-[#DDB771] shrink-0 mt-0.5" />
+                      <BookOpen className="h-3.5 w-3.5 text-[#DDB771] shrink-0 mt-0.5" />
                       <p className="text-[11px] text-muted leading-relaxed">
                         <strong className="text-ink">Tadabbur:</strong> {dailyVerse.reflection}
                       </p>
@@ -832,7 +831,7 @@ export default function LandingPage() {
             <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-4">
               <div className="origin-zoom-target">
                 <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <Sparkles className="h-4 w-4 text-primary" />
+                  <ShieldCheck className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-5">
                   Distraction-Free Experience

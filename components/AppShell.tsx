@@ -20,7 +20,8 @@ import {
   Scale,
   Search,
   ShieldCheck,
-  Sparkles,
+  Heart,
+  BookmarkCheck,
   Sun,
   UserRound,
   X,
@@ -61,7 +62,7 @@ interface AppShellProps {
 
 const mainNavItems = [
   { href: '/salah', label: 'Ṣalāh', section: 'salah', Icon: Clock3 },
-  { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: Sparkles },
+  { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: Heart },
   { href: '/quran', label: 'Qur’an', section: 'quran', Icon: BookOpen },
   { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh', Icon: CircleDot },
 ];
@@ -94,7 +95,7 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: '99 Names of Allāh',
         desc: 'Asmā’ al-Ḥusnā, audio & memorization',
         section: 'names',
-        Icon: Sparkles,
+        Icon: Compass,
       },
       {
         href: '/tadabbur',
@@ -115,7 +116,7 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Ḥiṣn al-Muslim Library',
         desc: 'Categorized Adhkār collection & counters',
         section: 'adhkar-library',
-        Icon: Sparkles,
+        Icon: BookmarkCheck,
       },
       {
         href: '/books',

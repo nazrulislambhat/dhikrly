@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { RotateCcw, Home, Sparkles } from 'lucide-react';
+import { RotateCcw, Home, RotateCw } from 'lucide-react';
 
 export default function GlobalError({
   error,
@@ -19,7 +19,7 @@ export default function GlobalError({
       <body className="min-h-screen bg-[#FBF8F1] text-[#0F1C19] flex items-center justify-center p-4 font-sans antialiased">
         <div className="w-full max-w-lg rounded-3xl border border-amber-500/30 bg-white p-6 sm:p-8 shadow-2xl text-center space-y-6">
           <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-600">
-            <Sparkles className="h-8 w-8" />
+            <RotateCw className="h-8 w-8" />
           </div>
 
           <div className="space-y-2">

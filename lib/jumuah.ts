@@ -23,7 +23,7 @@ export const JUMUAH_SUNNAH_ITEMS: JumuahSunnahItem[] = [
     arabicTitle: 'الثِّيَاب الحَسَنَة وَالطِّيب',
     desc: 'Dress in one’s finest clean clothes and apply natural fragrance.',
     hadith: '“Whoever takes a bath on Friday, cleanses himself, and uses his oil or perfume...” (Sahih al-Bukhari 883)',
-    icon: 'Sparkles',
+    icon: 'Sun',
   },
   {
     id: 'miswak',

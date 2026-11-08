@@ -12,7 +12,6 @@ import {
   HeartHandshake,
   Server,
   ShieldCheck,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { PRO_FEATURES } from '@/lib/proStorage';
@@ -68,7 +67,7 @@ export default function DhikrlyProModal({
 
           <div className="flex items-center gap-2 mb-2 pr-8 sm:pr-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
-              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 shrink-0" />
+              <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 shrink-0" />
               <span>We Work On Donations · 100% Free Waqf</span>
             </span>
           </div>
@@ -207,7 +206,7 @@ export default function DhikrlyProModal({
           {/* Sincere Du'a Callout */}
           <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs flex items-start gap-3">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
-              <Sparkles className="h-4 w-4" />
+              <Heart className="h-4 w-4" />
             </span>
             <div className="space-y-1 flex-1">
               <p className="font-bold text-emerald-950 dark:text-emerald-200">

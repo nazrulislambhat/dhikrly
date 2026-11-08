@@ -14,7 +14,6 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   SwitchCamera,
   Upload,
   X,

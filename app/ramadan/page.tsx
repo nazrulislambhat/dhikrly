@@ -13,7 +13,6 @@ import {
   Moon,
   MoonStar,
   Pencil,
-  Sparkles,
   Sun,
   Sunrise,
   Sunset,
@@ -357,7 +356,7 @@ export default function RamadanPage() {
           {[
             { id: 'journey', label: '30-Day Journey', icon: Calendar, badge: `${totalFastedDays}/30` },
             { id: 'khatmah', label: 'Qur’an Khatmah', icon: BookOpen, badge: `${khatmahPercentage}%` },
-            { id: 'duas', label: 'Supplications', icon: Sparkles, badge: filteredDuas.length },
+            { id: 'duas', label: 'Supplications', icon: Heart, badge: filteredDuas.length },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeSection === tab.id;

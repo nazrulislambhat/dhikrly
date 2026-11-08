@@ -70,7 +70,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     name: 'Celestial Chimes',
     nameAr: 'رنين السكينة',
     description: 'Soft harmonic pentatonic chimes resonating gently',
-    icon: 'Sparkles',
+    icon: 'Heart',
     color: 'from-yellow-500/20 to-amber-500/10',
     defaultVolume: 0.4,
   },

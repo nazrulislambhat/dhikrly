@@ -34,7 +34,7 @@ import {
   Shield,
   ShieldCheck,
   Smartphone,
-  Sparkles,
+  Sliders,
   Trash2,
   Upload,
   UserRound,
@@ -221,7 +221,7 @@ type SettingsTab =
   | 'data';
 
 const TABS: { id: SettingsTab; label: string; icon: typeof UserRound }[] = [
-  { id: 'all', label: 'All Settings', icon: Sparkles },
+  { id: 'all', label: 'All Settings', icon: Sliders },
   { id: 'theme', label: 'Accent & Theme', icon: Palette },
   { id: 'profile', label: 'Identity & Photo', icon: UserRound },
   { id: 'quran', label: 'Qur’an & Hifz', icon: BookOpen },
@@ -1295,7 +1295,7 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex items-center gap-3 text-xs text-primary font-semibold">
-                    <Sparkles className="h-4 w-4 shrink-0" />
+                    <Palette className="h-4 w-4 shrink-0" />
                     <span>
                       Active palette: <strong>({getAccentHex(accentColor)})</strong>.
                       Applies dynamically to all buttons, badges, highlights, and borders.
@@ -2385,7 +2385,7 @@ export default function SettingsPage() {
                     </>
                   ) : hasUnsavedChanges ? (
                     <>
-                      <Sparkles className="h-3 w-3" />
+                      <Check className="h-3 w-3" />
                       <span>Save</span>
                     </>
                   ) : (

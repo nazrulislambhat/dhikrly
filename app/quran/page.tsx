@@ -19,7 +19,6 @@ import {
   Settings2,
   SkipBack,
   SkipForward,
-  Sparkles,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
@@ -1515,7 +1514,7 @@ export default function QuranPage() {
                 </div>
 
                 <div className="flex items-center gap-1 text-[11px] text-[var(--app-muted)]">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <BookOpen className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Tap Arabic words for isolated root audio & meaning</span>
                 </div>
               </div>

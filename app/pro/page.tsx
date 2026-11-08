@@ -14,7 +14,7 @@ import {
   Mic,
   Scale,
   ShieldCheck,
-  Sparkles,
+  Heart,
   Users,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
@@ -187,7 +187,7 @@ export default function DhikrlyProPage() {
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
               <div className="space-y-3 max-w-2xl min-w-0">
                 <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
-                  <Sparkles className="h-4 w-4 shrink-0 text-[#DDB771]" />
+                  <Heart className="h-4 w-4 shrink-0 text-[#DDB771]" />
                   <span className="truncate">DHIKRLY KHIDMAH · WAQF</span>
                 </div>
 

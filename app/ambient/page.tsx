@@ -15,7 +15,7 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
+  Heart,
   Timer,
   Trees,
   Volume2,
@@ -44,7 +44,8 @@ const ICON_MAP = {
   Bird,
   Moon,
   Waves,
-  Sparkles,
+  Heart,
+  Sparkles: Heart,
   Wind,
   Brain,
   Landmark,
@@ -414,7 +415,7 @@ export default function AmbientPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {AMBIENT_PRESETS.map((preset) => {
-              const PresetIcon = ICON_MAP[preset.icon as keyof typeof ICON_MAP] || Sparkles;
+              const PresetIcon = ICON_MAP[preset.icon as keyof typeof ICON_MAP] || Heart;
               const isSelected = activePreset === preset.id;
 
               return (
@@ -472,7 +473,7 @@ export default function AmbientPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {AMBIENT_TRACKS.map((track) => {
-              const TrackIcon = ICON_MAP[track.icon as keyof typeof ICON_MAP] || Sparkles;
+              const TrackIcon = ICON_MAP[track.icon as keyof typeof ICON_MAP] || Heart;
               const volume = volumes[track.id] ?? 0;
               const isActive = volume > 0;
 

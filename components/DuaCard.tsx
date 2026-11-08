@@ -8,7 +8,6 @@ import {
   VolumeX,
   Copy,
   CheckCheck,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   RotateCcw,

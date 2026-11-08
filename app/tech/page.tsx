@@ -35,7 +35,7 @@ import {
   Server,
   ShieldCheck,
   Smartphone,
-  Sparkles,
+  Heart,
   Terminal,
   Volume2,
   Wifi,
@@ -519,7 +519,7 @@ export default function TechStackPage() {
           {/* Navigation Footer */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5">
             <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-emerald-600" />
+              <Heart className="h-5 w-5 text-emerald-600" />
               <div>
                 <p className="text-xs font-bold">Have an API suggestion or security feedback?</p>
                 <p className="text-[11px] text-[var(--app-muted)]">We welcome contributions and corrections from the community.</p>

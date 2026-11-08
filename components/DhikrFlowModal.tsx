@@ -8,7 +8,7 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  Heart,
   CheckCircle2,
   BookOpen,
   ArrowRight,
@@ -263,7 +263,7 @@ export default function DhikrFlowModal({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 min-w-0">
               <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary-light text-primary border border-primary/20 shrink-0">
-                <Sparkles className="h-4 w-4" />
+                <Heart className="h-4 w-4" />
               </span>
               <div className="min-w-0">
                 <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-primary truncate">

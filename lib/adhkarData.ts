@@ -83,7 +83,7 @@ export const ADHKAR_CATEGORIES: AdhkarCategoryMeta[] = [
     label: 'Istighfār & Repentance',
     labelAr: 'الاستغفار والتوبة',
     description: 'Seeking cleansing, forgiveness, and mercy from the All-Forgiving',
-    iconName: 'Sparkles',
+    iconName: 'Heart',
   },
   {
     key: 'quran',

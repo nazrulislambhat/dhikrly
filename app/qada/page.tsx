@@ -13,7 +13,7 @@ import {
   MoonStar,
   Plus,
   RotateCcw,
-  Sparkles,
+  Moon,
   Sunrise,
   Sunset,
   Target,
@@ -44,7 +44,7 @@ const PRAYER_LIST: PrayerMeta[] = [
   { key: 'asr', name: '‘Asr', arabicName: 'العَصْر', rakats: 4, icon: Sunset, color: 'text-[#6BBF59]' },
   { key: 'maghrib', name: 'Maghrib', arabicName: 'المَغْرِب', rakats: 3, icon: Sunset, color: 'text-[#DDB771]' },
   { key: 'isha', name: '‘Ishā', arabicName: 'العِشَاء', rakats: 4, icon: MoonStar, color: 'text-[#0B6E4F]' },
-  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Sparkles, color: 'text-[#6BBF59]' },
+  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Moon, color: 'text-[#6BBF59]' },
 ];
 
 export default function QadaPage() {

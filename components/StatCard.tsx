@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, CheckCircle2, Clock3, Flame, Sparkles } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock3, Flame, Heart } from 'lucide-react';
 import type { Accent } from '@/types';
 
 interface StatCardProps {
@@ -17,7 +17,7 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
     if (l.includes('done')) return <CheckCircle2 className="h-4 w-4" />;
     if (l.includes('pending')) return <Clock3 className="h-4 w-4" />;
     if (l.includes('streak')) return <Flame className="h-4 w-4" />;
-    return <Sparkles className="h-4 w-4" />;
+    return <Heart className="h-4 w-4" />;
   };
 
   const getAccentStyles = () => {

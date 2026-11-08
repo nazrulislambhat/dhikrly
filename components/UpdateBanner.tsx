@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Download, RefreshCw, X } from 'lucide-react';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
 import type { Release } from '@/hooks/useAppUpdate';
 

@@ -7,7 +7,7 @@ import {
   Copy,
   ExternalLink,
   Moon,
-  Sparkles,
+  Zap,
   Sun,
   X,
   AlertCircle,
@@ -578,7 +578,7 @@ export default function NotificationSettings({
           <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
                 <strong className="text-[var(--app-ink)]">How to enable Background Push:</strong>
               </div>
               <button

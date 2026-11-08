@@ -13,7 +13,7 @@ import {
   Search,
   Settings2,
   ShieldCheck,
-  Sparkles,
+  Heart,
   Sun,
   Sunrise,
   Sunset,
@@ -36,7 +36,8 @@ const ICON_MAP = {
   Moon,
   Sun,
   ShieldCheck,
-  Sparkles,
+  Heart,
+  Sparkles: Heart,
   BookOpen,
 };
 
@@ -152,7 +153,7 @@ export default function AdhkarPage() {
         <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Heart className="h-3.5 w-3.5" />
               <span>FORTRESS OF THE MUSLIM · حِصْنُ الْمُسْلِمِ</span>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
@@ -228,7 +229,7 @@ export default function AdhkarPage() {
         <section className="mb-6 overflow-x-auto pb-2">
           <div className="flex items-center gap-2 min-w-max">
             {ADHKAR_CATEGORIES.map((cat) => {
-              const CatIcon = ICON_MAP[cat.iconName as keyof typeof ICON_MAP] || Sparkles;
+              const CatIcon = ICON_MAP[cat.iconName as keyof typeof ICON_MAP] || Heart;
               const isSelected = activeCategory === cat.key;
               const count = ALL_ADHKAR.filter((i) => i.category === cat.key).length;
 
