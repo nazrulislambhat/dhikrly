@@ -207,3 +207,4 @@ Technical specifications and architecture tracks for native platforms, backend s
 │ • Linux and Windows native desktop companion releases                  │
 └────────────────────────────────────────────────────────────────────────┘
 ```
+
