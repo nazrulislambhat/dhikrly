@@ -8,7 +8,7 @@ let ctx: AudioContext | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null;
-  if (!ctx) {
+  if (!ctx || ctx.state === 'closed') {
     try {
       ctx = new (window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -18,7 +18,9 @@ function getCtx(): AudioContext | null {
     }
   }
   // Resume if suspended (browser autoplay policy)
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
   return ctx;
 }
 
@@ -151,3 +153,34 @@ export function playAzanChime(): void {
     osc.stop(now + duration + 0.1);
   });
 }
+
+/**
+ * Tactile prayer bead click sound — subtle, warm wooden acoustic tap
+ * Optimized for repetitive tasbīḥ tapping with zero lag, zero memory leaks,
+ * and reuse of the singleton AudioContext across unlimited taps.
+ */
+export function playBeadClick(): void {
+  const audioCtx = getCtx();
+  if (!audioCtx) return;
+
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(650 + Math.random() * 40, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.035);
+
+    gain.gain.setValueAtTime(0.18, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  } catch {
+    // AudioContext policy
+  }
+}
+

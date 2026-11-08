@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { playCheck, playComplete } from '@/lib/sounds';
+import { playBeadClick, playComplete, playUncheck } from '@/lib/sounds';
 
 interface DhikrPreset {
   id: string;
@@ -131,33 +131,10 @@ export default function TasbeehPage() {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
 
-  // Gentle tactile bead click synthesizer
-  const playBeadClick = useCallback(() => {
-    if (!soundEnabled || typeof window === 'undefined') return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(650 + Math.random() * 50, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(320, ctx.currentTime + 0.035);
-
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.045);
-    } catch {
-      // AudioContext policy
-    }
-  }, [soundEnabled]);
-
   const handleIncrement = useCallback(() => {
-    playBeadClick();
+    if (soundEnabled) {
+      playBeadClick();
+    }
 
     if (vibrateEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
@@ -218,14 +195,17 @@ export default function TasbeehPage() {
         setCount(0);
       }
     }
-  }, [count, target, lifetimeTotal, playBeadClick, vibrateEnabled, sequenceMode, sequenceStep]);
+  }, [count, target, lifetimeTotal, soundEnabled, vibrateEnabled, sequenceMode, sequenceStep]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
     const previous = history[history.length - 1];
     setHistory((prev) => prev.slice(0, -1));
     setCount(previous);
-  }, [history]);
+    if (soundEnabled) {
+      playUncheck();
+    }
+  }, [history, soundEnabled]);
 
   const handleReset = useCallback(() => {
     setCount(0);
