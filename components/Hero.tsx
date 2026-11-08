@@ -104,7 +104,7 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
   },
 ];
 
-export default function HeroSplitArchitectural() {
+export default function Hero() {
   // ── Live Ṣalāh Timings & Second-by-Second Timer ──
   const [now, setNow] = useState<Date>(new Date());
   const [location, setLocation] = useState<SalahLocation | null>(null);

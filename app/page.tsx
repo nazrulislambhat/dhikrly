@@ -31,7 +31,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import HeroSplitArchitectural from '@/components/hero-variations/HeroSplitArchitectural';
+import Hero from '@/components/Hero';
 import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
 import { PRAYER_LABELS } from '@/types/salah';
 import { calculatePrayerTimes, formatTime, formatTimeString, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
@@ -224,7 +224,7 @@ export default function LandingPage() {
       </header>
 
       {/* ── Main Hero Section: Split Architectural ── */}
-      <HeroSplitArchitectural />
+      <Hero />
 
       {/* ── Interactive App Showcase (Live Interface Preview) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
