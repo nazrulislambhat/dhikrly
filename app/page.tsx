@@ -272,7 +272,12 @@ export default function LandingPage() {
             >
               Qur’an
             </Link>
-            
+            <Link
+              href="/tasbeeh"
+              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+            >
+              Tasbīḥ
+            </Link>
             <Link
               href="/download"
               className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
