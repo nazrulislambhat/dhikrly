@@ -109,6 +109,7 @@ export default function TasbeehPage() {
   const [vibrateEnabled, setVibrateEnabled] = useState<boolean>(true);
   const [isFullScreen, setIsFullScreen] = useState<boolean>(false);
   const [completedCelebration, setCompletedCelebration] = useState<boolean>(false);
+  const [beadMode, setBeadMode] = useState<'33' | 'full'>('33');
 
   // Auto-cycle routine: SubhanAllah 33 -> Alhamdulillah 33 -> Allahu Akbar 34
   const [sequenceMode, setSequenceMode] = useState<boolean>(false);
@@ -265,11 +266,79 @@ export default function TasbeehPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleIncrement, handleUndo, handleReset]);
 
-  // Circular SVG progress ring calculation
-  const radius = 110;
-  const circumference = 2 * Math.PI * radius;
-  const progressRatio = target > 0 ? Math.min(1, count / target) : 0;
-  const strokeDashoffset = circumference - progressRatio * circumference;
+  // Circular Tasbeeh Bead Ring calculations
+  const totalBeads = useMemo(() => {
+    if (target > 0 && target <= 34) return target;
+    if (target > 34) return beadMode === 'full' ? target : 33;
+    return 33; // Default 33-bead traditional subha for free count
+  }, [target, beadMode]);
+
+  // Sub-rounds when using 33-bead traditional subha for large targets (e.g. 99, 100)
+  const isMultiCycle = target > 34 && beadMode === '33';
+  const totalSubRounds = isMultiCycle ? Math.ceil(target / 33) : 1;
+  const currentSubRound = isMultiCycle
+    ? Math.min(Math.floor((count > 0 ? count - 1 : 0) / 33), totalSubRounds - 1)
+    : 0;
+  const countInCycle = isMultiCycle
+    ? count === 0
+      ? 0
+      : ((count - 1) % 33) + 1
+    : count;
+  const activeBeadIndex = isMultiCycle
+    ? count === 0
+      ? -1
+      : (count - 1) % 33
+    : count === 0
+    ? -1
+    : (count - 1) % totalBeads;
+
+  // Generate bead coordinates around the orbit (radius 120, center 140, 140)
+  const BEAD_ORBIT_RADIUS = 120;
+  const SVG_CENTER = 140;
+  const isLargeCount = totalBeads > 34;
+  const normalBeadRadius = isLargeCount ? 2.4 : 5.5;
+  const activeBeadRadius = isLargeCount ? 4.0 : 7.8;
+  const emptyBeadRadius = isLargeCount ? 2.0 : 4.8;
+
+  const beads = useMemo(() => {
+    return Array.from({ length: totalBeads }, (_, i) => {
+      // Start from top (12 o'clock, -90 degrees) and proceed clockwise
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalBeads;
+      const x = SVG_CENTER + BEAD_ORBIT_RADIUS * Math.cos(angle);
+      const y = SVG_CENTER + BEAD_ORBIT_RADIUS * Math.sin(angle);
+
+      // Check if this bead is filled
+      let isFilled = false;
+      if (completedCelebration) {
+        isFilled = true;
+      } else if (isMultiCycle) {
+        isFilled = i < countInCycle;
+      } else if (target > 0 && count >= target) {
+        isFilled = true;
+      } else {
+        isFilled = i < count;
+      }
+
+      const isActive = i === activeBeadIndex && count > 0 && !completedCelebration;
+
+      // Islamic division marker positions (e.g., beads 11 & 22 on 33-bead tasbih; 33 & 66 on 99-bead tasbih)
+      const isDivider =
+        totalBeads === 33
+          ? i === 10 || i === 21
+          : totalBeads === 99 || totalBeads === 100
+          ? i === 32 || i === 65
+          : false;
+
+      return {
+        index: i,
+        x,
+        y,
+        isFilled,
+        isActive,
+        isDivider,
+      };
+    });
+  }, [totalBeads, count, countInCycle, activeBeadIndex, completedCelebration, isMultiCycle, target]);
 
   const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-sm`;
   const muted = dark ? 'text-stone-400' : 'text-stone-500';
@@ -426,59 +495,240 @@ export default function TasbeehPage() {
             </p>
           </div>
 
-          {/* Giant Tactile Tap Circle Button */}
-          <div className="relative my-5 select-none touch-manipulation">
-            {/* SVG Circular Progress Ring */}
-            <svg className="h-80 w-80 -rotate-90 transform drop-shadow-md" viewBox="0 0 260 260">
-              {/* Background Track Ring */}
+          {/* Giant Tactile Tap Circle Button with Authentic Tasbeeh Bead Ring */}
+          <div className="relative my-6 select-none touch-manipulation w-72 h-72 sm:w-80 sm:h-80 mx-auto flex items-center justify-center">
+            {/* SVG Circular Prayer Bead String */}
+            <svg
+              className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-md select-none overflow-visible"
+              viewBox="0 0 280 280"
+              aria-hidden="true"
+            >
+              <defs>
+                {/* 3D Radial Gradient: Filled Emerald Bead with Specular Highlight */}
+                <radialGradient id="bead-emerald" cx="32%" cy="32%" r="68%">
+                  <stop offset="0%" stopColor="#A7F3D0" />
+                  <stop offset="25%" stopColor="#34D399" />
+                  <stop offset="70%" stopColor="#059669" />
+                  <stop offset="100%" stopColor="#064E3B" />
+                </radialGradient>
+
+                {/* 3D Radial Gradient: Active (Just Tapped) Bead with Luminous Energy */}
+                <radialGradient id="bead-active" cx="30%" cy="30%" r="70%">
+                  <stop offset="0%" stopColor="#FEF08A" />
+                  <stop offset="35%" stopColor="#6EE7B7" />
+                  <stop offset="75%" stopColor="#10B981" />
+                  <stop offset="100%" stopColor="#047857" />
+                </radialGradient>
+
+                {/* 3D Radial Gradient: Golden Celebration Beads */}
+                <radialGradient id="bead-gold" cx="32%" cy="32%" r="68%">
+                  <stop offset="0%" stopColor="#FEF08A" />
+                  <stop offset="40%" stopColor="#F59E0B" />
+                  <stop offset="85%" stopColor="#D97706" />
+                  <stop offset="100%" stopColor="#92400E" />
+                </radialGradient>
+
+                {/* 3D Radial Gradient: Unfilled Beads Light Mode */}
+                <radialGradient id="bead-empty-light" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                  <stop offset="55%" stopColor="#F1F5F9" stopOpacity="0.7" />
+                  <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.45" />
+                </radialGradient>
+
+                {/* 3D Radial Gradient: Unfilled Beads Dark Mode */}
+                <radialGradient id="bead-empty-dark" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stopColor="#475569" stopOpacity="0.6" />
+                  <stop offset="60%" stopColor="#1E293B" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0.25" />
+                </radialGradient>
+
+                {/* Drop shadow for physical depth */}
+                <filter id="bead-depth-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodOpacity="0.2" />
+                </filter>
+              </defs>
+
+              {/* Silk Cord / Thread passing through the beads */}
               <circle
-                cx="130"
-                cy="130"
-                r={radius}
-                className="stroke-stone-200/80 dark:stroke-white/10"
-                strokeWidth="8"
+                cx={SVG_CENTER}
+                cy={SVG_CENTER}
+                r={BEAD_ORBIT_RADIUS}
                 fill="none"
+                stroke="currentColor"
+                className="text-stone-300/70 dark:text-stone-700/70"
+                strokeWidth={isLargeCount ? "1" : "1.75"}
+                strokeDasharray={isLargeCount ? "2 2" : "3 3"}
               />
-              {/* Animated Progress Ring */}
-              {target > 0 && (
+
+              {/* Top Minaret / Imām Finial Marker (at 12 o'clock above bead 0) */}
+              <g transform={`translate(${SVG_CENTER}, ${SVG_CENTER - BEAD_ORBIT_RADIUS - 8})`}>
                 <circle
-                  cx="130"
-                  cy="130"
-                  r={radius}
-                  className="stroke-emerald-500 dark:stroke-emerald-400 transition-all duration-200 [stroke-linecap:round]"
-                  strokeWidth="10"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  fill="none"
-                  style={{
-                    filter: progressRatio === 1 ? 'drop-shadow(0 0 8px rgba(52,211,153,0.8))' : 'none',
-                  }}
+                  cx="0"
+                  cy="0"
+                  r={isLargeCount ? "2.5" : "3.5"}
+                  fill={completedCelebration ? '#F59E0B' : (dark ? '#34D399' : '#059669')}
+                  stroke={completedCelebration ? '#B45309' : (dark ? '#6EE7B7' : '#047857')}
+                  strokeWidth="1"
                 />
-              )}
+                <path
+                  d="M-2 0 L0 -5 L2 0 Z"
+                  fill={completedCelebration ? '#F59E0B' : (dark ? '#34D399' : '#059669')}
+                />
+              </g>
+
+              {/* Individual Authentic Tasbeeh Beads */}
+              {beads.map((bead) => {
+                const beadR = bead.isActive
+                  ? activeBeadRadius
+                  : bead.isFilled
+                  ? normalBeadRadius
+                  : emptyBeadRadius;
+
+                const beadFill = completedCelebration
+                  ? 'url(#bead-gold)'
+                  : bead.isActive
+                  ? 'url(#bead-active)'
+                  : bead.isFilled
+                  ? 'url(#bead-emerald)'
+                  : dark
+                  ? 'url(#bead-empty-dark)'
+                  : 'url(#bead-empty-light)';
+
+                const beadStroke = completedCelebration
+                  ? '#D97706'
+                  : bead.isActive
+                  ? '#F59E0B'
+                  : bead.isFilled
+                  ? dark
+                    ? '#34D399'
+                    : '#047857'
+                  : dark
+                  ? 'rgba(255,255,255,0.18)'
+                  : '#CBD5E1';
+
+                return (
+                  <g key={bead.index}>
+                    {/* Active Bead Pulsing Ripple Ring */}
+                    {bead.isActive && (
+                      <circle
+                        cx={bead.x}
+                        cy={bead.y}
+                        r={activeBeadRadius + (isLargeCount ? 3 : 5)}
+                        fill="none"
+                        stroke={dark ? '#6EE7B7' : '#10B981'}
+                        strokeWidth="1.5"
+                        className="animate-ping"
+                        opacity="0.6"
+                      />
+                    )}
+
+                    {/* Divider Collar for 11/22/33 Section Markers */}
+                    {bead.isDivider && (
+                      <circle
+                        cx={bead.x}
+                        cy={bead.y}
+                        r={beadR + (isLargeCount ? 1.5 : 2.5)}
+                        fill="none"
+                        stroke="#DDB771"
+                        strokeWidth={isLargeCount ? "1" : "1.5"}
+                        opacity="0.8"
+                      />
+                    )}
+
+                    {/* Main Bead Body */}
+                    <circle
+                      cx={bead.x}
+                      cy={bead.y}
+                      r={beadR}
+                      fill={beadFill}
+                      stroke={beadStroke}
+                      strokeWidth={bead.isActive ? '1.8' : '1.2'}
+                      filter="url(#bead-depth-shadow)"
+                      style={{
+                        transition: 'r 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.18s ease, stroke 0.18s ease',
+                      }}
+                    />
+                  </g>
+                );
+              })}
             </svg>
 
             {/* Inner Tap Circle Dial */}
             <button
               type="button"
               onClick={handleIncrement}
-              className={`tap-bounce absolute inset-5 rounded-full flex flex-col items-center justify-center transition-all shadow-2xl active:scale-95 ${
+              className={`tap-bounce absolute w-[13.5rem] h-[13.5rem] sm:w-[15.5rem] sm:h-[15.5rem] rounded-full flex flex-col items-center justify-center transition-all shadow-2xl active:scale-95 cursor-pointer ${
                 completedCelebration
                   ? 'bg-gradient-to-tr from-amber-500 via-emerald-500 to-teal-400 text-white animate-bounce shadow-amber-500/40'
                   : 'bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white hover:from-emerald-600 hover:to-teal-800 dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-600 dark:shadow-emerald-950/60'
               }`}
-              aria-label="Tap to count dhikr (or press Spacebar)"
+              aria-label={`Tap to count dhikr: ${count} of ${target > 0 ? target : 'unlimited'}`}
             >
-              <span className="font-display text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums drop-shadow-sm">
+              <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums drop-shadow-sm">
                 {count}
               </span>
               <span className="mt-1 text-xs uppercase tracking-widest opacity-80 font-bold">
                 {target > 0 ? `of ${target}` : 'Free Count'}
               </span>
-              <span className="mt-2 text-[10px] uppercase tracking-wider opacity-60 font-semibold">
+              <span className="mt-1.5 text-[10px] uppercase tracking-wider opacity-60 font-semibold">
                 Tap anywhere or press Space
               </span>
             </button>
           </div>
+
+          {/* Sub-Round / Cycle Indicators for large targets (e.g. 99, 100) */}
+          {isMultiCycle && (
+            <div className="flex items-center justify-center gap-2 mt-1 mb-2">
+              <span className="text-xs font-bold text-[var(--app-muted)]">
+                Round {currentSubRound + 1} of {totalSubRounds} ({countInCycle}/33)
+              </span>
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalSubRounds }).map((_, idx) => (
+                  <span
+                    key={idx}
+                    className={`h-2 w-2 rounded-full transition-all ${
+                      idx < currentSubRound
+                        ? 'bg-emerald-600 dark:bg-emerald-400'
+                        : idx === currentSubRound
+                        ? 'bg-emerald-500 scale-125 ring-2 ring-emerald-500/40'
+                        : 'bg-stone-300 dark:bg-stone-700'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Quick Bead String View Mode Toggle when target > 34 */}
+          {target > 34 && (
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <span className="text-[11px] text-[var(--app-muted)] font-medium">Bead Style:</span>
+              <div className="inline-flex rounded-lg border border-[var(--app-line)] bg-surface p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setBeadMode('33')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    beadMode === '33'
+                      ? 'bg-primary text-primary-fg shadow-xs'
+                      : 'text-[var(--app-muted)] hover:text-ink'
+                  }`}
+                >
+                  33 Classic Subḥah
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBeadMode('full')}
+                  className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    beadMode === 'full'
+                      ? 'bg-primary text-primary-fg shadow-xs'
+                      : 'text-[var(--app-muted)] hover:text-ink'
+                  }`}
+                >
+                  Full String ({target})
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Bottom Actions: Undo & Reset */}
           <div className="mt-6 flex items-center gap-4">
