@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Bell,
   BookOpen,
-  Camera,
   Check,
   CheckCircle2,
   Clock3,
@@ -48,6 +47,92 @@ import { playCheck } from '@/lib/sounds';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
 
+function DesktopScrollZoomShowcase() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [zoomScale, setZoomScale] = useState(0.96);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const updateScale = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // Progress from 0 (when entering bottom of viewport) to 1 (when scrolled through)
+      const totalDistance = windowHeight + rect.height;
+      const currentDistance = windowHeight - rect.top;
+      const currentProgress = currentDistance / totalDistance;
+      const clamped = Math.min(Math.max(currentProgress, 0), 1);
+
+      // Smooth progressive zoom from scale 0.95 to 1.08
+      const scale = 0.95 + clamped * 0.13;
+      setZoomScale(scale);
+      ticking = false;
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(updateScale);
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    updateScale();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative aspect-[16/9] w-full overflow-hidden bg-black/90 group cursor-pointer"
+    >
+      <Link href="/salah" className="block w-full h-full">
+        <div
+          className="w-full h-full transform-gpu"
+          style={{
+            transform: `scale(${zoomScale})`,
+            transition: 'transform 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
+            willChange: 'transform',
+          }}
+        >
+          <Image
+            src="/screenshots/desktop-salah-hub.png"
+            alt="Dhikrly Desktop App — Daily Ṣalāh Hub, Makrooh Alerts & Local Mosque Sync"
+            width={1920}
+            height={1080}
+            priority
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+        {/* Subtle glass caption overlay */}
+        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4 sm:p-6">
+          <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-surface/90 backdrop-blur-md border border-border/70 shadow-lg">
+            <div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary block mb-0.5">
+                LIVE DESKTOP ṢALĀH HUB
+              </span>
+              <h3 className="text-xs sm:text-sm font-bold text-ink">
+                Astronomical Times · Proscribed Makrooh Warnings · Local Mosque Sync · Prayer Tracker
+              </h3>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0 font-sans">
+              <span>Open Live Experience</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </div>
+        </div>
+      </Link>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [dark, setDark] = useState(false);
@@ -67,9 +152,6 @@ export default function LandingPage() {
 
   // ── Daily Refreshing Quran Verse ──
   const [quranOffset, setQuranOffset] = useState(0);
-
-  // ── Screenshot vs Interactive View Toggle ──
-  const [showScreenshotView, setShowScreenshotView] = useState<boolean>(false);
 
   useEffect(() => {
     setMounted(true);
@@ -273,24 +355,9 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
                 <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowScreenshotView((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
-                    showScreenshotView
-                      ? 'border-primary bg-primary text-primary-fg shadow-2xs'
-                      : 'border-border bg-surface text-ink hover:border-primary/40'
-                  }`}
-                  title="Toggle between Live Interactive Widget and macOS Retina Screenshot"
-                >
-                  <Camera className="h-3 w-3" />
-                  <span>{showScreenshotView ? 'Showing App Screenshot' : 'View Retina Screenshot'}</span>
-                </button>
-                <span className="text-[11px] font-mono text-muted hidden sm:inline">
-                  Dhikrly 2.4.4
-                </span>
-              </div>
+              <span className="text-[11px] font-mono text-muted">
+                Dhikrly 2.4.4 — Native Interactive Preview
+              </span>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
                 className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
@@ -300,46 +367,8 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {showScreenshotView ? (
-              <div className="relative aspect-[16/9] w-full overflow-hidden bg-black/60 group">
-                <Image
-                  src={
-                    activeTab === 'salah'
-                      ? '/screenshots/desktop-salah-hub.png'
-                      : activeTab === 'adhkar'
-                      ? '/screenshots/desktop-hero-sanctuary.png'
-                      : activeTab === 'quran'
-                      ? '/screenshots/quran-reader.png'
-                      : '/screenshots/desktop-salah-hub.png'
-                  }
-                  alt={`Dhikrly ${activeTab} screenshot`}
-                  width={1920}
-                  height={1080}
-                  priority
-                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-2.5 rounded-xl bg-surface/90 backdrop-blur-md border border-border/60 text-xs shadow-md">
-                  <span className="font-bold text-ink truncate pr-2">
-                    {activeTab === 'salah'
-                      ? 'Live Ṣalāh Timings & Next Prayer (5:02 AM) Countdown'
-                      : activeTab === 'adhkar'
-                      ? 'Daily Adhkār & Subḥānallāh Interactive Counter'
-                      : activeTab === 'quran'
-                      ? 'Holy Qur’an Reader with Authentic Arabic Calligraphy & Audio'
-                      : 'Closest Local Mosque Times & Automatic Iqāmah Sync'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowScreenshotView(false)}
-                    className="text-[10px] font-extrabold text-primary hover:underline shrink-0"
-                  >
-                    Switch to Live Widget →
-                  </button>
-                </div>
-              </div>
-            ) : (
-              /* Inner App Canvas with Origin Brand Zoom Target */
-              <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
+            {/* Inner App Canvas with Origin Brand Zoom Target */}
+            <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
               
               {/* ── Tab 1: Live Ṣalāh Timings ── */}
               {activeTab === 'salah' && (
@@ -716,7 +745,6 @@ export default function LandingPage() {
                 </div>
               )}
             </div>
-            )}
           </div>
         </div>
       </section>
@@ -856,48 +884,8 @@ export default function LandingPage() {
               </span>
             </div>
 
-            {/* Split Grid: Desktop Screenshots */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-border/40">
-              <Link href="/salah" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
-                <Image
-                  src="/screenshots/desktop-salah-hub.png"
-                  alt="Daily Ṣalāh Hub & Mosque Schedule in Dhikrly"
-                  width={1200}
-                  height={750}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
-                      Daily Ṣalāh Schedule
-                    </span>
-                    <h3 className="text-sm font-bold text-white">
-                      Live Astronomical Times, Makrooh Alerts & Local Mosque Sync
-                    </h3>
-                  </div>
-                </div>
-              </Link>
-
-              <Link href="/settings" className="relative aspect-[16/10] overflow-hidden bg-black/60 group/item block">
-                <Image
-                  src="/screenshots/desktop-settings-theme.jpg"
-                  alt="Custom Theme Engine in Dhikrly"
-                  width={1200}
-                  height={750}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover/item:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4">
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary block mb-0.5">
-                      Sanctuary Customizer
-                    </span>
-                    <h3 className="text-sm font-bold text-white">
-                      6 Curated Color Presets & Infinite Custom HEX Themes
-                    </h3>
-                  </div>
-                </div>
-              </Link>
-            </div>
+            {/* Single Desktop Screenshot with Fluid Zoom-on-Scroll */}
+            <DesktopScrollZoomShowcase />
 
             {/* Mobile PWA Showcase Grid */}
             <div className="p-4 sm:p-6 bg-canvas/60 border-t border-border">

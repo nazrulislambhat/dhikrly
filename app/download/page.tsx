@@ -83,16 +83,6 @@ const SCREENSHOT_GALLERY = [
       'Scan packaged product barcodes or search E-numbers to instantly identify Halal, Mushbooh (doubtful), and Haram food additives.',
     badges: ['Barcode Scanner', 'E-Number Dictionary', 'Dietary Fiqh', 'Instant Verification'],
   },
-  {
-    id: 'quran' as const,
-    title: 'The Holy Qur’an & Audio Recitation',
-    tag: 'Holy Qur’an',
-    src: '/screenshots/quran-reader.png',
-    route: '/quran',
-    description:
-      'Authentic Indo-Pak & Uthmani scripts, isolated word-by-word analysis, continuous recitation with Mishary Rashid Alafasy, and Hifz active recall veiling.',
-    badges: ['Indo-Pak & Uthmani', 'Word-by-Word Analysis', 'Hifz Active Recall', 'Continuous Audio'],
-  },
 ];
 
 export default function DownloadPage() {
@@ -117,7 +107,7 @@ export default function DownloadPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Active screenshot tab in gallery
-  const [activeScreenshotTab, setActiveScreenshotTab] = useState<'salah' | 'workspace' | 'settings' | 'halal' | 'quran'>('salah');
+  const [activeScreenshotTab, setActiveScreenshotTab] = useState<'salah' | 'workspace' | 'settings' | 'halal'>('salah');
 
   useEffect(() => {
     setMounted(true);
@@ -641,12 +631,12 @@ export default function DownloadPage() {
                 </div>
               </div>
 
-              {/* Visual Sync Diagram Card with Uploaded Device Mesh Illustration */}
+              {/* Visual Sync Diagram Card with Uploaded Real Desktop Sanctuary Screenshot */}
               <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-border/80 bg-black/40 p-2 shadow-xl group">
                 <div className="relative rounded-2xl overflow-hidden">
                   <Image
-                    src="/screenshots/insights-analytics.png"
-                    alt="Dhikrly active cloud sync across devices showing Spiritual Analytics"
+                    src="/screenshots/desktop-hero-sanctuary.png"
+                    alt="Dhikrly live desktop sanctuary with real-time cloud sync engine"
                     width={1024}
                     height={576}
                     className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
@@ -687,7 +677,6 @@ export default function DownloadPage() {
                 { id: 'workspace' as const, label: 'Desktop Sanctuary', icon: Sparkles },
                 { id: 'settings' as const, label: 'Themes & Presets', icon: Sliders },
                 { id: 'halal' as const, label: 'Halal Food Scanner', icon: ShieldCheck },
-                { id: 'quran' as const, label: 'Holy Qur’an & Audio', icon: BookOpen },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = activeScreenshotTab === tab.id;
