@@ -14,6 +14,7 @@ import {
   Compass,
   Download,
   Headphones,
+  Heart,
   HeartHandshake,
   Landmark,
   Layers,
@@ -45,92 +46,6 @@ import {
 import { playCheck } from '@/lib/sounds';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
-
-function DesktopScrollZoomShowcase() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [zoomScale, setZoomScale] = useState(0.96);
-
-  useEffect(() => {
-    let ticking = false;
-
-    const updateScale = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
-      // Progress from 0 (when entering bottom of viewport) to 1 (when scrolled through)
-      const totalDistance = windowHeight + rect.height;
-      const currentDistance = windowHeight - rect.top;
-      const currentProgress = currentDistance / totalDistance;
-      const clamped = Math.min(Math.max(currentProgress, 0), 1);
-
-      // Smooth progressive zoom from scale 0.95 to 1.08
-      const scale = 0.95 + clamped * 0.13;
-      setZoomScale(scale);
-      ticking = false;
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(updateScale);
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-    updateScale();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative aspect-[16/9] w-full overflow-hidden bg-black/90 group cursor-pointer"
-    >
-      <Link href="/salah" className="block w-full h-full">
-        <div
-          className="w-full h-full transform-gpu"
-          style={{
-            transform: `scale(${zoomScale})`,
-            transition: 'transform 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
-            willChange: 'transform',
-          }}
-        >
-          <Image
-            src="/screenshots/desktop-salah-hub.png"
-            alt="Dhikrly Desktop App — Daily Ṣalāh Hub, Makrooh Alerts & Local Mosque Sync"
-            width={1920}
-            height={1080}
-            priority
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-        {/* Subtle glass caption overlay */}
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/85 via-black/20 to-transparent flex items-end p-4 sm:p-6">
-          <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-surface/90 backdrop-blur-md border border-border/70 shadow-lg">
-            <div>
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary block mb-0.5">
-                LIVE DESKTOP ṢALĀH HUB
-              </span>
-              <h3 className="text-xs sm:text-sm font-bold text-ink">
-                Astronomical Times · Proscribed Makrooh Warnings · Local Mosque Sync · Prayer Tracker
-              </h3>
-            </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline shrink-0 font-sans">
-              <span>Open Live Experience</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </span>
-          </div>
-        </div>
-      </Link>
-    </div>
-  );
-}
 
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
@@ -851,109 +766,317 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Visual App Tour & Cover Showcase (Origin Brand Zoom) ── */}
-      <section className="py-14 sm:py-16 border-b border-border bg-surface/30">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 scroll-reveal">
+      {/* ── Visual App Tour: Bento Grid Showcase (Pure HD, No Blur) ── */}
+      <section className="py-14 sm:py-20 border-b border-border bg-surface/30">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-8">
+          {/* Section Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 scroll-reveal">
             <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
-                APP INTERFACE TOUR
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-primary block mb-1">
+                AUTHENTIC APP INTERFACE TOUR
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display">
                 Built for deep presence and tranquility.
               </h2>
+              <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl leading-relaxed">
+                No gamification gimmicks, zero advertisements, and zero notification noise. A sacred spiritual workspace engineered with mathematical restraint.
+              </p>
             </div>
             <Link
               href="/download"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-primary text-primary-fg px-3.5 py-2 text-xs font-bold hover:bg-primary-hover transition whitespace-nowrap shrink-0 self-start sm:self-center"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-fg px-4 py-2.5 text-xs font-bold hover:bg-primary-hover transition whitespace-nowrap shrink-0 self-start sm:self-center shadow-xs cursor-pointer active:scale-95"
             >
-              <Download className="h-3.5 w-3.5 shrink-0" />
+              <Download className="h-4 w-4 shrink-0" />
               <span>Get Desktop & PWA</span>
             </Link>
           </div>
 
-          <div className="origin-zoom-card group rounded-2xl border border-border bg-black/80 overflow-hidden shadow-2xl scroll-reveal">
-            {/* Window bar */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-surface/90 backdrop-blur-md px-4 py-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
-              </div>
-              <span className="text-xs font-mono text-ink/75 truncate">
-                Dhikrly — Holy Qur’an, Live Ṣalāh & Fortress of the Muslim
-              </span>
-              <span className="text-[10px] font-bold text-primary font-mono uppercase">
-                macOS / iOS / Android
-              </span>
-            </div>
-
-            {/* Single Desktop Screenshot with Fluid Zoom-on-Scroll */}
-            <DesktopScrollZoomShowcase />
-
-            {/* Mobile PWA Showcase Grid */}
-            <div className="p-4 sm:p-6 bg-canvas/60 border-t border-border">
-              <div className="text-center mb-4">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-primary block mb-1">
-                  MOBILE PROGRESSIVE WEB APP
-                </span>
-                <h3 className="text-sm sm:text-base font-bold text-ink">
-                  Engineered to feel native on iPhone & Android
+          {/* Bento Grid */}
+          <div className="grid grid-cols-12 gap-5 sm:gap-6">
+            
+            {/* Bento Card 1: Desktop Ṣalāh Hub (Wide Landscape - 8 cols) */}
+            <div className="col-span-12 lg:col-span-8 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <Clock3 className="h-3 w-3" />
+                    <span>Live Ṣalāh Workspace</span>
+                  </span>
+                  <Link
+                    href="/salah"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>Launch Ṣalāh</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  Astronomical Prayer Timings & Interactive Tracker
                 </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Real-time next-prayer countdown, forbidden Makrūh prayer windows, local mosque Iqāmah sync, and one-tap daily prayer logging.
+                </p>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
-                {/* Phone 1 */}
-                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
-                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0">
+                <div className="rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2 text-[11px] font-mono text-muted">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
+                    </div>
+                    <span className="truncate">dhikrly — Daily Ṣalāh & Sunnah Schedule</span>
+                    <span className="text-primary font-bold">100% Offline</span>
+                  </div>
+                  <div className="relative w-full aspect-[2/1] bg-surface">
                     <Image
-                      src="/screenshots/mobile-salah-dashboard.jpg"
-                      alt="Mobile Ṣalāh countdown and prayer status"
-                      width={677}
-                      height={1024}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      src="/screenshots/desktop-salah-hub.png"
+                      alt="Dhikrly Desktop Daily Ṣalāh Hub"
+                      width={1024}
+                      height={511}
+                      unoptimized
+                      priority
+                      className="w-full h-full object-cover object-top"
                     />
                   </div>
-                  <div className="pt-2 px-1 text-center">
-                    <span className="text-xs font-bold text-ink block truncate">Ṣalāh Countdown Hub</span>
-                    <span className="text-[10px] text-muted block">Live countdown to next prayer</span>
-                  </div>
                 </div>
+              </div>
+            </div>
 
-                {/* Phone 2 */}
-                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
-                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
+            {/* Bento Card 2: Mobile Adhkār Flow (Portrait - 4 cols) */}
+            <div className="col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <Heart className="h-3 w-3" />
+                    <span>Sacred Adhkār</span>
+                  </span>
+                  <Link
+                    href="/adhkar"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>Recite</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  Make Room for What Matters
+                </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Morning & evening remembrance from Ḥiṣn al-Muslim, daily streak heatmap, and focused Khushū‘ flow.
+                </p>
+              </div>
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0 flex justify-center">
+                <div className="w-full max-w-[280px] rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="relative w-full aspect-[677/1024] bg-surface">
                     <Image
                       src="/screenshots/mobile-adhkar-flow.jpg"
-                      alt="Mobile Daily Adhkār and Khushū' flow"
+                      alt="Dhikrly Mobile Adhkār and Khushū' Flow"
                       width={677}
                       height={1024}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      unoptimized
+                      className="w-full h-full object-cover object-top"
                     />
-                  </div>
-                  <div className="pt-2 px-1 text-center">
-                    <span className="text-xs font-bold text-ink block truncate">Khushū’ Adhkār Flow</span>
-                    <span className="text-[10px] text-muted block">Midday calm, focus & streak counter</span>
-                  </div>
-                </div>
-
-                {/* Phone 3 */}
-                <div className="rounded-2xl border border-border bg-surface p-2 shadow-md group hover:border-primary/40 transition-all">
-                  <div className="relative aspect-[9/14] rounded-xl overflow-hidden bg-black/40">
-                    <Image
-                      src="/screenshots/mobile-salah-prayers.png"
-                      alt="Mobile Slide to Finish Prayer cards"
-                      width={677}
-                      height={1024}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="pt-2 px-1 text-center">
-                    <span className="text-xs font-bold text-ink block truncate">Slide-to-Finish Cards</span>
-                    <span className="text-[10px] text-muted block">Tactile prayer completion tracking</span>
                   </div>
                 </div>
               </div>
             </div>
+
+            {/* Bento Card 3: Halal Ingredient & E-Number Scanner (6 cols) */}
+            <div className="col-span-12 md:col-span-6 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <ShieldCheck className="h-3 w-3" />
+                    <span>Halal Intelligence</span>
+                  </span>
+                  <Link
+                    href="/halal"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>Open Scanner</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  Instant Barcode & E-Number Additives Search
+                </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Scan packaged food barcodes or look up European food additives (E120, E441 Gelatin, E542, E904 Shellac) verified by Islamic jurisprudence.
+                </p>
+              </div>
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0">
+                <div className="rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2 text-[11px] font-mono text-muted">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
+                    </div>
+                    <span className="truncate">dhikrly — Halal Food Scanner & Database</span>
+                    <span className="text-primary font-bold">Offline Database</span>
+                  </div>
+                  <div className="relative w-full aspect-[2/1] bg-surface">
+                    <Image
+                      src="/screenshots/desktop-halal-scanner.jpg"
+                      alt="Dhikrly Halal Food and E-Number Scanner"
+                      width={1024}
+                      height={511}
+                      unoptimized
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento Card 4: Themes & Customization Presets (6 cols) */}
+            <div className="col-span-12 md:col-span-6 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <Sliders className="h-3 w-3" />
+                    <span>Custom Sanctuary</span>
+                  </span>
+                  <Link
+                    href="/settings"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>Customize</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  Live Accent Theming & Data Sovereignty
+                </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Forest Sanctuary, Deep Pine, Vivid Sunnah, Apple Sage, and Antique Gold. Real-time brand color tuning and 100% private cross-device sync.
+                </p>
+              </div>
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0">
+                <div className="rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2 text-[11px] font-mono text-muted">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
+                    </div>
+                    <span className="truncate">dhikrly — Sacred Space & App Preferences</span>
+                    <span className="text-primary font-bold">Instant Apply</span>
+                  </div>
+                  <div className="relative w-full aspect-[2/1] bg-surface">
+                    <Image
+                      src="/screenshots/desktop-settings-theme.jpg"
+                      alt="Dhikrly Profile & Accent Theme Preferences"
+                      width={1024}
+                      height={511}
+                      unoptimized
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento Card 5: Mobile Slide-to-Finish Prayers (Portrait - 4 cols) */}
+            <div className="col-span-12 sm:col-span-6 lg:col-span-4 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <Check className="h-3 w-3" />
+                    <span>Intentional Focus</span>
+                  </span>
+                  <Link
+                    href="/salah"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>View Schedule</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  Tactile Slide-to-Finish Tracking
+                </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Deliberate slide interactions prevent accidental taps, showing sunrise/sunset window boundaries for each Farḍ prayer.
+                </p>
+              </div>
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0 flex justify-center">
+                <div className="w-full max-w-[280px] rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="relative w-full aspect-[677/1024] bg-surface">
+                    <Image
+                      src="/screenshots/mobile-salah-prayers.png"
+                      alt="Dhikrly Mobile Slide-to-Finish Prayer Tracking"
+                      width={677}
+                      height={1024}
+                      unoptimized
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bento Card 6: Desktop The Quiet Room (8 cols) */}
+            <div className="col-span-12 lg:col-span-8 rounded-3xl border border-border bg-surface shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between overflow-hidden group">
+              <div className="p-6 sm:p-7 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
+                    <Heart className="h-3 w-3" />
+                    <span>Pure Sanctuary</span>
+                  </span>
+                  <Link
+                    href="/tasbeeh"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline font-sans"
+                  >
+                    <span>Tasbīḥ Counter</span>
+                    <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  </Link>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-ink font-display">
+                  The Quiet Room for Your Heart
+                </h3>
+                <p className="text-xs sm:text-sm text-muted leading-relaxed">
+                  Zero ads, zero trackers, 100% offline-first. Instant live prayer schedule widget, verified daily du‘ās, and authentic digital tasbīḥ.
+                </p>
+              </div>
+
+              {/* Pure HD Image Frame */}
+              <div className="px-5 pb-5 sm:px-7 sm:pb-7 pt-0">
+                <div className="rounded-2xl border border-border bg-canvas overflow-hidden shadow-md">
+                  <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-2 text-[11px] font-mono text-muted">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F56]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
+                    </div>
+                    <span className="truncate">dhikrly — Distraction-Free Islamic Workspace</span>
+                    <span className="text-primary font-bold">Native Window</span>
+                  </div>
+                  <div className="relative w-full aspect-[2/1] bg-surface">
+                    <Image
+                      src="/screenshots/desktop-hero-sanctuary.png"
+                      alt="Dhikrly Desktop Sanctuary Workspace"
+                      width={1024}
+                      height={511}
+                      unoptimized
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
