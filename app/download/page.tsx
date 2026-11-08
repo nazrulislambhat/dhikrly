@@ -249,7 +249,7 @@ export default function DownloadPage() {
                 {/* Top Badge */}
                 <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                  <span>Native Apps in Development · PWA Available Worldwide</span>
+                  <span>Native macOS (.dmg) & PWA Live Worldwide · iOS & Android in Development</span>
                 </div>
 
                 {/* Title */}
@@ -262,7 +262,7 @@ export default function DownloadPage() {
 
                 {/* Description */}
                 <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
-                  Native apps for <strong>Apple iOS</strong>, <strong>Android</strong>, and <strong>macOS</strong> are currently being crafted. In the meantime, you don’t have to wait: install our <strong>Progressive Web App (PWA)</strong> today — it installs in seconds, works 100% offline, and seamlessly syncs across all your devices in real-time.
+                  Our standalone <strong>macOS native app (.dmg)</strong> and <strong>Progressive Web App (PWA)</strong> are live today — install in seconds with 100% offline access, zero trackers, and instant cross-device cloud sync. Native Apple iOS and Android apps are actively being finalized.
                 </p>
 
                 {/* Quick Actions & CTA Buttons */}
@@ -1071,7 +1071,7 @@ export default function DownloadPage() {
                 How Web App & Native Apps Compare
               </h2>
               <p className="text-xs sm:text-sm text-muted">
-                Our Progressive Web App already delivers 98% of the full spiritual sanctuary experience.
+                Dhikrly is available today as a standalone native macOS application (.dmg) and Progressive Web App (PWA), with native iOS and Android apps coming soon.
               </p>
             </div>
 
@@ -1081,74 +1081,88 @@ export default function DownloadPage() {
                   <tr className="border-b border-border text-muted font-extrabold uppercase text-[10px] tracking-wider">
                     <th className="py-3 px-3">Sanctuary Feature</th>
                     <th className="py-3 px-3 text-primary">PWA (Live Now)</th>
+                    <th className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-extrabold">macOS (.dmg Live)</th>
                     <th className="py-3 px-3">iOS (Native)</th>
                     <th className="py-3 px-3">Android (Native)</th>
-                    <th className="py-3 px-3">macOS (Native)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 text-ink">
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Morning & Evening Adhkār Tracker</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Real-Time Cloud Account Sync</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-3 font-semibold">100% Offline Service Worker</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Digital Tasbīḥ & Soundscapes</td>
+                    <td className="py-3.5 px-3 font-semibold">100% Offline Sanctuary Runtime</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Standalone (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Ṣalāh Times & Qibla Compass</td>
+                    <td className="py-3.5 px-3 font-semibold">Sequential Bead Tasbīḥ & Soundscapes</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 px-3 font-semibold">Ṣalāh Times, Makrooh Alerts & Mosque Sync</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Noble Qur’an Recitations & Tafsīr</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 px-3 font-semibold">Native macOS Window, Dock & Shortcuts</td>
+                    <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Native macOS App</td>
+                    <td className="py-3.5 px-3 text-muted">—</td>
+                    <td className="py-3.5 px-3 text-muted">—</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 px-3 font-semibold">Desktop Keyboard Shortcuts (Space, U, R, Digits)</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Supported</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Full Keyboard Control</td>
+                    <td className="py-3.5 px-3 text-muted">Touch Optimized</td>
+                    <td className="py-3.5 px-3 text-muted">Touch Optimized</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Dynamic Island & Live Activities</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
-                    <td className="py-3.5 px-3 font-bold text-link">Exclusive Native</td>
                     <td className="py-3.5 px-3 text-muted">—</td>
+                    <td className="py-3.5 px-3 font-bold text-link">Exclusive Native</td>
                     <td className="py-3.5 px-3 text-muted">—</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Mac Menu Bar Resident Clock</td>
+                    <td className="py-3.5 px-3 font-semibold">Mac Menu Bar Resident Countdown</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
+                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">🚀 In Development</td>
                     <td className="py-3.5 px-3 text-muted">—</td>
                     <td className="py-3.5 px-3 text-muted">—</td>
-                    <td className="py-3.5 px-3 font-bold text-link">Exclusive Native</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Apple Watch & WearOS Companions</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
+                    <td className="py-3.5 px-3 text-muted">—</td>
                     <td className="py-3.5 px-3 font-bold text-link">Watch App</td>
                     <td className="py-3.5 px-3 font-bold text-link">WearOS Tile</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
                   </tr>
                 </tbody>
               </table>
