@@ -12,7 +12,6 @@ import {
   Plus,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Trash2,
   BookOpen,
   CalendarCheck,
@@ -287,7 +286,7 @@ export default function DailyTodoWidget() {
       {/* All Done Celebration Badge */}
       {allCompleted && (
         <div className="mb-3 flex items-center gap-2 rounded-xl border border-link/30 bg-link-light p-2.5 text-xs font-bold text-link animate-in fade-in duration-200">
-          <Sparkles className="h-4 w-4 shrink-0 text-link" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-link" />
           <span>Māshā’Allāh! All daily spiritual goals completed today.</span>
         </div>
       )}

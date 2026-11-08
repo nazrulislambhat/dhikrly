@@ -28,7 +28,7 @@ import {
   Server,
   ShieldCheck,
   Smartphone,
-  Sparkles,
+  Heart,
   Terminal,
   Zap,
 } from 'lucide-react';
@@ -221,7 +221,7 @@ export default function EngineeringPipelinePage() {
   return (
     <div className="min-h-dvh text-[var(--app-ink)] w-full max-w-full overflow-x-hidden">
       <AppShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-full max-w-6xl px-3 sm:px-4 lg:px-6 py-6 sm:py-8 space-y-8 sm:space-y-10">
+        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10">
           {/* Header */}
           <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-4 sm:p-8 lg:p-10 text-center sm:text-left">
             <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
@@ -299,10 +299,10 @@ export default function EngineeringPipelinePage() {
               {/* iOS */}
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B6E4F]/10 text-[#0B6E4F] dark:text-[#6BBF59]">
                     <Smartphone className="h-5 w-5" />
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400">SwiftUI</span>
+                  <span className="text-[10px] font-mono font-bold text-[#0B6E4F] dark:text-[#6BBF59]">SwiftUI</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[var(--app-ink)]">Native iOS & watchOS</h3>
@@ -421,7 +421,7 @@ export default function EngineeringPipelinePage() {
               </div>
 
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-sky-700 dark:text-sky-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F] dark:text-[#6BBF59]">
                   <Database className="h-4 w-4 shrink-0" />
                   <span>PostgreSQL + TimescaleDB & Redis Caching</span>
                 </div>
@@ -580,7 +580,7 @@ export default function EngineeringPipelinePage() {
           {/* Bottom Navigation Callout */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5">
             <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 text-emerald-600" />
+              <Heart className="h-5 w-5 text-emerald-600" />
               <div>
                 <p className="text-xs font-bold">Have an architecture suggestion or security feedback?</p>
                 <p className="text-[11px] text-[var(--app-muted)]">We welcome contributions, code audits, and optimizations from the community.</p>

@@ -5,8 +5,7 @@ import { useTasbihCounter, type TasbihTarget } from '@/hooks/useTasbihCounter';
 
 const TARGETS: TasbihTarget[] = [33, 99, 100, 1000];
 const MAX_CUSTOM_TARGET = 100_000;
-const RADIUS = 90;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const RADIUS = 88;
 
 export default function TasbihCounter() {
   const {
@@ -22,8 +21,15 @@ export default function TasbihCounter() {
     setTarget,
   } = useTasbihCounter();
 
-  const progress = target === null ? 0 : Math.min(count / target, 1);
-  const dashOffset = CIRCUMFERENCE * (1 - progress);
+  const totalBeads = target && target <= 34 ? target : 33;
+  const countInCycle =
+    target && target > 34
+      ? count === 0
+        ? 0
+        : ((count - 1) % 33) + 1
+      : Math.min(count, totalBeads);
+  const activeIndex = count > 0 ? (count - 1) % totalBeads : -1;
+
   const handleCustomTarget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = Number(new FormData(event.currentTarget).get('target'));
@@ -100,28 +106,62 @@ export default function TasbihCounter() {
         aria-label={`Count dhikr${target === null ? `, ${count}` : `, ${count} of ${target}`}`}
         className="relative flex h-48 w-48 sm:h-52 sm:w-52 select-none items-center justify-center rounded-full bg-primary-subtle text-ink shadow-inner transition-transform active:scale-95"
       >
-        <svg className="absolute inset-0 -rotate-90" viewBox="0 0 200 200">
+        <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 200 200">
           <circle
             cx="100"
             cy="100"
             r={RADIUS}
             fill="none"
-            strokeWidth="8"
-            className="stroke-primary/20"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+            className="stroke-primary/25"
           />
-          <circle
-            cx="100"
-            cy="100"
-            r={RADIUS}
-            fill="none"
-            strokeWidth="8"
-            strokeLinecap="round"
-            className="stroke-primary transition-all duration-200"
-            style={{
-              strokeDasharray: CIRCUMFERENCE,
-              strokeDashoffset: dashOffset,
-            }}
-          />
+          {Array.from({ length: totalBeads }, (_, i) => {
+            const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalBeads;
+            const x = 100 + RADIUS * Math.cos(angle);
+            const y = 100 + RADIUS * Math.sin(angle);
+            const isFilled = i < countInCycle;
+            const isActive = i === activeIndex;
+            const isDivider = totalBeads === 33 && (i === 10 || i === 21);
+
+            return (
+              <g key={i}>
+                {isActive && (
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="6.5"
+                    fill="none"
+                    stroke="var(--app-primary, #059669)"
+                    strokeWidth="1.5"
+                    className="animate-ping"
+                    opacity="0.6"
+                  />
+                )}
+                {isDivider && (
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r="5.5"
+                    fill="none"
+                    stroke="#DDB771"
+                    strokeWidth="1.2"
+                  />
+                )}
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={isActive ? 5 : isFilled ? 4 : 3}
+                  className={`transition-all duration-150 ${
+                    isFilled
+                      ? 'fill-primary stroke-primary-hover'
+                      : 'fill-primary-subtle stroke-primary/30'
+                  }`}
+                  strokeWidth="1"
+                />
+              </g>
+            );
+          })}
         </svg>
 
         <div className="flex flex-col items-center">

@@ -235,35 +235,43 @@ describe('/api/masjids route & filtering', () => {
 
     it('returns ONLY authentic Muslim masjids and zero non-Muslim places', async () => {
       const originalFetch = global.fetch;
-      global.fetch = vi.fn().mockImplementation(async () => {
-        return {
-          ok: true,
-          json: async () => [
-            {
-              place_id: 1,
-              name: 'Jama Masjid',
-              lat: '28.6507',
-              lon: '77.2334',
-              class: 'amenity',
-              type: 'place_of_worship',
-              address: { amenity: 'place_of_worship' },
-              extratags: { religion: 'muslim' },
-            },
-            {
-              place_id: 2,
-              name: 'Hanuman Mandir',
-              lat: '28.6508',
-              lon: '77.2335',
-              class: 'amenity',
-              type: 'place_of_worship',
-              address: { amenity: 'place_of_worship' },
-              extratags: { religion: 'hindu' },
-            },
-          ],
-        } as unknown as Response;
-      });
-
       try {
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+          if (typeof url === 'string' && url.includes('nominatim.openstreetmap.org')) {
+            return Promise.resolve({
+              ok: true,
+              json: async () => [
+                {
+                  place_id: 101,
+                  osm_id: 201,
+                  osm_type: 'node',
+                  lat: '28.6140',
+                  lon: '77.2091',
+                  class: 'amenity',
+                  type: 'place_of_worship',
+                  name: 'Jama Masjid Delhi',
+                  tags: { religion: 'muslim', amenity: 'place_of_worship' },
+                  extratags: { religion: 'muslim', female: 'yes', wudu: 'yes' },
+                },
+                {
+                  place_id: 102,
+                  osm_id: 202,
+                  osm_type: 'node',
+                  lat: '28.6150',
+                  lon: '77.2100',
+                  class: 'amenity',
+                  type: 'place_of_worship',
+                  name: 'Hanuman Temple',
+                  tags: { religion: 'hindu', amenity: 'place_of_worship' },
+                },
+              ],
+            });
+          }
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({ elements: [] }),
+          });
+        }) as unknown as typeof fetch;
         // Delhi coordinates: 28.6139, 77.2090
         const req = new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&radius=5');
         const res = await GET(req);
@@ -295,6 +303,6 @@ describe('/api/masjids route & filtering', () => {
       } finally {
         global.fetch = originalFetch;
       }
-    }, 20000);
+    });
   });
 });

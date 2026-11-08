@@ -36,7 +36,7 @@ export interface SunnahItem {
 }
 
 export const SUNNAH_CATEGORIES: { key: SunnahCategory; label: string; icon: string }[] = [
-  { key: 'all', label: 'All Sunnahs', icon: 'Sparkles' },
+  { key: 'all', label: 'All Sunnahs', icon: 'Heart' },
   { key: 'rawatib', label: 'Rawātib (12 Prayers)', icon: 'Clock3' },
   { key: 'daily', label: 'Daily Habits', icon: 'HeartHandshake' },
   { key: 'duha', label: 'Duḥā Prayer', icon: 'Sun' },

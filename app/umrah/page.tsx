@@ -16,7 +16,7 @@ import {
   Pause,
   Play,
   RotateCcw,
-  Sparkles,
+  Heart,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -575,7 +575,7 @@ export default function UmrahPage() {
                 {/* Virtue & Warning Alert */}
                 <div className="pt-3 border-t border-[var(--app-line)] flex flex-col gap-2 text-xs">
                   <div className="flex items-start gap-1.5 text-emerald-800 dark:text-emerald-300 font-bold">
-                    <Sparkles className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                    <Heart className="h-3.5 w-3.5 mt-0.5 shrink-0" />
                     <span>Virtue: {step.virtue}</span>
                   </div>
 

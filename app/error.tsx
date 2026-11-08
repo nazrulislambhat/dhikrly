@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { RotateCcw, Home, Sparkles, AlertTriangle } from 'lucide-react';
+import { RotateCcw, Home, AlertTriangle } from 'lucide-react';
 
 export default function ErrorBoundary({
   error,
@@ -20,7 +20,7 @@ export default function ErrorBoundary({
       <div className="w-full max-w-lg rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0B2E28] p-6 sm:p-8 shadow-2xl text-center space-y-6">
         {/* Islamic Arch Decoration */}
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400">
-          <Sparkles className="h-8 w-8" />
+          <AlertTriangle className="h-8 w-8" />
         </div>
 
         {/* Spiritual Comfort */}

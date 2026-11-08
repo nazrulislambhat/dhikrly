@@ -13,7 +13,7 @@ import {
   MoonStar,
   Plus,
   RotateCcw,
-  Sparkles,
+  Moon,
   Sunrise,
   Sunset,
   Target,
@@ -39,12 +39,12 @@ interface PrayerMeta {
 }
 
 const PRAYER_LIST: PrayerMeta[] = [
-  { key: 'fajr', name: 'Fajr', arabicName: 'الفَجْر', rakats: 2, icon: Sunrise, color: 'text-amber-500' },
-  { key: 'dhuhr', name: 'Dhuhr', arabicName: 'الظُّهْر', rakats: 4, icon: Clock, color: 'text-emerald-500' },
-  { key: 'asr', name: '‘Asr', arabicName: 'العَصْر', rakats: 4, icon: Sunset, color: 'text-amber-600' },
-  { key: 'maghrib', name: 'Maghrib', arabicName: 'المَغْرِب', rakats: 3, icon: Sunset, color: 'text-rose-500' },
-  { key: 'isha', name: '‘Ishā', arabicName: 'العِشَاء', rakats: 4, icon: MoonStar, color: 'text-indigo-500' },
-  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Sparkles, color: 'text-purple-500' },
+  { key: 'fajr', name: 'Fajr', arabicName: 'الفَجْر', rakats: 2, icon: Sunrise, color: 'text-[#DDB771]' },
+  { key: 'dhuhr', name: 'Dhuhr', arabicName: 'الظُّهْر', rakats: 4, icon: Clock, color: 'text-[#08A045]' },
+  { key: 'asr', name: '‘Asr', arabicName: 'العَصْر', rakats: 4, icon: Sunset, color: 'text-[#6BBF59]' },
+  { key: 'maghrib', name: 'Maghrib', arabicName: 'المَغْرِب', rakats: 3, icon: Sunset, color: 'text-[#DDB771]' },
+  { key: 'isha', name: '‘Ishā', arabicName: 'العِشَاء', rakats: 4, icon: MoonStar, color: 'text-[#0B6E4F]' },
+  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Moon, color: 'text-[#6BBF59]' },
 ];
 
 export default function QadaPage() {

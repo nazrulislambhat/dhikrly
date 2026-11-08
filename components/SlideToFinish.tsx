@@ -112,7 +112,7 @@ export default function SlideToFinish({
           : 'border-stone-200 bg-stone-50 text-stone-600'
       }`}
     >
-      <span className="pointer-events-none relative z-10">{label}</span>
+      <span className="pointer-events-none relative z-10 truncate max-w-full px-2">{label}</span>
       <span
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 rounded-xl transition-[width] ${

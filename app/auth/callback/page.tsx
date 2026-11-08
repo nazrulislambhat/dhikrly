@@ -111,7 +111,7 @@ function CallbackHandler() {
 
         <a
           href={deepLinkUrl}
-          className="w-full py-3 px-6 rounded-2xl bg-[#0071e3] hover:bg-[#0077ED] text-white text-sm font-semibold transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2"
+          className="w-full py-3 px-6 rounded-2xl bg-[#0B6E4F] hover:bg-[#073B3A] text-white text-sm font-semibold transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2"
         >
           <span>Open Dhikrly App</span>
           <span className="text-xs opacity-80">↗</span>

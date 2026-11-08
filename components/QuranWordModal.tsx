@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Volume2, X, BookOpen, Sparkles } from 'lucide-react';
+import { Volume2, X, BookOpen } from 'lucide-react';
 import { playWordAudio, type QuranWord } from '@/lib/quranWbw';
 
 interface QuranWordModalProps {

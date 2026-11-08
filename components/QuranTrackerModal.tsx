@@ -9,7 +9,6 @@ import {
   Clock,
   Plus,
   Search,
-  Sparkles,
   X,
 } from 'lucide-react';
 import {

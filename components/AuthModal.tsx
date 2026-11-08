@@ -152,8 +152,8 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
             </button>
 
             {googleLoading && isDesktop && (
-              <div className="mb-4 -mt-2 p-3 rounded-xl border border-sky-500/20 bg-sky-500/10 text-center">
-                <p className="text-[11px] text-sky-400 font-medium leading-relaxed">
+              <div className="mb-4 -mt-2 p-3 rounded-xl border border-[#0B6E4F]/20 bg-[#0B6E4F]/10 text-center">
+                <p className="text-[11px] text-[#6BBF59] font-medium leading-relaxed">
                   Sign in in your default browser. Dhikrly will log you in and return here automatically.
                 </p>
                 <button

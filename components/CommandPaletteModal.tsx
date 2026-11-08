@@ -19,7 +19,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
-  Sparkles,
+  Heart,
   UserRound,
   X,
   ArrowRight,
@@ -46,7 +46,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Morning, evening and post-prayer remembrances',
     category: 'Pillars',
     href: '/',
-    Icon: Sparkles,
+    Icon: Heart,
     keywords: ['morning', 'evening', 'azkar', 'fortress', 'hisn', 'dua', 'supplication'],
   },
   {
@@ -122,7 +122,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Arabic calligraphy, audio pronunciation & memorization tracker',
     category: 'Heart',
     href: '/names',
-    Icon: Sparkles,
+    Icon: Compass,
     keywords: ['asma', 'husna', 'attributes', 'god', 'names', 'audio'],
   },
   {
@@ -339,7 +339,7 @@ export default function CommandPaletteModal({
         <div className="max-h-[60vh] overflow-y-auto p-2 sm:p-3 space-y-1">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center">
-              <Sparkles className="mx-auto h-8 w-8 text-muted" />
+              <Search className="mx-auto h-8 w-8 text-muted" />
               <p className="mt-2 text-sm font-bold">No matching spiritual tools found</p>
               <p className="mt-1 text-xs text-muted">
                 Try searching for &quot;Morning adhkar&quot;, &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;

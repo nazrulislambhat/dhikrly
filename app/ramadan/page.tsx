@@ -13,7 +13,6 @@ import {
   Moon,
   MoonStar,
   Pencil,
-  Sparkles,
   Sun,
   Sunrise,
   Sunset,
@@ -191,23 +190,23 @@ export default function RamadanPage() {
 
   return (
     <AppShell active="ramadan" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),70rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
         <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-dhikr-500/20 bg-dhikr-500/10 px-2.5 py-1 text-[11px] font-semibold text-dhikr-800 dark:text-dhikr-300">
+            <div className="scroll-reveal inline-flex items-center gap-1.5 rounded-full border border-dhikr-500/20 bg-dhikr-500/10 px-2.5 py-1 text-[11px] font-semibold text-dhikr-800 dark:text-dhikr-300">
               <MoonStar className="h-3 w-3" />
               <span>RAMADAN KAREEM · رَمَضَانُ كَرِيم</span>
             </div>
-            <h1 className="mt-2 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--app-ink)]">
+            <h1 className="scroll-reveal scroll-delay-1 mt-2 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--app-ink)]">
               Ramadan Companion
             </h1>
-            <p className="mt-0.5 text-xs text-[var(--app-muted)]">
+            <p className="scroll-reveal scroll-delay-2 mt-0.5 text-xs text-[var(--app-muted)]">
               Daily fasts, prayer countdowns, Qur’an Khatmah planner, and authentic supplications.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--app-line)] bg-white/40 dark:bg-white/[0.02] px-4 py-2.5 text-right">
+          <div className="scroll-reveal scroll-delay-3 rounded-2xl border border-[var(--app-line)] bg-white/40 dark:bg-white/[0.02] px-4 py-2.5 text-right">
             <p className="font-arabic text-sm sm:text-base font-semibold text-dhikr-800 dark:text-dhikr-300" dir="rtl" lang="ar">
               شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ
             </p>
@@ -357,7 +356,7 @@ export default function RamadanPage() {
           {[
             { id: 'journey', label: '30-Day Journey', icon: Calendar, badge: `${totalFastedDays}/30` },
             { id: 'khatmah', label: 'Qur’an Khatmah', icon: BookOpen, badge: `${khatmahPercentage}%` },
-            { id: 'duas', label: 'Supplications', icon: Sparkles, badge: filteredDuas.length },
+            { id: 'duas', label: 'Supplications', icon: Heart, badge: filteredDuas.length },
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeSection === tab.id;

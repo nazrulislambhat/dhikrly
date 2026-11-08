@@ -87,7 +87,7 @@ export default function MasjidFinder({ location, dark, onSelectLocalMasjid }: Ma
   };
 
   return (
-    <div className={`rounded-3xl border p-5 sm:p-6 ${card}`}>
+    <div className={`rounded-3xl border p-4 sm:p-6 min-w-0 max-w-full overflow-hidden ${card}`}>
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className={`grid h-10 w-10 place-items-center rounded-xl ${dark ? 'bg-emerald-400/10 text-emerald-200' : 'bg-emerald-50 text-emerald-800'}`} aria-hidden="true">
@@ -167,7 +167,7 @@ export default function MasjidFinder({ location, dark, onSelectLocalMasjid }: Ma
           {masjids.map((m) => (
             <div
               key={m.placeId}
-              className={`flex items-center gap-3 rounded-xl border px-3 py-3 ${
+              className={`flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 rounded-xl border p-3 min-w-0 max-w-full ${
                 dark ? 'border-white/[0.06] bg-white/[0.02]' : 'border-[var(--app-line)] bg-stone-50/80'
               }`}
             >

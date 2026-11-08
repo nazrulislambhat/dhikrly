@@ -4,6 +4,38 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
+## [2.4.4] - 2026-11-07
+
+### Added
+- **Live Ṣalāh Timings & Precision Countdown**: Real-time astronomical prayer calculation across the home landing page and hero with current prayer indicator, live second-by-second countdown to next prayer, and active Makrooh alerts.
+- **Live Interface Preview Overhaul**: Added live 5-prayer astronomical timings, closest community mosque preview with upcoming Iqāmah/Azān schedule, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter.
+- **Fast On-Device Interactive Tasbīḥ Counter**: Live hero preview widget featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, and acoustic click feedback, starting from 0 with zero cloud overhead.
+- **Fiery Vermilion (`#FF3A20`) Live Accent Theme**: Added `#FF3A20` to selectable app accent palettes in Settings with real-time UI switching, root CSS variable updates, and anti-FOUC head bootstrap script.
+- **Compact Offline Floating Pill Notifier**: Ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts.
+- **Prohibited / Makrooh Prayer Time Alert (`#FF3A20`)**: Dedicated fiery alert vermilion (`#FF3A20`) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews.
+- **Enhanced Offline PWA Service Worker**: Pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback.
+
+### Improved
+- **Eliminated Mobile Horizontal Scroll on Ṣalāh Page**: Resolved viewport overflow on mobile viewports (<420px) across local masjid tables, prayer cards, date navigation picker, and Sunan checklist.
+- **Locked in Split Architectural Hero Layout**: Permanently set Split Architectural design as primary hero and purged temporary layout testing switcher.
+- **Harmonized Container Widths Across App Shell**: Aligned Terms of Service, Privacy Policy, Pro, and subpages to 72rem container width matching the landing page.
+- **Centered Sanctuary Redesign for About & Contact**: Refined editorial layout with interactive message dispatcher and quote cards.
+- **5-Color Coolors Palette Architecture**: Strictly standardized on `#073B3A` (Pine Teal), `#0B6E4F` (Forest Sanctuary), `#08A045` (Vivid Sunnah), `#6BBF59` (Apple Sage), and `#DDB771` (Antique Gold).
+
+### Removed
+- Purged unused hero variations (`HeroCenteredSanctuary` and `HeroAtmosphericEditorial`).
+
+---
+
+## [2.4.3] - 2026-11-02
+
+### Added
+- **Guided First-Run Onboarding Modal**: 2-step setup on first visit with GPS auto-detection, popular global Islamic hubs, Madhhab selection, and notification onboarding.
+- **GDPR & App Store Account Deletion**: Self-serve permanent account and cloud data deletion with confirmation modal and server-side cascade cleanup.
+- **Branded Next.js Error Boundaries**: Added `app/error.tsx` and `app/global-error.tsx` featuring Surah Ali 'Imran (3:173) with recovery navigation.
+
+---
+
 ## [2.4.2] - 2026-10-30
 
 ### Added

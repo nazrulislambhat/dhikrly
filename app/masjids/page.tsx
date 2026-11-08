@@ -19,7 +19,6 @@ import {
   Search,
   Share2,
   SlidersHorizontal,
-  Sparkles,
   Star,
   Users,
   X,

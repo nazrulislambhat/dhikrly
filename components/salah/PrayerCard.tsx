@@ -41,10 +41,10 @@ const STATUS_CONFIG: Record<
   NonNullable<PrayerStatus>,
   { label: string; Icon: LucideIcon; darkBg: string; lightBg: string; darkText: string; lightText: string }
 > = {
-  prayed:  { label: 'Prayed',      Icon: Check,   darkBg: 'bg-emerald-500/15', lightBg: 'bg-emerald-50',  darkText: 'text-emerald-400', lightText: 'text-emerald-700' },
-  jamah:   { label: "Jamā'ah",    Icon: Landmark, darkBg: 'bg-blue-500/15',   lightBg: 'bg-blue-50',     darkText: 'text-blue-400',    lightText: 'text-blue-700'   },
-  delayed: { label: 'Delayed',     Icon: Clock3,  darkBg: 'bg-amber-500/15',  lightBg: 'bg-amber-50',    darkText: 'text-amber-400',  lightText: 'text-amber-700'  },
-  missed:  { label: 'Missed',      Icon: X,       darkBg: 'bg-red-500/15',    lightBg: 'bg-red-50',      darkText: 'text-red-400',    lightText: 'text-red-600'    },
+  prayed:  { label: 'Prayed',      Icon: Check,   darkBg: 'bg-[#08A045]/20', lightBg: 'bg-[#08A045]/10',  darkText: 'text-[#6BBF59]', lightText: 'text-[#08A045]' },
+  jamah:   { label: "Jamā'ah",    Icon: Landmark, darkBg: 'bg-[#0B6E4F]/25', lightBg: 'bg-[#0B6E4F]/10',  darkText: 'text-[#6BBF59]', lightText: 'text-[#0B6E4F]' },
+  delayed: { label: 'Delayed',     Icon: Clock3,  darkBg: 'bg-[#DDB771]/20', lightBg: 'bg-[#DDB771]/10',  darkText: 'text-[#DDB771]', lightText: 'text-[#073B3A]' },
+  missed:  { label: 'Missed',      Icon: X,       darkBg: 'bg-red-500/15',    lightBg: 'bg-red-50',       darkText: 'text-red-400',   lightText: 'text-red-600'    },
 };
 
 const NEXT_OPTIONS: { status: PrayerStatus; label: string; Icon: LucideIcon }[] = [
@@ -127,7 +127,7 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`relative rounded-2xl border p-4 transition-all ${cardClass}`}>
+    <div className={`relative rounded-[6px] border p-4 hover-lift transition-all min-w-0 max-w-full overflow-hidden ${cardClass}`}>
       {/* Current / Next badge */}
       {(isCurrent || isNext) && (
         <span className={`absolute -top-2.5 left-4 rounded-full px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest ${
@@ -143,7 +143,7 @@ export default function PrayerCard({
         {/* Prayer info */}
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <h3 className={`font-serif text-base font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+            <h3 className={`font-serif text-base font-semibold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
               {label.en}
             </h3>
             <span className={`font-arabic text-sm ${dark ? 'text-stone-600' : 'text-stone-400'}`} dir="rtl">
@@ -228,12 +228,12 @@ export default function PrayerCard({
                     }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300">
-                        <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{m.name}:</span>
+                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300 min-w-0">
+                        <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate max-w-[120px] sm:max-w-none">{m.name}:</span>
                         {m.label && (
                           <span
-                            className={`rounded px-1.5 py-0.2 text-[9px] font-medium ${
+                            className={`rounded px-1.5 py-0.2 text-[9px] font-medium shrink-0 ${
                               dark ? 'bg-white/10 text-stone-300' : 'bg-emerald-100 text-emerald-800'
                             }`}
                           >
@@ -331,11 +331,11 @@ export default function PrayerCard({
                 ? opt.status === null
                   ? dark ? 'bg-white/10 text-stone-300' : 'bg-stone-100 text-stone-600'
                   : opt.status === 'prayed'
-                    ? 'bg-emerald-500 text-white'
+                    ? 'bg-[#08A045] text-white'
                     : opt.status === 'jamah'
-                      ? 'bg-blue-500 text-white'
+                      ? 'bg-[#0B6E4F] text-white'
                       : opt.status === 'delayed'
-                        ? 'bg-amber-500 text-white'
+                        ? 'bg-[#DDB771] text-[#073B3A]'
                         : 'bg-red-500 text-white'
                 : dark
                   ? 'bg-white/[0.04] text-stone-500 hover:bg-white/[0.08] hover:text-stone-300'

@@ -7,7 +7,7 @@ echo "============================================="
 
 # 1. Build Next.js with standalone output
 echo "→ 1/5 Building Next.js production bundle..."
-npm run build
+npx next build --webpack
 
 # 2. Copy static and public assets to standalone (excluding any previous .dmg files)
 echo "→ 2/5 Synchronizing static and public assets..."

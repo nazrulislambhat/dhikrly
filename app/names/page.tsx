@@ -16,7 +16,6 @@ import {
   Play,
   RotateCcw,
   Search,
-  Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
@@ -210,14 +209,14 @@ export default function NamesPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
+            <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+              <Heart className="h-3.5 w-3.5 text-[#DDB771]" />
               <span>THE 99 BEAUTIFUL NAMES · أَسْمَاءُ اللَّهِ الحُسْنَى</span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+            <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
               Asmā' Allāh al-Ḥusnā
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+            <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
               Immerse your heart in the attributes of the Divine. Explore spiritual reflections,
               listen to harmonic pronunciations, and track your Hifdh memorization of all 99 Names.
             </p>

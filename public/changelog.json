@@ -1,6 +1,30 @@
 {
-  "current": "2.4.3",
+  "current": "2.4.4",
   "releases": [
+    {
+      "version": "2.4.4",
+      "date": "2026-11-07",
+      "title": "Split Architectural Sanctuary Hero, Live Ṣalāh Engine, Daily Tadabbur Verse, Custom Counter Du'ā & Floating Offline Pill",
+      "added": [
+        "Live Ṣalāh Timings & Precision Countdown — dynamic prayer calculation on landing page and hero with current prayer indicator and second-by-second countdown to next prayer",
+        "Live Interface Preview Overhaul — real-time 5-prayer astronomical schedule, closest local community mosque preview with upcoming Iqāmah/Azān timings, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter",
+        "Interactive On-Device Tasbīḥ Counter — live counter widget in hero preview featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, acoustic click feedback, starting from 0 with zero cloud overhead",
+        "Fiery Vermilion (#FF3A20) Live Accent Theme — added #FF3A20 to selectable app accent palettes in Settings with real-time UI switching, root CSS variable updates, and anti-FOUC head bootstrap script",
+        "Compact Offline Floating Pill Notifier — ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts",
+        "Prohibited / Makrooh Prayer Time Alert (#FF3A20) — dedicated fiery alert vermilion (#FF3A20) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews",
+        "Enhanced Offline PWA Service Worker — pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback"
+      ],
+      "improved": [
+        "Eliminated Mobile Horizontal Scroll on Ṣalāh Page — resolved viewport overflow on mobile viewports (<420px) across local masjid tables, prayer cards, date navigation picker, and Sunan checklist",
+        "Locked in Split Architectural Hero Layout — permanently set Split Architectural design as primary hero and purged temporary layout testing switcher",
+        "Harmonized Container Widths Across App Shell — aligned Terms of Service, Privacy Policy, Pro, and subpages to 72rem container width matching the landing page",
+        "Centered Sanctuary Redesign for About & Contact — refined editorial layout with interactive message dispatcher and quote cards",
+        "5-Color Coolors Palette Architecture — strictly standardized on #073B3A (Pine Teal), #0B6E4F (Forest Sanctuary), #08A045 (Vivid Sunnah), #6BBF59 (Apple Sage), and #DDB771 (Antique Gold)"
+      ],
+      "removed": [
+        "Purged unused hero variations (HeroCenteredSanctuary and HeroAtmosphericEditorial)"
+      ]
+    },
     {
       "version": "2.4.3",
       "date": "2026-11-02",

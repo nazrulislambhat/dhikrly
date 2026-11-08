@@ -38,6 +38,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/tracker',
+        destination: '/adhkar',
+        permanent: true,
+      },
+      {
         source: '/ramadhan',
         destination: '/ramadan',
         permanent: true,

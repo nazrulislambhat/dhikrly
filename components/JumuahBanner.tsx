@@ -18,7 +18,8 @@ import {
   Plus,
   RotateCcw,
   Smile,
-  Sparkles,
+  Calendar,
+  Sun,
 } from 'lucide-react';
 import {
   JUMUAH_SUNNAH_ITEMS,
@@ -134,9 +135,9 @@ export default function JumuahBanner({
         <button
           type="button"
           onClick={() => setForcePreview(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <Sparkles className="h-3 w-3 text-amber-500" />
+          <Calendar className="h-3 w-3 text-amber-500 shrink-0" />
           <span>Preview Jumu’ah Mode</span>
         </button>
       </div>
@@ -147,8 +148,9 @@ export default function JumuahBanner({
     switch (iconName) {
       case 'Droplets':
         return Droplets;
+      case 'Sun':
       case 'Sparkles':
-        return Sparkles;
+        return Sun;
       case 'Smile':
         return Smile;
       case 'BookOpen':
@@ -162,7 +164,7 @@ export default function JumuahBanner({
       case 'HandHeart':
         return HandHeart;
       default:
-        return Sparkles;
+        return Sun;
     }
   };
 
@@ -179,7 +181,7 @@ export default function JumuahBanner({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-200 uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+            <Calendar className="h-3.5 w-3.5 text-amber-300" />
             <span>
               {windowInfo.isEve
                 ? 'Jumu’ah Eve (Thursday Maghrib)'
@@ -282,18 +284,18 @@ export default function JumuahBanner({
       </div>
 
       {/* Sunnah Checklist Progress Bar */}
-      <div className="mt-6 border-t border-white/10 pt-4">
-        <div className="flex items-center justify-between text-xs mb-2">
+      <div className="mt-6 border-t border-white/10 pt-4 min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 min-w-0 max-w-full">
           <span className="font-bold text-stone-200">
             Friday Sunan Checklist ({completedCount} of {totalSunnahs} fulfilled)
           </span>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors"
+            className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{expanded ? 'Hide Details' : 'View All Sunan'}</span>
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {expanded ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
           </button>
         </div>
 

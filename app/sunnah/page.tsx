@@ -18,7 +18,7 @@ import {
   RotateCcw,
   Search,
   Sliders,
-  Sparkles,
+  Heart,
   Sun,
   Volume2,
   VolumeX,
@@ -40,7 +40,8 @@ import { sunnahAudioEngine } from '@/lib/sunnahAudio';
 import { fireNotification } from '@/components/NotificationSettings';
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
-  Sparkles,
+  Heart,
+  Sparkles: Heart,
   Clock3,
   HeartHandshake,
   Sun,
@@ -294,7 +295,7 @@ export default function SunnahPage() {
         <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Sparkles className="h-3.5 w-3.5" />
+              <Heart className="h-3.5 w-3.5" />
               <span>REVIVE THE PROPHETIC TRADITION · إِحْيَاءُ السُّنَّةِ</span>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
@@ -600,7 +601,7 @@ export default function SunnahPage() {
             <div className="flex items-center gap-2 min-w-max">
               {SUNNAH_CATEGORIES.map((cat) => {
                 const isSelected = activeCategory === cat.key;
-                const CatIcon = CATEGORY_ICONS[cat.icon] || Sparkles;
+                const CatIcon = CATEGORY_ICONS[cat.icon] || Heart;
                 const count =
                   cat.key === 'all'
                     ? SUNNAH_ITEMS.length

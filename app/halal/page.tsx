@@ -14,7 +14,6 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   SwitchCamera,
   Upload,
   X,
@@ -417,14 +416,14 @@ export default function HalalScannerPage() {
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
         <header className="mb-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#08A045]" />
             <span>HALAL INGREDIENT & ADDITIVE SCANNER</span>
           </div>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
             Halal Food Scanner
           </h1>
-          <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
             Scan packaged food barcodes or search E-numbers to identify Halal, Mushbooh (doubtful),
             and Haram additives according to authentic Islamic dietary jurisprudence.
           </p>

@@ -20,7 +20,8 @@ import {
   Scale,
   Search,
   ShieldCheck,
-  Sparkles,
+  Heart,
+  BookmarkCheck,
   Sun,
   UserRound,
   X,
@@ -35,14 +36,13 @@ import UpdateBanner from '@/components/UpdateBanner';
 import MacAppBanner from '@/components/MacAppBanner';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
-import { useUserProfile } from '@/hooks/useUserProfile';
+import { usePro } from '@/hooks/usePro';
 
 export type AppSection =
   | 'adhkar'
   | 'salah'
   | 'quran'
   | 'tasbeeh'
-  | 'pro'
   | 'qibla'
   | 'ramadan'
   | 'masjids'
@@ -61,8 +61,8 @@ interface AppShellProps {
 }
 
 const mainNavItems = [
-  { href: '/', label: 'Adhkār', section: 'adhkar', Icon: Sparkles },
   { href: '/salah', label: 'Ṣalāh', section: 'salah', Icon: Clock3 },
+  { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: Heart },
   { href: '/quran', label: 'Qur’an', section: 'quran', Icon: BookOpen },
   { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh', Icon: CircleDot },
 ];
@@ -84,11 +84,18 @@ const HUB_CATEGORIES: HubCategory[] = [
     title: 'Daily Worship & Tadabbur',
     items: [
       {
+        href: '/adhkar',
+        label: 'Daily Adhkār & Du‘ā',
+        desc: 'Daily checklist, streak heatmap & habits',
+        section: 'adhkar',
+        Icon: CalendarCheck,
+      },
+      {
         href: '/names',
         label: '99 Names of Allāh',
         desc: 'Asmā’ al-Ḥusnā, audio & memorization',
         section: 'names',
-        Icon: Sparkles,
+        Icon: Compass,
       },
       {
         href: '/tadabbur',
@@ -105,11 +112,11 @@ const HUB_CATEGORIES: HubCategory[] = [
         Icon: HeartHandshake,
       },
       {
-        href: '/adhkar',
-        label: 'Adhkār Library',
-        desc: 'Authentic Ḥiṣn al-Muslim collection',
-        section: 'adhkar',
-        Icon: Sparkles,
+        href: '/adhkar/library',
+        label: 'Ḥiṣn al-Muslim Library',
+        desc: 'Categorized Adhkār collection & counters',
+        section: 'adhkar-library',
+        Icon: BookmarkCheck,
       },
       {
         href: '/books',
@@ -184,13 +191,6 @@ const HUB_CATEGORIES: HubCategory[] = [
     title: 'Mind, Heart & Growth',
     items: [
       {
-        href: '/pro',
-        label: 'Support & Waqf',
-        desc: 'Donations, AI Hifdh & sustainability',
-        section: 'pro',
-        Icon: HeartHandshake,
-      },
-      {
         href: '/ambient',
         label: 'Ambient Focus',
         desc: 'Islamic soundscapes & dhikr breathing',
@@ -232,7 +232,7 @@ export default function AppShell({
   children,
 }: AppShellProps) {
   useServiceWorker();
-  const profile = useUserProfile();
+  const { isPro } = usePro();
   const [showProModal, setShowProModal] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
@@ -241,12 +241,6 @@ export default function AppShell({
 
   const muted = 'text-muted';
   const surface = 'border-border bg-surface/90 backdrop-blur-xl';
-
-  useEffect(() => {
-    const handleOpen = () => setShowProModal(true);
-    window.addEventListener('dhikrly:open-pro-modal', handleOpen);
-    return () => window.removeEventListener('dhikrly:open-pro-modal', handleOpen);
-  }, []);
 
   useEffect(() => {
     scheduleNotifications();
@@ -263,8 +257,7 @@ export default function AppShell({
   useEffect(() => {
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#06201C' : '#FBF8F1');
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      ?.setAttribute('content', dark ? '#041D1C' : '#F8FAF6');
   }, [dark]);
 
   // Global Cmd+K / Ctrl+K keyboard shortcut for Command Palette
@@ -304,7 +297,7 @@ export default function AppShell({
       item.section === active ||
       (item.section === 'ramadan' && active === 'ramadhan'),
   );
-  const isDropdownActive = Boolean(activeDropdownItem && active !== 'pro');
+  const isDropdownActive = Boolean(activeDropdownItem);
 
   return (
     <div className="min-h-dvh flex flex-col">
@@ -320,53 +313,32 @@ export default function AppShell({
 
       {/* ── Responsive Header (Visible on Tablets & Desktops: md:flex) ── */}
       <header
-        className={`desktop-drag-header hidden md:sticky md:top-0 md:z-40 md:flex md:h-[4.75rem] md:items-center md:border-b md:backdrop-blur-md ${surface} transition-colors`}
+        className={`desktop-drag-header hidden md:sticky md:top-0 md:z-40 md:flex md:h-14 md:items-center md:border-b md:backdrop-blur-md ${surface} transition-colors`}
       >
-        <div className="mx-auto flex h-full w-[min(calc(100%-2rem),74rem)] items-center gap-4 px-3 lg:px-4 [.desktop-app_&]:pl-20">
+        <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center gap-3 px-2 sm:px-4 lg:px-4 [.desktop-app_&]:pl-20">
           {/* Logo Mark */}
           <Link
             href="/"
-            className="mr-auto inline-flex items-center gap-3 no-underline shrink-0 group"
+            className="mr-auto inline-flex items-center gap-2.5 no-underline shrink-0 group"
             aria-label="Dhikrly home"
           >
-            <div className="relative">
-              <span
-                className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-dhikr-700 via-dhikr-800 to-dhikr-900 text-xl font-bold text-white shadow-md transition-transform group-hover:scale-105 dark:from-dhikr-400 dark:via-dhikr-500 dark:to-dhikr-600 dark:text-dhikr-950 dark:shadow-dhikr-950/40"
-                aria-hidden="true"
-              >
-                ذ
+            <span
+              className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105"
+              aria-hidden="true"
+            >
+              ذ
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
+                dhikrly
               </span>
-              <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-noor-400 border-2 border-[var(--app-surface)]" />
-            </div>
-            <span>
-              <span className="block text-xl font-extrabold tracking-tight text-[var(--app-ink)] leading-none font-display">
-                Dhikrly
-              </span>
-              <span
-                className={`block text-[10px] font-medium tracking-wide ${muted} mt-1`}
-              >
-                Daily Spiritual Sanctuary
-              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             </span>
           </Link>
 
-          {/* Quick Search Trigger (Cmd+K) */}
-          <button
-            type="button"
-            onClick={() => setShowCommandPalette(true)}
-            className="hidden lg:flex items-center gap-2 rounded-2xl border border-border bg-surface text-muted hover:text-ink hover:border-primary/40 px-3 py-1.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 cursor-pointer"
-            title="Search tools, prayers and duas (Cmd+K)"
-          >
-            <Search className="h-3.5 w-3.5 text-primary" />
-            <span>Quick Search</span>
-            <span className="inline-flex items-center gap-0.5 rounded-lg border border-border px-1.5 py-0.2 text-[10px] font-mono text-muted">
-              <Command className="h-2.5 w-2.5" />K
-            </span>
-          </button>
-
           {/* Main 4 Navigation Tabs */}
           <nav
-            className="flex items-center gap-1 py-1"
+            className="flex items-center gap-1 py-1 shrink-0"
             aria-label="Main navigation"
           >
             {mainNavItems.map((item) => {
@@ -379,31 +351,33 @@ export default function AppShell({
                   key={item.href}
                   href={item.href}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-bold no-underline transition-all ${
+                  className={`group flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-[4px] px-2.5 text-xs font-medium no-underline chip-interactive ${
                     isCurrent
-                      ? 'bg-primary/15 text-primary shadow-xs'
+                      ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
                       : 'text-muted hover:bg-surface-hover hover:text-ink'
                   }`}
                 >
-                  <item.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <item.Icon className="h-3.5 w-3.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
                   <span>{item.label}</span>
                 </Link>
               );
             })}
 
             {/* Explore Dhikrly Hubs Dropdown */}
-            <div className="relative" ref={desktopDropdownRef}>
+            <div className="relative shrink-0" ref={desktopDropdownRef}>
               <button
                 type="button"
                 onClick={() => setDesktopDropdownOpen((v) => !v)}
                 aria-expanded={desktopDropdownOpen}
-                className={`flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-xs font-bold transition-all cursor-pointer ${
+                className={`flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-[4px] px-2.5 text-xs font-medium cursor-pointer chip-interactive ${
                   isDropdownActive
-                    ? 'bg-primary/15 text-primary shadow-xs'
+                    ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
                     : 'text-muted hover:bg-surface-hover hover:text-ink'
                 }`}
               >
-                <span>Explore</span>
+                <span>
+                  {activeDropdownItem ? activeDropdownItem.label : 'Explore'}
+                </span>
                 <ChevronDown
                   className={`h-3 w-3 transition-transform duration-200 ${desktopDropdownOpen ? 'rotate-180' : ''}`}
                   aria-hidden="true"
@@ -411,7 +385,7 @@ export default function AppShell({
               </button>
 
               {desktopDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-[34rem] rounded-3xl border border-border bg-surface/98 text-ink p-4 shadow-2xl backdrop-blur-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-[34rem] rounded-[6px] border border-border bg-surface/98 text-ink p-4 shadow-xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-2 pb-3 mb-2 border-b border-[var(--app-line)] flex items-center justify-between">
                     <div>
                       <span className="text-xs font-extrabold uppercase tracking-wider text-dhikr-700 dark:text-dhikr-400">
@@ -427,17 +401,20 @@ export default function AppShell({
                         setDesktopDropdownOpen(false);
                         setShowCommandPalette(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-[11px] font-semibold text-sakinah-400 hover:text-sakinah-700 dark:hover:text-sakinah-200"
+                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-border px-2.5 py-1 text-[11px] font-medium text-muted hover:text-ink hover:border-primary/40 transition-colors cursor-pointer"
                     >
                       <Search className="h-3 w-3" />
                       <span>Search All</span>
+                      <span className="inline-flex items-center gap-0.5 rounded-[2px] border border-border/80 px-1 py-0.2 text-[9px] font-mono text-muted">
+                        <Command className="h-2 w-2" />K
+                      </span>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 max-h-[25rem] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 gap-2 max-h-[25rem] overflow-y-auto pr-1">
                     {HUB_CATEGORIES.map((cat) => (
                       <div key={cat.title} className="space-y-1">
-                        <span className="block px-2 text-[10px] font-extrabold uppercase tracking-wider text-sakinah-400">
+                        <span className="block px-2 text-[10px] font-bold uppercase tracking-wider text-muted">
                           {cat.title}
                         </span>
                         {cat.items.map((item) => {
@@ -450,20 +427,20 @@ export default function AppShell({
                               key={item.href}
                               href={item.href}
                               onClick={() => setDesktopDropdownOpen(false)}
-                              className={`flex items-start gap-2.5 rounded-xl p-2 text-xs no-underline transition-colors ${
+                              className={`flex items-start gap-2.5 rounded-[4px] p-2 text-xs no-underline transition-colors ${
                                 isCurrent
-                                  ? 'bg-dhikr-500/15 text-dhikr-900 dark:text-dhikr-200 font-bold'
-                                  : 'hover:bg-dhikr-500/10 text-sakinah-700 dark:text-sakinah-300'
+                                  ? 'bg-primary/10 text-primary font-medium border border-primary/20'
+                                  : 'hover:bg-surface-hover text-ink'
                               }`}
                             >
-                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-dhikr-50 text-dhikr-700 dark:bg-dhikr-500/15 dark:text-dhikr-300 mt-0.5">
-                                <item.Icon className="h-3.5 w-3.5" />
+                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[2px] bg-surface-hover text-muted mt-0.5 border border-border/60">
+                                <item.Icon className="h-3 w-3" />
                               </span>
                               <div className="min-w-0">
-                                <p className="font-semibold leading-tight truncate">
+                                <p className="font-medium leading-tight truncate">
                                   {item.label}
                                 </p>
-                                <p className="text-[10px] text-sakinah-400 leading-tight truncate mt-0.5">
+                                <p className="text-[10px] text-muted leading-tight truncate mt-0.5">
                                   {item.desc}
                                 </p>
                               </div>
@@ -474,21 +451,21 @@ export default function AppShell({
                     ))}
                   </div>
 
-                  <div className="mt-3 pt-3 border-t border-[var(--app-line)] flex items-center justify-between">
+                  <div className="mt-3 pt-3 border-t border-border flex items-center justify-between px-2">
                     <a
                       href="https://buymeacoffee.com/nazrulislambhat"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl py-2 px-3 text-xs font-bold text-noor-950 bg-noor-400/20 hover:bg-noor-400/35 dark:bg-noor-400/15 dark:text-noor-200 transition-colors no-underline"
+                      className="inline-flex items-center gap-1.5 rounded-[4px] py-1 px-2.5 text-xs font-medium text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
                     >
-                      <Coffee className="h-3.5 w-3.5 text-noor-600 dark:text-noor-400" />
+                      <Coffee className="h-3 w-3 text-muted" />
                       <span>Support Dhikrly</span>
                     </a>
 
                     <Link
                       href="/settings"
                       onClick={() => setDesktopDropdownOpen(false)}
-                      className="text-xs font-semibold text-dhikr-700 dark:text-dhikr-400 hover:underline"
+                      className="text-xs font-semibold text-primary hover:underline"
                     >
                       Settings & Profile →
                     </Link>
@@ -499,19 +476,19 @@ export default function AppShell({
           </nav>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/download"
               aria-label="Download Apps & PWA"
               title="Get Dhikrly on iOS, Android, macOS or PWA"
-              className={`flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--app-line)] px-3 text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2.5 text-xs font-medium cursor-pointer btn-interactive group ${
                 active === 'download'
-                  ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200'
+                  ? 'bg-surface text-ink border-border shadow-2xs'
                   : muted
               }`}
             >
               <Smartphone
-                className="h-3.5 w-3.5 text-primary"
+                className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform duration-200"
                 aria-hidden="true"
               />
               <span className="hidden xl:inline">Get App</span>
@@ -521,55 +498,26 @@ export default function AppShell({
               href="/settings"
               aria-label="Settings and Profile"
               title="Settings & Profile"
-              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2 text-xs font-medium cursor-pointer btn-interactive group ${
                 active === 'settings'
-                  ? 'bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/15 dark:text-dhikr-200 border-primary/40'
+                  ? 'bg-surface text-ink border-border shadow-2xs'
                   : muted
               }`}
             >
-              <div className="relative flex items-center justify-center">
-                {profile.avatarUrl ? (
-                  <>
-                    <img
-                      src={profile.avatarUrl}
-                      alt="Profile"
-                      className="h-8 w-8 rounded-full object-cover ring-1 ring-border"
-                      referrerPolicy="no-referrer"
-                      onError={(e) => {
-                        const img = e.currentTarget;
-                        img.style.display = 'none';
-                        const fallback = img.nextElementSibling as HTMLElement | null;
-                        if (fallback) fallback.style.display = 'flex';
-                      }}
-                    />
-                    <div
-                      style={{ display: 'none' }}
-                      className="h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25"
-                    >
-                      {profile.initials}
-                    </div>
-                  </>
-                ) : profile.displayName ? (
-                  <div className="h-6 w-6 flex items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25">
-                    {profile.initials}
-                  </div>
-                ) : (
-                  <UserRound className="h-4 w-4" aria-hidden="true" />
-                )}
-              </div>
+              <UserRound className="h-3.5 w-3.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
             </Link>
 
             <button
               type="button"
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--app-line)] text-xs font-bold transition-all hover:bg-dhikr-500/10 cursor-pointer ${muted}`}
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2 text-xs font-medium cursor-pointer btn-interactive group ${muted}`}
               onClick={onToggleDark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {dark ? (
-                <Sun className="h-4 w-4" aria-hidden="true" />
+                <Sun className="h-3.5 w-3.5 group-hover:rotate-45 transition-transform duration-300" aria-hidden="true" />
               ) : (
-                <Moon className="h-4 w-4" aria-hidden="true" />
+                <Moon className="h-3.5 w-3.5 group-hover:-rotate-12 transition-transform duration-300" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -577,94 +525,51 @@ export default function AppShell({
       </header>
 
       {/* ── Main Content Area ── */}
-      <main className="min-h-dvh min-w-0 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
+      <main className="min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
         {/* Mobile Top Header (Visible on screens < 768px: md:hidden) */}
-        <div className="sticky top-0 z-30 flex min-h-[4.25rem] items-center border-b border-[var(--app-line)] bg-[var(--app-bg)]/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-xl md:hidden">
-          <div className="mx-auto flex h-full w-full items-center justify-between">
+        <div className="sticky top-0 z-30 flex min-h-14 items-center border-b border-border bg-canvas/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-xl md:hidden">
+          <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 no-underline"
+              className="inline-flex items-center gap-2 no-underline"
               aria-label="Dhikrly home"
             >
               <span
-                className="grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-br from-dhikr-700 to-dhikr-900 text-lg font-bold text-white shadow-sm dark:from-dhikr-400 dark:to-dhikr-600 dark:text-dhikr-950"
+                className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs"
                 aria-hidden="true"
               >
                 ذ
               </span>
-              <span className="text-lg font-extrabold tracking-tight text-[var(--app-ink)] font-display">
-                Dhikrly
+              <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
+                dhikrly
               </span>
             </Link>
 
-            <div className="flex items-center gap-2">
-              {/* Profile & Settings in Mobile Header */}
-              <Link
-                href="/settings"
-                className={`relative grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-sakinah-500 hover:text-sakinah-900 dark:hover:text-sakinah-100 shadow-xs cursor-pointer ${
-                  active === 'settings'
-                    ? 'border-primary/40 bg-primary/10 text-primary'
-                    : ''
-                }`}
-                aria-label="Settings and Profile"
-                title="Settings & Profile"
-              >
-                <div className="relative flex items-center justify-center">
-                  {profile.avatarUrl ? (
-                    <>
-                      <img
-                        src={profile.avatarUrl}
-                        alt="Profile"
-                        className="h-6 w-6 rounded-full object-cover ring-1 ring-border"
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          const img = e.currentTarget;
-                          img.style.display = 'none';
-                          const fallback = img.nextElementSibling as HTMLElement | null;
-                          if (fallback) fallback.style.display = 'flex';
-                        }}
-                      />
-                      <div
-                        style={{ display: 'none' }}
-                        className="h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25"
-                      >
-                        {profile.initials}
-                      </div>
-                    </>
-                  ) : profile.displayName ? (
-                    <div className="h-6 w-6 flex items-center justify-center rounded-full text-[10px] font-bold bg-primary/15 text-primary border border-primary/25">
-                      {profile.initials}
-                    </div>
-                  ) : (
-                    <UserRound className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </div>
-              </Link>
-
+            <div className="flex items-center gap-1.5">
               {/* Download Link in Mobile Header */}
               <Link
                 href="/download"
-                className="grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-sakinah-500 hover:text-sakinah-900 dark:hover:text-sakinah-100 shadow-xs cursor-pointer"
+                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
                 aria-label="Download app & install PWA"
                 title="Get App"
               >
-                <Smartphone className="h-4 w-4 text-primary" />
+                <Smartphone className="h-3.5 w-3.5 text-primary" />
               </Link>
 
               {/* Quick Search in Mobile Header */}
               <button
                 type="button"
                 onClick={() => setShowCommandPalette(true)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-sakinah-500 hover:text-sakinah-900 dark:hover:text-sakinah-100 shadow-xs"
+                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-ink shadow-2xs"
                 aria-label="Open search command palette"
                 title="Search"
               >
-                <Search className="h-4 w-4" />
+                <Search className="h-3.5 w-3.5" />
               </button>
 
               <button
                 type="button"
-                className="grid h-9 w-9 place-items-center rounded-full border border-[var(--app-line)] bg-[var(--app-surface)] text-dhikr-800 dark:text-dhikr-200 shadow-xs cursor-pointer"
+                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-ink shadow-2xs"
                 onClick={onToggleDark}
                 aria-label={
                   dark ? 'Use light appearance' : 'Use dark appearance'
@@ -672,9 +577,9 @@ export default function AppShell({
                 title={dark ? 'Use light appearance' : 'Use dark appearance'}
               >
                 {dark ? (
-                  <Sun className="h-4 w-4" aria-hidden="true" />
+                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  <Moon className="h-4 w-4" aria-hidden="true" />
+                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -686,7 +591,7 @@ export default function AppShell({
 
       {/* ── Mobile Floating Bottom Dock (Screens < 768px: md:hidden) ── */}
       <nav
-        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 grid grid-cols-5 gap-1 rounded-3xl border p-1.5 shadow-2xl backdrop-blur-2xl md:hidden ${surface}`}
+        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md grid grid-cols-5 gap-1 rounded-[8px] border border-border bg-surface/95 p-1 shadow-lg backdrop-blur-xl md:hidden ${surface}`}
         aria-label="Main mobile navigation"
       >
         {mainNavItems.map((item) => {
@@ -698,13 +603,13 @@ export default function AppShell({
               key={item.href}
               href={item.href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-bold no-underline transition-all ${
+              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[4px] text-[10px] font-medium no-underline transition-all ${
                 isCurrent
-                  ? 'bg-primary/15 text-primary shadow-xs'
+                  ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
                   : 'text-muted hover:text-ink'
               }`}
             >
-              <item.Icon className="h-4 w-4" aria-hidden="true" />
+              <item.Icon className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           );
@@ -714,15 +619,15 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => setShowMoreMenu(true)}
-          className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-2xl text-[10px] font-bold transition-all cursor-pointer ${
+          className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[4px] text-[10px] font-medium transition-all cursor-pointer ${
             isDropdownActive
-              ? 'bg-primary/15 text-primary shadow-xs'
+              ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
               : 'text-muted hover:text-ink'
           }`}
           aria-expanded={showMoreMenu}
           aria-label="More Dhikrly pages"
         >
-          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+          <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
           <span>More</span>
         </button>
       </nav>
@@ -735,11 +640,11 @@ export default function AppShell({
             onClick={() => setShowMoreMenu(false)}
             aria-hidden="true"
           />
-          <div className="relative z-10 max-h-[85dvh] overflow-y-auto rounded-t-3xl border-t border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-2xl">
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-sakinah-300 dark:bg-sakinah-700" />
+          <div className="relative z-10 max-h-[85dvh] overflow-y-auto rounded-t-[8px] border-t border-border bg-surface p-5 shadow-2xl">
+            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h3 className="text-sm font-extrabold text-[var(--app-ink)] font-display">
                   Explore Dhikrly
                 </h3>
                 <p className="text-xs text-[var(--app-muted)]">
@@ -749,20 +654,20 @@ export default function AppShell({
               <button
                 type="button"
                 onClick={() => setShowMoreMenu(false)}
-                className="grid h-8 w-8 place-items-center rounded-full border border-[var(--app-line)] text-sakinah-500 hover:text-sakinah-900 dark:hover:text-sakinah-100"
+                className="grid h-7 w-7 place-items-center rounded-[4px] border border-border text-muted hover:text-ink"
                 aria-label="Close menu"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div className="space-y-4">
               {HUB_CATEGORIES.map((cat) => (
                 <div key={cat.title}>
-                  <h4 className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-sakinah-400">
+                  <h4 className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-muted">
                     {cat.title}
                   </h4>
-                  <div className="grid gap-2">
+                  <div className="grid gap-1.5">
                     {cat.items.map((item) => {
                       const isCurrent =
                         active === item.section ||
@@ -774,20 +679,20 @@ export default function AppShell({
                           key={item.href}
                           href={item.href}
                           onClick={() => setShowMoreMenu(false)}
-                          className={`flex items-center gap-3.5 rounded-2xl border p-3 no-underline transition-all ${
+                          className={`flex items-center gap-3 rounded-[4px] border p-2.5 no-underline transition-all ${
                             isCurrent
-                              ? 'border-dhikr-500/40 bg-dhikr-500/10 text-dhikr-900 dark:text-dhikr-200'
-                              : 'border-[var(--app-line)] bg-black/5 hover:bg-dhikr-500/5 dark:bg-white/[0.03]'
+                              ? 'border-primary/40 bg-primary/10 text-primary font-medium'
+                              : 'border-border bg-surface hover:bg-surface-hover text-ink'
                           }`}
                         >
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-dhikr-50 text-dhikr-800 dark:bg-dhikr-500/20 dark:text-dhikr-200">
-                            <item.Icon className="h-5 w-5" />
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-surface-hover text-muted border border-border/60">
+                            <item.Icon className="h-4 w-4" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <span className="block text-sm font-bold text-[var(--app-ink)]">
+                            <span className="block text-xs font-bold text-ink">
                               {item.label}
                             </span>
-                            <span className="block text-xs text-[var(--app-muted)] truncate">
+                            <span className="block text-[10px] text-muted truncate">
                               {item.desc}
                             </span>
                           </div>
@@ -799,14 +704,14 @@ export default function AppShell({
               ))}
             </div>
 
-            <div className="mt-5 pt-3 border-t border-[var(--app-line)]">
+            <div className="mt-5 pt-3 border-t border-border">
               <a
                 href="https://buymeacoffee.com/nazrulislambhat"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full rounded-2xl py-3 px-4 text-xs font-bold text-noor-950 bg-noor-400/25 hover:bg-noor-400/40 dark:bg-noor-400/15 dark:text-noor-200 transition-colors shadow-xs no-underline"
+                className="flex items-center justify-center gap-2 w-full rounded-[4px] py-2.5 px-4 text-xs font-medium text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
               >
-                <Coffee className="h-4 w-4 text-noor-600 dark:text-noor-400" />
+                <Coffee className="h-4 w-4 text-muted" />
                 <span>Support Dhikrly</span>
               </a>
             </div>
