@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Volume2, X, BookOpen } from 'lucide-react';
 import { playWordAudio, type QuranWord } from '@/lib/quranWbw';
 
@@ -21,6 +21,17 @@ export default function QuranWordModal({
 }: QuranWordModalProps) {
   const [isPlaying, setIsPlaying] = useState(false);
 
+  useEffect(() => {
+    if (!word) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [word, onClose]);
+
   if (!word) return null;
 
   const handlePlay = () => {
@@ -34,6 +45,9 @@ export default function QuranWordModal({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Word analysis"
       className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

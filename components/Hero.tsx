@@ -219,7 +219,7 @@ export default function Hero() {
           <div className="lg:col-span-7 space-y-6 text-center sm:text-left">
             <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1 text-xs font-mono font-semibold text-muted shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-[#08A045] animate-pulse" />
-              <span>v2.4.4 · HIGH-PRECISION STANDALONE RUNTIME</span>
+              <span>v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME</span>
             </div>
 
             <ScrollRevealText

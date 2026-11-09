@@ -275,7 +275,7 @@ export default function LandingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
               </div>
               <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4.4 — Native Interactive Preview
+                Dhikrly 2.4.5 — Native Interactive Preview
               </span>
               <Link
                 href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}

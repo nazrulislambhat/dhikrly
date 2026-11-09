@@ -6,12 +6,15 @@ import {
   BookOpen,
   BookOpenText,
   Bookmark,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Crown,
+  Download,
   Eye,
   EyeOff,
   Headphones,
+  List,
   Pause,
   Play,
   Plus,
@@ -19,11 +22,22 @@ import {
   Settings2,
   SkipBack,
   SkipForward,
+  WifiOff,
 } from 'lucide-react';
+import surahsData from '@/data/surahs.json';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
+import QuranOfflineModal from '@/components/QuranOfflineModal';
+import {
+  getSurahTextFromIDB,
+  getCachedAudioBlobUrl,
+  getCachedReciterCatalog,
+  getMushafPageFromOfflinePacks,
+  isSurahOfflineReady,
+  offlineDownloadManager,
+} from '@/lib/offlineQuran';
 import { AyahReaderSkeleton, MushafPageSkeleton } from '@/components/Skeleton';
 import {
   updateMediaMetadata,
@@ -39,6 +53,7 @@ import {
   DEFAULT_QURAN_SETTINGS,
   DEFAULT_QURAN_DAILY_GOAL,
   DEFAULT_RECITERS,
+  isOfflineQuranEnabled,
   QURAN_BOOKMARK_KEY,
   QURAN_BOOKMARKS_KEY,
   QURAN_CACHE_KEY,
@@ -53,6 +68,17 @@ import {
   type QuranSurah,
   type QuranVerse,
 } from '@/lib/quran';
+
+const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
+
+const DEFAULT_OFFLINE_TRANSLATION_EDITION: QuranEdition = {
+  identifier: 'en.sahih',
+  name: 'Saheeh International',
+  englishName: 'Saheeh International',
+  language: 'en',
+  type: 'translation',
+  format: 'text',
+};
 
 interface ChapterCache {
   surah: QuranSurah;
@@ -172,19 +198,27 @@ export default function QuranPage() {
       viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
     };
   });
-  const [surahs, setSurahs] = useState<QuranSurah[]>([]);
-  const [languages, setLanguages] = useState<string[]>([]);
-  const [translations, setTranslations] = useState<QuranEdition[]>([]);
+  const [surahs, setSurahs] = useState<QuranSurah[]>(surahsData as QuranSurah[]);
+  const [languages, setLanguages] = useState<string[]>(['en']);
+  const [translations, setTranslations] = useState<QuranEdition[]>([
+    DEFAULT_OFFLINE_TRANSLATION_EDITION,
+  ]);
   const [reciters, setReciters] = useState<QuranEdition[]>(DEFAULT_RECITERS);
-  const [translationsLanguage, setTranslationsLanguage] = useState<string | null>(null);
+  const [translationsLanguage, setTranslationsLanguage] = useState<string | null>('en');
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
+  const [isOfflineNetwork, setIsOfflineNetwork] = useState(false);
   const [chapter, setChapter] = useState<ChapterCache | null>(null);
   const [mounted, setMounted] = useState(false);
   const [chapterLoading, setChapterLoading] = useState(false);
   const [chapterError, setChapterError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const [offlineModalOpen, setOfflineModalOpen] = useState(false);
+  const [surahIndexOpen, setSurahIndexOpen] = useState(false);
+  const [surahIndexQuery, setSurahIndexQuery] = useState('');
+  const [downloadedSurahs, setDownloadedSurahs] = useState<Set<number>>(new Set());
+  const [isCurrentOffline, setIsCurrentOffline] = useState(false);
   const [bookmarks, setBookmarks] = useState<QuranBookmark[]>([]);
   const [progress, setProgress] = useState<QuranReadingProgress>({
     lastRead: null,
@@ -212,6 +246,8 @@ export default function QuranPage() {
   const touchStartY = useRef<number | null>(null);
   const touchStartTime = useRef<number>(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const activeBlobUrlRef = useRef<string | null>(null);
+  const playRequestIdRef = useRef(0);
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const settingsCloseButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -233,6 +269,89 @@ export default function QuranPage() {
   const [rangeLoopTarget, setRangeLoopTarget] = useState<number>(3);
   const [currentRangeLoop, setCurrentRangeLoop] = useState<number>(1);
   const [repeatModalOpen, setRepeatModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!OFFLINE_QURAN_ENABLED) {
+      setIsCurrentOffline(false);
+      setDownloadedSurahs(new Set());
+      return;
+    }
+
+    const unsubscribe = offlineDownloadManager.subscribe((snap) => {
+      const nextDownloaded = new Set<number>();
+      for (const manifest of Object.values(snap.manifests)) {
+        if (manifest.reciterId === settings.reciter && manifest.complete) {
+          nextDownloaded.add(manifest.surahNumber);
+        }
+      }
+      if (isSurahOfflineReady(settings.surah, settings.reciter)) {
+        nextDownloaded.add(settings.surah);
+      }
+
+      setDownloadedSurahs((prev) => {
+        if (prev.size === nextDownloaded.size) {
+          let identical = true;
+          for (const num of nextDownloaded) {
+            if (!prev.has(num)) {
+              identical = false;
+              break;
+            }
+          }
+          if (identical) return prev;
+        }
+        return nextDownloaded;
+      });
+      const currentReady = nextDownloaded.has(settings.surah);
+      setIsCurrentOffline((prev) => (prev === currentReady ? prev : currentReady));
+
+      if (snap.reciterCatalog.length > 0) {
+        setReciters((prev) => {
+          const prevById = new Map<string, QuranEdition>();
+          for (const item of prev) prevById.set(item.identifier, item);
+
+          let hasNewOrChanged = false;
+          for (const item of snap.reciterCatalog) {
+            const existing = prevById.get(item.identifier);
+            if (!existing || existing.englishName !== item.englishName || existing.name !== item.name) {
+              hasNewOrChanged = true;
+              break;
+            }
+          }
+          if (!hasNewOrChanged) return prev;
+
+          const map = new Map<string, QuranEdition>(prevById);
+          for (const item of snap.reciterCatalog) {
+            if (!map.has(item.identifier)) {
+              map.set(item.identifier, item);
+            }
+          }
+          return Array.from(map.values());
+        });
+      }
+    });
+
+    const handleOnlineChange = () => {
+      setIsOfflineNetwork(typeof navigator !== 'undefined' && !navigator.onLine);
+    };
+    handleOnlineChange();
+    window.addEventListener('online', handleOnlineChange);
+    window.addEventListener('offline', handleOnlineChange);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('online', handleOnlineChange);
+      window.removeEventListener('offline', handleOnlineChange);
+    };
+  }, [settings.surah, settings.reciter]);
+
+  useEffect(() => {
+    return () => {
+      if (activeBlobUrlRef.current) {
+        URL.revokeObjectURL(activeBlobUrlRef.current);
+        activeBlobUrlRef.current = null;
+      }
+    };
+  }, []);
 
   const visibleChapter =
     chapter?.surah?.number === settings.surah &&
@@ -312,6 +431,17 @@ export default function QuranPage() {
     async function loadCatalog() {
       setCatalogLoading(true);
       setCatalogError('');
+      const cachedReciters = await getCachedReciterCatalog().catch(() => DEFAULT_RECITERS);
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        if (!cancelled) {
+          setSurahs(surahsData as QuranSurah[]);
+          setLanguages(['en']);
+          setReciters(cachedReciters.length > 0 ? cachedReciters : DEFAULT_RECITERS);
+          setIsOfflineNetwork(true);
+          setCatalogLoading(false);
+        }
+        return;
+      }
       try {
         const [surahData, languageData, reciterData] = await Promise.all([
           fetchQuran<QuranSurah[]>('resource=surahs'),
@@ -319,9 +449,11 @@ export default function QuranPage() {
           fetchQuran<QuranEdition[]>('resource=reciters'),
         ]);
         if (cancelled) return;
-        setSurahs(surahData);
-        setLanguages(languageData);
-        setReciters(reciterData.length > 0 ? reciterData : DEFAULT_RECITERS);
+        setIsOfflineNetwork(false);
+        setSurahs(surahData.length > 0 ? surahData : (surahsData as QuranSurah[]));
+        setLanguages(languageData.length > 0 ? languageData : ['en']);
+        const mergedReciters = reciterData.length > 0 ? reciterData : cachedReciters;
+        setReciters(mergedReciters);
         setSettings((current) => ({
           ...current,
           surah:
@@ -331,16 +463,19 @@ export default function QuranPage() {
           language: languageData.includes(current.language)
             ? current.language
             : 'en',
-          reciter: reciterData.some((item) => item.identifier === current.reciter)
+          reciter: mergedReciters.some((item) => item.identifier === current.reciter)
             ? current.reciter
-            : (reciterData[0]?.identifier ?? DEFAULT_RECITERS[0].identifier),
+            : (mergedReciters[0]?.identifier ?? DEFAULT_RECITERS[0].identifier),
         }));
       } catch (error) {
-        console.error('Could not load Quran reader options:', error);
+        console.warn('Offline/network fallback for Quran catalog:', error);
         if (!cancelled) {
-          setCatalogError(
-            error instanceof Error ? error.message : 'Could not load Quran reader options.',
-          );
+          setSurahs(surahsData as QuranSurah[]);
+          setLanguages(['en']);
+          setReciters(cachedReciters.length > 0 ? cachedReciters : DEFAULT_RECITERS);
+          setIsOfflineNetwork(typeof navigator !== 'undefined' && !navigator.onLine);
+          // Only show catalogError if we have no surahs fallback (should never happen since bundled)
+          setCatalogError('');
         }
       } finally {
         if (!cancelled) setCatalogLoading(false);
@@ -355,6 +490,19 @@ export default function QuranPage() {
   useEffect(() => {
     if (catalogLoading || !languages.includes(settings.language)) return;
     const controller = new AbortController();
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setTranslations([
+        settings.translation
+          ? {
+              ...DEFAULT_OFFLINE_TRANSLATION_EDITION,
+              identifier: settings.translation,
+            }
+          : DEFAULT_OFFLINE_TRANSLATION_EDITION,
+      ]);
+      setTranslationsLanguage(settings.language);
+      return;
+    }
+
     setTranslationsLanguage(null);
     setTranslations([]);
     async function loadTranslations() {
@@ -378,25 +526,44 @@ export default function QuranPage() {
         );
       } catch (error) {
         if (controller.signal.aborted) return;
-        console.error('Could not load Quran translations:', error);
+        console.warn('Could not load Quran translations, using offline fallback:', error);
+        setTranslations([
+          settings.translation
+            ? {
+                ...DEFAULT_OFFLINE_TRANSLATION_EDITION,
+                identifier: settings.translation,
+              }
+            : DEFAULT_OFFLINE_TRANSLATION_EDITION,
+        ]);
         setTranslationsLanguage(settings.language);
-        setChapterError(
-          error instanceof Error ? error.message : 'Could not load translations.',
-        );
       }
     }
     void loadTranslations();
     return () => controller.abort();
   }, [catalogLoading, languages, settings.language]);
 
+  const hasSelectedTranslation = useMemo(
+    () => translations.some((edition) => edition.identifier === settings.translation),
+    [translations, settings.translation],
+  );
+  const hasSelectedReciter = useMemo(
+    () => reciters.some((edition) => edition.identifier === settings.reciter),
+    [reciters, settings.reciter],
+  );
+  const hasSurahsCatalog = surahs.length > 0;
+  const surahsRef = useRef(surahs);
+  useEffect(() => {
+    surahsRef.current = surahs;
+  }, [surahs]);
+
   useEffect(() => {
     if (
       catalogLoading ||
       catalogError ||
-      !surahs.length ||
+      !hasSurahsCatalog ||
       translationsLanguage !== settings.language ||
-      !translations.some((edition) => edition.identifier === settings.translation) ||
-      !reciters.some((edition) => edition.identifier === settings.reciter)
+      !hasSelectedTranslation ||
+      !hasSelectedReciter
     ) {
       return;
     }
@@ -406,9 +573,53 @@ export default function QuranPage() {
     setChapterError('');
     setAudioError('');
     async function loadChapter() {
+      let hasOfflineChapter = false;
+
+      // 1. Instant offline resolution from IndexedDB (0ms latency)
       try {
+        const idbData = await getSurahTextFromIDB(settings.surah, settings.reciter);
+        if (idbData && idbData.verses && idbData.verses.length > 0) {
+          hasOfflineChapter = true;
+          const offlineChapter: ChapterCache = {
+            surah: idbData.surah,
+            translation: settings.translation,
+            reciter: settings.reciter,
+            arabicScript: 'indopak',
+            verses: idbData.verses,
+          };
+          setChapter(offlineChapter);
+          setChapterLoading(false);
+          if (idbData.verses[0]?.page && (settings.viewMode !== 'mushaf' || pendingSurahJump.current)) {
+            setMushafPageNumber(idbData.verses[0].page);
+            pendingSurahJump.current = false;
+          }
+          if (typeof navigator !== 'undefined' && !navigator.onLine) {
+            return;
+          }
+        }
+      } catch {
+        // continue to network attempt
+      }
+
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const cached = load<ChapterCache | null>(QURAN_CACHE_KEY, null);
+        if (
+          cached?.surah?.number === settings.surah &&
+          cached.translation === settings.translation &&
+          cached.reciter === settings.reciter
+        ) {
+          setChapter(cached);
+        } else if (!hasOfflineChapter) {
+          setChapterError('You are offline and this Surah has not been downloaded yet.');
+        }
+        setChapterLoading(false);
+        return;
+      }
+
+      try {
+        const includeTranslitParam = settings.showTransliteration ? '&includeTransliteration=true' : '';
         const editions = await fetchQuran<QuranEditionSurah[]>(
-          `resource=chapter&number=${settings.surah}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}`,
+          `resource=chapter&number=${settings.surah}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}${includeTranslitParam}`,
           controller.signal,
         );
         const arabic = editions.find((item) => item.edition.identifier === 'quran-uthmani');
@@ -418,16 +629,20 @@ export default function QuranPage() {
         const recitation = editions.find(
           (item) => item.edition.identifier === settings.reciter,
         );
+        const translitEdition = editions.find(
+          (item) => item.edition.identifier === 'en.transliteration',
+        );
         if (!arabic || !translated || !recitation) {
           throw new Error('The selected Quran text, translation, or recitation is unavailable.');
         }
 
-        const activeSurah = surahs.find((item) => item.number === settings.surah);
+        const activeSurah = surahsRef.current.find((item) => item.number === settings.surah);
         if (!activeSurah) throw new Error('This surah is not in the Quran catalogue.');
         const verses = arabic.ayahs.map((ayah, index) => ({
           number: ayah.numberInSurah,
           arabic: ayah.text,
           translation: translated.ayahs[index]?.text ?? '',
+          transliteration: translitEdition?.ayahs[index]?.text,
           audio: recitation.ayahs[index]?.audio,
           page: ayah.page,
           surahNumber: settings.surah,
@@ -435,11 +650,11 @@ export default function QuranPage() {
           surahArabicName: activeSurah.name,
           globalNumber: ayah.number,
         }));
-        const loadedChapter = {
+        const loadedChapter: ChapterCache = {
           surah: activeSurah,
           translation: settings.translation,
           reciter: settings.reciter,
-          arabicScript: 'indopak' as const,
+          arabicScript: 'indopak',
           verses,
         };
         setChapter(loadedChapter);
@@ -452,7 +667,32 @@ export default function QuranPage() {
         }
       } catch (error) {
         if (controller.signal.aborted) return;
-        console.error('Could not load the selected Quran surah:', error);
+        console.warn('Could not load the selected Quran surah from network:', error);
+
+        if (hasOfflineChapter) {
+          setChapterError('');
+          return;
+        }
+
+        // Fall back to offline IndexedDB package if network is unreachable
+        try {
+          const idbData = await getSurahTextFromIDB(settings.surah, settings.reciter);
+          if (idbData && idbData.verses && idbData.verses.length > 0) {
+            const offlineChapter: ChapterCache = {
+              surah: idbData.surah,
+              translation: settings.translation,
+              reciter: settings.reciter,
+              arabicScript: 'indopak',
+              verses: idbData.verses,
+            };
+            setChapter(offlineChapter);
+            setChapterError('');
+            return;
+          }
+        } catch {
+          // continue to localStorage fallback
+        }
+
         const cached = load<ChapterCache | null>(QURAN_CACHE_KEY, null);
         if (
           cached?.surah?.number === settings.surah &&
@@ -476,13 +716,14 @@ export default function QuranPage() {
   }, [
     catalogError,
     catalogLoading,
-    reciters,
+    hasSelectedReciter,
+    hasSelectedTranslation,
+    hasSurahsCatalog,
     settings.language,
     settings.reciter,
+    settings.showTransliteration,
     settings.surah,
     settings.translation,
-    surahs,
-    translations,
     translationsLanguage,
   ]);
 
@@ -493,6 +734,23 @@ export default function QuranPage() {
     setMushafPageError('');
 
     async function loadMushafPage() {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const offlinePageVerses = await getMushafPageFromOfflinePacks(
+          mushafPageNumber,
+          settings.reciter,
+        ).catch(() => []);
+        if (offlinePageVerses.length > 0) {
+          setMushafPage({
+            page: mushafPageNumber,
+            translation: settings.translation,
+            reciter: settings.reciter,
+            verses: offlinePageVerses,
+          });
+          setMushafPageLoading(false);
+          return;
+        }
+      }
+
       try {
         const pageData = await fetchQuran<MushafPageResponse>(
           `resource=page&number=${mushafPageNumber}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}`,
@@ -548,7 +806,21 @@ export default function QuranPage() {
         }
       } catch (error) {
         if (controller.signal.aborted) return;
-        console.error('Could not load the selected Mushaf page:', error);
+        const offlinePageVerses = await getMushafPageFromOfflinePacks(
+          mushafPageNumber,
+          settings.reciter,
+        ).catch(() => []);
+        if (offlinePageVerses.length > 0) {
+          setMushafPage({
+            page: mushafPageNumber,
+            translation: settings.translation,
+            reciter: settings.reciter,
+            verses: offlinePageVerses,
+          });
+          setMushafPageError('');
+          return;
+        }
+        console.warn('Could not load the selected Mushaf page:', error);
         setMushafPageError(
           error instanceof Error ? error.message : 'Could not load this Mushaf page.',
         );
@@ -584,10 +856,15 @@ export default function QuranPage() {
         setMediaPlaybackState('playing');
       })
       .catch((error: unknown) => {
-        console.error('Quran recitation could not be played:', error);
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.warn('Quran recitation could not be played:', error);
         setShouldPlay(false);
         setMediaPlaybackState('none');
-        setAudioError('Audio could not be played. Check your connection and try again.');
+        if (typeof navigator !== 'undefined' && !navigator.onLine && !activeAudio.startsWith('blob:')) {
+          setAudioError('Offline audio for this Surah is not downloaded yet. Open Offline Packages to download.');
+        } else {
+          setAudioError('Audio could not be played. Check your connection and try again.');
+        }
       });
 
     const surahInfo = surahs.find((s) => s.number === activeSurah) || visibleChapter?.surah;
@@ -745,9 +1022,24 @@ export default function QuranPage() {
     [languages],
   );
 
-  const stopPlayback = () => {
+  const revokeActiveBlobUrl = useCallback(() => {
+    if (activeBlobUrlRef.current) {
+      URL.revokeObjectURL(activeBlobUrlRef.current);
+      activeBlobUrlRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      revokeActiveBlobUrl();
+    };
+  }, [revokeActiveBlobUrl]);
+
+  const stopPlayback = useCallback(() => {
+    playRequestIdRef.current += 1;
     audioRef.current?.pause();
     stopBackgroundAudioKeepAlive();
+    revokeActiveBlobUrl();
     setMediaPlaybackState('none');
     setActiveAudio('');
     setActiveAyah(null);
@@ -755,7 +1047,7 @@ export default function QuranPage() {
     setShouldPlay(false);
     setContinuousSurah(false);
     setPendingPagePlayback(false);
-  };
+  }, [revokeActiveBlobUrl]);
 
   const playVerse = useCallback((verse: QuranVerse, continuous = settings.playbackMode === 'surah') => {
     if (!verse.audio) {
@@ -774,11 +1066,25 @@ export default function QuranPage() {
     setAudioError('');
     setActiveAyah(verse.number);
     setActiveSurah(verseSurah);
-    setActiveAudio(verse.audio);
-    setShouldPlay(true);
-    setContinuousSurah(continuous);
-    recordRead({ surah: verseSurah, ayah: verse.number });
-  }, [activeAyah, activeSurah, recordRead, settings.playbackMode, settings.surah, shouldPlay]);
+
+    const requestId = ++playRequestIdRef.current;
+    const audioSrc = verse.audio;
+    // Prefer local CacheStorage copy first, fall back cleanly to network stream
+    void getCachedAudioBlobUrl(audioSrc).then((cachedBlobUrl) => {
+      if (playRequestIdRef.current !== requestId) {
+        if (cachedBlobUrl) URL.revokeObjectURL(cachedBlobUrl);
+        return;
+      }
+      revokeActiveBlobUrl();
+      if (cachedBlobUrl) {
+        activeBlobUrlRef.current = cachedBlobUrl;
+      }
+      setActiveAudio(cachedBlobUrl || audioSrc);
+      setShouldPlay(true);
+      setContinuousSurah(continuous);
+      recordRead({ surah: verseSurah, ayah: verse.number });
+    });
+  }, [activeAyah, activeSurah, recordRead, revokeActiveBlobUrl, settings.playbackMode, settings.surah, shouldPlay]);
 
   useEffect(() => {
     if (settings.viewMode !== 'mushaf' || !pendingPagePlayback || mushafPageLoading) return;
@@ -905,7 +1211,7 @@ export default function QuranPage() {
       },
       onStop: stopPlayback,
     });
-  }, [activeAudio, playbackVerseIndex, playbackVerses, playVerse]);
+  }, [activeAudio, playbackVerseIndex, playbackVerses, playVerse, stopPlayback]);
 
   useEffect(() => {
     if (!shouldPlay) return;
@@ -1275,6 +1581,19 @@ export default function QuranPage() {
     stopPlayback();
   };
 
+  const handleCloseOfflineModal = useCallback(() => {
+    setOfflineModalOpen(false);
+  }, []);
+
+  const handleSurahSelectFromOffline = useCallback(
+    (surahNumber: number) => {
+      pendingSurahJump.current = true;
+      updateSetting('surah', surahNumber);
+      stopPlayback();
+    },
+    [stopPlayback, updateSetting],
+  );
+
   const card = dark
     ? 'border-white/[0.08] bg-white/[0.04]'
     : 'border-stone-200 bg-white shadow-sm';
@@ -1297,7 +1616,7 @@ export default function QuranPage() {
             <div className="min-w-0">
               <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
                 <BookOpen className="h-3.5 w-3.5" />
-                <span>THE NOBLE QUR'AN · القُرْآن الكَرِيم</span>
+                <span>THE NOBLE QUR&rsquo;AN · القُرْآن الكَرِيم</span>
               </div>
               <h1 className={`scroll-reveal scroll-delay-1 mt-0.5 truncate font-ui text-2xl font-bold tracking-[-0.045em] sm:text-3xl ${dark ? 'text-stone-900 dark:text-stone-100' : 'text-stone-900'}`}>
                 {currentSurah?.englishName ?? 'Read & listen'}
@@ -1309,6 +1628,26 @@ export default function QuranPage() {
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              {OFFLINE_QURAN_ENABLED && (
+                <button
+                  type="button"
+                  onClick={() => setOfflineModalOpen(true)}
+                  data-testid="quran-offline-header-btn"
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-[4px] border px-3 text-xs font-semibold shrink-0 cursor-pointer btn-interactive transition-colors ${
+                    isCurrentOffline
+                      ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
+                      : card
+                  }`}
+                  title={isCurrentOffline ? 'Surah available offline (Text + Audio)' : 'Download Surahs & Audio offline'}
+                  aria-label="Offline Quran Packages"
+                >
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span className="hidden sm:inline">Offline</span>
+                  {isCurrentOffline && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-700 dark:bg-emerald-400" />
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setTrackerOpen(true)}
@@ -1384,6 +1723,15 @@ export default function QuranPage() {
             </div>
           </section>
 
+          {isOfflineNetwork && (
+            <div role="status" className="mb-4 flex items-center gap-2 rounded-2xl border border-[#DDB771]/40 bg-[#DDB771]/10 px-4 py-2.5 text-xs font-medium text-ink">
+              <WifiOff className="h-4 w-4 shrink-0 text-amber-700 dark:text-[#DDB771]" aria-hidden="true" />
+              <span>
+                Offline mode active. Downloaded Surahs, translations, and cached audio play directly from device storage.
+              </span>
+            </div>
+          )}
+
           {catalogError && (
             <div role="alert" className="mb-5 rounded-2xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-500">
               {catalogError}
@@ -1392,43 +1740,141 @@ export default function QuranPage() {
 
           <div className="min-w-0">
             <section className="min-w-0" aria-label="Quran reader">
-              <div className={`mb-4 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 rounded-2xl border p-3 ${card}`}>
-                <label className="sr-only" htmlFor="surah-select">Choose a surah</label>
-                <select
-                  id="surah-select"
-                  className={selectClass}
-                  value={settings.surah}
-                  onChange={(event) => {
-                    pendingSurahJump.current = true;
-                    updateSetting('surah', Number(event.target.value));
-                    stopPlayback();
-                  }}
-                  disabled={catalogLoading || surahs.length === 0}
-                >
-                  {surahs.map((surah) => (
-                    <option className="bg-surface text-ink" key={surah.number} value={surah.number}>
-                      {surah.number}. {surah.englishName} · {surah.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  aria-label="Previous surah"
-                  className={`h-11 w-11 rounded-xl border text-lg ${card} disabled:opacity-40`}
-                  onClick={() => moveSurah(-1)}
-                  disabled={settings.surah <= 1}
-                >
-                  <ChevronLeft className="mx-auto h-5 w-5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next surah"
-                  className={`h-11 w-11 rounded-xl border text-lg ${card} disabled:opacity-40`}
-                  onClick={() => moveSurah(1)}
-                  disabled={settings.surah >= 114}
-                >
-                  <ChevronRight className="mx-auto h-5 w-5" aria-hidden="true" />
-                </button>
+              <div className={`mb-4 rounded-2xl border p-3 ${card}`}>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2">
+                  <label className="sr-only" htmlFor="surah-select">Choose a surah</label>
+                  <select
+                    id="surah-select"
+                    className={selectClass}
+                    value={settings.surah}
+                    onChange={(event) => {
+                      pendingSurahJump.current = true;
+                      updateSetting('surah', Number(event.target.value));
+                      stopPlayback();
+                    }}
+                    disabled={catalogLoading || surahs.length === 0}
+                  >
+                    {surahs.map((surah) => (
+                      <option className="bg-surface text-ink" key={surah.number} value={surah.number}>
+                        {surah.number}. {surah.englishName} · {surah.name}
+                        {OFFLINE_QURAN_ENABLED && downloadedSurahs.has(surah.number) ? ' ✓ Offline' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  {OFFLINE_QURAN_ENABLED && (
+                    <button
+                      type="button"
+                      onClick={() => setSurahIndexOpen((prev) => !prev)}
+                      aria-expanded={surahIndexOpen}
+                      aria-controls="surah-index-panel"
+                      data-testid="toggle-surah-index-btn"
+                      title="Browse Surah Index & Offline Status"
+                      className={`inline-flex h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold cursor-pointer ${
+                        surahIndexOpen ? 'border-primary bg-primary/10 text-primary' : card
+                      }`}
+                    >
+                      <List className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="hidden sm:inline">Index</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Previous surah"
+                    className={`h-11 w-11 rounded-xl border text-lg ${card} disabled:opacity-40`}
+                    onClick={() => moveSurah(-1)}
+                    disabled={settings.surah <= 1}
+                  >
+                    <ChevronLeft className="mx-auto h-5 w-5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next surah"
+                    className={`h-11 w-11 rounded-xl border text-lg ${card} disabled:opacity-40`}
+                    onClick={() => moveSurah(1)}
+                    disabled={settings.surah >= 114}
+                  >
+                    <ChevronRight className="mx-auto h-5 w-5" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Expandable Surah Index Grid with Downloaded Badges */}
+                {OFFLINE_QURAN_ENABLED && surahIndexOpen && (
+                  <div
+                    id="surah-index-panel"
+                    className="mt-3 border-t border-border/60 pt-3 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <input
+                        type="search"
+                        value={surahIndexQuery}
+                        onChange={(e) => setSurahIndexQuery(e.target.value)}
+                        placeholder="Filter 114 Surahs by name or number…"
+                        aria-label="Filter Surah index"
+                        className="min-h-10 flex-1 min-w-[12rem] rounded-xl border border-border bg-canvas px-3 text-xs text-ink placeholder:text-ink/50 outline-none focus:border-primary"
+                      />
+                      <span className="text-[11px] font-medium text-ink/70">
+                        {downloadedSurahs.size} downloaded for current Qāri
+                      </span>
+                    </div>
+                    <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2 lg:grid-cols-3">
+                      {surahs
+                        .filter((s) => {
+                          const q = surahIndexQuery.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            String(s.number).includes(q) ||
+                            s.englishName.toLowerCase().includes(q) ||
+                            s.name.includes(surahIndexQuery.trim())
+                          );
+                        })
+                        .map((surah) => {
+                          const isDownloaded = downloadedSurahs.has(surah.number);
+                          const isSelected = settings.surah === surah.number;
+                          return (
+                            <button
+                              key={surah.number}
+                              type="button"
+                              data-testid={`surah-index-item-${surah.number}`}
+                              onClick={() => {
+                                pendingSurahJump.current = true;
+                                updateSetting('surah', surah.number);
+                                stopPlayback();
+                                setSurahIndexOpen(false);
+                              }}
+                              className={`flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                                isSelected
+                                  ? 'border-primary bg-primary/10'
+                                  : 'border-border bg-canvas hover:border-primary/40'
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="truncate text-xs font-bold text-ink">
+                                  {surah.number}. {surah.englishName}
+                                </div>
+                                <div className="text-[10px] text-ink/60">
+                                  {surah.numberOfAyahs} Āyāt · {surah.revelationType}
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {isDownloaded && (
+                                  <span
+                                    data-testid={`surah-index-badge-${surah.number}`}
+                                    className="inline-flex items-center gap-1 rounded-full bg-[#08A045]/15 px-2 py-0.5 text-[10px] font-bold text-[#08A045]"
+                                  >
+                                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                                    <span>Offline</span>
+                                  </span>
+                                )}
+                                <span className="font-arabic text-sm text-primary" dir="rtl" lang="ar">
+                                  {surah.name}
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className={`mb-3 grid grid-cols-2 gap-1 rounded-xl border p-1 ${card}`} role="group" aria-label="Quran reading view">
@@ -1770,9 +2216,20 @@ export default function QuranPage() {
 
               {visibleChapter && settings.viewMode === 'reader' && (
                 <div className={`mb-4 rounded-2xl border p-5 text-center sm:p-7 ${card}`}>
-                  <p className={`text-xs uppercase tracking-[0.12em] ${muted}`}>
-                    Surah {visibleChapter.surah?.number ?? settings.surah} · {visibleChapter.surah?.revelationType ?? ''} · {visibleChapter.surah?.numberOfAyahs ?? ''} verses
-                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <p className={`text-xs uppercase tracking-[0.12em] ${muted}`}>
+                      Surah {visibleChapter.surah?.number ?? settings.surah} · {visibleChapter.surah?.revelationType ?? ''} · {visibleChapter.surah?.numberOfAyahs ?? ''} verses
+                    </p>
+                    {OFFLINE_QURAN_ENABLED && isCurrentOffline && (
+                      <span
+                        data-testid="active-surah-offline-badge"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#08A045]/30 bg-[#08A045]/12 px-2.5 py-0.5 text-[10px] font-bold text-[#08A045]"
+                      >
+                        <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                        <span>Offline Ready</span>
+                      </span>
+                    )}
+                  </div>
                   <h2 className="mt-2 font-arabic text-3xl" dir="rtl" lang="ar">
                     {visibleChapter.surah?.name ?? ''}
                   </h2>
@@ -2210,6 +2667,12 @@ export default function QuranPage() {
                           </span>
                         </p>
 
+                        {settings.showTransliteration && verse.transliteration && (
+                          <p className={`mt-3 text-xs italic leading-6 sm:text-sm ${muted}`}>
+                            {verse.transliteration}
+                          </p>
+                        )}
+
                         {settings.showTranslation && (
                           <p className={`mt-4 border-t pt-4 text-sm leading-7 sm:text-base ${
                             dark ? 'border-white/[0.08] text-stone-300' : 'border-stone-100 text-stone-600'
@@ -2446,6 +2909,17 @@ export default function QuranPage() {
                   <label className={`flex min-h-11 items-center justify-between gap-3 border-t pt-3 text-sm ${
                     dark ? 'border-white/[0.08]' : 'border-stone-100'
                   }`}>
+                    Show transliteration
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.showTransliteration)}
+                      onChange={(event) => updateSetting('showTransliteration', event.target.checked)}
+                      className="h-4 w-4 accent-emerald-700"
+                    />
+                  </label>
+                  <label className={`flex min-h-11 items-center justify-between gap-3 border-t pt-3 text-sm ${
+                    dark ? 'border-white/[0.08]' : 'border-stone-100'
+                  }`}>
                     Play next verse
                     <input
                       type="checkbox"
@@ -2454,6 +2928,38 @@ export default function QuranPage() {
                       className="h-4 w-4 accent-emerald-700"
                     />
                   </label>
+
+                  {OFFLINE_QURAN_ENABLED && (
+                    <div className={`border-t pt-3 ${dark ? 'border-white/[0.08]' : 'border-stone-100'}`}>
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-sm font-medium">Offline Storage</div>
+                          <div className={`text-[11px] ${muted}`}>
+                            Download Surahs, Juz &amp; Qāri audio for flights and offline travel.
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSettingsOpen(false);
+                            setOfflineModalOpen(true);
+                          }}
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[4px] bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 cursor-pointer"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          Manage
+                        </button>
+                      </div>
+                      <div className="mt-2">
+                        <Link
+                          href="/settings?tab=offline-quran"
+                          className="text-xs font-semibold text-primary hover:underline"
+                        >
+                          Open Full Storage Inspector in Settings →
+                        </Link>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </section>
               {catalogLoading && <p className={`mt-4 text-xs ${muted}`}>Loading reciters and translations…</p>}
@@ -2496,7 +3002,13 @@ export default function QuranPage() {
               onLoadedMetadata={updatePlaybackPosition}
               onDurationChange={updatePlaybackPosition}
               onPlay={() => setShouldPlay(true)}
-              onError={() => setAudioError('This recitation could not be loaded. Try another reciter or check your connection.')}
+              onError={() => {
+                if (typeof navigator !== 'undefined' && !navigator.onLine && !isCurrentOffline) {
+                  setAudioError('You are offline and this Surah is not downloaded yet. Open Offline Packages to download.');
+                } else {
+                  setAudioError('This recitation could not be loaded. Try another reciter or check your connection.');
+                }
+              }}
             />
             <div className="col-span-1 grid min-w-0 gap-0.5 min-[900px]:col-span-1">
               <span className="overflow-hidden text-ellipsis whitespace-nowrap text-xs sm:text-sm font-semibold">
@@ -2629,6 +3141,18 @@ export default function QuranPage() {
           onStartRangeLoop={startRangeLoop}
           onStopRangeLoop={stopRangeLoop}
         />
+
+        {OFFLINE_QURAN_ENABLED && (
+          <QuranOfflineModal
+            isOpen={offlineModalOpen}
+            onClose={handleCloseOfflineModal}
+            currentSurahNumber={settings.surah}
+            currentReciterId={settings.reciter}
+            currentTranslationId={settings.translation}
+            reciters={reciters}
+            onSurahSelect={handleSurahSelectFromOffline}
+          />
+        )}
       </AppShell>
     </div>
   );

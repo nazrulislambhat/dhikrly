@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('dhikrlyDesktop', {
   isDesktop: true,
   platform: process.platform,
-  version: '2.4.1',
+  version: '2.4.5',
   openExternal: (url) => ipcRenderer.send('open-external', url),
   sendNotification: (payload) => ipcRenderer.invoke('show-notification', payload),
   getLoginItemSettings: () => ipcRenderer.invoke('get-login-item-settings'),

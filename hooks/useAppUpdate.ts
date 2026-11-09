@@ -19,6 +19,20 @@ export interface Changelog {
   releases: Release[];
 }
 
+interface DhikrlyDesktopUpdaterBridge {
+  isDesktop?: boolean;
+  onAutoUpdaterStatus?: (
+    cb: (data: { status?: string }) => void,
+  ) => (() => void) | void;
+  quitAndInstallUpdate?: () => void;
+}
+
+function getDesktopUpdaterBridge(): DhikrlyDesktopUpdaterBridge | undefined {
+  if (typeof window === 'undefined') return undefined;
+  return (window as unknown as { dhikrlyDesktop?: DhikrlyDesktopUpdaterBridge })
+    .dhikrlyDesktop;
+}
+
 export function useAppUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [changelog, setChangelog] = useState<Changelog | null>(null);
@@ -77,10 +91,11 @@ export function useAppUpdate() {
 
     navigator.serviceWorker.ready.then(handleSWUpdate);
 
-    // When SW controller changes (after skipWaiting), reload
+    // Only reload on controllerchange when upgrading from a prior active SW (never on first SW claim)
+    const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (refreshing) return;
+      if (!hadController || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -88,18 +103,22 @@ export function useAppUpdate() {
 
   // Poll for changelog updates
   useEffect(() => {
-    checkForUpdate();
+    const initialTimer = setTimeout(() => {
+      void checkForUpdate();
+    }, 0);
     pollRef.current = setInterval(checkForUpdate, POLL_INTERVAL);
     return () => {
+      clearTimeout(initialTimer);
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, [checkForUpdate]);
 
   // Listen for native desktop auto-updater status
   useEffect(() => {
-    if (typeof window === 'undefined' || !(window as any).dhikrlyDesktop?.onAutoUpdaterStatus) return;
+    const desktop = getDesktopUpdaterBridge();
+    if (!desktop?.onAutoUpdaterStatus) return;
 
-    const cleanup = (window as any).dhikrlyDesktop.onAutoUpdaterStatus((data: any) => {
+    const cleanup = desktop.onAutoUpdaterStatus((data) => {
       if (data?.status === 'downloaded' || data?.status === 'available') {
         setUpdateAvailable(true);
       }
@@ -112,12 +131,13 @@ export function useAppUpdate() {
 
   const applyUpdate = useCallback(() => {
     // Desktop native auto-updater restart
-    if (typeof window !== 'undefined' && (window as any).dhikrlyDesktop?.quitAndInstallUpdate) {
+    const desktop = getDesktopUpdaterBridge();
+    if (desktop?.quitAndInstallUpdate) {
       if (changelog) {
         localStorage.setItem(VERSION_KEY, changelog.current);
       }
       try {
-        (window as any).dhikrlyDesktop.quitAndInstallUpdate();
+        desktop.quitAndInstallUpdate();
         return;
       } catch (e) {
         console.warn('Desktop quitAndInstallUpdate error:', e);
