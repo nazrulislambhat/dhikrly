@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -21,11 +21,15 @@ import surahsData from '@/data/surahs.json';
 import { DEFAULT_RECITERS, type QuranEdition } from '@/lib/quran';
 import {
   JUZ_CATALOG,
+  OFFLINE_PACK_VERSION,
   estimateDownloadSizeBytes,
   formatBytes,
+  makeRegistryKey,
   offlineDownloadManager,
   requestPersistentStorage,
+  type DownloadJobRecord,
   type DownloadManagerSnapshot,
+  type JuzInfo,
   type SurahDownloadState,
 } from '@/lib/offline';
 
@@ -51,52 +55,513 @@ function StateBadge({
   switch (state) {
     case 'downloaded':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#08A045]/30 bg-[#08A045]/12 px-2.5 py-0.5 text-[11px] font-bold text-[#08A045] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#08A045]/30 bg-[#08A045]/12 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-[#08A045] shrink-0">
           <Check className="h-3 w-3 stroke-[2.75]" aria-hidden="true" />
           <span>Downloaded</span>
         </span>
       );
     case 'update_available':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           <span>Update available</span>
         </span>
       );
     case 'downloading':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-primary/30 bg-primary/10 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary shrink-0">
           <span>Downloading {percent}%</span>
         </span>
       );
     case 'paused':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2.5 py-0.5 text-[11px] font-mono font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
           <Pause className="h-3 w-3" aria-hidden="true" />
           <span>Paused {percent}%</span>
         </span>
       );
     case 'queued':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink/75 shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-border bg-canvas px-2 sm:px-2.5 py-0.5 text-[11px] font-semibold text-ink/75 shrink-0">
           <span>Queued</span>
         </span>
       );
     case 'error':
       return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#FF3A20]/30 bg-[#FF3A20]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#FF3A20] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#FF3A20]/30 bg-[#FF3A20]/10 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-[#FF3A20] shrink-0">
           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
           <span>Error</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-ink/60 shrink-0">
+        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-border bg-canvas px-2 sm:px-2.5 py-0.5 text-[11px] font-medium text-ink/60 shrink-0">
           Not downloaded
         </span>
       );
   }
 }
+
+function deriveSurahRowState(
+  snapshot: DownloadManagerSnapshot | null,
+  surahNumber: number,
+  reciterId: string,
+): {
+  state: SurahDownloadState;
+  percent: number;
+  jobId?: string;
+  cachedBytes: number;
+} {
+  if (!snapshot) {
+    return { state: 'not_downloaded', percent: 0, cachedBytes: 0 };
+  }
+  const activeJob = snapshot.jobs.find(
+    (j) =>
+      (j.status === 'downloading' ||
+        j.status === 'queued' ||
+        j.status === 'paused' ||
+        j.status === 'error') &&
+      j.reciterId === reciterId &&
+      j.surahNumbers.includes(surahNumber),
+  );
+  const manifest = snapshot.manifests[makeRegistryKey(surahNumber, reciterId)];
+  const cachedBytes = manifest?.totalBytes ?? 0;
+
+  if (activeJob) {
+    if (activeJob.status === 'paused') {
+      const surahPct = manifest
+        ? Math.round(
+            (manifest.completedAyahNumbers.length / Math.max(1, manifest.numberOfAyahs)) * 100,
+          )
+        : activeJob.percent;
+      return { state: 'paused', percent: surahPct, jobId: activeJob.id, cachedBytes };
+    }
+    if (activeJob.status === 'error') {
+      return { state: 'error', percent: activeJob.percent, jobId: activeJob.id, cachedBytes };
+    }
+    if (activeJob.status === 'downloading') {
+      const surahPct =
+        activeJob.unitType === 'surah'
+          ? activeJob.percent
+          : manifest
+            ? Math.round(
+                (manifest.completedAyahNumbers.length / Math.max(1, manifest.numberOfAyahs)) * 100,
+              )
+            : activeJob.percent;
+      return { state: 'downloading', percent: surahPct, jobId: activeJob.id, cachedBytes };
+    }
+    return { state: 'queued', percent: 0, jobId: activeJob.id, cachedBytes };
+  }
+
+  if (manifest?.complete) {
+    if (manifest.updateAvailable || manifest.packVersion !== OFFLINE_PACK_VERSION) {
+      return { state: 'update_available', percent: 100, cachedBytes };
+    }
+    return { state: 'downloaded', percent: 100, cachedBytes };
+  }
+
+  return { state: 'not_downloaded', percent: 0, cachedBytes };
+}
+
+function deriveJuzRowState(
+  snapshot: DownloadManagerSnapshot | null,
+  juz: JuzInfo,
+  reciterId: string,
+): {
+  state: SurahDownloadState;
+  percent: number;
+  completedAyahs: number;
+  totalAyahs: number;
+  jobId?: string;
+} {
+  if (!snapshot) {
+    return {
+      state: 'not_downloaded',
+      percent: 0,
+      completedAyahs: 0,
+      totalAyahs: juz.totalAyahs,
+    };
+  }
+
+  const activeJob: DownloadJobRecord | undefined = snapshot.jobs.find(
+    (j) =>
+      j.unitType === 'juz' &&
+      j.targetNumber === juz.juz &&
+      j.reciterId === reciterId &&
+      (j.status === 'downloading' ||
+        j.status === 'queued' ||
+        j.status === 'paused' ||
+        j.status === 'error'),
+  );
+
+  let completed = 0;
+  let hasUpdate = false;
+  for (const seg of juz.segments) {
+    const m = snapshot.manifests[makeRegistryKey(seg.surah, reciterId)];
+    if (!m) continue;
+    if (m.updateAvailable || m.packVersion !== OFFLINE_PACK_VERSION) hasUpdate = true;
+    const doneSet = new Set(m.completedAyahNumbers);
+    for (let a = seg.startAyah; a <= seg.endAyah; a++) {
+      if (doneSet.has(a)) completed++;
+    }
+  }
+
+  const percent = juz.totalAyahs > 0 ? Math.round((completed / juz.totalAyahs) * 100) : 0;
+
+  if (activeJob) {
+    const state: SurahDownloadState =
+      activeJob.status === 'paused'
+        ? 'paused'
+        : activeJob.status === 'error'
+          ? 'error'
+          : activeJob.status === 'downloading'
+            ? 'downloading'
+            : 'queued';
+    return {
+      state,
+      percent: Math.max(percent, activeJob.percent),
+      completedAyahs: completed,
+      totalAyahs: juz.totalAyahs,
+      jobId: activeJob.id,
+    };
+  }
+
+  if (completed >= juz.totalAyahs && juz.totalAyahs > 0) {
+    return {
+      state: hasUpdate ? 'update_available' : 'downloaded',
+      percent: 100,
+      completedAyahs: juz.totalAyahs,
+      totalAyahs: juz.totalAyahs,
+    };
+  }
+
+  return {
+    state: 'not_downloaded',
+    percent,
+    completedAyahs: completed,
+    totalAyahs: juz.totalAyahs,
+  };
+}
+
+interface OfflineSurahRowProps {
+  surahNumber: number;
+  surahName: string;
+  surahEnglishName: string;
+  numberOfAyahs: number;
+  revelationType: string;
+  state: SurahDownloadState;
+  percent: number;
+  jobId?: string;
+  cachedBytes: number;
+  estBytes: number;
+  isCurrent: boolean;
+  showReadButton: boolean;
+  onQueueSurah: (surahNumber: number) => void;
+  onPauseJob: (jobId: string) => void;
+  onResumeJob: (jobId: string) => void;
+  onCancelJob: (jobId: string) => void;
+  onSurahSelect?: (surahNumber: number) => void;
+  onRequestPurgeSurah: (surahNumber: number, surahEnglishName: string) => void;
+}
+
+const OfflineSurahRow = memo(function OfflineSurahRow({
+  surahNumber,
+  surahName,
+  surahEnglishName,
+  numberOfAyahs,
+  revelationType,
+  state,
+  percent,
+  jobId,
+  cachedBytes,
+  estBytes,
+  isCurrent,
+  showReadButton,
+  onQueueSurah,
+  onPauseJob,
+  onResumeJob,
+  onCancelJob,
+  onSurahSelect,
+  onRequestPurgeSurah,
+}: OfflineSurahRowProps) {
+  return (
+    <div
+      data-testid={`offline-surah-row-${surahNumber}`}
+      className={`min-h-[76px] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3 ${
+        isCurrent ? 'bg-primary/5' : ''
+      }`}
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-ink tabular-nums">
+          {surahNumber}
+        </span>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center justify-between md:justify-start gap-2 min-w-0">
+            <span className="text-sm font-bold text-ink truncate">{surahEnglishName}</span>
+            <span
+              className="font-arabic text-base leading-snug text-primary shrink-0 whitespace-nowrap"
+              dir="rtl"
+              lang="ar"
+            >
+              {surahName}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-ink/65 truncate tabular-nums">
+            <span>{numberOfAyahs} Āyāt</span>
+            <span>·</span>
+            <span>{revelationType}</span>
+            <span>·</span>
+            <span>
+              {cachedBytes > 0 ? `${formatBytes(cachedBytes)} cached` : `~${formatBytes(estBytes)}`}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Fixed-height Status + Actions bar (keeps row height identical across all download states on mobile) */}
+      <div className="flex min-h-11 items-center justify-between md:justify-end gap-2 shrink-0">
+        <StateBadge state={state} percent={percent} />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {state === 'downloading' && jobId && (
+            <>
+              <button
+                type="button"
+                onClick={() => onPauseJob(jobId)}
+                aria-label={`Pause download of ${surahEnglishName}`}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink hover:bg-surface transition-colors cursor-pointer shrink-0"
+              >
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Pause</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancelJob(jobId)}
+                aria-label={`Cancel download of ${surahEnglishName}`}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {(state === 'paused' || state === 'error') && jobId && (
+            <>
+              <button
+                type="button"
+                onClick={() => onResumeJob(jobId)}
+                aria-label={`Resume download of ${surahEnglishName}`}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancelJob(jobId)}
+                aria-label={`Cancel download of ${surahEnglishName}`}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+
+          {state === 'queued' && jobId && (
+            <button
+              type="button"
+              onClick={() => onCancelJob(jobId)}
+              aria-label={`Cancel download of ${surahEnglishName}`}
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
+            >
+              Cancel
+            </button>
+          )}
+
+          {(state === 'downloaded' || state === 'update_available') && (
+            <>
+              {state === 'update_available' && (
+                <button
+                  type="button"
+                  onClick={() => onQueueSurah(surahNumber)}
+                  className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-[#DDB771]/50 bg-[#DDB771]/15 px-2.5 sm:px-3 text-xs font-bold text-amber-800 dark:text-[#DDB771] hover:opacity-90 transition-colors cursor-pointer shrink-0"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Update</span>
+                </button>
+              )}
+              {showReadButton && onSurahSelect && (
+                <button
+                  type="button"
+                  onClick={() => onSurahSelect(surahNumber)}
+                  className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-primary/30 bg-primary/10 px-2.5 sm:px-3 text-xs font-bold text-primary hover:bg-primary/20 transition-colors cursor-pointer shrink-0"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Read</span>
+                </button>
+              )}
+              <button
+                type="button"
+                data-testid={`purge-surah-${surahNumber}`}
+                onClick={() => onRequestPurgeSurah(surahNumber, surahEnglishName)}
+                aria-label={`Purge offline package for ${surahEnglishName}`}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-canvas px-2.5 text-xs font-semibold text-ink/70 hover:border-[#FF3A20]/40 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </>
+          )}
+
+          {state === 'not_downloaded' && (
+            <button
+              type="button"
+              data-testid={`download-surah-${surahNumber}`}
+              onClick={() => onQueueSurah(surahNumber)}
+              aria-label={`Download ${surahEnglishName} offline`}
+              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Download</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+interface OfflineJuzRowProps {
+  juzNumber: number;
+  name: string;
+  arabicName: string;
+  rangeLabel: string;
+  state: SurahDownloadState;
+  percent: number;
+  completedAyahs: number;
+  totalAyahs: number;
+  estBytes: number;
+  jobId?: string;
+  onQueueJuz: (juzNumber: number) => void;
+  onPauseJob: (jobId: string) => void;
+  onResumeJob: (jobId: string) => void;
+  onCancelJob: (jobId: string) => void;
+}
+
+const OfflineJuzRow = memo(function OfflineJuzRow({
+  juzNumber,
+  name,
+  arabicName,
+  rangeLabel,
+  state,
+  percent,
+  completedAyahs,
+  totalAyahs,
+  estBytes,
+  jobId,
+  onQueueJuz,
+  onPauseJob,
+  onResumeJob,
+  onCancelJob,
+}: OfflineJuzRowProps) {
+  return (
+    <div
+      data-testid={`offline-juz-row-${juzNumber}`}
+      className="min-h-[76px] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3"
+    >
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-primary tabular-nums">
+          {juzNumber}
+        </span>
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex items-center justify-between md:justify-start gap-2 min-w-0">
+            <span className="text-sm font-bold text-ink truncate">
+              Juz {juzNumber} · {name}
+            </span>
+            <span
+              className="font-arabic text-base leading-snug text-primary shrink-0 whitespace-nowrap"
+              dir="rtl"
+              lang="ar"
+            >
+              {arabicName}
+            </span>
+          </div>
+          <p className="text-[11px] text-ink/65 truncate tabular-nums">
+            {rangeLabel} · {completedAyahs}/{totalAyahs} Āyāt cached · ~{formatBytes(estBytes)}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex min-h-11 items-center justify-between md:justify-end gap-2 shrink-0">
+        <StateBadge state={state} percent={percent} />
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {state === 'downloading' && jobId && (
+            <>
+              <button
+                type="button"
+                onClick={() => onPauseJob(jobId)}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink cursor-pointer shrink-0"
+              >
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Pause</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancelJob(jobId)}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+          {(state === 'paused' || state === 'error') && jobId && (
+            <>
+              <button
+                type="button"
+                onClick={() => onResumeJob(jobId)}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg cursor-pointer shrink-0"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCancelJob(jobId)}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+          {state === 'queued' && jobId && (
+            <button
+              type="button"
+              onClick={() => onCancelJob(jobId)}
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
+            >
+              Cancel
+            </button>
+          )}
+          {state !== 'downloaded' &&
+            state !== 'downloading' &&
+            state !== 'paused' &&
+            state !== 'error' &&
+            state !== 'queued' && (
+              <button
+                type="button"
+                data-testid={`download-juz-${juzNumber}`}
+                onClick={() => onQueueJuz(juzNumber)}
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{state === 'update_available' ? 'Update Juz' : 'Download Juz'}</span>
+              </button>
+            )}
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export default function OfflineQuranManager({
   currentSurahNumber,
@@ -133,10 +598,15 @@ export default function OfflineQuranManager({
     setSelectedReciter(currentReciterId);
   }, [currentReciterId]);
 
+  const lastRecitersSigRef = useRef<string>('');
   useEffect(() => {
-    if (reciters && reciters.length > 0) {
-      void offlineDownloadManager.updateUpstreamReciters(reciters);
-    }
+    if (!reciters || reciters.length === 0) return;
+    const sig = reciters
+      .map((r) => `${r.identifier}:${r.englishName}:${r.name}`)
+      .join('|');
+    if (sig === lastRecitersSigRef.current) return;
+    lastRecitersSigRef.current = sig;
+    void offlineDownloadManager.updateUpstreamReciters(reciters);
   }, [reciters]);
 
   useEffect(() => {
@@ -310,6 +780,30 @@ export default function OfflineQuranManager({
     onDataChanged?.();
   }, [confirmPurgeTarget, onDataChanged]);
 
+  const handlePauseJob = useCallback((jobId: string) => {
+    void offlineDownloadManager.pauseJob(jobId);
+  }, []);
+
+  const handleResumeJob = useCallback((jobId: string) => {
+    void offlineDownloadManager.resumeJob(jobId);
+  }, []);
+
+  const handleCancelJob = useCallback((jobId: string) => {
+    void offlineDownloadManager.cancelJob(jobId);
+  }, []);
+
+  const handleRequestPurgeSurah = useCallback(
+    (surahNumber: number, surahEnglishName: string) => {
+      setConfirmPurgeTarget({
+        type: 'surah',
+        surahNumber,
+        surahName: surahEnglishName,
+        reciterId: selectedReciter,
+      });
+    },
+    [selectedReciter],
+  );
+
   const handleRequestPersistence = async () => {
     const granted = await requestPersistentStorage();
     setStatusBanner({
@@ -402,7 +896,7 @@ export default function OfflineQuranManager({
                 </span>
               </div>
               {storage?.isPersisted ? (
-                <span className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#08A045]/12 px-2.5 text-[11px] font-bold text-[#08A045] shrink-0">
+                <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#08A045]/12 px-3 text-[11px] font-bold text-[#08A045] shrink-0 whitespace-nowrap">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Protected storage
                 </span>
@@ -410,7 +904,7 @@ export default function OfflineQuranManager({
                 <button
                   type="button"
                   onClick={handleRequestPersistence}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-ink/85 hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition cursor-pointer shrink-0"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-ink/85 hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   Protect from eviction
@@ -432,10 +926,10 @@ export default function OfflineQuranManager({
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/70">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/70 tabular-nums">
               <span>
                 Offline Qur’an packs:{' '}
-                <strong className="text-ink" data-testid="offline-packs-bytes">
+                <strong className="text-ink tabular-nums" data-testid="offline-packs-bytes">
                   {formatBytes(storage?.totalOfflineQuranBytes ?? 0)}
                 </strong>
               </span>
@@ -516,7 +1010,7 @@ export default function OfflineQuranManager({
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.pauseJob(activeAllJob.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/40 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl border border-primary/40 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer"
                       >
                         <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Pause Full Qur’an ({activeAllJob.percent}%)</span>
@@ -525,7 +1019,7 @@ export default function OfflineQuranManager({
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.resumeJob(activeAllJob.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg hover:bg-primary-hover transition cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg hover:bg-primary-hover transition cursor-pointer"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Resume Full Qur’an ({activeAllJob.percent}%)</span>
@@ -702,12 +1196,13 @@ export default function OfflineQuranManager({
           </div>
 
           <div
-            className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface ${
-              mode === 'modal' ? 'max-h-[45vh] overflow-y-auto' : 'max-h-[34rem] overflow-y-auto'
+            className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface overscroll-contain overflow-y-auto ${
+              mode === 'modal' ? 'max-h-[44svh] sm:max-h-[48vh]' : 'max-h-[34rem]'
             }`}
           >
             {filteredSurahs.map((surah) => {
-              const { state, percent, job, manifest } = offlineDownloadManager.getSurahDownloadState(
+              const { state, percent, jobId, cachedBytes } = deriveSurahRowState(
+                snapshot,
                 surah.number,
                 selectedReciter,
               );
@@ -715,150 +1210,27 @@ export default function OfflineQuranManager({
               const estBytes = estimateDownloadSizeBytes(surah.numberOfAyahs);
 
               return (
-                <div
+                <OfflineSurahRow
                   key={surah.number}
-                  data-testid={`offline-surah-row-${surah.number}`}
-                  className={`min-h-[76px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    isCurrent ? 'bg-primary/5' : ''
-                  }`}
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-ink">
-                      {surah.number}
-                    </span>
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-ink">{surah.englishName}</span>
-                        <span className="font-arabic text-base text-primary" dir="rtl" lang="ar">
-                          {surah.name}
-                        </span>
-                        <StateBadge state={state} percent={percent} />
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink/65">
-                        <span>{surah.numberOfAyahs} Āyāt</span>
-                        <span>·</span>
-                        <span>{surah.revelationType}</span>
-                        <span>·</span>
-                        <span>
-                          {manifest?.totalBytes
-                            ? `${formatBytes(manifest.totalBytes)} cached`
-                            : `~${formatBytes(estBytes)}`}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Action Buttons (Min 44px height) */}
-                  <div className="flex flex-wrap items-center gap-2 self-end sm:self-center shrink-0">
-                    {state === 'downloading' && job && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => offlineDownloadManager.pauseJob(job.id)}
-                          aria-label={`Pause download of ${surah.englishName}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink hover:bg-surface transition cursor-pointer"
-                        >
-                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Pause</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                          aria-label={`Cancel download of ${surah.englishName}`}
-                          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    )}
-
-                    {(state === 'paused' || state === 'error') && job && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => offlineDownloadManager.resumeJob(job.id)}
-                          aria-label={`Resume download of ${surah.englishName}`}
-                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg hover:bg-primary-hover transition cursor-pointer"
-                        >
-                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Resume</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                          aria-label={`Cancel download of ${surah.englishName}`}
-                          className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition cursor-pointer"
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    )}
-
-                    {state === 'queued' && job && (
-                      <button
-                        type="button"
-                        onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                        className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    )}
-
-                    {(state === 'downloaded' || state === 'update_available') && (
-                      <>
-                        {state === 'update_available' && (
-                          <button
-                            type="button"
-                            onClick={() => handleQueueSurah(surah.number)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/50 bg-[#DDB771]/15 px-3 text-xs font-bold text-amber-800 dark:text-[#DDB771] hover:opacity-90 transition cursor-pointer"
-                          >
-                            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Update</span>
-                          </button>
-                        )}
-                        {onSurahSelect && (
-                          <button
-                            type="button"
-                            onClick={() => onSurahSelect(surah.number)}
-                            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-primary/30 bg-primary/10 px-3 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer"
-                          >
-                            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Read</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          data-testid={`purge-surah-${surah.number}`}
-                          onClick={() =>
-                            setConfirmPurgeTarget({
-                              type: 'surah',
-                              surahNumber: surah.number,
-                              surahName: surah.englishName,
-                              reciterId: selectedReciter,
-                            })
-                          }
-                          aria-label={`Purge offline package for ${surah.englishName}`}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/70 hover:border-[#FF3A20]/40 hover:text-[#FF3A20] transition cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </>
-                    )}
-
-                    {state === 'not_downloaded' && (
-                      <button
-                        type="button"
-                        data-testid={`download-surah-${surah.number}`}
-                        onClick={() => handleQueueSurah(surah.number)}
-                        aria-label={`Download ${surah.englishName} offline`}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition cursor-pointer"
-                      >
-                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Download</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  surahNumber={surah.number}
+                  surahName={surah.name}
+                  surahEnglishName={surah.englishName}
+                  numberOfAyahs={surah.numberOfAyahs}
+                  revelationType={surah.revelationType}
+                  state={state}
+                  percent={percent}
+                  jobId={jobId}
+                  cachedBytes={cachedBytes}
+                  estBytes={estBytes}
+                  isCurrent={isCurrent}
+                  showReadButton={Boolean(onSurahSelect)}
+                  onQueueSurah={handleQueueSurah}
+                  onPauseJob={handlePauseJob}
+                  onResumeJob={handleResumeJob}
+                  onCancelJob={handleCancelJob}
+                  onSurahSelect={onSurahSelect}
+                  onRequestPurgeSurah={handleRequestPurgeSurah}
+                />
               );
             })}
           </div>
@@ -868,105 +1240,39 @@ export default function OfflineQuranManager({
       {/* Tab 2: Juz View (1-30) */}
       {subTab === 'juz' && (
         <div
-          className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface ${
-            mode === 'modal' ? 'max-h-[48vh] overflow-y-auto' : 'max-h-[36rem] overflow-y-auto'
+          className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface overscroll-contain overflow-y-auto ${
+            mode === 'modal' ? 'max-h-[44svh] sm:max-h-[48vh]' : 'max-h-[36rem]'
           }`}
         >
           {JUZ_CATALOG.map((juz) => {
-            const { state, percent, completedAyahs, totalAyahs, job } =
-              offlineDownloadManager.getJuzDownloadState(juz.juz, selectedReciter);
+            const { state, percent, completedAyahs, totalAyahs, jobId } = deriveJuzRowState(
+              snapshot,
+              juz,
+              selectedReciter,
+            );
             const firstSeg = juz.segments[0];
             const lastSeg = juz.segments[juz.segments.length - 1];
+            const rangeLabel = `Surah ${firstSeg?.surah}:${firstSeg?.startAyah} – ${lastSeg?.surah}:${lastSeg?.endAyah}`;
             const estBytes = estimateDownloadSizeBytes(totalAyahs);
 
             return (
-              <div
+              <OfflineJuzRow
                 key={juz.juz}
-                data-testid={`offline-juz-row-${juz.juz}`}
-                className="min-h-[76px] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-primary">
-                    {juz.juz}
-                  </span>
-                  <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-ink">
-                        Juz {juz.juz} · {juz.name}
-                      </span>
-                      <span className="font-arabic text-base text-primary" dir="rtl" lang="ar">
-                        {juz.arabicName}
-                      </span>
-                      <StateBadge state={state} percent={percent} />
-                    </div>
-                    <p className="text-[11px] text-ink/65">
-                      Surah {firstSeg?.surah}:{firstSeg?.startAyah} – {lastSeg?.surah}:{lastSeg?.endAyah} ·{' '}
-                      {completedAyahs}/{totalAyahs} Āyāt cached · ~{formatBytes(estBytes)}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                  {state === 'downloading' && job && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => offlineDownloadManager.pauseJob(job.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink cursor-pointer"
-                      >
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Pause</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                        className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  )}
-                  {(state === 'paused' || state === 'error') && job && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => offlineDownloadManager.resumeJob(job.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg cursor-pointer"
-                      >
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Resume</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                        className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  )}
-                  {state === 'queued' && job && (
-                    <button
-                      type="button"
-                      onClick={() => offlineDownloadManager.cancelJob(job.id)}
-                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  )}
-                  {state !== 'downloaded' && state !== 'downloading' && state !== 'paused' && state !== 'error' && state !== 'queued' && (
-                    <button
-                      type="button"
-                      data-testid={`download-juz-${juz.juz}`}
-                      onClick={() => handleQueueJuz(juz.juz)}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition cursor-pointer"
-                    >
-                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{state === 'update_available' ? 'Update Juz' : 'Download Juz'}</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+                juzNumber={juz.juz}
+                name={juz.name}
+                arabicName={juz.arabicName}
+                rangeLabel={rangeLabel}
+                state={state}
+                percent={percent}
+                completedAyahs={completedAyahs}
+                totalAyahs={totalAyahs}
+                estBytes={estBytes}
+                jobId={jobId}
+                onQueueJuz={handleQueueJuz}
+                onPauseJob={handlePauseJob}
+                onResumeJob={handleResumeJob}
+                onCancelJob={handleCancelJob}
+              />
             );
           })}
         </div>
@@ -975,7 +1281,7 @@ export default function OfflineQuranManager({
       {/* Tab 3: Storage Inspector (Per-Reciter + Per-Surah Breakdown) */}
       {subTab === 'storage' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
             <div className="rounded-2xl border border-border bg-surface p-3.5">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Text &amp; WBW Metadata (IndexedDB)
@@ -1054,7 +1360,7 @@ export default function OfflineQuranManager({
                     </button>
                   </div>
 
-                  <div className="divide-y divide-border/50 rounded-xl border border-border/70 bg-canvas/60 max-h-60 overflow-y-auto">
+                  <div className="divide-y divide-border/50 rounded-xl border border-border/70 bg-canvas/60 max-h-60 overflow-y-auto overscroll-contain">
                     {bucket.surahs.map((s) => (
                       <div
                         key={`${bucket.reciterId}-${s.surahNumber}`}
@@ -1119,7 +1425,7 @@ export default function OfflineQuranManager({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-ink truncate">{job.label}</span>
                     <span className="text-[11px] text-ink/60">({job.reciterName})</span>
-                    <span className="font-mono text-[11px] font-bold text-primary">
+                    <span className="font-mono text-[11px] font-bold text-primary tabular-nums">
                       {job.percent}% ({job.completedAyahs}/{job.totalAyahs})
                     </span>
                   </div>

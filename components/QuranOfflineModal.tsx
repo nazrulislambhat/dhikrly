@@ -27,47 +27,56 @@ export default function QuranOfflineModal({
   onDataChanged,
 }: QuranOfflineModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    if (!isOpen) return;
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen || !isOfflineQuranEnabled()) return;
     const previousOverflow = document.body.style.overflow;
     const previouslyFocused = document.activeElement;
     document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus({ preventScroll: true });
+    });
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
-      if (previouslyFocused instanceof HTMLElement) {
-        previouslyFocused.focus();
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen || !isOfflineQuranEnabled()) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/65 sm:backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
-          onClose();
+          onCloseRef.current();
         }
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-2xl border border-border bg-surface text-ink shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface text-ink shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4 bg-canvas/60 shrink-0">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4 bg-canvas/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <HardDrive className="h-5 w-5" aria-hidden="true" />
@@ -96,7 +105,7 @@ export default function QuranOfflineModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3.5 py-4 sm:px-5">
           <OfflineQuranManager
             mode="modal"
             currentSurahNumber={currentSurahNumber}
@@ -105,18 +114,18 @@ export default function QuranOfflineModal({
             reciters={reciters}
             onSurahSelect={(num) => {
               onSurahSelect?.(num);
-              onClose();
+              onCloseRef.current();
             }}
             onDataChanged={onDataChanged}
           />
         </div>
 
         {/* Footer */}
-        <div className="border-t border-border px-5 py-3 bg-canvas/40 flex items-center justify-between gap-3 text-xs text-ink/70 shrink-0">
+        <div className="border-t border-border px-4 py-3 sm:px-5 bg-canvas/40 flex items-center justify-between gap-3 text-xs text-ink/70 shrink-0">
           <span>Stored locally in IndexedDB &amp; CacheStorage for offline travel.</span>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             className="min-h-11 px-5 font-semibold rounded-xl bg-surface border border-border text-ink hover:bg-canvas transition cursor-pointer"
           >
             Done

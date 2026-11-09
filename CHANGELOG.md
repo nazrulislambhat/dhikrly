@@ -14,7 +14,7 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ### Improved
 - **Randomized In-App Update Progress Bar**: Replaced predefined progress constants with randomized monotonic progress steps and jittered intervals in [`components/UpdateBanner.tsx`](file:///Users/nazrul/code/dhikrly/components/UpdateBanner.tsx).
-- **Zero-CLS Settings & Offline Audio Routing**: Eliminated layout shift on Settings tab switching and docked download queue/status banners cleanly; prioritized local `blob:` playback and offline Service Worker navigation routing.
+- **Zero-CLS Settings & Offline Audio Routing**: Eliminated layout shift on Settings tab switching (`?tab=offline-quran` SSR pre-selection), isolated modal/download state from chapter reloads, stabilized mobile Surah/Juz row heights across progress updates, and prioritized local `blob:` playback and offline Service Worker navigation routing.
 - **Electron & PWA Stability**: Enabled `persistent-storage` permissions in Electron (`electron/main.js`) and guarded `controllerchange` reloads against initial first-visit SW claims (`hooks/useAppUpdate.ts`).
 
 ---
