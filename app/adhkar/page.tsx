@@ -1075,20 +1075,6 @@ export default function DuasTracker() {
 
             {/* Support & Reviews Badges */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <a
-                href="https://www.producthunt.com/products/dhikrly/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-dhikrly"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block overflow-hidden rounded-[10px] shadow-sm transition-transform hover:scale-105 active:scale-95"
-              >
-                <img
-                  src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1353959&theme=light"
-                  alt="Dhikrly - Adhkār, Qur’an & Ṣalāh | Product Hunt"
-                  style={{ width: '250px', height: '54px' }}
-                  width="125"
-                  height="40"
-                />
-              </a>
 
               <a
                 href="https://buymeacoffee.com/nazrulislambhat"
