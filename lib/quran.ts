@@ -31,6 +31,7 @@ export interface QuranVerse {
   number: number;
   arabic: string;
   translation: string;
+  transliteration?: string;
   audio?: string;
   page?: number;
   surahNumber?: number;
@@ -45,6 +46,7 @@ export interface QuranSettings {
   reciter: string;
   arabicFontSize: number;
   showTranslation: boolean;
+  showTransliteration?: boolean;
   autoPlayNext: boolean;
   playbackMode: 'verse' | 'surah';
   playbackRate: number;
@@ -115,6 +117,14 @@ export const DEFAULT_RECITERS: QuranEdition[] = [
     format: 'audio',
   },
   {
+    identifier: 'ar.minshawi',
+    name: 'Al-Minshawi',
+    englishName: 'Muhammad Siddiq Al-Minshawi',
+    language: 'ar',
+    type: 'versebyverse',
+    format: 'audio',
+  },
+  {
     identifier: 'ar.abdulbasitmurattal',
     name: 'Abdul Basit',
     englishName: 'Abdul Basit',
@@ -131,3 +141,7 @@ export const DEFAULT_RECITERS: QuranEdition[] = [
     format: 'audio',
   },
 ];
+
+export function isOfflineQuranEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_FF_OFFLINE_QURAN !== 'false';
+}

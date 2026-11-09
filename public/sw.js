@@ -3,7 +3,10 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.5';
+const CACHE_NAME = 'dhikrly-v2.6';
+const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
+const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
+const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);
 const STATIC_ASSETS = [
   '/',
   '/adhkar',
@@ -15,6 +18,52 @@ const STATIC_ASSETS = [
   '/icon-192.png',
   '/icon-512.png',
 ];
+
+function isQuranAudioRequest(url) {
+  return (
+    url.pathname === '/api/quran/audio' ||
+    url.hostname.includes('islamic.network') ||
+    url.hostname.includes('quran.foundation') ||
+    url.hostname.includes('quranicaudio.com') ||
+    url.hostname.includes('qurancdn.com') ||
+    url.pathname.endsWith('.mp3')
+  );
+}
+
+function getCanonicalAudioKey(url) {
+  if (url.pathname === '/api/quran/audio') {
+    const wrapped = url.searchParams.get('url');
+    if (wrapped) return wrapped;
+  }
+  return url.toString();
+}
+
+async function createRangeResponseFromCache(cachedResponse, rangeHeader) {
+  if (!rangeHeader) return cachedResponse;
+  const arrayBuffer = await cachedResponse.arrayBuffer();
+  const totalBytes = arrayBuffer.byteLength;
+  const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
+  if (!match) {
+    return new Response(arrayBuffer, {
+      status: 200,
+      headers: cachedResponse.headers,
+    });
+  }
+  const start = Math.min(Number(match[1]), totalBytes);
+  const end = match[2] ? Math.min(Number(match[2]), totalBytes - 1) : totalBytes - 1;
+  if (start > end || start >= totalBytes) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalBytes}` },
+    });
+  }
+  const slice = arrayBuffer.slice(start, end + 1);
+  const headers = new Headers(cachedResponse.headers);
+  headers.set('Content-Range', `bytes ${start}-${end}/${totalBytes}`);
+  headers.set('Content-Length', String(slice.byteLength));
+  headers.set('Accept-Ranges', 'bytes');
+  return new Response(slice, { status: 206, statusText: 'Partial Content', headers });
+}
 
 /* ── Install: pre-cache static assets with fault tolerance ── */
 self.addEventListener('install', (event) => {
@@ -41,7 +90,7 @@ self.addEventListener('message', (event) => {
   }
 });
 
-/* ── Activate: purge old caches ── */
+/* ── Activate: purge old static caches while preserving Offline Qur'an audio cache ── */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
@@ -49,7 +98,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => !PRESERVED_CACHES.has(key))
             .map((key) => caches.delete(key))
         )
       )
@@ -64,12 +113,49 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Skip chrome-extensions, Next.js webpack hot reload, and dynamic API endpoints
+  // Skip chrome-extensions and Next.js webpack hot reload
   if (
     url.protocol.startsWith('chrome-extension') ||
-    url.pathname.includes('webpack-hmr') ||
-    url.pathname.startsWith('/api/')
+    url.pathname.includes('webpack-hmr')
   ) {
+    return;
+  }
+
+  // 0. Offline Qur'an Audio Routing: Cache-First (preserving Range support) -> Network Fallback
+  if (isQuranAudioRequest(url)) {
+    event.respondWith(
+      (async () => {
+        const rangeHeader = event.request.headers.get('range');
+        const canonicalKey = getCanonicalAudioKey(url);
+        try {
+          const audioCache = await caches.open(AUDIO_CACHE_NAME);
+          const matched =
+            (await audioCache.match(canonicalKey)) ||
+            (await audioCache.match(event.request.url)) ||
+            (await caches.match(canonicalKey));
+          if (matched) {
+            return rangeHeader
+              ? await createRangeResponseFromCache(matched, rangeHeader)
+              : matched;
+          }
+        } catch {
+          // ignore cache read failures and continue to network
+        }
+        try {
+          return await fetch(event.request);
+        } catch {
+          return new Response('Audio offline and not downloaded', {
+            status: 503,
+            statusText: 'Offline',
+          });
+        }
+      })()
+    );
+    return;
+  }
+
+  // Skip other dynamic API endpoints
+  if (url.pathname.startsWith('/api/')) {
     return;
   }
 
@@ -103,15 +189,19 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => {
-          // If offline, attempt exact match, then navigation fallback
-          return caches.match(event.request).then((cached) => {
-            if (cached) return cached;
-            if (event.request.mode === 'navigate') {
-              return caches.match('/') || caches.match('/adhkar');
-            }
-            return new Response('Offline', { status: 503, statusText: 'Offline' });
-          });
+        .catch(async () => {
+          // If offline, attempt exact match first, then path/navigation fallback
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            const pathMatch = await caches.match(url.pathname, { ignoreSearch: true });
+            if (pathMatch) return pathMatch;
+            const home = await caches.match('/');
+            if (home) return home;
+            const adhkar = await caches.match('/adhkar');
+            if (adhkar) return adhkar;
+          }
+          return new Response('Offline', { status: 503, statusText: 'Offline' });
         })
     );
     return;
@@ -201,5 +291,76 @@ self.addEventListener('notificationclick', (event) => {
         }
         if (clients.openWindow) return clients.openWindow(targetUrl);
       })
+  );
+});
+
+/* ── Background Fetch API for Large Offline Qur'an Audio Packs ── */
+self.addEventListener('backgroundfetchsuccess', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const bgFetch = event.registration;
+        const records = await bgFetch.matchAll();
+        const audioCache = await caches.open(AUDIO_CACHE_NAME);
+
+        await Promise.all(
+          records.map(async (record) => {
+            try {
+              const response = await record.responseReady;
+              if (response && response.ok) {
+                const reqUrl = new URL(record.request.url);
+                const canonicalKey = getCanonicalAudioKey(reqUrl);
+                await audioCache.put(canonicalKey, response.clone());
+              }
+            } catch {
+              // skip failed record
+            }
+          })
+        );
+
+        const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clientList) {
+          client.postMessage({
+            type: 'BG_FETCH_COMPLETE',
+            id: bgFetch.id,
+            jobId: bgFetch.id,
+          });
+        }
+
+        if (event.updateUI) {
+          await event.updateUI({ title: 'Dhikrly Offline Qur’an Ready' });
+        }
+      } catch (err) {
+        console.warn('[SW] backgroundfetchsuccess error:', err);
+      }
+    })()
+  );
+});
+
+self.addEventListener('backgroundfetchfail', (event) => {
+  event.waitUntil(
+    (async () => {
+      if (event.updateUI) {
+        await event.updateUI({ title: 'Offline Qur’an Download Paused — Open Dhikrly to Resume' });
+      }
+    })()
+  );
+});
+
+self.addEventListener('backgroundfetchabort', (event) => {
+  event.waitUntil(Promise.resolve());
+});
+
+self.addEventListener('backgroundfetchclick', (event) => {
+  const targetUrl = new URL('/settings?tab=offline-quran', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
   );
 });
