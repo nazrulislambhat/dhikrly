@@ -14,7 +14,7 @@
       ],
       "improved": [
         "Organic Update Progress Bar — replaced fixed landmark percentages (like 40% / 75% / 95%) in the in-app update banner with randomized monotonic progress ticks and dynamic step timing",
-        "Zero-CLS Settings Navigation & Docked Status Banners — keyed Settings category views and bottom-docked active queue/feedback banners so opening tabs or completing async downloads never causes layout shifts",
+        "Zero-CLS Settings & Flicker-Free Mobile Offline Qur’an — SSR ?tab=offline-quran selection, memoized Surah/Juz rows with locked height across download percentages, coalesced worker progress snapshots, and isolated reader/modal focus & scroll handling",
         "Offline Word-by-Word & Reader Routing — local blob: audio priority, Surah index Offline badges, Escape key modal closing, and search-parameter-aware offline PWA service worker fallback",
         "Electron Persistent Storage Permission — enabled automatic persistent-storage permission grants alongside Service Worker bypass in the macOS desktop app",
         "First-Visit Service Worker Upgrade Guard — prevented initial SW claim from triggering an unnecessary page reload on first visit"

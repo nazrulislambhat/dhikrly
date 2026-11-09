@@ -8,6 +8,7 @@ import {
   OFFLINE_SCHEMA_VERSION,
   OfflineQuranDownloadManager,
   QuotaExceededDownloadError,
+  buildStorageInspectorSnapshot,
   calculateBackoffDelayMs,
   computeStorageInspector,
   createMemoryKeyValBackend,
@@ -33,9 +34,11 @@ import {
   validateAudioBlob,
   verifyOfflineIntegrity,
   type DownloadJobRecord,
+  type DownloadManagerSnapshot,
   type LegacyV1Source,
   type SurahAudioManifestV2,
 } from './index';
+import { DEFAULT_RECITERS } from '@/lib/quran';
 
 /* ── Helpers for Valid Mock Audio & In-Memory CacheStorage / Storage APIs ── */
 
@@ -908,6 +911,187 @@ describe('Offline Qur’an Engine V2 (lib/offline)', () => {
       expect(await getAllAudioManifests()).toHaveLength(0);
       expect(await getAllSurahTextPacks()).toHaveLength(0);
       expect(localStorage.getItem(LEGACY_V1_META_KEY)).toBeNull();
+    });
+
+    it('updateUpstreamReciters is idempotent and skips writes/broadcasts when unchanged', async () => {
+      const manager = new OfflineQuranDownloadManager({ baseDelayMs: 1 });
+      await manager.init();
+
+      let callbackCount = 0;
+      const unsubscribe = manager.subscribe(() => {
+        callbackCount++;
+      });
+      await new Promise((r) => setTimeout(r, 20));
+      expect(callbackCount).toBe(1); // initial subscribe delivery only
+
+      const setSpy = vi.spyOn(kvBackend, 'set');
+      const changedDefault = await manager.updateUpstreamReciters([...DEFAULT_RECITERS]);
+      expect(changedDefault).toBe(false);
+      expect(setSpy).not.toHaveBeenCalled();
+      expect(callbackCount).toBe(1);
+
+      const extendedCatalog = [
+        ...DEFAULT_RECITERS,
+        {
+          identifier: 'ar.hudhaify',
+          language: 'ar',
+          name: 'علي الحذيفي',
+          englishName: 'Ali Al-Hudhaify',
+          format: 'audio',
+          type: 'versebyverse',
+        },
+      ];
+      const changedAdded = await manager.updateUpstreamReciters(extendedCatalog);
+      expect(changedAdded).toBe(true);
+      expect(setSpy).toHaveBeenCalledWith('catalog:reciters', expect.any(Array));
+      expect(callbackCount).toBe(2);
+
+      // Calling again with identical values must no-op
+      setSpy.mockClear();
+      const changedRepeat = await manager.updateUpstreamReciters([...extendedCatalog]);
+      expect(changedRepeat).toBe(false);
+      expect(setSpy).not.toHaveBeenCalled();
+      expect(callbackCount).toBe(2);
+
+      unsubscribe();
+    });
+
+    it('suppresses stale out-of-order snapshot broadcasts when storage estimate resolves late', async () => {
+      const estimateGate = { release: () => {} };
+      let estimateCall = 0;
+      const origEstimate = navigator.storage.estimate.bind(navigator.storage);
+      vi.spyOn(navigator.storage, 'estimate').mockImplementation(async () => {
+        estimateCall++;
+        if (estimateCall === 2) {
+          // Hold the authoritative snapshot triggered when the job starts downloading
+          await new Promise<void>((resolve) => {
+            estimateGate.release = resolve;
+          });
+        }
+        return origEstimate();
+      });
+
+      const fakeFetch: typeof fetch = async (input, init) => {
+        const url = String(input);
+        if (url.includes('resource=chapter')) {
+          return new Response(JSON.stringify(buildMockChapterPayload(108, 'ar.alafasy').payload), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+        if (url.includes('resource=wbw')) {
+          return new Response(JSON.stringify({ verses: [] }), { status: 200 });
+        }
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(new DOMException('Aborted', 'AbortError'));
+          });
+        });
+      };
+
+      const manager = new OfflineQuranDownloadManager({
+        fetchImpl: fakeFetch,
+        concurrency: 1,
+        baseDelayMs: 1,
+      });
+      await manager.init();
+
+      const observedStatuses: string[] = [];
+      const unsubscribe = manager.subscribe((snap: DownloadManagerSnapshot) => {
+        observedStatuses.push(snap.jobs[0]?.status ?? 'none');
+      });
+      await new Promise((r) => setTimeout(r, 20));
+      observedStatuses.length = 0;
+
+      // enqueueUnit -> emitSnapshot(true) triggers estimateCall === 2 which hangs in-flight
+      const queuePromise = manager.queueSurah(108, 'ar.alafasy', 'en.sahih');
+      await new Promise((r) => setTimeout(r, 20));
+
+      // Pause immediately while earlier snapshot's storage estimate is still resolving!
+      await manager.pauseJob('surah:108:ar.alafasy');
+      expect(observedStatuses[observedStatuses.length - 1]).toBe('paused');
+
+      // Now unblock the stale earlier estimate promise
+      estimateGate.release();
+      await queuePromise;
+      await new Promise((r) => setTimeout(r, 30));
+
+      // Listener must never revert to 'queued'/'downloading' after 'paused'
+      expect(observedStatuses[observedStatuses.length - 1]).toBe('paused');
+      expect(observedStatuses.filter((s) => s !== 'paused')).toEqual([]);
+
+      unsubscribe();
+    });
+
+    it('buildStorageInspectorSnapshot preserves explicit estimate usage and aggregates breakdown', () => {
+      const explicitSnap = buildStorageInspectorSnapshot({
+        textPacks: [
+          {
+            schemaVersion: OFFLINE_SCHEMA_VERSION,
+            packVersion: OFFLINE_PACK_VERSION,
+            surahNumber: 1,
+            surah: surahsData[0],
+            verses: [],
+            translationId: 'en.sahih',
+            sizeBytes: 1200,
+            downloadedAt: '2026-11-09T00:00:00.000Z',
+          },
+        ],
+        audioManifests: [
+          {
+            schemaVersion: OFFLINE_SCHEMA_VERSION,
+            packVersion: OFFLINE_PACK_VERSION,
+            surahNumber: 1,
+            surahName: 'الفاتحة',
+            surahEnglishName: 'Al-Fatihah',
+            numberOfAyahs: 7,
+            reciterId: 'ar.alafasy',
+            reciterName: 'Mishary Rashid Alafasy',
+            completedAyahNumbers: [1, 2, 3, 4, 5, 6, 7],
+            audioUrls: {},
+            totalBytes: 2400,
+            complete: true,
+            downloadedAt: '2026-11-09T00:00:00.000Z',
+          },
+        ],
+        catalog: [...DEFAULT_RECITERS],
+        upstreamReciters: [...DEFAULT_RECITERS],
+        estimateOverride: { usage: 4096, quota: 100_000, persisted: true },
+      });
+
+      expect(explicitSnap.textBytes).toBe(1200);
+      expect(explicitSnap.audioBytes).toBe(2400);
+      expect(explicitSnap.totalOfflineQuranBytes).toBe(3600);
+      expect(explicitSnap.estimateUsageBytes).toBe(4096);
+      expect(explicitSnap.freeBytes).toBe(95904);
+      expect(explicitSnap.completeSurahsCount).toBe(1);
+
+      const fallbackSnap = buildStorageInspectorSnapshot({
+        textPacks: [],
+        audioManifests: [
+          {
+            schemaVersion: OFFLINE_SCHEMA_VERSION,
+            packVersion: OFFLINE_PACK_VERSION,
+            surahNumber: 108,
+            surahName: 'الكوثر',
+            surahEnglishName: 'Al-Kawthar',
+            numberOfAyahs: 3,
+            reciterId: 'ar.retired',
+            reciterName: 'Retired Qari',
+            completedAyahNumbers: [1, 2, 3],
+            audioUrls: {},
+            totalBytes: 900,
+            complete: true,
+            downloadedAt: '2026-11-09T00:00:00.000Z',
+          },
+        ],
+        catalog: [...DEFAULT_RECITERS],
+        upstreamReciters: [...DEFAULT_RECITERS],
+        estimateOverride: { persisted: false },
+      });
+
+      expect(fallbackSnap.estimateUsageBytes).toBe(900);
+      expect(fallbackSnap.byReciter[0]?.unavailableUpstream).toBe(true);
     });
   });
 });

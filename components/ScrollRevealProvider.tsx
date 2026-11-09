@@ -48,9 +48,19 @@ export default function ScrollRevealProvider() {
     // Initial pass
     observeTargets();
 
-    // Listen for DOM changes (router transitions, dynamic components)
+    // Coalesce DOM mutations through requestAnimationFrame so high-frequency updates
+    // (e.g., download progress indicators) never force synchronous full-document scans.
+    let rafId: number | null = null;
+    const scheduleObserve = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        observeTargets();
+      });
+    };
+
     const mutationObserver = new MutationObserver(() => {
-      observeTargets();
+      scheduleObserve();
     });
 
     mutationObserver.observe(document.body, {
@@ -59,6 +69,9 @@ export default function ScrollRevealProvider() {
     });
 
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       observer.disconnect();
       mutationObserver.disconnect();
     };

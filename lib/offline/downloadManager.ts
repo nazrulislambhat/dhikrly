@@ -17,6 +17,7 @@ import {
   toFetchableAudioUrl,
 } from './resumableFetch';
 import {
+  buildStorageInspectorSnapshot,
   computeStorageInspector,
   getAllAudioManifests,
   getAllSurahTextPacks,
@@ -31,12 +32,14 @@ import {
   purgeReciterOfflineData,
   purgeSurahOfflineData,
   putCachedAudioBlob,
+  readBrowserStorageEstimate,
   requestPersistentStorage,
   saveAudioManifest,
   savePersistedJobs,
   saveReciterCatalog,
   saveSurahTextPack,
   verifyOfflineIntegrity,
+  type StorageEstimateOverride,
 } from './storage';
 import {
   OFFLINE_PACK_VERSION,
@@ -92,6 +95,9 @@ export class OfflineQuranDownloadManager {
   private isProcessingQueue = false;
   private lastEmitTime = 0;
   private pendingEmitTimer: ReturnType<typeof setTimeout> | null = null;
+  private emitSequence = 0;
+  private lastEmittedSequence = 0;
+  private cachedStorageEstimate: (StorageEstimateOverride & { fetchedAt: number }) | null = null;
   private swListenerAttached = false;
 
   constructor(deps: ManagerDeps = {}) {
@@ -196,28 +202,83 @@ export class OfflineQuranDownloadManager {
     });
   }
 
-  public async updateUpstreamReciters(reciters: QuranEdition[]): Promise<void> {
-    if (reciters.length > 0) {
-      await saveReciterCatalog(reciters);
-      this.reciterCatalog = await getCachedReciterCatalog();
-      await this.emitSnapshot(true);
+  public async updateUpstreamReciters(reciters: QuranEdition[]): Promise<boolean> {
+    if (!reciters || reciters.length === 0) return false;
+    await this.init();
+
+    const currentById = new Map(this.reciterCatalog.map((r) => [r.identifier, r]));
+    let hasChanges = false;
+    for (const incoming of reciters) {
+      const existing = currentById.get(incoming.identifier);
+      if (
+        !existing ||
+        existing.englishName !== incoming.englishName ||
+        existing.name !== incoming.name ||
+        existing.language !== incoming.language ||
+        existing.format !== incoming.format ||
+        existing.type !== incoming.type
+      ) {
+        hasChanges = true;
+        break;
+      }
     }
+
+    if (!hasChanges) {
+      return false;
+    }
+
+    await saveReciterCatalog(reciters);
+    this.reciterCatalog = await getCachedReciterCatalog();
+    await this.emitSnapshot(true);
+    return true;
   }
 
   public subscribe(listener: (snapshot: DownloadManagerSnapshot) => void): () => void {
     this.listeners.add(listener);
-    void this.getSnapshot().then((snap) => listener(snap));
+    const observedBroadcastSeq = this.emitSequence;
+    void this.getSnapshot({ authoritative: true }).then((snap) => {
+      if (!this.listeners.has(listener)) return;
+      if (this.lastEmittedSequence > observedBroadcastSeq) return;
+      try {
+        listener(snap);
+      } catch {
+        // ignore consumer errors
+      }
+    });
     return () => {
       this.listeners.delete(listener);
     };
   }
 
-  public async getSnapshot(): Promise<DownloadManagerSnapshot> {
+  private async resolveStorageEstimate(authoritative: boolean): Promise<StorageEstimateOverride> {
+    const now = Date.now();
+    if (!authoritative && this.cachedStorageEstimate && now - this.cachedStorageEstimate.fetchedAt < 1500) {
+      return this.cachedStorageEstimate;
+    }
+    const fresh = await readBrowserStorageEstimate();
+    this.cachedStorageEstimate = { ...fresh, fetchedAt: Date.now() };
+    return this.cachedStorageEstimate;
+  }
+
+  public async getSnapshot(
+    options: { authoritative?: boolean } = {},
+  ): Promise<DownloadManagerSnapshot> {
+    const authoritative = options.authoritative ?? true;
     await this.init();
-    const storage = await computeStorageInspector(this.reciterCatalog);
+    const estimate = await this.resolveStorageEstimate(authoritative);
+    const storage = authoritative
+      ? await computeStorageInspector(this.reciterCatalog, estimate)
+      : buildStorageInspectorSnapshot({
+          textPacks: Array.from(this.textPacks.values()),
+          audioManifests: Array.from(this.manifests.values()),
+          catalog: this.reciterCatalog,
+          upstreamReciters: this.reciterCatalog,
+          estimateOverride: estimate,
+        });
+
     const manifestsRecord: Record<string, SurahAudioManifestV2> = {};
     for (const [k, v] of this.manifests.entries()) {
-      manifestsRecord[k] = v;
+      manifestsRecord[k] = { ...v, completedAyahNumbers: [...v.completedAyahNumbers] };
     }
     const textPacksRecord: DownloadManagerSnapshot['textPacks'] = {};
     for (const [sNum, tp] of this.textPacks.entries()) {
@@ -239,29 +300,51 @@ export class OfflineQuranDownloadManager {
     };
   }
 
-  private async emitSnapshot(immediate = false) {
-    const now = Date.now();
-    if (!immediate && now - this.lastEmitTime < 120) {
-      if (!this.pendingEmitTimer) {
-        this.pendingEmitTimer = setTimeout(() => {
-          this.pendingEmitTimer = null;
-          void this.emitSnapshot(true);
-        }, 120);
-      }
-      return;
-    }
-
-    this.lastEmitTime = now;
+  private async flushSnapshot(authoritative: boolean): Promise<void> {
+    this.lastEmitTime = Date.now();
     if (this.listeners.size === 0) return;
 
-    const snapshot = await this.getSnapshot();
-    for (const listener of this.listeners) {
+    const seq = ++this.emitSequence;
+    const snapshot = await this.getSnapshot({ authoritative });
+    if (seq <= this.lastEmittedSequence || seq < this.emitSequence) {
+      return;
+    }
+    this.lastEmittedSequence = seq;
+
+    for (const listener of [...this.listeners]) {
+      if (!this.listeners.has(listener)) continue;
       try {
         listener(snapshot);
       } catch {
         // ignore consumer errors
       }
     }
+  }
+
+  private async emitSnapshot(immediate = false) {
+    const now = Date.now();
+    if (immediate) {
+      if (this.pendingEmitTimer) {
+        clearTimeout(this.pendingEmitTimer);
+        this.pendingEmitTimer = null;
+      }
+      await this.flushSnapshot(true);
+      return;
+    }
+
+    const elapsed = now - this.lastEmitTime;
+    const throttleMs = 240;
+    if (elapsed < throttleMs) {
+      if (!this.pendingEmitTimer) {
+        this.pendingEmitTimer = setTimeout(() => {
+          this.pendingEmitTimer = null;
+          void this.flushSnapshot(false);
+        }, Math.max(16, throttleMs - elapsed));
+      }
+      return;
+    }
+
+    await this.flushSnapshot(false);
   }
 
   public getSurahDownloadState(surahNumber: number, reciterId: string): {

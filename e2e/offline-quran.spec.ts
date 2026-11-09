@@ -108,13 +108,44 @@ function buildWbwPayload(surahNumber: number) {
   };
 }
 
+const MOCK_RECITERS = [
+  {
+    identifier: 'ar.alafasy',
+    language: 'ar',
+    name: 'مشاري العفاسي',
+    englishName: 'Mishary Rashid Alafasy',
+    format: 'audio',
+    type: 'versebyverse',
+  },
+  {
+    identifier: 'ar.husary',
+    language: 'ar',
+    name: 'محمود خليل الحصري',
+    englishName: 'Mahmoud Khalil Al-Husary',
+    format: 'audio',
+    type: 'versebyverse',
+  },
+  {
+    identifier: 'ar.minshawi',
+    language: 'ar',
+    name: 'محمد صديق المنشاوي',
+    englishName: 'Mohamed Siddiq El-Minshawi',
+    format: 'audio',
+    type: 'versebyverse',
+  },
+];
+
 interface MockApiController {
   holdAudioDownloads: () => void;
   releaseAudioDownloads: () => void;
+  getChapterRequestCount: () => number;
+  setAudioDelayMs: (ms: number) => void;
 }
 
 async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
   let audioHeld = false;
+  let audioDelayMs = 0;
+  let chapterRequestCount = 0;
   let waiters: (() => void)[] = [];
 
   const holdAudioDownloads = () => {
@@ -131,6 +162,9 @@ async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
     const reqUrl = new URL(route.request().url());
 
     if (reqUrl.pathname === '/api/quran/audio') {
+      if (audioDelayMs > 0) {
+        await new Promise((r) => setTimeout(r, audioDelayMs));
+      }
       if (audioHeld) {
         await new Promise<void>((resolve) => {
           waiters.push(resolve);
@@ -173,6 +207,33 @@ async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
     }
 
     const resource = reqUrl.searchParams.get('resource');
+    if (resource === 'surahs') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(surahsData),
+      });
+      return;
+    }
+
+    if (resource === 'languages') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(['en', 'ar']),
+      });
+      return;
+    }
+
+    if (resource === 'reciters') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(MOCK_RECITERS),
+      });
+      return;
+    }
+
     if (resource === 'catalog') {
       await route.fulfill({
         status: 200,
@@ -180,32 +241,7 @@ async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
         body: JSON.stringify({
           surahs: surahsData,
           languages: ['en', 'ar'],
-          reciters: [
-            {
-              identifier: 'ar.alafasy',
-              language: 'ar',
-              name: 'مشاري العفاسي',
-              englishName: 'Mishary Rashid Alafasy',
-              format: 'audio',
-              type: 'versebyverse',
-            },
-            {
-              identifier: 'ar.husary',
-              language: 'ar',
-              name: 'محمود خليل الحصري',
-              englishName: 'Mahmoud Khalil Al-Husary',
-              format: 'audio',
-              type: 'versebyverse',
-            },
-            {
-              identifier: 'ar.minshawi',
-              language: 'ar',
-              name: 'محمد صديق المنشاوي',
-              englishName: 'Mohamed Siddiq El-Minshawi',
-              format: 'audio',
-              type: 'versebyverse',
-            },
-          ],
+          reciters: MOCK_RECITERS,
         }),
       });
       return;
@@ -230,6 +266,7 @@ async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
     }
 
     if (resource === 'chapter') {
+      chapterRequestCount++;
       const num = Number(reqUrl.searchParams.get('number') || 1);
       const translationId = reqUrl.searchParams.get('translation') || 'en.sahih';
       const reciterId = reqUrl.searchParams.get('reciter') || 'ar.alafasy';
@@ -263,7 +300,14 @@ async function installQuranMockRoutes(page: Page): Promise<MockApiController> {
     });
   });
 
-  return { holdAudioDownloads, releaseAudioDownloads };
+  return {
+    holdAudioDownloads,
+    releaseAudioDownloads,
+    getChapterRequestCount: () => chapterRequestCount,
+    setAudioDelayMs: (ms: number) => {
+      audioDelayMs = Math.max(0, ms);
+    },
+  };
 }
 
 test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
@@ -485,6 +529,173 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
     });
 
     expect(storageCleared).toEqual({ audioKeyCount: 0, idbKeyCount: 0 });
+
+    const finalCls = await page.evaluate(
+      () => (window as unknown as { __dhikrlyCls?: number }).__dhikrlyCls ?? 0,
+    );
+    expect(finalCls).toBeLessThan(0.1);
+  });
+
+  test('mobile & desktop stability: zero settings SSR flash, idle modal isolation, and constant row height during downloads', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      let cls = 0;
+      (window as unknown as { __dhikrlyCls?: number }).__dhikrlyCls = 0;
+      try {
+        const obs = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const shift = entry as PerformanceEntry & {
+              hadRecentInput?: boolean;
+              value?: number;
+            };
+            if (!shift.hadRecentInput && typeof shift.value === 'number') {
+              cls += shift.value;
+              (window as unknown as { __dhikrlyCls?: number }).__dhikrlyCls = cls;
+            }
+          }
+        });
+        obs.observe({ type: 'layout-shift', buffered: true });
+      } catch {
+        // unsupported PerformanceObserver entry type
+      }
+    });
+
+    const mocks = await installQuranMockRoutes(page);
+
+    // 1. Verify SSR HTML for /settings?tab=offline-quran renders Offline Qur'an immediately without "All Settings" flash
+    const ssrRes = await page.request.get('/settings?tab=offline-quran');
+    expect(ssrRes.ok()).toBe(true);
+    const ssrHtml = await ssrRes.text();
+    expect(ssrHtml).toContain('offline-quran-settings-heading');
+    expect(ssrHtml).not.toContain('Live App Accent Theme');
+
+    // 2. Navigate to /settings?tab=offline-quran and verify row height stability on active multi-ayah download (Surah 78)
+    await page.goto('/settings?tab=offline-quran', { waitUntil: 'domcontentloaded' });
+    const row78 = page.getByTestId('offline-surah-row-78');
+    await row78.scrollIntoViewIfNeeded();
+    await expect(row78).toBeVisible();
+
+    const heightBefore = Math.round((await row78.boundingBox())!.height);
+
+    await page.evaluate(() => {
+      const w = window as unknown as { __rowHeights78?: number[] };
+      w.__rowHeights78 = [];
+      const rowEl = document.querySelector('[data-testid="offline-surah-row-78"]');
+      if (rowEl) {
+        new ResizeObserver(() => {
+          w.__rowHeights78?.push(Math.round(rowEl.getBoundingClientRect().height));
+        }).observe(rowEl);
+      }
+    });
+
+    mocks.setAudioDelayMs(90);
+    await page.getByTestId('download-surah-78').click();
+    await expect(row78.getByText(/Downloading \d+%/)).toBeVisible();
+    await page.waitForTimeout(450);
+
+    const heightDownloading = Math.round((await row78.boundingBox())!.height);
+    await page.getByRole('button', { name: 'Pause download of An-Naba' }).click();
+    await expect(row78.getByText(/Paused \d+%/)).toBeVisible();
+    mocks.setAudioDelayMs(0);
+    const heightPaused = Math.round((await row78.boundingBox())!.height);
+
+    await page.getByRole('button', { name: 'Cancel download of An-Naba' }).click();
+    await expect(row78.getByText('Not downloaded')).toBeVisible();
+    const heightAfterCancel = Math.round((await row78.boundingBox())!.height);
+
+    const observedHeights = await page.evaluate(
+      () => (window as unknown as { __rowHeights78?: number[] }).__rowHeights78 ?? [],
+    );
+    const allHeights = [heightBefore, heightDownloading, heightPaused, heightAfterCancel, ...observedHeights];
+    const maxDelta = Math.max(...allHeights) - Math.min(...allHeights);
+    expect(maxDelta).toBeLessThanOrEqual(2);
+
+    const noSettingsOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    );
+    expect(noSettingsOverflow).toBe(true);
+
+    // 3. Navigate to /quran and verify opening/idling/downloading inside QuranOfflineModal triggers zero reader thrash
+    await page.goto('/quran', { waitUntil: 'networkidle' });
+    await expect(page.getByTestId('quran-offline-header-btn')).toBeVisible();
+
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __idleFocusInCount?: number;
+        __idleTrackingActive?: boolean;
+        __bodyOverflowChanges?: number;
+      };
+      w.__idleFocusInCount = 0;
+      w.__idleTrackingActive = false;
+      w.__bodyOverflowChanges = 0;
+      document.addEventListener('focusin', () => {
+        if (w.__idleTrackingActive) {
+          w.__idleFocusInCount = (w.__idleFocusInCount ?? 0) + 1;
+        }
+      });
+      new MutationObserver(() => {
+        w.__bodyOverflowChanges = (w.__bodyOverflowChanges ?? 0) + 1;
+      }).observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    });
+
+    const chapterBeforeModal = mocks.getChapterRequestCount();
+    await page.getByTestId('quran-offline-header-btn').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    // Wait one frame for initial dialog close-button focus, then arm idle focusin guard
+    await page.waitForTimeout(100);
+    await page.evaluate(() => {
+      (window as unknown as { __idleTrackingActive?: boolean }).__idleTrackingActive = true;
+    });
+
+    // Hold modal idle for 1.1s and verify zero chapter refetches, zero focus-steal, zero body overflow flips
+    await page.waitForTimeout(1100);
+    const idleStats = await page.evaluate(() => {
+      const w = window as unknown as {
+        __idleFocusInCount?: number;
+        __bodyOverflowChanges?: number;
+      };
+      return {
+        idleFocusInCount: w.__idleFocusInCount ?? 0,
+        bodyOverflowChanges: w.__bodyOverflowChanges ?? 0,
+        bodyOverflow: document.body.style.overflow,
+        focusInsideDialog: Boolean(document.activeElement?.closest('[role="dialog"]')),
+      };
+    });
+    expect(mocks.getChapterRequestCount()).toBe(chapterBeforeModal);
+    expect(idleStats.idleFocusInCount).toBe(0);
+    expect(idleStats.bodyOverflowChanges).toBeLessThanOrEqual(1);
+    expect(idleStats.bodyOverflow).toBe('hidden');
+    expect(idleStats.focusInsideDialog).toBe(true);
+
+    // Download Surah 1 (Al-Fatihah, 7 ayahs) inside the modal and check row height + zero chapter refetch
+    const modalRow1 = page.getByTestId('offline-surah-row-1');
+    await modalRow1.scrollIntoViewIfNeeded();
+    const modalRowBefore = Math.round((await modalRow1.boundingBox())!.height);
+    mocks.setAudioDelayMs(150);
+    await page.getByTestId('download-surah-1').click();
+    await expect(modalRow1.getByText(/Downloading \d+%/)).toBeVisible();
+    const modalRowDownloading = Math.round((await modalRow1.boundingBox())!.height);
+    mocks.setAudioDelayMs(0);
+    await expect(modalRow1.getByText('Downloaded')).toBeVisible();
+    const modalRowDone = Math.round((await modalRow1.boundingBox())!.height);
+
+    expect(
+      Math.max(modalRowBefore, modalRowDownloading, modalRowDone) -
+        Math.min(modalRowBefore, modalRowDownloading, modalRowDone),
+    ).toBeLessThanOrEqual(2);
+    // DownloadManager fetches the uncached Surah 1 text pack once (+1); reader must not trigger extra refetches
+    expect(mocks.getChapterRequestCount()).toBe(chapterBeforeModal + 1);
+
+    // Clean up & close modal via Escape
+    await page.getByTestId('purge-surah-1').click();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.getByTestId('confirm-purge-btn').click();
+    await expect(modalRow1.getByText('Not downloaded')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
 
     const finalCls = await page.evaluate(
       () => (window as unknown as { __dhikrlyCls?: number }).__dhikrlyCls ?? 0,

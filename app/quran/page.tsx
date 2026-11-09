@@ -287,15 +287,43 @@ export default function QuranPage() {
       if (isSurahOfflineReady(settings.surah, settings.reciter)) {
         nextDownloaded.add(settings.surah);
       }
-      setDownloadedSurahs(nextDownloaded);
-      setIsCurrentOffline(nextDownloaded.has(settings.surah));
+
+      setDownloadedSurahs((prev) => {
+        if (prev.size === nextDownloaded.size) {
+          let identical = true;
+          for (const num of nextDownloaded) {
+            if (!prev.has(num)) {
+              identical = false;
+              break;
+            }
+          }
+          if (identical) return prev;
+        }
+        return nextDownloaded;
+      });
+      const currentReady = nextDownloaded.has(settings.surah);
+      setIsCurrentOffline((prev) => (prev === currentReady ? prev : currentReady));
 
       if (snap.reciterCatalog.length > 0) {
         setReciters((prev) => {
-          const map = new Map<string, QuranEdition>();
-          for (const item of prev) map.set(item.identifier, item);
+          const prevById = new Map<string, QuranEdition>();
+          for (const item of prev) prevById.set(item.identifier, item);
+
+          let hasNewOrChanged = false;
           for (const item of snap.reciterCatalog) {
-            if (!map.has(item.identifier)) map.set(item.identifier, item);
+            const existing = prevById.get(item.identifier);
+            if (!existing || existing.englishName !== item.englishName || existing.name !== item.name) {
+              hasNewOrChanged = true;
+              break;
+            }
+          }
+          if (!hasNewOrChanged) return prev;
+
+          const map = new Map<string, QuranEdition>(prevById);
+          for (const item of snap.reciterCatalog) {
+            if (!map.has(item.identifier)) {
+              map.set(item.identifier, item);
+            }
           }
           return Array.from(map.values());
         });
@@ -514,14 +542,28 @@ export default function QuranPage() {
     return () => controller.abort();
   }, [catalogLoading, languages, settings.language]);
 
+  const hasSelectedTranslation = useMemo(
+    () => translations.some((edition) => edition.identifier === settings.translation),
+    [translations, settings.translation],
+  );
+  const hasSelectedReciter = useMemo(
+    () => reciters.some((edition) => edition.identifier === settings.reciter),
+    [reciters, settings.reciter],
+  );
+  const hasSurahsCatalog = surahs.length > 0;
+  const surahsRef = useRef(surahs);
+  useEffect(() => {
+    surahsRef.current = surahs;
+  }, [surahs]);
+
   useEffect(() => {
     if (
       catalogLoading ||
       catalogError ||
-      !surahs.length ||
+      !hasSurahsCatalog ||
       translationsLanguage !== settings.language ||
-      !translations.some((edition) => edition.identifier === settings.translation) ||
-      !reciters.some((edition) => edition.identifier === settings.reciter)
+      !hasSelectedTranslation ||
+      !hasSelectedReciter
     ) {
       return;
     }
@@ -594,7 +636,7 @@ export default function QuranPage() {
           throw new Error('The selected Quran text, translation, or recitation is unavailable.');
         }
 
-        const activeSurah = surahs.find((item) => item.number === settings.surah);
+        const activeSurah = surahsRef.current.find((item) => item.number === settings.surah);
         if (!activeSurah) throw new Error('This surah is not in the Quran catalogue.');
         const verses = arabic.ayahs.map((ayah, index) => ({
           number: ayah.numberInSurah,
@@ -674,14 +716,14 @@ export default function QuranPage() {
   }, [
     catalogError,
     catalogLoading,
-    reciters,
+    hasSelectedReciter,
+    hasSelectedTranslation,
+    hasSurahsCatalog,
     settings.language,
     settings.reciter,
     settings.showTransliteration,
     settings.surah,
     settings.translation,
-    surahs,
-    translations,
     translationsLanguage,
   ]);
 
@@ -1539,6 +1581,19 @@ export default function QuranPage() {
     stopPlayback();
   };
 
+  const handleCloseOfflineModal = useCallback(() => {
+    setOfflineModalOpen(false);
+  }, []);
+
+  const handleSurahSelectFromOffline = useCallback(
+    (surahNumber: number) => {
+      pendingSurahJump.current = true;
+      updateSetting('surah', surahNumber);
+      stopPlayback();
+    },
+    [stopPlayback, updateSetting],
+  );
+
   const card = dark
     ? 'border-white/[0.08] bg-white/[0.04]'
     : 'border-stone-200 bg-white shadow-sm';
@@ -1761,7 +1816,7 @@ export default function QuranPage() {
                         {downloadedSurahs.size} downloaded for current Qāri
                       </span>
                     </div>
-                    <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid max-h-72 grid-cols-1 gap-2 overflow-y-auto overscroll-contain sm:grid-cols-2 lg:grid-cols-3">
                       {surahs
                         .filter((s) => {
                           const q = surahIndexQuery.trim().toLowerCase();
@@ -3090,16 +3145,12 @@ export default function QuranPage() {
         {OFFLINE_QURAN_ENABLED && (
           <QuranOfflineModal
             isOpen={offlineModalOpen}
-            onClose={() => setOfflineModalOpen(false)}
+            onClose={handleCloseOfflineModal}
             currentSurahNumber={settings.surah}
             currentReciterId={settings.reciter}
             currentTranslationId={settings.translation}
             reciters={reciters}
-            onSurahSelect={(surahNumber) => {
-              pendingSurahJump.current = true;
-              updateSetting('surah', surahNumber);
-              stopPlayback();
-            }}
+            onSurahSelect={handleSurahSelectFromOffline}
           />
         )}
       </AppShell>

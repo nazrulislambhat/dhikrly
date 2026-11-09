@@ -700,16 +700,21 @@ export interface StorageEstimateOverride {
   persisted?: boolean;
 }
 
-export async function computeStorageInspector(
-  upstreamReciters?: QuranEdition[],
-  estimateOverride?: StorageEstimateOverride,
-): Promise<StorageInspectorSnapshot> {
-  const [textPacks, audioManifests, catalog] = await Promise.all([
-    getAllSurahTextPacks(),
-    getAllAudioManifests(),
-    getCachedReciterCatalog(),
-  ]);
+export interface BuildStorageInspectorInput {
+  textPacks: SurahTextPackV2[];
+  audioManifests: SurahAudioManifestV2[];
+  catalog: QuranEdition[];
+  upstreamReciters?: QuranEdition[];
+  estimateOverride?: StorageEstimateOverride;
+}
 
+export function buildStorageInspectorSnapshot({
+  textPacks,
+  audioManifests,
+  catalog,
+  upstreamReciters,
+  estimateOverride,
+}: BuildStorageInspectorInput): StorageInspectorSnapshot {
   let textBytes = 0;
   for (const tp of textPacks) {
     textBytes += tp.sizeBytes || 0;
@@ -781,17 +786,6 @@ export async function computeStorageInspector(
     if (typeof estimateOverride.usage === 'number') estimateUsageBytes = estimateOverride.usage;
     if (typeof estimateOverride.quota === 'number') estimateQuotaBytes = estimateOverride.quota;
     if (typeof estimateOverride.persisted === 'boolean') isPersisted = estimateOverride.persisted;
-  } else {
-    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
-      try {
-        const est = await navigator.storage.estimate();
-        if (typeof est.usage === 'number') estimateUsageBytes = est.usage;
-        if (typeof est.quota === 'number' && est.quota > 0) estimateQuotaBytes = est.quota;
-      } catch {
-        // fallback to tracked totals
-      }
-    }
-    isPersisted = await checkPersistentStorage();
   }
 
   const freeBytes = Math.max(0, estimateQuotaBytes - estimateUsageBytes);
@@ -813,6 +807,43 @@ export async function computeStorageInspector(
     completeSurahsCount,
     byReciter: Array.from(reciterMap.values()),
   };
+}
+
+export async function readBrowserStorageEstimate(): Promise<StorageEstimateOverride> {
+  let usage: number | undefined;
+  let quota: number | undefined;
+  if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+    try {
+      const est = await navigator.storage.estimate();
+      if (typeof est.usage === 'number') usage = est.usage;
+      if (typeof est.quota === 'number' && est.quota > 0) quota = est.quota;
+    } catch {
+      // fallback to tracked totals
+    }
+  }
+  const persisted = await checkPersistentStorage();
+  return { usage, quota, persisted };
+}
+
+export async function computeStorageInspector(
+  upstreamReciters?: QuranEdition[],
+  estimateOverride?: StorageEstimateOverride,
+): Promise<StorageInspectorSnapshot> {
+  const [textPacks, audioManifests, catalog] = await Promise.all([
+    getAllSurahTextPacks(),
+    getAllAudioManifests(),
+    getCachedReciterCatalog(),
+  ]);
+
+  const resolvedOverride = estimateOverride ?? (await readBrowserStorageEstimate());
+
+  return buildStorageInspectorSnapshot({
+    textPacks,
+    audioManifests,
+    catalog,
+    upstreamReciters,
+    estimateOverride: resolvedOverride,
+  });
 }
 
 /* ── Purge Operations ── */
