@@ -1,6 +1,26 @@
 {
-  "current": "2.4.4",
+  "current": "2.4.5",
   "releases": [
+    {
+      "version": "2.4.5",
+      "date": "2026-11-09",
+      "title": "Offline Qur’an Full Download Package, Resumable Audio Storage Manager & Organic Update Progress",
+      "added": [
+        "Offline Qur’an Full Download Package (V2) — download individual Surahs (1–114), Juz (1–30), or the complete 114-Surah Qur’an with Uthmani text, translation, transliteration, and word-by-word metadata in IndexedDB (dhikrly_offline_quran_v2 via idb-keyval) plus per-reciter MP3 packs in CacheStorage (dhikrly-quran-audio-v2)",
+        "Resumable Queue & Multi-Engine Transport — concurrency-limited download queue (default 3) with pause, resume, cancel, jittered exponential backoff retries, Background Fetch API support, and HTTP Range + If-Range chunked resume for Safari, Firefox, and Electron",
+        "Storage Inspector & Quota Guardrails — live navigator.storage.estimate() parity, navigator.storage.persist() eviction protection, per-reciter & per-Surah breakdown, cellular/saveData and insufficient-space warnings, and 1-click single-Surah, reciter, or full purge",
+        "Automatic V1 → V2 Schema Migration & Eviction Recovery — migrates existing offline downloads seamlessly and detects OS CacheStorage eviction to re-mark missing Surahs accurately",
+        "Offline Qur’an Unit & Playwright E2E Verification — added comprehensive Vitest suite and desktop/mobile Playwright E2E coverage verifying offline blob audio playback, quota parity, purge cleanup, keyboard accessibility, and CLS < 0.1"
+      ],
+      "improved": [
+        "Organic Update Progress Bar — replaced fixed landmark percentages (like 40% / 75% / 95%) in the in-app update banner with randomized monotonic progress ticks and dynamic step timing",
+        "Zero-CLS Settings Navigation & Docked Status Banners — keyed Settings category views and bottom-docked active queue/feedback banners so opening tabs or completing async downloads never causes layout shifts",
+        "Offline Word-by-Word & Reader Routing — local blob: audio priority, Surah index Offline badges, Escape key modal closing, and search-parameter-aware offline PWA service worker fallback",
+        "Electron Persistent Storage Permission — enabled automatic persistent-storage permission grants alongside Service Worker bypass in the macOS desktop app",
+        "First-Visit Service Worker Upgrade Guard — prevented initial SW claim from triggering an unnecessary page reload on first visit"
+      ],
+      "removed": []
+    },
     {
       "version": "2.4.4",
       "date": "2026-11-07",

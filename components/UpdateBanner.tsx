@@ -1,12 +1,96 @@
 'use client';
 
-import { useState } from 'react';
-import { Download, RefreshCw, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { RefreshCw, X } from 'lucide-react';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
 import type { Release } from '@/hooks/useAppUpdate';
 
 interface UpdateBannerProps {
   dark: boolean;
+}
+
+export interface UpdateProgressStep {
+  progress: number;
+  delayMs: number;
+  stepText: string;
+}
+
+const PREDEFINED_LANDMARKS = new Set([10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95]);
+
+function pickNonLandmarkPercent(candidate: number, min: number, max: number): number {
+  const clamped = Math.max(min, Math.min(max, Math.round(candidate)));
+  if (!PREDEFINED_LANDMARKS.has(clamped)) return clamped;
+
+  for (let offset = 1; offset <= max - min; offset++) {
+    if (clamped + offset <= max && !PREDEFINED_LANDMARKS.has(clamped + offset)) {
+      return clamped + offset;
+    }
+    if (clamped - offset >= min && !PREDEFINED_LANDMARKS.has(clamped - offset)) {
+      return clamped - offset;
+    }
+  }
+  return clamped;
+}
+
+export function generateRandomUpdateSchedule(
+  versionLabel: string,
+  rng: () => number = Math.random,
+): UpdateProgressStep[] {
+  const nextRand = () => {
+    const val = rng();
+    return Number.isFinite(val) ? Math.max(0, Math.min(0.999999, val)) : 0.5;
+  };
+
+  let current = pickNonLandmarkPercent(6 + Math.floor(nextRand() * 14), 6, 19);
+  const stepCount = 4 + Math.floor(nextRand() * 4); // 4..7 randomized intermediate updates
+  let elapsedMs = 0;
+
+  const describeStep = (pct: number): string => {
+    if (pct < 34) return 'Downloading update assets...';
+    if (pct < 68) return 'Updating service worker cache & data...';
+    if (pct < 89) return `Applying Dhikrly v${versionLabel} updates...`;
+    return 'Finalizing and restarting app...';
+  };
+
+  const steps: UpdateProgressStep[] = [
+    {
+      progress: current,
+      delayMs: 0,
+      stepText: 'Downloading update assets...',
+    },
+  ];
+
+  for (let i = 0; i < stepCount; i++) {
+    const remainingSteps = stepCount - i;
+    const ceiling = Math.min(97, 98 - remainingSteps);
+    if (current >= ceiling) break;
+
+    const headroom = ceiling - current;
+    const avgShare = Math.max(2, Math.floor(headroom / remainingSteps));
+    const jitteredDelta = Math.max(2, Math.floor(avgShare * (0.55 + nextRand() * 0.9)));
+    const nextMin = current + 1;
+    const nextMax = Math.max(nextMin, Math.min(ceiling, current + jitteredDelta + 4));
+
+    current = pickNonLandmarkPercent(current + jitteredDelta, nextMin, nextMax);
+    elapsedMs += Math.round(230 + nextRand() * 340);
+
+    steps.push({
+      progress: current,
+      delayMs: elapsedMs,
+      stepText: describeStep(current),
+    });
+
+    if (current >= 96) break;
+  }
+
+  elapsedMs += Math.round(260 + nextRand() * 240);
+  steps.push({
+    progress: 100,
+    delayMs: elapsedMs,
+    stepText: 'Ready! Reloading Dhikrly...',
+  });
+
+  return steps;
 }
 
 export default function UpdateBanner({ dark }: UpdateBannerProps) {
@@ -16,6 +100,16 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateProgress, setUpdateProgress] = useState(0);
   const [updateStepText, setUpdateStepText] = useState('Downloading newest update...');
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const timer of timersRef.current) {
+        clearTimeout(timer);
+      }
+      timersRef.current = [];
+    };
+  }, []);
 
   if (!updateAvailable && !isUpdating) return null;
 
@@ -25,31 +119,36 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
     if (isUpdating) return;
     setIsUpdating(true);
     setShowModal(false);
-    setUpdateProgress(15);
-    setUpdateStepText('Downloading update assets...');
 
-    setTimeout(() => {
-      setUpdateProgress(40);
-      setUpdateStepText('Updating service worker cache & data...');
-    }, 450);
+    for (const timer of timersRef.current) {
+      clearTimeout(timer);
+    }
+    timersRef.current = [];
 
-    setTimeout(() => {
-      setUpdateProgress(75);
-      setUpdateStepText('Applying Dhikrly v' + (releases[0]?.version || '2.3') + ' updates...');
-    }, 950);
+    const targetVersion = releases[0]?.version || '2.4.5';
+    const schedule = generateRandomUpdateSchedule(targetVersion);
 
-    setTimeout(() => {
-      setUpdateProgress(95);
-      setUpdateStepText('Finalizing and restarting app...');
-    }, 1450);
+    const first = schedule[0];
+    if (first) {
+      setUpdateProgress(first.progress);
+      setUpdateStepText(first.stepText);
+    }
 
-    setTimeout(() => {
-      setUpdateProgress(100);
-      setUpdateStepText('Ready! Reloading Dhikrly...');
-      setTimeout(() => {
-        applyUpdate();
-      }, 400);
-    }, 1850);
+    for (let i = 1; i < schedule.length; i++) {
+      const step = schedule[i];
+      const timer = setTimeout(() => {
+        setUpdateProgress(step.progress);
+        setUpdateStepText(step.stepText);
+        if (step.progress >= 100) {
+          const applyDelay = Math.round(280 + Math.random() * 200);
+          const applyTimer = setTimeout(() => {
+            applyUpdate();
+          }, applyDelay);
+          timersRef.current.push(applyTimer);
+        }
+      }, step.delayMs);
+      timersRef.current.push(timer);
+    }
   };
 
   return (
@@ -166,11 +265,11 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
               {updateStepText}
             </p>
 
-            {/* Stepped Progress Bar */}
+            {/* Randomized Progress Bar */}
             <div className="mt-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-[var(--app-muted)] text-[11px]">Download Progress</span>
-                <span className="font-mono text-emerald-700 dark:text-emerald-300">{updateProgress}%</span>
+                <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-300">{updateProgress}%</span>
               </div>
               <div className="h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10 p-0.5">
                 <div

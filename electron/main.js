@@ -701,17 +701,25 @@ app.on('before-quit', () => {
 app.whenReady().then(async () => {
   session.defaultSession.setUserAgent(CHROME_USER_AGENT);
 
-  // Auto-approve notifications and geolocation for the local Dhikrly app
+  // Auto-approve notifications, geolocation, and persistent storage for offline Qur'an packs
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
-    if (permission === 'notifications' || permission === 'geolocation') {
+    if (
+      permission === 'notifications' ||
+      permission === 'geolocation' ||
+      permission === 'persistent-storage'
+    ) {
       callback(true);
       return;
     }
     callback(false);
   });
 
-  session.defaultSession.setPermissionCheckHandler((webContents, permission, requestingOrigin) => {
-    if (permission === 'notifications' || permission === 'geolocation') {
+  session.defaultSession.setPermissionCheckHandler((webContents, permission) => {
+    if (
+      permission === 'notifications' ||
+      permission === 'geolocation' ||
+      permission === 'persistent-storage'
+    ) {
       return true;
     }
     return false;

@@ -10,7 +10,7 @@ Every feature is ranked based on **immediate user value**, **technical dependenc
 
 | Rank | Priority | Feature / Work Item | Effort | Domain | Impact |
 |:---:|:---:|:---|:---:|:---:|:---|
-| **#1** | `P0` | **Offline Qur’an Full Download Package** | Medium | Audio / Storage | Users can read and listen during flights, Umrah/Hajj, and zero-internet zones |
+| **#1** | `COMPLETED` | **Offline Qur’an Full Download Package** | Done | Audio / Storage | Complete offline Surah text in IndexedDB & audio packs in CacheStorage for flights and zero-internet zones |
 | **#2** | `P0` | **Real Qāri’ Studio Recitations for All Du‘ās** | Medium | Audio / Content | Elevates app authenticity, eliminating synthetic voices across *Ḥiṣn al-Muslim* |
 | **#3** | `P0` | **Instant Sync Architecture (WebSockets & Local-First)** | High | Sync / Data | Instantaneous cross-device reconciliation (<50ms) using optimistic CRDT updates |
 | **#4** | `P0` | **Simultaneous Multi-Device Tasbīḥ Counter Sync** | Low | Core Logic | Solves race conditions and count overrides when tapping on desktop and phone |
@@ -37,12 +37,12 @@ Every feature is ranked based on **immediate user value**, **technical dependenc
 
 ## 2. In-Depth Technical Breakdown of Next Features
 
-### Rank #1 · Offline Qur’an Full Download Package (`P0`)
+### Rank #1 · Offline Qur’an Full Download Package (`COMPLETED`)
 *Enable completely self-contained offline Qur'an recitation and audio without active connectivity.*
-- [ ] **Surah & Juz Offline Download Packages**: Download text and metadata for individual Surahs or all 30 Juz to browser `IndexedDB` via `idb-keyval`.
-- [ ] **Offline Audio Pack Bundler**: Download high-quality MP3 audio files per Surah for selected Qāris (Mishary Alafasy, Husary, Minshawi) for flight and travel usage.
-- [ ] **Storage Management & Quota Inspector**: Visible storage breakdown in Settings showing downloaded Surahs, megabytes consumed, and 1-click purge/cache deletion buttons.
-- [ ] **Background Fetch Service Worker Integration**: Resumable downloads for multi-megabyte audio files that continue downloading even if the screen locks.
+- [x] **Surah, Juz (1–30), & All 114 Surahs Download Queue**: Resumable concurrency-limited queue (`concurrency: 3`) with pause, resume, cancel, retry with exponential backoff + jitter, size estimates before confirm, and schema-versioned `idb-keyval` persistence (`dhikrly_offline_quran_v2`) including automatic V1 → V2 migration and word-by-word metadata.
+- [x] **Offline Audio Pack Bundler & Integrity Validation**: Download per-reciter MP3 packs (Mishary Alafasy, Husary, Minshawi, etc.) via Background Fetch (with chunked HTTP `Range` + `If-Range` resumable fallback for Safari/Firefox/Electron), MP3 header/size validation, iOS eviction detection, and CacheStorage (`dhikrly-quran-audio-v2`) storage.
+- [x] **Storage Inspector & Quota Guardrails**: Settings > "Offline Qur'an" view and Qur'an modal featuring `navigator.storage.estimate()` parity, `navigator.storage.persist()` protection, per-Surah & per-reciter breakdown, cellular/`saveData` warnings, insufficient-space warnings, and 1-click single/reciter/all purge.
+- [x] **Service Worker Offline Audio Routing & Electron Support**: Local `blob:` URL & SW audio cache-first routing with network fallback, Surah index downloaded badges, keyboard/screen-reader `aria-live` accessibility, and Electron `persistent-storage` compatibility verified by Vitest & Playwright E2E.
 
 ### Rank #2 · Real Qāri’ Studio Recitations for All Du‘ās & Adhkār (`P0`)
 *Replace all placeholder synthetic audio with authentic human voice master recordings.*
@@ -212,6 +212,7 @@ The following capabilities are fully engineered, tested, and actively deployed i
 - **Full-Screen Tap Mode & Keyboard Navigation**: Tap anywhere on the viewport or use <kbd>Space</kbd>/<kbd>Enter</kbd> to count.
 
 ### Holy Qur’an Reader
+- **Offline Qur’an Full Download Package**: Complete local-first V2 engine storing Surah text, translations, transliteration, and word-by-word metadata in `IndexedDB` (`dhikrly_offline_quran_v2` via `idb-keyval` with V1 migration) and audio in CacheStorage (`dhikrly-quran-audio-v2`). Supports individual Surahs, Juz (1–30), Jumu'ah presets, and full 114-Surah reciter packs with concurrency-limited resumable queues (pause/resume/cancel, exponential backoff + jitter, Service Worker Background Fetch + chunked HTTP `Range` fallback), live `navigator.storage.estimate()` / `.persist()` Storage Inspector, cellular & low-space warnings, single/reciter/all purge, and Electron desktop support behind `NEXT_PUBLIC_FF_OFFLINE_QURAN`.
 - **Complete 114 Surahs**: Full offline text with Surah index, Ayah counts, revelation order, and page navigation.
 - **Translation & Transliteration**: Clear modern English translation and pronunciation guidance.
 - **Audio Reciter Streaming**: Verses streaming with multiple renowned Qāri' selections (Mishary Rashid Alafasy, Abdul Basit, etc.).

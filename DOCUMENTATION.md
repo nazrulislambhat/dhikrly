@@ -1,6 +1,6 @@
 # Dhikrly (ذِكْرلي) — Complete Architecture, Feature Specifications & Workflow Documentation
 
-> **Version:** 2.4.4  
+> **Version:** 2.4.5  
 > **Platform Support:** Web PWA, iOS (Safari PWA), Android (Chrome PWA), Native macOS Apple Silicon (`.dmg`)  
 > **Repository:** [https://github.com/nazrulislambhat/dhikrly](https://github.com/nazrulislambhat/dhikrly)  
 > **Live App:** [https://dhikrly.com](https://dhikrly.com)

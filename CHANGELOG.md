@@ -4,6 +4,21 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
+## [2.4.5] - 2026-11-09
+
+### Added
+- **Offline Qur’an Full Download Package (V2)**: Download individual Surahs (`1–114`), Juz (`1–30`), or all 114 Surahs (6,236 Āyāt) per reciter with Uthmani text, translations, transliteration, and word-by-word metadata persisted in `IndexedDB` (`dhikrly_offline_quran_v2` via `idb-keyval`) and audio blobs stored in `CacheStorage` (`dhikrly-quran-audio-v2`).
+- **Resumable Download Queue & Integrity Checks**: Concurrency-limited download manager (`concurrency: 3`) with pause, resume, cancel, jittered exponential backoff, Background Fetch API support, chunked HTTP `Range` + `If-Range` fallback for Safari/Firefox/Electron, audio validation, and automatic V1 → V2 schema migration.
+- **Storage Inspector & Quota Guardrails**: Live `navigator.storage.estimate()` parity, `navigator.storage.persist()` eviction protection, per-reciter/per-Surah storage breakdown, cellular/`saveData` & low-space warnings, and 1-click single-Surah, reciter, and full purge.
+- **Comprehensive Offline Tests**: Added Vitest tests (`lib/offline/offline.test.ts`, `components/UpdateBanner.test.ts`) and desktop + mobile Playwright E2E coverage (`e2e/offline-quran.spec.ts`).
+
+### Improved
+- **Randomized In-App Update Progress Bar**: Replaced predefined progress constants with randomized monotonic progress steps and jittered intervals in [`components/UpdateBanner.tsx`](file:///Users/nazrul/code/dhikrly/components/UpdateBanner.tsx).
+- **Zero-CLS Settings & Offline Audio Routing**: Eliminated layout shift on Settings tab switching and docked download queue/status banners cleanly; prioritized local `blob:` playback and offline Service Worker navigation routing.
+- **Electron & PWA Stability**: Enabled `persistent-storage` permissions in Electron (`electron/main.js`) and guarded `controllerchange` reloads against initial first-visit SW claims (`hooks/useAppUpdate.ts`).
+
+---
+
 ## [2.4.4] - 2026-11-07
 
 ### Added

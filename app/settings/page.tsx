@@ -45,6 +45,13 @@ import AppShell from '@/components/AppShell';
 import AuthModal from '@/components/AuthModal';
 import NotificationSettings from '@/components/NotificationSettings';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
+import QuranOfflineModal from '@/components/QuranOfflineModal';
+import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
+import {
+  formatBytes,
+  offlineDownloadManager,
+  type StorageInspectorSnapshot,
+} from '@/lib/offline';
 import { useAuth } from '@/hooks/useAuth';
 import { DEFAULT_SALAH_SETTINGS, getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
 import {
@@ -59,6 +66,7 @@ import {
 import {
   DEFAULT_QURAN_SETTINGS,
   DEFAULT_RECITERS,
+  isOfflineQuranEnabled,
   QURAN_BOOKMARK_KEY,
   QURAN_BOOKMARKS_KEY,
   QURAN_PROGRESS_KEY,
@@ -190,6 +198,12 @@ const RECITERS_LIST = [
     style: 'Strict Tajwīd Murattal',
   },
   {
+    id: 'ar.minshawi',
+    name: 'Muhammad Siddiq Al-Minshawi',
+    origin: 'Egypt',
+    style: 'Soulful & Classical',
+  },
+  {
     id: 'ar.abdulbasitmurattal',
     name: 'Abdul Basit ‘Abdus-Samad',
     origin: 'Egypt',
@@ -215,16 +229,22 @@ type SettingsTab =
   | 'theme'
   | 'profile'
   | 'quran'
+  | 'offline-quran'
   | 'prayer'
   | 'sensory'
   | 'goals'
   | 'data';
+
+const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
 
 const TABS: { id: SettingsTab; label: string; icon: typeof UserRound }[] = [
   { id: 'all', label: 'All Settings', icon: Sliders },
   { id: 'theme', label: 'Accent & Theme', icon: Palette },
   { id: 'profile', label: 'Identity & Photo', icon: UserRound },
   { id: 'quran', label: 'Qur’an & Hifz', icon: BookOpen },
+  ...(OFFLINE_QURAN_ENABLED
+    ? [{ id: 'offline-quran' as const, label: 'Offline Qur’an', icon: HardDrive }]
+    : []),
   { id: 'prayer', label: 'Prayer & Adhān', icon: Clock3 },
   { id: 'sensory', label: 'Dhikr & Sensory', icon: Volume2 },
   { id: 'goals', label: 'Worship Goals', icon: Heart },
@@ -260,6 +280,15 @@ export default function SettingsPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [offlineModalOpen, setOfflineModalOpen] = useState(false);
+  const [offlineStorage, setOfflineStorage] = useState<StorageInspectorSnapshot | null>(null);
+
+  useEffect(() => {
+    if (!OFFLINE_QURAN_ENABLED) return;
+    return offlineDownloadManager.subscribe((snap) => {
+      setOfflineStorage(snap.storage);
+    });
+  }, []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -270,6 +299,14 @@ export default function SettingsPage() {
   // Load initial settings on mount
   useEffect(() => {
     setMounted(true);
+    try {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam && TABS.some((t) => t.id === tabParam)) {
+        setActiveTab(tabParam as SettingsTab);
+      }
+    } catch {
+      // ignore query param error
+    }
     const existing = load<{ dark: boolean; sound?: boolean; haptic?: boolean }>(SETTINGS_KEY, {
       dark: false,
       sound: true,
@@ -686,7 +723,7 @@ export default function SettingsPage() {
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.4.4',
+        version: '2.4.5',
         exportedAt: new Date().toISOString(),
         profile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -805,7 +842,11 @@ export default function SettingsPage() {
     try {
       if ('caches' in window) {
         caches.keys().then((names) => {
-          names.forEach((name) => caches.delete(name));
+          names.forEach((name) => {
+            if (name !== 'dhikrly-quran-audio-v2' && name !== 'dhikrly-quran-audio-v1') {
+              caches.delete(name);
+            }
+          });
         });
       }
       setStatusMessage('Cache cleared successfully!');
@@ -1121,7 +1162,7 @@ export default function SettingsPage() {
           </nav>
 
           {/* Main Settings Sections */}
-          <div className="space-y-6">
+          <div key={activeTab} className="space-y-6">
             {/* Section: Live App Accent Theme (Feature 1) */}
             {shouldShowSection('theme') && (
               <section className={cardClass} aria-labelledby="accent-heading">
@@ -1735,6 +1776,43 @@ export default function SettingsPage() {
               </section>
             )}
 
+            {/* Section: Offline Qur'an Full Package Manager & Storage Inspector */}
+            {OFFLINE_QURAN_ENABLED && shouldShowSection('offline-quran') && (
+              <section className={cardClass} aria-labelledby="offline-quran-settings-heading">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <HardDrive className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h2 id="offline-quran-settings-heading" className="text-base font-bold text-ink">
+                        Offline Qur’an &amp; Storage Inspector
+                      </h2>
+                      <p className="text-xs text-ink/75">
+                        Download Surahs, Juz (1–30), or all 114 Surahs for offline reading, WBW analysis, and Qāri audio.
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/quran"
+                    className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-canvas px-3 text-xs font-bold text-link hover:text-link-hover cursor-pointer"
+                  >
+                    <span>Open Reader</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+
+                <div className="mt-5">
+                  <OfflineQuranManager
+                    mode="embedded"
+                    reciters={DEFAULT_RECITERS}
+                    currentReciterId={profile.quranReciter || quranSettings.reciter || 'ar.alafasy'}
+                    currentTranslationId={profile.quranTranslation || quranSettings.translation || 'en.sahih'}
+                  />
+                </div>
+              </section>
+            )}
+
             {/* Section: Prayer & Adhān Alerts Calibration (Feature 3) */}
             {shouldShowSection('prayer') && (
               <section className={cardClass} aria-labelledby="prayer-heading">
@@ -1944,17 +2022,19 @@ export default function SettingsPage() {
                       </span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 shrink-0">
-                      {[
-                        { id: 'wood', label: 'Olive Wood' },
-                        { id: 'stone', label: 'Polished Stone' },
-                        { id: 'digital', label: 'Digital Snap' },
-                      ].map((t) => {
+                      {(
+                        [
+                          { id: 'wood', label: 'Olive Wood' },
+                          { id: 'stone', label: 'Polished Stone' },
+                          { id: 'digital', label: 'Digital Snap' },
+                        ] as const
+                      ).map((t) => {
                         const isSelected = (profile.beadSoundTone || 'wood') === t.id;
                         return (
                           <button
                             key={t.id}
                             type="button"
-                            onClick={() => updateProfileField('beadSoundTone', t.id as any)}
+                            onClick={() => updateProfileField('beadSoundTone', t.id)}
                             className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                               isSelected
                                 ? 'border-primary bg-primary text-primary-fg shadow-xs'
@@ -2002,17 +2082,19 @@ export default function SettingsPage() {
                       </span>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 shrink-0">
-                      {[
-                        { id: 'soft', label: 'Soft (10ms)' },
-                        { id: 'crisp', label: 'Crisp (20ms)' },
-                        { id: 'deep', label: 'Deep (35ms)' },
-                      ].map((h) => {
+                      {(
+                        [
+                          { id: 'soft', label: 'Soft (10ms)' },
+                          { id: 'crisp', label: 'Crisp (20ms)' },
+                          { id: 'deep', label: 'Deep (35ms)' },
+                        ] as const
+                      ).map((h) => {
                         const isSelected = (profile.hapticIntensity || 'crisp') === h.id;
                         return (
                           <button
                             key={h.id}
                             type="button"
-                            onClick={() => updateProfileField('hapticIntensity', h.id as any)}
+                            onClick={() => updateProfileField('hapticIntensity', h.id)}
                             className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
                               isSelected
                                 ? 'border-primary bg-primary text-primary-fg shadow-xs'
@@ -2276,6 +2358,58 @@ export default function SettingsPage() {
                     </div>
                   </div>
 
+                  {/* Offline Qur’an Packages & Audio */}
+                  {OFFLINE_QURAN_ENABLED && (
+                    <div className="rounded-2xl border border-border bg-canvas p-4 sm:p-5 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
+                          <span className="text-xs font-bold text-ink uppercase tracking-wider">
+                            Offline Qur’an &amp; Audio Packages
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-primary">
+                          {offlineStorage?.completeSurahsCount ?? 0} audio · {offlineStorage?.textPacksCount ?? 0} text packs saved
+                        </span>
+                      </div>
+                      <p className="text-xs text-ink/75 leading-relaxed">
+                        Download Surahs, Juz (1–30), or all 114 Surahs with Uthmani script, word-by-word metadata, and Qāri audio for flights or travel without connectivity.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <div className="text-xs text-ink/70">
+                          {offlineStorage ? (
+                            <span>
+                              Offline packs:{' '}
+                              <strong className="text-ink">{formatBytes(offlineStorage.totalOfflineQuranBytes)}</strong>{' '}
+                              ({formatBytes(offlineStorage.estimateUsageBytes)} used of{' '}
+                              {formatBytes(offlineStorage.estimateQuotaBytes)} quota)
+                            </span>
+                          ) : (
+                            <span>Checking device storage…</span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('offline-quran')}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all cursor-pointer"
+                          >
+                            <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Open Offline Qur’an</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setOfflineModalOpen(true)}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Manage Packages</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Hidden file input for Restore */}
                   <input
                     ref={importInputRef}
@@ -2457,6 +2591,15 @@ export default function SettingsPage() {
         />
       )}
       {showProModal && <DhikrlyProModal dark={dark} onClose={() => setShowProModal(false)} />}
+      {OFFLINE_QURAN_ENABLED && (
+        <QuranOfflineModal
+          isOpen={offlineModalOpen}
+          onClose={() => setOfflineModalOpen(false)}
+          currentReciterId={profile.quranReciter || quranSettings.reciter || 'ar.alafasy'}
+          currentTranslationId={profile.quranTranslation || quranSettings.translation || 'en.sahih'}
+          reciters={DEFAULT_RECITERS}
+        />
+      )}
     </div>
   );
 }

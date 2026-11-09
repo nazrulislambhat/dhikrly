@@ -167,13 +167,34 @@ async function getChapterFromQuranCom(
     };
   });
 
-  const reciterId = reciter.includes('alafasy') ? 'ar.alafasy' : reciter;
+  const surahPad = String(chapterNumber).padStart(3, '0');
+  const getAudioUrl = (globalNumber: number, ayahInSurah: number) => {
+    const ayahPad = String(ayahInSurah).padStart(3, '0');
+    const code = `${surahPad}${ayahPad}`;
+    if (reciter === 'ar.alafasy' || reciter.includes('alafasy')) {
+      return `https://verses.quran.foundation/Alafasy/mp3/${code}.mp3`;
+    }
+    if (reciter === 'ar.husary') {
+      return `https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/${code}.mp3`;
+    }
+    if (reciter === 'ar.minshawi') {
+      return `https://verses.quran.foundation/Minshawi/Murattal/mp3/${code}.mp3`;
+    }
+    if (reciter === 'ar.abdurrahmaansudais') {
+      return `https://verses.quran.foundation/Sudais/mp3/${code}.mp3`;
+    }
+    if (reciter === 'ar.abdulbasitmurattal') {
+      return `https://verses.quran.foundation/AbdulBaset/Murattal/mp3/${code}.mp3`;
+    }
+    return `https://cdn.islamic.network/quran/audio/128/${reciter}/${globalNumber}.mp3`;
+  };
+
   const audioAyahs = arabicAyahs.map((ayah) => {
     return {
       number: ayah.number,
       numberInSurah: ayah.numberInSurah,
       text: '',
-      audio: `https://cdn.islamic.network/quran/audio/128/${reciterId}/${ayah.number}.mp3`,
+      audio: getAudioUrl(ayah.number, ayah.numberInSurah),
       page: ayah.page,
     };
   });
@@ -245,16 +266,19 @@ export async function GET(request: Request) {
       const number = Number(params.get('number'));
       const translation = params.get('translation') ?? 'en.sahih';
       const reciter = params.get('reciter') ?? 'ar.alafasy';
+      const includeTranslit = params.get('includeTransliteration') === 'true';
       if (!Number.isInteger(number) || number < 1 || number > 114) {
         return NextResponse.json({ error: 'Surah number must be from 1 to 114.' }, { status: 400 });
       }
 
       // Try upstream first
-      const editions = [
+      const editionIds = [
         'quran-uthmani',
         encodeURIComponent(translation),
         encodeURIComponent(reciter),
-      ].join(',');
+        ...(includeTranslit ? ['en.transliteration'] : []),
+      ];
+      const editions = editionIds.join(',');
 
       const upstreamData = await getUpstream<QuranChapterEdition[]>(
         `/surah/${number}/editions/${editions}`,
@@ -279,7 +303,32 @@ export async function GET(request: Request) {
 
       // Upstream failed or returned 503 — use api.quran.com fallback
       const fallbackData = await getChapterFromQuranCom(number, translation, reciter);
+      if (includeTranslit) {
+        const translitEd = await getUpstream<QuranChapterEdition>(
+          `/surah/${number}/en.transliteration`,
+          DAY,
+        ).catch(() => null);
+        if (translitEd) {
+          fallbackData.push(translitEd);
+        }
+      }
       return NextResponse.json(fallbackData);
+    }
+
+    if (resource === 'wbw') {
+      const number = Number(params.get('number'));
+      if (!Number.isInteger(number) || number < 1 || number > 114) {
+        return NextResponse.json({ error: 'Surah number must be from 1 to 114.' }, { status: 400 });
+      }
+      const wbwRes = await fetch(
+        `https://api.quran.com/api/v4/verses/by_chapter/${number}?words=true&fields=text_uthmani&word_fields=text_uthmani,translation,transliteration,audio_url&per_page=300`,
+        { next: { revalidate: DAY }, signal: AbortSignal.timeout(12_000) },
+      );
+      if (!wbwRes.ok) {
+        return NextResponse.json({ verses: [] });
+      }
+      const wbwJson = (await wbwRes.json()) as { verses?: unknown[] };
+      return NextResponse.json({ verses: wbwJson.verses ?? [] });
     }
 
     if (resource === 'page') {
