@@ -84,7 +84,7 @@ export default function MacAppBanner() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 sm:gap-4">
         {/* Left: Apple Icon & Announcement Text */}
         <div className="flex items-center gap-2.5 min-w-0 overflow-hidden">
-          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#041D1C] border border-[#6BBF59]/30 text-white shadow-xs">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#041D1C] border border-[#0B6E4F]/40 text-white shadow-xs">
             <AppleIcon className="h-4 w-4 text-white" aria-hidden="true" />
           </span>
           <p className="truncate text-[12px] sm:text-[13px] tracking-tight leading-snug">
@@ -110,7 +110,7 @@ export default function MacAppBanner() {
 
           <Link
             href="/download"
-            className="hidden sm:inline-flex items-center gap-0.5 text-[#DDB771] hover:text-[#6BBF59] text-xs font-medium transition-colors no-underline group cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-0.5 text-[#DDB771] hover:text-white text-xs font-medium transition-colors no-underline group cursor-pointer"
           >
             <span>Learn more</span>
             <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

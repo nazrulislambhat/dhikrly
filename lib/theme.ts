@@ -49,11 +49,11 @@ export const ACCENT_PALETTES: Record<PresetAccentKey, AccentThemeDef> = {
       primaryFg: '#ffffff',
     },
     dark: {
-      primary: '#6BBF59',
-      primaryHover: '#08A045',
-      primaryLight: 'rgba(107, 191, 89, 0.16)',
-      primarySubtle: 'rgba(107, 191, 89, 0.08)',
-      primaryFg: '#073B3A',
+      primary: '#0B6E4F',
+      primaryHover: '#073B3A',
+      primaryLight: 'rgba(11, 110, 79, 0.22)',
+      primarySubtle: 'rgba(11, 110, 79, 0.12)',
+      primaryFg: '#ffffff',
     },
   },
   pine: {

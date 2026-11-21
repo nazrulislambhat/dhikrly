@@ -41,8 +41,8 @@ const STATUS_CONFIG: Record<
   NonNullable<PrayerStatus>,
   { label: string; Icon: LucideIcon; darkBg: string; lightBg: string; darkText: string; lightText: string }
 > = {
-  prayed:  { label: 'Prayed',      Icon: Check,   darkBg: 'bg-[#08A045]/20', lightBg: 'bg-[#08A045]/10',  darkText: 'text-[#6BBF59]', lightText: 'text-[#08A045]' },
-  jamah:   { label: "Jamā'ah",    Icon: Landmark, darkBg: 'bg-[#0B6E4F]/25', lightBg: 'bg-[#0B6E4F]/10',  darkText: 'text-[#6BBF59]', lightText: 'text-[#0B6E4F]' },
+  prayed:  { label: 'Prayed',      Icon: Check,   darkBg: 'bg-[#08A045]/20', lightBg: 'bg-[#08A045]/10',  darkText: 'text-[#08A045]', lightText: 'text-[#08A045]' },
+  jamah:   { label: "Jamā'ah",    Icon: Landmark, darkBg: 'bg-[#0B6E4F]/25', lightBg: 'bg-[#0B6E4F]/10',  darkText: 'text-[#0B6E4F]', lightText: 'text-[#0B6E4F]' },
   delayed: { label: 'Delayed',     Icon: Clock3,  darkBg: 'bg-[#DDB771]/20', lightBg: 'bg-[#DDB771]/10',  darkText: 'text-[#DDB771]', lightText: 'text-[#073B3A]' },
   missed:  { label: 'Missed',      Icon: X,       darkBg: 'bg-red-500/15',    lightBg: 'bg-red-50',       darkText: 'text-red-400',   lightText: 'text-red-600'    },
 };

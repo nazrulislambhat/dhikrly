@@ -95,9 +95,9 @@ export default function OfflineSyncNotifier() {
         className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
       >
         <div className="inline-flex items-center gap-2 rounded-full border border-[#08A045]/50 bg-[#073B3A]/95 text-white shadow-xl backdrop-blur-md px-3.5 py-1.5 text-xs font-medium">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#6BBF59] shrink-0" />
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#08A045] shrink-0" />
           <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
-          <span className="text-[#6BBF59] text-[11px] whitespace-nowrap">• All data synced</span>
+          <span className="text-[#8DBEA9] text-[11px] whitespace-nowrap">• All data synced</span>
           <button
             type="button"
             onClick={() => setJustSynced(false)}

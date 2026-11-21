@@ -94,6 +94,9 @@ describe('theme accent palette system', () => {
   it('defaults to forest when no accent is stored', () => {
     expect(DEFAULT_ACCENT).toBe('forest');
     expect(getSavedAccent()).toBe('forest');
+    expect(ACCENT_PALETTES.forest.light.primary).toBe('#0B6E4F');
+    expect(ACCENT_PALETTES.forest.dark.primary).toBe('#0B6E4F');
+    expect(ACCENT_PALETTES.forest.dark.primaryFg).toBe('#ffffff');
   });
 
   it('resolves ff3a20, #ff3a20 and #FF3A20 to vermilion', () => {
