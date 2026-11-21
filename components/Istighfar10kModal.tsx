@@ -353,41 +353,36 @@ export default function Istighfar10kModal({
         role="dialog"
         aria-modal="true"
         aria-label="10,000 Istighfār Sanctuary"
-        className={`fixed inset-0 z-50 flex flex-col w-screen h-screen overflow-hidden ${
+        className={`fixed inset-0 z-50 flex flex-col w-full h-[100dvh] overflow-hidden ${
           isDarkMode
             ? 'dark bg-gradient-to-b from-[#031514] via-[#041D1C] to-[#02100F] text-[#F2F8EE]'
             : 'bg-gradient-to-b from-[#f4faf6] via-white to-[#edf7f2] text-stone-900'
         }`}
       >
         {/* Top Header Bar */}
-        <header className="w-full flex items-center justify-between px-5 sm:px-8 py-3.5 border-b border-border/60 dark:border-white/10 bg-surface/85 dark:bg-[#073B3A]/90 backdrop-blur-md shrink-0">
-          <div className="flex items-center gap-3">
+        <header className="w-full flex items-center justify-between px-3.5 sm:px-8 py-2 sm:py-3.5 border-b border-border/60 dark:border-white/10 bg-surface/85 dark:bg-[#073B3A]/90 backdrop-blur-md shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <span
-              className={`grid h-9 w-9 place-items-center rounded-xl ${
+              className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl shrink-0 ${
                 lockStatus.isLocked
                   ? 'bg-amber-500/15 dark:bg-[#DDB771]/20 text-amber-600 dark:text-[#E8C88B] border border-amber-500/30 dark:border-[#DDB771]/40'
                   : 'bg-[#0B6E4F]/15 text-[#0B6E4F]'
               }`}
             >
               {lockStatus.isLocked ? (
-                <Lock className="h-5 w-5 text-[#DDB771] dark:text-[#E8C88B]" aria-hidden="true" />
+                <Lock className="h-4 w-4 sm:h-5 sm:w-5 text-[#DDB771] dark:text-[#E8C88B]" aria-hidden="true" />
               ) : (
-                <Heart className="h-5 w-5" aria-hidden="true" />
+                <Heart className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               )}
             </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-ink dark:text-[#F8FCF5]">
-                  10,000 Istighfār Sanctuary
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h2 className="text-sm sm:text-lg font-extrabold tracking-tight text-ink dark:text-[#F8FCF5] truncate">
+                  10k Istighfār
                 </h2>
-                {lockStatus.isLocked && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#846224] dark:text-[#E8C88B]">
-                    <Lock className="h-3 w-3 text-[#DDB771] dark:text-[#E8C88B]" />
-                    Hardened Lock
-                  </span>
-                )}
+                
               </div>
-              <p className="text-xs text-muted dark:text-[#A7D1C0] font-medium">
+              <p className="text-xs text-muted dark:text-[#A7D1C0] font-medium hidden sm:block truncate">
                 {lockStatus.isLocked
                   ? 'Fixed 2-Hour Sanctuary · No In-App Exit Until Complete or 2h Timeout'
                   : 'Full Focus Mode · Prophetic Remembrance & Cleansing of the Heart'}
@@ -395,14 +390,14 @@ export default function Istighfar10kModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* View Switcher Pills */}
-            <div className="flex rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C]/90 p-1 text-xs font-bold">
+            <div className="flex rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C]/90 p-0.5 sm:p-1 text-xs font-bold">
               <button
                 type="button"
                 onClick={() => setActiveTab('counter')}
                 aria-pressed={activeTab === 'counter'}
-                className={`min-h-9 rounded-lg px-3 transition-colors cursor-pointer ${
+                className={`min-h-8 sm:min-h-9 rounded-lg px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'counter'
                     ? 'bg-[#0B6E4F] text-white shadow-xs font-black'
                     : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
@@ -414,7 +409,7 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={() => setActiveTab('virtues')}
                 aria-pressed={activeTab === 'virtues'}
-                className={`min-h-9 rounded-lg px-3 transition-colors cursor-pointer ${
+                className={`min-h-8 sm:min-h-9 rounded-lg px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'virtues'
                     ? 'bg-[#0B6E4F] text-white shadow-xs font-black'
                     : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
@@ -428,9 +423,9 @@ export default function Istighfar10kModal({
             {lockStatus.isLocked ? (
               <div
                 data-testid="hardened-locked-indicator"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/40 dark:border-[#DDB771]/50 bg-amber-500/10 dark:bg-[#DDB771]/15 px-3 py-2 text-xs font-bold text-amber-800 dark:text-[#E8C88B] select-none shadow-xs"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-xl border border-amber-500/40 dark:border-[#DDB771]/50 bg-amber-500/10 dark:bg-[#DDB771]/15 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-amber-800 dark:text-[#E8C88B] select-none shadow-xs shrink-0"
               >
-                <Lock className="h-4 w-4 text-[#DDB771] dark:text-[#E8C88B]" />
+                <Lock className="h-3.5 w-3.5 text-[#DDB771] dark:text-[#E8C88B]" />
                 <span>Locked (No Exit)</span>
               </div>
             ) : (
@@ -438,9 +433,9 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Full Focus Sanctuary"
-                className="grid h-10 w-10 place-items-center rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C] text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] hover:border-[#0B6E4F]/50 transition cursor-pointer"
+                className="grid h-8 w-8 sm:h-10 sm:w-10 place-items-center rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C] text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] hover:border-[#0B6E4F]/50 transition cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             )}
           </div>
@@ -450,29 +445,29 @@ export default function Istighfar10kModal({
         {lockStatus.isLocked && (
           <div
             data-testid="hardened-lock-active-banner"
-            className="w-full bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#073B3A] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] dark:border-y dark:border-[#0B6E4F]/30 text-white px-5 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-inner shrink-0"
+            className="w-full bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#073B3A] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] dark:border-y dark:border-[#0B6E4F]/30 text-white px-3.5 sm:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-xs shadow-inner shrink-0"
           >
-            <div className="flex items-center gap-3">
-              <span className="flex items-center gap-1 font-mono font-bold text-sm tracking-wider text-[#DDB771] dark:text-[#E8C88B]">
-                <Clock className="h-4 w-4 text-[#DDB771] dark:text-[#E8C88B]" />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <span className="flex items-center gap-1 font-mono font-bold text-xs sm:text-sm tracking-wider text-[#DDB771] dark:text-[#E8C88B]">
+                <Clock className="h-3.5 w-3.5 text-[#DDB771] dark:text-[#E8C88B]" />
                 {formatCountdown(lockStatus.remainingMs)} remaining
               </span>
-              <span className="text-emerald-100/80 hidden sm:inline">|</span>
-              <span className="text-emerald-100/90 font-medium">
-                Elapsed: {formatDuration(lockStatus.elapsedMs)} (2h max window)
+              <span className="text-emerald-100/60 hidden sm:inline">|</span>
+              <span className="text-emerald-100/80 font-medium text-[11px] sm:text-xs hidden md:inline">
+                Elapsed: {formatDuration(lockStatus.elapsedMs)} (2h max)
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
+                className={`rounded-full px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wide uppercase ${
                   lockStatus.isPastMinDuration
                     ? 'bg-[#0B6E4F]/60 text-white border border-[#0B6E4F]'
                     : 'bg-black/35 text-amber-200 border border-amber-300/30'
                 }`}
               >
                 {lockStatus.isPastMinDuration
-                  ? '✓ 1.5h Min Threshold Reached'
+                  ? '✓ 1.5h Min Reached'
                   : `Min session: 1.5h (${Math.max(
                       0,
                       Math.ceil((HARDENED_LOCK_MIN_DURATION_MS - lockStatus.elapsedMs) / (60 * 1000)),
@@ -483,10 +478,10 @@ export default function Istighfar10kModal({
                 <button
                   type="button"
                   onClick={requestFullscreen}
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#DDB771] dark:text-[#E8C88B] underline cursor-pointer hover:text-white"
+                  className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#DDB771] dark:text-[#E8C88B] underline cursor-pointer hover:text-white"
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  <span>Restore Full Screen</span>
+                  <Maximize2 className="h-3 w-3" />
+                  <span className="hidden xs:inline">Restore Full Screen</span>
                 </button>
               )}
             </div>
@@ -495,20 +490,20 @@ export default function Istighfar10kModal({
 
         {/* Milestone Alert Banner if active */}
         {activeMilestoneNotification && (
-          <div className="bg-[#DDB771]/20 border-b border-[#DDB771]/30 dark:bg-[#DDB771]/15 dark:border-[#DDB771]/25 px-6 py-2 flex items-center justify-between text-xs shrink-0">
-            <div className="flex items-center gap-2 font-bold text-ink dark:text-[#F2F8EE]">
+          <div className="bg-[#DDB771]/20 border-b border-[#DDB771]/30 dark:bg-[#DDB771]/15 dark:border-[#DDB771]/25 px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between text-xs shrink-0">
+            <div className="flex items-center gap-2 font-bold text-ink dark:text-[#F2F8EE] min-w-0">
               <CheckCircle2 className="h-4 w-4 text-[#0B6E4F] shrink-0" />
-              <span>
+              <span className="truncate">
                 {activeMilestoneNotification.title} ({activeMilestoneNotification.count.toLocaleString()} completed)
               </span>
-              <span className="font-arabic font-normal text-muted dark:text-[#E8C88B]" dir="rtl">
+              <span className="font-arabic font-normal text-muted dark:text-[#E8C88B] hidden sm:inline shrink-0" dir="rtl">
                 {activeMilestoneNotification.titleAr}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setActiveMilestoneNotification(null)}
-              className="text-[11px] font-semibold text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] cursor-pointer ml-3"
+              className="text-[11px] font-semibold text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] cursor-pointer ml-3 shrink-0"
             >
               Dismiss
             </button>
@@ -516,7 +511,7 @@ export default function Istighfar10kModal({
         )}
 
         {/* Main Sanctuary Body */}
-        <div className="flex-1 overflow-y-auto w-full max-w-3xl mx-auto p-4 sm:p-8 space-y-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain w-full max-w-3xl mx-auto px-3 sm:px-8 py-2.5 sm:py-6 space-y-3 sm:space-y-6">
           {/* ── Case 1: Completion Exit Screen ── */}
           {lockStatus.reason === 'completed' ? (
             <div
@@ -648,12 +643,13 @@ export default function Istighfar10kModal({
           ) : activeTab === 'counter' ? (
             /* ── Case 3: Active Counter View (Locked OR Unlocked) ── */
             <>
-              {/* Formula Switcher Pills */}
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted dark:text-[#A7D1C0] block">
-                  Select Istighfār Formula:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {/* Formula Switcher Pills (Horizontal on mobile, Grid on desktop) */}
+              <div className="space-y-1">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-muted dark:text-[#A7D1C0]">
+                  <span>Select Istighfār Formula:</span>
+                  <span className="text-[10px] text-muted/70 sm:hidden">Swipe ↔</span>
+                </div>
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar sm:grid sm:grid-cols-3 sm:gap-2">
                   {ISTIGHFAR_FORMULAS.map((formula) => {
                     const isSelected = formula.id === state.selectedFormulaId;
                     return (
@@ -662,7 +658,7 @@ export default function Istighfar10kModal({
                         type="button"
                         onClick={() => setIstighfar10kFormula(formula.id)}
                         aria-pressed={isSelected}
-                        className={`min-h-11 rounded-2xl border p-2.5 text-left transition-all cursor-pointer ${
+                        className={`shrink-0 sm:shrink min-h-9 sm:min-h-11 rounded-xl sm:rounded-2xl border px-3 py-1.5 sm:p-2.5 text-left transition-all cursor-pointer whitespace-nowrap sm:whitespace-normal ${
                           isSelected
                             ? 'border-[#0B6E4F] bg-[#0B6E4F]/15 shadow-xs'
                             : 'border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 hover:bg-surface-hover dark:hover:bg-[#0B4E4D] hover:border-[#0B6E4F]/40'
@@ -673,7 +669,7 @@ export default function Istighfar10kModal({
                             {formula.name}
                           </span>
                           <span
-                            className="font-arabic text-sm text-ink/90 dark:text-[#E0EED9] shrink-0"
+                            className="hidden sm:inline font-arabic text-sm text-ink/90 dark:text-[#E0EED9] shrink-0"
                             dir="rtl"
                             lang="ar"
                           >
@@ -686,10 +682,10 @@ export default function Istighfar10kModal({
                 </div>
               </div>
 
-              {/* Central Recitation & Focus Display */}
-              <div className="rounded-3xl border border-border dark:border-[#0B6E4F]/30 bg-surface dark:bg-[#073B3A]/85 p-6 text-center space-y-3 shadow-md dark:shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+              {/* Central Recitation & Focus Display (Compact on mobile) */}
+              <div className="rounded-2xl sm:rounded-3xl border border-border dark:border-[#0B6E4F]/30 bg-surface dark:bg-[#073B3A]/85 p-3.5 sm:p-6 text-center space-y-1.5 sm:space-y-3 shadow-md dark:shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
                 <p
-                  className="font-arabic text-3xl sm:text-4xl font-bold leading-relaxed text-ink dark:text-[#F8FCF5] select-text"
+                  className="font-arabic text-2xl sm:text-4xl font-bold leading-normal sm:leading-relaxed text-ink dark:text-[#F8FCF5] select-text"
                   dir="rtl"
                   lang="ar"
                   translate="no"
@@ -697,34 +693,34 @@ export default function Istighfar10kModal({
                   {activeFormula.ar}
                 </p>
 
-                <p className="text-sm font-medium italic text-ink/80 dark:text-[#E0EED9]">
+                <p className="text-xs sm:text-sm font-medium italic text-ink/80 dark:text-[#E0EED9]">
                   “{activeFormula.transliteration}”
                 </p>
 
-                <p className="text-xs sm:text-sm text-ink/90 dark:text-[#F2F8EE]/90 max-w-lg mx-auto leading-relaxed">
+                <p className="text-[11px] sm:text-sm text-ink/90 dark:text-[#F2F8EE]/90 max-w-lg mx-auto leading-relaxed">
                   {activeFormula.en}
                 </p>
-                <p className="text-xs text-[#0B6E4F] font-medium">
+                <p className="text-[10px] sm:text-xs text-[#0B6E4F] font-medium hidden xs:block">
                   {activeFormula.hadithNote}
                 </p>
               </div>
 
-              {/* Giant Tactile Tap Zone */}
-              <div className="flex flex-col items-center justify-center py-4">
+              {/* Giant Tactile Tap Zone (Optimized scale for mobile viewports) */}
+              <div className="flex flex-col items-center justify-center py-1 sm:py-4 shrink-0">
                 <button
                   type="button"
                   data-testid="istighfar-tap-zone"
                   onClick={() => handleIncrement(stepDelta)}
                   aria-label={`Increment by ${stepDelta}. Current count ${state.count.toLocaleString()} of ${state.target.toLocaleString()}`}
-                  className="group relative flex flex-col items-center justify-center h-52 w-52 sm:h-60 sm:w-60 rounded-full border-4 border-[#0B6E4F]/40 bg-gradient-to-b from-[#0B6E4F]/15 via-[#0B6E4F]/5 to-[#0B6E4F]/10 dark:from-[#073B3A] dark:via-[#052928] dark:to-[#031918] hover:border-[#0B6E4F] hover:from-[#0B6E4F]/25 dark:hover:from-[#094847] active:scale-95 transition-all shadow-xl dark:shadow-[0_0_50px_rgba(11,110,79,0.35),inset_0_1px_1px_rgba(255,255,255,0.1)] cursor-pointer select-none"
+                  className="group relative flex flex-col items-center justify-center h-44 w-44 sm:h-60 sm:w-60 rounded-full border-4 border-[#0B6E4F]/40 bg-gradient-to-b from-[#0B6E4F]/15 via-[#0B6E4F]/5 to-[#0B6E4F]/10 dark:from-[#073B3A] dark:via-[#052928] dark:to-[#031918] hover:border-[#0B6E4F] hover:from-[#0B6E4F]/25 dark:hover:from-[#094847] active:scale-95 transition-all shadow-xl dark:shadow-[0_0_50px_rgba(11,110,79,0.35),inset_0_1px_1px_rgba(255,255,255,0.1)] cursor-pointer select-none"
                 >
-                  <span className="font-mono text-4xl sm:text-5xl font-black text-ink dark:text-[#F8FCF5] tracking-tight tabular-nums drop-shadow-xs">
+                  <span className="font-mono text-3xl sm:text-5xl font-black text-ink dark:text-[#F8FCF5] tracking-tight tabular-nums drop-shadow-xs">
                     {state.count.toLocaleString()}
                   </span>
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-[#0B6E4F] mt-1">
+                  <span className="text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-[#0B6E4F] mt-0.5 sm:mt-1">
                     of {state.target.toLocaleString()}
                   </span>
-                  <span className="text-xs text-muted dark:text-[#A7D1C0] mt-1.5 group-hover:text-ink dark:group-hover:text-white font-semibold">
+                  <span className="text-[10px] sm:text-xs text-muted dark:text-[#A7D1C0] mt-1 group-hover:text-ink dark:group-hover:text-white font-semibold">
                     Tap or Space ({stepDelta > 1 ? `+${stepDelta}` : '+1'})
                   </span>
 
@@ -755,20 +751,28 @@ export default function Istighfar10kModal({
               </div>
 
               {/* Step Multiplier & Increments */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-muted dark:text-[#A7D1C0]">Tap Increment Multiplier:</span>
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs">
+                  <span className="font-semibold text-muted dark:text-[#A7D1C0]">Tap Multiplier:</span>
                   <span className="font-mono font-bold text-[#0B6E4F]">{pct}% Complete</span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2">
+                {/* Progress Track */}
+                <div className="h-1.5 sm:h-2 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#08A045] transition-all duration-300"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-0.5">
                   {[1, 10, 33, 100, 1000].map((step) => (
                     <button
                       key={step}
                       type="button"
                       data-testid={`istighfar-step-${step}`}
                       onClick={() => setStepDelta(step)}
-                      className={`min-h-11 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                      className={`min-h-9 sm:min-h-11 rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                         stepDelta === step
                           ? 'border-[#0B6E4F] bg-[#0B6E4F] text-white font-black shadow-md'
                           : 'border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-ink dark:text-[#F2F8EE] hover:bg-surface-hover dark:hover:bg-[#0B4E4D] hover:border-[#0B6E4F]/40'
@@ -781,17 +785,17 @@ export default function Istighfar10kModal({
               </div>
 
               {/* Action Controls: Undo & Hardened Mode Activation / Reset */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <div className="flex flex-row items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   data-testid="istighfar-undo-btn"
                   onClick={handleUndo}
                   disabled={state.history.length === 0}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 px-4 text-xs font-semibold text-ink dark:text-[#F2F8EE] hover:bg-surface-hover dark:hover:bg-[#0B4E4D] hover:border-[#0B6E4F]/40 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+                  className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 px-3 sm:px-4 text-xs font-semibold text-ink dark:text-[#F2F8EE] hover:bg-surface-hover dark:hover:bg-[#0B4E4D] hover:border-[#0B6E4F]/40 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
                 >
-                  <Undo2 className="h-4 w-4" aria-hidden="true" />
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
-                    Undo ({state.history[state.history.length - 1] ? `-${state.history[state.history.length - 1]}` : 'None'})
+                    Undo ({state.history[state.history.length - 1] ? `-${state.history[state.history.length - 1]}` : '0'})
                   </span>
                 </button>
 
@@ -802,25 +806,25 @@ export default function Istighfar10kModal({
                       type="button"
                       data-testid="modal-trigger-hardened-lock-btn"
                       onClick={() => setWarningOpen(true)}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-4 text-xs font-extrabold text-white shadow-xs hover:shadow-md transition cursor-pointer"
+                      className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-3 sm:px-4 text-xs font-extrabold text-white shadow-xs hover:shadow-md transition cursor-pointer"
                     >
                       <Lock className="h-3.5 w-3.5 text-[#DDB771]" />
-                      <span>Lock In (2 Hours)</span>
+                      <span>Lock 2h Mode</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-red-500/30 dark:border-red-400/30 bg-surface dark:bg-[#073B3A]/60 px-4 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
+                      className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-xl border border-red-500/30 dark:border-red-400/30 bg-surface dark:bg-[#073B3A]/60 px-2.5 sm:px-4 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition cursor-pointer"
                     >
-                      <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                      <span>Reset</span>
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="hidden sm:inline">Reset</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 text-xs text-muted dark:text-[#A7D1C0] font-medium">
+                  <div className="flex items-center gap-1.5 text-xs text-muted dark:text-[#A7D1C0] font-medium">
                     <ShieldCheck className="h-4 w-4 text-[#0B6E4F]" />
-                    <span>Locked session active · Counter protected</span>
+                    <span className="text-[11px] sm:text-xs">Locked · Counter protected</span>
                   </div>
                 )}
               </div>
@@ -879,12 +883,15 @@ export default function Istighfar10kModal({
         </div>
 
         {/* Footer Navigation Hints */}
-        <footer className="w-full px-6 py-3 border-t border-border/50 dark:border-white/10 bg-surface/80 dark:bg-[#073B3A]/90 backdrop-blur-md flex flex-wrap items-center justify-between text-[11px] text-muted dark:text-[#A7D1C0] shrink-0">
-          <span>
+        <footer className="w-full px-3.5 sm:px-6 py-2 sm:py-3 border-t border-border/50 dark:border-white/10 bg-surface/80 dark:bg-[#073B3A]/90 backdrop-blur-md flex items-center justify-between text-[11px] text-muted dark:text-[#A7D1C0] shrink-0">
+          <span className="hidden sm:inline">
             Shortcuts: <kbd className="rounded border border-border dark:border-white/20 bg-canvas dark:bg-[#041D1C] text-ink dark:text-[#F2F8EE] px-1.5 py-0.5 font-mono shadow-2xs">Space</kbd> increment, <kbd className="rounded border border-border dark:border-white/20 bg-canvas dark:bg-[#041D1C] text-ink dark:text-[#F2F8EE] px-1.5 py-0.5 font-mono shadow-2xs">U</kbd> undo
             {!lockStatus.isLocked && <>, <kbd className="rounded border border-border dark:border-white/20 bg-canvas dark:bg-[#041D1C] text-ink dark:text-[#F2F8EE] px-1.5 py-0.5 font-mono shadow-2xs">Esc</kbd> exit full screen</>}
           </span>
-          <span className="font-semibold text-[#0B6E4F]">Dhikrly Halal Khidmah · Offline First</span>
+          <span className="sm:hidden text-[10px] text-muted truncate">
+            Tap zone to count · Multipliers below
+          </span>
+          <span className="font-semibold text-[#0B6E4F] text-[10px] sm:text-[11px] shrink-0 ml-2">Dhikrly Halal Khidmah · Offline First</span>
         </footer>
       </div>
 
