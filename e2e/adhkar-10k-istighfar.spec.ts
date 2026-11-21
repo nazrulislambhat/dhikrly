@@ -293,15 +293,10 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
       localStorage.setItem('dhikrly_10k_istighfar_v1', JSON.stringify(countState));
     });
 
-    // Reopen modal to inspect timeout screen
+    // Reopen / reload: HardenedLockEnforcer immediately enforces and renders timeout screen
     await page.reload({ waitUntil: 'domcontentloaded' });
-    const pillarAgain = page.getByTestId('pillar-tab-istighfar');
-    await pillarAgain.click();
 
-    // Click on the card button or alert to view result
-    await page.getByTestId('start-hardened-lock-btn').click();
-
-    // Timeout screen must be displayed
+    // Timeout screen is immediately visible without needing to navigate or click anything
     const timeoutScreen = page.getByTestId('hardened-timeout-screen');
     await expect(timeoutScreen).toBeVisible();
     await expect(timeoutScreen).toContainText('2-Hour Sanctuary Window Concluded');
@@ -314,6 +309,35 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     await expect(exitTimeoutBtn).toBeVisible();
     await exitTimeoutBtn.click();
     await expect(modal).toBeHidden();
+
+    // 9. Test Secret Internal Bypass Shortcut (Cmd+Option+B / Alt+Control+B)
+    await page.evaluate(() => {
+      const now = Date.now();
+      const activeLock = {
+        isActive: true,
+        startedAt: now,
+        expiresAt: now + 2 * 60 * 60 * 1000,
+        durationMs: 2 * 60 * 60 * 1000,
+        minDurationMs: 90 * 60 * 1000,
+        target: 10000,
+        initialCount: 50,
+        exitReason: null,
+        exitedAt: null,
+      };
+      localStorage.setItem('dhikrly_hardened_10k_lock_v1', JSON.stringify(activeLock));
+    });
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(modal).toBeVisible();
+    await expect(lockedIndicator).toBeVisible();
+
+    // Trigger secret bypass command
+    await page.keyboard.press('Alt+Control+b');
+    await expect(modal).toBeHidden();
+
+    // Verify lock is dismissed in storage
+    const lockAfterBypass = await page.evaluate(() => localStorage.getItem('dhikrly_hardened_10k_lock_v1'));
+    expect(lockAfterBypass).toBeNull();
 
     expect(pageErrors).toEqual([]);
   });

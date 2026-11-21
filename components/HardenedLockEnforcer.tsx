@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   checkHardenedLock,
+  dismissHardenedLockExit,
   subscribeHardenedLock,
   type HardenedLockStatus,
 } from '@/lib/istighfar10k';
@@ -37,9 +38,23 @@ export default function HardenedLockEnforcer() {
       setStatus(nextStatus);
     });
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Secret internal testing bypass shortcut: Cmd+Option+B (Mac) or Ctrl+Alt+B (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.altKey && (e.key === 'b' || e.key === 'B' || e.code === 'KeyB')) {
+        e.preventDefault();
+        dismissHardenedLockExit();
+        if (typeof document !== 'undefined' && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        setStatus(checkHardenedLock());
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
       active = false;
       unsub();
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
