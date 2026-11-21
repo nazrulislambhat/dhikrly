@@ -223,6 +223,23 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     await tapZone.click();
     await expect(modal).toContainText('1');
 
+    // Test Page Refresh: HardenedLockEnforcer re-locks screen immediately upon reload
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(modal).toBeVisible();
+    await expect(lockedIndicator).toBeVisible();
+    await expect(modal).toContainText('1');
+
+    // Test URL Navigation: navigating to /about is still blocked by global enforcer
+    await page.goto('/about', { waitUntil: 'domcontentloaded' });
+    await expect(modal).toBeVisible();
+    await expect(lockedIndicator).toBeVisible();
+    await expect(modal).toContainText('1');
+
+    // Return to /adhkar
+    await page.goto('/adhkar', { waitUntil: 'domcontentloaded' });
+    await expect(modal).toBeVisible();
+    await expect(lockedIndicator).toBeVisible();
+
     // 7. Test Completion Exit Condition: simulate count hitting 10,000
     await page.evaluate(() => {
       const stateRaw = localStorage.getItem('dhikrly_10k_istighfar_v1');

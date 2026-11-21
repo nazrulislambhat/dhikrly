@@ -555,13 +555,15 @@ export default function Istighfar10kCard({
         </div>
       </section>
 
-      {/* Focus Sanctuary Modal */}
-      <Istighfar10kModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        dark={dark}
-        soundEnabled={soundEnabled}
-      />
+      {/* Focus Sanctuary Modal (local instance for unlocked focus mode) */}
+      {!lockStatus.isLocked && lockStatus.reason !== 'completed' && lockStatus.reason !== 'timeout' && (
+        <Istighfar10kModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          dark={dark}
+          soundEnabled={soundEnabled}
+        />
+      )}
 
       {/* Pre-Session Hardened Lock Warning Modal */}
       <HardenedLockWarningModal
@@ -571,7 +573,6 @@ export default function Istighfar10kCard({
           setWarningModalOpen(false);
           startHardenedLock(state.count);
           setLockStatus(checkHardenedLock(state.count));
-          setModalOpen(true);
         }}
         dark={dark}
         currentCount={state.count}
