@@ -141,4 +141,163 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     expect(hasOverflow).toBe(false);
     expect(pageErrors).toEqual([]);
   });
+
+  test('Hardened 10K Astaghfar Mode: warning flow, device-locked session, trapped escape, completion exit, and 2-hour timeout exit', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/adhkar#istighfar-10k', { waitUntil: 'domcontentloaded' });
+
+    // Clean state
+    await page.evaluate(() => {
+      try {
+        localStorage.clear();
+      } catch {
+        // ignore
+      }
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+
+    // Reveal 10k section if needed
+    const istighfarPillar = page.getByTestId('pillar-tab-istighfar');
+    await istighfarPillar.click();
+    const istighfarCard = page.getByTestId('istighfar-10k-card');
+    await expect(istighfarCard).toBeVisible();
+
+    // 1. Verify Hardened Lock Mode button on card
+    const lockModeBtn = page.getByTestId('start-hardened-lock-btn');
+    await expect(lockModeBtn).toBeVisible();
+    await expect(lockModeBtn).toContainText('2-Hour Lock Mode');
+
+    // 2. Click button to trigger Pre-Session Warning Flow
+    await lockModeBtn.click();
+    const warningModal = page.getByRole('dialog', { name: /Hardened 10K Astaghfār Mode/i });
+    await expect(warningModal).toBeVisible();
+    await expect(warningModal).toContainText('Solemn Focus Commitment');
+    await expect(warningModal).toContainText('No In-App Exit Option');
+    await expect(warningModal).toContainText('Fixed 2-Hour Duration');
+    await expect(warningModal).toContainText('Only Escape Hatch');
+
+    // 3. Confirm button is disabled initially
+    const confirmLockBtn = page.getByTestId('confirm-hardened-lock-btn');
+    await expect(confirmLockBtn).toBeDisabled();
+
+    // 4. Check explicit acknowledgment checkbox
+    const ackCheckbox = page.getByTestId('hardened-lock-ack-checkbox');
+    await ackCheckbox.check();
+    await expect(confirmLockBtn).toBeEnabled();
+
+    // 5. Click Confirm to enter locked mode
+    await confirmLockBtn.click();
+    await expect(warningModal).toBeHidden();
+
+    // 6. Focus modal is now open in HARDENED LOCKED state
+    const modal = page.getByRole('dialog', { name: '10,000 Istighfār Sanctuary' });
+    await expect(modal).toBeVisible();
+
+    // Close 'X' button must NOT be rendered during locked session
+    await expect(modal.getByRole('button', { name: 'Close Full Focus Sanctuary' })).toBeHidden();
+
+    // Locked indicator must be shown
+    const lockedIndicator = page.getByTestId('hardened-locked-indicator');
+    await expect(lockedIndicator).toBeVisible();
+    await expect(lockedIndicator).toContainText('Locked (No Exit)');
+
+    // Active lock banner showing live countdown and minimum session requirement
+    const activeLockBanner = page.getByTestId('hardened-lock-active-banner');
+    await expect(activeLockBanner).toBeVisible();
+    await expect(activeLockBanner).toContainText('remaining');
+    await expect(activeLockBanner).toContainText('Min session: 1.5h');
+
+    // Reset button must NOT be present during locked mode (counter protection)
+    await expect(modal.getByRole('button', { name: 'Reset' })).toBeHidden();
+
+    // Pressing Escape key must NOT close the modal
+    await page.keyboard.press('Escape');
+    await expect(modal).toBeVisible();
+
+    // Tap to increment inside locked session
+    const tapZone = page.getByTestId('istighfar-tap-zone');
+    await tapZone.click();
+    await expect(modal).toContainText('1');
+
+    // 7. Test Completion Exit Condition: simulate count hitting 10,000
+    await page.evaluate(() => {
+      const stateRaw = localStorage.getItem('dhikrly_10k_istighfar_v1');
+      const state = stateRaw ? JSON.parse(stateRaw) : {};
+      state.count = 9999;
+      localStorage.setItem('dhikrly_10k_istighfar_v1', JSON.stringify(state));
+      window.dispatchEvent(new CustomEvent('dhikrly:10k-istighfar-updated', { detail: state }));
+    });
+
+    // Tap one more time to cross 10,000
+    await tapZone.click();
+
+    // Congratulatory Completion Screen appears
+    const completionScreen = page.getByTestId('hardened-completion-screen');
+    await expect(completionScreen).toBeVisible();
+    await expect(completionScreen).toContainText('10,000 Astaghfār Accomplished');
+    await expect(completionScreen).toContainText('Allāhumma innaka ‘Afuwwun tuḥibbul-‘afwa fa‘fu ‘annī');
+
+    // Exit completion screen
+    const exitCompleteBtn = page.getByTestId('hardened-exit-complete-btn');
+    await expect(exitCompleteBtn).toBeVisible();
+    await exitCompleteBtn.click();
+    await expect(modal).toBeHidden();
+
+    // 8. Test 2-Hour Timeout Exit Condition: simulate expired lock state
+    await page.evaluate(() => {
+      const now = Date.now();
+      const expiredLock = {
+        isActive: true,
+        startedAt: now - (2 * 60 * 60 * 1000 + 1000), // started 2 hours and 1 second ago
+        expiresAt: now - 1000,
+        durationMs: 2 * 60 * 60 * 1000,
+        minDurationMs: 90 * 60 * 1000,
+        target: 10000,
+        initialCount: 0,
+        exitReason: null,
+        exitedAt: null,
+      };
+      localStorage.setItem('dhikrly_hardened_10k_lock_v1', JSON.stringify(expiredLock));
+      // Set count to 3500 (< 10000)
+      const countState = {
+        count: 3500,
+        target: 10000,
+        completedRounds: 0,
+        selectedFormulaId: 'astaghfirullah',
+        dailyHistory: {},
+        history: [],
+        lastUpdated: new Date().toISOString(),
+        completedAt: null,
+      };
+      localStorage.setItem('dhikrly_10k_istighfar_v1', JSON.stringify(countState));
+    });
+
+    // Reopen modal to inspect timeout screen
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const pillarAgain = page.getByTestId('pillar-tab-istighfar');
+    await pillarAgain.click();
+
+    // Click on the card button or alert to view result
+    await page.getByTestId('start-hardened-lock-btn').click();
+
+    // Timeout screen must be displayed
+    const timeoutScreen = page.getByTestId('hardened-timeout-screen');
+    await expect(timeoutScreen).toBeVisible();
+    await expect(timeoutScreen).toContainText('2-Hour Sanctuary Window Concluded');
+    await expect(timeoutScreen).toContainText('The Devotion Window Has Concluded');
+    await expect(timeoutScreen).toContainText('Surah Az-Zalzalah 99:7');
+    await expect(timeoutScreen).toContainText('3,500 / 10,000');
+
+    // Exit timeout screen
+    const exitTimeoutBtn = page.getByTestId('hardened-exit-timeout-btn');
+    await expect(exitTimeoutBtn).toBeVisible();
+    await exitTimeoutBtn.click();
+    await expect(modal).toBeHidden();
+
+    expect(pageErrors).toEqual([]);
+  });
 });

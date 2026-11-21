@@ -11,6 +11,32 @@ export const ISTIGHFAR_10K_STORAGE_KEY = 'dhikrly_10k_istighfar_v1';
 export const ISTIGHFAR_10K_EVENT = 'dhikrly:10k-istighfar-updated';
 export const ISTIGHFAR_TARGET = 10_000;
 
+export const HARDENED_LOCK_STORAGE_KEY = 'dhikrly_hardened_10k_lock_v1';
+export const HARDENED_LOCK_EVENT = 'dhikrly:hardened-10k-lock-updated';
+export const HARDENED_LOCK_DURATION_MS = 2 * 60 * 60 * 1000; // 2 hours fixed (120 mins)
+export const HARDENED_LOCK_MIN_DURATION_MS = 90 * 60 * 1000; // 1.5 hours minimum (90 mins)
+
+export interface HardenedLockState {
+  isActive: boolean;
+  startedAt: number;        // Epoch ms when user started the session
+  durationMs: number;       // Fixed at 2 hours = 7,200,000 ms
+  expiresAt: number;        // startedAt + durationMs
+  target: number;           // 10,000
+  initialCount: number;     // Count when locked session began
+  minDurationMs: number;    // 1.5 hours = 5,400,000 ms
+  exitReason: 'completed' | 'timeout' | null;
+  exitedAt: number | null;
+}
+
+export interface HardenedLockStatus {
+  isLocked: boolean;
+  reason: 'active' | 'completed' | 'timeout' | 'idle';
+  remainingMs: number;
+  elapsedMs: number;
+  isPastMinDuration: boolean;
+  lockState: HardenedLockState | null;
+}
+
 export interface IstighfarFormula {
   id: string;
   name: string;
@@ -274,6 +300,16 @@ export function incrementIstighfar10k(delta: number): {
 
   saveIstighfar10kState(nextState);
 
+  // Synchronize hardened lock if active
+  try {
+    const lock = getHardenedLockState();
+    if (lock && lock.isActive && newCount >= lock.target) {
+      checkHardenedLock(newCount);
+    }
+  } catch {
+    // ignore
+  }
+
   return {
     state: nextState,
     reachedMilestone,
@@ -477,4 +513,203 @@ export async function pullIstighfar10kFromSupabase(
     console.error('pullIstighfar10kFromSupabase exception:', err);
     return null;
   }
+}
+
+/* ─────────────────────────────────────────────
+   HARDENED 10K LOCK MODE DOMAIN LOGIC
+   Strict 2-hour, distraction-free sanctuary lock.
+   Lock only lifts on:
+   1. 10,000 completions reached
+   2. 2 hours elapse
+───────────────────────────────────────────── */
+
+export function sanitizeHardenedLockState(raw: unknown): HardenedLockState | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Partial<HardenedLockState>;
+  if (typeof obj.startedAt !== 'number' || !Number.isFinite(obj.startedAt)) return null;
+
+  const durationMs = HARDENED_LOCK_DURATION_MS;
+  const minDurationMs = HARDENED_LOCK_MIN_DURATION_MS;
+  const startedAt = obj.startedAt;
+  const expiresAt = obj.expiresAt && Number.isFinite(obj.expiresAt) ? obj.expiresAt : startedAt + durationMs;
+  const target = Number.isSafeInteger(obj.target) && Number(obj.target) > 0 ? Number(obj.target) : ISTIGHFAR_TARGET;
+  const initialCount = Number.isSafeInteger(obj.initialCount) && Number(obj.initialCount) >= 0 ? Number(obj.initialCount) : 0;
+  const isActive = Boolean(obj.isActive);
+  const exitReason = obj.exitReason === 'completed' || obj.exitReason === 'timeout' ? obj.exitReason : null;
+  const exitedAt = typeof obj.exitedAt === 'number' && Number.isFinite(obj.exitedAt) ? obj.exitedAt : null;
+
+  return {
+    isActive,
+    startedAt,
+    durationMs,
+    expiresAt,
+    target,
+    initialCount,
+    minDurationMs,
+    exitReason,
+    exitedAt,
+  };
+}
+
+export function getHardenedLockState(): HardenedLockState | null {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = localStorage.getItem(HARDENED_LOCK_STORAGE_KEY);
+    if (!raw) return null;
+    return sanitizeHardenedLockState(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+export function saveHardenedLockState(lock: HardenedLockState | null): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
+  try {
+    if (lock) {
+      localStorage.setItem(HARDENED_LOCK_STORAGE_KEY, JSON.stringify(lock));
+    } else {
+      localStorage.removeItem(HARDENED_LOCK_STORAGE_KEY);
+    }
+    const status = checkHardenedLock();
+    window.dispatchEvent(new CustomEvent(HARDENED_LOCK_EVENT, { detail: status }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function startHardenedLock(currentCount: number): HardenedLockState {
+  const now = Date.now();
+  const newLock: HardenedLockState = {
+    isActive: true,
+    startedAt: now,
+    durationMs: HARDENED_LOCK_DURATION_MS,
+    expiresAt: now + HARDENED_LOCK_DURATION_MS,
+    target: ISTIGHFAR_TARGET,
+    initialCount: Math.max(0, Math.floor(currentCount || 0)),
+    minDurationMs: HARDENED_LOCK_MIN_DURATION_MS,
+    exitReason: null,
+    exitedAt: null,
+  };
+  saveHardenedLockState(newLock);
+  return newLock;
+}
+
+export function checkHardenedLock(currentCount?: number): HardenedLockStatus {
+  const lock = getHardenedLockState();
+  if (!lock) {
+    return {
+      isLocked: false,
+      reason: 'idle',
+      remainingMs: 0,
+      elapsedMs: 0,
+      isPastMinDuration: false,
+      lockState: null,
+    };
+  }
+
+  // Already exited and waiting for user dismissal
+  if (lock.exitReason) {
+    const elapsedMs = Math.max(0, (lock.exitedAt || Date.now()) - lock.startedAt);
+    return {
+      isLocked: false,
+      reason: lock.exitReason,
+      remainingMs: 0,
+      elapsedMs,
+      isPastMinDuration: elapsedMs >= lock.minDurationMs,
+      lockState: lock,
+    };
+  }
+
+  if (!lock.isActive) {
+    return {
+      isLocked: false,
+      reason: 'idle',
+      remainingMs: 0,
+      elapsedMs: 0,
+      isPastMinDuration: false,
+      lockState: null,
+    };
+  }
+
+  const now = Date.now();
+  const count = typeof currentCount === 'number' ? currentCount : loadIstighfar10kState().count;
+
+  // Condition 1: 10,000 Astaghfar target reached!
+  if (count >= lock.target) {
+    const elapsedMs = Math.max(0, now - lock.startedAt);
+    const updated: HardenedLockState = {
+      ...lock,
+      isActive: false,
+      exitReason: 'completed',
+      exitedAt: now,
+    };
+    saveHardenedLockState(updated);
+    return {
+      isLocked: false,
+      reason: 'completed',
+      remainingMs: 0,
+      elapsedMs,
+      isPastMinDuration: elapsedMs >= lock.minDurationMs,
+      lockState: updated,
+    };
+  }
+
+  // Condition 2: 2 hours have elapsed!
+  if (now >= lock.expiresAt) {
+    const updated: HardenedLockState = {
+      ...lock,
+      isActive: false,
+      exitReason: 'timeout',
+      exitedAt: lock.expiresAt,
+    };
+    saveHardenedLockState(updated);
+    return {
+      isLocked: false,
+      reason: 'timeout',
+      remainingMs: 0,
+      elapsedMs: lock.durationMs,
+      isPastMinDuration: true,
+      lockState: updated,
+    };
+  }
+
+  // Active locked session
+  const remainingMs = Math.max(0, lock.expiresAt - now);
+  const elapsedMs = Math.max(0, now - lock.startedAt);
+  return {
+    isLocked: true,
+    reason: 'active',
+    remainingMs,
+    elapsedMs,
+    isPastMinDuration: elapsedMs >= lock.minDurationMs,
+    lockState: lock,
+  };
+}
+
+export function dismissHardenedLockExit(): void {
+  saveHardenedLockState(null);
+}
+
+export function subscribeHardenedLock(
+  listener: (status: HardenedLockStatus) => void,
+): () => void {
+  if (typeof window === 'undefined') {
+    return () => {};
+  }
+  const handler = (e: Event) => {
+    const custom = e as CustomEvent<HardenedLockStatus>;
+    if (custom.detail) {
+      listener(custom.detail);
+    } else {
+      listener(checkHardenedLock());
+    }
+  };
+  window.addEventListener(HARDENED_LOCK_EVENT, handler);
+  return () => {
+    window.removeEventListener(HARDENED_LOCK_EVENT, handler);
+  };
 }

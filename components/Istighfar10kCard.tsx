@@ -11,24 +11,30 @@ import {
   Maximize2,
   CheckCircle2,
   CloudCheck,
+  Lock,
 } from 'lucide-react';
 import {
   DEFAULT_ISTIGHFAR_10K_STATE,
   ISTIGHFAR_FORMULAS,
   ISTIGHFAR_MILESTONES,
   ISTIGHFAR_VIRTUES,
+  checkHardenedLock,
   incrementIstighfar10k,
   loadIstighfar10kState,
   resetIstighfar10k,
   setIstighfar10kFormula,
+  startHardenedLock,
+  subscribeHardenedLock,
   subscribeIstighfar10k,
   undoIstighfar10k,
+  type HardenedLockStatus,
   type Istighfar10kState,
   type IstighfarMilestone,
 } from '@/lib/istighfar10k';
 import { playBeadClick, playCheck, playComplete } from '@/lib/sounds';
 import { useAuth } from '@/hooks/useAuth';
 import Istighfar10kModal from './Istighfar10kModal';
+import HardenedLockWarningModal from './HardenedLockWarningModal';
 
 interface Istighfar10kCardProps {
   dark?: boolean;
@@ -44,6 +50,8 @@ export default function Istighfar10kCard({
   const { user } = useAuth();
   const [state, setState] = useState<Istighfar10kState>(DEFAULT_ISTIGHFAR_10K_STATE);
   const [modalOpen, setModalOpen] = useState(false);
+  const [warningModalOpen, setWarningModalOpen] = useState(false);
+  const [lockStatus, setLockStatus] = useState<HardenedLockStatus>(() => checkHardenedLock());
   const [showVirtues, setShowVirtues] = useState(false);
   const [step, setStep] = useState<number>(1);
   const [recentMilestone, setRecentMilestone] = useState<IstighfarMilestone | null>(null);
@@ -51,14 +59,22 @@ export default function Istighfar10kCard({
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
-      if (active) setState(loadIstighfar10kState());
+      if (active) {
+        setState(loadIstighfar10kState());
+        setLockStatus(checkHardenedLock());
+      }
     });
-    const unsub = subscribeIstighfar10k((next) => {
+    const unsubState = subscribeIstighfar10k((next) => {
       setState(next);
+      setLockStatus(checkHardenedLock(next.count));
+    });
+    const unsubLock = subscribeHardenedLock((status) => {
+      setLockStatus(status);
     });
     return () => {
       active = false;
-      unsub();
+      unsubState();
+      unsubLock();
     };
   }, []);
 
@@ -170,7 +186,29 @@ export default function Istighfar10kCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+            <button
+              type="button"
+              data-testid="start-hardened-lock-btn"
+              onClick={() => {
+                if (lockStatus.isLocked || lockStatus.reason === 'completed' || lockStatus.reason === 'timeout') {
+                  setModalOpen(true);
+                } else {
+                  setWarningModalOpen(true);
+                }
+              }}
+              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+            >
+              <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
+              <span>
+                {lockStatus.isLocked
+                  ? 'Resume 2h Lock'
+                  : lockStatus.reason === 'completed' || lockStatus.reason === 'timeout'
+                    ? 'View Lock Result'
+                    : '2-Hour Lock Mode'}
+              </span>
+            </button>
+
             <button
               type="button"
               onClick={() => setModalOpen(true)}
@@ -181,6 +219,32 @@ export default function Istighfar10kCard({
             </button>
           </div>
         </div>
+
+        {/* Hardened Lock Active Notification Alert Banner */}
+        {lockStatus.isLocked && (
+          <div
+            data-testid="card-hardened-lock-active-alert"
+            onClick={() => setModalOpen(true)}
+            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
+          >
+            <div className="flex items-center gap-2.5 font-bold">
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
+                <Lock className="h-4 w-4 text-[#DDB771]" />
+              </span>
+              <div>
+                <p className="font-extrabold text-sm text-[#DDB771]">
+                  2-Hour Hardened Lock Session Active
+                </p>
+                <p className="text-[11px] text-emerald-100/90 font-medium">
+                  Lock lifts on 10,000 completions or 2-hour timeout. Tap to open full screen.
+                </p>
+              </div>
+            </div>
+            <span className="font-extrabold text-white underline text-xs ml-2 shrink-0">
+              Return to Sanctuary →
+            </span>
+          </div>
+        )}
 
         {/* Milestone Celebration Message if recently crossed */}
         {recentMilestone && (
@@ -454,7 +518,7 @@ export default function Istighfar10kCard({
           </button>
 
           {showVirtues && (
-            <div className="mt-3 space-y-3 animate-fade-in">
+            <div className="mt-3 space-y-3">
               {ISTIGHFAR_VIRTUES.map((virtue) => (
                 <article
                   key={virtue.id}
@@ -497,6 +561,21 @@ export default function Istighfar10kCard({
         onClose={() => setModalOpen(false)}
         dark={dark}
         soundEnabled={soundEnabled}
+      />
+
+      {/* Pre-Session Hardened Lock Warning Modal */}
+      <HardenedLockWarningModal
+        isOpen={warningModalOpen}
+        onClose={() => setWarningModalOpen(false)}
+        onConfirm={async () => {
+          setWarningModalOpen(false);
+          startHardenedLock(state.count);
+          setLockStatus(checkHardenedLock(state.count));
+          setModalOpen(true);
+        }}
+        dark={dark}
+        currentCount={state.count}
+        target={state.target}
       />
     </>
   );

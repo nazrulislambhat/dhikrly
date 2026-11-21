@@ -1,0 +1,167 @@
+'use client';
+
+import React, { useState } from 'react';
+import { ShieldCheck, Lock, Clock, Heart, AlertTriangle, X } from 'lucide-react';
+
+interface HardenedLockWarningModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  dark?: boolean;
+  currentCount?: number;
+  target?: number;
+}
+
+export default function HardenedLockWarningModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  dark = false,
+  currentCount = 0,
+  target = 10_000,
+}: HardenedLockWarningModalProps) {
+  const [acknowledged, setAcknowledged] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleStart = () => {
+    if (!acknowledged) return;
+    onConfirm();
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hardened-warning-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-black/75 backdrop-blur-md"
+    >
+      <div
+        className={`relative w-full max-w-lg rounded-3xl border border-[#DDB771]/40 ${
+          dark
+            ? 'bg-gradient-to-b from-[#071d17] via-[#09221b] to-[#04110d] text-white'
+            : 'bg-gradient-to-b from-white via-[#f8faf8] to-[#edf7f2] text-stone-900'
+        } p-6 sm:p-8 shadow-2xl space-y-6 transition-all`}
+      >
+        {/* Header with Sanctuary Shield Emblem */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B6E4F]/20 text-[#0B6E4F] dark:text-[#6BBF59] border border-[#0B6E4F]/30 shrink-0 shadow-xs">
+              <Lock className="h-6 w-6 text-[#DDB771]" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <AlertTriangle className="h-3 w-3" />
+                Solemn Focus Commitment
+              </span>
+              <h2
+                id="hardened-warning-title"
+                className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 text-ink"
+              >
+                Hardened 10K Astaghfār Mode
+              </h2>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            data-testid="cancel-hardened-lock-x-btn"
+            onClick={onClose}
+            aria-label="Cancel and return"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-canvas text-muted hover:text-ink transition cursor-pointer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Warning Explanatory Notes */}
+        <div className="space-y-3.5 text-xs text-muted leading-relaxed">
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2">
+            <h3 className="font-bold text-amber-900 dark:text-amber-200 text-xs flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+              Device Locked · No In-App Exit Option
+            </h3>
+            <p className="text-amber-950/90 dark:text-amber-100/90">
+              Once initiated, Dhikrly locks into full-screen distraction-free mode. There is{' '}
+              <strong>no exit, cancel, or back button</strong>. The lock only lifts when you reach{' '}
+              <strong>10,000 Astaghfār</strong> or when the <strong>2-hour window</strong> elapses.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <div className="rounded-xl border border-border/80 bg-surface/70 p-3 space-y-1">
+              <span className="font-bold text-ink flex items-center gap-1 text-[11px]">
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                Fixed 2-Hour Duration
+              </span>
+              <p className="text-[11px]">
+                Session duration is fixed at exactly 2 hours (120 mins). Minimum recommended devotion length is 1.5 hours (90 mins).
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-border/80 bg-surface/70 p-3 space-y-1">
+              <span className="font-bold text-ink flex items-center gap-1 text-[11px]">
+                <Heart className="h-3.5 w-3.5 text-primary" />
+                Only Escape Hatch
+              </span>
+              <p className="text-[11px]">
+                Modeled after focus and proctoring environments. The only escape is clearing your browser/PWA cache or uninstalling Dhikrly.
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-primary/20 bg-primary/10 p-3.5 text-[11px] text-ink/90 space-y-1">
+            <strong className="text-primary font-bold block">Spiritual Niyyah (Intention):</strong>
+            <p className="italic">
+              “Enter with a sincere heart, turning completely to Allah alone, seeking pardon for every past slip and divine relief for every distress.”
+            </p>
+            <p className="font-semibold text-muted text-[10px] pt-1">
+              Current progress: {currentCount.toLocaleString()} / {target.toLocaleString()} Astaghfār
+            </p>
+          </div>
+        </div>
+
+        {/* User Explicit Acknowledgment Checkbox (Touch target >= 44px) */}
+        <label
+          htmlFor="hardened-lock-ack-checkbox"
+          className="flex min-h-11 items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-2 cursor-pointer transition select-none hover:border-primary/40"
+        >
+          <input
+            id="hardened-lock-ack-checkbox"
+            type="checkbox"
+            data-testid="hardened-lock-ack-checkbox"
+            checked={acknowledged}
+            onChange={(e) => setAcknowledged(e.target.checked)}
+            className="h-5 w-5 rounded-md border-border text-primary focus:ring-primary cursor-pointer accent-[#0B6E4F]"
+          />
+          <span className="text-xs font-bold text-ink leading-snug">
+            I understand that I cannot exit this mode for 2 hours or until I complete 10,000 Astaghfār.
+          </span>
+        </label>
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            data-testid="cancel-hardened-lock-btn"
+            onClick={onClose}
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-canvas px-5 text-xs font-bold text-muted hover:text-ink transition cursor-pointer"
+          >
+            Cancel · Not Ready Yet
+          </button>
+
+          <button
+            type="button"
+            data-testid="confirm-hardened-lock-btn"
+            onClick={handleStart}
+            disabled={!acknowledged}
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-6 text-xs font-extrabold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
+          >
+            <Lock className="h-4 w-4 text-[#DDB771]" aria-hidden="true" />
+            <span>Bismillāh · Lock Screen &amp; Begin</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

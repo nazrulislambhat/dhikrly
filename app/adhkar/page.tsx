@@ -63,6 +63,7 @@ import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
 import JumuahBanner from '@/components/JumuahBanner';
 import Istighfar10kCard from '@/components/Istighfar10kCard';
+import { checkHardenedLock } from '@/lib/istighfar10k';
 import { useChecked } from '@/hooks/useChecked';
 import { useStreak } from '@/hooks/useStreak';
 import { useToast } from '@/hooks/useToast';
@@ -107,6 +108,11 @@ export default function DuasTracker() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const syncPillarTab = () => {
+      const lock = checkHardenedLock();
+      if (lock.isLocked || lock.reason === 'completed' || lock.reason === 'timeout') {
+        setActivePillarTab('istighfar');
+        return;
+      }
       if (window.location.hash === '#istighfar-10k' || window.location.search.includes('tab=istighfar')) {
         setActivePillarTab('istighfar');
       } else if (window.location.hash === '#daily-adhkar') {
@@ -1121,20 +1127,7 @@ export default function DuasTracker() {
 
             {/* Support & Reviews Badges */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-              <a
-                href="https://www.producthunt.com/products/dhikrly/reviews/new?utm_source=badge-product_review&utm_medium=badge&utm_source=badge-dhikrly"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-block overflow-hidden rounded-[10px] shadow-sm transition-transform hover:scale-105 active:scale-95"
-              >
-                <img
-                  src="https://api.producthunt.com/widgets/embed-image/v1/product_review.svg?product_id=1353959&theme=light"
-                  alt="Dhikrly - Adhkār, Qur’an & Ṣalāh | Product Hunt"
-                  style={{ width: '250px', height: '54px' }}
-                  width="125"
-                  height="40"
-                />
-              </a>
+          
 
               <a
                 href="https://buymeacoffee.com/nazrulislambhat"
