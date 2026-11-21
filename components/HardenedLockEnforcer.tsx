@@ -25,14 +25,34 @@ import Istighfar10kModal from './Istighfar10kModal';
  */
 export default function HardenedLockEnforcer() {
   const [status, setStatus] = useState<HardenedLockStatus | null>(null);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('dark');
+    }
+    return false;
+  });
 
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
       if (active) {
         setStatus(checkHardenedLock());
+        if (typeof document !== 'undefined') {
+          setIsDarkMode(document.documentElement.classList.contains('dark'));
+        }
       }
     });
+
+    const checkDark = () => {
+      if (typeof document !== 'undefined') {
+        setIsDarkMode(document.documentElement.classList.contains('dark'));
+      }
+    };
+    checkDark();
+    const observer = new MutationObserver(checkDark);
+    if (typeof document !== 'undefined') {
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
 
     const unsub = subscribeHardenedLock((nextStatus) => {
       setStatus(nextStatus);
@@ -53,6 +73,7 @@ export default function HardenedLockEnforcer() {
 
     return () => {
       active = false;
+      observer.disconnect();
       unsub();
       window.removeEventListener('keydown', handleKeyDown);
     };
@@ -69,6 +90,7 @@ export default function HardenedLockEnforcer() {
   return (
     <Istighfar10kModal
       isOpen={true}
+      dark={isDarkMode}
       onClose={() => {
         setStatus(checkHardenedLock());
       }}
