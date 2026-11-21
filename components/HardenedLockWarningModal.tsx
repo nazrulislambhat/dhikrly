@@ -61,24 +61,24 @@ export default function HardenedLockWarningModal({
       <div
         className={`relative w-full max-w-lg rounded-3xl border border-[#DDB771]/40 ${
           isDarkMode
-            ? 'bg-gradient-to-b from-[#07241f] via-[#051c18] to-[#031411] text-[#F2F8EE] shadow-[0_20px_50px_rgba(0,0,0,0.6)]'
+            ? 'dark bg-gradient-to-b from-[#073B3A] via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-[0_25px_60px_rgba(0,0,0,0.7)]'
             : 'bg-gradient-to-b from-white via-[#f8faf8] to-[#edf7f2] text-stone-900 shadow-2xl'
         } p-6 sm:p-8 space-y-6 transition-all`}
       >
         {/* Header with Sanctuary Shield Emblem */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B6E4F]/20 dark:bg-[#6BBF59]/15 text-[#0B6E4F] dark:text-[#6BBF59] border border-[#0B6E4F]/30 dark:border-[#6BBF59]/30 shrink-0 shadow-xs">
-              <Lock className="h-6 w-6 text-[#DDB771]" aria-hidden="true" />
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B6E4F]/20 dark:bg-[#6BBF59]/20 text-[#0B6E4F] dark:text-[#6BBF59] border border-[#0B6E4F]/30 dark:border-[#6BBF59]/35 shrink-0 shadow-xs">
+              <Lock className="h-6 w-6 text-[#DDB771] dark:text-[#E8C88B]" aria-hidden="true" />
             </span>
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 dark:bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-200">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 dark:border-[#DDB771]/50 bg-amber-500/10 dark:bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-[#E8C88B]">
                 <AlertTriangle className="h-3 w-3" />
                 Solemn Focus Commitment
               </span>
               <h2
                 id="hardened-warning-title"
-                className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 text-ink"
+                className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 text-ink dark:text-[#F8FCF5]"
               >
                 Hardened 10K Astaghfār Mode
               </h2>
@@ -90,7 +90,7 @@ export default function HardenedLockWarningModal({
             data-testid="cancel-hardened-lock-x-btn"
             onClick={onClose}
             aria-label="Cancel and return"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-canvas text-muted hover:text-ink transition cursor-pointer"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-border dark:border-[#6BBF59]/25 bg-canvas dark:bg-[#041D1C] text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] transition cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -98,47 +98,47 @@ export default function HardenedLockWarningModal({
 
         {/* Warning Explanatory Notes */}
         <div className="space-y-3.5 text-xs text-muted leading-relaxed">
-          <div className="rounded-2xl border border-amber-500/30 dark:border-amber-400/30 bg-amber-500/10 dark:bg-amber-500/15 p-4 space-y-2">
-            <h3 className="font-bold text-amber-900 dark:text-amber-200 text-xs flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className="rounded-2xl border border-amber-500/30 dark:border-[#DDB771]/40 bg-amber-500/10 dark:bg-[#DDB771]/15 p-4 space-y-2">
+            <h3 className="font-bold text-amber-900 dark:text-[#E8C88B] text-xs flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-[#E8C88B] shrink-0" />
               Device Locked · No In-App Exit Option
             </h3>
-            <p className="text-amber-950/90 dark:text-amber-100/90 leading-relaxed">
+            <p className="text-amber-950/90 dark:text-[#F2F8EE]/90 leading-relaxed text-xs">
               Once initiated, Dhikrly locks into full-screen distraction-free mode. There is{' '}
-              <strong className="text-amber-900 dark:text-white">no exit, cancel, or back button</strong>. The lock only lifts when you reach{' '}
-              <strong className="text-amber-900 dark:text-white">10,000 Astaghfār</strong> or when the <strong className="text-amber-900 dark:text-white">2-hour window</strong> elapses.
+              <strong className="text-amber-900 dark:text-[#E8C88B] font-bold">no exit, cancel, or back button</strong>. The lock only lifts when you reach{' '}
+              <strong className="text-amber-900 dark:text-[#E8C88B] font-bold">10,000 Astaghfār</strong> or when the <strong className="text-amber-900 dark:text-[#E8C88B] font-bold">2-hour window</strong> elapses.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/70 dark:bg-[#073B3A]/60 p-3 space-y-1">
-              <span className="font-bold text-ink flex items-center gap-1 text-[11px]">
-                <Clock className="h-3.5 w-3.5 text-primary" />
+            <div className="rounded-xl border border-border/80 dark:border-[#6BBF59]/20 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
+              <span className="font-bold text-ink dark:text-[#F8FCF5] flex items-center gap-1 text-[11px]">
+                <Clock className="h-3.5 w-3.5 text-primary dark:text-[#6BBF59]" />
                 Fixed 2-Hour Duration
               </span>
-              <p className="text-[11px] text-muted">
+              <p className="text-[11px] text-muted dark:text-[#A7D1C0] leading-relaxed">
                 Session duration is fixed at exactly 2 hours (120 mins). Minimum recommended devotion length is 1.5 hours (90 mins).
               </p>
             </div>
 
-            <div className="rounded-xl border border-border/80 dark:border-white/10 bg-surface/70 dark:bg-[#073B3A]/60 p-3 space-y-1">
-              <span className="font-bold text-ink flex items-center gap-1 text-[11px]">
-                <Heart className="h-3.5 w-3.5 text-primary" />
+            <div className="rounded-xl border border-border/80 dark:border-[#6BBF59]/20 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
+              <span className="font-bold text-ink dark:text-[#F8FCF5] flex items-center gap-1 text-[11px]">
+                <Heart className="h-3.5 w-3.5 text-primary dark:text-[#6BBF59]" />
                 Only Escape Hatch
               </span>
-              <p className="text-[11px] text-muted">
+              <p className="text-[11px] text-muted dark:text-[#A7D1C0] leading-relaxed">
                 Modeled after focus and proctoring environments. The only escape is clearing your browser/PWA cache or uninstalling Dhikrly.
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-primary/20 dark:border-[#6BBF59]/30 bg-primary/10 dark:bg-[#6BBF59]/15 p-3.5 text-[11px] text-ink space-y-1">
-            <strong className="text-primary font-bold block">Spiritual Niyyah (Intention):</strong>
-            <p className="italic text-muted">
+          <div className="rounded-2xl border border-primary/20 dark:border-[#6BBF59]/30 bg-primary/10 dark:bg-[#6BBF59]/15 p-3.5 text-[11px] space-y-1">
+            <strong className="text-primary dark:text-[#6BBF59] font-bold block">Spiritual Niyyah (Intention):</strong>
+            <p className="italic text-muted dark:text-[#C3E2D4]">
               “Enter with a sincere heart, turning completely to Allah alone, seeking pardon for every past slip and divine relief for every distress.”
             </p>
-            <p className="font-semibold text-muted text-[10px] pt-1">
-              Current progress: <span className="font-mono text-ink font-bold">{currentCount.toLocaleString()}</span> / {target.toLocaleString()} Astaghfār
+            <p className="font-semibold text-muted dark:text-[#A7D1C0] text-[10px] pt-1">
+              Current progress: <span className="font-mono text-ink dark:text-[#F8FCF5] font-bold">{currentCount.toLocaleString()}</span> / {target.toLocaleString()} Astaghfār
             </p>
           </div>
         </div>
@@ -146,7 +146,7 @@ export default function HardenedLockWarningModal({
         {/* User Explicit Acknowledgment Checkbox (Touch target >= 44px) */}
         <label
           htmlFor="hardened-lock-ack-checkbox"
-          className="flex min-h-11 items-center gap-3 rounded-2xl border border-border dark:border-white/15 bg-surface dark:bg-[#073B3A]/50 px-4 py-2.5 cursor-pointer transition select-none hover:border-primary/50 dark:hover:border-[#6BBF59]/50"
+          className="flex min-h-11 items-center gap-3 rounded-2xl border border-border dark:border-[#6BBF59]/30 bg-surface dark:bg-[#073B3A]/80 px-4 py-2.5 cursor-pointer transition select-none hover:border-primary/50 dark:hover:border-[#6BBF59]/60 shadow-xs"
         >
           <input
             id="hardened-lock-ack-checkbox"
@@ -156,7 +156,7 @@ export default function HardenedLockWarningModal({
             onChange={(e) => setAcknowledged(e.target.checked)}
             className="h-5 w-5 rounded-md border-border text-primary focus:ring-primary cursor-pointer accent-[#0B6E4F] dark:accent-[#6BBF59]"
           />
-          <span className="text-xs font-bold text-ink leading-snug">
+          <span className="text-xs font-bold text-ink dark:text-[#F8FCF5] leading-snug">
             I understand that I cannot exit this mode for 2 hours or until I complete 10,000 Astaghfār.
           </span>
         </label>
@@ -167,7 +167,7 @@ export default function HardenedLockWarningModal({
             type="button"
             data-testid="cancel-hardened-lock-btn"
             onClick={onClose}
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-border dark:border-white/15 bg-canvas dark:bg-[#041D1C] px-5 text-xs font-bold text-muted hover:text-ink transition cursor-pointer"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-border dark:border-[#6BBF59]/25 bg-canvas dark:bg-[#041D1C] px-5 text-xs font-bold text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] transition cursor-pointer"
           >
             Cancel · Not Ready Yet
           </button>

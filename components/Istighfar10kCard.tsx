@@ -153,7 +153,7 @@ export default function Istighfar10kCard({
         aria-label="10,000 Istighfār Sanctuary & Virtues"
         className={`rounded-3xl border border-primary/20 bg-gradient-to-br ${
           dark
-            ? 'from-[#0b1713] via-[#0d1f19] to-[#07130f] text-white shadow-xl'
+            ? 'dark from-[#073B3A]/60 via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-xl'
             : 'from-white via-[#f4faf6] to-[#edf7f2] text-stone-900 shadow-md'
         } p-5 sm:p-7 space-y-5 transition-all ${className}`}
       >
@@ -197,7 +197,7 @@ export default function Istighfar10kCard({
                   setWarningModalOpen(true);
                 }
               }}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
             >
               <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
               <span>
@@ -225,7 +225,7 @@ export default function Istighfar10kCard({
           <div
             data-testid="card-hardened-lock-active-alert"
             onClick={() => setModalOpen(true)}
-            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
+            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
           >
             <div className="flex items-center gap-2.5 font-bold">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
@@ -250,7 +250,7 @@ export default function Istighfar10kCard({
         {recentMilestone && (
           <div className="rounded-2xl border border-[#DDB771]/40 bg-[#DDB771]/15 p-3.5 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-white/40 text-stone-900 font-bold">
+              <span className="grid h-7 w-7 place-items-center rounded-xl bg-white/40 dark:bg-[#073B3A] text-ink dark:text-[#E8C88B] font-bold">
                 ✓
               </span>
               <div>
@@ -403,7 +403,7 @@ export default function Istighfar10kCard({
           {/* Tap Step Multiplier Selector */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-muted">Tap Step:</span>
-            <div className="inline-flex rounded-xl border border-border bg-surface p-1 text-xs">
+            <div className="inline-flex rounded-xl border border-border dark:border-[#6BBF59]/20 bg-surface dark:bg-[#073B3A]/60 p-1 text-xs">
               {[1, 10, 33, 100].map((s) => (
                 <button
                   key={s}
@@ -412,8 +412,8 @@ export default function Istighfar10kCard({
                   onClick={() => setStep(s)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                     step === s
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'text-muted hover:text-ink'
+                      ? 'bg-primary text-primary-fg shadow-xs font-black'
+                      : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
                   }`}
                 >
                   +{s}
@@ -458,7 +458,7 @@ export default function Istighfar10kCard({
                 data-testid={`card-istighfar-add-${delta}`}
                 onClick={() => handleIncrement(delta)}
                 style={{ minHeight: '44px' }}
-                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border bg-surface text-xs font-extrabold text-ink hover:border-primary hover:bg-primary-light hover:text-primary transition-all cursor-pointer shadow-xs active:scale-95"
+                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#6BBF59]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-extrabold text-ink dark:text-[#F2F8EE] hover:border-primary hover:bg-primary-light hover:text-primary dark:hover:bg-[#0B4E4D] dark:hover:border-[#6BBF59]/40 transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 +{delta}
               </button>

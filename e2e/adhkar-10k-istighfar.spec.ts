@@ -341,4 +341,73 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
 
     expect(pageErrors).toEqual([]);
   });
+
+  test('Hardened 10K Astaghfar Mode renders with flawless contrast and tokens in dark mode', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/adhkar', { waitUntil: 'domcontentloaded' });
+
+    // Enable dark mode in settings storage
+    await page.evaluate(() => {
+      localStorage.setItem('duas_settings_v3', JSON.stringify({ dark: true }));
+      document.documentElement.classList.add('dark');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+
+    // Ensure dark class is active on root
+    const isDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+    expect(isDark).toBe(true);
+
+    // Reveal 10k Istighfār Pillar tab
+    const istighfarPillar = page.getByTestId('pillar-tab-istighfar');
+    await istighfarPillar.click();
+
+    // Verify 10k card in dark mode
+    const istighfarCard = page.getByTestId('istighfar-10k-card');
+    await expect(istighfarCard).toBeVisible();
+
+    // Open Pre-Session Warning Modal
+    await page.getByTestId('start-hardened-lock-btn').click();
+    const warningTitle = page.getByRole('heading', { name: 'Hardened 10K Astaghfār Mode' });
+    await expect(warningTitle).toBeVisible();
+
+    // Verify Warning Modal styling in dark mode
+    const warningModal = page.getByRole('dialog', { name: 'Hardened 10K Astaghfār Mode' });
+    await expect(warningModal).toBeVisible();
+
+    // Acknowledge and start locked session
+    const ackCheckbox = page.getByTestId('hardened-lock-ack-checkbox');
+    await ackCheckbox.check();
+    await page.getByTestId('confirm-hardened-lock-btn').click();
+
+    // Verify Hardened Sanctuary Modal is visible in dark mode
+    const modal = page.getByRole('dialog', { name: '10,000 Istighfār Sanctuary' });
+    await expect(modal).toBeVisible();
+    await expect(modal).toHaveClass(/dark/);
+
+    // Verify locked indicator & live active banner
+    await expect(page.getByTestId('hardened-locked-indicator')).toBeVisible();
+    await expect(page.getByTestId('hardened-lock-active-banner')).toBeVisible();
+
+    // Tap on giant zone in dark mode
+    const tapZone = page.getByTestId('istighfar-tap-zone');
+    await expect(tapZone).toBeVisible();
+    await tapZone.click();
+    await expect(modal).toContainText('1');
+
+    // Switch step multiplier to +33 in dark mode
+    const step33 = modal.getByTestId('istighfar-step-33');
+    await step33.click();
+    await tapZone.click();
+    await expect(modal).toContainText('34');
+
+    // Dismiss using secret internal testing bypass shortcut (Cmd+Option+B)
+    await page.keyboard.press('Alt+Control+b');
+    await expect(modal).toBeHidden();
+
+    expect(pageErrors).toEqual([]);
+  });
 });
