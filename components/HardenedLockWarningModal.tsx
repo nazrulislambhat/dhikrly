@@ -68,7 +68,7 @@ export default function HardenedLockWarningModal({
         {/* Header with Sanctuary Shield Emblem */}
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B6E4F]/20 dark:bg-[#6BBF59]/20 text-[#0B6E4F] dark:text-[#6BBF59] border border-[#0B6E4F]/30 dark:border-[#6BBF59]/35 shrink-0 shadow-xs">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#0B6E4F]/20 text-[#0B6E4F] border border-[#0B6E4F]/30 shrink-0 shadow-xs">
               <Lock className="h-6 w-6 text-[#DDB771] dark:text-[#E8C88B]" aria-hidden="true" />
             </span>
             <div>
@@ -90,7 +90,7 @@ export default function HardenedLockWarningModal({
             data-testid="cancel-hardened-lock-x-btn"
             onClick={onClose}
             aria-label="Cancel and return"
-            className="grid h-10 w-10 place-items-center rounded-xl border border-border dark:border-[#6BBF59]/25 bg-canvas dark:bg-[#041D1C] text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] transition cursor-pointer"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C] text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] hover:border-[#0B6E4F]/50 transition cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -111,9 +111,9 @@ export default function HardenedLockWarningModal({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <div className="rounded-xl border border-border/80 dark:border-[#6BBF59]/20 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
+            <div className="rounded-xl border border-border/80 dark:border-[#0B6E4F]/30 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
               <span className="font-bold text-ink dark:text-[#F8FCF5] flex items-center gap-1 text-[11px]">
-                <Clock className="h-3.5 w-3.5 text-primary dark:text-[#6BBF59]" />
+                <Clock className="h-3.5 w-3.5 text-[#0B6E4F]" />
                 Fixed 2-Hour Duration
               </span>
               <p className="text-[11px] text-muted dark:text-[#A7D1C0] leading-relaxed">
@@ -121,9 +121,9 @@ export default function HardenedLockWarningModal({
               </p>
             </div>
 
-            <div className="rounded-xl border border-border/80 dark:border-[#6BBF59]/20 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
+            <div className="rounded-xl border border-border/80 dark:border-[#0B6E4F]/30 bg-surface/80 dark:bg-[#073B3A]/70 p-3 space-y-1">
               <span className="font-bold text-ink dark:text-[#F8FCF5] flex items-center gap-1 text-[11px]">
-                <Heart className="h-3.5 w-3.5 text-primary dark:text-[#6BBF59]" />
+                <Heart className="h-3.5 w-3.5 text-[#0B6E4F]" />
                 Only Escape Hatch
               </span>
               <p className="text-[11px] text-muted dark:text-[#A7D1C0] leading-relaxed">
@@ -132,8 +132,8 @@ export default function HardenedLockWarningModal({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-primary/20 dark:border-[#6BBF59]/30 bg-primary/10 dark:bg-[#6BBF59]/15 p-3.5 text-[11px] space-y-1">
-            <strong className="text-primary dark:text-[#6BBF59] font-bold block">Spiritual Niyyah (Intention):</strong>
+          <div className="rounded-2xl border border-[#0B6E4F]/30 bg-[#0B6E4F]/10 p-3.5 text-[11px] space-y-1">
+            <strong className="text-[#0B6E4F] font-bold block">Spiritual Niyyah (Intention):</strong>
             <p className="italic text-muted dark:text-[#C3E2D4]">
               “Enter with a sincere heart, turning completely to Allah alone, seeking pardon for every past slip and divine relief for every distress.”
             </p>
@@ -146,7 +146,7 @@ export default function HardenedLockWarningModal({
         {/* User Explicit Acknowledgment Checkbox (Touch target >= 44px) */}
         <label
           htmlFor="hardened-lock-ack-checkbox"
-          className="flex min-h-11 items-center gap-3 rounded-2xl border border-border dark:border-[#6BBF59]/30 bg-surface dark:bg-[#073B3A]/80 px-4 py-2.5 cursor-pointer transition select-none hover:border-primary/50 dark:hover:border-[#6BBF59]/60 shadow-xs"
+          className="flex min-h-11 items-center gap-3 rounded-2xl border border-border dark:border-[#0B6E4F]/30 bg-surface dark:bg-[#073B3A]/80 px-4 py-2.5 cursor-pointer transition select-none hover:border-[#0B6E4F]/60 shadow-xs"
         >
           <input
             id="hardened-lock-ack-checkbox"
@@ -154,7 +154,7 @@ export default function HardenedLockWarningModal({
             data-testid="hardened-lock-ack-checkbox"
             checked={acknowledged}
             onChange={(e) => setAcknowledged(e.target.checked)}
-            className="h-5 w-5 rounded-md border-border text-primary focus:ring-primary cursor-pointer accent-[#0B6E4F] dark:accent-[#6BBF59]"
+            className="h-5 w-5 rounded-md border-border text-[#0B6E4F] focus:ring-[#0B6E4F] cursor-pointer accent-[#0B6E4F]"
           />
           <span className="text-xs font-bold text-ink dark:text-[#F8FCF5] leading-snug">
             I understand that I cannot exit this mode for 2 hours or until I complete 10,000 Astaghfār.
@@ -167,7 +167,7 @@ export default function HardenedLockWarningModal({
             type="button"
             data-testid="cancel-hardened-lock-btn"
             onClick={onClose}
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-border dark:border-[#6BBF59]/25 bg-canvas dark:bg-[#041D1C] px-5 text-xs font-bold text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] transition cursor-pointer"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/30 bg-canvas dark:bg-[#041D1C] px-5 text-xs font-bold text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE] transition cursor-pointer"
           >
             Cancel · Not Ready Yet
           </button>
@@ -177,7 +177,7 @@ export default function HardenedLockWarningModal({
             data-testid="confirm-hardened-lock-btn"
             onClick={handleStart}
             disabled={!acknowledged}
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-6 text-xs font-extrabold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-6 text-xs font-extrabold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
           >
             <Lock className="h-4 w-4 text-[#DDB771]" aria-hidden="true" />
             <span>Bismillāh · Lock Screen &amp; Begin</span>

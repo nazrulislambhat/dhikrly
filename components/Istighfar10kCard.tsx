@@ -403,7 +403,7 @@ export default function Istighfar10kCard({
           {/* Tap Step Multiplier Selector */}
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-muted">Tap Step:</span>
-            <div className="inline-flex rounded-xl border border-border dark:border-[#6BBF59]/20 bg-surface dark:bg-[#073B3A]/60 p-1 text-xs">
+            <div className="inline-flex rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 p-1 text-xs">
               {[1, 10, 33, 100].map((s) => (
                 <button
                   key={s}
@@ -412,7 +412,7 @@ export default function Istighfar10kCard({
                   onClick={() => setStep(s)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                     step === s
-                      ? 'bg-primary text-primary-fg shadow-xs font-black'
+                      ? 'bg-[#0B6E4F] text-white shadow-xs font-black'
                       : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
                   }`}
                 >
@@ -458,7 +458,7 @@ export default function Istighfar10kCard({
                 data-testid={`card-istighfar-add-${delta}`}
                 onClick={() => handleIncrement(delta)}
                 style={{ minHeight: '44px' }}
-                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#6BBF59]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-extrabold text-ink dark:text-[#F2F8EE] hover:border-primary hover:bg-primary-light hover:text-primary dark:hover:bg-[#0B4E4D] dark:hover:border-[#6BBF59]/40 transition-all cursor-pointer shadow-xs active:scale-95"
+                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-extrabold text-ink dark:text-[#F2F8EE] hover:border-[#0B6E4F] hover:bg-[#0B6E4F]/10 hover:text-[#0B6E4F] dark:hover:bg-[#0B4E4D] dark:hover:border-[#0B6E4F]/40 transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 +{delta}
               </button>
