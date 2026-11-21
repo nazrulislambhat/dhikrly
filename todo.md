@@ -200,6 +200,7 @@ The following capabilities are fully engineered, tested, and actively deployed i
 - **Pre-Prayer Warning Timers**: Customizable alerts 5, 10, or 15 minutes prior to Azān.
 
 ### Authentic Adhkār & Du‘ās
+- **10,000 Istighfār Sanctuary & Virtues**: Dedicated high-repetition Istighfār sanctuary featuring a tactile 33-bead Tasbeeh dial button with step multipliers (+1, +10, +33, +100), quick-increment grid (+1 to +1,000), multi-level undo, 4 authentic Prophetic formulas (Astaghfirullāh, Wa atūbu ilayh, Rabbi-ghfir lī, Sayyid al-Istighfār), 5 milestone reflections (1k, 2.5k, 5k, 7.5k, 10k), scriptural virtues drawer from Qur'an (Surah Nūḥ 71:10-12, Al-Anfāl 8:33, Hūd 11:52) and Sunnah, fullscreen focus mode modal, seamless cross-device Supabase account sync, and a dedicated 10,000 Istighfār tab on the Spiritual Insights page with KPI cards, interactive counter, milestone roadmap, and daily history logs.
 - **Authentic Morning & Evening Adhkār**: Full collections based on *Ḥiṣn al-Muslim* (Fortress of the Muslim) with Arabic script, transliteration, English translation, and verified Hadīth references.
 - **Khushū‘ Flow Mode**: Minimalist, distraction-free reading experience with centered Arabic typography, repetition counters, and progress meters.
 - **Batch Completion (<kbd>C</kbd> Shortcut)**: 1-tap "Complete All" action and physical keyboard shortcut for high-repetition adhkār (100× and 1000×).

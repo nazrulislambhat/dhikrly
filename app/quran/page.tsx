@@ -184,20 +184,8 @@ function getJuzForPage(page: number): number {
 }
 
 export default function QuranPage() {
-  const [dark, setDark] = useState(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
-  const [settings, setSettings] = useState<QuranSettings>(() => {
-    const saved = load<Partial<QuranSettings>>(QURAN_SETTINGS_KEY, {});
-    return {
-      ...DEFAULT_QURAN_SETTINGS,
-      ...saved,
-      playbackRate:
-        PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
-        DEFAULT_QURAN_SETTINGS.playbackRate,
-      viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
-    };
-  });
+  const [dark, setDark] = useState<boolean>(false);
+  const [settings, setSettings] = useState<QuranSettings>(DEFAULT_QURAN_SETTINGS);
   const [surahs, setSurahs] = useState<QuranSurah[]>(surahsData as QuranSurah[]);
   const [languages, setLanguages] = useState<string[]>(['en']);
   const [translations, setTranslations] = useState<QuranEdition[]>([
@@ -373,16 +361,34 @@ export default function QuranPage() {
   );
 
   useEffect(() => {
+    if (!mounted) return;
     document.documentElement.classList.toggle('dark', dark);
     const currentSettings = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
       dark,
       sound: true,
     });
     save(SETTINGS_KEY, { ...currentSettings, dark });
-  }, [dark]);
+  }, [dark, mounted]);
 
   useEffect(() => {
-    setMounted(true);
+    const savedDark = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
+      dark: false,
+      sound: true,
+    }).dark;
+    if (savedDark) {
+      setDark(true);
+    }
+    const saved = load<Partial<QuranSettings>>(QURAN_SETTINGS_KEY, {});
+    if (saved && Object.keys(saved).length > 0) {
+      setSettings((prev) => ({
+        ...prev,
+        ...saved,
+        playbackRate:
+          PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
+          prev.playbackRate,
+        viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
+      }));
+    }
     const cached = load<ChapterCache | null>(QURAN_CACHE_KEY, null);
     if (cached && cached.surah && typeof cached.surah.number === 'number') {
       setChapter(cached);
@@ -403,6 +409,7 @@ export default function QuranPage() {
     setProgress(savedProgress);
     const savedGoal = load<number>(QURAN_DAILY_GOAL_KEY, DEFAULT_QURAN_DAILY_GOAL);
     setDailyGoal(Math.min(500, Math.max(1, savedGoal)));
+    setMounted(true);
   }, []);
 
   useEffect(() => {

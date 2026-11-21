@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   Area,
@@ -8,10 +8,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -19,17 +16,12 @@ import {
 } from 'recharts';
 import {
   Award,
-  BookMarked,
   BookOpen,
-  Calendar,
   Check,
   CheckCircle2,
   ChevronRight,
-  Clock3,
-  Download,
-  Flame,
   HandHeart,
-  HeartHandshake,
+  Heart,
   Lightbulb,
   LineChart as LineChartIcon,
   ListChecks,
@@ -43,36 +35,56 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, emptyDay, normalizeDayLog } from '@/lib/salahStorage';
+import { load, SETTINGS_KEY } from '@/lib/storage';
+import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, normalizeDayLog } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
 import {
   ALL_SURAHS,
-  TOTAL_QURAN_AYAHS,
-  TOTAL_QURAN_SURAHS,
   computeQuranStats,
   deleteReadingLog,
   getQuranTrackerData,
-  toggleSurahCompleted,
-  type QuranReadingLog,
   type QuranStats,
   type QuranTrackerData,
 } from '@/lib/quranTracker';
-import type { DayLog, PrayerName, WeekBar } from '@/types/salah';
+import {
+  loadIstighfar10kState,
+  saveIstighfar10kState,
+  incrementIstighfar10k,
+  pullIstighfar10kFromSupabase,
+  mergeIstighfar10kState,
+  ISTIGHFAR_MILESTONES,
+  ISTIGHFAR_VIRTUES,
+  ISTIGHFAR_FORMULAS,
+  type Istighfar10kState,
+} from '@/lib/istighfar10k';
+import { playBeadClick, playComplete } from '@/lib/sounds';
+import type { DayLog, PrayerName } from '@/types/salah';
 import { PRAYERS, PRAYER_LABELS } from '@/types/salah';
 
 type TimeRange = '7' | '30' | '90';
-type InsightTab = 'overview' | 'quran' | 'prayers' | 'milestones';
+type InsightTab = 'overview' | 'quran' | 'prayers' | 'istighfar' | 'milestones';
 type SurahFilter = 'all' | 'completed' | 'remaining';
 
+const subscribeMounted = (onStoreChange: () => void) => {
+  const timer = setTimeout(onStoreChange, 0);
+  return () => clearTimeout(timer);
+};
+
 export function InsightsView({ initialTab = 'overview' }: { initialTab?: InsightTab } = {}) {
-  const [mounted, setMounted] = useState<boolean>(false);
+  const mounted = useSyncExternalStore(
+    subscribeMounted,
+    () => true,
+    () => false,
+  );
   const [dataVersion, setDataVersion] = useState<number>(0);
   const { user } = useAuth();
 
-  const [dark, setDark] = useState<boolean>(false);
+  const [dark, setDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
+  });
   const [timeRange, setTimeRange] = useState<TimeRange>('30');
   const [activeTab, setActiveTab] = useState<InsightTab>(initialTab);
 
@@ -83,36 +95,50 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
   const [surahFilter, setSurahFilter] = useState<SurahFilter>('all');
 
   // Quran tracker state from localStorage
-  const [quranTrackerData, setQuranTrackerData] = useState<QuranTrackerData>({
-    completedSurahs: [],
-    logs: [],
-    updatedAt: '',
-  });
+  const [quranTrackerData, setQuranTrackerData] = useState<QuranTrackerData>(() =>
+    getQuranTrackerData(),
+  );
+
+  // 10,000 Istighfār State from localStorage
+  const [istighfarState, setIstighfarState] = useState<Istighfar10kState>(() =>
+    loadIstighfar10kState(),
+  );
+  const [istighfarTapStep, setIstighfarTapStep] = useState<number>(1);
 
   useEffect(() => {
-    setMounted(true);
-    const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
-    setDark(savedDark);
-    setQuranTrackerData(getQuranTrackerData());
+    let active = true;
+    queueMicrotask(() => {
+      if (active) {
+        setDark(load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark);
+        setQuranTrackerData(getQuranTrackerData());
+        setIstighfarState(loadIstighfar10kState());
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
 
-  // Listen to Quran tracker & Salah & Adhkar updates across windows / components
+  // Listen to Quran tracker & Salah & Adhkar & 10k Istighfar updates across windows / components
   useEffect(() => {
     const handleUpdate = () => {
       setDataVersion((v) => v + 1);
       setQuranTrackerData(getQuranTrackerData());
+      setIstighfarState(loadIstighfar10kState());
     };
     window.addEventListener('dhikrly:quran-tracker-updated', handleUpdate);
     window.addEventListener('dhikrly:salah-logs-updated', handleUpdate);
     window.addEventListener('dhikrly:adhkar-updated', handleUpdate);
+    window.addEventListener('dhikrly:10k-istighfar-updated', handleUpdate);
     return () => {
       window.removeEventListener('dhikrly:quran-tracker-updated', handleUpdate);
       window.removeEventListener('dhikrly:salah-logs-updated', handleUpdate);
       window.removeEventListener('dhikrly:adhkar-updated', handleUpdate);
+      window.removeEventListener('dhikrly:10k-istighfar-updated', handleUpdate);
     };
   }, []);
 
@@ -123,21 +149,30 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
     async function pullAccountData() {
       try {
-        const { data: rows, error } = await supabase
-          .from('salah_progress')
-          .select('date, log')
-          .eq('user_id', user!.id)
-          .order('date', { ascending: false })
-          .limit(365);
+        const [salahRes, remoteIstighfar] = await Promise.all([
+          supabase
+            .from('salah_progress')
+            .select('date, log')
+            .eq('user_id', user!.id)
+            .order('date', { ascending: false })
+            .limit(365),
+          pullIstighfar10kFromSupabase(user!.id),
+        ]);
 
-        if (!error && rows && rows.length > 0 && !cancelled) {
+        if (!salahRes.error && salahRes.data && salahRes.data.length > 0 && !cancelled) {
           const dict: Record<string, DayLog> = {};
-          for (const row of rows) {
+          for (const row of salahRes.data) {
             if (row.date && row.log && typeof row.log === 'object') {
               dict[row.date] = normalizeDayLog(row.log as Partial<DayLog>, row.date);
             }
           }
           saveAllLogs(dict);
+        }
+
+        if (remoteIstighfar && !cancelled) {
+          const merged = mergeIstighfar10kState(loadIstighfar10kState(), remoteIstighfar);
+          saveIstighfar10kState(merged);
+          setIstighfarState(merged);
         }
       } catch (err) {
         console.warn('Could not sync insights account data:', err);
@@ -186,7 +221,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
       };
     }
 
-    const rawLogs = getRecentLogs(daysCount);
+    const rawLogs = dataVersion >= 0 ? getRecentLogs(daysCount) : [];
 
     let totalScore = 0;
     let totalFardPrayed = 0;
@@ -426,8 +461,29 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
         unlocked: quranStats.completedSurahsCount === 114,
         icon: Trophy,
       },
+      {
+        id: 'm11',
+        title: 'Dawn of Forgiveness (1k Istighfār)',
+        desc: 'Reached 1,000 seeking-forgiveness invocations',
+        unlocked: istighfarState.count >= 1000,
+        icon: Heart,
+      },
+      {
+        id: 'm12',
+        title: 'Midpoint of Mercy (5k Istighfār)',
+        desc: 'Completed 5,000 invocations — halfway through the sanctuary',
+        unlocked: istighfarState.count >= 5000,
+        icon: ShieldCheck,
+      },
+      {
+        id: 'm13',
+        title: '10,000 Sanctuary Accomplished',
+        desc: 'Completed the full 10,000 Istighfār devotion',
+        unlocked: istighfarState.count >= 10000 || istighfarState.completedRounds > 0,
+        icon: Trophy,
+      },
     ];
-  }, [logs, fajrOnTimeRate, jamahCount, tahajjudCount, quranTrackerData, quranStats]);
+  }, [logs, fajrOnTimeRate, jamahCount, tahajjudCount, quranTrackerData, quranStats, istighfarState]);
 
   const filteredSurahsList = useMemo(() => {
     if (surahFilter === 'completed') {
@@ -549,6 +605,30 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
           <button
             type="button"
+            data-testid="tab-istighfar"
+            onClick={() => setActiveTab('istighfar')}
+            className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all shrink-0 ${
+              activeTab === 'istighfar'
+                ? 'bg-emerald-800 text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950'
+                : 'text-[var(--app-muted)] hover:bg-black/5 dark:hover:bg-white/5'
+            }`}
+          >
+            <Heart className="h-4 w-4" />
+            <span>10k Istighfār</span>
+            <span
+              suppressHydrationWarning
+              className={`text-[10px] px-2 py-0.5 rounded-full font-extrabold ${
+                activeTab === 'istighfar'
+                  ? 'bg-emerald-900/40 text-emerald-100 dark:bg-emerald-900 dark:text-emerald-200'
+                  : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              }`}
+            >
+              {istighfarState.count.toLocaleString()}/10k
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab('milestones')}
             className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all shrink-0 ${
               activeTab === 'milestones'
@@ -634,6 +714,72 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   suppressHydrationWarning
                   className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
                   style={{ width: `${Math.max(2, quranStats.khatmProgressPct)}%` }}
+                />
+              </div>
+            </div>
+
+            {/* 10,000 Istighfār Sanctuary Overview Card */}
+            <div className="mb-8 rounded-3xl border border-primary/30 bg-gradient-to-r from-primary/10 via-emerald-500/10 to-transparent p-6 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div className="flex items-start gap-4">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary text-white shadow-md">
+                    <Heart className="h-6 w-6 fill-white/20" />
+                  </span>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                        10,000 Istighfār Devotion
+                      </span>
+                      <span
+                        suppressHydrationWarning
+                        className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/20 text-primary"
+                      >
+                        {Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100))}% Completed
+                      </span>
+                      {istighfarState.completedRounds > 0 && (
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                          🏆 {istighfarState.completedRounds}× Completed
+                        </span>
+                      )}
+                    </div>
+                    <h3 suppressHydrationWarning className="mt-1 text-lg font-extrabold text-[var(--app-ink)]">
+                      {istighfarState.count.toLocaleString()} of 10,000 Invocations
+                    </h3>
+                    <p suppressHydrationWarning className="mt-0.5 text-xs text-[var(--app-muted)]">
+                      Seeking forgiveness opens doors of sustenance, brings heart serenity, and shields from worldly sorrow.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('istighfar')}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-primary-hover transition-all"
+                  >
+                    <span>View Istighfār Insights</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <Link
+                    href="/adhkar#istighfar-10k"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] hover:border-primary/40 transition-all"
+                  >
+                    <span>Open Adhkār Card</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Progress bar */}
+              <div className="mt-4 h-2 w-full rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+                <div
+                  suppressHydrationWarning
+                  className="h-full bg-gradient-to-r from-primary to-[#08A045] rounded-full transition-all duration-500"
+                  style={{
+                    width: `${Math.max(
+                      2,
+                      Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100)),
+                    )}%`,
+                  }}
                 />
               </div>
             </div>
@@ -1376,6 +1522,423 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <span>“The most beloved deeds to Allah are those done regularly, even if small.”</span>
                 </div>
               </section>
+            </div>
+          </div>
+        )}
+
+        {/* -------------------- TAB: 10K ISTIGHFĀR SANCTUARY -------------------- */}
+        {activeTab === 'istighfar' && (
+          <div className="space-y-8">
+            {/* Istighfar Hero Header */}
+            <section
+              className={`${cardClass} p-6 sm:p-8 relative overflow-hidden bg-gradient-to-br from-primary/10 via-emerald-500/5 to-transparent`}
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+                    <Heart className="h-3.5 w-3.5 fill-primary/30" />
+                    <span>SANCTUARY OF REPENTANCE & RIZQ</span>
+                  </div>
+                  <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--app-ink)]">
+                    10,000 Istighfār Spiritual Insights
+                  </h2>
+                  <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl leading-relaxed">
+                    Persistent seeking of forgiveness opens celestial rains, uncalculated sustenance, relieves anxious hearts, and shields the soul from tribulations.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0 flex-wrap">
+                  <Link
+                    href="/adhkar#istighfar-10k"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-primary px-4 py-3 text-xs font-bold text-white hover:bg-primary-hover shadow-sm transition-all"
+                  >
+                    <span>Open Adhkār Sanctuary</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* KPI Metrics Grid */}
+              <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Total Count */}
+                <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                    Devotion Progress
+                  </span>
+                  <div
+                    suppressHydrationWarning
+                    data-testid="insights-istighfar-progress"
+                    className="mt-2 text-2xl font-extrabold text-primary tabular-nums"
+                  >
+                    {istighfarState.count.toLocaleString()}
+                    <span className="text-xs font-normal text-[var(--app-muted)] ml-1">/ 10,000</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--app-muted)]">
+                    <span>
+                      {Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100))}% Goal Reached
+                    </span>
+                    <span>{Math.max(0, istighfarState.target - istighfarState.count).toLocaleString()} left</span>
+                  </div>
+                </div>
+
+                {/* Completed Rounds */}
+                <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                    Completed 10k Cycles
+                  </span>
+                  <div
+                    suppressHydrationWarning
+                    className="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums"
+                  >
+                    {istighfarState.completedRounds}
+                    <span className="text-xs font-normal text-[var(--app-muted)] ml-1">Khatms</span>
+                  </div>
+                  <p className="mt-2 text-[11px] text-[var(--app-muted)]">
+                    {istighfarState.completedRounds > 0
+                      ? 'Māshā’Allāh! Completed full 10,000 sets.'
+                      : 'Working towards your first 10,000 milestone.'}
+                  </p>
+                </div>
+
+                {/* Active Formula */}
+                <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                    Active Formula
+                  </span>
+                  <div className="mt-1 font-arabic text-lg font-bold text-[var(--app-ink)] truncate" dir="rtl">
+                    {ISTIGHFAR_FORMULAS.find((f) => f.id === istighfarState.selectedFormulaId)?.ar ||
+                      ISTIGHFAR_FORMULAS[0].ar}
+                  </div>
+                  <p className="mt-1 text-[11px] text-primary font-semibold truncate">
+                    {ISTIGHFAR_FORMULAS.find((f) => f.id === istighfarState.selectedFormulaId)?.transliteration ||
+                      ISTIGHFAR_FORMULAS[0].transliteration}
+                  </p>
+                </div>
+
+                {/* Spiritual Milestone Tier */}
+                <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                    Current Milestone
+                  </span>
+                  <div className="mt-2 text-sm font-extrabold text-[var(--app-ink)] truncate">
+                    {(() => {
+                      const passed = ISTIGHFAR_MILESTONES.filter((m) => istighfarState.count >= m.count);
+                      return passed.length > 0 ? passed[passed.length - 1].title : 'Starting Devotion';
+                    })()}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[var(--app-muted)] truncate">
+                    {(() => {
+                      const passed = ISTIGHFAR_MILESTONES.filter((m) => istighfarState.count >= m.count);
+                      return passed.length > 0 ? passed[passed.length - 1].reflection : 'Begin reciting Astaghfirullāh.';
+                    })()}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* ── Interactive Tasbeeh Counter Bead Dial inside Insights ── */}
+            <section className={`${cardClass} p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden`}>
+              <div className="w-full flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                    Interactive Tasbīḥ Counter
+                  </h3>
+                  <p className="text-xs text-[var(--app-muted)]">
+                    Tap to add invocations right here or choose your multiplier
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary">
+                  {Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100))}% of 10,000
+                </span>
+              </div>
+
+              {/* Tasbeeh Dial */}
+              <div className="my-4 flex flex-col items-center justify-center">
+                <div className="relative flex h-56 w-56 sm:h-64 sm:w-64 select-none items-center justify-center touch-manipulation">
+                  {/* SVG Circular 10,000 Devotion Progress Perimeter with 10 Milestone Illuminations */}
+                  <svg
+                    className="absolute inset-0 h-full w-full pointer-events-none select-none overflow-visible"
+                    viewBox="0 0 200 200"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="insights-istighfar-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#08A045" />
+                        <stop offset="60%" stopColor="#0B6E4F" />
+                        <stop offset="100%" stopColor="#DDB771" />
+                      </linearGradient>
+                    </defs>
+
+                    {/* Background Orbit Ring */}
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="82"
+                      fill="none"
+                      stroke="currentColor"
+                      className="text-stone-300/40 dark:text-stone-800"
+                      strokeWidth="3.5"
+                    />
+
+                    {/* Active 10,000 Progress Arc */}
+                    <circle
+                      cx="100"
+                      cy="100"
+                      r="82"
+                      fill="none"
+                      stroke="url(#insights-istighfar-ring-gradient)"
+                      strokeWidth="4.5"
+                      strokeLinecap="round"
+                      className="transition-all duration-300 -rotate-90 origin-center"
+                      style={{
+                        strokeDasharray: '515.22',
+                        strokeDashoffset: `${515.22 - (515.22 * Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100))) / 100}`,
+                      }}
+                    />
+
+                    {/* 10 Sacred Milestone Pips (1k, 2k, 3k ... 10k) */}
+                    {Array.from({ length: 10 }, (_, i) => {
+                      const angle = -Math.PI / 2 + (2 * Math.PI * (i + 1)) / 10;
+                      const x = 100 + 82 * Math.cos(angle);
+                      const y = 100 + 82 * Math.sin(angle);
+                      const mark = (i + 1) * 1000;
+                      const isReached = istighfarState.count >= mark;
+                      return (
+                        <circle
+                          key={mark}
+                          cx={x}
+                          cy={y}
+                          r={isReached ? 4 : 2.5}
+                          className={`transition-all duration-300 ${
+                            isReached
+                              ? 'fill-[#DDB771] stroke-white dark:stroke-stone-900 stroke-[1.5px]'
+                              : 'fill-stone-300/60 dark:fill-stone-700/60'
+                          }`}
+                        />
+                      );
+                    })}
+                  </svg>
+
+                  {/* Inner Tactile Button */}
+                  <button
+                    type="button"
+                    data-testid="insights-istighfar-tasbeeh-btn"
+                    onClick={() => {
+                      incrementIstighfar10k(istighfarTapStep);
+                      if (istighfarTapStep === 1) playBeadClick();
+                      else playComplete();
+                      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+                        try {
+                          navigator.vibrate(15);
+                        } catch {}
+                      }
+                      setIstighfarState(loadIstighfar10kState());
+                    }}
+                    aria-label={`Tap button to seek forgiveness: ${istighfarState.count} of ${istighfarState.target}`}
+                    className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
+                  >
+                    <span className="font-arabic text-xs sm:text-sm font-bold text-[#DDB771] drop-shadow-xs tracking-wide">
+                      أَسْتَغْفِرُ اللَّهَ
+                    </span>
+                    <span suppressHydrationWarning className="font-mono text-3xl sm:text-4xl font-black tracking-tight tabular-nums drop-shadow-md my-0.5">
+                      {istighfarState.count.toLocaleString()}
+                    </span>
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-100/90">
+                      of 10,000
+                    </span>
+                    <span className="mt-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white tracking-wider uppercase shadow-xs">
+                      +{istighfarTapStep} Tap
+                    </span>
+                  </button>
+                </div>
+
+                {/* Step Multipliers */}
+                <div className="mt-4 flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[var(--app-muted)]">Multiplier:</span>
+                  <div className="inline-flex rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1 text-xs">
+                    {[1, 10, 33, 100].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setIstighfarTapStep(s)}
+                        className={`rounded-lg px-3 py-1 text-xs font-bold transition-all cursor-pointer ${
+                          istighfarTapStep === s
+                            ? 'bg-primary text-white shadow-xs'
+                            : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        }`}
+                      >
+                        +{s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ── Milestones Progression Roadmap ── */}
+            <section className={`${cardClass} p-6 sm:p-8`}>
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-extrabold text-[var(--app-ink)]">
+                    10,000 Spiritual Milestone Roadmap
+                  </h3>
+                  <p className="text-xs text-[var(--app-muted)]">
+                    5 sacred checkpoints marking the ascent from repentance to divine protection
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-primary">
+                  {ISTIGHFAR_MILESTONES.filter((m) => istighfarState.count >= m.count).length} / 5 Achieved
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                {ISTIGHFAR_MILESTONES.map((m) => {
+                  const isUnlocked = istighfarState.count >= m.count;
+                  const stepPct = Math.min(100, Math.round((istighfarState.count / m.count) * 100));
+
+                  return (
+                    <div
+                      key={m.count}
+                      className={`rounded-2xl border p-4.5 transition-all ${
+                        isUnlocked
+                          ? 'border-emerald-500/30 bg-emerald-500/5'
+                          : 'border-[var(--app-line)] bg-[var(--app-surface)] opacity-70'
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`grid h-8 w-8 place-items-center rounded-xl font-bold text-xs ${
+                              isUnlocked
+                                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
+                                : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
+                            }`}
+                          >
+                            {isUnlocked ? '✓' : `${m.pct}%`}
+                          </span>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-sm font-bold text-[var(--app-ink)]">{m.title}</h4>
+                              <span className="font-arabic text-xs font-semibold text-primary" dir="rtl">
+                                {m.titleAr}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[var(--app-muted)] mt-0.5">{m.reflection}</p>
+                          </div>
+                        </div>
+
+                        <span className="font-mono text-xs font-bold text-primary sm:self-auto self-end">
+                          {m.count.toLocaleString()} Invocations
+                        </span>
+                      </div>
+
+                      {/* Mini Progress */}
+                      {!isUnlocked && (
+                        <div className="mt-3 h-1.5 w-full rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+                          <div
+                            className="h-full bg-primary rounded-full transition-all duration-300"
+                            style={{ width: `${stepPct}%` }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ── Daily Seeking-Forgiveness Activity History ── */}
+            <section className={`${cardClass} p-6 sm:p-8`}>
+              <div className="mb-4">
+                <h3 className="text-lg font-extrabold text-[var(--app-ink)]">
+                  Recent Istighfār Devotion Activity
+                </h3>
+                <p className="text-xs text-[var(--app-muted)]">
+                  Invocations recorded day by day in local storage & synced to Supabase
+                </p>
+              </div>
+
+              {Object.keys(istighfarState.dailyHistory || {}).length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  {Object.entries(istighfarState.dailyHistory)
+                    .slice(-6)
+                    .map(([date, cnt]) => (
+                      <div
+                        key={date}
+                        className="rounded-xl border border-[var(--app-line)] bg-surface p-3 text-center"
+                      >
+                        <span className="text-[10px] font-mono text-[var(--app-muted)] block">{date}</span>
+                        <strong className="text-base font-extrabold text-primary font-mono block mt-1">
+                          +{cnt.toLocaleString()}
+                        </strong>
+                        <span className="text-[10px] text-[var(--app-muted)]">Invocations</span>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--app-muted)] italic">
+                  No previous days recorded yet. Today&apos;s invocations will appear here.
+                </p>
+              )}
+            </section>
+
+            {/* ── Authenticated Virtues & Prophetic Promises ── */}
+            <section className={`${cardClass} p-6 sm:p-8 space-y-4`}>
+              <div>
+                <h3 className="text-lg font-extrabold text-[var(--app-ink)]">
+                  Authenticated Scriptural Virtues of Istighfār
+                </h3>
+                <p className="text-xs text-[var(--app-muted)]">
+                  Citations directly from the Holy Qur’an and authentic Hadith literature
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {ISTIGHFAR_VIRTUES.map((virtue) => (
+                  <article
+                    key={virtue.id}
+                    className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2.5 text-xs shadow-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-extrabold text-primary">{virtue.source}</span>
+                      <span className="rounded-full border border-[var(--app-line)] px-2 py-0.5 text-[10px] font-mono uppercase text-[var(--app-muted)]">
+                        {virtue.category}
+                      </span>
+                    </div>
+
+                    {virtue.arabic && (
+                      <p
+                        className="font-arabic text-sm text-[var(--app-ink)] font-semibold leading-relaxed"
+                        dir="rtl"
+                        lang="ar"
+                        translate="no"
+                      >
+                        {virtue.arabic}
+                      </p>
+                    )}
+
+                    <p className="text-[var(--app-ink)] leading-relaxed">{virtue.text}</p>
+
+                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-2.5 text-[var(--app-ink)]">
+                      <strong className="text-primary font-bold">Divine Benefit: </strong>
+                      {virtue.benefit}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            {/* Cloud Sync Status Footer */}
+            <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 flex items-center justify-between text-xs text-[var(--app-muted)]">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span suppressHydrationWarning>
+                  {user ? 'Synced with your Supabase Account' : 'Saved Locally on this Device'}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono">
+                Last updated: {formatSafeDate(istighfarState.lastUpdated, { month: 'short', day: 'numeric' }, 'Today')}
+              </span>
             </div>
           </div>
         )}
