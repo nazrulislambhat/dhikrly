@@ -12,6 +12,12 @@ import {
   mergeQuranTrackerData,
   type QuranTrackerData,
 } from '@/lib/quranTracker';
+import {
+  loadIstighfar10kState,
+  saveIstighfar10kState,
+  mergeIstighfar10kState,
+  type Istighfar10kState,
+} from '@/lib/istighfar10k';
 import { mergeStreaks } from '@/lib/streak';
 import type { Dua, Streak } from '@/types';
 
@@ -187,14 +193,16 @@ async function pushCustomDuas(userId: string, duas: Dua[]): Promise<boolean> {
 }
 
 /**
- * Push streak & Quran tracker to Supabase `user_data`.
+ * Push streak, Quran tracker & 10k Istighfar to Supabase `user_data`.
  */
 async function pushStreak(userId: string, streak: Streak): Promise<boolean> {
   try {
     const quranTracker = getQuranTrackerData();
+    const istighfar10k = loadIstighfar10kState();
     const streakPayload = {
       ...streak,
       quran_tracker: quranTracker,
+      istighfar_10k: istighfar10k,
     };
     const { error } = await supabase
       .from('user_data')
@@ -250,11 +258,19 @@ export async function pullFromSupabase(userId: string): Promise<{
     })
     .filter((d): d is Dua => d !== null);
 
-  const rawStreak = userRes.data?.streak as (Streak & { quran_tracker?: QuranTrackerData }) | null;
+  const rawStreak = userRes.data?.streak as (Streak & {
+    quran_tracker?: QuranTrackerData;
+    istighfar_10k?: Istighfar10kState;
+  }) | null;
   if (rawStreak?.quran_tracker) {
     const localTracker = getQuranTrackerData();
     const mergedTracker = mergeQuranTrackerData(localTracker, rawStreak.quran_tracker);
     saveQuranTrackerData(mergedTracker);
+  }
+  if (rawStreak?.istighfar_10k) {
+    const localIstighfar = loadIstighfar10kState();
+    const mergedIstighfar = mergeIstighfar10kState(localIstighfar, rawStreak.istighfar_10k);
+    saveIstighfar10kState(mergedIstighfar);
   }
 
   const streak = rawStreak
@@ -699,7 +715,7 @@ export function useSync({
       }
     };
     void syncValue();
-  }, [streak, user?.id, readyUserId, settleStatus]);
+  }, [streak, user, readyUserId, settleStatus]);
 
   // Auto-sync Quran tracker updates
   useEffect(() => {
@@ -710,6 +726,23 @@ export function useSync({
     window.addEventListener('dhikrly:quran-tracker-updated', handleQuranUpdated);
     return () => {
       window.removeEventListener('dhikrly:quran-tracker-updated', handleQuranUpdated);
+    };
+  }, [user, readyUserId, streak]);
+
+  // Auto-sync 10k Istighfar updates
+  useEffect(() => {
+    if (!user || readyUserId !== user.id) return;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const handleIstighfarUpdated = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void pushStreak(user.id, streak);
+      }, 700);
+    };
+    window.addEventListener('dhikrly:10k-istighfar-updated', handleIstighfarUpdated);
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      window.removeEventListener('dhikrly:10k-istighfar-updated', handleIstighfarUpdated);
     };
   }, [user, readyUserId, streak]);
 

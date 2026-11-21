@@ -62,6 +62,7 @@ import UserMenu from '@/components/UserMenu';
 import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
 import JumuahBanner from '@/components/JumuahBanner';
+import Istighfar10kCard from '@/components/Istighfar10kCard';
 import { useChecked } from '@/hooks/useChecked';
 import { useStreak } from '@/hooks/useStreak';
 import { useToast } from '@/hooks/useToast';
@@ -100,7 +101,22 @@ export default function DuasTracker() {
   const [mounted, setMounted] = useState<boolean>(false);
   const [dark, setDark] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [activePillarTab, setActivePillarTab] = useState<'daily' | 'istighfar'>('daily');
   const isLoaded = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncPillarTab = () => {
+      if (window.location.hash === '#istighfar-10k' || window.location.search.includes('tab=istighfar')) {
+        setActivePillarTab('istighfar');
+      } else if (window.location.hash === '#daily-adhkar') {
+        setActivePillarTab('daily');
+      }
+    };
+    syncPillarTab();
+    window.addEventListener('hashchange', syncPillarTab);
+    return () => window.removeEventListener('hashchange', syncPillarTab);
+  }, []);
 
   /* ── Custom duas ── */
   const [customDuas, setCustomDuas] = useState<Dua[]>([]);
@@ -232,16 +248,23 @@ export default function DuasTracker() {
 
   /* ── Mount effect: Load saved preferences safely on client ── */
   useEffect(() => {
-    setMounted(true);
-    const saved = load<{ dark: boolean; sound: boolean }>(SETTINGS_KEY, {
-      dark: false,
-      sound: true,
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setMounted(true);
+      const saved = load<{ dark: boolean; sound: boolean }>(SETTINGS_KEY, {
+        dark: false,
+        sound: true,
+      });
+      setDark(saved.dark);
+      setSoundEnabled(saved.sound ?? true);
+      const custom = load<Dua[]>(CUSTOM_DUAS_KEY, []);
+      if (custom.length > 0) setCustomDuas(custom);
+      isLoaded.current = true;
     });
-    setDark(saved.dark);
-    setSoundEnabled(saved.sound ?? true);
-    const custom = load<Dua[]>(CUSTOM_DUAS_KEY, []);
-    if (custom.length > 0) setCustomDuas(custom);
-    isLoaded.current = true;
+    return () => {
+      active = false;
+    };
   }, []);
 
   /* ── Contextual Time-of-Day Spiritual Atmosphere ── */
@@ -722,18 +745,31 @@ export default function DuasTracker() {
             </section>
           </div>
 
-          {/* ── 4 Daily Spiritual Pillars Hub ── */}
-          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 scroll-reveal">
+          {/* ── Daily Spiritual Pillars Hub ── */}
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 scroll-reveal">
             {[
               {
+                id: 'daily',
                 href: '#daily-adhkar',
                 Icon: Heart,
                 title: 'Daily Adhkār',
                 desc: `${done} of ${total} finished`,
                 badge: pct === 100 ? '100% Done' : `${pending} left`,
-                active: true,
+                active: activePillarTab === 'daily',
+                onClick: () => setActivePillarTab('daily'),
               },
               {
+                id: 'istighfar',
+                href: '#istighfar-10k',
+                Icon: Heart,
+                title: '10k Istighfār',
+                desc: 'Repentance & Rizq',
+                badge: '10,000 Goal',
+                active: activePillarTab === 'istighfar',
+                onClick: () => setActivePillarTab('istighfar'),
+              },
+              {
+                id: 'salah',
                 href: '/salah',
                 Icon: Clock3,
                 title: 'Ṣalāh Times',
@@ -742,6 +778,7 @@ export default function DuasTracker() {
                 active: false,
               },
               {
+                id: 'quran',
                 href: '/quran',
                 Icon: BookOpen,
                 title: 'Noble Qur’an',
@@ -750,6 +787,7 @@ export default function DuasTracker() {
                 active: false,
               },
               {
+                id: 'tasbeeh',
                 href: '/tasbeeh',
                 Icon: CircleDot,
                 title: 'Tasbīḥ Counter',
@@ -761,6 +799,8 @@ export default function DuasTracker() {
               <Link
                 key={pillar.title}
                 href={pillar.href}
+                onClick={pillar.onClick}
+                data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
                 className={`group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
                   pillar.active
                     ? 'border-primary/40 bg-primary-light text-primary shadow-xs'
@@ -788,16 +828,21 @@ export default function DuasTracker() {
             ))}
           </div>
 
-          {/* ── Main Two-Column Layout (Remembrances + Companion Rail) ── */}
-          <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] min-[1100px]:items-start">
-            {/* Left: Remembrances Collection */}
-            <section
-              className="min-w-0"
-              id="daily-adhkar"
-              aria-label="Daily Remembrances Collection"
-            >
-              {/* Collection Header */}
-              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 scroll-reveal">
+          {/* ── Main View: 10,000 Istighfār Sanctuary OR Daily Remembrances ── */}
+          {activePillarTab === 'istighfar' ? (
+            <div className="mb-8">
+              <Istighfar10kCard dark={dark} soundEnabled={soundEnabled} />
+            </div>
+          ) : (
+            <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] min-[1100px]:items-start">
+              {/* Left: Remembrances Collection */}
+              <section
+                className="min-w-0"
+                id="daily-adhkar"
+                aria-label="Daily Remembrances Collection"
+              >
+                {/* Collection Header */}
+                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 scroll-reveal">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--app-ink)] scroll-reveal-text">
                     Daily Remembrances
@@ -1047,6 +1092,7 @@ export default function DuasTracker() {
               </div>
             </aside>
           </div>
+          )}
 
           {/* ── Footer ── */}
           <footer className="mt-16 border-t border-border pt-8 pb-12 text-center scroll-reveal">

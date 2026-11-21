@@ -96,4 +96,13 @@ describe('Insights and Salah robustness', () => {
     const html = ReactDOMServer.renderToString(React.createElement(InsightsView as any, { initialTab: 'milestones' }));
     expect(html).toContain('Spiritual Milestones &amp; Badges');
   });
+
+  it('renders 10k Istighfar Sanctuary tab cleanly with Tasbeeh dial and milestones', async () => {
+    const { InsightsView } = await import('@/components/insights/InsightsView');
+    const html = ReactDOMServer.renderToString(React.createElement(InsightsView as any, { initialTab: 'istighfar' }));
+    expect(html).toContain('10,000 Istighfār Spiritual Insights');
+    expect(html).toContain('Interactive Tasbīḥ Counter');
+    expect(html).toContain('10,000 Spiritual Milestone Roadmap');
+    expect(html).toContain('Authenticated Scriptural Virtues of Istighfār');
+  });
 });
