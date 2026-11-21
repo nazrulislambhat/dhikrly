@@ -365,7 +365,7 @@ export default function TechStackPage() {
               </div>
 
               <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F] dark:text-[#6BBF59]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F]">
                   <Globe className="h-4 w-4" />
                   <span>Layer 3: External APIs</span>
                 </div>
@@ -506,7 +506,7 @@ export default function TechStackPage() {
               </div>
 
               <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B6E4F] dark:text-[#6BBF59]">
+                <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B6E4F]">
                   3. Realtime WebSockets & Presence
                 </h3>
                 <p className="text-xs text-[var(--app-muted)] leading-relaxed">

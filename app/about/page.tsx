@@ -83,7 +83,7 @@ export default function AboutPage() {
                 Authenticated Hadith Sources
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6BBF59]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#0B6E4F]" />
                 Offline-First PWA & macOS
               </span>
             </div>
@@ -251,7 +251,7 @@ export default function AboutPage() {
               </div>
 
               <div className="scroll-reveal scroll-delay-4 rounded-xl border border-border bg-surface p-5 space-y-2.5">
-                <div className="h-8 w-8 rounded-lg bg-[#6BBF59]/15 text-[#6BBF59] grid place-items-center">
+                <div className="h-8 w-8 rounded-lg bg-[#0B6E4F]/15 text-[#0B6E4F] grid place-items-center">
                   <WifiOff className="h-4 w-4" />
                 </div>
                 <h4 className="font-bold text-sm text-ink">Offline-First PWA & Mac</h4>

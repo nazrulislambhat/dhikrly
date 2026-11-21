@@ -280,12 +280,12 @@
     --app-ink: #F2F8EE;
     --app-muted: #8DBEA9;
 
-    /* 4. Brand Action - Soft Sage Glow (#6BBF59) */
-    --app-primary: #6BBF59;
-    --app-primary-hover: #85CF74;
-    --app-primary-light: rgba(107, 191, 89, 0.18);
-    --app-primary-subtle: rgba(107, 191, 89, 0.09);
-    --app-primary-fg: #041D1C;
+    /* 4. Brand Action - Forest Sanctuary (#0B6E4F) */
+    --app-primary: #0B6E4F;
+    --app-primary-hover: #073B3A;
+    --app-primary-light: rgba(11, 110, 79, 0.22);
+    --app-primary-subtle: rgba(11, 110, 79, 0.12);
+    --app-primary-fg: #FFFFFF;
 
     /* 5. Gilded Antique Gold Accent (#DDB771) */
     --app-link: #DDB771;

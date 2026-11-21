@@ -299,10 +299,10 @@ export default function EngineeringPipelinePage() {
               {/* iOS */}
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B6E4F]/10 text-[#0B6E4F] dark:text-[#6BBF59]">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B6E4F]/10 text-[#0B6E4F]">
                     <Smartphone className="h-5 w-5" />
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-[#0B6E4F] dark:text-[#6BBF59]">SwiftUI</span>
+                  <span className="text-[10px] font-mono font-bold text-[#0B6E4F]">SwiftUI</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[var(--app-ink)]">Native iOS & watchOS</h3>
@@ -421,7 +421,7 @@ export default function EngineeringPipelinePage() {
               </div>
 
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F] dark:text-[#6BBF59]">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F]">
                   <Database className="h-4 w-4 shrink-0" />
                   <span>PostgreSQL + TimescaleDB & Redis Caching</span>
                 </div>

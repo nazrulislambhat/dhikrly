@@ -28,8 +28,8 @@ The entire Dhikrly interface is constructed strictly from these 5 colors:
 | `--app-border` | `#D2E7C9` | `rgba(107, 191, 89, 0.22)` | 1px hairline framing |
 | `--app-ink` | `#073B3A` | `#F2F8EE` | Primary high-contrast text |
 | `--app-muted` | `#3D6B5E` | `#8DBEA9` | Metadata, timestamps, subtitles |
-| `--app-primary` | `#0B6E4F` | `#6BBF59` | Main action buttons |
-| `--app-primary-fg` | `#FFFFFF` | `#041D1C` | Foreground text on primary actions |
+| `--app-primary` | `#0B6E4F` | `#0B6E4F` | Main action buttons |
+| `--app-primary-fg` | `#FFFFFF` | `#FFFFFF` | Foreground text on primary actions |
 | `--app-link` | `#A67E33` | `#DDB771` | Links, CTAs, Makrooh warning alerts |
 | `--app-accent` | `#08A045` | `#08A045` | Completed and active status |
 
