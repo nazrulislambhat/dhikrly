@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "versionCode": 100,
+  "releaseDate": "2026-11-22",
+  "apkSize": 49993,
+  "sha256": "00ee7b8c280127e4ed60a7ebbffd99ad576d0a541df734958760834ee2e318a7",
+  "downloadUrl": "/downloads/dhikrly-android.apk",
+  "changelog": [
+    "Native Android (Kotlin / Jetpack Compose) official release",
+    "Material You dynamic theming and AMOLED pure black mode",
+    "AlarmManager exact alarms for 5 daily Azan notifications",
+    "Jetpack Glance Home Screen prayer countdown widget",
+    "Local-first Room DB with background Supabase synchronization",
+    "100% offline-first operation"
+  ]
+}
