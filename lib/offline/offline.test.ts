@@ -668,18 +668,14 @@ describe('Offline Qur’an Engine V2 (lib/offline)', () => {
       expect(await getSurahTextPack(112)).toBeNull();
     });
 
-    it('runs the same download + offline resolution path in Electron desktop runtime without Service Worker / Background Fetch', async () => {
+    it('runs the same download + offline resolution path when Background Fetch is not supported', async () => {
       const win = window as unknown as {
-        dhikrlyDesktop?: { isDesktop?: boolean };
         BackgroundFetchManager?: unknown;
       };
-      const prevDesktop = win.dhikrlyDesktop;
       const prevBgFetch = win.BackgroundFetchManager;
 
       try {
-        // Even if Chromium exposes BackgroundFetchManager, Electron disables SW/BackgroundFetch
-        win.dhikrlyDesktop = { isDesktop: true };
-        win.BackgroundFetchManager = function MockBgFetch() {};
+        delete win.BackgroundFetchManager;
         expect(isBackgroundFetchSupported()).toBe(false);
 
         const fakeFetch: typeof fetch = async (input) => {
@@ -723,7 +719,6 @@ describe('Offline Qur’an Engine V2 (lib/offline)', () => {
         expect(blob).not.toBeNull();
         expect(blob!.size).toBe(512);
       } finally {
-        win.dhikrlyDesktop = prevDesktop;
         win.BackgroundFetchManager = prevBgFetch;
       }
     });

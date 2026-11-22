@@ -612,7 +612,7 @@ export default function SalahPage() {
           ) : (
             times && (
               <div
-                className={`scroll-reveal relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-4 py-4 sm:px-7 hover-lift min-w-0 max-w-full ${
+                className={`scroll-reveal relative mt-5 flex min-h-32 sm:min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-4 py-3.5 sm:px-7 hover-lift min-w-0 max-w-full ${
                   dark
                     ? 'border-[#6BBF59]/20 bg-gradient-to-br from-[#073B3A] via-[#0B4E4D] to-[#041D1C] text-[#F2F8EE]'
                     : 'border-[#D2E7C9] bg-gradient-to-br from-[#F0F6EC] via-[#E2EFE0] to-[#D5E7D2] text-[#073B3A] shadow-sm'
@@ -627,11 +627,11 @@ export default function SalahPage() {
                       : 'Before Fajr'}
                   </p>
                   <p
-                    className={`mt-1 font-serif text-2xl font-semibold ${dark ? 'text-white' : 'text-emerald-950'}`}
+                    className={`mt-0.5 sm:mt-1 font-serif text-xl sm:text-2xl font-semibold truncate ${dark ? 'text-white' : 'text-emerald-950'}`}
                   >
                     {next.charAt(0).toUpperCase() + next.slice(1)} is next
                   </p>
-                  <p suppressHydrationWarning className={`mt-1 text-sm ${dark ? 'text-stone-300' : 'text-emerald-950/80'}`}>
+                  <p suppressHydrationWarning className={`mt-0.5 sm:mt-1 text-xs sm:text-sm ${dark ? 'text-stone-300' : 'text-emerald-950/80'}`}>
                     {times[next].toLocaleTimeString('en', {
                       hour: 'numeric',
                       minute: '2-digit',
@@ -639,10 +639,10 @@ export default function SalahPage() {
                     })}
                   </p>
                 </div>
-                <div className="relative z-10 text-right">
+                <div className="relative z-10 shrink-0 text-right pl-2">
                   <p
                     suppressHydrationWarning
-                    className={`text-3xl font-semibold tabular-nums tracking-tight sm:text-4xl ${dark ? 'text-emerald-200' : 'text-emerald-900'}`}
+                    className={`text-2xl sm:text-4xl font-semibold tabular-nums tracking-tight ${dark ? 'text-emerald-200' : 'text-emerald-900'}`}
                   >
                     {minutesUntilNext < 60
                       ? `${minutesUntilNext}m`
@@ -650,13 +650,13 @@ export default function SalahPage() {
                   </p>
                   <p
                     suppressHydrationWarning
-                    className={`mt-1 text-xs ${dark ? 'text-stone-300' : 'text-emerald-900/70'}`}
+                    className={`mt-0.5 sm:mt-1 text-[11px] sm:text-xs ${dark ? 'text-stone-300' : 'text-emerald-900/70'}`}
                   >
                     until prayer
                   </p>
                 </div>
-                <span className={`pointer-events-none absolute -bottom-6 right-4 opacity-[0.12] ${dark ? 'text-emerald-100' : 'text-emerald-900'}`} aria-hidden="true">
-                  <svg viewBox="0 0 180 150" className="h-36 w-44 sm:h-44 sm:w-52" fill="none">
+                <span className={`pointer-events-none absolute -bottom-6 right-2 sm:right-4 opacity-[0.08] sm:opacity-[0.12] ${dark ? 'text-emerald-100' : 'text-emerald-900'}`} aria-hidden="true">
+                  <svg viewBox="0 0 180 150" className="h-28 w-36 sm:h-44 sm:w-52" fill="none">
                     <path d="M30 132V73h120v59M24 132h132M41 72c0-22 18-40 49-40s49 18 49 40M90 32V15m-5 4h10M35 73V41l8-13 8 13v32m86 0V41l8-13 8 13v32M80 132V98a10 10 0 0 1 20 0v34" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
                     <path d="M68 73c0-12 10-22 22-22s22 10 22 22" stroke="currentColor" strokeWidth="4" />
                   </svg>
@@ -728,14 +728,14 @@ export default function SalahPage() {
           <div className="space-y-4">
             {/* Date Navigation & Historical Picker Bar */}
             <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-[6px] border px-3 py-2.5 sm:px-5 min-w-0 max-w-full ${cardBase}`}
+              className={`flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 rounded-2xl border p-2.5 sm:px-5 sm:py-3 min-w-0 max-w-full ${cardBase}`}
             >
               {/* Navigation Arrows & Date Label with Picker */}
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <div className="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 min-w-0 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={goToPreviousDay}
-                  className={`grid h-8 w-8 place-items-center rounded-[4px] border transition-all active:scale-95 shrink-0 cursor-pointer ${
+                  className={`grid h-8 w-8 place-items-center rounded-xl border transition-all active:scale-95 shrink-0 cursor-pointer ${
                     dark
                       ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10'
                       : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
@@ -746,9 +746,9 @@ export default function SalahPage() {
                   <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                <div className="relative inline-block min-w-0 max-w-[210px] sm:max-w-none">
+                <div className="relative flex-1 sm:flex-initial min-w-0">
                   <div
-                    className={`flex items-center gap-1.5 sm:gap-2 rounded-[4px] border px-2.5 sm:px-3 py-1.5 transition-all min-w-0 ${
+                    className={`flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3 py-1.5 transition-all min-w-0 ${
                       !isToday
                         ? dark
                           ? 'border-amber-400/40 bg-amber-400/10 text-amber-200 font-semibold'
@@ -798,7 +798,7 @@ export default function SalahPage() {
                   type="button"
                   onClick={goToNextDay}
                   disabled={isToday}
-                  className={`grid h-8 w-8 place-items-center rounded-[4px] border transition-all shrink-0 ${
+                  className={`grid h-8 w-8 place-items-center rounded-xl border transition-all shrink-0 ${
                     isToday
                       ? 'cursor-not-allowed opacity-30 border-transparent'
                       : dark
@@ -813,7 +813,7 @@ export default function SalahPage() {
               </div>
 
               {/* Quick Jump & Save Buttons */}
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex items-center justify-end gap-2 text-xs w-full sm:w-auto shrink-0">
                 {!isToday ? (
                   <>
                     <span className={`hidden sm:inline text-[11px] ${dark ? 'text-amber-400/90' : 'text-amber-700 font-medium'}`}>
@@ -822,7 +822,7 @@ export default function SalahPage() {
                     <button
                       type="button"
                       onClick={jumpToToday}
-                      className="inline-flex items-center gap-1 rounded-[4px] bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 dark:bg-emerald-600 px-3 py-1.5 font-semibold text-white shadow-xs transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
                       title="Jump to today"
                     >
                       <span>Today</span>
@@ -834,7 +834,9 @@ export default function SalahPage() {
                     Click date to change
                   </span>
                 )}
-                {renderSaveButton('sm')}
+                <div className="flex-1 sm:flex-initial text-right">
+                  {renderSaveButton('sm', 'w-full sm:w-auto')}
+                </div>
               </div>
             </div>
 

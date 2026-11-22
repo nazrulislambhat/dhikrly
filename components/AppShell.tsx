@@ -33,7 +33,6 @@ import {
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
-import MacAppBanner from '@/components/MacAppBanner';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import { usePro } from '@/hooks/usePro';
@@ -302,7 +301,6 @@ export default function AppShell({
   return (
     <div className="min-h-dvh flex flex-col">
       <UpdateBanner dark={dark} />
-      <MacAppBanner />
 
       {/* Global Quick Search Command Palette */}
       <CommandPaletteModal

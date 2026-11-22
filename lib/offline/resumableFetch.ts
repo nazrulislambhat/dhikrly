@@ -323,17 +323,6 @@ export async function downloadAudioResumable(
 
 export function isBackgroundFetchSupported(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
-  const win = window as unknown as {
-    dhikrlyDesktop?: { isDesktop?: boolean };
-    __IS_DHIKRLY_DMG__?: boolean;
-  };
-  if (
-    Boolean(win.dhikrlyDesktop?.isDesktop) ||
-    Boolean(win.__IS_DHIKRLY_DMG__) ||
-    (typeof navigator.userAgent === 'string' && navigator.userAgent.includes('Electron'))
-  ) {
-    return false;
-  }
   return 'serviceWorker' in navigator && 'BackgroundFetchManager' in window;
 }
 

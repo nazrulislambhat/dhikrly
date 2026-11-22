@@ -237,29 +237,94 @@ export function sanitizeIstighfar10kState(raw: unknown): Istighfar10kState {
   };
 }
 
-export function loadIstighfar10kState(): Istighfar10kState {
-  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
-    return { ...DEFAULT_ISTIGHFAR_10K_STATE };
-  }
-  try {
-    const raw = localStorage.getItem(ISTIGHFAR_10K_STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_ISTIGHFAR_10K_STATE };
-    const parsed = JSON.parse(raw) as unknown;
-    return sanitizeIstighfar10kState(parsed);
-  } catch {
-    return { ...DEFAULT_ISTIGHFAR_10K_STATE };
+let inMemoryState: Istighfar10kState | null = null;
+let saveDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+
+export function resetIstighfar10kCache(): void {
+  inMemoryState = null;
+  if (saveDebounceTimer) {
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = null;
   }
 }
 
-export function saveIstighfar10kState(state: Istighfar10kState): Istighfar10kState {
-  const clean = sanitizeIstighfar10kState(state);
+export function loadIstighfar10kState(): Istighfar10kState {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return inMemoryState ? { ...inMemoryState } : { ...DEFAULT_ISTIGHFAR_10K_STATE };
+  }
+  if (saveDebounceTimer && inMemoryState) {
+    return inMemoryState;
+  }
+  try {
+    const raw = localStorage.getItem(ISTIGHFAR_10K_STORAGE_KEY);
+    if (!raw) {
+      inMemoryState = { ...DEFAULT_ISTIGHFAR_10K_STATE };
+      return inMemoryState;
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    inMemoryState = sanitizeIstighfar10kState(parsed);
+    return inMemoryState;
+  } catch {
+    inMemoryState = { ...DEFAULT_ISTIGHFAR_10K_STATE };
+    return inMemoryState;
+  }
+}
+
+export function flushIstighfar10kState(): void {
+  if (!saveDebounceTimer || !inMemoryState) return;
+  clearTimeout(saveDebounceTimer);
+  saveDebounceTimer = null;
   if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
     try {
-      localStorage.setItem(ISTIGHFAR_10K_STORAGE_KEY, JSON.stringify(clean));
-      window.dispatchEvent(new CustomEvent(ISTIGHFAR_10K_EVENT, { detail: clean }));
+      localStorage.setItem(ISTIGHFAR_10K_STORAGE_KEY, JSON.stringify(inMemoryState));
+      window.dispatchEvent(new CustomEvent(ISTIGHFAR_10K_EVENT, { detail: inMemoryState }));
     } catch {
-      // ignore storage errors
+      // ignore
     }
+  }
+}
+
+// Ensure pending state is flushed before tab close or navigation
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => {
+    flushIstighfar10kState();
+  });
+  window.addEventListener('pagehide', () => {
+    flushIstighfar10kState();
+  });
+}
+
+export function saveIstighfar10kState(state: Istighfar10kState, immediate = true): Istighfar10kState {
+  const clean = sanitizeIstighfar10kState(state);
+  inMemoryState = clean;
+
+  if (immediate) {
+    if (saveDebounceTimer) {
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = null;
+    }
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(ISTIGHFAR_10K_STORAGE_KEY, JSON.stringify(clean));
+        window.dispatchEvent(new CustomEvent(ISTIGHFAR_10K_EVENT, { detail: clean }));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  } else {
+    // Debounce rapid tapping: update in-memory state instantly, batch disk serialization & event dispatches
+    if (saveDebounceTimer) clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = setTimeout(() => {
+      saveDebounceTimer = null;
+      if (typeof window !== 'undefined' && typeof localStorage !== 'undefined' && inMemoryState) {
+        try {
+          localStorage.setItem(ISTIGHFAR_10K_STORAGE_KEY, JSON.stringify(inMemoryState));
+          window.dispatchEvent(new CustomEvent(ISTIGHFAR_10K_EVENT, { detail: inMemoryState }));
+        } catch {
+          // ignore
+        }
+      }
+    }, 150);
   }
   return clean;
 }
@@ -298,7 +363,9 @@ export function incrementIstighfar10k(delta: number): {
       (m) => prevCount < m.count && newCount >= m.count,
     ) ?? null;
 
-  saveIstighfar10kState(nextState);
+  // Immediate save on milestone or completion; debounced on regular rapid tap bursts
+  const shouldSaveImmediately = justCompleted || reachedMilestone !== null;
+  saveIstighfar10kState(nextState, shouldSaveImmediately);
 
   // Synchronize hardened lock if active
   try {
@@ -574,7 +641,24 @@ export function saveHardenedLockState(lock: HardenedLockState | null): void {
     } else {
       localStorage.removeItem(HARDENED_LOCK_STORAGE_KEY);
     }
-    const status = checkHardenedLock();
+    const now = Date.now();
+    const status: HardenedLockStatus = lock
+      ? {
+          isLocked: lock.isActive,
+          reason: lock.exitReason || (lock.isActive ? 'active' : 'idle'),
+          remainingMs: Math.max(0, lock.expiresAt - now),
+          elapsedMs: Math.max(0, (lock.exitedAt || now) - lock.startedAt),
+          isPastMinDuration: (now - lock.startedAt) >= lock.minDurationMs,
+          lockState: lock,
+        }
+      : {
+          isLocked: false,
+          reason: 'idle',
+          remainingMs: 0,
+          elapsedMs: 0,
+          isPastMinDuration: false,
+          lockState: null,
+        };
     window.dispatchEvent(new CustomEvent(HARDENED_LOCK_EVENT, { detail: status }));
   } catch {
     // ignore storage errors

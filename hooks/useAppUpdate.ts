@@ -19,20 +19,6 @@ export interface Changelog {
   releases: Release[];
 }
 
-interface DhikrlyDesktopUpdaterBridge {
-  isDesktop?: boolean;
-  onAutoUpdaterStatus?: (
-    cb: (data: { status?: string }) => void,
-  ) => (() => void) | void;
-  quitAndInstallUpdate?: () => void;
-}
-
-function getDesktopUpdaterBridge(): DhikrlyDesktopUpdaterBridge | undefined {
-  if (typeof window === 'undefined') return undefined;
-  return (window as unknown as { dhikrlyDesktop?: DhikrlyDesktopUpdaterBridge })
-    .dhikrlyDesktop;
-}
-
 export function useAppUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [changelog, setChangelog] = useState<Changelog | null>(null);
@@ -113,37 +99,7 @@ export function useAppUpdate() {
     };
   }, [checkForUpdate]);
 
-  // Listen for native desktop auto-updater status
-  useEffect(() => {
-    const desktop = getDesktopUpdaterBridge();
-    if (!desktop?.onAutoUpdaterStatus) return;
-
-    const cleanup = desktop.onAutoUpdaterStatus((data) => {
-      if (data?.status === 'downloaded' || data?.status === 'available') {
-        setUpdateAvailable(true);
-      }
-    });
-
-    return () => {
-      if (typeof cleanup === 'function') cleanup();
-    };
-  }, []);
-
   const applyUpdate = useCallback(() => {
-    // Desktop native auto-updater restart
-    const desktop = getDesktopUpdaterBridge();
-    if (desktop?.quitAndInstallUpdate) {
-      if (changelog) {
-        localStorage.setItem(VERSION_KEY, changelog.current);
-      }
-      try {
-        desktop.quitAndInstallUpdate();
-        return;
-      } catch (e) {
-        console.warn('Desktop quitAndInstallUpdate error:', e);
-      }
-    }
-
     // Store new version
     if (changelog) {
       localStorage.setItem(VERSION_KEY, changelog.current);
