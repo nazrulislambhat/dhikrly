@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dhikrly 5-Color Sanctuary Architectural Palette -->
+    <color name="pine_teal">#073B3A</color>
+    <color name="forest_sanctuary">#0B6E4F</color>
+    <color name="vivid_sunnah">#08A045</color>
+    <color name="apple_sage">#6BBF59</color>
+    <color name="antique_gold">#DDB771</color>
+    <color name="pure_black">#000000</color>
+    <color name="midnight_surface">#041D1C</color>
+</resources>
