@@ -543,15 +543,23 @@ export default function DownloadPage() {
 
                 <div className="pt-6 mt-4 border-t border-border space-y-2.5">
                   <a
-                    href="/downloads/dhikrly-android.apk"
+                    href="https://github.com/nazrulislambhat/dhikrly/releases/download/android-latest/dhikrly-android.apk"
                     download="dhikrly-android.apk"
                     className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary text-primary-fg hover:bg-primary-hover font-bold text-xs py-3.5 shadow-sm no-underline cursor-pointer transition-all"
                   >
                     <Download className="h-4 w-4" />
-                    <span>Download APK (Direct v1.0.0)</span>
+                    <span>Download Native APK (Official v1.0.0)</span>
                   </a>
 
                   <div className="flex items-center gap-2">
+                    <a
+                      href="/downloads/dhikrly-android.apk"
+                      download="dhikrly-android.apk"
+                      className="ios-press flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-hover hover:border-border/80 text-ink font-semibold text-[11px] py-2 no-underline cursor-pointer"
+                    >
+                      <Download className="h-3 w-3 text-muted" />
+                      <span>Web Mirror</span>
+                    </a>
                     <button
                       type="button"
                       onClick={() => {
@@ -569,7 +577,7 @@ export default function DownloadPage() {
                       onClick={() => setWaitlistPlatforms({ ios: false, android: true })}
                       className="ios-press flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-hover hover:border-border/80 text-ink font-semibold text-[11px] py-2 no-underline cursor-pointer"
                     >
-                      <span>Play Store Waitlist</span>
+                      <span>Play Store</span>
                       <ChevronRight className="h-3 w-3 text-muted" />
                     </a>
                   </div>
@@ -577,7 +585,7 @@ export default function DownloadPage() {
                   <div className="pt-2 border-t border-border/50 text-[10px] text-muted space-y-1">
                     <div className="flex items-center justify-between">
                       <span>Package: com.dhikrly.app</span>
-                      <span className="font-mono text-ink/70">~50 KB APK</span>
+                      <span className="font-mono text-ink/70">Android 8.0+ (ARM64 &amp; x86_64)</span>
                     </div>
                     <div className="flex items-center justify-between font-mono text-[9px]">
                       <span className="truncate max-w-[170px]" title={APK_SHA256}>
