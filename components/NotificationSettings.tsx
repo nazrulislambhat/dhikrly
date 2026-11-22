@@ -71,20 +71,6 @@ type ExtendedNotificationOptions = NotificationOptions & {
 export async function fireNotification(title: string, options: ExtendedNotificationOptions) {
   if (typeof window === 'undefined') return false;
 
-  // 0. Native macOS Electron notification integration!
-  if ((window as any).dhikrlyDesktop?.sendNotification) {
-    try {
-      const shown = await (window as any).dhikrlyDesktop.sendNotification({
-        title,
-        body: options?.body,
-        url: (options as any)?.data?.url,
-      });
-      if (shown) return true;
-    } catch (e) {
-      console.warn('[Notifications] Desktop sendNotification failed:', e);
-    }
-  }
-
   if (!('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
@@ -113,10 +99,7 @@ export async function fireNotification(title: string, options: ExtendedNotificat
 
 export async function checkAndFireInApp(settings: NotifSettings) {
   if (typeof window === 'undefined') return;
-  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
-  if (!isDesktop) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
   const now = new Date();
   const todayKey = now.toISOString().slice(0, 10);
@@ -163,10 +146,7 @@ export function scheduleNotifications(settings?: NotifSettings): void {
     notifInterval = null;
   }
   if (!current.morningEnabled && !current.eveningEnabled) return;
-  const isDesktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
-  if (!isDesktop) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
   void checkAndFireInApp(current);
   notifInterval = setInterval(() => void checkAndFireInApp(current), 30_000);
 }
@@ -220,8 +200,6 @@ export default function NotificationSettings({
   userId,
   onClose,
 }: NotificationSettingsProps) {
-  const [isDesktop, setIsDesktop] = useState(false);
-  const [openAtLogin, setOpenAtLogin] = useState(true);
   const [settings, setSettings] = useState<NotifSettings>(
     () => load<NotifSettings>(NOTIFICATION_KEY, DEFAULT_SETTINGS),
   );
@@ -234,21 +212,7 @@ export default function NotificationSettings({
   const { isSubscribed, isLoading, subscribe, unsubscribe } = usePushSubscription();
 
   useEffect(() => {
-    const desktop = Boolean((window as any).dhikrlyDesktop?.isDesktop);
-    setIsDesktop(desktop);
-    if (desktop) {
-      setPermission('granted');
-      if ((window as any).dhikrlyDesktop?.getLoginItemSettings) {
-        (window as any).dhikrlyDesktop
-          .getLoginItemSettings()
-          .then((res: any) => {
-            if (res && typeof res.openAtLogin === 'boolean') {
-              setOpenAtLogin(res.openAtLogin);
-            }
-          })
-          .catch(() => {});
-      }
-    } else if (typeof window !== 'undefined' && 'Notification' in window) {
+    if (typeof window !== 'undefined' && 'Notification' in window) {
       setPermission(Notification.permission);
     }
   }, []);
@@ -260,7 +224,7 @@ export default function NotificationSettings({
   };
 
   const handleTestNotification = async () => {
-    if (!isDesktop && permission !== 'granted') {
+    if (permission !== 'granted') {
       await requestPermission();
     }
     const sent = await fireNotification('Dhikrly — Daily Remembrance 🌙', {
@@ -312,12 +276,6 @@ export default function NotificationSettings({
       return;
     }
 
-    if (isDesktop) {
-      setStatus('saved');
-      setTimeout(() => setStatus('idle'), 2500);
-      return;
-    }
-
     if (permission !== 'granted') {
       setStatus('saved');
       setTimeout(() => setStatus('idle'), 2500);
@@ -348,7 +306,7 @@ export default function NotificationSettings({
 
     setStatus('saved');
     setTimeout(() => setStatus('idle'), 2500);
-  }, [settings, permission, userId, isDesktop, subscribe, unsubscribe]);
+  }, [settings, permission, userId, subscribe, unsubscribe]);
 
   const overlay = 'bg-black/60 backdrop-blur-md';
   const panel = 'bg-surface border-border text-ink';
@@ -378,11 +336,9 @@ export default function NotificationSettings({
                 Notification Reminders
               </h2>
               <p className={`text-[11px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
-                {isDesktop
-                  ? 'macOS Native Notification Center active — runs in background'
-                  : isSubscribed
-                    ? 'Background Web Push active — works when closed'
-                    : 'Receive reminders even when Dhikrly is closed'}
+                {isSubscribed
+                  ? 'Background Web Push active — works when closed'
+                  : 'Receive reminders even when Dhikrly is closed'}
               </p>
             </div>
           </div>
@@ -399,46 +355,9 @@ export default function NotificationSettings({
           </button>
         </div>
 
-        {/* macOS Desktop App Background & Login Card */}
-        {isDesktop && (
-          <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400">
-                <AppleIcon className="h-4 w-4" />
-                <span>macOS Notification Center Active</span>
-              </div>
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
-                Native App
-              </span>
-            </div>
-            <p className="text-[11px] text-ink/80 leading-relaxed">
-              Dhikrly stays running quietly in your macOS Menu Bar when this window is closed. All prayer times and morning/evening dhikr notifications will fire on time with native macOS chimes.
-            </p>
-            <div className="flex items-center justify-between pt-2 border-t border-emerald-500/20">
-              <div>
-                <span className="text-[11px] font-bold text-ink block">Launch at Mac Startup</span>
-                <span className="text-[10px] text-muted block">Starts silently in menu bar on login</span>
-              </div>
-              <Toggle
-                enabled={openAtLogin}
-                onToggle={async () => {
-                  const nextState = !openAtLogin;
-                  setOpenAtLogin(nextState);
-                  if ((window as any).dhikrlyDesktop?.setLoginItemSettings) {
-                    await (window as any).dhikrlyDesktop.setLoginItemSettings({ openAtLogin: nextState });
-                  }
-                }}
-                color="violet"
-                dark={dark}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Browser Permission banner (hidden on native desktop app) */}
-        {!isDesktop && (
-          <div
-            className={`mb-5 rounded-2xl border px-4 py-3 text-xs ${
+        {/* Browser Permission banner */}
+        <div
+          className={`mb-5 rounded-2xl border px-4 py-3 text-xs ${
               permission === 'granted'
                 ? dark
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
@@ -475,7 +394,6 @@ export default function NotificationSettings({
               </div>
             )}
           </div>
-        )}
 
         {/* Morning */}
         <div className="mb-4 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4">

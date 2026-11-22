@@ -1,3 +1,15 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+let withSentryConfig;
+try {
+  ({ withSentryConfig } = require('@sentry/nextjs/config'));
+} catch {
+  try {
+    ({ withSentryConfig } = require('@sentry/nextjs'));
+  } catch {
+    withSentryConfig = (cfg) => cfg;
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -22,16 +34,6 @@ const nextConfig = {
 
   async redirects() {
     return [
-      {
-        source: '/downloads/Dhikrly-macOS.dmg',
-        destination: 'https://github.com/nazrulislambhat/dhikrly/releases/latest/download/Dhikrly-macOS.dmg',
-        permanent: false,
-      },
-      {
-        source: '/downloads/Dhikrly.dmg',
-        destination: 'https://github.com/nazrulislambhat/dhikrly/releases/latest/download/Dhikrly-macOS.dmg',
-        permanent: false,
-      },
       {
         source: '/adhkaar',
         destination: '/adhkar',
@@ -84,4 +86,13 @@ const nextConfig = {
   },
 };
 
-module.exports = nextConfig;
+module.exports = typeof withSentryConfig === 'function'
+  ? withSentryConfig(nextConfig, {
+      silent: true,
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      widenClientFileUpload: true,
+      hideSourceMaps: true,
+      disableLogger: true,
+    })
+  : nextConfig;

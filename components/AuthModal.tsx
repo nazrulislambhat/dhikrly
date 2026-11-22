@@ -23,8 +23,6 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const isDesktop = typeof window !== 'undefined' && Boolean((window as any).dhikrlyDesktop);
-
   useEffect(() => {
     if (user) {
       onClose();
@@ -144,27 +142,8 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
               ) : (
                 <GoogleIcon />
               )}
-              {googleLoading
-                ? isDesktop
-                  ? 'Opening your default browser…'
-                  : 'Redirecting…'
-                : 'Continue with Google'}
+              {googleLoading ? 'Redirecting…' : 'Continue with Google'}
             </button>
-
-            {googleLoading && isDesktop && (
-              <div className="mb-4 -mt-2 p-3 rounded-xl border border-[#0B6E4F]/20 bg-[#0B6E4F]/10 text-center">
-                <p className="text-[11px] text-[#0B6E4F] dark:text-[#A7D1C0] font-medium leading-relaxed">
-                  Sign in in your default browser. Dhikrly will log you in and return here automatically.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setGoogleLoading(false)}
-                  className="mt-1.5 text-[10px] text-stone-400 hover:text-stone-200 underline"
-                >
-                  Cancel
-                </button>
-              </div>
-            )}
 
             {/* Divider */}
             <div className={`mb-4 flex items-center gap-3 ${mutedText}`}>

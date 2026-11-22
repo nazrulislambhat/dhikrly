@@ -801,37 +801,67 @@ export default function DuasTracker() {
                 badge: 'Post-Salah',
                 active: false,
               },
-            ].map((pillar) => (
-              <Link
-                key={pillar.title}
-                href={pillar.href}
-                onClick={pillar.onClick}
-                data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
-                className={`group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg ${
-                  pillar.active
-                    ? 'border-primary/40 bg-primary-light text-primary shadow-xs'
-                    : dark
-                      ? 'border-white/[0.08] bg-surface/90 hover:border-primary/30 text-ink'
-                      : 'border-border bg-white hover:border-primary/30 text-ink shadow-xs'
-                }`}
-              >
-                <span
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform group-hover:scale-105 ${
-                    pillar.active
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'bg-primary-subtle text-primary'
-                  }`}
-                >
-                  <pillar.Icon className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-xs font-extrabold leading-tight">{pillar.title}</div>
-                  <div className="truncate text-[10px] text-muted mt-0.5">
-                    {pillar.desc}
+            ].map((pillar) => {
+              const isHash = pillar.href.startsWith('#');
+              const cardClass = `group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg text-left w-full cursor-pointer ${
+                pillar.active
+                  ? 'border-primary/40 bg-primary-light text-primary shadow-xs'
+                  : dark
+                    ? 'border-white/[0.08] bg-surface/90 hover:border-primary/30 text-ink'
+                    : 'border-border bg-white hover:border-primary/30 text-ink shadow-xs'
+              }`;
+
+              const content = (
+                <>
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform group-hover:scale-105 ${
+                      pillar.active
+                        ? 'bg-primary text-white shadow-xs'
+                        : 'bg-primary-subtle text-primary'
+                    }`}
+                  >
+                    <pillar.Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-extrabold leading-tight">{pillar.title}</div>
+                    <div className="truncate text-[10px] text-muted mt-0.5">
+                      {pillar.desc}
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </>
+              );
+
+              if (isHash) {
+                return (
+                  <button
+                    key={pillar.title}
+                    type="button"
+                    onClick={() => {
+                      pillar.onClick?.();
+                      if (typeof window !== 'undefined') {
+                        window.location.hash = pillar.href;
+                      }
+                    }}
+                    data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
+                    className={cardClass}
+                  >
+                    {content}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={pillar.title}
+                  href={pillar.href}
+                  onClick={pillar.onClick}
+                  data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
+                  className={cardClass}
+                >
+                  {content}
+                </Link>
+              );
+            })}
           </div>
 
           {/* ── Main View: 10,000 Istighfār Sanctuary OR Daily Remembrances ── */}

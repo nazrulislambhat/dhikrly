@@ -16,6 +16,7 @@ import {
   pushIstighfar10kToSupabase,
   pullIstighfar10kFromSupabase,
   resetIstighfar10k,
+  resetIstighfar10kCache,
   sanitizeHardenedLockState,
   sanitizeIstighfar10kState,
   saveHardenedLockState,
@@ -60,6 +61,7 @@ describe('lib/istighfar10k', () => {
     vi.stubGlobal('localStorage', storageMock);
     vi.stubGlobal('window', mockWindow);
     vi.restoreAllMocks();
+    resetIstighfar10kCache();
   });
 
   afterEach(() => {

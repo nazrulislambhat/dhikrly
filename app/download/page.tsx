@@ -5,8 +5,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   Smartphone,
-  Laptop,
-  Monitor,
   Download,
   Zap,
   Cloud,
@@ -16,20 +14,15 @@ import {
   CheckCircle2,
   ChevronRight,
   Share2,
-  Copy,
   Check,
   ArrowRight,
-  RotateCw,
-  Sliders,
-  Compass,
   BookOpen,
   CalendarCheck,
   CircleDot,
   Clock3,
-  Layers,
-  HelpCircle,
-  ExternalLink,
   Heart,
+  Sliders,
+  Monitor,
 } from 'lucide-react';
 import AppleIcon from '@/components/AppleIcon';
 import AppShell from '@/components/AppShell';
@@ -40,7 +33,7 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type InstallPlatform = 'ios' | 'android' | 'mac' | 'windows';
+type InstallPlatform = 'ios' | 'android' | 'desktop';
 
 const SCREENSHOT_GALLERY = [
   {
@@ -55,12 +48,12 @@ const SCREENSHOT_GALLERY = [
   },
   {
     id: 'workspace' as const,
-    title: 'Live Sanctuary Desktop Workspace',
+    title: 'Live Sanctuary Mobile & Desktop Workspace',
     tag: 'Workspace',
     src: '/screenshots/desktop-hero-sanctuary.png',
     route: '/',
     description:
-      'Distraction-free desktop sanctuary with real-time prayer schedule, Subḥānallāh interactive counter, and daily verified du‘as.',
+      'Distraction-free spiritual sanctuary with real-time prayer schedule, Subḥānallāh interactive counter, and daily verified du‘as.',
     badges: ['Real-Time Engine', 'Subḥānallāh Counter', '0 Ads or Trackers', '100% Offline-First'],
   },
   {
@@ -93,13 +86,12 @@ export default function DownloadPage() {
   const [selectedGuide, setSelectedGuide] = useState<InstallPlatform>('ios');
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Waitlist form state
+  // Waitlist form state (iOS & Android native focus)
   const [waitlistEmail, setWaitlistEmail] = useState('');
   const [waitlistPlatforms, setWaitlistPlatforms] = useState<{
     ios: boolean;
     android: boolean;
-    mac: boolean;
-  }>({ ios: true, android: false, mac: true });
+  }>({ ios: true, android: true });
   const [waitlistSubmitted, setWaitlistSubmitted] = useState(false);
   const [waitlistCount, setWaitlistCount] = useState(4829);
   const [waitlistLoading, setWaitlistLoading] = useState(false);
@@ -126,16 +118,13 @@ export default function DownloadPage() {
     const ua = navigator.userAgent.toLowerCase();
     if (/iphone|ipad|ipod/.test(ua)) {
       setSelectedGuide('ios');
-      setWaitlistPlatforms({ ios: true, android: false, mac: false });
+      setWaitlistPlatforms({ ios: true, android: false });
     } else if (/android/.test(ua)) {
       setSelectedGuide('android');
-      setWaitlistPlatforms({ ios: false, android: true, mac: false });
-    } else if (/macintosh|mac os x/.test(ua)) {
-      setSelectedGuide('mac');
-      setWaitlistPlatforms({ ios: true, android: false, mac: true });
-    } else if (/windows/.test(ua)) {
-      setSelectedGuide('windows');
-      setWaitlistPlatforms({ ios: false, android: true, mac: false });
+      setWaitlistPlatforms({ ios: false, android: true });
+    } else {
+      setSelectedGuide('desktop');
+      setWaitlistPlatforms({ ios: true, android: true });
     }
 
     // Check existing waitlist submission in localStorage
@@ -203,14 +192,13 @@ export default function DownloadPage() {
     setWaitlistError('');
 
     try {
-      // Post to /api/waitlist for Supabase and email campaign persistence
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: waitlistEmail,
           platforms: waitlistPlatforms,
-          source: 'native_waitlist',
+          source: 'mobile_native_waitlist',
         }),
       });
 
@@ -256,7 +244,7 @@ export default function DownloadPage() {
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
                 <span>
-                  You are currently running the installed Dhikrly PWA. Your sanctuary is 100% active, offline-ready & synced!
+                  You are currently running the installed Dhikrly App. Your sanctuary is 100% active, offline-ready & synced!
                 </span>
               </div>
               <Link
@@ -285,41 +273,41 @@ export default function DownloadPage() {
                 {/* Top Badge */}
                 <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                  <span>Native macOS (.dmg) & PWA Live Worldwide · iOS & Android in Development</span>
+                  <span>Mobile First · iOS &amp; Android PWA Live Worldwide</span>
                 </div>
 
                 {/* Title */}
                 <h1 className="scroll-reveal scroll-delay-1 text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-display text-ink leading-[1.1]">
-                  Carry Dhikrly On <br className="hidden sm:inline" />
+                  Install Dhikrly on <br className="hidden sm:inline" />
                   <span className="bg-gradient-to-r from-primary via-[#08A045] to-[#DDB771] bg-clip-text text-transparent">
-                    Every Screen You Own.
+                    iOS &amp; Android.
                   </span>
                 </h1>
 
                 {/* Description */}
                 <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
-                  Our standalone <strong>macOS native app (.dmg)</strong> and <strong>Progressive Web App (PWA)</strong> are live today — install in seconds with 100% offline access, zero trackers, and instant cross-device cloud sync. Native Apple iOS and Android apps are actively being finalized.
+                  Install Dhikrly directly to your home screen in seconds. Enjoy <strong>100% offline access</strong>, tactile bead tasbīḥ, verified daily adhkār, proscribed Makrūh timers, 0 ads, and zero telemetry trackers. Full native mobile apps for Apple iOS and Android are actively being built.
                 </p>
 
                 {/* Quick Actions & CTA Buttons */}
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
-                  <Link
-                    href="/"
-                    className="ios-press inline-flex items-center justify-center gap-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-sm px-6 py-3.5 shadow-lg shadow-primary/20 no-underline cursor-pointer"
-                  >
-                    <Zap className="h-4 w-4" />
-                    <span>Launch Web App (PWA)</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-
                   <button
                     type="button"
                     onClick={handleTriggerInstall}
-                    className="ios-press inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-ink font-bold text-sm px-5 py-3.5 shadow-xs cursor-pointer"
+                    className="ios-press inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-sm px-6 py-3.5 shadow-lg shadow-primary/20 cursor-pointer"
                   >
-                    <Download className="h-4 w-4 text-primary" />
-                    <span>{installPrompt ? 'Install App (1-Click)' : 'Installation Guide'}</span>
+                    <Download className="h-4 w-4" />
+                    <span>{installPrompt ? 'Install App (1-Click)' : 'Install on Mobile Guide'}</span>
+                    <ArrowRight className="h-4 w-4" />
                   </button>
+
+                  <Link
+                    href="/"
+                    className="ios-press inline-flex items-center justify-center gap-2.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-ink font-bold text-sm px-5 py-3.5 shadow-xs no-underline cursor-pointer"
+                  >
+                    <Zap className="h-4 w-4 text-primary" />
+                    <span>Open Sanctuary Now</span>
+                  </Link>
 
                   <button
                     type="button"
@@ -335,7 +323,7 @@ export default function DownloadPage() {
                     ) : (
                       <>
                         <Share2 className="h-3.5 w-3.5 text-muted" />
-                        <span>Share / Sync to Device</span>
+                        <span>Share / Send to Phone</span>
                       </>
                     )}
                   </button>
@@ -353,17 +341,17 @@ export default function DownloadPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    <span>0 MB Storage Bloat · Ad-Free</span>
+                    <span>Zero Ads · Zero Trackers</span>
                   </div>
                 </div>
               </div>
 
-              {/* Featured Multi-Device Cloud Sync Hero Graphic */}
+              {/* Featured Mobile Experience Showcase Graphic */}
               <div className="lg:col-span-5 relative">
-                <div className="relative mx-auto max-w-md lg:max-w-none rounded-3xl overflow-hidden border border-border/80 bg-black/40 shadow-2xl p-1.5 group">
+                <div className="relative mx-auto max-w-sm lg:max-w-none rounded-3xl overflow-hidden border border-border/80 bg-black/40 shadow-2xl p-1.5 group">
                   <Image
                     src="/screenshots/desktop-hero-sanctuary.png"
-                    alt="Carry Dhikrly on every screen with real-time sync across laptop, tablet, and mobile"
+                    alt="Carry Dhikrly on your mobile device with real-time sync across iPhone and Android"
                     width={1024}
                     height={511}
                     priority
@@ -375,25 +363,25 @@ export default function DownloadPage() {
             </div>
           </header>
 
-          {/* ── Featured Showcase: Live PWA vs Coming Soon Native Apps ── */}
+          {/* ── Featured Showcase: Live Mobile App vs Native Mobile Waitlist ── */}
           <section className="space-y-4" aria-labelledby="platforms-heading">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                  PLATFORM AVAILABILITY
+                  MOBILE PLATFORM AVAILABILITY
                 </span>
                 <h2 id="platforms-heading" className="text-2xl sm:text-3xl font-extrabold text-ink">
-                  Native Apps & Instant PWA
+                  Instant Mobile App &amp; Native Future
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-muted max-w-md">
-                One unified account. When the native apps launch, all your streaks, counts, and settings will instantly carry over.
+                One unified account. When our dedicated native iOS and Android apps launch, all your streaks, counts, and settings will carry over seamlessly.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               
-              {/* 1. Progressive Web App (PWA) - LIVE TODAY */}
+              {/* 1. Progressive Web App (PWA) - LIVE TODAY FOR ALL PHONES */}
               <div className="relative rounded-3xl border-2 border-primary/50 bg-gradient-to-b from-primary/10 via-surface to-surface p-6 shadow-md flex flex-col justify-between group hover:border-primary transition-all">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -406,12 +394,12 @@ export default function DownloadPage() {
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-extrabold text-ink">Dhikrly Web App (PWA)</h3>
-                    <p className="text-xs text-primary font-bold mt-0.5">Instant Install on Any Device</p>
+                    <h3 className="text-lg font-extrabold text-ink">Dhikrly Mobile PWA</h3>
+                    <p className="text-xs text-primary font-bold mt-0.5">Instant Install on iOS &amp; Android</p>
                   </div>
 
                   <p className="text-xs text-ink/75 leading-relaxed">
-                    Zero app store downloads needed. Add directly to your home screen or desktop dock with offline support, adhan audio, and real-time Supabase sync.
+                    Zero app store downloads needed. Add directly to your phone home screen with full offline caching, haptic feedback, adhan audio, and real-time cloud sync.
                   </p>
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
@@ -435,17 +423,18 @@ export default function DownloadPage() {
                 </div>
 
                 <div className="pt-6 mt-4 border-t border-border">
-                  <Link
-                    href="/"
-                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary text-primary-fg hover:bg-primary-hover font-bold text-xs py-3 shadow-sm no-underline cursor-pointer"
+                  <button
+                    type="button"
+                    onClick={handleTriggerInstall}
+                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary text-primary-fg hover:bg-primary-hover font-bold text-xs py-3 shadow-sm cursor-pointer"
                   >
-                    <span>Use PWA Now</span>
+                    <span>Install on Your Device</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  </button>
                 </div>
               </div>
 
-              {/* 2. Apple iOS (iPhone & iPad) - COMING SOON */}
+              {/* 2. Apple iOS (iPhone & iPad) - NATIVE COMING SOON */}
               <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs flex flex-col justify-between group hover:border-border/80 transition-all">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -453,27 +442,27 @@ export default function DownloadPage() {
                       <AppleIcon className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-link/15 border border-link/30 px-2.5 py-1 text-[11px] font-extrabold text-link uppercase tracking-wide">
-                      Coming Soon
+                      Native App (Swift)
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-lg font-extrabold text-ink">Apple iOS</h3>
-                    <p className="text-xs text-muted font-medium mt-0.5">iPhone, iPad & Apple Watch</p>
+                    <p className="text-xs text-muted font-medium mt-0.5">iPhone, iPad &amp; Apple Watch</p>
                   </div>
 
                   <p className="text-xs text-ink/75 leading-relaxed">
-                    Engineered in native Swift and SwiftUI. Deeply integrated with Apple ecosystem features for effortless daily remembrance.
+                    Engineered in pure native Swift and SwiftUI. Deeply integrated with Apple ecosystem features for effortless daily remembrance.
                   </p>
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Live Activities & Dynamic Island</span>
+                      <span>Live Activities &amp; Dynamic Island</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Lock & Home Screen Widgets</span>
+                      <span>Lock &amp; Home Screen Widgets</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
@@ -481,7 +470,7 @@ export default function DownloadPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Siri Shortcuts & Action Button</span>
+                      <span>Siri Shortcuts &amp; Action Button</span>
                     </li>
                   </ul>
                 </div>
@@ -489,16 +478,16 @@ export default function DownloadPage() {
                 <div className="pt-6 mt-4 border-t border-border">
                   <a
                     href="#waitlist-section"
-                    onClick={() => setWaitlistPlatforms({ ios: true, android: false, mac: false })}
+                    onClick={() => setWaitlistPlatforms({ ios: true, android: false })}
                     className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl border border-border bg-surface-hover hover:border-link/50 text-ink font-bold text-xs py-3 no-underline cursor-pointer"
                   >
-                    <span>Join TestFlight Waitlist</span>
+                    <span>Join iOS TestFlight Waitlist</span>
                     <ChevronRight className="h-3.5 w-3.5 text-muted" />
                   </a>
                 </div>
               </div>
 
-              {/* 3. Google Android - COMING SOON */}
+              {/* 3. Google Android - NATIVE COMING SOON */}
               <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs flex flex-col justify-between group hover:border-border/80 transition-all">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -506,17 +495,17 @@ export default function DownloadPage() {
                       <Smartphone className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-link/15 border border-link/30 px-2.5 py-1 text-[11px] font-extrabold text-link uppercase tracking-wide">
-                      Coming Soon
+                      Native App (Kotlin)
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-extrabold text-ink">Android</h3>
-                    <p className="text-xs text-muted font-medium mt-0.5">Phones, Tablets & WearOS</p>
+                    <h3 className="text-lg font-extrabold text-ink">Google Android</h3>
+                    <p className="text-xs text-muted font-medium mt-0.5">Phones, Tablets &amp; WearOS</p>
                   </div>
 
                   <p className="text-xs text-ink/75 leading-relaxed">
-                    Built for modern Android 14+ with Material You dynamic color theming, battery-optimized background Azan alerts, and Glance widgets.
+                    Built natively for modern Android with Material You dynamic color theming, exact background Azan alarms, and Glance widgets.
                   </p>
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
@@ -526,7 +515,7 @@ export default function DownloadPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Persistent Notification Azan Alert</span>
+                      <span>Exact Alarm Background Azan</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
@@ -534,7 +523,7 @@ export default function DownloadPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Pure AMOLED Black Energy Saver</span>
+                      <span>Pure AMOLED Black Mode</span>
                     </li>
                   </ul>
                 </div>
@@ -542,7 +531,7 @@ export default function DownloadPage() {
                 <div className="pt-6 mt-4 border-t border-border">
                   <a
                     href="#waitlist-section"
-                    onClick={() => setWaitlistPlatforms({ ios: false, android: true, mac: false })}
+                    onClick={() => setWaitlistPlatforms({ ios: false, android: true })}
                     className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl border border-border bg-surface-hover hover:border-link/50 text-ink font-bold text-xs py-3 no-underline cursor-pointer"
                   >
                     <span>Pre-Register Google Play</span>
@@ -551,254 +540,10 @@ export default function DownloadPage() {
                 </div>
               </div>
 
-              {/* 4. Apple macOS - NOW AVAILABLE (.DMG) */}
-              <div className="rounded-3xl border border-primary/30 bg-surface p-6 shadow-sm flex flex-col justify-between group hover:border-primary/60 transition-all relative overflow-hidden">
-                <div className="absolute top-0 right-0 h-28 w-28 bg-primary/10 rounded-full blur-2xl pointer-events-none -mr-10 -mt-10" />
-                <div className="space-y-4 relative">
-                  <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-primary">
-                      <Laptop className="h-6 w-6" />
-                    </span>
-                    <span className="rounded-full bg-primary/15 border border-primary/30 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide flex items-center gap-1">
-                      <Download className="h-3 w-3" />
-                      v2.4.5 • .dmg
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-extrabold text-ink">Apple macOS</h3>
-                    <p className="text-xs text-muted font-medium mt-0.5">Apple Silicon (M1, M2, M3, M4) • macOS 11+</p>
-                  </div>
-
-                  <p className="text-xs text-ink/75 leading-relaxed">
-                    A refined desktop companion that sits gracefully in your menu bar. Quick prayer reminders, ambient audio player, and global hotkeys.
-                  </p>
-
-                  <ul className="space-y-2 text-xs text-ink/80 pt-1">
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Standalone Native Window with Traffic Lights</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Adhkār, Qur’an & Prayer Times Sync</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>100% Offline Capability & Sound Effects</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Liquid Glass Native Sonoma & Sequoia UI</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div className="pt-6 mt-4 border-t border-border relative">
-                  <a
-                    href="/downloads/Dhikrly-macOS.dmg"
-                    download="Dhikrly-macOS.dmg"
-                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-bold text-xs py-3 no-underline shadow-sm transition-all"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download for macOS (.dmg)</span>
-                  </a>
-                  <p className="text-[10px] text-muted text-center mt-2 font-medium">
-                    Native Installer (.dmg) • Drag & drop to Applications
-                  </p>
-                  <p className="text-[9.5px] text-muted/80 text-center mt-1 leading-snug">
-                    First open: Right-click &gt; Open, or run <code className="bg-black/5 dark:bg-white/10 px-1 py-0.5 rounded font-mono text-[9px]">xattr -cr /Applications/Dhikrly.app</code>
-                  </p>
-                </div>
-              </div>
-
             </div>
           </section>
 
-          {/* ── Seamless Real-Time Sync Showcase ── */}
-          <section className={`${cardClass} overflow-hidden`} aria-labelledby="sync-heading">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              
-              <div className="lg:col-span-7 space-y-4">
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                  <Cloud className="h-3.5 w-3.5" />
-                  <span>REAL-TIME SERVERLESS CLOUD ARCHITECTURE</span>
-                </div>
-                
-                <h2 id="sync-heading" className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-                  Start on PWA Today. <br />
-                  Everything Stays In Perfect Harmony.
-                </h2>
-
-                <p className="text-sm sm:text-base text-ink/80 leading-relaxed">
-                  When you read your morning adhkār on your iPhone, check off missed prayers on your Mac at work, or chant subḥānallāh on your tablet, your progress is instantly synchronized across all your devices via our secure cloud database.
-                </p>
-
-                <p className="text-xs sm:text-sm text-muted">
-                  And best of all: <strong>When our native iOS and Android apps launch, your existing Dhikrly account will connect right in</strong> — zero manual export, zero lost streaks, and zero data friction.
-                </p>
-
-                {/* Sync Item Badges */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <Heart className="h-4 w-4 text-primary shrink-0" />
-                    <span>Adhkār Counts</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <CircleDot className="h-4 w-4 text-primary shrink-0" />
-                    <span>Tasbīḥ Counters</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <CalendarCheck className="h-4 w-4 text-primary shrink-0" />
-                    <span>Qadā Repayments</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <BookOpen className="h-4 w-4 text-primary shrink-0" />
-                    <span>Qur’an Khatmah</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <Sliders className="h-4 w-4 text-primary shrink-0" />
-                    <span>Fiqh & Calculation</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2.5 text-xs font-bold text-ink">
-                    <Zap className="h-4 w-4 text-primary shrink-0" />
-                    <span>Daily Streaks</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Visual Sync Diagram Card with Uploaded Real Desktop Sanctuary Screenshot */}
-              <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-border/80 bg-black/40 p-2 shadow-xl group">
-                <div className="relative rounded-2xl overflow-hidden">
-                  <Image
-                    src="/screenshots/desktop-hero-sanctuary.png"
-                    alt="Dhikrly live desktop sanctuary with real-time cloud sync engine"
-                    width={1024}
-                    height={576}
-                    className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between p-2.5 rounded-xl bg-surface/90 backdrop-blur-md border border-border/60 text-xs shadow-md">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="font-bold text-ink">Unified Spiritual Sync Mesh</span>
-                    </div>
-                    <span className="text-[10px] font-extrabold text-primary font-mono">100% Synced</span>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-          {/* ── Screenshots from the Sanctuary: Desktop & Mobile Interface Tour ── */}
-          <section className={`${cardClass} space-y-6`} aria-labelledby="screenshots-heading">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                  INTERFACE GALLERY
-                </span>
-                <h2 id="screenshots-heading" className="text-2xl sm:text-3xl font-extrabold text-ink">
-                  Screenshots from the Sanctuary
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-muted max-w-sm">
-                Explore the authentic typography, Makrooh timers, and distraction-free design engineered into Dhikrly.
-              </p>
-            </div>
-
-            {/* Gallery Tabs */}
-            <div className="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-canvas border border-border" role="tablist">
-              {[
-                { id: 'salah' as const, label: 'Live Ṣalāh Schedule', icon: Clock3 },
-                { id: 'workspace' as const, label: 'Desktop Sanctuary', icon: Monitor },
-                { id: 'settings' as const, label: 'Themes & Presets', icon: Sliders },
-                { id: 'halal' as const, label: 'Halal Food Scanner', icon: ShieldCheck },
-              ].map((tab) => {
-                const Icon = tab.icon;
-                const isSelected = activeScreenshotTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setActiveScreenshotTab(tab.id)}
-                    className={`flex-1 min-w-[8.5rem] flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-primary text-primary-fg shadow-xs'
-                        : 'text-muted hover:text-ink hover:bg-surface'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Screenshot Presentation Card */}
-            {(() => {
-              const current = SCREENSHOT_GALLERY.find((item) => item.id === activeScreenshotTab) || SCREENSHOT_GALLERY[0];
-              return (
-                <div className="space-y-4">
-                  {/* macOS Window Mockup Container */}
-                  <div className="rounded-2xl sm:rounded-3xl border border-border/90 bg-black/60 overflow-hidden shadow-2xl group">
-                    {/* Native macOS Window Header Bar */}
-                    <div className="flex items-center justify-between border-b border-white/10 bg-surface/90 backdrop-blur-md px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="h-3 w-3 rounded-full bg-[#FF5F56] border border-[#E0443E]/50" />
-                        <span className="h-3 w-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]/50" />
-                        <span className="h-3 w-3 rounded-full bg-[#27C93F] border border-[#1AAB29]/50" />
-                      </div>
-                      <span className="text-xs font-mono font-semibold text-ink/75 truncate px-2">
-                        Dhikrly — {current.title}
-                      </span>
-                      <Link
-                        href={current.route}
-                        className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
-                      >
-                        <span>Open Live</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-
-                    {/* Screenshot Image with Smooth Hover Scale */}
-                    <div className="relative aspect-[16/9] w-full overflow-hidden bg-black/50">
-                      <Image
-                        src={current.src}
-                        alt={current.title}
-                        width={1920}
-                        height={1080}
-                        priority
-                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                      />
-                      <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10" />
-                    </div>
-                  </div>
-
-                  {/* Feature Highlights Row */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-canvas border border-border">
-                    <div className="space-y-1">
-                      <h3 className="text-sm font-bold text-ink">{current.title}</h3>
-                      <p className="text-xs text-muted leading-relaxed max-w-2xl">{current.description}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5 self-start sm:self-center shrink-0">
-                      {current.badges.map((b) => (
-                        <span
-                          key={b}
-                          className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-primary/20 bg-primary/10 text-primary whitespace-nowrap"
-                        >
-                          {b}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              );
-            })()}
-          </section>
-
-          {/* ── Interactive Step-by-Step PWA Installation Guide ── */}
+          {/* ── Interactive Step-by-Step Mobile Installation Guide ── */}
           <section id="install-guide-section" className={`${cardClass} space-y-6`} aria-labelledby="guide-heading">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
@@ -806,11 +551,11 @@ export default function DownloadPage() {
                   1-MINUTE SETUP GUIDE
                 </span>
                 <h2 id="guide-heading" className="text-2xl sm:text-3xl font-extrabold text-ink">
-                  How to Install the Web App Today
+                  How to Install on Your Phone Today
                 </h2>
               </div>
               <p className="text-xs sm:text-sm text-muted max-w-sm">
-                Follow simple instructions for your current operating system to add Dhikrly right to your home screen or dock.
+                Follow simple 3-step instructions for iPhone or Android to add Dhikrly right to your home screen.
               </p>
             </div>
 
@@ -849,31 +594,16 @@ export default function DownloadPage() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={selectedGuide === 'mac'}
-                onClick={() => setSelectedGuide('mac')}
+                aria-selected={selectedGuide === 'desktop'}
+                onClick={() => setSelectedGuide('desktop')}
                 className={`flex-1 min-w-[7.5rem] flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold transition-all cursor-pointer ${
-                  selectedGuide === 'mac'
-                    ? 'bg-primary text-primary-fg shadow-xs'
-                    : 'text-muted hover:text-ink hover:bg-surface'
-                }`}
-              >
-                <Laptop className="h-3.5 w-3.5" />
-                <span>Mac (Safari / Chrome)</span>
-              </button>
-
-              <button
-                type="button"
-                role="tab"
-                aria-selected={selectedGuide === 'windows'}
-                onClick={() => setSelectedGuide('windows')}
-                className={`flex-1 min-w-[7.5rem] flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 text-xs font-bold transition-all cursor-pointer ${
-                  selectedGuide === 'windows'
+                  selectedGuide === 'desktop'
                     ? 'bg-primary text-primary-fg shadow-xs'
                     : 'text-muted hover:text-ink hover:bg-surface'
                 }`}
               >
                 <Monitor className="h-3.5 w-3.5" />
-                <span>Windows / Edge</span>
+                <span>Desktop Browser</span>
               </button>
             </div>
 
@@ -891,7 +621,7 @@ export default function DownloadPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-ink">Tap Share in Safari</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Open <strong>Dhikrly</strong> in Safari on your iPhone or iPad. Tap the <strong>Share</strong> button (the square with an arrow pointing upwards) in the bottom toolbar.
+                      Open <strong>Dhikrly</strong> in Safari on your iPhone or iPad. Tap the <strong>Share</strong> icon (the square with an arrow pointing upwards) in the bottom toolbar.
                     </p>
                   </div>
 
@@ -934,7 +664,7 @@ export default function DownloadPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-ink">Open Chrome Menu</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Visit <strong>Dhikrly</strong> in Chrome on your Android phone. Tap the <strong>three dots menu (⋮)</strong> in the top-right corner.
+                      Visit <strong>Dhikrly</strong> in Chrome or your Android browser. Tap the <strong>three dots menu (⋮)</strong> in the top-right corner.
                     </p>
                   </div>
 
@@ -960,56 +690,13 @@ export default function DownloadPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-ink">Launch from Drawer</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Confirm installation. Dhikrly is added to your app drawer and home screen with offline caching and background audio support.
+                      Confirm installation. Dhikrly is added to your app drawer and home screen with offline caching, haptics, and background audio support.
                     </p>
                   </div>
                 </>
               )}
 
-              {selectedGuide === 'mac' && (
-                <>
-                  <div className="rounded-2xl border border-border bg-canvas p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
-                        1
-                      </span>
-                      <Download className="h-4 w-4 text-muted" />
-                    </div>
-                    <h3 className="text-sm font-extrabold text-ink">Download & Open .dmg</h3>
-                    <p className="text-xs text-muted leading-relaxed">
-                      Click the <strong>Download for macOS (.dmg)</strong> button above, then double-click the downloaded disk image to open the installer.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-canvas p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
-                        2
-                      </span>
-                      <Laptop className="h-4 w-4 text-muted" />
-                    </div>
-                    <h3 className="text-sm font-extrabold text-ink">Drag into Applications</h3>
-                    <p className="text-xs text-muted leading-relaxed">
-                      In the installer window, drag the <strong>Dhikrly</strong> app icon into the <strong>Applications</strong> shortcut folder.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-canvas p-5 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
-                        3
-                      </span>
-                      <CheckCircle2 className="h-4 w-4 text-primary" />
-                    </div>
-                    <h3 className="text-sm font-extrabold text-ink">Launch & Use Offline</h3>
-                    <p className="text-xs text-muted leading-relaxed">
-                      Open Dhikrly from Launchpad, Spotlight (⌘ + Space), or pin it to your macOS Dock. It runs seamlessly with full offline features!
-                    </p>
-                  </div>
-                </>
-              )}
-
-              {selectedGuide === 'windows' && (
+              {selectedGuide === 'desktop' && (
                 <>
                   <div className="rounded-2xl border border-border bg-canvas p-5 space-y-3">
                     <div className="flex items-center justify-between">
@@ -1018,9 +705,9 @@ export default function DownloadPage() {
                       </span>
                       <Monitor className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Open Edge or Chrome</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Open Chrome, Safari or Edge</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Visit <strong>Dhikrly</strong> in Microsoft Edge or Google Chrome on your Windows 10/11 computer.
+                      Visit <strong>dhikrly.app</strong> on your computer browser.
                     </p>
                   </div>
 
@@ -1033,7 +720,7 @@ export default function DownloadPage() {
                     </div>
                     <h3 className="text-sm font-extrabold text-ink">Click Install in Address Bar</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Click the small monitor/down-arrow <strong>Install</strong> icon on the far right of the address URL bar.
+                      Click the small monitor/down-arrow <strong>Install</strong> icon in the address URL bar.
                     </p>
                   </div>
 
@@ -1044,70 +731,28 @@ export default function DownloadPage() {
                       </span>
                       <CheckCircle2 className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Pin to Taskbar & Start Menu</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Pin to Dock or Taskbar</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Click <strong>Install</strong>. Choose to pin to your Taskbar or Start Menu for one-click access alongside your work apps.
+                      Click <strong>Install</strong>. Enjoy an isolated full-screen window with full keyboard shortcuts and offline persistence!
                     </p>
                   </div>
                 </>
               )}
 
             </div>
-
-            {/* Live Mobile Experience Card for iOS / Android */}
-            {(selectedGuide === 'ios' || selectedGuide === 'android') && (
-              <div className="pt-4 border-t border-border flex flex-col md:flex-row items-center gap-6 rounded-2xl bg-canvas p-4 sm:p-6">
-                <div className="w-full md:w-1/3 max-w-[14rem] shrink-0 mx-auto">
-                  <div className="rounded-3xl border-2 border-border bg-black/80 p-2 shadow-xl group">
-                    <div className="relative aspect-[9/14] rounded-2xl overflow-hidden">
-                      <Image
-                        src={selectedGuide === 'ios' ? '/screenshots/mobile-salah-dashboard.jpg' : '/screenshots/mobile-adhkar-flow.jpg'}
-                        alt="Installed Dhikrly PWA on Mobile"
-                        width={677}
-                        height={1024}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-3 text-center md:text-left flex-1">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-primary/20 bg-primary/10 text-primary">
-                    <Smartphone className="h-3 w-3" />
-                    <span>Native Standalone PWA Experience</span>
-                  </span>
-                  <h3 className="text-lg font-bold text-ink">
-                    Runs like a native App Store application.
-                  </h3>
-                  <p className="text-xs text-muted leading-relaxed">
-                    Once added to your home screen, Dhikrly opens without browser address bars, features tactile bottom tab navigation, operates 100% offline, and never shows ads or telemetry trackers.
-                  </p>
-                  <div className="flex flex-wrap gap-2 pt-1 justify-center md:justify-start">
-                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
-                      Full-Screen Experience
-                    </span>
-                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
-                      Zero App Store Bloat
-                    </span>
-                    <span className="text-[11px] font-bold text-ink/75 bg-surface border border-border px-2.5 py-1 rounded-lg">
-                      Real-Time Cloud Sync
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
           </section>
 
           {/* ── Feature Comparison Matrix ── */}
           <section className={`${cardClass} space-y-6`} aria-labelledby="comparison-heading">
             <div className="space-y-1">
               <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                TRANSPARENT FEATURE PARITY
+                MOBILE EXPERIENCE
               </span>
               <h2 id="comparison-heading" className="text-2xl sm:text-3xl font-extrabold text-ink">
-                How Web App & Native Apps Compare
+                How PWA &amp; Future Native Mobile Apps Compare
               </h2>
               <p className="text-xs sm:text-sm text-muted">
-                Dhikrly is available today as a standalone native macOS application (.dmg) and Progressive Web App (PWA), with native iOS and Android apps coming soon.
+                Dhikrly is available today worldwide as an instant Progressive Web App, with dedicated native iOS and Android apps arriving soon.
               </p>
             </div>
 
@@ -1116,87 +761,51 @@ export default function DownloadPage() {
                 <thead>
                   <tr className="border-b border-border text-muted font-extrabold uppercase text-[10px] tracking-wider">
                     <th className="py-3 px-3">Sanctuary Feature</th>
-                    <th className="py-3 px-3 text-primary">PWA (Live Now)</th>
-                    <th className="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-extrabold">macOS (.dmg Live)</th>
-                    <th className="py-3 px-3">iOS (Native)</th>
-                    <th className="py-3 px-3">Android (Native)</th>
+                    <th className="py-3 px-3 text-primary font-black">Mobile PWA (Live Now)</th>
+                    <th className="py-3 px-3">iOS (Native Coming Soon)</th>
+                    <th className="py-3 px-3">Android (Native Coming Soon)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 text-ink">
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Morning & Evening Adhkār Tracker</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-semibold">Morning &amp; Evening Adhkār Tracker</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 In Development</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 In Development</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Real-Time Cloud Account Sync</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Unified Account</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Unified Account</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">100% Offline Sanctuary Runtime</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Standalone (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Sequential Bead Tasbīḥ & Soundscapes</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-semibold">Sequential Bead Tasbīḥ &amp; Haptic Taps</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 CoreHaptics</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 VibrationEffect</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Ṣalāh Times, Makrooh Alerts & Mosque Sync</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
+                    <td className="py-3.5 px-3 font-semibold">Ṣalāh Times, Makrooh Alerts &amp; Mosque Sync</td>
+                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Live Activities</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Exact Alarm</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Noble Qur’an Recitations & Tafsīr</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Live & Active</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Live (.dmg)</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                    <td className="py-3.5 px-3 text-muted">🚀 Coming Soon</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-3 font-semibold">Native macOS Window, Dock & Shortcuts</td>
+                    <td className="py-3.5 px-3 font-semibold">Dynamic Island &amp; Home Screen Widgets</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Native macOS App</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-3 font-semibold">Desktop Keyboard Shortcuts (Space, U, R, Digits)</td>
-                    <td className="py-3.5 px-3 font-bold text-primary">✅ Supported</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">✅ Full Keyboard Control</td>
-                    <td className="py-3.5 px-3 text-muted">Touch Optimized</td>
-                    <td className="py-3.5 px-3 text-muted">Touch Optimized</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-3 font-semibold">Dynamic Island & Live Activities</td>
-                    <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
                     <td className="py-3.5 px-3 font-bold text-link">Exclusive Native</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
+                    <td className="py-3.5 px-3 font-bold text-link">Glance Widgets</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">Mac Menu Bar Resident Countdown</td>
+                    <td className="py-3.5 px-3 font-semibold">Apple Watch &amp; WearOS Companions</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
-                    <td className="py-3.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">🚀 In Development</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3.5 px-3 font-semibold">Apple Watch & WearOS Companions</td>
-                    <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
-                    <td className="py-3.5 px-3 text-muted">—</td>
                     <td className="py-3.5 px-3 font-bold text-link">Watch App</td>
                     <td className="py-3.5 px-3 font-bold text-link">WearOS Tile</td>
                   </tr>
@@ -1205,20 +814,20 @@ export default function DownloadPage() {
             </div>
           </section>
 
-          {/* ── Native Beta Waitlist Card ── */}
+          {/* ── Native Mobile Beta Waitlist Card ── */}
           <section id="waitlist-section" className={`${cardClass} relative overflow-hidden`} aria-labelledby="waitlist-heading">
             <div className="max-w-2xl mx-auto text-center space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-link/30 bg-link/10 px-3.5 py-1 text-xs font-bold text-link">
                 <Bell className="h-3.5 w-3.5" />
-                <span>NATIVE BETA ACCESS</span>
+                <span>NATIVE MOBILE BETA</span>
               </div>
 
               <h2 id="waitlist-heading" className="text-2xl sm:text-4xl font-extrabold text-ink tracking-tight font-display">
-                Be the First to Test the Native Apps
+                Be the First to Test Native iOS &amp; Android
               </h2>
 
               <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
-                Join {waitlistCount.toLocaleString()} believers on our private TestFlight & Google Play pre-launch list. We will send an instant email invite the moment our first build passes review.
+                Join {waitlistCount.toLocaleString()} believers on our private TestFlight &amp; Google Play pre-launch list. We will send an instant email invite the moment our first native mobile build passes review.
               </p>
 
               {waitlistSubmitted ? (
@@ -1258,20 +867,7 @@ export default function DownloadPage() {
                         className="rounded text-primary focus:ring-primary h-4 w-4"
                       />
                       <Smartphone className="h-3.5 w-3.5" />
-                      <span>Google Play</span>
-                    </label>
-
-                    <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-                      <input
-                        type="checkbox"
-                        checked={waitlistPlatforms.mac}
-                        onChange={(e) =>
-                          setWaitlistPlatforms((p) => ({ ...p, mac: e.target.checked }))
-                        }
-                        className="rounded text-primary focus:ring-primary h-4 w-4"
-                      />
-                      <Laptop className="h-3.5 w-3.5" />
-                      <span>macOS Beta</span>
+                      <span>Google Play (Android)</span>
                     </label>
                   </div>
 
@@ -1322,18 +918,18 @@ export default function DownloadPage() {
               {[
                 {
                   q: 'What is a Progressive Web App (PWA)? Is it really as good as an App Store app?',
-                  a: 'A Progressive Web App is a modern web application designed to run exactly like a native app. When added to your home screen or dock, it removes all browser URL bars, works completely offline, supports audio playback, and launches in full-screen. It is ultra-lightweight (< 5 MB) and never requires manual updates through the App Store.',
+                  a: 'A Progressive Web App is a modern web application designed to run exactly like a native app. When added to your home screen, it removes all browser URL bars, works completely offline, supports audio playback and haptics, and launches in full-screen. It is ultra-lightweight (< 5 MB) and never requires manual updates through the App Store.',
                 },
                 {
                   q: 'How does real-time sync work across all my phones and computers?',
-                  a: 'When you sign in to your Dhikrly account, your completed morning/evening adhkār, tasbīḥ counts, missed prayer repayments, and Qur’an reading bookmarks synchronize seamlessly through Supabase. If you tap 33 Subḥānallāh on your phone, you can see it on your laptop.',
+                  a: 'When you sign in to your Dhikrly account, your completed morning/evening adhkār, tasbīḥ counts, missed prayer repayments, and Qur’an reading bookmarks synchronize seamlessly through Supabase. If you tap 33 Subḥānallāh on your phone, you can see it on your other devices instantly.',
                 },
                 {
                   q: 'Will my historical streaks and data carry over when the native iOS/Android apps launch?',
                   a: 'Yes, 100%! The native iOS and Android apps connect directly to the same unified Dhikrly cloud database. The day you download the App Store or Google Play release, simply sign in with your email and all your historical data, streaks, and personal settings will be waiting for you.',
                 },
                 {
-                  q: 'Does the web app work if I lose internet connection or put my phone in airplane mode?',
+                  q: 'Does the app work if I lose internet connection or put my phone in airplane mode?',
                   a: 'Yes. Dhikrly utilizes aggressive Service Worker caching and local IndexedDB storage. You can access all morning and evening remembrances, Ḥiṣn al-Muslim collections, and digital tasbīḥ counters in the middle of a flight or in underground transit without cellular service.',
                 },
                 {
@@ -1385,7 +981,7 @@ export default function DownloadPage() {
                 className="ios-press inline-flex items-center justify-center gap-2 rounded-2xl bg-primary hover:bg-primary-hover text-primary-fg font-extrabold text-sm px-8 py-3.5 shadow-lg shadow-primary/20 no-underline cursor-pointer"
               >
                 <ArrowRight className="h-4 w-4" />
-                <span>Open Dhikrly Web App Now</span>
+                <span>Open Dhikrly Now</span>
               </Link>
             </div>
           </footer>
