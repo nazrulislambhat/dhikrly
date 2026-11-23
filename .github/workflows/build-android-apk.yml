@@ -5,15 +5,9 @@ on:
     branches:
       - main
       - android
-    paths:
-      - 'android/**'
-      - '.github/workflows/build-android-apk.yml'
   pull_request:
     branches:
       - main
-    paths:
-      - 'android/**'
-      - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
 permissions:

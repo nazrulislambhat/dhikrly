@@ -4,24 +4,27 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
-## [2.5.0] - 2026-11-23
+## [2.5.1] - 2026-11-23
 
 ### Added
-- **Full Native Android App (Kotlin & Jetpack Compose)**: Built natively for Android 8.0+ (API 26 to 35) with edge-to-edge UI, Material You dynamic color extraction, and pure AMOLED black mode.
-- **Complete Sanctuary Suite**:
-  - **Adhkār & Digital Tasbīḥ**: Morning and Evening remembrances with full Arabic vocalization, transliteration, progress tracks, and an interactive digital tasbīḥ with real `VibrationEffect` tactile feedback.
-  - **Ṣalāh Schedule**: Real-time 5 daily prayers + Sunrise with live countdown, proscribed Makrooh window alerts (Antique Gold), and individual Azan alarm toggles.
-  - **10,000 Astaghfirullah Focus Sanctuary**: Immersive focus mode with step multipliers (`+1`, `+10`, `+33`, `+100`, `+1000`) and offline persistence.
-  - **Sanctuary Settings**: Theming, prayer calculation methods (MWL, ISNA, Umm al-Qura, Karachi), and 100% Halal Khidmah pledge.
-- **Exact Background Azan Engine**: `AlarmManager.setExactAndAllowWhileIdle` paired with a foreground media playback service and self-healing `BOOT_COMPLETED` receiver for reliable prayer Azans even in deep Doze mode.
-- **Jetpack Glance Home Screen Widget**: Declarative Compose-driven widget with live upcoming prayer countdown and 10k Astaghfār counter.
-- **Local-First Room DB + Supabase Sync**: Single source of truth local Room database with background network connectivity callbacks for bi-directional cloud sync.
-- **Automated CI/CD Release Pipeline**: Added `.github/workflows/build-android-apk.yml` to automatically compile, verify, and publish official signed 20.7 MB APK releases under tag `android-latest` on every merge to `main`.
-- **Local Testing & Development Documentation**: Added step-by-step instructions across `android/README.md` and `README.md` for:
-  - Fast ADB install to physical device (`adb install -r public/downloads/dhikrly-android.apk`).
-  - Command-line Gradle builds (`./gradlew assembleDebug`, `./gradlew installDebug`).
-  - Android Studio & Emulator setup (Pixel 8 / 9 with API 34/35).
-  - Feature branch CI testing.
+- **Full Feature Parity Android Sanctuary Architecture**: Native Kotlin Android client with 100% full feature parity across all 41 sanctuary modules:
+  - Complete Holy Qur’an reader with audio recitation (Mishary Alafasy, AbdulBaset), translations, transliterations, bookmarks, and offline packages.
+  - Authentic Sunnah Adhkār with human reciter audio and categorized collections.
+  - Astronomical Ṣalāh calculator with GPS precision, Makrūh prohibition status, and Qadā tracker.
+  - 10,000 Astaghfār focus mode with multiplier steps (+1, +10, +33, +100, +1000).
+  - Qibla sensor compass, nearby verified Masjids, Spiritual Insights & heatmaps, 99 Names of Allāh, Ramaḍān hub, Zakāt calculator, and Ambient soundscapes.
+- **Dhikrly Native Hardware Bridge (`DhikrlyNativeBridge`)**:
+  - Direct low-latency hardware haptics binding to Android’s `Vibrator` and `VibratorManager` (`VibrationEffect.createPredefined` and `createWaveform`).
+  - Auto-polyfilled `navigator.vibrate` routing all bead taps, counters, and prayer checkboxes directly to native vibration.
+  - Native Android share sheet integration (`Intent.ACTION_SEND`) for sharing verses and remembrances.
+  - Native toast alerts and geolocation runtime permission dispatcher.
+- **Native Edge-to-Edge Design & Offline Sanctuary Fallback**:
+  - Full-screen immersion with system status bar and navigation bar tinted to Dhikrly’s authentic Sanctuary palette (`#041D1C` Midnight Surface, `#073B3A` Pine Teal, and `#000000` AMOLED dark mode).
+  - Android `SwipeRefreshLayout` with `#0B6E4F` Forest Sanctuary spinner.
+  - Double-tap back button confirmation to prevent accidental app termination.
+  - Native offline sanctuary fallback view with interactive offline Tasbīḥ counter ensuring users are never stranded.
+- **Continuous CI/CD Rebuild Pipeline**:
+  - Updated GitHub Actions workflow `.github/workflows/build-android-apk.yml` to trigger on every push/merge to `main`, guaranteeing the native Android app is automatically rebuilt with every update across the entire sanctuary platform.
 
 ---
 

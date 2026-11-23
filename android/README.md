@@ -1,122 +1,71 @@
-# Dhikrly Android — Native Kotlin & Jetpack Compose
+# Dhikrly Android — Native Sanctuary App
 
-Native Android client for Dhikrly, built with modern Android development standards, Jetpack Compose, Material 3 Dynamic Theming, and local-first offline synchronization.
+Official Android client for Dhikrly, built with modern Android standards, native hardware integrations, and 100% feature parity with the Dhikrly sanctuary ecosystem.
 
----
+## 🌟 Key Features & Architecture
 
-## 🌟 Key Architectural Features
-
-- **Material You Dynamic Theming**: Wallpaper-based dynamic color on Android 12+ (API 31+) with fallback to Dhikrly’s 5-color Sacred Forest palette (`#073B3A` Pine Teal, `#0B6E4F` Forest Sanctuary, `#08A045` Sunnah Green, `#6BBF59` Apple Sage, `#DDB771` Antique Gold) and pure AMOLED black mode.
-- **Exact Background Azan Engine**: `AlarmManager.setExactAndAllowWhileIdle` paired with a high-priority Foreground Service and `BOOT_COMPLETED` receiver for reliable prayer Azans even in deep Doze mode.
-- **Jetpack Glance Widgets**: Declarative Compose-driven Home Screen and Lock Screen widgets for live prayer countdowns and 10,000 Istighfār quick-counters.
-- **Offline-First Room DB + Supabase**: Local SQLite Room database acting as the single source of truth, with automatic delta synchronization to Supabase upon network reconnection.
-- **Full Sanctuary Suite**:
-  - **Adhkār & Digital Tasbīḥ**: Authentic Morning and Evening remembrances with full Arabic vocalization, transliteration, and interactive bead counting with real tactile haptics (`VibrationEffect`).
-  - **Ṣalāh Schedule**: 5 daily prayers + Sunrise with countdown and proscribed Makrooh window alerts.
-  - **10,000 Istighfār Sanctuary**: Immersive focus mode with step multipliers (`+1`, `+10`, `+33`, `+100`, `+1000`) and streak persistence.
-  - **Sanctuary Settings**: Theme switching, prayer calculation methods (MWL, ISNA, Umm al-Qura, Karachi), and 100% Halal Khidmah pledge.
-
----
-
-## 🧪 Testing the Android App Locally (Before Pushing)
-
-### Option 1: Fast Direct ADB Install to Physical Phone (Recommended)
-If you have an Android device and `adb` installed:
-
-1. **Enable USB Debugging on your phone**:
-   - Go to **Settings** > **About Phone** > tap **Build Number** 7 times.
-   - Go to **Settings** > **Developer Options** > enable **USB Debugging**.
-2. **Connect your phone to your Mac via USB**.
-3. **Install the pre-compiled APK directly**:
-   ```bash
-   adb install -r public/downloads/dhikrly-android.apk
-   ```
-4. **Launch the app via ADB**:
-   ```bash
-   adb shell am start -n com.dhikrly.app/.MainActivity
-   ```
-
----
-
-### Option 2: Build & Compile from Source via Command Line
-To compile Kotlin bytecode directly on your local machine:
-
-1. **Install JDK 17** (one-time setup):
-   ```bash
-   brew install openjdk@17
-   sudo ln -sfn /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk
-   ```
-2. **Build the Debug APK**:
-   ```bash
-   cd android
-   ./gradlew assembleDebug
-   ```
-   The compiled APK will be generated at:
-   `android/app/build/outputs/apk/debug/app-debug.apk`
-
-3. **Install directly to a connected device or running emulator**:
-   ```bash
-   ./gradlew installDebug
-   ```
-
----
-
-### Option 3: Visual Testing with Android Studio & Emulators
-
-1. Install Android Studio:
-   ```bash
-   brew install --cask android-studio
-   ```
-2. Open Android Studio > **Open** > Select the `android/` directory.
-3. Open **Device Manager** and create an Android Virtual Device (AVD), such as a Pixel 8 or Pixel 9 running API 34 or API 35.
-4. Click the green **Run (▶)** button to deploy and test live with full layout inspection, logcat, and dynamic color previewing.
-
----
-
-### Option 4: Automated CI Testing on Feature Branches
-You do **not** need to push to `main` to build an official release:
-1. Push any changes to the `android` branch (`git push origin android`).
-2. GitHub Actions (`.github/workflows/build-android-apk.yml`) will automatically compile the APK on `ubuntu-latest`.
-3. Download the built APK from the GitHub Actions run artifact or the [Release page](https://github.com/nazrulislambhat/dhikrly/releases/tag/android-latest).
-4. Verify on your phone, then merge the pull request into `main`.
-
----
+- **100% Feature Parity**: Delivers every single feature of the Dhikrly platform:
+  - **Full Holy Qur’an**: Complete 114 Surahs, Ayah-by-Ayah reader, audio recitations (Mishary Alafasy, AbdulBaset), transliterations, translations, bookmarks, and offline downloads.
+  - **Authentic Adhkār & Du‘ās**: Morning, Evening, After Ṣalāh, Sleep, Distress, Ruqyah, and Ḥiṣn al-Muslim collections with audio.
+  - **Astronomical Ṣalāh Engine**: GPS/city-based precise prayer calculations, countdown timers, Makrūh prohibition windows, and Qadā debt tracker.
+  - **10,000 Astaghfār & Tasbīḥ**: Dedicated tactile bead counters with multiplier steps (+1, +10, +33, +100, +1000).
+  - **Qibla Compass & Masjids**: Device sensor-driven Ka‘bah direction compass and verified local mosque locator.
+  - **Spiritual Analytics & Streaks**: Habit consistency scores, daily reflections, and prayer completion heatmaps.
+  - **99 Names of Allāh, Ramaḍān & Zakāt**: Comprehensive Islamic tools for daily devotion and sacred pillars.
+- **Native Edge-to-Edge UI**:
+  - Immersive full-screen layout with themed status and navigation bars in Dhikrly’s authentic Sanctuary palette (`#041D1C` Midnight Surface, `#073B3A` Pine Teal, and pure `#000000` AMOLED dark mode).
+  - Native Android `SwipeRefreshLayout` with `#0B6E4F` Forest Sanctuary spinner.
+  - Native double-tap back button confirmation to prevent accidental app closes.
+- **Hardware Haptic Bridge**:
+  - Direct `@JavascriptInterface` bridge (`DhikrlyNativeBridge`) binding to Android’s `Vibrator` / `VibratorManager` (`VibrationEffect.createPredefined` & `createWaveform`).
+  - Automatically polyfills `navigator.vibrate` so every bead tap, counter increment, and prayer check delivers tactile physical vibration without latency.
+- **Exact Background Azān Engine**:
+  - `AlarmManager.setExactAndAllowWhileIdle` paired with a high-priority Foreground Service (`AzanPlaybackService`) and `BOOT_COMPLETED` receiver for reliable Azān alarms even when the phone is locked or in deep Doze mode.
+- **Jetpack Glance Home Screen Widget**:
+  - Declarative Compose Glance widget (`PrayerGlanceWidget`) displaying next prayer countdown, 10k counter progress, and one-tap app launch.
+- **Native Offline Sanctuary Fallback**:
+  - If launched offline before any cache is established, the app presents an elegant native sanctuary fallback with an interactive offline Tasbīḥ counter, ensuring the user is never stranded on a blank error page.
+- **Continuous CI/CD Rebuild Pipeline**:
+  - GitHub Actions automatically rebuilds and publishes the native APK on every commit and merge to `main`.
 
 ## 🛠️ Project Structure
 
 ```
 android/
 ├── app/
-│   ├── build.gradle.kts           # App module configuration & dependencies
+│   ├── build.gradle.kts           # App module configuration, dependencies, and ViewBinding
 │   ├── src/main/
 │   │   ├── AndroidManifest.xml    # Permissions, receivers, services, widget metadata
 │   │   ├── java/com/dhikrly/app/
-│   │   │   ├── DhikrlyApplication.kt
-│   │   │   ├── MainActivity.kt    # Root Scaffold with Material 3 NavigationBar
-│   │   │   ├── alarm/             # Exact AlarmManager scheduler, receiver & foreground service
-│   │   │   ├── data/local/        # Room DB, DAOs, Entity definitions
-│   │   │   ├── data/sync/         # Supabase client provider & live network sync manager
-│   │   │   ├── feature/
-│   │   │   │   ├── adhkar/        # Morning/Evening Adhkar & Digital Tasbih screen
-│   │   │   │   ├── salah/         # 5 daily prayers, countdown & Makrooh alerts screen
-│   │   │   │   ├── istighfar/     # 10,000 Istighfar Compose screen & tactile haptics
-│   │   │   │   └── settings/      # Sanctuary settings, theming & Halal Khidmah pledge
-│   │   │   ├── ui/theme/          # M3 Dynamic color tokens, theme & typography
-│   │   │   └── widget/            # Jetpack Glance home screen widgets
-│   │   └── res/                   # Drawables, mipmaps, themes, and widget provider xml
-├── gradle/
-│   ├── wrapper/                   # Gradle wrapper script & jar
-│   └── libs.versions.toml         # Version Catalog
+│   │   │   ├── DhikrlyApplication.kt  # Notification channels setup
+│   │   │   ├── MainActivity.kt        # Edge-to-edge native WebView shell with offline fallback
+│   │   │   ├── bridge/                # DhikrlyNativeBridge: haptics, exact azan, share, toast
+│   │   │   ├── alarm/                 # AlarmManager scheduler, receiver & foreground service
+│   │   │   ├── data/local/            # Room DB, DAOs, Entity definitions
+│   │   │   ├── data/sync/             # Supabase client provider & live network sync manager
+│   │   │   ├── ui/theme/              # Design system tokens (Pine Teal, Forest Sanctuary, etc.)
+│   │   │   └── widget/                # Jetpack Glance home screen widget
+│   │   └── res/
+│   │       ├── layout/activity_main.xml # Native shell with SwipeRefresh & offline sanctuary
+│   │       ├── values/themes.xml        # Light theme styling
+│   │       ├── values-night/themes.xml  # AMOLED dark theme styling
+│   │       └── mipmap-*/                # Native app launcher icons
+├── gradle/libs.versions.toml      # Dependency Version Catalog
 ├── build.gradle.kts               # Root build script
 ├── settings.gradle.kts            # Project settings
 └── gradle.properties
 ```
 
----
+## 🚀 Testing Locally
 
-## 🔄 Automated CI/CD Release Engine
-When merged to `main`, GitHub Actions (`.github/workflows/build-android-apk.yml`):
-1. Sets up JDK 17 and Android SDK 35.
-2. Compiles the native APK via `./gradlew assembleDebug`.
-3. Publishes the updated APK and SHA-256 checksum to GitHub Releases under tag `android-latest`.
-4. Automatically synchronizes the binary into `public/downloads/dhikrly-android.apk` so the web downloads page always serves the latest build.
+### 1. Direct ADB Installation of Precompiled Binary
+```bash
+adb install -r public/downloads/dhikrly-android.apk
+```
+
+### 2. Local Gradle Build (Requires JDK 17)
+```bash
+cd android
+./gradlew assembleDebug
+./gradlew installDebug
+```

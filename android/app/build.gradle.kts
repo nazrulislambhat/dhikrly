@@ -38,10 +38,15 @@ android {
     }
     buildFeatures {
         compose = true
+        viewBinding = true
     }
 }
 
 dependencies {
+    // Android WebKit & SwipeRefreshLayout for Native Sanctuary Shell
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.webkit)
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

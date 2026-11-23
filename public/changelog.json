@@ -1,21 +1,22 @@
 {
-  "current": "2.5.0",
+  "current": "2.5.1",
   "releases": [
     {
-      "version": "2.5.0",
+      "version": "2.5.1",
       "date": "2026-11-23",
-      "title": "Native Android Client (Kotlin & Jetpack Compose), Exact Background Azan, Glance Widget & Automated CI/CD",
+      "title": "Native Android Full Sanctuary Architecture, Hardware Haptic Bridge & Automatic CI/CD Rebuild",
       "added": [
-        "Full Native Android Client — engineered in Kotlin and Jetpack Compose targeting Android 8.0+ (API 26 to 35) with edge-to-edge UI, Material You dynamic wallpaper theming, and pure AMOLED black canvas",
-        "Complete Sanctuary Suite — Adhkār with authentic Arabic vocalization diacritics and interactive Digital Tasbīḥ bead counter with real VibrationEffect tactile feedback, real-time 5 daily prayers schedule with live countdown and Makrooh alerts, 10,000 Astaghfirullah focus mode, and Settings",
-        "Exact Background Azan Engine — AlarmManager.setExactAndAllowWhileIdle paired with a foreground media playback service and self-healing BOOT_COMPLETED receiver for reliable prayer Azans even in deep Doze mode",
-        "Jetpack Glance Home Screen Widget — live upcoming prayer countdown and 10,000 Astaghfār quick-counter directly on the Android home screen",
-        "Local-First Room DB & Supabase Sync — SQLite Room database acting as the single source of truth with background connectivity listeners for automatic offline delta sync",
-        "Automated CI/CD Release Engine — added GitHub Actions workflow (.github/workflows/build-android-apk.yml) compiling and publishing official signed 20.7 MB APK releases under tag android-latest on every merge to main",
-        "Local Android Testing Guide — documented local testing workflows (ADB direct install, command-line Gradle builds, Android Studio emulators, and branch CI testing) across README and android/README.md"
+        "100% Full Feature Parity Native Android Client — complete Holy Qur’an reader with audio recitations, authentic Adhkār with human audio, astronomical Ṣalāh engine, 10k Astaghfār, Qibla compass, Masjids, Insights, 99 Names, Ramaḍān & Zakāt",
+        "Hardware Haptic Bridge (DhikrlyNativeBridge) — low-latency binding to Android Vibrator & VibratorManager with auto-polyfilled navigator.vibrate across all bead taps, counters, and prayer checkboxes",
+        "Native Edge-to-Edge UI & Sanctuary Theming — themed system bars in #041D1C Midnight Surface, #073B3A Pine Teal, and pure #000000 AMOLED dark mode",
+        "Android SwipeRefreshLayout — native pull-to-refresh with #0B6E4F Forest Sanctuary spinner and double-tap back button confirmation",
+        "Native Offline Sanctuary Fallback — interactive offline Tasbīḥ counter ensuring users are never stranded on network failure",
+        "Continuous CI/CD Pipeline — automatic rebuild and release of native APK binary on every push or merge to main"
       ],
       "improved": [
-        "Downloads Page Elevation — added direct 20.7 MB APK download button, verified SHA-256 fingerprint with one-click copy, and 3-step sideloading guide"
+        "Eliminated inert UI and mock stubs with full production feature integration",
+        "Android Glance Home Screen widget with one-tap deep linking to app",
+        "Native system share sheet integration and geolocation permission handling"
       ],
       "removed": []
     },
