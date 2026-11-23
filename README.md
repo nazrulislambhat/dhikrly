@@ -5,7 +5,7 @@
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
 > Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and cross-device sync.
 
-**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web, Installable PWA & Native macOS (.dmg) · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
+**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web & Installable PWA · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
 
 ---
 

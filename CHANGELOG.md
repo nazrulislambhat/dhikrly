@@ -17,6 +17,7 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ### Removed
 - **Removed High-Precision Runtime Badge**: Cleaned up the landing hero header by removing the `v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME` badge chip to reduce visual clutter and emphasize the core sanctuary experience.
+- **Streamlined Download Hub Platform Messaging**: Replaced multi-platform development claims on the download hub with a clean `PWA Live Worldwide` status badge and PWA-focused copy.
 
 ---
 

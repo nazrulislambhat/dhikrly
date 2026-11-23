@@ -273,7 +273,7 @@ export default function DownloadPage() {
                 {/* Top Badge */}
                 <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
                   <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                  <span>Mobile First · iOS &amp; Android PWA Live Worldwide</span>
+                  <span>PWA Live Worldwide</span>
                 </div>
 
                 {/* Title */}
@@ -286,7 +286,7 @@ export default function DownloadPage() {
 
                 {/* Description */}
                 <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
-                  Install Dhikrly directly to your home screen in seconds. Enjoy <strong>100% offline access</strong>, tactile bead tasbīḥ, verified daily adhkār, proscribed Makrūh timers, 0 ads, and zero telemetry trackers. Full native mobile apps for Apple iOS and Android are actively being built.
+                  Our <strong>Progressive Web App (PWA)</strong> is live worldwide today — install in seconds on any device with 100% offline access, zero trackers, and instant cross-device cloud sync.
                 </p>
 
                 {/* Quick Actions & CTA Buttons */}
@@ -752,7 +752,7 @@ export default function DownloadPage() {
                 How PWA &amp; Future Native Mobile Apps Compare
               </h2>
               <p className="text-xs sm:text-sm text-muted">
-                Dhikrly is available today worldwide as an instant Progressive Web App, with dedicated native iOS and Android apps arriving soon.
+                Dhikrly is available today as an installable Progressive Web App (PWA) across all your devices.
               </p>
             </div>
 

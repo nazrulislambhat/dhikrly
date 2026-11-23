@@ -15,7 +15,8 @@
         "Fixed PrayerCard Badge Clipping — resolved layout issue where ● Now and Next prayer status badges were cut in half by card overflow-hidden; positioned badges cleanly inline in the prayer title header with rounded-full status pills and high-contrast touch targets"
       ],
       "removed": [
-        "Removed High-Precision Runtime Badge — cleaned up the landing hero header by removing the v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME badge chip to reduce visual clutter and emphasize the core sanctuary experience"
+        "Removed High-Precision Runtime Badge — cleaned up the landing hero header by removing the v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME badge chip to reduce visual clutter and emphasize the core sanctuary experience",
+        "Streamlined Download Hub Platform Messaging — replaced multi-platform development claims on the download hub with a clean PWA Live Worldwide status badge and PWA-focused copy"
       ]
     },
     {
