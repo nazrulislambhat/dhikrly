@@ -98,4 +98,5 @@ jobs:
           cp build-output/dhikrly-android.apk public/downloads/dhikrly-android.apk
           cp build-output/dhikrly-android.apk.sha256 public/downloads/dhikrly-android.apk.sha256
           git add public/downloads/dhikrly-android.apk public/downloads/dhikrly-android.apk.sha256
+          git pull --rebase origin main || true
           git diff --staged --quiet || (git commit -m "chore(android): update compiled native apk binary from CI [skip ci]" && git push origin main)
