@@ -584,7 +584,7 @@ export default function SalahPage() {
           {/* Next prayer banner (if today) or Historical banner (if past date) */}
           {!isToday ? (
             <div
-              className={`relative mt-5 flex flex-col sm:flex-row min-h-24 sm:items-center justify-between gap-4 overflow-hidden rounded-[6px] border px-5 py-4 sm:px-7 hover-lift ${
+              className={`relative mt-5 flex flex-col sm:flex-row min-h-24 sm:items-center justify-between gap-4 overflow-hidden rounded-2xl border px-5 py-4 sm:px-7 hover-lift ${
                 dark
                   ? 'border-amber-400/20 bg-gradient-to-br from-[#2a2415] via-[#201c13] to-[#16140e]'
                   : 'border-amber-200 bg-gradient-to-br from-[#fef8e7] via-[#fbf2d5] to-[#f4e8c1] text-amber-950 shadow-sm'
@@ -604,7 +604,7 @@ export default function SalahPage() {
               <button
                 type="button"
                 onClick={jumpToToday}
-                className="relative z-10 shrink-0 self-start sm:self-auto rounded-[4px] px-3.5 py-1.5 text-xs font-bold whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-all cursor-pointer btn-interactive"
+                className="relative z-10 shrink-0 self-start sm:self-auto rounded-full px-4 py-1.5 text-xs font-bold whitespace-nowrap bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-all cursor-pointer btn-interactive"
               >
                 Jump to Today ↩
               </button>
@@ -612,7 +612,7 @@ export default function SalahPage() {
           ) : (
             times && (
               <div
-                className={`scroll-reveal relative mt-5 flex min-h-32 sm:min-h-36 items-center justify-between overflow-hidden rounded-[8px] border px-4 py-3.5 sm:px-7 hover-lift min-w-0 max-w-full ${
+                className={`scroll-reveal relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-2xl border px-4 py-4 sm:px-7 hover-lift min-w-0 max-w-full ${
                   dark
                     ? 'border-[#6BBF59]/20 bg-gradient-to-br from-[#073B3A] via-[#0B4E4D] to-[#041D1C] text-[#F2F8EE]'
                     : 'border-[#D2E7C9] bg-gradient-to-br from-[#F0F6EC] via-[#E2EFE0] to-[#D5E7D2] text-[#073B3A] shadow-sm'
@@ -702,13 +702,13 @@ export default function SalahPage() {
 
         {/* ── Tab strip ── */}
         <div
-          className={`mb-5 flex rounded-[6px] border p-1 ${dark ? 'border-white/[0.07] bg-white/[0.03]' : 'border-[var(--app-line)] bg-stone-100/70'}`}
+          className={`mb-5 flex rounded-full border p-1 shadow-xs ${dark ? 'border-white/[0.07] bg-white/[0.03]' : 'border-[var(--app-line)] bg-stone-100/70'}`}
         >
           {(['today', 'insights', 'masjid'] as Tab[]).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-[4px] py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`flex min-h-9 flex-1 items-center justify-center gap-2 rounded-full py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 activeTab === tab ? tabActive : tabInactive
               }`}
             >
@@ -1529,8 +1529,8 @@ export default function SalahPage() {
             className={`text-[10px] uppercase tracking-widest ${dark ? 'text-stone-700' : 'text-stone-400'}`}
           >
             {user
-              ? `${syncStatus === 'synced' ? 'All changes synced' : syncStatus === 'syncing' ? 'Syncing changes…' : syncStatus === 'offline' ? 'Waiting for connection' : 'Sync failed; retrying'} · ${user.email}`
-              : 'Progress saved locally · Sign in to sync'}
+              ? `${syncStatus === 'synced' ? 'All changes synced' : syncStatus === 'syncing' ? 'Syncing changes…' : syncStatus === 'offline' ? 'Waiting for connection' : 'Sync failed; retrying'} · ${user.email} · v2.4.6`
+              : 'Progress saved locally · Sign in to sync · v2.4.6'}
           </p>
         </footer>
       </div>

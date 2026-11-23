@@ -321,7 +321,7 @@ export default function AppShell({
             aria-label="Dhikrly home"
           >
             <span
-              className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105"
+              className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105"
               aria-hidden="true"
             >
               ذ
@@ -336,7 +336,7 @@ export default function AppShell({
 
           {/* Main 4 Navigation Tabs */}
           <nav
-            className="flex items-center gap-1 py-1 shrink-0"
+            className="flex items-center gap-1.5 py-1 shrink-0"
             aria-label="Main navigation"
           >
             {mainNavItems.map((item) => {
@@ -349,9 +349,9 @@ export default function AppShell({
                   key={item.href}
                   href={item.href}
                   aria-current={isCurrent ? 'page' : undefined}
-                  className={`group flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-[4px] px-2.5 text-xs font-medium no-underline chip-interactive ${
+                  className={`group flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3 text-xs font-medium no-underline chip-interactive ${
                     isCurrent
-                      ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
+                      ? 'bg-primary text-white shadow-xs font-semibold'
                       : 'text-muted hover:bg-surface-hover hover:text-ink'
                   }`}
                 >
@@ -367,9 +367,9 @@ export default function AppShell({
                 type="button"
                 onClick={() => setDesktopDropdownOpen((v) => !v)}
                 aria-expanded={desktopDropdownOpen}
-                className={`flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-[4px] px-2.5 text-xs font-medium cursor-pointer chip-interactive ${
+                className={`flex min-h-8 items-center gap-1.5 whitespace-nowrap shrink-0 rounded-full px-3 text-xs font-medium cursor-pointer chip-interactive ${
                   isDropdownActive
-                    ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
+                    ? 'bg-primary text-white shadow-xs font-semibold'
                     : 'text-muted hover:bg-surface-hover hover:text-ink'
                 }`}
               >
@@ -383,7 +383,7 @@ export default function AppShell({
               </button>
 
               {desktopDropdownOpen && (
-                <div className="absolute right-0 top-full mt-2 w-[34rem] rounded-[6px] border border-border bg-surface/98 text-ink p-4 shadow-xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 top-full mt-2 w-[34rem] rounded-2xl border border-border bg-surface/98 text-ink p-4 shadow-xl backdrop-blur-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="px-2 pb-3 mb-2 border-b border-[var(--app-line)] flex items-center justify-between">
                     <div>
                       <span className="text-xs font-extrabold uppercase tracking-wider text-dhikr-700 dark:text-dhikr-400">
@@ -399,11 +399,11 @@ export default function AppShell({
                         setDesktopDropdownOpen(false);
                         setShowCommandPalette(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-[4px] border border-border px-2.5 py-1 text-[11px] font-medium text-muted hover:text-ink hover:border-primary/40 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[11px] font-medium text-muted hover:text-ink hover:border-primary/40 transition-colors cursor-pointer"
                     >
                       <Search className="h-3 w-3" />
                       <span>Search All</span>
-                      <span className="inline-flex items-center gap-0.5 rounded-[2px] border border-border/80 px-1 py-0.2 text-[9px] font-mono text-muted">
+                      <span className="inline-flex items-center gap-0.5 rounded-full border border-border/80 px-1.5 py-0.2 text-[9px] font-mono text-muted">
                         <Command className="h-2 w-2" />K
                       </span>
                     </button>
@@ -425,14 +425,14 @@ export default function AppShell({
                               key={item.href}
                               href={item.href}
                               onClick={() => setDesktopDropdownOpen(false)}
-                              className={`flex items-start gap-2.5 rounded-[4px] p-2 text-xs no-underline transition-colors ${
+                              className={`flex items-start gap-2.5 rounded-xl p-2.5 text-xs no-underline transition-colors ${
                                 isCurrent
                                   ? 'bg-primary/10 text-primary font-medium border border-primary/20'
                                   : 'hover:bg-surface-hover text-ink'
                               }`}
                             >
-                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[2px] bg-surface-hover text-muted mt-0.5 border border-border/60">
-                                <item.Icon className="h-3 w-3" />
+                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-surface-hover text-muted mt-0.5 border border-border/60">
+                                <item.Icon className="h-3.5 w-3.5" />
                               </span>
                               <div className="min-w-0">
                                 <p className="font-medium leading-tight truncate">
@@ -454,7 +454,7 @@ export default function AppShell({
                       href="https://buymeacoffee.com/nazrulislambhat"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-[4px] py-1 px-2.5 text-xs font-medium text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
+                      className="inline-flex items-center gap-1.5 rounded-full py-1.5 px-3 text-xs font-medium text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
                     >
                       <Coffee className="h-3 w-3 text-muted" />
                       <span>Support Dhikrly</span>
@@ -474,14 +474,14 @@ export default function AppShell({
           </nav>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/download"
               aria-label="Download Apps & PWA"
               title="Get Dhikrly on iOS, Android, macOS or PWA"
-              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2.5 text-xs font-medium cursor-pointer btn-interactive group ${
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-3 text-xs font-medium cursor-pointer btn-interactive group ${
                 active === 'download'
-                  ? 'bg-surface text-ink border-border shadow-2xs'
+                  ? 'bg-surface text-ink border-border shadow-2xs font-semibold'
                   : muted
               }`}
             >
@@ -496,9 +496,9 @@ export default function AppShell({
               href="/settings"
               aria-label="Settings and Profile"
               title="Settings & Profile"
-              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2 text-xs font-medium cursor-pointer btn-interactive group ${
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2.5 text-xs font-medium cursor-pointer btn-interactive group ${
                 active === 'settings'
-                  ? 'bg-surface text-ink border-border shadow-2xs'
+                  ? 'bg-surface text-ink border-border shadow-2xs font-semibold'
                   : muted
               }`}
             >
@@ -507,7 +507,7 @@ export default function AppShell({
 
             <button
               type="button"
-              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] border border-border px-2 text-xs font-medium cursor-pointer btn-interactive group ${muted}`}
+              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2.5 text-xs font-medium cursor-pointer btn-interactive group ${muted}`}
               onClick={onToggleDark}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -529,17 +529,20 @@ export default function AppShell({
           <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 no-underline"
+              className="inline-flex items-center gap-2 no-underline group"
               aria-label="Dhikrly home"
             >
               <span
-                className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs"
+                className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs"
                 aria-hidden="true"
               >
                 ذ
               </span>
-              <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
-                dhikrly
+              <span className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
+                  dhikrly
+                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               </span>
             </Link>
 
@@ -547,7 +550,7 @@ export default function AppShell({
               {/* Download Link in Mobile Header */}
               <Link
                 href="/download"
-                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
+                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
                 aria-label="Download app & install PWA"
                 title="Get App"
               >
@@ -558,7 +561,7 @@ export default function AppShell({
               <button
                 type="button"
                 onClick={() => setShowCommandPalette(true)}
-                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-ink shadow-2xs"
+                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
                 aria-label="Open search command palette"
                 title="Search"
               >
@@ -567,7 +570,7 @@ export default function AppShell({
 
               <button
                 type="button"
-                className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface text-ink shadow-2xs"
+                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-ink shadow-2xs cursor-pointer"
                 onClick={onToggleDark}
                 aria-label={
                   dark ? 'Use light appearance' : 'Use dark appearance'
@@ -587,9 +590,9 @@ export default function AppShell({
         {children}
       </main>
 
-      {/* ── Mobile Floating Bottom Dock (Screens < 768px: md:hidden) ── */}
+      {/* ── Mobile Floating Bottom Capsule Dock (Screens < 768px: md:hidden) ── */}
       <nav
-        className={`fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md grid grid-cols-5 gap-1 rounded-[8px] border border-border bg-surface/95 p-1 shadow-lg backdrop-blur-xl md:hidden ${surface}`}
+        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm grid grid-cols-5 gap-1 rounded-full border border-border/80 bg-surface/95 p-1.5 shadow-xl backdrop-blur-xl md:hidden"
         aria-label="Main mobile navigation"
       >
         {mainNavItems.map((item) => {
@@ -601,13 +604,13 @@ export default function AppShell({
               key={item.href}
               href={item.href}
               aria-current={isCurrent ? 'page' : undefined}
-              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[4px] text-[10px] font-medium no-underline transition-all ${
+              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium no-underline transition-all ${
                 isCurrent
-                  ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
-                  : 'text-muted hover:text-ink'
+                  ? 'bg-primary text-white shadow-xs font-semibold'
+                  : 'text-muted hover:text-ink hover:bg-surface-hover/80'
               }`}
             >
-              <item.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <item.Icon className="h-4 w-4" aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           );
@@ -617,15 +620,15 @@ export default function AppShell({
         <button
           type="button"
           onClick={() => setShowMoreMenu(true)}
-          className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-[4px] text-[10px] font-medium transition-all cursor-pointer ${
+          className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-all cursor-pointer ${
             isDropdownActive
-              ? 'bg-surface text-ink border border-border shadow-2xs dark:bg-white/[0.08]'
-              : 'text-muted hover:text-ink'
+              ? 'bg-primary text-white shadow-xs font-semibold'
+              : 'text-muted hover:text-ink hover:bg-surface-hover/80'
           }`}
           aria-expanded={showMoreMenu}
           aria-label="More Dhikrly pages"
         >
-          <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
           <span>More</span>
         </button>
       </nav>
@@ -638,8 +641,8 @@ export default function AppShell({
             onClick={() => setShowMoreMenu(false)}
             aria-hidden="true"
           />
-          <div className="relative z-10 max-h-[85dvh] overflow-y-auto rounded-t-[8px] border-t border-border bg-surface p-5 shadow-2xl">
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border" />
+          <div className="relative z-10 max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-t border-border bg-surface p-5 shadow-2xl">
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h3 className="text-sm font-extrabold text-[var(--app-ink)] font-display">
@@ -652,10 +655,10 @@ export default function AppShell({
               <button
                 type="button"
                 onClick={() => setShowMoreMenu(false)}
-                className="grid h-7 w-7 place-items-center rounded-[4px] border border-border text-muted hover:text-ink"
+                className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted hover:text-ink cursor-pointer"
                 aria-label="Close menu"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
@@ -665,7 +668,7 @@ export default function AppShell({
                   <h4 className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-muted">
                     {cat.title}
                   </h4>
-                  <div className="grid gap-1.5">
+                  <div className="grid gap-2">
                     {cat.items.map((item) => {
                       const isCurrent =
                         active === item.section ||
@@ -677,13 +680,13 @@ export default function AppShell({
                           key={item.href}
                           href={item.href}
                           onClick={() => setShowMoreMenu(false)}
-                          className={`flex items-center gap-3 rounded-[4px] border p-2.5 no-underline transition-all ${
+                          className={`flex items-center gap-3 rounded-2xl border p-3 no-underline transition-all ${
                             isCurrent
                               ? 'border-primary/40 bg-primary/10 text-primary font-medium'
                               : 'border-border bg-surface hover:bg-surface-hover text-ink'
                           }`}
                         >
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[2px] bg-surface-hover text-muted border border-border/60">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface-hover text-muted border border-border/60">
                             <item.Icon className="h-4 w-4" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -707,7 +710,7 @@ export default function AppShell({
                 href="https://buymeacoffee.com/nazrulislambhat"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full rounded-[4px] py-2.5 px-4 text-xs font-medium text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
+                className="flex items-center justify-center gap-2 w-full rounded-full py-2.5 px-4 text-xs font-semibold text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
               >
                 <Coffee className="h-4 w-4 text-muted" />
                 <span>Support Dhikrly</span>

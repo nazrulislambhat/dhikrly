@@ -126,7 +126,7 @@ export default function DuaCard({
 
   return (
     <article
-      className={`group relative rounded-[6px] border hover-lift transition-all scroll-reveal ${
+      className={`group relative rounded-2xl border hover-lift transition-all scroll-reveal shadow-sm ${
         checked
           ? dark
             ? 'border-primary/40 bg-gradient-to-b from-primary/15 to-surface shadow-xs'
@@ -210,7 +210,7 @@ export default function DuaCard({
             onClick={cycleFontSize}
             title={`Adjust Arabic font size (current: ${arabicFontSize})`}
             aria-label={`Adjust Arabic font size (current: ${arabicFontSize})`}
-            className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-ink hover:border-primary/40 text-xs font-bold transition-all cursor-pointer btn-interactive"
+            className="grid h-7 w-7 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink hover:border-primary/40 text-xs font-bold transition-all cursor-pointer btn-interactive"
           >
             <span className="text-[11px] font-serif">A±</span>
           </button>
@@ -221,7 +221,7 @@ export default function DuaCard({
             onClick={handleAudio}
             title={isPlaying ? 'Stop recitation' : 'Listen to authentic recitation'}
             aria-label={isPlaying ? 'Stop recitation' : 'Listen to authentic recitation'}
-            className={`flex h-7 items-center justify-center gap-1 rounded-[4px] border px-2 transition-all cursor-pointer btn-interactive ${
+            className={`flex h-7 items-center justify-center gap-1 rounded-full border px-2.5 transition-all cursor-pointer btn-interactive ${
               isPlaying
                 ? 'border-primary bg-primary text-primary-fg shadow-xs'
                 : 'border-border bg-surface text-muted hover:text-primary hover:border-primary/40'
@@ -247,7 +247,7 @@ export default function DuaCard({
             onClick={handleCopy}
             title={copied ? 'Copied to clipboard!' : 'Copy remembrance'}
             aria-label={copied ? 'Copied to clipboard' : 'Copy remembrance'}
-            className={`grid h-7 w-7 place-items-center rounded-[4px] border transition-all cursor-pointer btn-interactive ${
+            className={`grid h-7 w-7 place-items-center rounded-full border transition-all cursor-pointer btn-interactive ${
               copied
                 ? 'border-primary bg-primary text-primary-fg'
                 : 'border-border bg-surface text-muted hover:text-ink hover:border-primary/40'
@@ -267,7 +267,7 @@ export default function DuaCard({
               onClick={() => onOpenFocus(dua)}
               title="Open in Khushū‘ Full-Screen Reciter"
               aria-label="Open in Khushū‘ Full-Screen Reciter"
-              className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-muted hover:text-primary hover:border-primary/40 transition-all cursor-pointer btn-interactive"
+              className="grid h-7 w-7 place-items-center rounded-full border border-border bg-surface text-muted hover:text-primary hover:border-primary/40 transition-all cursor-pointer btn-interactive"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -369,7 +369,7 @@ export default function DuaCard({
               onClick={handleBeadTap}
               title={`Tap to count (${tapCount}/${targetCount})`}
               aria-label={`Tap to count (${tapCount} of ${targetCount})`}
-              className="tap-bounce inline-flex items-center gap-1.5 rounded-[4px] border border-link/40 bg-link-light text-link hover:text-link-hover px-2.5 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+              className="tap-bounce inline-flex items-center gap-1.5 rounded-full border border-link/40 bg-link-light text-link hover:text-link-hover px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
             >
               <span className="grid h-4 w-4 place-items-center rounded-full bg-link/20 text-[10px] font-extrabold text-link">
                 {tapCount}
@@ -383,7 +383,7 @@ export default function DuaCard({
             type="button"
             onClick={() => onToggle(dua.id, soundEnabled)}
             aria-label={checked ? 'Completed. Click to undo.' : 'Mark complete'}
-            className={`tap-bounce inline-flex items-center gap-2 rounded-[4px] px-3 py-1.5 text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`tap-bounce inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${
               checked
                 ? dark
                   ? 'bg-primary-light text-primary border border-primary/45 hover:bg-primary-light'
