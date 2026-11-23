@@ -106,7 +106,7 @@ export default function DownloadPage() {
 
   // APK download SHA copy state
   const [copiedSha, setCopiedSha] = useState(false);
-  const APK_SHA256 = 'f656541aef2f1dd230a1c971673204c91364d792c87b3557e2e3723f7590b7e8';
+  const APK_SHA256 = '0d080f570b7120283f0db1e31aed92716748c6029ae0b7398a8c012c9ec55c4f';
 
   const handleCopySha = () => {
     if (navigator?.clipboard) {
