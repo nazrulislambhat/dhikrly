@@ -8,4 +8,8 @@
     <color name="antique_gold">#DDB771</color>
     <color name="pure_black">#000000</color>
     <color name="midnight_surface">#041D1C</color>
+    <!-- Dhikrly Modern Android Sanctuary Palette -->
+    <color name="sanctuary_emerald">#007054</color>
+    <color name="charcoal_ink">#030303</color>
+    <color name="salah_sky_blue">#2E86AB</color>
 </resources>
