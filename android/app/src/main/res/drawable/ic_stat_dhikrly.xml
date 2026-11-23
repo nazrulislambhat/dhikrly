@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Clean Silhouette Crescent & Star for Status Bar Notifications -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10c2.3,0 4.41,-0.78 6.1,-2.09 -4.71,-0.61 -8.38,-4.62 -8.38,-9.49 0,-4.87 3.67,-8.88 8.38,-9.49C16.41,2.78 14.3,2 12,2z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19.5,7.5l0.87,1.88 2.08,0.3 -1.5,1.46 0.35,2.07 -1.8,-0.95 -1.8,0.95 0.35,-2.07 -1.5,-1.46 2.08,-0.3z" />
+</vector>

@@ -1,8 +1,12 @@
 package com.dhikrly.app.bridge
 
-import android.app.Activity
+import android.Manifest
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -10,11 +14,17 @@ import android.os.VibratorManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
+import com.dhikrly.app.DhikrlyApplication
+import com.dhikrly.app.MainActivity
+import com.dhikrly.app.R
 import com.dhikrly.app.alarm.AndroidAzanAlarmScheduler
 import org.json.JSONArray
 
 class DhikrlyNativeBridge(
-    private val activity: Activity,
+    private val activity: MainActivity,
     private val webView: WebView
 ) {
     private val alarmScheduler = AndroidAzanAlarmScheduler(activity)
@@ -26,7 +36,7 @@ class DhikrlyNativeBridge(
     fun getPlatform(): String = "android"
 
     @JavascriptInterface
-    fun getAppVersion(): String = "2.5.0"
+    fun getAppVersion(): String = "2.5.2"
 
     /**
      * Hardware Haptic Vibration (Duration in ms)
@@ -109,6 +119,84 @@ class DhikrlyNativeBridge(
     }
 
     /**
+     * Native Notifications Dispatcher (2-arg overload for JS reflection)
+     */
+    @JavascriptInterface
+    fun showNotification(title: String, body: String) {
+        showNotification(title, body, "general")
+    }
+
+    /**
+     * Native Notifications Dispatcher (3-arg with tag)
+     */
+    @JavascriptInterface
+    fun showNotification(title: String, body: String, tag: String) {
+        activity.runOnUiThread {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+                        return@runOnUiThread
+                    }
+                }
+
+                val openIntent = Intent(activity, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                }
+                val pendingIntent = PendingIntent.getActivity(
+                    activity,
+                    tag.hashCode(),
+                    openIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+
+                val defaultSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                val notification = NotificationCompat.Builder(activity, DhikrlyApplication.GENERAL_CHANNEL_ID)
+                    .setContentTitle(title)
+                    .setContentText(body)
+                    .setSmallIcon(R.drawable.ic_stat_dhikrly)
+                    .setColor(ContextCompat.getColor(activity, R.color.sanctuary_emerald))
+                    .setContentIntent(pendingIntent)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setDefaults(NotificationCompat.DEFAULT_ALL)
+                    .setSound(defaultSound)
+                    .setAutoCancel(true)
+                    .build()
+
+                val notificationManager = activity.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                notificationManager.notify(tag.hashCode(), notification)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    @JavascriptInterface
+    fun testNotification() {
+        showNotification("Dhikrly Sanctuary 🕌", "Allāhu Akbar — Native notifications and exact Azān alerts are active.")
+    }
+
+    @JavascriptInterface
+    fun requestNotificationPermission() {
+        activity.runOnUiThread {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+                }
+            }
+        }
+    }
+
+    @JavascriptInterface
+    fun hasNotificationPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
+    /**
      * Exact Background Azan Alarm Scheduling
      */
     @JavascriptInterface
@@ -121,6 +209,22 @@ class DhikrlyNativeBridge(
     @JavascriptInterface
     fun cancelAzan(prayerName: String) {
         alarmScheduler.cancelPrayerAlarm(prayerName)
+    }
+
+    /**
+     * Status Bar Color Controller (1-arg: isLight icons)
+     */
+    @JavascriptInterface
+    fun setStatusBarStyle(isLight: Boolean) {
+        activity.updateStatusBar(isLight = isLight, colorHex = null)
+    }
+
+    /**
+     * Status Bar Color Controller (2-arg: isLight icons + background HEX)
+     */
+    @JavascriptInterface
+    fun setStatusBarStyle(isLight: Boolean, colorHex: String?) {
+        activity.updateStatusBar(isLight = isLight, colorHex = colorHex)
     }
 
     /**
@@ -151,3 +255,4 @@ class DhikrlyNativeBridge(
         }
     }
 }
+

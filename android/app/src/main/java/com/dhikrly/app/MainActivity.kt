@@ -23,6 +23,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.dhikrly.app.bridge.DhikrlyNativeBridge
 import com.dhikrly.app.databinding.ActivityMainBinding
 
@@ -46,8 +49,11 @@ class MainActivity : ComponentActivity() {
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ ->
-        // Permissions handled
+    ) { permissions ->
+        // Notify bridge or web if notification permission was granted
+        if (permissions[Manifest.permission.POST_NOTIFICATIONS] == true) {
+            nativeBridge.showToast("Notifications enabled for Azān & daily adhkār.")
+        }
     }
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -70,6 +76,8 @@ class MainActivity : ComponentActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupSystemBarInsets()
+
         nativeBridge = DhikrlyNativeBridge(this, binding.webView)
 
         setupSwipeRefresh()
@@ -82,6 +90,43 @@ class MainActivity : ComponentActivity() {
         binding.webView.loadUrl(initialUrl)
     }
 
+    private fun setupSystemBarInsets() {
+        val windowInsetsController = WindowInsetsControllerCompat(window, window.decorView)
+        // Ensure status bar icons are crisp white over dark emerald sanctuary header
+        windowInsetsController.isAppearanceLightStatusBars = false
+        windowInsetsController.isAppearanceLightNavigationBars = false
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootContainer) { _, windowInsets ->
+            val statusBarTop = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            val navBarBottom = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+
+            binding.statusBarBackground.layoutParams.height = statusBarTop
+            binding.statusBarBackground.requestLayout()
+
+            // Ensure content doesn't get covered by gesture navigation bar
+            binding.webView.setPadding(0, 0, 0, navBarBottom)
+            windowInsets
+        }
+    }
+
+    /**
+     * Dynamically update system status bar appearance and spacer background color
+     */
+    fun updateStatusBar(isLight: Boolean, colorHex: String? = null) {
+        runOnUiThread {
+            try {
+                val insetsController = WindowInsetsControllerCompat(window, window.decorView)
+                insetsController.isAppearanceLightStatusBars = isLight
+                insetsController.isAppearanceLightNavigationBars = isLight
+
+                colorHex?.let {
+                    val color = Color.parseColor(it)
+                    binding.statusBarBackground.setBackgroundColor(color)
+                }
+            } catch (_: Exception) {}
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -92,13 +137,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun resolveTargetUrl(intent: Intent?): String {
+        val dataUri = intent?.data
+        if (dataUri != null) {
+            val uriString = dataUri.toString()
+            if (dataUri.scheme == "dhikrly" && dataUri.host == "auth" && dataUri.path?.contains("callback") == true) {
+                // Custom scheme OAuth redirect handoff
+                return "$BASE_APP_URL/auth/callback?" + (dataUri.query ?: "") + (if (dataUri.fragment != null) "#" + dataUri.fragment else "")
+            }
+            if (uriString.contains("/auth/callback")) {
+                return uriString
+            }
+            if (dataUri.host?.contains("dhikrly.com") == true) {
+                return uriString
+            }
+        }
+
         val extraRoute = intent?.getStringExtra(EXTRA_TARGET_ROUTE)
         if (!extraRoute.isNullOrBlank()) {
             return if (extraRoute.startsWith("http")) extraRoute else "$BASE_APP_URL$extraRoute"
-        }
-        val dataUri = intent?.data
-        if (dataUri != null && dataUri.toString().isNotBlank()) {
-            return dataUri.toString()
         }
         return BASE_APP_URL
     }
@@ -112,7 +168,6 @@ class MainActivity : ComponentActivity() {
         binding.swipeRefresh.setOnRefreshListener {
             binding.webView.reload()
         }
-        // Only allow pull-to-refresh when webView is at the very top
         binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
             binding.webView.scrollY > 0
         }
@@ -138,9 +193,10 @@ class MainActivity : ComponentActivity() {
             loadWithOverviewMode = true
             setGeolocationEnabled(true)
 
-            // Custom User Agent to identify native Android app
+            // Remove '; wv' and 'Version/4.0' to enable Google Sign-In directly in-app
             val defaultUa = userAgentString
-            userAgentString = "$defaultUa DhikrlyNativeAndroid/2.5.0"
+            val cleanUa = defaultUa.replace("; wv", "").replace(Regex("Version/\\d+\\.\\d+ "), "")
+            userAgentString = "$cleanUa DhikrlyNativeAndroid/2.5.2"
         }
 
         webView.addJavascriptInterface(nativeBridge, "DhikrlyNative")
@@ -151,12 +207,26 @@ class MainActivity : ComponentActivity() {
                 val uri = Uri.parse(url)
                 val host = uri.host?.lowercase() ?: ""
 
-                // Internal Dhikrly pages stay within the app
-                if (host.contains("dhikrly.com") || host.contains("localhost") || host.contains("127.0.0.1")) {
+                // Allow internal Dhikrly pages AND OAuth providers to complete inside the app
+                if (host.contains("dhikrly.com") ||
+                    host.contains("localhost") ||
+                    host.contains("127.0.0.1") ||
+                    host.contains("accounts.google.com") ||
+                    host.contains("accounts.google") ||
+                    host.contains("google.com") ||
+                    host.contains("supabase.co") ||
+                    host.contains("appleid.apple.com")) {
                     return false
                 }
 
-                // External links open in default Android browser / app
+                // Deep links to Dhikrly scheme
+                if (uri.scheme == "dhikrly") {
+                    val resolved = resolveTargetUrl(Intent(Intent.ACTION_VIEW, uri))
+                    view?.loadUrl(resolved)
+                    return true
+                }
+
+                // External links (e.g. WhatsApp, donation links, external references) open in default Android browser
                 try {
                     val intent = Intent(Intent.ACTION_VIEW, uri)
                     startActivity(intent)
@@ -174,15 +244,16 @@ class MainActivity : ComponentActivity() {
                 binding.loadingProgress.visibility = View.GONE
                 binding.swipeRefresh.isRefreshing = false
 
-                // If page loaded successfully, hide offline fallback
                 binding.offlineContainer.visibility = View.GONE
                 binding.swipeRefresh.visibility = View.VISIBLE
 
-                // Inject Dhikrly Native Polyfill
+                // Inject Dhikrly Native Polyfill (Haptics + Native Notifications)
                 val polyfill = """
                     (function() {
                         window.isDhikrlyNativeApp = true;
                         window.dhikrlyNativePlatform = 'android';
+
+                        // 1. Hardware Haptics
                         if (window.DhikrlyNative && window.DhikrlyNative.vibrate) {
                             var origVibrate = navigator.vibrate ? navigator.vibrate.bind(navigator) : null;
                             navigator.vibrate = function(pattern) {
@@ -199,6 +270,23 @@ class MainActivity : ComponentActivity() {
                                 return true;
                             };
                         }
+
+                        // 2. Native Android Notifications Polyfill
+                        window.Notification = function(title, options) {
+                            options = options || {};
+                            if (window.DhikrlyNative && window.DhikrlyNative.showNotification) {
+                                window.DhikrlyNative.showNotification(title, options.body || '', options.tag || 'general');
+                            }
+                        };
+                        window.Notification.permission = 'granted';
+                        window.Notification.requestPermission = function(cb) {
+                            if (window.DhikrlyNative && window.DhikrlyNative.requestNotificationPermission) {
+                                window.DhikrlyNative.requestNotificationPermission();
+                            }
+                            var res = Promise.resolve('granted');
+                            if (cb) cb('granted');
+                            return res;
+                        };
                     })();
                 """.trimIndent()
                 view?.evaluateJavascript(polyfill, null)
@@ -213,7 +301,6 @@ class MainActivity : ComponentActivity() {
                 if (request?.isForMainFrame == true) {
                     binding.loadingProgress.visibility = View.GONE
                     binding.swipeRefresh.isRefreshing = false
-                    // Show Native Offline Fallback
                     binding.swipeRefresh.visibility = View.GONE
                     binding.offlineContainer.visibility = View.VISIBLE
                 }
@@ -328,7 +415,6 @@ class MainActivity : ComponentActivity() {
                     return
                 }
 
-                // Double tap back to exit
                 val now = System.currentTimeMillis()
                 if (now - backPressedTime < 2000) {
                     finish()
