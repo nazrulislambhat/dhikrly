@@ -30,6 +30,7 @@ interface AndroidSanctuaryViewProps {
   times: PrayerTimesResult | null;
   now: Date;
   location: SalahLocation | null;
+  initialTab?: 'salah' | 'dashboard' | 'welcome';
   onOpenAuth?: () => void;
 }
 
@@ -39,9 +40,10 @@ export default function AndroidSanctuaryView({
   times,
   now,
   location,
+  initialTab = 'salah',
   onOpenAuth,
 }: AndroidSanctuaryViewProps) {
-  const [activeTab, setActiveTab] = useState<AndroidTab>('salah');
+  const [activeTab, setActiveTab] = useState<AndroidTab>(initialTab);
   const [isFasting, setIsFasting] = useState(true);
   const [fastingDay, setFastingDay] = useState(6);
   const [alarmStates, setAlarmStates] = useState<Record<string, boolean>>({
@@ -53,6 +55,17 @@ export default function AndroidSanctuaryView({
   });
   const [notificationSent, setNotificationSent] = useState(false);
   const [likedPhoto, setLikedPhoto] = useState(false);
+
+  // Sync initial tab from URL query if specified (?tab=welcome | ?tab=dashboard | ?tab=salah)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab') as AndroidTab | null;
+      if (tabParam && ['salah', 'dashboard', 'welcome'].includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
 
   // Synchronize Native Android Status Bar with current tab theme
   useEffect(() => {
@@ -145,50 +158,6 @@ export default function AndroidSanctuaryView({
 
   return (
     <div className="min-h-screen bg-[#F5F7F6] text-[#030303] font-['Poppins',sans-serif] pb-24 select-none">
-
-      {/* ── Top Bar with View Mode Switcher for Preview & Polish ── */}
-      <header className="sticky top-0 z-40 bg-[#007054] px-4 py-2.5 text-white shadow-md flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <div className="h-6 w-6 rounded-full bg-white/20 grid place-items-center text-xs font-bold">
-            🕌
-          </div>
-          <span className="text-sm font-bold tracking-tight">Dhikrly Android</span>
-          <span className="text-[10px] uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full font-semibold">
-            Fresh Look
-          </span>
-        </div>
-
-        {/* View Mode Switcher Pills */}
-        <div className="flex items-center gap-1 bg-black/20 p-0.5 rounded-full text-xs font-medium">
-          <button
-            type="button"
-            onClick={() => setActiveTab('salah')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-              activeTab === 'salah' ? 'bg-white text-[#007054] font-bold shadow-xs' : 'text-white/80 hover:text-white'
-            }`}
-          >
-            Ṣalāh
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('dashboard')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-              activeTab === 'dashboard' ? 'bg-white text-[#007054] font-bold shadow-xs' : 'text-white/80 hover:text-white'
-            }`}
-          >
-            Home
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('welcome')}
-            className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-              activeTab === 'welcome' ? 'bg-white text-[#007054] font-bold shadow-xs' : 'text-white/80 hover:text-white'
-            }`}
-          >
-            Welcome
-          </button>
-        </div>
-      </header>
 
       {/* ─────────────────────────────────────────────────────────────
           SCREEN 1: WELCOME / ONBOARDING SPLASH (Matching User Image 1, Left Screen)
@@ -626,13 +595,13 @@ export default function AndroidSanctuaryView({
                     <div className="absolute -left-6 top-1/2 -translate-y-1/2 h-3 w-3 rounded-full bg-[#007054] ring-4 ring-white" />
 
                     {/* Prayer Info */}
-                    <div className="flex items-center gap-3">
-                      <div className="h-9 w-9 rounded-xl bg-gray-50 border border-gray-100 grid place-items-center text-[#007054]">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="h-9 w-9 rounded-xl bg-gray-50 border border-gray-100 grid place-items-center text-[#007054] shrink-0">
                         <IconComponent className="h-4 w-4 text-[#007054]" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <h4 className="text-xs font-bold text-[#030303]">{prayer.name}</h4>
-                        <p className="text-[11px] text-[#757575] font-medium">{prayer.interval}</p>
+                        <p className="text-[11px] text-[#757575] font-medium truncate">{prayer.interval}</p>
                       </div>
                     </div>
 
@@ -640,7 +609,7 @@ export default function AndroidSanctuaryView({
                     <button
                       type="button"
                       onClick={() => toggleAlarm(prayer.id)}
-                      className={`h-9 w-9 rounded-full grid place-items-center transition-colors cursor-pointer ${
+                      className={`h-8 w-8 rounded-full grid place-items-center transition-colors cursor-pointer shrink-0 ml-2 ${
                         hasAlarm
                           ? 'text-[#007054] bg-[#007054]/10 hover:bg-[#007054]/20'
                           : 'text-gray-400 bg-gray-100 hover:bg-gray-200'

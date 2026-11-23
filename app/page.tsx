@@ -156,12 +156,17 @@ export default function LandingPage() {
 
   // Render fresh sanctuary experience exclusively on Native Android App or ?platform=android
   if (isAndroid) {
+    const requestedTab = typeof window !== 'undefined'
+      ? (new URLSearchParams(window.location.search).get('tab') as 'salah' | 'dashboard' | 'welcome' | null) || undefined
+      : undefined;
+
     return (
       <>
         <AndroidSanctuaryView
           times={times}
           now={now}
           location={location}
+          initialTab={requestedTab}
           onOpenAuth={() => setShowAuthModal(true)}
         />
         {showAuthModal && (
