@@ -71,17 +71,6 @@ type ExtendedNotificationOptions = NotificationOptions & {
 export async function fireNotification(title: string, options: ExtendedNotificationOptions) {
   if (typeof window === 'undefined') return false;
 
-  // 0. Direct Native Android Bridge Notification
-  const native = (window as unknown as { DhikrlyNative?: { showNotification?: (t: string, b: string, tag?: string) => void } }).DhikrlyNative;
-  if (native?.showNotification) {
-    try {
-      native.showNotification(title, options.body || '', options.tag || 'general');
-      return true;
-    } catch (e) {
-      console.warn('[Notifications] Native showNotification failed:', e);
-    }
-  }
-
   if (!('Notification' in window)) return false;
   if (Notification.permission !== 'granted') return false;
 
@@ -110,8 +99,7 @@ export async function fireNotification(title: string, options: ExtendedNotificat
 
 export async function checkAndFireInApp(settings: NotifSettings) {
   if (typeof window === 'undefined') return;
-  const native = (window as unknown as { DhikrlyNative?: unknown }).DhikrlyNative;
-  if (!native && (!('Notification' in window) || Notification.permission !== 'granted')) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
   const now = new Date();
   const todayKey = now.toISOString().slice(0, 10);

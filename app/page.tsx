@@ -44,9 +44,6 @@ import {
   getClosestMasjid,
 } from '@/lib/dailySanctuary';
 import { playCheck } from '@/lib/sounds';
-import AndroidSanctuaryView from '@/components/android/AndroidSanctuaryView';
-import { useIsAndroid } from '@/lib/isAndroid';
-import AuthModal from '@/components/AuthModal';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
 
@@ -54,8 +51,6 @@ export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [dark, setDark] = useState(false);
   const [activeTab, setActiveTab] = useState<ShowcaseTab>('salah');
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const isAndroid = useIsAndroid();
 
   // ── Live Ṣalāh Timings & Countdown State ──
   const [now, setNow] = useState<Date>(new Date());
@@ -151,28 +146,6 @@ export default function LandingPage() {
       <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
         <span className="text-xs font-mono text-muted tracking-widest uppercase">dhikrly</span>
       </div>
-    );
-  }
-
-  // Render fresh sanctuary experience exclusively on Native Android App or ?platform=android
-  if (isAndroid) {
-    const requestedTab = typeof window !== 'undefined'
-      ? (new URLSearchParams(window.location.search).get('tab') as 'salah' | 'dashboard' | 'welcome' | null) || undefined
-      : undefined;
-
-    return (
-      <>
-        <AndroidSanctuaryView
-          times={times}
-          now={now}
-          location={location}
-          initialTab={requestedTab}
-          onOpenAuth={() => setShowAuthModal(true)}
-        />
-        {showAuthModal && (
-          <AuthModal dark={dark} onClose={() => setShowAuthModal(false)} />
-        )}
-      </>
     );
   }
 

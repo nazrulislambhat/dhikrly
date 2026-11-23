@@ -22,12 +22,7 @@ export interface PlannedAzanNotification {
 
 /** Check browser notification permission status */
 export function getNotificationPermission(): NotificationPermission | 'unsupported' {
-  if (typeof window === 'undefined') return 'unsupported';
-  const native = (window as unknown as { DhikrlyNative?: { hasNotificationPermission?: () => boolean } }).DhikrlyNative;
-  if (native) {
-    return native.hasNotificationPermission?.() ? 'granted' : 'default';
-  }
-  if (!('Notification' in window)) {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
   }
   return Notification.permission;
@@ -35,13 +30,7 @@ export function getNotificationPermission(): NotificationPermission | 'unsupport
 
 /** Request browser notification permission */
 export async function requestNotificationPermission(): Promise<NotificationPermission | 'unsupported'> {
-  if (typeof window === 'undefined') return 'unsupported';
-  const native = (window as unknown as { DhikrlyNative?: { requestNotificationPermission?: () => void; hasNotificationPermission?: () => boolean } }).DhikrlyNative;
-  if (native) {
-    native.requestNotificationPermission?.();
-    return 'granted';
-  }
-  if (!('Notification' in window)) {
+  if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'unsupported';
   }
   try {

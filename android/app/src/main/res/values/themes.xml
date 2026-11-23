@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <style name="Theme.Dhikrly" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">@color/midnight_surface</item>
-        <item name="android:navigationBarColor">@color/midnight_surface</item>
-        <item name="android:windowBackground">@color/midnight_surface</item>
-    </style>
-</resources>

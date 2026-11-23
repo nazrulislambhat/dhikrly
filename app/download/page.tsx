@@ -23,7 +23,6 @@ import {
   Heart,
   Sliders,
   Monitor,
-  Copy,
 } from 'lucide-react';
 import AppleIcon from '@/components/AppleIcon';
 import AppShell from '@/components/AppShell';
@@ -103,18 +102,6 @@ export default function DownloadPage() {
 
   // Active screenshot tab in gallery
   const [activeScreenshotTab, setActiveScreenshotTab] = useState<'salah' | 'workspace' | 'settings' | 'halal'>('salah');
-
-  // APK download SHA copy state
-  const [copiedSha, setCopiedSha] = useState(false);
-  const APK_SHA256 = '0d080f570b7120283f0db1e31aed92716748c6029ae0b7398a8c012c9ec55c4f';
-
-  const handleCopySha = () => {
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(APK_SHA256);
-      setCopiedSha(true);
-      setTimeout(() => setCopiedSha(false), 2500);
-    }
-  };
 
   useEffect(() => {
     setMounted(true);
@@ -500,7 +487,7 @@ export default function DownloadPage() {
                 </div>
               </div>
 
-              {/* 3. Google Android - NATIVE APK AVAILABLE */}
+              {/* 3. Google Android - NATIVE COMING SOON */}
               <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs flex flex-col justify-between group hover:border-border/80 transition-all">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -508,17 +495,17 @@ export default function DownloadPage() {
                       <Smartphone className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-link/15 border border-link/30 px-2.5 py-1 text-[11px] font-extrabold text-link uppercase tracking-wide">
-                      Native APK Ready
+                      Native App (Kotlin)
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-lg font-extrabold text-ink">Google Android</h3>
-                    <p className="text-xs text-muted font-medium mt-0.5">Phones, Tablets &amp; WearOS · Android 8.0+</p>
+                    <p className="text-xs text-muted font-medium mt-0.5">Phones, Tablets &amp; WearOS</p>
                   </div>
 
                   <p className="text-xs text-ink/75 leading-relaxed">
-                    Built natively with Kotlin &amp; Jetpack Compose featuring Material You dynamic theming, exact background Azan alarms, and Glance widgets.
+                    Built natively for modern Android with Material You dynamic color theming, exact background Azan alarms, and Glance widgets.
                   </p>
 
                   <ul className="space-y-2 text-xs text-ink/80 pt-1">
@@ -528,79 +515,28 @@ export default function DownloadPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Exact Alarm Background Azan (AlarmManager)</span>
+                      <span>Exact Alarm Background Azan</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Home Screen Glance Prayer Widget</span>
+                      <span>WearOS Companion Tile</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-link shrink-0" />
-                      <span>Offline Room DB + Supabase Sync</span>
+                      <span>Pure AMOLED Black Mode</span>
                     </li>
                   </ul>
                 </div>
 
-                <div className="pt-6 mt-4 border-t border-border space-y-2.5">
+                <div className="pt-6 mt-4 border-t border-border">
                   <a
-                    href="https://github.com/nazrulislambhat/dhikrly/releases/download/android-latest/dhikrly-android.apk"
-                    download="dhikrly-android.apk"
-                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl bg-primary text-primary-fg hover:bg-primary-hover font-bold text-xs py-3.5 shadow-sm no-underline cursor-pointer transition-all"
+                    href="#waitlist-section"
+                    onClick={() => setWaitlistPlatforms({ ios: false, android: true })}
+                    className="ios-press flex items-center justify-center gap-2 w-full rounded-2xl border border-border bg-surface-hover hover:border-link/50 text-ink font-bold text-xs py-3 no-underline cursor-pointer"
                   >
-                    <Download className="h-4 w-4" />
-                    <span>Download Native APK (Official v1.0.0)</span>
+                    <span>Pre-Register Google Play</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-muted" />
                   </a>
-
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="/downloads/dhikrly-android.apk"
-                      download="dhikrly-android.apk"
-                      className="ios-press flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-hover hover:border-border/80 text-ink font-semibold text-[11px] py-2 no-underline cursor-pointer"
-                    >
-                      <Download className="h-3 w-3 text-muted" />
-                      <span>Web Mirror</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedGuide('android');
-                        const el = document.getElementById('install-guide-section');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="ios-press flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-hover hover:border-border/80 text-ink font-semibold text-[11px] py-2 cursor-pointer"
-                    >
-                      <span>Install Guide</span>
-                      <ChevronRight className="h-3 w-3 text-muted" />
-                    </button>
-                    <a
-                      href="#waitlist-section"
-                      onClick={() => setWaitlistPlatforms({ ios: false, android: true })}
-                      className="ios-press flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-hover hover:border-border/80 text-ink font-semibold text-[11px] py-2 no-underline cursor-pointer"
-                    >
-                      <span>Play Store</span>
-                      <ChevronRight className="h-3 w-3 text-muted" />
-                    </a>
-                  </div>
-
-                  <div className="pt-2 border-t border-border/50 text-[10px] text-muted space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span>Package: com.dhikrly.app</span>
-                      <span className="font-mono text-ink/70">20.7 MB APK · Android 8.0+</span>
-                    </div>
-                    <div className="flex items-center justify-between font-mono text-[9px]">
-                      <span className="truncate max-w-[170px]" title={APK_SHA256}>
-                        SHA-256: {APK_SHA256.slice(0, 8)}...{APK_SHA256.slice(-4)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCopySha}
-                        className="text-primary hover:underline cursor-pointer flex items-center gap-1 font-sans font-semibold"
-                      >
-                        <Copy className="h-2.5 w-2.5" />
-                        <span>{copiedSha ? 'Copied!' : 'Copy Hash'}</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -724,11 +660,11 @@ export default function DownloadPage() {
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
                         1
                       </span>
-                      <Download className="h-4 w-4 text-muted" />
+                      <Smartphone className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Download APK Package</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Open Chrome Menu</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Tap <strong>‘Download APK’</strong> above to save <code>dhikrly-android.apk</code> (or open Chrome menu ⋮ &gt; <em>‘Install app’</em> for instant web PWA).
+                      Visit <strong>Dhikrly</strong> in Chrome or your Android browser. Tap the <strong>three dots menu (⋮)</strong> in the top-right corner.
                     </p>
                   </div>
 
@@ -737,11 +673,11 @@ export default function DownloadPage() {
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-fg font-extrabold text-xs">
                         2
                       </span>
-                      <ShieldCheck className="h-4 w-4 text-muted" />
+                      <Download className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Enable Unknown Sources</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Tap 'Install App'</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Open your downloads folder. If prompted by Android, tap <strong>‘Settings’</strong> and toggle <strong>‘Allow from this source’</strong> to permit sideloading the native package.
+                      Select <strong>‘Install App’</strong> or <strong>‘Add to Home screen’</strong> from the dropdown menu list.
                     </p>
                   </div>
 
@@ -752,9 +688,9 @@ export default function DownloadPage() {
                       </span>
                       <CheckCircle2 className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-ink">Install &amp; Experience Khushū‘</h3>
+                    <h3 className="text-sm font-extrabold text-ink">Launch from Drawer</h3>
                     <p className="text-xs text-muted leading-relaxed">
-                      Tap <strong>‘Install’</strong>. Dhikrly Native launches with exact AlarmManager Azan alarms, Glance prayer widgets, and Material You dynamic color!
+                      Confirm installation. Dhikrly is added to your app drawer and home screen with offline caching, haptics, and background audio support.
                     </p>
                   </div>
                 </>
@@ -827,7 +763,7 @@ export default function DownloadPage() {
                     <th className="py-3 px-3">Sanctuary Feature</th>
                     <th className="py-3 px-3 text-primary font-black">Mobile PWA (Live Now)</th>
                     <th className="py-3 px-3">iOS (Native Coming Soon)</th>
-                    <th className="py-3 px-3 text-link font-black">Android (Native APK v1.0.0)</th>
+                    <th className="py-3 px-3">Android (Native Coming Soon)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60 text-ink">
@@ -835,43 +771,43 @@ export default function DownloadPage() {
                     <td className="py-3.5 px-3 font-semibold">Morning &amp; Evening Adhkār Tracker</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 In Development</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ Jetpack Compose</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 In Development</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Real-Time Cloud Account Sync</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Unified Account</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ Supabase Sync</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Unified Account</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">100% Offline Sanctuary Runtime</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ Room DB Offline</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Sequential Bead Tasbīḥ &amp; Haptic Taps</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 CoreHaptics</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ VibrationEffect</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 VibrationEffect</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Ṣalāh Times, Makrooh Alerts &amp; Mosque Sync</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Live Activities</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ Exact Alarm</td>
+                    <td className="py-3.5 px-3 text-muted">🚀 Exact Alarm</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Dynamic Island &amp; Home Screen Widgets</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
                     <td className="py-3.5 px-3 font-bold text-link">Exclusive Native</td>
-                    <td className="py-3.5 px-3 font-bold text-link">✅ Glance Widgets</td>
+                    <td className="py-3.5 px-3 font-bold text-link">Glance Widgets</td>
                   </tr>
                   <tr>
                     <td className="py-3.5 px-3 font-semibold">Apple Watch &amp; WearOS Companions</td>
                     <td className="py-3.5 px-3 text-muted">— Browser Limit</td>
                     <td className="py-3.5 px-3 font-bold text-link">Watch App</td>
-                    <td className="py-3.5 px-3 font-bold text-link">🚀 WearOS Tile</td>
+                    <td className="py-3.5 px-3 font-bold text-link">WearOS Tile</td>
                   </tr>
                 </tbody>
               </table>
@@ -990,7 +926,7 @@ export default function DownloadPage() {
                 },
                 {
                   q: 'Will my historical streaks and data carry over when the native iOS/Android apps launch?',
-                  a: 'Yes, 100%! The native iOS and Android apps connect directly to the same unified Dhikrly cloud database. The native Android APK (v1.0.0) is available for direct download right on this page today, and when you sign in with your email, all your historical data, streaks, and personal settings sync seamlessly.',
+                  a: 'Yes, 100%! The native iOS and Android apps connect directly to the same unified Dhikrly cloud database. The day you download the App Store or Google Play release, simply sign in with your email and all your historical data, streaks, and personal settings will be waiting for you.',
                 },
                 {
                   q: 'Does the app work if I lose internet connection or put my phone in airplane mode?',

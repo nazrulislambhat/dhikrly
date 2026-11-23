@@ -4,30 +4,6 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
-## [2.5.1] - 2026-11-23
-
-### Added
-- **Full Feature Parity Android Sanctuary Architecture**: Native Kotlin Android client with 100% full feature parity across all 41 sanctuary modules:
-  - Complete Holy Qur’an reader with audio recitation (Mishary Alafasy, AbdulBaset), translations, transliterations, bookmarks, and offline packages.
-  - Authentic Sunnah Adhkār with human reciter audio and categorized collections.
-  - Astronomical Ṣalāh calculator with GPS precision, Makrūh prohibition status, and Qadā tracker.
-  - 10,000 Astaghfār focus mode with multiplier steps (+1, +10, +33, +100, +1000).
-  - Qibla sensor compass, nearby verified Masjids, Spiritual Insights & heatmaps, 99 Names of Allāh, Ramaḍān hub, Zakāt calculator, and Ambient soundscapes.
-- **Dhikrly Native Hardware Bridge (`DhikrlyNativeBridge`)**:
-  - Direct low-latency hardware haptics binding to Android’s `Vibrator` and `VibratorManager` (`VibrationEffect.createPredefined` and `createWaveform`).
-  - Auto-polyfilled `navigator.vibrate` routing all bead taps, counters, and prayer checkboxes directly to native vibration.
-  - Native Android share sheet integration (`Intent.ACTION_SEND`) for sharing verses and remembrances.
-  - Native toast alerts and geolocation runtime permission dispatcher.
-- **Native Edge-to-Edge Design & Offline Sanctuary Fallback**:
-  - Full-screen immersion with system status bar and navigation bar tinted to Dhikrly’s authentic Sanctuary palette (`#041D1C` Midnight Surface, `#073B3A` Pine Teal, and `#000000` AMOLED dark mode).
-  - Android `SwipeRefreshLayout` with `#0B6E4F` Forest Sanctuary spinner.
-  - Double-tap back button confirmation to prevent accidental app termination.
-  - Native offline sanctuary fallback view with interactive offline Tasbīḥ counter ensuring users are never stranded.
-- **Continuous CI/CD Rebuild Pipeline**:
-  - Updated GitHub Actions workflow `.github/workflows/build-android-apk.yml` to trigger on every push/merge to `main`, guaranteeing the native Android app is automatically rebuilt with every update across the entire sanctuary platform.
-
----
-
 ## [2.4.5] - 2026-11-09
 
 ### Added
