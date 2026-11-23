@@ -33,6 +33,10 @@ import com.dhikrly.app.ui.theme.PineTeal
 class PrayerGlanceWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val launchIntent = android.content.Intent(context, MainActivity::class.java).apply {
+            flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
         provideContent {
             GlanceTheme {
                 Box(
@@ -41,7 +45,7 @@ class PrayerGlanceWidget : GlanceAppWidget() {
                         .background(PineTeal)
                         .cornerRadius(20.dp)
                         .padding(14.dp)
-                        .clickable(actionStartActivity<MainActivity>())
+                        .clickable(actionStartActivity(launchIntent))
                 ) {
                     Column(
                         modifier = GlanceModifier.fillMaxSize(),

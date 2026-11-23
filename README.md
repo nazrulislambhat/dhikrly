@@ -5,7 +5,7 @@
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
 > Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and cross-device sync.
 
-**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web, Installable PWA & Native macOS (.dmg) · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
+**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web, Installable PWA & Native Android (.apk) · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
 
 ---
 
@@ -115,13 +115,54 @@
 ### 🌿 14. Custom 404 Experience (`app/not-found.tsx`)
 - Spiritually uplifting 404 error page featuring Surah Ad-Duha (93:7) with an interactive navigation recovery grid.
 
-### 🍏 15. Native macOS Desktop App (`.dmg`)
-- **Apple Silicon Native**: Built specifically for Apple Silicon (M1, M2, M3, M4) with Universal macOS 11+ compatibility.
-- **In-Process Server Execution**: Next.js standalone server runs in-process on Electron's libuv loop in ~48ms with zero terminal popups or bouncing dock icons.
-- **Metal GPU Hardware Acceleration**: Butter-smooth 60+ FPS navigation, fluid animations, and reduced memory pressure.
-- **In-App Google OAuth**: Smooth authentication sheet with Chrome User-Agent and client-side PKCE session preservation.
-- **Origin-Pinned Persistence**: Server pinned to `127.0.0.1:39482` so all prayers, adhkār counts, and settings persist across restarts.
-- **Native macOS Menu & Shortcuts**: Clean "Dhikrly" menu, `Cmd+,` for Settings, and draggable macOS title bar with native window traffic lights.
+### 🤖 15. Native Android Client (`android/`)
+- **Material You Dynamic Theming**: Wallpaper extraction on Android 12+ (API 31+) with fallback to the Sanctuary 5-color palette and pure AMOLED black mode.
+- **Exact Background Azan Alarms**: `AlarmManager.setExactAndAllowWhileIdle` paired with a high-priority Foreground Service and `BOOT_COMPLETED` receiver for reliable prayer Azans even in deep Doze mode.
+- **Jetpack Glance Home Screen Widgets**: Live upcoming prayer countdown and 10,000 Astaghfār quick-counter.
+- **Local-First Room DB + Supabase Sync**: Offline persistence as single source of truth, synchronizing automatically with Supabase upon reconnection.
+- **Full Sanctuary Suite**: Adhkār & Digital Tasbīḥ with real `VibrationEffect` haptics, 5 daily prayers + Makrooh windows, 10k Istighfār focus mode, and Settings.
+- **Automated CI/CD**: Rebuilds and publishes official 20.7 MB APK releases automatically via GitHub Actions on every merge to `main`.
+
+---
+
+## 📱 Testing the Native Android App Locally
+
+### 1. Direct ADB Install to a Connected Phone (Fastest)
+1. Enable **Developer Options** and **USB Debugging** on your Android phone.
+2. Connect your phone to your Mac via USB.
+3. Install the pre-compiled 20.7 MB APK:
+   ```bash
+   adb install -r public/downloads/dhikrly-android.apk
+   ```
+4. Launch the app:
+   ```bash
+   adb shell am start -n com.dhikrly.app/.MainActivity
+   ```
+
+### 2. Local Gradle CLI Build
+1. Install JDK 17 (one-time setup):
+   ```bash
+   brew install openjdk@17
+   sudo ln -sfn /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk /Library/Java/JavaVirtualMachines/openjdk-17.jdk
+   ```
+2. Build debug APK:
+   ```bash
+   cd android && ./gradlew assembleDebug
+   ```
+   Generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
+3. Build and install directly to phone or running emulator in one step:
+   ```bash
+   cd android && ./gradlew installDebug
+   ```
+
+### 3. Visual Testing with Android Studio & Emulators
+1. Install Android Studio: `brew install --cask android-studio`.
+2. Open Android Studio and select the `android/` directory.
+3. In **Device Manager**, launch or create an Android Virtual Device (AVD) running API 34 or 35.
+4. Click **Run (▶)** to deploy with full inspection, Logcat, and live Compose previews.
+
+### 4. CI Testing on Feature Branches
+Push changes to the `android` branch (`git push origin android`). GitHub Actions will automatically compile the APK and attach it to the [Release](https://github.com/nazrulislambhat/dhikrly/releases/tag/android-latest) so you can test before merging to `main`.
 
 ---
 
