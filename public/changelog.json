@@ -1,6 +1,25 @@
 {
-  "current": "2.4.5",
+  "current": "2.5.1",
   "releases": [
+    {
+      "version": "2.5.1",
+      "date": "2026-11-23",
+      "title": "Native Android Full Sanctuary Architecture, Hardware Haptic Bridge & Automatic CI/CD Rebuild",
+      "added": [
+        "100% Full Feature Parity Native Android Client — complete Holy Qur’an reader with audio recitations, authentic Adhkār with human audio, astronomical Ṣalāh engine, 10k Astaghfār, Qibla compass, Masjids, Insights, 99 Names, Ramaḍān & Zakāt",
+        "Hardware Haptic Bridge (DhikrlyNativeBridge) — low-latency binding to Android Vibrator & VibratorManager with auto-polyfilled navigator.vibrate across all bead taps, counters, and prayer checkboxes",
+        "Native Edge-to-Edge UI & Sanctuary Theming — themed system bars in #041D1C Midnight Surface, #073B3A Pine Teal, and pure #000000 AMOLED dark mode",
+        "Android SwipeRefreshLayout — native pull-to-refresh with #0B6E4F Forest Sanctuary spinner and double-tap back button confirmation",
+        "Native Offline Sanctuary Fallback — interactive offline Tasbīḥ counter ensuring users are never stranded on network failure",
+        "Continuous CI/CD Pipeline — automatic rebuild and release of native APK binary on every push or merge to main"
+      ],
+      "improved": [
+        "Eliminated inert UI and mock stubs with full production feature integration",
+        "Android Glance Home Screen widget with one-tap deep linking to app",
+        "Native system share sheet integration and geolocation permission handling"
+      ],
+      "removed": []
+    },
     {
       "version": "2.4.5",
       "date": "2026-11-09",

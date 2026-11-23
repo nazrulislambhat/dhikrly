@@ -6,7 +6,9 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
@@ -23,6 +25,7 @@ import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.dhikrly.app.MainActivity
 import com.dhikrly.app.ui.theme.ForestSanctuary
 import com.dhikrly.app.ui.theme.MintHighlight
 import com.dhikrly.app.ui.theme.PineTeal
@@ -38,6 +41,7 @@ class PrayerGlanceWidget : GlanceAppWidget() {
                         .background(PineTeal)
                         .cornerRadius(20.dp)
                         .padding(14.dp)
+                        .clickable(actionStartActivity<MainActivity>())
                 ) {
                     Column(
                         modifier = GlanceModifier.fillMaxSize(),
