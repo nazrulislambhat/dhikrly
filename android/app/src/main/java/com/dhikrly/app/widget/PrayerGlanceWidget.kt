@@ -55,7 +55,7 @@ class PrayerGlanceWidget : GlanceAppWidget() {
                                     fontWeight = FontWeight.Bold
                                 )
                             )
-                            Spacer(modifier = GlanceModifier.defaultWeight())
+                            Spacer(modifier = GlanceModifier.width(16.dp))
                             Text(
                                 text = "Dhikrly",
                                 style = TextStyle(
