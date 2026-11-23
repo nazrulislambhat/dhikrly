@@ -175,20 +175,24 @@
   --color-red-900: var(--scale-orange-900);
   --color-red-950: var(--scale-orange-950);
 
-  /* ── Minimalist Tiny Border Radii ── */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 8px;
-  --radius-3xl: 8px;
+  /* ── Sanctuary Organic Border Radii ── */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
   
-  --shadow-sm: 0 1px 2px 0 rgba(10, 24, 20, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(10, 24, 20, 0.05), 0 2px 4px -2px rgba(10, 24, 20, 0.03);
-  --shadow-lg: 0 10px 15px -3px rgba(10, 24, 20, 0.06), 0 4px 6px -4px rgba(10, 24, 20, 0.03);
-  --shadow-glow: none;
-  --shadow-glow-link: none;
+  --shadow-2xs: 0 1px 2px 0 rgba(7, 59, 58, 0.03);
+  --shadow-xs: 0 1px 3px 0 rgba(7, 59, 58, 0.04);
+  --shadow-sm: 0 2px 5px 0 rgba(7, 59, 58, 0.05);
+  --shadow-md: 0 6px 18px -2px rgba(7, 59, 58, 0.07), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 12px 30px -4px rgba(7, 59, 58, 0.09), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 42px -6px rgba(7, 59, 58, 0.12);
+  --shadow-glow: 0 0 24px -4px rgba(11, 110, 79, 0.22);
+  --shadow-glow-link: 0 0 24px -4px rgba(221, 183, 113, 0.22);
 }
 
 @layer base {
@@ -197,10 +201,10 @@
     /* 1. Canvas Background (Calm luminous ivory with gentle sage undertone) */
     --app-bg: #F8FAF6;
 
-    /* 2. Surface & Panels */
+    /* 2. Surface & Panels (Softer organic borders & floating surfaces) */
     --app-surface: #FFFFFF;
-    --app-surface-hover: #F0F6EC;
-    --app-border: #D2E7C9;
+    --app-surface-hover: #F2F7F0;
+    --app-border: #E0EDE0;
 
     /* 3. Text (Foreground) - Noble Deep Pine Teal Anchor (#073B3A) */
     --app-ink: #073B3A;

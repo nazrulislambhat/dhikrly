@@ -28,16 +28,16 @@ export default function MakroohTimesCard({
   const cardBase = 'border-border bg-surface text-ink shadow-xs';
 
   return (
-    <div className={`rounded-[6px] border p-4 transition-all min-w-0 max-w-full overflow-hidden ${cardBase}`}>
+    <div className={`rounded-2xl border p-4 sm:p-5 transition-all shadow-sm min-w-0 max-w-full overflow-hidden ${cardBase}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status indicator */}
         <div className="flex items-center gap-3 min-w-0">
           {isMakrooh ? (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[4px] bg-[#FF3A20]/15 text-[#FF3A20] border border-[#FF3A20]/30">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF3A20]/15 text-[#FF3A20] border border-[#FF3A20]/30">
               <AlarmClock className="h-5 w-5 animate-pulse text-[#FF3A20]" />
             </div>
           ) : (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
               <CheckCircle2 className="h-5 w-5" />
             </div>
           )}
@@ -72,7 +72,7 @@ export default function MakroohTimesCard({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
             dark
               ? 'border-white/10 text-stone-300 hover:bg-white/5'
               : 'border-stone-200 text-stone-600 hover:bg-stone-50'
@@ -94,7 +94,7 @@ export default function MakroohTimesCard({
               return (
                 <div
                   key={int.id}
-                  className={`rounded-[4px] border p-3 transition-all ${
+                  className={`rounded-xl border p-3 transition-all ${
                     isActive
                       ? 'border-[#FF3A20]/60 bg-[#FF3A20]/10 ring-1 ring-[#FF3A20]/30 dark:bg-[#FF3A20]/20'
                       : dark

@@ -1151,8 +1151,8 @@ export default function DuasTracker() {
                         : syncStatus === 'offline'
                           ? 'Saved locally · Waiting for connection'
                           : 'Sync retry in progress'
-                  } · ${user.email}`
-                : 'Progress saved securely in your browser'}
+                  } · ${user.email} · v2.4.6`
+                : 'Progress saved securely in your browser · v2.4.6'}
             </p>
 
             {/* Support & Reviews Badges */}

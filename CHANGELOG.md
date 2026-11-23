@@ -4,6 +4,22 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
+## [2.4.6] - 2026-11-23
+
+### Added
+- **Live Sanctuary Daily Greeting & Quick-Habit Strip**: Context-aware time-of-day greeting ("Assalamu Alaikum", Hijri calendar date, user location) and 1-tap quick action habit pills (10k Istighfār challenge, Qibla compass, Daily Sunnah, Qur'an reading) on the home landing view.
+- **PWA Application Version in Footers**: Transparently displayed active release version (`v2.4.6`) across all core page footers (`/`, `/salah`, `/adhkar`, `/download`).
+
+### Improved
+- **Sanctuary Organic Design System & Soft Radii**: Modernized design tokens across `app/globals.css` with softer radii hierarchy (`--radius-xs: 4px` through `--radius-3xl: 28px`), gentler border contrast (`#E0EDE0`), diffused multi-layered drop shadows, and `rounded-2xl` card surfaces (`DuaCard`, `MakroohTimesCard`, live prayer preview).
+- **Floating Glass Capsule Mobile Dock & Sanctuary Drawer**: Upgraded bottom navigation dock to a floating glass capsule (`rounded-full`, backdrop blur, active tab highlights) with subtle border glow, and expanded bottom drawer sheets with organic `rounded-t-[28px]` corners.
+- **Fixed PrayerCard Badge Clipping**: Resolved layout issue where `● Now` and `Next` prayer status badges were cut in half by card `overflow-hidden`; positioned badges cleanly inline in the prayer title header with rounded-full status pills and high-contrast touch targets.
+
+### Removed
+- **Removed High-Precision Runtime Badge**: Cleaned up the landing hero header by removing the `v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME` badge chip to reduce visual clutter and emphasize the core sanctuary experience.
+
+---
+
 ## [2.4.5] - 2026-11-09
 
 ### Added

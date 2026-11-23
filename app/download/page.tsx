@@ -984,6 +984,9 @@ export default function DownloadPage() {
                 <span>Open Dhikrly Now</span>
               </Link>
             </div>
+            <p className="text-[11px] font-mono text-muted pt-2">
+              Dhikrly v2.4.6 · 100% Free, Ad-Free & Open Source
+            </p>
           </footer>
 
         </div>

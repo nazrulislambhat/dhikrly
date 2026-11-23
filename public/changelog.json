@@ -1,6 +1,23 @@
 {
-  "current": "2.4.5",
+  "current": "2.4.6",
   "releases": [
+    {
+      "version": "2.4.6",
+      "date": "2026-11-23",
+      "title": "Sanctuary Organic Design System, Floating Capsule Navigation, Fixed Prayer Badges & Footer Versions",
+      "added": [
+        "Live Sanctuary Daily Greeting & Quick-Habit Strip — context-aware time-of-day greeting (Assalamu Alaikum, Hijri calendar date, user location) and 1-tap quick action habit pills (10k Istighfār challenge, Qibla compass, Daily Sunnah, Qur'an reading) on the home landing view",
+        "PWA Application Version in Footers — transparently displayed active release version (v2.4.6) across all core page footers (/, /salah, /adhkar, /download)"
+      ],
+      "improved": [
+        "Sanctuary Organic Design System & Soft Radii — modernized design tokens across app/globals.css with softer radii hierarchy (--radius-xs: 4px through --radius-3xl: 28px), gentler border contrast (#E0EDE0), diffused multi-layered drop shadows, and rounded-2xl card surfaces (DuaCard, MakroohTimesCard, live prayer preview)",
+        "Floating Glass Capsule Mobile Dock & Sanctuary Drawer — upgraded bottom navigation dock to a floating glass capsule (rounded-full, backdrop blur, active tab highlights) with subtle border glow, and expanded bottom drawer sheets with organic rounded-t-[28px] corners",
+        "Fixed PrayerCard Badge Clipping — resolved layout issue where ● Now and Next prayer status badges were cut in half by card overflow-hidden; positioned badges cleanly inline in the prayer title header with rounded-full status pills and high-contrast touch targets"
+      ],
+      "removed": [
+        "Removed High-Precision Runtime Badge — cleaned up the landing hero header by removing the v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME badge chip to reduce visual clutter and emphasize the core sanctuary experience"
+      ]
+    },
     {
       "version": "2.4.5",
       "date": "2026-11-09",

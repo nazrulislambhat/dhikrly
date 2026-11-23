@@ -10,6 +10,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  CircleDot,
   Clock3,
   Compass,
   Download,
@@ -20,6 +21,7 @@ import {
   Layers,
   MapPin,
   Moon,
+  MoonStar,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -37,6 +39,7 @@ import { PRAYER_LABELS } from '@/types/salah';
 import { calculatePrayerTimes, formatTime, formatTimeString, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import { checkMakroohStatus } from '@/lib/makroohTimes';
 import { getSalahSettings } from '@/lib/salahStorage';
+import { getHijriDate } from '@/lib/dates';
 import {
   getEffectiveLocation,
   getDailyQuranVerse,
@@ -156,7 +159,7 @@ export default function LandingPage() {
         <div className="mx-auto flex h-14 w-[min(calc(100%-2rem),72rem)] items-center justify-between px-2 sm:px-4 lg:px-4">
           {/* Brand Mark */}
           <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
-            <span className="grid h-7 w-7 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
+            <span className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
               ذ
             </span>
             <span className="flex items-center gap-1.5">
@@ -171,31 +174,31 @@ export default function LandingPage() {
           <nav className="hidden sm:flex items-center gap-1 shrink-0">
             <Link
               href="/salah"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
             >
               Ṣalāh
             </Link>
             <Link
               href="/adhkar"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
             >
               Adhkār
             </Link>
             <Link
               href="/quran"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
             >
               Qur’an
             </Link>
             <Link
               href="/tasbeeh"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
             >
               Tasbīḥ
             </Link>
             <Link
               href="/download"
-              className="rounded-[4px] px-2.5 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
+              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
             >
               Apps
             </Link>
@@ -206,7 +209,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={toggleDark}
-              className="grid h-8 w-8 place-items-center rounded-[4px] border border-border text-muted hover:text-ink transition shrink-0 cursor-pointer"
+              className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted hover:text-ink transition shrink-0 cursor-pointer"
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             >
               {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
@@ -214,7 +217,7 @@ export default function LandingPage() {
 
             <Link
               href="/adhkar"
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-ink text-surface px-3 py-1.5 text-xs font-semibold shadow-2xs hover:opacity-90 transition whitespace-nowrap shrink-0 btn-interactive group"
+              className="inline-flex items-center gap-1.5 rounded-full bg-ink text-surface px-4 py-1.5 text-xs font-semibold shadow-2xs hover:opacity-90 transition whitespace-nowrap shrink-0 btn-interactive group"
             >
               <span>Launch App</span>
               <ArrowRight className="h-3.5 w-3.5 arrow-nudge" />
@@ -229,6 +232,72 @@ export default function LandingPage() {
       {/* ── Interactive App Showcase (Live Interface Preview) ── */}
       <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
+          
+          {/* ── Daily Sanctuary User Journey Greeting & Quick Habit Strip ── */}
+          <div className="mb-8 rounded-3xl border border-border/80 bg-surface/90 p-5 sm:p-6 shadow-md backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-5 scroll-reveal">
+            <div>
+              <div className="flex items-center gap-2 flex-wrap text-xs text-muted mb-1">
+                <span className="font-semibold text-primary inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full bg-[#08A045] animate-pulse" />
+                  Live Sanctuary
+                </span>
+                <span>•</span>
+                <span suppressHydrationWarning className="font-arabic text-sm text-ink font-medium">
+                  {getHijriDate()}
+                </span>
+                {location && (
+                  <>
+                    <span>•</span>
+                    <span suppressHydrationWarning className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
+                      <MapPin className="h-3 w-3" />
+                      {location.city}, {location.country}
+                    </span>
+                  </>
+                )}
+              </div>
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">
+                Assalamu Alaikum
+              </h3>
+              <p className="text-xs text-muted mt-0.5">
+                {current
+                  ? `Currently in ${PRAYER_LABELS[current].en} window · Next is ${PRAYER_LABELS[next].en} in ${minutesUntilNext}m`
+                  : `Next prayer: ${PRAYER_LABELS[next].en} in ${minutesUntilNext}m`}
+              </p>
+            </div>
+
+            {/* Quick 1-Tap Sanctuary Habit Pills */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Link
+                href="/tasbeeh"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
+              >
+                <CircleDot className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+                <span>10k Istighfār</span>
+              </Link>
+              <Link
+                href="/qibla"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
+              >
+                <Compass className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+                <span>Qibla</span>
+              </Link>
+              <Link
+                href="/sunnah"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
+              >
+                <HeartHandshake className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+                <span>Daily Sunnah</span>
+              </Link>
+              <Link
+                href="/quran"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
+                <span>Noble Qur’an</span>
+              </Link>
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 scroll-reveal">
             <div>
               <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
@@ -239,8 +308,8 @@ export default function LandingPage() {
               </h2>
             </div>
 
-            {/* Showcase Tab Selector with tiny border radius */}
-            <div className="inline-flex items-center rounded-[4px] border border-border bg-surface p-0.5 overflow-x-auto max-w-full">
+            {/* Showcase Tab Selector with organic capsule radius */}
+            <div className="inline-flex items-center rounded-full border border-border bg-surface p-1 shadow-xs overflow-x-auto max-w-full">
               {(
                 [
                   { id: 'salah', label: 'Live Ṣalāh' },
@@ -253,9 +322,9 @@ export default function LandingPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-[3px] px-3 py-1 text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                     activeTab === tab.id
-                      ? 'bg-ink text-surface shadow-2xs'
+                      ? 'bg-primary text-white shadow-xs'
                       : 'text-muted hover:text-ink'
                   }`}
                 >
@@ -265,10 +334,10 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* App Frame Container */}
-          <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface shadow-sm overflow-hidden scroll-reveal scroll-delay-2">
+          {/* App Frame Container with generous organic rounded corners */}
+          <div className="origin-zoom-card group rounded-3xl border border-border bg-surface shadow-xl overflow-hidden scroll-reveal scroll-delay-2">
             {/* Native Window Bar */}
-            <div className="flex items-center justify-between border-b border-border bg-surface-hover/70 px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-border bg-surface-hover/50 px-5 py-3">
               <div className="flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-orange-300" />
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
@@ -294,14 +363,14 @@ export default function LandingPage() {
                 <div className="space-y-4">
                   {/* Active Makrooh Alarm Banner (with #FF3A20 prohibited alert color) */}
                   {makrooh.isMakrooh && makrooh.activeInterval && (
-                    <div className="rounded-[4px] border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-3.5 text-ink flex items-start justify-between gap-4">
+                    <div className="rounded-2xl border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-4 text-ink flex items-start justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[3px] bg-[#FF3A20] text-white animate-pulse">
+                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF3A20] text-white animate-pulse">
                           <AlarmClock className="h-4 w-4" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-[2px] bg-[#FF3A20] px-1.5 py-0.2 text-[9px] font-extrabold uppercase tracking-wider text-white">
+                            <span className="rounded-full bg-[#FF3A20] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
                               Prohibited Prayer Time
                             </span>
                             <span className="text-xs font-semibold text-[#FF3A20]">
@@ -313,7 +382,7 @@ export default function LandingPage() {
                           </p>
                         </div>
                       </div>
-                      <span className="rounded-[3px] border border-[#FF3A20]/30 px-2 py-1 text-xs font-mono font-bold text-[#FF3A20] shrink-0">
+                      <span className="rounded-full border border-[#FF3A20]/30 px-2.5 py-1 text-xs font-mono font-bold text-[#FF3A20] shrink-0">
                         {makrooh.minutesRemaining}m remaining
                       </span>
                     </div>
@@ -338,7 +407,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Live Prayer Schedule Row Preview */}
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
                     {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
                       const isCurrentPrayer = current === p;
                       const isNextPrayer = next === p;
@@ -351,12 +420,12 @@ export default function LandingPage() {
                       return (
                         <div
                           key={p}
-                          className={`rounded-[4px] border p-3 transition-all ${
+                          className={`rounded-2xl border p-3.5 transition-all shadow-xs ${
                             isCurrentPrayer
-                              ? 'border-primary/50 bg-primary/10 text-primary font-bold shadow-2xs'
+                              ? 'border-primary/50 bg-primary/10 text-primary font-bold shadow-sm ring-2 ring-primary/20'
                               : isNextPrayer
-                                ? 'border-[#DDB771]/50 bg-[#DDB771]/10 text-ink'
-                                : 'border-border bg-surface text-muted'
+                                ? 'border-[#DDB771]/60 bg-[#DDB771]/10 text-ink ring-2 ring-[#DDB771]/20'
+                                : 'border-border bg-surface text-muted hover:border-primary/30'
                           }`}
                         >
                           <div className="flex items-center justify-center gap-1">
@@ -377,7 +446,7 @@ export default function LandingPage() {
                               ● Current
                             </span>
                           ) : isNextPrayer ? (
-                            <span suppressHydrationWarning className="text-[9px] font-mono text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
+                            <span suppressHydrationWarning className="text-[9px] font-mono text-[#A67E33] dark:text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
                               Next ({minutesUntilNext}m)
                             </span>
                           ) : (
@@ -396,7 +465,7 @@ export default function LandingPage() {
                   {/* Meta Bar + Shuffle Action */}
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
                         Daily Remembrance
                       </span>
                       <span className="text-[11px] text-muted hidden sm:inline">
@@ -416,7 +485,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Du'a Body */}
-                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
                     <div>
                       <h3 className="text-xs font-bold text-ink">{dailyDhikr.title}</h3>
                       <p
@@ -465,12 +534,12 @@ export default function LandingPage() {
                               max="9999"
                               value={customDhikrTargetInput}
                               onChange={(e) => setCustomDhikrTargetInput(e.target.value)}
-                              className="w-14 rounded border border-primary px-1.5 py-0.5 text-xs font-mono font-bold text-ink bg-surface focus:outline-none"
+                              className="w-16 rounded-lg border border-primary px-2 py-0.5 text-xs font-mono font-bold text-ink bg-surface focus:outline-none"
                               autoFocus
                             />
                             <button
                               type="submit"
-                              className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold cursor-pointer"
+                              className="px-2.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold cursor-pointer"
                             >
                               Set
                             </button>
@@ -482,7 +551,7 @@ export default function LandingPage() {
                               setCustomDhikrTargetInput(String(dhikrTarget));
                               setIsEditingDhikrTarget(true);
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-canvas hover:border-primary/40 text-[10px] font-mono text-muted hover:text-ink transition cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-border bg-canvas hover:border-primary/40 text-[10px] font-mono text-muted hover:text-ink transition cursor-pointer"
                             title="Set custom counter target"
                           >
                             <Sliders className="h-2.5 w-2.5 text-[#DDB771]" />
@@ -496,7 +565,7 @@ export default function LandingPage() {
                         <button
                           type="button"
                           onClick={handleDhikrTap}
-                          className={`inline-flex items-center gap-1.5 rounded-[4px] px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
                             dhikrCount >= dhikrTarget
                               ? 'bg-[#08A045] hover:bg-[#0B6E4F] text-white ring-2 ring-[#08A045]/40 animate-pulse'
                               : 'bg-primary hover:bg-primary-hover text-white'
@@ -510,7 +579,7 @@ export default function LandingPage() {
                         <button
                           type="button"
                           onClick={() => setDhikrCount(0)}
-                          className="p-1.5 rounded-[4px] border border-border text-muted hover:text-ink transition cursor-pointer"
+                          className="p-2 rounded-full border border-border text-muted hover:text-ink transition cursor-pointer"
                           title="Reset counter to 0"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
@@ -527,7 +596,7 @@ export default function LandingPage() {
                   {/* Meta Bar + Shuffle Action */}
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
                         Daily Verse of Tadabbur
                       </span>
                       <span className="text-[11px] text-muted">Juz {dailyVerse.juz}</span>
@@ -545,7 +614,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Quran Card */}
-                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
                     <div className="flex items-center justify-between border-b border-border pb-2 text-xs">
                       <span className="font-semibold text-ink">
                         Surah {dailyVerse.surahName} ({dailyVerse.reference})
@@ -571,7 +640,7 @@ export default function LandingPage() {
                       “{dailyVerse.translation}”
                     </p>
 
-                    <div className="mt-3 pt-2.5 border-t border-border/60 flex items-start gap-2 bg-primary/5 rounded p-2.5 text-xs">
+                    <div className="mt-3 pt-2.5 border-t border-border/60 flex items-start gap-2 bg-primary/5 rounded-xl p-3 text-xs">
                       <BookOpen className="h-3.5 w-3.5 text-[#DDB771] shrink-0 mt-0.5" />
                       <p className="text-[11px] text-muted leading-relaxed">
                         <strong className="text-ink">Tadabbur:</strong> {dailyVerse.reflection}
@@ -587,7 +656,7 @@ export default function LandingPage() {
                   {/* Top Meta Bar */}
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                      <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
                         {closestMasjid.isCustom ? 'Active Local Mosque' : 'Nearby Congregation'}
                       </span>
                       <span className="text-[11px] text-muted">• {closestMasjid.distance}</span>
@@ -603,16 +672,16 @@ export default function LandingPage() {
                   </div>
 
                   {/* Mosque Details Card */}
-                  <div className="rounded-[4px] border border-border p-4 bg-surface space-y-3">
+                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="grid h-10 w-10 place-items-center rounded-[3px] border border-border bg-surface-hover text-ink shrink-0 mt-0.5">
+                        <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink shrink-0 mt-0.5">
                           <Landmark className="h-5 w-5 text-primary" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
                             <h3 className="text-sm font-bold text-ink">{closestMasjid.name}</h3>
-                            <span className="rounded-[2px] bg-primary/10 px-1.5 py-0.2 text-[9px] font-bold text-primary">
+                            <span className="rounded-full bg-primary/10 px-2 py-0.2 text-[9px] font-bold text-primary">
                               {closestMasjid.label}
                             </span>
                           </div>
@@ -624,7 +693,7 @@ export default function LandingPage() {
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2 py-1 rounded bg-[#08A045]/10 text-[#08A045]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#08A045]/10 text-[#08A045]">
                           <Bell className="h-3 w-3" />
                           Azaan alerts ready
                         </span>
@@ -633,16 +702,16 @@ export default function LandingPage() {
 
                     {/* Mosque 5-Prayer Timings Grid */}
                     <div className="pt-2 border-t border-border/60">
-                      <div className="grid grid-cols-5 gap-1.5 text-center text-[10px]">
+                      <div className="grid grid-cols-5 gap-2 text-center text-[10px]">
                         {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
                           const t = closestMasjid.timings[p];
                           const isCurrentPrayer = current === p;
                           return (
                             <div
                               key={p}
-                              className={`rounded p-1.5 border ${
+                              className={`rounded-xl p-2 border transition-all ${
                                 isCurrentPrayer
-                                  ? 'border-primary/40 bg-primary/10'
+                                  ? 'border-primary/50 bg-primary/10 ring-2 ring-primary/20'
                                   : 'border-border/60 bg-canvas'
                               }`}
                             >
@@ -682,9 +751,9 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Feature 1 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-1">
+            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-1">
               <div className="origin-zoom-target">
-                <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
+                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <Clock3 className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-2">
@@ -704,9 +773,9 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 2 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-2">
+            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-2">
               <div className="origin-zoom-target">
-                <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
+                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <WifiOff className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-3">
@@ -726,9 +795,9 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 3 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-3">
+            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-3">
               <div className="origin-zoom-target">
-                <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
+                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <Landmark className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-4">
@@ -748,9 +817,9 @@ export default function LandingPage() {
             </div>
 
             {/* Feature 4 */}
-            <div className="origin-zoom-card group rounded-[6px] border border-border bg-surface p-6 shadow-2xs hover-lift transition scroll-reveal scroll-delay-4">
+            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-4">
               <div className="origin-zoom-target">
-                <div className="grid h-8 w-8 place-items-center rounded-[4px] border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
+                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
                   <ShieldCheck className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-5">
@@ -1094,7 +1163,7 @@ export default function LandingPage() {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 scroll-reveal scroll-delay-2">
             <Link
               href="/adhkar"
-              className="btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-primary text-white px-5 py-2.5 text-xs font-semibold shadow-2xs hover:bg-primary-hover transition whitespace-nowrap shrink-0"
+              className="btn-interactive group inline-flex items-center gap-2 rounded-full bg-primary text-white px-6 py-3 text-xs font-semibold shadow-md hover:bg-primary-hover transition whitespace-nowrap shrink-0"
             >
               <span>Launch Dhikrly Now</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 arrow-nudge" />
@@ -1102,7 +1171,7 @@ export default function LandingPage() {
 
             <Link
               href="/download"
-              className="btn-interactive group inline-flex items-center gap-1.5 rounded-[4px] border border-border bg-surface text-ink px-4 py-2.5 text-xs font-medium hover:bg-surface-hover hover:border-primary/40 transition whitespace-nowrap shrink-0 shadow-2xs"
+              className="btn-interactive group inline-flex items-center gap-1.5 rounded-full border border-border bg-surface text-ink px-5 py-3 text-xs font-medium hover:bg-surface-hover hover:border-primary/40 transition whitespace-nowrap shrink-0 shadow-xs"
             >
               <Smartphone className="h-3.5 w-3.5 text-primary shrink-0 icon-nudge" />
               <span>Get PWA / Desktop</span>
@@ -1114,17 +1183,22 @@ export default function LandingPage() {
       {/* ── Minimal Footer ── */}
       <footer className="border-t border-border py-8 text-xs text-muted bg-surface/50">
         <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
-            <span className="grid h-6 w-6 place-items-center rounded-[4px] border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
-              ذ
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
-                dhikrly
+          <div className="flex items-center gap-2.5">
+            <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
+              <span className="grid h-7 w-7 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
+                ذ
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
+                  dhikrly
+                </span>
+                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              </span>
+            </Link>
+            <span className="rounded-full bg-surface-hover border border-border px-2 py-0.5 font-mono text-[10px] font-semibold text-muted">
+              v2.4.6
             </span>
-          </Link>
+          </div>
 
           <div className="flex items-center gap-4">
             <Link href="/about" className="hover:text-ink transition">

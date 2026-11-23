@@ -127,28 +127,35 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`relative rounded-[6px] border p-4 hover-lift transition-all min-w-0 max-w-full overflow-hidden ${cardClass}`}>
-      {/* Current / Next badge */}
-      {(isCurrent || isNext) && (
-        <span className={`absolute -top-2.5 left-4 rounded-full px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-widest ${
-          isCurrent
-            ? dark ? 'bg-emerald-400/20 text-emerald-200' : 'bg-emerald-100 text-emerald-800'
-            : dark ? 'bg-white/10 text-stone-400' : 'bg-stone-100 text-stone-500'
-        }`}>
-          {isCurrent ? '● Now' : 'Next'}
-        </span>
-      )}
-
+    <div className={`relative rounded-2xl border p-4 sm:p-5 hover-lift transition-all shadow-sm min-w-0 max-w-full overflow-hidden ${cardClass}`}>
       <div className="flex items-center gap-4">
         {/* Prayer info */}
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
-            <h3 className={`font-serif text-base font-semibold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className={`font-serif text-base sm:text-lg font-bold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
               {label.en}
             </h3>
-            <span className={`font-arabic text-sm ${dark ? 'text-stone-600' : 'text-stone-400'}`} dir="rtl">
+            <span className={`font-arabic text-sm ${dark ? 'text-stone-400' : 'text-stone-500'}`} dir="rtl">
               {label.ar}
             </span>
+            {isCurrent && (
+              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                dark
+                  ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
+                  : 'bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs'
+              }`}>
+                ● Now
+              </span>
+            )}
+            {isNext && (
+              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+                dark
+                  ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+                  : 'bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs'
+              }`}>
+                Next
+              </span>
+            )}
           </div>
 
           {/* Automatic calculation window */}
@@ -319,30 +326,30 @@ export default function PrayerCard({
       </div>
 
       {/* Desktop status actions */}
-      <div className="mt-3 hidden gap-1.5 sm:flex">
+      <div className="mt-3 hidden gap-2 sm:flex">
         {NEXT_OPTIONS.map(opt => (
           <button
             key={String(opt.status)}
             onClick={() => onStatusChange(opt.status)}
             aria-label={`${label.en}: ${opt.label}`}
             title={opt.label}
-            className={`flex-1 rounded-xl py-2 text-[11px] font-medium transition-all active:scale-95 ${
+            className={`flex-1 rounded-full py-2 text-[11px] font-semibold transition-all active:scale-95 cursor-pointer ${
               status === opt.status
                 ? opt.status === null
-                  ? dark ? 'bg-white/10 text-stone-300' : 'bg-stone-100 text-stone-600'
+                  ? dark ? 'bg-white/10 text-stone-200 border border-white/20' : 'bg-stone-200 text-stone-800 border border-stone-300'
                   : opt.status === 'prayed'
-                    ? 'bg-[#08A045] text-white'
+                    ? 'bg-[#08A045] text-white shadow-xs'
                     : opt.status === 'jamah'
-                      ? 'bg-[#0B6E4F] text-white'
+                      ? 'bg-[#0B6E4F] text-white shadow-xs'
                       : opt.status === 'delayed'
-                        ? 'bg-[#DDB771] text-[#073B3A]'
-                        : 'bg-red-500 text-white'
+                        ? 'bg-[#DDB771] text-[#073B3A] shadow-xs'
+                        : 'bg-red-500 text-white shadow-xs'
                 : dark
-                  ? 'bg-white/[0.04] text-stone-500 hover:bg-white/[0.08] hover:text-stone-300'
-                  : 'bg-stone-50 text-stone-400 hover:bg-stone-100 hover:text-stone-600'
+                  ? 'bg-white/[0.04] text-stone-400 hover:bg-white/[0.08] hover:text-stone-200 border border-white/[0.06]'
+                  : 'bg-stone-50 text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200/80 shadow-2xs'
             }`}
           >
-            <opt.Icon className="mx-auto h-4 w-4" aria-hidden="true" />
+            <opt.Icon className="mx-auto h-3.5 w-3.5" aria-hidden="true" />
           </button>
         ))}
       </div>
