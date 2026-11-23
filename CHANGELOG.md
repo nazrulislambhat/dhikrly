@@ -4,6 +4,27 @@ All notable changes to Dhikrly are documented in this file and synchronized with
 
 ---
 
+## [2.5.0] - 2026-11-23
+
+### Added
+- **Full Native Android App (Kotlin & Jetpack Compose)**: Built natively for Android 8.0+ (API 26 to 35) with edge-to-edge UI, Material You dynamic color extraction, and pure AMOLED black mode.
+- **Complete Sanctuary Suite**:
+  - **Adhkār & Digital Tasbīḥ**: Morning and Evening remembrances with full Arabic vocalization, transliteration, progress tracks, and an interactive digital tasbīḥ with real `VibrationEffect` tactile feedback.
+  - **Ṣalāh Schedule**: Real-time 5 daily prayers + Sunrise with live countdown, proscribed Makrooh window alerts (Antique Gold), and individual Azan alarm toggles.
+  - **10,000 Astaghfirullah Focus Sanctuary**: Immersive focus mode with step multipliers (`+1`, `+10`, `+33`, `+100`, `+1000`) and offline persistence.
+  - **Sanctuary Settings**: Theming, prayer calculation methods (MWL, ISNA, Umm al-Qura, Karachi), and 100% Halal Khidmah pledge.
+- **Exact Background Azan Engine**: `AlarmManager.setExactAndAllowWhileIdle` paired with a foreground media playback service and self-healing `BOOT_COMPLETED` receiver for reliable prayer Azans even in deep Doze mode.
+- **Jetpack Glance Home Screen Widget**: Declarative Compose-driven widget with live upcoming prayer countdown and 10k Astaghfār counter.
+- **Local-First Room DB + Supabase Sync**: Single source of truth local Room database with background network connectivity callbacks for bi-directional cloud sync.
+- **Automated CI/CD Release Pipeline**: Added `.github/workflows/build-android-apk.yml` to automatically compile, verify, and publish official signed 20.7 MB APK releases under tag `android-latest` on every merge to `main`.
+- **Local Testing & Development Documentation**: Added step-by-step instructions across `android/README.md` and `README.md` for:
+  - Fast ADB install to physical device (`adb install -r public/downloads/dhikrly-android.apk`).
+  - Command-line Gradle builds (`./gradlew assembleDebug`, `./gradlew installDebug`).
+  - Android Studio & Emulator setup (Pixel 8 / 9 with API 34/35).
+  - Feature branch CI testing.
+
+---
+
 ## [2.4.5] - 2026-11-09
 
 ### Added
