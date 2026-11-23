@@ -1,6 +1,24 @@
 {
-  "current": "2.4.5",
+  "current": "2.5.0",
   "releases": [
+    {
+      "version": "2.5.0",
+      "date": "2026-11-23",
+      "title": "Native Android Client (Kotlin & Jetpack Compose), Exact Background Azan, Glance Widget & Automated CI/CD",
+      "added": [
+        "Full Native Android Client — engineered in Kotlin and Jetpack Compose targeting Android 8.0+ (API 26 to 35) with edge-to-edge UI, Material You dynamic wallpaper theming, and pure AMOLED black canvas",
+        "Complete Sanctuary Suite — Adhkār with authentic Arabic vocalization diacritics and interactive Digital Tasbīḥ bead counter with real VibrationEffect tactile feedback, real-time 5 daily prayers schedule with live countdown and Makrooh alerts, 10,000 Astaghfirullah focus mode, and Settings",
+        "Exact Background Azan Engine — AlarmManager.setExactAndAllowWhileIdle paired with a foreground media playback service and self-healing BOOT_COMPLETED receiver for reliable prayer Azans even in deep Doze mode",
+        "Jetpack Glance Home Screen Widget — live upcoming prayer countdown and 10,000 Astaghfār quick-counter directly on the Android home screen",
+        "Local-First Room DB & Supabase Sync — SQLite Room database acting as the single source of truth with background connectivity listeners for automatic offline delta sync",
+        "Automated CI/CD Release Engine — added GitHub Actions workflow (.github/workflows/build-android-apk.yml) compiling and publishing official signed 20.7 MB APK releases under tag android-latest on every merge to main",
+        "Local Android Testing Guide — documented local testing workflows (ADB direct install, command-line Gradle builds, Android Studio emulators, and branch CI testing) across README and android/README.md"
+      ],
+      "improved": [
+        "Downloads Page Elevation — added direct 20.7 MB APK download button, verified SHA-256 fingerprint with one-click copy, and 3-step sideloading guide"
+      ],
+      "removed": []
+    },
     {
       "version": "2.4.5",
       "date": "2026-11-09",
