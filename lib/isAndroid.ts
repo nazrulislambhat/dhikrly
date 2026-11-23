@@ -6,13 +6,14 @@ import { useState, useEffect } from 'react';
  */
 export function isAndroidApp(): boolean {
   if (typeof window === 'undefined') return false;
-  const isNative =
+  const isAndroid =
     !!(window as unknown as { isDhikrlyNativeApp?: boolean }).isDhikrlyNativeApp ||
     navigator.userAgent.includes('DhikrlyNativeAndroid') ||
+    /Android/i.test(navigator.userAgent) ||
     window.location.search.includes('platform=android') ||
     window.location.search.includes('view=android');
 
-  if (!isNative) return false;
+  if (!isAndroid) return false;
 
   try {
     const pref = localStorage.getItem('dhikrly_android_view_pref');
