@@ -166,7 +166,7 @@ export default function LandingPage() {
               <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
                 dhikrly
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+             
             </span>
           </Link>
 
@@ -1192,7 +1192,7 @@ export default function LandingPage() {
                 <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
                   dhikrly
                 </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                
               </span>
             </Link>
             <span className="rounded-full bg-surface-hover border border-border px-2 py-0.5 font-mono text-[10px] font-semibold text-muted">
