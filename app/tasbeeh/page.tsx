@@ -62,14 +62,6 @@ const DHIKR_PRESETS: DhikrPreset[] = [
     defaultTarget: 100,
   },
   {
-    id: 'istighfar-10k',
-    name: '10,000 Istighfār Sanctuary',
-    nameAr: 'أَسْتَغْفِرُ اللَّهَ',
-    transliteration: 'Astaghfirullāh (10k Goal)',
-    meaning: 'I seek Allah’s forgiveness — 10,000 Devotion',
-    defaultTarget: 10000,
-  },
-  {
     id: 'lailahaillallah',
     name: 'Lā Ilāha Illallāh',
     nameAr: 'لَا إِلَهَ إِلَّا اللَّهُ',
@@ -254,10 +246,10 @@ export default function TasbeehPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleIncrement, handleUndo, handleReset]);
 
-  // Circular Tasbeeh Bead Ring calculations
+  // Circular Tasbeeh Bead Ring calculations (capped at 99 beads to ensure smooth mobile 60fps rendering)
   const totalBeads = useMemo(() => {
     if (target > 0 && target <= 34) return target;
-    if (target > 34) return beadMode === 'full' ? target : 33;
+    if (target > 34) return beadMode === 'full' ? Math.min(target, 99) : 33;
     return 33; // Default 33-bead traditional subha for free count
   }, [target, beadMode]);
 
@@ -751,7 +743,7 @@ export default function TasbeehPage() {
               Change Target Limit
             </span>
             <div className="mt-3 flex flex-wrap gap-2">
-              {[33, 99, 100, 1000, 10000].map((t) => (
+              {[33, 99, 100, 1000].map((t) => (
                 <button
                   key={t}
                   type="button"
@@ -762,7 +754,7 @@ export default function TasbeehPage() {
                       : 'border border-[var(--app-line)] text-[var(--app-muted)]'
                   }`}
                 >
-                  {t === 10000 ? '10k' : `${t}×`}
+                  {t}×
                 </button>
               ))}
               <button
