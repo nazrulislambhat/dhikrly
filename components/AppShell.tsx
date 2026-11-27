@@ -330,8 +330,7 @@ export default function AppShell({
               <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
                 dhikrly
               </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            </span>
+              </span>
           </Link>
 
           {/* Main 4 Navigation Tabs */}
@@ -542,7 +541,6 @@ export default function AppShell({
                 <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
                   dhikrly
                 </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               </span>
             </Link>
 
