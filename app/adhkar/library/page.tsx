@@ -59,6 +59,7 @@ export default function AdhkarPage() {
   const [showTransliteration, setShowTransliteration] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
   const [showPreferences, setShowPreferences] = useState(false);
+  const [expandedSharh, setExpandedSharh] = useState<Record<string, boolean>>({});
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -377,13 +378,57 @@ export default function AdhkarPage() {
                   </p>
                 )}
 
-                {/* Virtue & Hadith Reference */}
-                <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3.5 text-xs text-[var(--app-muted)] leading-relaxed mb-4">
-                  <strong className="text-emerald-900 dark:text-emerald-200 block mb-0.5 font-bold">
-                    Virtue & Benefit:
-                  </strong>
-                  <span>{item.virtue}</span>
-                  <span className="block mt-1 font-medium text-[11px] opacity-80">— {item.source}</span>
+                {/* Virtue & Hadith Reference with Classical Sharh */}
+                <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-4 text-xs text-[var(--app-muted)] leading-relaxed mb-4">
+                  <div>
+                    <strong className="text-emerald-900 dark:text-emerald-200 block mb-0.5 font-bold">
+                      Virtue & Benefit:
+                    </strong>
+                    <span>{item.virtue}</span>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-[var(--app-ink)]/75">
+                      <span className="font-semibold text-emerald-800 dark:text-emerald-300">— {item.source}</span>
+                      {item.narrator && <span className="opacity-80">· {item.narrator}</span>}
+                    </div>
+                  </div>
+
+                  {item.sharh && (
+                    <div className="mt-3 pt-3 border-t border-emerald-500/15">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedSharh((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                        }
+                        className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-100 transition-colors cursor-pointer"
+                      >
+                        <BookOpen className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                        <span>Classical Insight ({item.sharh.scholar})</span>
+                        <span className="text-[10px] font-normal opacity-70">
+                          {expandedSharh[item.id] ? '▲ Hide' : '▼ Read'}
+                        </span>
+                      </button>
+
+                      {expandedSharh[item.id] && (
+                        <div className="mt-2.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] p-3 text-xs leading-relaxed space-y-1.5 border border-emerald-500/10">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-amber-700 dark:text-amber-300">
+                            <span>{item.sharh.scholar} · {item.sharh.book}</span>
+                            {item.sharh.turathUrl && (
+                              <a
+                                href={item.sharh.turathUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[10px] underline hover:text-amber-800 dark:hover:text-amber-200 inline-flex items-center gap-0.5 font-medium"
+                              >
+                                Manuscript Ref ↗
+                              </a>
+                            )}
+                          </div>
+                          <p className="italic text-[var(--app-ink)]/90 text-xs font-serif leading-relaxed">
+                            &ldquo;{item.sharh.text}&rdquo;
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Card Footer: Interactive Tap Counter */}

@@ -14,6 +14,9 @@ export interface Dua {
   en: string;
   ar: string;
   custom?: boolean;
+  source?: string;
+  narrator?: string;
+  hadithRef?: string;
 }
 
 export interface Streak {

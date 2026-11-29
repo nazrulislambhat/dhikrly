@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Type,
   Maximize2,
+  BookOpen,
 } from 'lucide-react';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
@@ -343,6 +344,14 @@ export default function DuaCard({
               <p className="text-xs sm:text-[13px] leading-relaxed text-muted">
                 &ldquo;{dua.en}&rdquo;
               </p>
+            )}
+
+            {(dua.source || dua.narrator) && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1.5 text-[11px] text-muted border-t border-black/[0.04] dark:border-white/[0.05]">
+                <BookOpen className="h-3 w-3 text-antique shrink-0" />
+                {dua.source && <span className="font-semibold text-ink/80">{dua.source}</span>}
+                {dua.narrator && <span className="italic text-muted">· {dua.narrator}</span>}
+              </div>
             )}
           </div>
         )}
