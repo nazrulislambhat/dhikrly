@@ -30,6 +30,19 @@
   --color-link-subtle: var(--app-link-subtle);
   --color-link-fg: var(--app-link-fg);
 
+  /* ── Sanctuary redesign tokens (tiles, bento widgets, dial cards) ── */
+  --color-deep: var(--app-deep);
+  --color-deep-raised: var(--app-deep-raised);
+  --color-deep-fg: var(--app-deep-fg);
+  --color-deep-muted: var(--app-deep-muted);
+  --color-deep-line: var(--app-deep-line);
+  --color-gold: var(--app-gold);
+  --color-gold-soft: var(--app-gold-soft);
+  --color-gold-ink: var(--app-gold-ink);
+  --color-mint: var(--app-mint);
+  --color-mint-ink: var(--app-mint-ink);
+  --color-icon: var(--app-icon);
+
   /* Unified Aliases (High-contrast mappings guarantee existing components never break or lose contrast) */
   --color-dhikr-50: var(--scale-green-50);
   --color-dhikr-100: var(--scale-green-100);
@@ -268,6 +281,18 @@
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: #DDB771;
+
+    /* Sanctuary redesign tokens — every text pair below meets WCAG AA (≥4.5:1) */
+    --app-deep: #073B3A;          /* hero tiles, dial + Qibla cards */
+    --app-deep-raised: #0B4E4D;   /* chips inside deep cards */
+    --app-deep-fg: #FFFFFF;       /* 11.9:1 on --app-deep */
+    --app-deep-muted: #B5D3C8;    /* 7.6:1 on --app-deep */
+    --app-deep-line: #2C6461;
+    --app-gold-soft: #F6EBD3;     /* tasbīḥ + sunnah widgets */
+    --app-gold-ink: #5A4111;      /* 8.4:1 on --app-gold-soft */
+    --app-mint: #E6F5EE;
+    --app-mint-ink: #07513B;      /* 8.2:1 on --app-mint */
+    --app-icon: #0B6E4F;          /* line icons on light surfaces (≥3:1) */
   }
 
   html.dark {
@@ -342,6 +367,17 @@
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: #DDB771;
+
+    --app-deep: #062F2E;
+    --app-deep-raised: #0B4E4D;
+    --app-deep-fg: #F2F8EE;
+    --app-deep-muted: #A9C9BE;
+    --app-deep-line: #1E5552;
+    --app-gold-soft: rgba(221, 183, 113, 0.16);
+    --app-gold-ink: #EBD3A4;
+    --app-mint: rgba(11, 110, 79, 0.24);
+    --app-mint-ink: #C9EBD9;
+    --app-icon: #6BBF59;          /* Apple Sage: ≥3:1 on dark pine surfaces */
     color-scheme: dark;
   }
 
