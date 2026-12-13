@@ -1,0 +1,71 @@
+import { expect, test } from '@playwright/test';
+
+const BENGALURU = {
+  calcMethod: 'Karachi',
+  asrMethod: 'Hanafi',
+  location: { lat: 12.9716, lng: 77.5946, city: 'Bengaluru', country: 'India', timezone: 'Asia/Kolkata' },
+  localMasjids: [],
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((settings) => {
+    localStorage.setItem('salah_settings_v1', JSON.stringify(settings));
+  }, BENGALURU);
+});
+
+test('Today shows the next prayer, widgets and tools without overflowing', async ({ page }) => {
+  await page.goto('/today');
+  await expect(page.getByRole('heading', { name: 'Assalamu Alaikum' })).toBeVisible();
+  await expect(page.getByText('Next prayer')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Quick tools' }).getByRole('link')).toHaveCount(4);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+test('phone navigation: tab bar and drawer reach every section', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Tab bar and drawer are phone-only');
+  await page.goto('/today');
+
+  const tabs = page.getByRole('navigation', { name: 'Main' });
+  await tabs.getByRole('link', { name: 'Ṣalāh' }).click();
+  await expect(page).toHaveURL(/\/salah$/);
+  await expect(tabs.getByRole('link', { name: 'Ṣalāh' })).toHaveAttribute('aria-current', 'page');
+
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Menu' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await drawer.getByRole('link', { name: 'Qibla' }).click();
+  await expect(page).toHaveURL(/\/qibla$/);
+  await expect(drawer).toBeHidden();
+});
+
+test('desktop navigation: persistent sidebar', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Sidebar is tablet/desktop only');
+  await page.goto('/today');
+  const sidebar = page.getByRole('complementary', { name: 'Dhikrly' });
+  await expect(sidebar).toBeVisible();
+  await sidebar.getByRole('link', { name: 'Halal scanner' }).click();
+  await expect(page).toHaveURL(/\/halal$/);
+});
+
+test('offline pack: after consent, pages never visited open offline', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'Run once');
+  test.setTimeout(180_000);
+  await page.goto('/today');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Download' }).click();
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('dhikrly_offline_pack_v1') || '{}').status === 'ready',
+    null,
+    { timeout: 150_000 },
+  );
+
+  await context.setOffline(true);
+  await page.goto('/zakat');
+  await expect(page.locator('h1').first()).toContainText('Zakāt');
+  await expect(page.getByRole('status').filter({ hasText: 'Offline' })).toBeVisible();
+  await context.setOffline(false);
+});
