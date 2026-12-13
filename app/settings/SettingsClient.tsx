@@ -46,6 +46,7 @@ import AuthModal from '@/components/AuthModal';
 import NotificationSettings from '@/components/NotificationSettings';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
+import OfflinePackCard from '@/components/OfflinePackCard';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 import {
   formatBytes,
@@ -2313,7 +2314,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         </span>
                       </div>
                       <p className="text-xs text-ink/75">
-                        iOS, Android & macOS native apps coming soon. Use the PWA today with 100% offline access & real-time sync.
+                        iOS, Android & macOS native apps coming soon. Use the PWA today — it works offline and syncs when you sign in.
                       </p>
                     </div>
                   </div>
@@ -2328,6 +2329,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 </div>
               </section>
             )}
+
+            {/* Section: Whole-app offline download */}
+            {shouldShowSection('data') && <OfflinePackCard className={cardClass} />}
 
             {/* Section: Data Sovereignty & Storage Diagnostics (Feature 5) */}
             {shouldShowSection('data') && (

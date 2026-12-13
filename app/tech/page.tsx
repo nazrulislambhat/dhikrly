@@ -328,7 +328,7 @@ export default function TechStackPage() {
                   </span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-[var(--app-ink)]">
-                  Zero Third-Party Trackers. 100% Offline Capable. Client-Side Cryptography.
+                  Zero Third-Party Trackers. Works Offline. Client-Side Cryptography.
                 </h2>
                 <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed">
                   Unlike commercial apps that sell your location data or inject telemetry trackers, Dhikrly contains zero Facebook Pixels, zero Google Analytics tags, and zero third-party advertising scripts. Prayer calculations, missed prayer tracking, and dhikr counts happen entirely on your local device.

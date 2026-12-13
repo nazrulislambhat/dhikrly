@@ -226,7 +226,7 @@ export default function Hero() {
             </ScrollRevealText>
 
             <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted max-w-xl leading-relaxed mx-auto sm:mx-0">
-              A distraction-free Islamic workspace engineered with mathematical restraint. Astronomical prayer timings, Makrūh windows, authentic morning & evening adhkār, complete Qur’an, and private cross-device sync.
+              A distraction-free Islamic workspace engineered with mathematical restraint. Astronomical prayer timings, Makrūh windows, authentic morning & evening adhkār, complete Qur’an, and optional private sync across your devices.
             </p>
 
             {/* CTAs */}
@@ -263,8 +263,8 @@ export default function Hero() {
                 <span className="text-[11px] font-medium text-muted">Ads or Trackers</span>
               </div>
               <div>
-                <span className="block text-2xl font-black text-primary font-mono">100%</span>
-                <span className="text-[11px] font-medium text-muted">Offline-First</span>
+                <span className="block text-2xl font-black text-primary font-mono">Offline</span>
+                <span className="text-[11px] font-medium text-muted">Works without internet</span>
               </div>
               <div>
                 <span className="block text-2xl font-black text-[#DDB771] font-mono">38+</span>

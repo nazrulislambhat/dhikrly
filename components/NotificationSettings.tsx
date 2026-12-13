@@ -123,7 +123,7 @@ export async function checkAndFireInApp(settings: NotifSettings) {
           icon: '/icon-192.png',
           badge: '/icon-192.png',
           tag: `dhikrly-${prop}`,
-          data: { url: label === 'Morning' ? '/?session=morning' : '/?session=evening' },
+          data: { url: '/adhkar' },
           vibrate: [120, 80, 120, 80, 240],
         },
       );

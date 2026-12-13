@@ -393,7 +393,7 @@ export default function LandingPage() {
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 font-semibold text-primary">
                         <Clock3 className="h-3.5 w-3.5" />
-                        Live Nimaz Schedule
+                        Live Ṣalāh Schedule
                       </span>
                       {location && (
                         <span suppressHydrationWarning className="text-muted inline-flex items-center gap-1">
@@ -779,10 +779,10 @@ export default function LandingPage() {
                   <WifiOff className="h-4 w-4 text-primary" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-3">
-                  Local-First, Zero Cloud Dependency
+                  Private by Default, Works Offline
                 </h3>
                 <p className="text-xs text-muted mt-2 leading-relaxed">
-                  Operates 100% offline with zero remote telemetry, zero cookies, and zero advertising. Your personal dhikr habits and streaks remain entirely private to your device.
+                  Everything is saved on your device first and keeps working with no connection. No ads, no tracking cookies and no selling of data. Sign in only if you want your progress synced privately across devices.
                 </p>
                 <Link
                   href="/adhkar"
@@ -897,7 +897,7 @@ export default function LandingPage() {
                       <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
                     </div>
                     <span className="truncate">dhikrly — Daily Ṣalāh & Sunnah Schedule</span>
-                    <span className="text-primary font-bold">100% Offline</span>
+                    <span className="text-primary font-bold">Works offline</span>
                   </div>
                   <div className="relative w-full aspect-[2/1] bg-surface">
                     <Image
@@ -1025,7 +1025,7 @@ export default function LandingPage() {
                   Live Accent Theming & Data Sovereignty
                 </h3>
                 <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                  Forest Sanctuary, Deep Pine, Vivid Sunnah, Apple Sage, and Antique Gold. Real-time brand color tuning and 100% private cross-device sync.
+                  Forest Sanctuary, Deep Pine, Vivid Sunnah, Apple Sage, and Antique Gold. Real-time colour tuning, plus optional private sync across your devices.
                 </p>
               </div>
 
@@ -1116,7 +1116,7 @@ export default function LandingPage() {
                   The Quiet Room for Your Heart
                 </h3>
                 <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                  Zero ads, zero trackers, 100% offline-first. Instant live prayer schedule widget, verified daily du‘ās, and authentic digital tasbīḥ.
+                  No ads or trackers, and it works offline. Instant live prayer schedule widget, verified daily du‘ās, and authentic digital tasbīḥ.
                 </p>
               </div>
 
