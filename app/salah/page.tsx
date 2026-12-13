@@ -31,6 +31,7 @@ import {
   getActiveLocalMasjid,
   saveLocalMasjidsList,
   saveLocalMasjidSettings,
+  isPrayed,
 } from '@/lib/salahStorage';
 import { markLocalEdit } from '@/lib/localEdits';
 import { getCurrentAndNextPrayer, formatTimeString, formatTime } from '@/lib/prayerTimes';
@@ -68,6 +69,8 @@ import type {
 } from '@/types/salah';
 import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
 import AppShell from '@/components/AppShell';
+import PrayerDial from '@/components/PrayerDial';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
 import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
@@ -182,7 +185,7 @@ export default function SalahPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  // Dedicated Save & Sync handler for Nimaz page
+  // Dedicated Save & Sync handler for the Ṣalāh page
   const handleSaveAndSync = useCallback(async () => {
     if (isSaving) return;
     setIsSaving(true);
@@ -258,8 +261,8 @@ export default function SalahPage() {
               ? 'w-full py-2.5 px-4 text-xs sm:text-sm rounded-xl'
               : 'px-4 py-2 text-xs rounded-xl'
         } ${className}`}
-        aria-label="Save and sync Nimaz log"
-        title="Save Nimaz log and update all insights and graphs across Dhikrly"
+        aria-label="Save and sync Ṣalāh log"
+        title="Save your Ṣalāh log and update insights across Dhikrly"
       >
         {isSaving ? (
           <>
@@ -699,6 +702,28 @@ export default function SalahPage() {
             </div>
           </div>
         </header>
+
+        {/* ── Prayer dial (Sanctuary redesign) ── */}
+        {isToday && times ? (
+          <section
+            aria-label="Prayer dial"
+            className="mb-6 flex flex-col items-center gap-4 rounded-3xl bg-deep p-5 text-deep-fg sm:flex-row sm:justify-center sm:gap-10 sm:p-7"
+          >
+            <PrayerDial
+              times={times}
+              now={now}
+              timezone={settings.location?.timezone}
+              logged={Object.fromEntries(
+                (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((p) => [p, isPrayed(log.prayers[p])]),
+              )}
+            />
+            <div className="flex w-full max-w-xs items-center gap-2 rounded-xl bg-deep-raised px-3 py-2.5 text-[13px]">
+              <SanctuaryIcon glyph="sunrise" size={18} className="text-gold" />
+              <span className="flex-1">Sunrise · no prayer</span>
+              <span className="font-semibold text-gold">{formatTime(times.sunrise, settings.location?.timezone)}</span>
+            </div>
+          </section>
+        ) : null}
 
         {/* ── Tab strip ── */}
         <div
@@ -1274,7 +1299,7 @@ export default function SalahPage() {
                 })
               )}
 
-              {/* Save & Sync Nimaz Completion Card */}
+              {/* Save & Sync Ṣalāh Completion Card */}
               <div
                 className={`mt-4 flex flex-col sm:flex-row items-center justify-between gap-3.5 rounded-2xl border p-4 sm:p-4.5 ${cardBase}`}
               >
@@ -1287,7 +1312,7 @@ export default function SalahPage() {
                     <Save className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-xs sm:text-sm font-bold">Done logging your Nimaz?</h3>
+                    <h3 className="text-xs sm:text-sm font-bold">Done logging your Ṣalāh?</h3>
                     <p className={`text-[11px] sm:text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
                       Hit Save &amp; Sync to update streaks, backup to cloud, and refresh your graphs.
                     </p>

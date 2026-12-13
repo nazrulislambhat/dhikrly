@@ -54,7 +54,7 @@ const SCREENSHOT_GALLERY = [
     route: '/',
     description:
       'Distraction-free spiritual sanctuary with real-time prayer schedule, Subḥānallāh interactive counter, and daily verified du‘as.',
-    badges: ['Real-Time Engine', 'Subḥānallāh Counter', '0 Ads or Trackers', '100% Offline-First'],
+    badges: ['Real-Time Engine', 'Subḥānallāh Counter', '0 Ads or Trackers', 'Offline-First'],
   },
   {
     id: 'settings' as const,
@@ -286,7 +286,7 @@ export default function DownloadPage() {
 
                 {/* Description */}
                 <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
-                  Our <strong>Progressive Web App (PWA)</strong> is live worldwide today — install in seconds on any device with 100% offline access, zero trackers, and instant cross-device cloud sync.
+                  Our <strong>Progressive Web App (PWA)</strong> is live worldwide today — install in seconds on any device. It works offline, has no trackers, and syncs across devices when you sign in.
                 </p>
 
                 {/* Quick Actions & CTA Buttons */}
@@ -337,7 +337,7 @@ export default function DownloadPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <WifiOff className="h-3.5 w-3.5 text-primary" />
-                    <span>Works 100% Offline</span>
+                    <span>Works offline</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
@@ -409,7 +409,7 @@ export default function DownloadPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-primary shrink-0" />
-                      <span>100% offline service worker</span>
+                      <span>Optional full offline download</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Check className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -780,7 +780,7 @@ export default function DownloadPage() {
                     <td className="py-3.5 px-3 text-muted">🚀 Unified Account</td>
                   </tr>
                   <tr>
-                    <td className="py-3.5 px-3 font-semibold">100% Offline Sanctuary Runtime</td>
+                    <td className="py-3.5 px-3 font-semibold">Offline Sanctuary Runtime</td>
                     <td className="py-3.5 px-3 font-bold text-primary">✅ Live &amp; Active</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>
                     <td className="py-3.5 px-3 text-muted">🚀 Offline-First</td>

@@ -1,159 +1,142 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { WifiOff, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
+import { requestBackgroundSync } from '@/lib/offlinePack';
+import {
+  SYNC_REQUESTED_EVENT,
+  SYNC_STATUS_EVENT,
+  aggregateSyncStatus,
+  type SyncStatusDetail,
+} from '@/lib/syncStatus';
+import type { SyncStatus } from '@/hooks/useSync';
 
+type Phase = 'hidden' | 'offline' | 'syncing' | 'synced' | 'error';
+
+/** Sync hooks need a moment to flip to `syncing` after we ask them to drain. */
+const GRACE_MS = 1200;
+const MAX_WAIT_MS = 20_000;
+
+/**
+ * Connection pill. Offline → "Saved on this device". Back online → asks every
+ * sync hook to drain, and reports "Up to date" only once they all have.
+ */
 export default function OfflineSyncNotifier() {
-  const [isOffline, setIsOffline] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const [justSynced, setJustSynced] = useState(false);
+  const [phase, setPhase] = useState<Phase>('hidden');
+  const statuses = useRef<Record<string, SyncStatus>>({});
+  const waiting = useRef(false);
+  const graceUntil = useRef(0);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    // Initial state check
-    const online = navigator.onLine;
-    setIsOffline(!online);
-
-    const handleOffline = () => {
-      setIsOffline(true);
-      setJustSynced(false);
-      setIsSyncing(false);
+    const timers = new Set<number>();
+    const later = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    };
+    const clearTimers = () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
     };
 
-    const handleOnline = () => {
-      setIsOffline(false);
-      setIsSyncing(true);
-
-      // Dispatch both the native online event and dhikrly custom sync trigger
-      window.dispatchEvent(new Event('dhikrly:sync-requested'));
-
-      // Allow 2.2 seconds for background queues to drain
-      const timer = window.setTimeout(() => {
-        setIsSyncing(false);
-        setJustSynced(true);
-
-        // Auto-dismiss the success confirmation toast after 3.5 seconds
-        const dismissTimer = window.setTimeout(() => {
-          setJustSynced(false);
-        }, 3500);
-
-        return () => window.clearTimeout(dismissTimer);
-      }, 2200);
-
-      return () => window.clearTimeout(timer);
+    const finish = (result: 'synced' | 'error') => {
+      waiting.current = false;
+      clearTimers();
+      setPhase(result);
+      later(() => setPhase('hidden'), result === 'synced' ? 3500 : 6000);
     };
 
-    window.addEventListener('offline', handleOffline);
-    window.addEventListener('online', handleOnline);
+    const evaluate = () => {
+      if (!waiting.current || Date.now() < graceUntil.current) return;
+      const overall = aggregateSyncStatus(statuses.current);
+      if (overall === 'syncing' || overall === 'offline') return;
+      finish(overall === 'error' ? 'error' : 'synced');
+    };
 
-    // Heartbeat check every 6 seconds to catch subtle network drops or restores
-    const heartbeat = setInterval(() => {
-      const currentOnline = navigator.onLine;
-      if (!currentOnline && !isOffline) {
-        handleOffline();
-      } else if (currentOnline && isOffline) {
-        handleOnline();
+    const goOffline = () => {
+      waiting.current = false;
+      clearTimers();
+      setPhase('offline');
+      void requestBackgroundSync();
+    };
+
+    const goOnline = () => {
+      waiting.current = true;
+      graceUntil.current = Date.now() + GRACE_MS;
+      clearTimers();
+      setPhase('syncing');
+      window.dispatchEvent(new Event(SYNC_REQUESTED_EVENT));
+      later(evaluate, GRACE_MS + 50);
+      later(() => {
+        if (waiting.current) finish('error');
+      }, MAX_WAIT_MS);
+    };
+
+    const onStatus = (e: Event) => {
+      const { source, status } = (e as CustomEvent<SyncStatusDetail>).detail;
+      statuses.current = { ...statuses.current, [source]: status };
+      evaluate();
+    };
+
+    // Background Sync fired in the service worker: drain queues in this page.
+    const onWorkerMessage = (e: MessageEvent<{ type?: string }>) => {
+      if (e.data?.type === 'SYNC_REQUESTED' && navigator.onLine) {
+        window.dispatchEvent(new Event(SYNC_REQUESTED_EVENT));
       }
-    }, 6000);
-
-    return () => {
-      window.removeEventListener('offline', handleOffline);
-      window.removeEventListener('online', handleOnline);
-      clearInterval(heartbeat);
     };
-  }, [isOffline]);
 
-  // Test manual sync or re-check online connection
-  const handleManualCheck = () => {
-    if (typeof window === 'undefined') return;
-    if (navigator.onLine) {
-      setIsOffline(false);
-      setIsSyncing(true);
-      window.dispatchEvent(new Event('online'));
-      window.dispatchEvent(new Event('dhikrly:sync-requested'));
-      setTimeout(() => {
-        setIsSyncing(false);
-        setJustSynced(true);
-        setTimeout(() => setJustSynced(false), 3500);
-      }, 1800);
-    }
-  };
+    if (!navigator.onLine) later(goOffline, 0);
 
-  // If online, not syncing, and no recent sync toast, render nothing
-  if (!isOffline && !isSyncing && !justSynced) {
-    return null;
-  }
+    window.addEventListener('offline', goOffline);
+    window.addEventListener('online', goOnline);
+    window.addEventListener(SYNC_STATUS_EVENT, onStatus);
+    navigator.serviceWorker?.addEventListener('message', onWorkerMessage);
+    return () => {
+      clearTimers();
+      window.removeEventListener('offline', goOffline);
+      window.removeEventListener('online', goOnline);
+      window.removeEventListener(SYNC_STATUS_EVENT, onStatus);
+      navigator.serviceWorker?.removeEventListener('message', onWorkerMessage);
+    };
+  }, []);
 
-  // ── Render 1: Just Synced Success Pill ──
-  if (justSynced) {
-    return (
-      <aside
-        aria-live="polite"
-        role="status"
-        aria-label="Cloud sync complete"
-        className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
-      >
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#08A045]/50 bg-[#073B3A]/95 text-white shadow-xl backdrop-blur-md px-3.5 py-1.5 text-xs font-medium">
-          <CheckCircle2 className="h-3.5 w-3.5 text-[#08A045] shrink-0" />
-          <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
-          <span className="text-[#8DBEA9] text-[11px] whitespace-nowrap">• All data synced</span>
-          <button
-            type="button"
-            onClick={() => setJustSynced(false)}
-            className="text-[11px] text-[#D8EAD2]/70 hover:text-white transition ml-1 shrink-0 cursor-pointer"
-            title="Dismiss"
-          >
-            ✕
-          </button>
-        </div>
-      </aside>
-    );
-  }
+  if (phase === 'hidden') return null;
 
-  // ── Render 2: Reconnection In-Progress Synchronization Pill ──
-  if (isSyncing) {
-    return (
-      <aside
-        aria-live="polite"
-        role="status"
-        aria-label="Synchronizing offline data"
-        className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
-      >
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#DDB771]/40 bg-[#073B3A]/95 text-white shadow-xl backdrop-blur-md px-3.5 py-1.5 text-xs font-medium">
-          <RefreshCw className="h-3.5 w-3.5 text-[#DDB771] animate-spin shrink-0" />
-          <span className="font-semibold whitespace-nowrap">Connection Restored</span>
-          <span className="text-[#D8EAD2]/80 text-[11px] hidden sm:inline">• Syncing with cloud…</span>
-          <span className="rounded-full bg-[#DDB771]/20 text-[#DDB771] text-[10px] font-mono px-1.5 py-0.2 font-bold shrink-0">
-            SYNCING
-          </span>
-        </div>
-      </aside>
-    );
-  }
+  const content = {
+    offline: { glyph: 'offline' as const, title: 'Offline', detail: 'Saved on this device' },
+    syncing: { glyph: 'sync' as const, title: 'Back online', detail: 'Syncing…' },
+    synced: { glyph: 'check' as const, title: 'Back online', detail: 'All up to date' },
+    error: { glyph: 'sync' as const, title: 'Not synced yet', detail: 'Saved here · will retry' },
+  }[phase];
 
-  // ── Render 3: Compact Offline Floating Pill ──
   return (
     <aside
-      aria-live="polite"
       role="status"
-      aria-label="Offline Mode Active"
-      className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
+      aria-live="polite"
+      className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] z-[60] md:top-3 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
     >
-      <div className="inline-flex items-center gap-2 rounded-full border border-[#DDB771]/40 bg-[#073B3A]/95 text-white shadow-xl backdrop-blur-md px-3.5 py-1.5 text-xs font-medium">
-        <span className="h-2 w-2 rounded-full bg-[#DDB771] animate-pulse shrink-0" />
-        <WifiOff className="h-3.5 w-3.5 text-[#DDB771] shrink-0" />
-        <span className="font-semibold whitespace-nowrap">Offline</span>
-        <span className="text-[#D8EAD2]/85 text-[11px] whitespace-nowrap">• Will sync once online</span>
-        <button
-          type="button"
-          onClick={handleManualCheck}
-          className="inline-flex items-center gap-1 text-[11px] text-[#D8EAD2]/80 hover:text-white transition ml-1 shrink-0 cursor-pointer active:scale-95"
-          title="Check connection"
-        >
-          <RefreshCw className="h-2.5 w-2.5" />
-          <span className="hidden sm:inline">Check</span>
-        </button>
+      <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-deep-line bg-deep px-4 py-2 text-[13px] whitespace-nowrap text-deep-fg shadow-xl">
+        <SanctuaryIcon
+          glyph={content.glyph}
+          size={18}
+          className={`shrink-0 ${phase === 'synced' ? 'text-[#6FCF9F]' : 'text-gold'} ${
+            phase === 'syncing' ? 'motion-safe:animate-spin' : ''
+          }`}
+        />
+        <span className="font-bold">{content.title}</span>
+        <span className="text-deep-muted">{content.detail}</span>
+        {phase === 'synced' || phase === 'error' ? (
+          <button
+            type="button"
+            onClick={() => setPhase('hidden')}
+            aria-label="Dismiss"
+            className="-mr-2 grid h-8 w-8 place-items-center rounded-full text-deep-muted hover:text-deep-fg"
+          >
+            <SanctuaryIcon glyph="close" size={14} />
+          </button>
+        ) : null}
       </div>
     </aside>
   );

@@ -3,12 +3,18 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.7';
+const CACHE_NAME = 'dhikrly-v2.8';
+/* User-approved "download everything" pack. Kept across SW versions and
+   refreshed by the page when its swVersion no longer matches CACHE_NAME. */
+const OFFLINE_PACK_PREFIX = 'dhikrly-offline-pack';
+const OFFLINE_PACK_MANIFEST = '/__offline-pack-manifest';
+const BACKGROUND_SYNC_TAG = 'dhikrly-sync';
 const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
 const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);
 const STATIC_ASSETS = [
   '/',
+  '/today',
   '/adhkar',
   '/salah',
   '/quran',
@@ -83,11 +89,136 @@ self.addEventListener('install', (event) => {
   );
 });
 
-/* ── Message from page: activate new SW on user's request ── */
+/* ── Offline pack: fetch every page, then every asset those pages reference ── */
+const NEXT_ASSET_RE = /\/_next\/static\/[^"'\\\s)<>]+/g;
+const GOOGLE_FONTS_CSS_RE = /https:\/\/fonts\.googleapis\.com\/css2\?[^"')\s]+/g;
+const FONT_SUBSETS = new Set(['arabic', 'latin', 'latin-ext']);
+
+/** Font files from a Google Fonts stylesheet, limited to the scripts Dhikrly uses. */
+function fontFilesFromGoogleCss(css) {
+  const urls = [];
+  const blocks = css.split('/*').slice(1);
+  for (const block of blocks) {
+    const subset = block.slice(0, block.indexOf('*/')).trim();
+    if (!FONT_SUBSETS.has(subset)) continue;
+    const match = /url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/.exec(block);
+    if (match) urls.push(match[1]);
+  }
+  return urls;
+}
+
+function discoverAssets(url, contentType, text) {
+  const found = new Set();
+  if (contentType.includes('text/html') || contentType.includes('css') || contentType.includes('javascript')) {
+    for (const m of text.match(NEXT_ASSET_RE) || []) found.add(m);
+    for (const m of text.match(GOOGLE_FONTS_CSS_RE) || []) found.add(m.replace(/&amp;/g, '&'));
+  }
+  if (url.startsWith('https://fonts.googleapis.com/')) {
+    for (const f of fontFilesFromGoogleCss(text)) found.add(f);
+  }
+  return [...found];
+}
+
+async function cacheOfflinePack(urls, report) {
+  const cacheName = `${OFFLINE_PACK_PREFIX}-${Date.now()}`;
+  const cache = await caches.open(cacheName);
+  const requested = new Set(urls);
+  const queue = [...urls];
+  const seen = new Set(urls);
+  const failed = [];
+  let saved = 0;
+
+  async function worker() {
+    while (queue.length > 0) {
+      const url = queue.shift();
+      try {
+        const sameOrigin = url.startsWith('/');
+        const res = await fetch(url, { cache: 'no-cache', mode: sameOrigin ? 'same-origin' : 'cors', credentials: 'same-origin' });
+        if (!res.ok) throw new Error(String(res.status));
+        const contentType = res.headers.get('content-type') || '';
+        const textual = /text\/html|css|javascript/.test(contentType) || url.startsWith('https://fonts.googleapis.com/');
+        if (textual) {
+          const text = await res.clone().text();
+          for (const asset of discoverAssets(url, contentType, text)) {
+            if (!seen.has(asset)) {
+              seen.add(asset);
+              queue.push(asset);
+            }
+          }
+        }
+        await cache.put(url, res);
+        saved += 1;
+      } catch {
+        if (requested.has(url)) failed.push(url);
+      }
+      report({ saved, total: seen.size });
+    }
+  }
+
+  await Promise.all(Array.from({ length: 6 }, worker));
+
+  await cache.put(
+    OFFLINE_PACK_MANIFEST,
+    new Response(JSON.stringify({ urls, swVersion: CACHE_NAME, createdAt: new Date().toISOString(), saved }), {
+      headers: { 'Content-Type': 'application/json' },
+    })
+  );
+
+  // Only now drop older packs, so a failed refresh never leaves the user with nothing.
+  const keys = await caches.keys();
+  await Promise.all(
+    keys.filter((k) => k.startsWith(OFFLINE_PACK_PREFIX) && k !== cacheName).map((k) => caches.delete(k))
+  );
+
+  return { saved, total: seen.size, failed };
+}
+
+async function readPackManifest() {
+  const keys = (await caches.keys()).filter((k) => k.startsWith(OFFLINE_PACK_PREFIX)).sort();
+  for (const key of keys.reverse()) {
+    const res = await (await caches.open(key)).match(OFFLINE_PACK_MANIFEST);
+    if (res) return res.json();
+  }
+  return null;
+}
+
+/* ── Messages from the page ── */
 self.addEventListener('message', (event) => {
   if (event.data === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
   }
+  const port = event.ports && event.ports[0];
+  const type = event.data && event.data.type;
+
+  if (type === 'CACHE_OFFLINE_PACK' && port && Array.isArray(event.data.urls)) {
+    const urls = event.data.urls.filter((u) => typeof u === 'string' && u.startsWith('/'));
+    event.waitUntil(
+      cacheOfflinePack(urls, (p) => port.postMessage({ type: 'OFFLINE_PACK_PROGRESS', ...p }))
+        .then((result) => port.postMessage({ type: 'OFFLINE_PACK_DONE', ...result }))
+        .catch(() => port.postMessage({ type: 'OFFLINE_PACK_DONE', saved: 0, total: urls.length, failed: urls }))
+    );
+    return;
+  }
+
+  if (type === 'OFFLINE_PACK_INFO' && port) {
+    event.waitUntil(
+      readPackManifest()
+        .then((m) => port.postMessage({ type: 'OFFLINE_PACK_INFO', swVersion: CACHE_NAME, packVersion: m ? m.swVersion : null }))
+        .catch(() => port.postMessage({ type: 'OFFLINE_PACK_INFO', swVersion: CACHE_NAME, packVersion: null }))
+    );
+  }
+});
+
+/* ── Background Sync: the connection is back — ask open pages to drain their queues.
+   Sync itself runs in the page, where the signed-in Supabase session lives. ── */
+self.addEventListener('sync', (event) => {
+  if (event.tag !== BACKGROUND_SYNC_TAG) return;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) client.postMessage({ type: 'SYNC_REQUESTED' });
+    })
+  );
 });
 
 /* ── Activate: purge old static caches while preserving Offline Qur'an audio cache ── */
@@ -98,7 +229,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => !PRESERVED_CACHES.has(key))
+            .filter((key) => !PRESERVED_CACHES.has(key) && !key.startsWith(OFFLINE_PACK_PREFIX))
             .map((key) => caches.delete(key))
         )
       )
