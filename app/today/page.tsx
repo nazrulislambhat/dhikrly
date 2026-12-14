@@ -317,7 +317,7 @@ export default function TodayPage() {
             {editing ? 'Done' : 'Edit'}
           </button>
         </div>
-        <nav aria-label="Quick tools" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <nav aria-label="Quick tools" className="stagger grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
           {tools.map((href, index) => {
             const item = toolByHref(href);
             if (!item) return null;

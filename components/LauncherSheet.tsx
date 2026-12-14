@@ -74,7 +74,7 @@ export default function LauncherSheet({ open, active, dark, onToggleDark, onClos
         aria-label="Close menu"
         tabIndex={-1}
         onClick={close}
-        className="absolute inset-0 bg-deep/60 backdrop-blur-sm"
+        className="motion-backdrop absolute inset-0 bg-deep/60 backdrop-blur-sm"
       />
       <div
         id="dhikrly-drawer"
@@ -82,7 +82,7 @@ export default function LauncherSheet({ open, active, dark, onToggleDark, onClos
         aria-modal="true"
         aria-label="Menu"
         style={dragY ? { transform: `translateY(${dragY}px)` } : undefined}
-        className="relative flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-[28px] bg-surface shadow-2xl transition-transform md:max-h-[80dvh] md:rounded-[28px]"
+        className="motion-sheet relative flex max-h-[88dvh] w-full max-w-xl flex-col rounded-t-[28px] bg-surface shadow-2xl transition-transform md:max-h-[80dvh] md:rounded-[28px]"
       >
         {/* Drag the handle down to close (phones). */}
         <div
@@ -136,7 +136,7 @@ export default function LauncherSheet({ open, active, dark, onToggleDark, onClos
               <h2 className="mx-1 mb-2 mt-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
                 {group.title}
               </h2>
-              <nav aria-label={group.title} className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-5">
+              <nav aria-label={group.title} className="stagger grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-5">
                 {group.items.map((item) => {
                   const current = isActiveItem(item, active);
                   return (

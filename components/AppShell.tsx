@@ -118,7 +118,7 @@ function SidebarGroups({ active }: { active: string }) {
               </span>
             </button>
             {open ? (
-              <nav id={listId} aria-label={group.title} className="mt-0.5 flex flex-col gap-0.5">
+              <nav id={listId} aria-label={group.title} className="motion-unfold mt-0.5 flex flex-col gap-0.5">
                 {group.items.map((item) => (
                   <SidebarLink key={item.href} item={item} active={active} />
                 ))}
@@ -303,7 +303,7 @@ export default function AppShell({ active, dark, onToggleDark, children }: AppSh
             </div>
           </header>
 
-          <main className="min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
+          <main className="page-enter min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
             {children}
           </main>
         </div>
