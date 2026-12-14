@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { Coffee } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEffect, useState, useRef } from 'react';
 import {
@@ -79,6 +81,14 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
+export interface NavItem {
+  href: string;
+  label: string;
+  section: string;
+  glyph: SanctuaryGlyph;
+  /** Other section ids that should highlight this item. */
+  aliases?: string[];
+}
 export type { NavGroup, NavItem } from '@/lib/navigation';
 export { NAV_GROUPS, TAB_ITEMS, isActiveItem, sectionLabel } from '@/lib/navigation';
 const mainNavItems = [
@@ -120,6 +130,11 @@ const HUB_CATEGORIES: HubCategory[] = [
   {
     title: 'Daily Worship & Tadabbur',
     items: [
+      { href: '/sunnah', label: 'Daily Sunnah', section: 'sunnah', glyph: 'sunnah' },
+      { href: '/tadabbur', label: 'Duʿā for life', section: 'tadabbur', glyph: 'dua' },
+      { href: '/adhkar/library', label: 'Ḥiṣn al-Muslim', section: 'adhkar-library', glyph: 'library' },
+      { href: '/names', label: '99 Names', section: 'names', glyph: 'names' },
+      { href: '/books', label: 'Fiqh library', section: 'books', glyph: 'library' },
       {
         href: '/adhkar',
         label: 'Daily Adhkār & Du‘ā',
@@ -168,6 +183,10 @@ const HUB_CATEGORIES: HubCategory[] = [
   {
     title: 'Deen Companions',
     items: [
+      { href: '/qibla', label: 'Qibla', section: 'qibla', glyph: 'qibla' },
+      { href: '/halal', label: 'Halal scanner', section: 'halal', glyph: 'halal' },
+      { href: '/masjids', label: 'Local masjids', section: 'masjids', glyph: 'masjid' },
+      { href: '/qada', label: 'Qaḍāʾ tracker', section: 'qada', glyph: 'qada' },
       {
         href: '/qibla',
         label: 'Qibla Compass',
@@ -201,6 +220,9 @@ const HUB_CATEGORIES: HubCategory[] = [
   {
     title: 'Sacred Seasons & Pillars',
     items: [
+      { href: '/ramadan', label: 'Ramaḍān', section: 'ramadan', glyph: 'ramadan', aliases: ['ramadhan'] },
+      { href: '/zakat', label: 'Zakāt', section: 'zakat', glyph: 'zakat' },
+      { href: '/umrah', label: 'Ḥajj & ʿUmrah', section: 'umrah', glyph: 'umrah' },
       {
         href: '/ramadan',
         label: 'Ramaḍān Hub',
@@ -660,6 +682,32 @@ export default function AppShell({ active, dark, onToggleDark, children }: AppSh
             </div>
           </div>
         </aside>
+        </div>
+      </header>
+
+      {/* ── Main Content Area ── */}
+      <main className="min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
+        {/* Mobile Top Header (Visible on screens < 768px: md:hidden) */}
+        <div className="sticky top-0 z-30 flex min-h-14 items-center border-b border-border bg-canvas/90 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-xl md:hidden">
+          <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center justify-between">
+            <Link
+              href="/"
+              className="inline-flex items-center no-underline group transition-transform hover:scale-[1.02]"
+              aria-label="Dhikrly home"
+            >
+              <BrandLogo size="sm" />
+            </Link>
+
+            <div className="flex items-center gap-1.5">
+              {/* Download Link in Mobile Header */}
+              <Link
+                href="/download"
+                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
+                aria-label="Download app & install PWA"
+                title="Get App"
+              >
+                <Smartphone className="h-3.5 w-3.5 text-primary" />
+              </Link>
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* ── Phone header: menu · section title · search ── */}
