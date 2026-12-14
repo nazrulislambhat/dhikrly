@@ -1,160 +1,194 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import {
-  AlarmClock,
-  ArrowRight,
-  Bell,
-  BookOpen,
-  Check,
-  CheckCircle2,
-  CircleDot,
-  Clock3,
-  Compass,
-  Download,
-  Headphones,
-  Heart,
-  HeartHandshake,
-  Landmark,
-  Layers,
-  MapPin,
-  Moon,
-  MoonStar,
-  RefreshCw,
-  RotateCcw,
-  ShieldCheck,
-  Sliders,
-  Smartphone,
-  Sun,
-  Volume2,
-  WifiOff,
-  Zap,
-} from 'lucide-react';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import Hero from '@/components/Hero';
-import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
-import { PRAYER_LABELS } from '@/types/salah';
-import { calculatePrayerTimes, formatTime, formatTimeString, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
+import { useMemo, useState } from 'react';
+import SanctuaryIcon, { type SanctuaryGlyph } from '@/components/SanctuaryIcon';
+import { btnGold, btnSecondary } from '@/components/sanctuary/ui';
+import { useDarkMode } from '@/hooks/useDarkMode';
+import { minutesLabel, useMounted, useNow } from '@/hooks/useClock';
+import { usePrayerTimes } from '@/hooks/usePrayerTimes';
+import { getCurrentAndNextPrayer, formatTime } from '@/lib/prayerTimes';
 import { checkMakroohStatus } from '@/lib/makroohTimes';
 import { getSalahSettings } from '@/lib/salahStorage';
 import { getHijriDate } from '@/lib/dates';
-import {
-  getEffectiveLocation,
-  getDailyQuranVerse,
-  getDailyAdhkarDua,
-  getClosestMasjid,
-} from '@/lib/dailySanctuary';
+import { getDailyQuranVerse, getEffectiveLocation } from '@/lib/dailySanctuary';
+import { DIAL_PRAYERS, PRAYER_LABELS } from '@/lib/prayerDial';
+import { calculateQiblaBearing, getCompassDirection } from '@/lib/qibla';
 import { playCheck } from '@/lib/sounds';
 import { BrandLogo } from '@/components/BrandLogo';
 import { BrandIcon } from '@/components/BrandIcon';
 
-type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
+const NAV = [
+  { href: '/salah', label: 'Ṣalāh' },
+  { href: '/adhkar', label: 'Adhkār' },
+  { href: '/quran', label: 'Qur’an' },
+  { href: '/download', label: 'Install' },
+];
 
-export default function LandingPage() {
-  const [mounted, setMounted] = useState(false);
-  const [dark, setDark] = useState(false);
-  const [activeTab, setActiveTab] = useState<ShowcaseTab>('salah');
+const FEATURES: { href: string; glyph: SanctuaryGlyph; title: string; body: string }[] = [
+  {
+    href: '/salah',
+    glyph: 'salah',
+    title: 'Ṣalāh times',
+    body: 'Accurate times for your city, Makrūh windows, your masjid’s iqāmah and a simple daily log.',
+  },
+  {
+    href: '/adhkar',
+    glyph: 'adhkar',
+    title: 'Morning & evening adhkār',
+    body: 'Authentic remembrances from Ḥiṣn al-Muslim with counts, audio and a quiet focus mode.',
+  },
+  {
+    href: '/quran',
+    glyph: 'quran',
+    title: 'The Qur’an',
+    body: 'Read and listen with word-by-word meaning, loops for memorisation and offline sūrahs.',
+  },
+  {
+    href: '/tasbeeh',
+    glyph: 'tasbih',
+    title: 'Tasbīḥ',
+    body: 'A tactile bead loop with sound and the post-ṣalāh sets counted for you.',
+  },
+  {
+    href: '/qibla',
+    glyph: 'qibla',
+    title: 'Qibla & masjids',
+    body: 'Find the Qibla from anywhere and the masjids around you.',
+  },
+  {
+    href: '/halal',
+    glyph: 'halal',
+    title: 'Halal scanner',
+    body: 'Scan a barcode or look up an E-number to check its ingredients.',
+  },
+];
 
-  // ── Live Ṣalāh Timings & Countdown State ──
-  const [now, setNow] = useState<Date>(new Date());
-  const [location, setLocation] = useState<SalahLocation | null>(null);
-  const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+const SEASONS: { href: string; glyph: SanctuaryGlyph; title: string }[] = [
+  { href: '/ramadan', glyph: 'ramadan', title: 'Ramadan' },
+  { href: '/zakat', glyph: 'zakat', title: 'Zakāt' },
+  { href: '/umrah', glyph: 'umrah', title: 'Ḥajj & ʿUmrah' },
+  { href: '/qada', glyph: 'qada', title: 'Qaḍāʾ' },
+  { href: '/names', glyph: 'names', title: '99 Names' },
+  { href: '/sunnah', glyph: 'sunnah', title: 'Daily Sunnah' },
+];
 
-  // ── Daily Refreshing Adhkār Du'a & Interactive Custom Counter ──
-  const [dhikrOffset, setDhikrOffset] = useState(0);
-  const [dhikrCount, setDhikrCount] = useState(0);
-  const [dhikrTarget, setDhikrTarget] = useState(33);
-  const [isEditingDhikrTarget, setIsEditingDhikrTarget] = useState(false);
-  const [customDhikrTargetInput, setCustomDhikrTargetInput] = useState('33');
+const PROMISES: { glyph: SanctuaryGlyph; title: string; body: string }[] = [
+  { glyph: 'offline', title: 'Works offline', body: 'Save the whole app to your device once and use it anywhere.' },
+  { glyph: 'unsure', title: 'No ads or trackers', body: 'Nothing is sold, profiled or shown to you between prayers.' },
+  { glyph: 'sync', title: 'Sync only if you want', body: 'Your logs stay on this device unless you sign in to sync them.' },
+];
 
-  // ── Daily Refreshing Quran Verse ──
-  const [quranOffset, setQuranOffset] = useState(0);
+/** Live preview of the app's Today screen, using the visitor's own city when set. */
+function LivePreview() {
+  const mounted = useMounted();
+  const now = useNow(1000);
+  const settings = useMemo(() => (mounted ? getSalahSettings() : null), [mounted]);
+  const location = useMemo(() => (mounted ? getEffectiveLocation() : null), [mounted]);
+  const { times } = usePrayerTimes(location, settings?.calcMethod ?? 'MuslimWorldLeague', settings?.asrMethod ?? 'Standard');
+  const [count, setCount] = useState(0);
 
-  useEffect(() => {
-    setMounted(true);
-    const saved = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-    setDark(saved.dark);
-    document.documentElement.classList.toggle('dark', saved.dark);
-
-    const loc = getEffectiveLocation();
-    setLocation(loc);
-
-    const settings = getSalahSettings();
-    const today = new Date();
-    calculatePrayerTimes(loc, today, settings.calcMethod, settings.asrMethod)
-      .then((res) => setTimes(res))
-      .catch(() => {});
-
-    // Set initial dhikr target from today's daily dhikr
-    const initialDhikr = getDailyAdhkarDua(today, 0);
-    setDhikrTarget(initialDhikr.defaultCount || 33);
-    setCustomDhikrTargetInput(String(initialDhikr.defaultCount || 33));
-
-    // Live clock ticker every second for countdown and current prayer updates
-    const ticker = setInterval(() => {
-      setNow(new Date());
-    }, 1000);
-
-    return () => clearInterval(ticker);
-  }, []);
-
-  const toggleDark = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle('dark', next);
-    save(SETTINGS_KEY, { dark: next });
-  };
-
-  // Compute live current and next prayer
-  const { current, next, minutesUntilNext } = times
-    ? getCurrentAndNextPrayer(times, now)
-    : { current: null, next: 'fajr' as PrayerName, minutesUntilNext: 0 };
-
-  // Live Makrooh status
-  const makrooh = times
-    ? checkMakroohStatus(times, now, getSalahSettings().asrMethod)
-    : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
-
-  // Daily Quran Verse & Daily Adhkār Du'a
-  const dailyVerse = getDailyQuranVerse(now, quranOffset);
-  const dailyDhikr = getDailyAdhkarDua(now, dhikrOffset);
-  const closestMasjid = getClosestMasjid(location || getEffectiveLocation(), times);
-
-  // When switching daily dhikr, update target count
-  const handleNextDhikr = () => {
-    const nextOffset = dhikrOffset + 1;
-    setDhikrOffset(nextOffset);
-    const nextDhikr = getDailyAdhkarDua(now, nextOffset);
-    setDhikrCount(0);
-    setDhikrTarget(nextDhikr.defaultCount || 33);
-    setCustomDhikrTargetInput(String(nextDhikr.defaultCount || 33));
-    setIsEditingDhikrTarget(false);
-  };
-
-  // Increment Adhkar counter with acoustic tap and haptics
-  const handleDhikrTap = () => {
-    try {
-      playCheck();
-    } catch {}
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      try {
-        navigator.vibrate(15);
-      } catch {}
-    }
-    setDhikrCount((prev) => prev + 1);
-  };
-
-  if (!mounted) {
-    return (
-      <div className="min-h-screen bg-canvas text-ink flex items-center justify-center">
-        <span className="text-xs font-mono text-muted tracking-widest uppercase">dhikrly</span>
-      </div>
-    );
-  }
+  const next = times ? getCurrentAndNextPrayer(times, now) : null;
+  const makrooh = times ? checkMakroohStatus(times, now, settings?.asrMethod ?? 'Standard') : null;
+  const qibla = location ? calculateQiblaBearing(location.lat, location.lng) : null;
 
   return (
+    <div className="mx-auto w-full max-w-[22rem] rounded-[2rem] border border-deep-line bg-canvas p-3 text-ink shadow-xl">
+      <div className="rounded-3xl bg-deep p-5 text-deep-fg">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-deep-muted">
+            {location ? `Next prayer · ${location.city}` : 'Next prayer'}
+          </span>
+          {next ? (
+            <span lang="ar" dir="rtl" className="font-arabic text-xl leading-none text-gold">
+              {PRAYER_LABELS[next.next].ar}
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-3 font-display text-[28px] font-bold leading-tight tracking-tight" suppressHydrationWarning>
+          {next ? `${PRAYER_LABELS[next.next].en} in ${minutesLabel(next.minutesUntilNext)}` : 'Calculating…'}
+        </p>
+        <div className="mt-1 flex items-center justify-between text-[13px] text-deep-muted" suppressHydrationWarning>
+          <span>{next && location ? formatTime(next.nextTime, location.timezone) : ' '}</span>
+          {times ? (
+            <span className="flex gap-1.5" aria-hidden="true">
+              {DIAL_PRAYERS.map((p) => (
+                <span
+                  key={p}
+                  className={`h-2.5 w-2.5 rounded-full ${p === next?.next ? 'border-2 border-gold' : 'border-2 border-deep-line'}`}
+                />
+              ))}
+            </span>
+          ) : null}
+        </div>
+        {makrooh?.isMakrooh ? (
+          <p className="mt-3 rounded-xl bg-deep-raised px-3 py-2 text-xs text-gold">
+            Makrūh time now · {makrooh.minutesRemaining} min left
+          </p>
+        ) : null}
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            setCount((c) => c + 1);
+            try {
+              playCheck();
+            } catch {
+              // Sound is optional.
+            }
+          }}
+          className="flex min-h-[132px] flex-col justify-between rounded-3xl bg-gold-soft p-4 text-left text-gold-ink"
+          aria-label={`Tasbīḥ, ${count} of 33. Tap to count.`}
+        >
+          <span className="flex w-full items-center justify-between text-[13px] font-bold">
+            Tasbīḥ <SanctuaryIcon glyph="tasbih" size={20} />
+          </span>
+          <span lang="ar" dir="rtl" className="font-arabic text-xl leading-7">
+            سُبْحَانَ اللَّهِ
+          </span>
+          <span className="font-display text-2xl font-bold tabular-nums">
+            {count}
+            <span className="text-[13px] font-semibold"> of 33 · tap</span>
+          </span>
+        </button>
+        <div className="flex min-h-[132px] flex-col justify-between rounded-3xl bg-deep p-4 text-deep-fg">
+          <span className="flex items-center justify-between text-[13px] font-bold">
+            Qibla <SanctuaryIcon glyph="qibla" size={20} className="text-gold" />
+          </span>
+          <svg width="44" height="44" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" fill="none" stroke="var(--app-deep-line)" strokeWidth="2" />
+            <path d="M26 6l5 20-5-3-5 3z" fill="var(--app-gold)" transform={`rotate(${qibla ?? 0} 26 26)`} />
+            <circle cx="26" cy="26" r="3" fill="var(--app-deep-fg)" />
+          </svg>
+          <span className="text-[15px] font-bold" suppressHydrationWarning>
+            {qibla !== null ? (
+              <>
+                {Math.round(qibla)}° <span className="text-xs text-deep-muted">{getCompassDirection(qibla).en}</span>
+              </>
+            ) : (
+              ' '
+            )}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  const [dark, toggleDark] = useDarkMode();
+  const mounted = useMounted();
+  const verse = useMemo(() => (mounted ? getDailyQuranVerse(new Date()) : null), [mounted]);
+
+  return (
+    <div className="min-h-dvh bg-canvas text-ink">
+      <header className="sticky top-0 z-40 border-b border-border bg-canvas/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 w-[min(calc(100%-2rem),72rem)] items-center justify-between gap-3">
+          <Link href="/" className="inline-flex items-center gap-2.5 text-ink no-underline">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-deep font-arabic text-lg text-gold">ذ</span>
+            <span className="font-display text-lg font-bold tracking-tight">Dhikrly</span>
     <div className="min-h-screen bg-canvas text-ink selection:bg-primary/20 selection:text-primary">
       {/* ── Minimal Header (Take Control Style) ── */}
       <header className="sticky top-0 z-50 border-b border-border bg-surface/85 backdrop-blur-md">
@@ -163,627 +197,56 @@ export default function LandingPage() {
           <Link href="/" className="inline-flex items-center group shrink-0 transition-transform hover:scale-[1.02]" aria-label="Dhikrly home">
             <BrandLogo size="sm" />
           </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden sm:flex items-center gap-1 shrink-0">
-            <Link
-              href="/salah"
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Ṣalāh
-            </Link>
-            <Link
-              href="/adhkar"
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Adhkār
-            </Link>
-            <Link
-              href="/quran"
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Qur’an
-            </Link>
-            <Link
-              href="/tasbeeh"
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Tasbīḥ
-            </Link>
-            <Link
-              href="/download"
-              className="rounded-full px-3 py-1 text-xs font-medium text-muted hover:text-ink hover:bg-surface-hover transition whitespace-nowrap shrink-0"
-            >
-              Apps
-            </Link>
+          <nav aria-label="Site" className="hidden items-center gap-1 md:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-xl px-3 py-2 text-sm font-medium text-muted no-underline transition-colors hover:bg-surface-hover hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
-
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={toggleDark}
-              className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted hover:text-ink transition shrink-0 cursor-pointer"
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+              className="grid h-11 w-11 place-items-center rounded-2xl border border-border bg-surface text-icon transition-colors hover:bg-surface-hover"
             >
-              {dark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <SanctuaryIcon glyph={dark ? 'sunrise' : 'moon'} size={20} />
             </button>
-
             <Link
-              href="/adhkar"
-              className="inline-flex items-center gap-1.5 rounded-full bg-ink text-surface px-4 py-1.5 text-xs font-semibold shadow-2xs hover:opacity-90 transition whitespace-nowrap shrink-0 btn-interactive group"
+              href="/today"
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-fg no-underline transition-colors hover:bg-primary-hover"
             >
-              <span>Launch App</span>
-              <ArrowRight className="h-3.5 w-3.5 arrow-nudge" />
+              Open app
             </Link>
           </div>
         </div>
       </header>
 
-      {/* ── Main Hero Section: Split Architectural ── */}
-      <Hero />
-
-      {/* ── Interactive App Showcase (Live Interface Preview) ── */}
-      <section className="py-12 sm:py-16 border-b border-border bg-surface/50">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          
-          {/* ── Daily Sanctuary User Journey Greeting & Quick Habit Strip ── */}
-          <div className="mb-8 rounded-3xl border border-border/80 bg-surface/90 p-5 sm:p-6 shadow-md backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-5 scroll-reveal">
+      <main>
+        {/* Hero */}
+        <section className="bg-deep text-deep-fg">
+          <div className="mx-auto grid w-[min(calc(100%-2rem),72rem)] items-center gap-10 py-12 md:grid-cols-[1.1fr_1fr] md:py-20">
             <div>
-              <div className="flex items-center gap-2 flex-wrap text-xs text-muted mb-1">
-                <span className="font-semibold text-primary inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-[#08A045] animate-pulse" />
-                  Live Sanctuary
-                </span>
-                <span>•</span>
-                <span suppressHydrationWarning className="font-arabic text-sm text-ink font-medium">
-                  {getHijriDate()}
-                </span>
-                {location && (
-                  <>
-                    <span>•</span>
-                    <span suppressHydrationWarning className="inline-flex items-center gap-1 text-[11px] font-medium text-muted">
-                      <MapPin className="h-3 w-3" />
-                      {location.city}, {location.country}
-                    </span>
-                  </>
-                )}
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display">
-                Assalamu Alaikum
-              </h3>
-              <p className="text-xs text-muted mt-0.5">
-                {current
-                  ? `Currently in ${PRAYER_LABELS[current].en} window · Next is ${PRAYER_LABELS[next].en} in ${minutesUntilNext}m`
-                  : `Next prayer: ${PRAYER_LABELS[next].en} in ${minutesUntilNext}m`}
+              <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-gold">
+                <SanctuaryIcon glyph="today" size={16} />
+                Ṣalāh · Adhkār · Qur’an
               </p>
-            </div>
-
-            {/* Quick 1-Tap Sanctuary Habit Pills */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <Link
-                href="/tasbeeh"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
-              >
-                <CircleDot className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-                <span>10k Istighfār</span>
-              </Link>
-              <Link
-                href="/qibla"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
-              >
-                <Compass className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-                <span>Qibla</span>
-              </Link>
-              <Link
-                href="/sunnah"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
-              >
-                <HeartHandshake className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-                <span>Daily Sunnah</span>
-              </Link>
-              <Link
-                href="/quran"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas hover:border-primary/50 hover:bg-primary/5 px-3.5 py-1.5 text-xs font-medium text-ink transition shadow-2xs group"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
-                <span>Noble Qur’an</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 scroll-reveal">
-            <div>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
-                LIVE INTERFACE PREVIEW
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-ink font-display scroll-reveal-text scroll-delay-1">
-                Engineered like a native desktop app.
-              </h2>
-            </div>
-
-            {/* Showcase Tab Selector with organic capsule radius */}
-            <div className="inline-flex items-center rounded-full border border-border bg-surface p-1 shadow-xs overflow-x-auto max-w-full">
-              {(
-                [
-                  { id: 'salah', label: 'Live Ṣalāh' },
-                  { id: 'adhkar', label: 'Daily Adhkār' },
-                  { id: 'quran', label: 'Daily Qur’an' },
-                  { id: 'masjid', label: 'Closest Masjid' },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeTab === tab.id
-                      ? 'bg-primary text-white shadow-xs'
-                      : 'text-muted hover:text-ink'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* App Frame Container with generous organic rounded corners */}
-          <div className="origin-zoom-card group rounded-3xl border border-border bg-surface shadow-xl overflow-hidden scroll-reveal scroll-delay-2">
-            {/* Native Window Bar */}
-            <div className="flex items-center justify-between border-b border-border bg-surface-hover/50 px-5 py-3">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-orange-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-yellow-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-green-300" />
-              </div>
-              <span className="text-[11px] font-mono text-muted">
-                Dhikrly 2.4.5 — Native Interactive Preview
-              </span>
-              <Link
-                href={`/${activeTab === 'masjid' ? 'salah' : activeTab}`}
-                className="text-[11px] font-medium text-primary hover:underline inline-flex items-center gap-1"
-              >
-                <span>Open in App</span>
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-
-            {/* Inner App Canvas with Origin Brand Zoom Target */}
-            <div className="origin-zoom-target p-5 sm:p-7 min-h-[22rem] flex flex-col justify-center">
-              
-              {/* ── Tab 1: Live Ṣalāh Timings ── */}
-              {activeTab === 'salah' && (
-                <div className="space-y-4">
-                  {/* Active Makrooh Alarm Banner (with #FF3A20 prohibited alert color) */}
-                  {makrooh.isMakrooh && makrooh.activeInterval && (
-                    <div className="rounded-2xl border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-4 text-ink flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF3A20] text-white animate-pulse">
-                          <AlarmClock className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-full bg-[#FF3A20] px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white">
-                              Prohibited Prayer Time
-                            </span>
-                            <span className="text-xs font-semibold text-[#FF3A20]">
-                              {makrooh.activeInterval.name}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted mt-0.5">
-                            Voluntary (Nafl) prayers prohibited · {makrooh.activeInterval.rule}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="rounded-full border border-[#FF3A20]/30 px-2.5 py-1 text-xs font-mono font-bold text-[#FF3A20] shrink-0">
-                        {makrooh.minutesRemaining}m remaining
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Header Meta: Real Location & Status */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs pb-1 border-b border-border/60">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-semibold text-primary">
-                        <Clock3 className="h-3.5 w-3.5" />
-                        Live Nimaz Schedule
-                      </span>
-                      {location && (
-                        <span suppressHydrationWarning className="text-muted inline-flex items-center gap-1">
-                          • <MapPin className="h-3 w-3" /> {location.city}, {location.country}
-                        </span>
-                      )}
-                    </div>
-                    <span suppressHydrationWarning className="text-[11px] font-mono text-muted">
-                      Next: <strong className="text-primary">{PRAYER_LABELS[next].en} in {minutesUntilNext}m</strong>
-                    </span>
-                  </div>
-
-                  {/* Live Prayer Schedule Row Preview */}
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-                    {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
-                      const isCurrentPrayer = current === p;
-                      const isNextPrayer = next === p;
-                      const prayerDate = times ? times[p] : null;
-                      const timeStr =
-                        prayerDate && location
-                          ? formatTime(prayerDate, location.timezone)
-                          : '—';
-
-                      return (
-                        <div
-                          key={p}
-                          className={`rounded-2xl border p-3.5 transition-all shadow-xs ${
-                            isCurrentPrayer
-                              ? 'border-primary/50 bg-primary/10 text-primary font-bold shadow-sm ring-2 ring-primary/20'
-                              : isNextPrayer
-                                ? 'border-[#DDB771]/60 bg-[#DDB771]/10 text-ink ring-2 ring-[#DDB771]/20'
-                                : 'border-border bg-surface text-muted hover:border-primary/30'
-                          }`}
-                        >
-                          <div className="flex items-center justify-center gap-1">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold">
-                              {PRAYER_LABELS[p].en}
-                            </span>
-                            <span className="font-arabic text-[11px] opacity-75">
-                              ({PRAYER_LABELS[p].ar})
-                            </span>
-                          </div>
-
-                          <span suppressHydrationWarning className="text-sm font-semibold block mt-1 text-ink font-mono">
-                            {timeStr}
-                          </span>
-
-                          {isCurrentPrayer ? (
-                            <span className="text-[9px] font-mono text-primary uppercase font-bold block mt-1 tracking-wider">
-                              ● Current
-                            </span>
-                          ) : isNextPrayer ? (
-                            <span suppressHydrationWarning className="text-[9px] font-mono text-[#A67E33] dark:text-[#DDB771] uppercase font-bold block mt-1 tracking-wider">
-                              Next ({minutesUntilNext}m)
-                            </span>
-                          ) : (
-                            <span className="text-[9px] text-muted block mt-1">Daily Farḍ</span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* ── Tab 2: Daily Refreshing Adhkār Du'a with Custom Counter ── */}
-              {activeTab === 'adhkar' && (
-                <div className="space-y-4">
-                  {/* Meta Bar + Shuffle Action */}
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
-                        Daily Remembrance
-                      </span>
-                      <span className="text-[11px] text-muted hidden sm:inline">
-                        {dailyDhikr.category}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleNextDhikr}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-primary transition cursor-pointer"
-                      title="Shuffle to another authentic daily remembrance"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      <span>Next Du‘ā</span>
-                    </button>
-                  </div>
-
-                  {/* Du'a Body */}
-                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
-                    <div>
-                      <h3 className="text-xs font-bold text-ink">{dailyDhikr.title}</h3>
-                      <p
-                        className="font-arabic text-xl sm:text-2xl font-bold text-ink leading-loose text-right mt-2"
-                        dir="rtl"
-                        lang="ar"
-                      >
-                        {dailyDhikr.arabic}
-                      </p>
-                      <p className="text-xs text-primary font-medium mt-2 italic leading-relaxed">
-                        {dailyDhikr.transliteration}
-                      </p>
-                      <p className="text-xs text-muted mt-1 leading-relaxed">
-                        “{dailyDhikr.translation}”
-                      </p>
-                      <div className="mt-2 pt-2 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted">
-                        <span>
-                          <strong>Virtue:</strong> {dailyDhikr.virtue}
-                        </span>
-                        <span className="font-mono text-[9px] opacity-75">{dailyDhikr.source}</span>
-                      </div>
-                    </div>
-
-                    {/* Interactive Custom Counter Controller */}
-                    <div className="pt-2 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
-                      {/* Counter Progress & Goal Controller */}
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-mono font-medium text-muted">
-                          Count: <strong className="text-ink text-sm">{dhikrCount}</strong> /{' '}
-                          {dhikrTarget}
-                        </span>
-
-                        {isEditingDhikrTarget ? (
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              const parsed = parseInt(customDhikrTargetInput, 10);
-                              if (!isNaN(parsed) && parsed > 0) setDhikrTarget(parsed);
-                              setIsEditingDhikrTarget(false);
-                            }}
-                            className="inline-flex items-center gap-1"
-                          >
-                            <input
-                              type="number"
-                              min="1"
-                              max="9999"
-                              value={customDhikrTargetInput}
-                              onChange={(e) => setCustomDhikrTargetInput(e.target.value)}
-                              className="w-16 rounded-lg border border-primary px-2 py-0.5 text-xs font-mono font-bold text-ink bg-surface focus:outline-none"
-                              autoFocus
-                            />
-                            <button
-                              type="submit"
-                              className="px-2.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold cursor-pointer"
-                            >
-                              Set
-                            </button>
-                          </form>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCustomDhikrTargetInput(String(dhikrTarget));
-                              setIsEditingDhikrTarget(true);
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-border bg-canvas hover:border-primary/40 text-[10px] font-mono text-muted hover:text-ink transition cursor-pointer"
-                            title="Set custom counter target"
-                          >
-                            <Sliders className="h-2.5 w-2.5 text-[#DDB771]" />
-                            <span>Goal: {dhikrTarget}</span>
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Tapper Button & Reset */}
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleDhikrTap}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-xs ${
-                            dhikrCount >= dhikrTarget
-                              ? 'bg-[#08A045] hover:bg-[#0B6E4F] text-white ring-2 ring-[#08A045]/40 animate-pulse'
-                              : 'bg-primary hover:bg-primary-hover text-white'
-                          }`}
-                        >
-                          <span>
-                            {dhikrCount >= dhikrTarget ? 'Goal Fulfilled ✓' : 'Tap to Count +1'}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => setDhikrCount(0)}
-                          className="p-2 rounded-full border border-border text-muted hover:text-ink transition cursor-pointer"
-                          title="Reset counter to 0"
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ── Tab 3: Daily Refreshing Qur’an Verse ── */}
-              {activeTab === 'quran' && (
-                <div className="space-y-4">
-                  {/* Meta Bar + Shuffle Action */}
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold text-primary">
-                        Daily Verse of Tadabbur
-                      </span>
-                      <span className="text-[11px] text-muted">Juz {dailyVerse.juz}</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setQuranOffset((prev) => prev + 1)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-primary transition cursor-pointer"
-                      title="Read next inspiring daily verse"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      <span>Next Verse</span>
-                    </button>
-                  </div>
-
-                  {/* Quran Card */}
-                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
-                    <div className="flex items-center justify-between border-b border-border pb-2 text-xs">
-                      <span className="font-semibold text-ink">
-                        Surah {dailyVerse.surahName} ({dailyVerse.reference})
-                      </span>
-                      <span className="font-arabic font-bold text-sm text-muted" dir="rtl">
-                        {dailyVerse.surahArabic}
-                      </span>
-                    </div>
-
-                    <p
-                      className="text-xl sm:text-2xl font-arabic font-bold text-ink leading-loose text-right"
-                      dir="rtl"
-                      lang="ar"
-                    >
-                      {dailyVerse.arabic}
-                    </p>
-
-                    <p className="text-xs text-primary font-medium italic mt-2 leading-relaxed">
-                      {dailyVerse.transliteration}
-                    </p>
-
-                    <p className="text-xs text-muted mt-1 leading-relaxed">
-                      “{dailyVerse.translation}”
-                    </p>
-
-                    <div className="mt-3 pt-2.5 border-t border-border/60 flex items-start gap-2 bg-primary/5 rounded-xl p-3 text-xs">
-                      <BookOpen className="h-3.5 w-3.5 text-[#DDB771] shrink-0 mt-0.5" />
-                      <p className="text-[11px] text-muted leading-relaxed">
-                        <strong className="text-ink">Tadabbur:</strong> {dailyVerse.reflection}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ── Tab 4: Closest Masjid ── */}
-              {activeTab === 'masjid' && (
-                <div className="space-y-4">
-                  {/* Top Meta Bar */}
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/60">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                        {closestMasjid.isCustom ? 'Active Local Mosque' : 'Nearby Congregation'}
-                      </span>
-                      <span className="text-[11px] text-muted">• {closestMasjid.distance}</span>
-                    </div>
-
-                    <Link
-                      href="/salah"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                    >
-                      <span>Manage Mosques</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-
-                  {/* Mosque Details Card */}
-                  <div className="rounded-2xl border border-border p-5 bg-surface space-y-3 shadow-xs">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink shrink-0 mt-0.5">
-                          <Landmark className="h-5 w-5 text-primary" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="text-sm font-bold text-ink">{closestMasjid.name}</h3>
-                            <span className="rounded-full bg-primary/10 px-2 py-0.2 text-[9px] font-bold text-primary">
-                              {closestMasjid.label}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-muted mt-0.5 flex items-center gap-1">
-                            <MapPin className="h-3 w-3 shrink-0" />
-                            <span>{closestMasjid.address}</span>
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-[#08A045]/10 text-[#08A045]">
-                          <Bell className="h-3 w-3" />
-                          Azaan alerts ready
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Mosque 5-Prayer Timings Grid */}
-                    <div className="pt-2 border-t border-border/60">
-                      <div className="grid grid-cols-5 gap-2 text-center text-[10px]">
-                        {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
-                          const t = closestMasjid.timings[p];
-                          const isCurrentPrayer = current === p;
-                          return (
-                            <div
-                              key={p}
-                              className={`rounded-xl p-2 border transition-all ${
-                                isCurrentPrayer
-                                  ? 'border-primary/50 bg-primary/10 ring-2 ring-primary/20'
-                                  : 'border-border/60 bg-canvas'
-                              }`}
-                            >
-                              <div className="font-bold uppercase text-[9px] text-muted">
-                                {PRAYER_LABELS[p].en.slice(0, 3)}
-                              </div>
-                              <div className="text-[10px] text-muted mt-0.5 font-mono">
-                                {t?.azanTime ? formatTimeString(t.azanTime) : '—'}
-                              </div>
-                              <div className="text-[10px] font-semibold text-primary font-mono mt-0.5 truncate">
-                                {t?.iqamahTime ? formatTimeString(t.iqamahTime) : '—'}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Minimal Bento Grid ── */}
-      <section className="py-14 sm:py-20 border-b border-border">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
-          <div className="mb-10 scroll-reveal">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-muted block mb-1">
-              ENGINEERED ATTRIBUTES
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display scroll-reveal-text scroll-delay-1">
-              Substance over decorative noise.
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Feature 1 */}
-            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-1">
-              <div className="origin-zoom-target">
-                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <Clock3 className="h-4 w-4 text-primary" />
-                </div>
-                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-2">
-                  Astronomical Sunnah Accuracy
-                </h3>
-                <p className="text-xs text-muted mt-2 leading-relaxed">
-                  Authentic calculation of all 5 prayer windows and proscribed Makrooh times (Sunrise, Midday Zenith, Sunset). Automatically adjusts for Ḥanafī fiqh with exact minutes remaining.
-                </p>
-                <Link
-                  href="/salah"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-4 hover:underline group-hover:text-primary-hover"
-                >
-                  <span>Open Ṣalāh schedule</span>
-                  <ArrowRight className="h-3 w-3 arrow-nudge" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-2">
-              <div className="origin-zoom-target">
-                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <WifiOff className="h-4 w-4 text-primary" />
-                </div>
-                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-3">
-                  Local-First, Zero Cloud Dependency
-                </h3>
-                <p className="text-xs text-muted mt-2 leading-relaxed">
-                  Operates 100% offline with zero remote telemetry, zero cookies, and zero advertising. Your personal dhikr habits and streaks remain entirely private to your device.
-                </p>
-                <Link
-                  href="/adhkar"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-4 hover:underline group-hover:text-primary-hover"
-                >
-                  <span>Browse authentic Adhkār</span>
-                  <ArrowRight className="h-3 w-3 arrow-nudge" />
+              <h1 className="mt-3 font-display text-[40px] font-bold leading-[1.05] tracking-[-0.03em] sm:text-[56px]">
+                The quiet room for your heart.
+              </h1>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-deep-muted sm:text-lg">
+                Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal
+                scanner. Private, ad-free and works offline.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/today" className={`${btnGold} no-underline`}>
+                  Open Dhikrly
+                  <SanctuaryIcon glyph="chevron" size={18} />
                 </Link>
               </div>
             </div>
@@ -801,58 +264,32 @@ export default function LandingPage() {
                   Add up to 5 local masjids with verified Azaan and Iqāmah timings. Automated zero-data-loss synchronization with automated database backups.
                 </p>
                 <Link
-                  href="/salah"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary mt-4 hover:underline group-hover:text-primary-hover"
+                  href="/download"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-deep-line px-4 text-sm font-semibold text-deep-fg no-underline transition-colors hover:bg-deep-raised"
                 >
-                  <span>Configure local masjids</span>
-                  <ArrowRight className="h-3 w-3 arrow-nudge" />
+                  <SanctuaryIcon glyph="download" size={18} />
+                  Install on your device
                 </Link>
               </div>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-4">
-              <div className="origin-zoom-target">
-                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                </div>
-                <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-5">
-                  Distraction-Free Experience
-                </h3>
-                <p className="text-xs text-muted mt-2 leading-relaxed">
-                  No gamification badges, no notifications spam, no vanity metrics. Built to help you remember Allah with tranquility and presence of heart (Khushū‘).
-                </p>
-                
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Visual App Tour: Bento Grid Showcase (Pure HD, No Blur) ── */}
-      <section className="py-14 sm:py-20 border-b border-border bg-surface/30">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-8">
-          {/* Section Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 scroll-reveal">
-            <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-primary block mb-1">
-                AUTHENTIC APP INTERFACE TOUR
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display">
-                Built for deep presence and tranquility.
-              </h2>
-              <p className="text-xs sm:text-sm text-muted mt-1 max-w-2xl leading-relaxed">
-                No gamification gimmicks, zero advertisements, and zero notification noise. A sacred spiritual workspace engineered with mathematical restraint.
+              <p className="mt-6 text-sm text-deep-muted" suppressHydrationWarning>
+                {mounted ? getHijriDate() : ' '}
               </p>
             </div>
-            <Link
-              href="/download"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-fg px-4 py-2.5 text-xs font-bold hover:bg-primary-hover transition whitespace-nowrap shrink-0 self-start sm:self-center shadow-xs cursor-pointer active:scale-95"
-            >
-              <Download className="h-4 w-4 shrink-0" />
-              <span>Get Desktop & PWA</span>
-            </Link>
+            <LivePreview />
           </div>
+        </section>
+
+        {/* Promises */}
+        <section aria-label="What you can count on" className="border-b border-border">
+          <div className="mx-auto grid w-[min(calc(100%-2rem),72rem)] gap-6 py-10 sm:grid-cols-3">
+            {PROMISES.map((p) => (
+              <div key={p.title} className="flex gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-mint text-mint-ink">
+                  <SanctuaryIcon glyph={p.glyph} size={22} />
+                </span>
+                <div>
+                  <h2 className="text-[15px] font-bold">{p.title}</h2>
+                  <p className="mt-0.5 text-sm text-muted">{p.body}</p>
 
           {/* Bento Grid */}
           <div className="grid grid-cols-12 gap-5 sm:gap-6">
@@ -1138,12 +575,33 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
-            </div>
-
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
+        {/* Features */}
+        <section className="mx-auto w-[min(calc(100%-2rem),72rem)] py-14">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-icon">Everything in one place</p>
+          <h2 className="mt-2 max-w-xl font-display text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
+            Built around the five prayers, and the moments between them.
+          </h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <Link
+                key={f.href}
+                href={f.href}
+                className="group flex flex-col gap-3 rounded-3xl border border-border bg-surface p-6 text-ink no-underline shadow-xs transition-colors hover:bg-surface-hover"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-mint text-mint-ink">
+                  <SanctuaryIcon glyph={f.glyph} size={24} />
+                </span>
+                <span className="text-lg font-bold">{f.title}</span>
+                <span className="text-sm leading-relaxed text-muted">{f.body}</span>
+                <span className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-icon">
+                  Open <SanctuaryIcon glyph="chevron" size={16} />
+                </span>
+              </Link>
+            ))}
       {/* ── Bottom Call To Action ── */}
       <section className="py-16 text-center">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
@@ -1195,28 +653,65 @@ export default function LandingPage() {
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <Link href="/about" className="hover:text-ink transition">
-              About
-            </Link>
-            <Link href="/privacy" className="hover:text-ink transition">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-ink transition">
-              Terms
-            </Link>
-            <a
-              href="https://github.com/nazrulislambhat/dhikrly"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-ink transition"
-            >
-              <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-              </svg>
-              <span>GitHub</span>
-            </a>
+          <h3 className="mt-12 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">Seasons & pillars</h3>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {SEASONS.map((s) => (
+              <Link
+                key={s.href}
+                href={s.href}
+                className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-border bg-surface px-4 text-sm font-semibold text-ink no-underline transition-colors hover:bg-surface-hover"
+              >
+                <SanctuaryIcon glyph={s.glyph} size={18} className="text-icon" />
+                {s.title}
+              </Link>
+            ))}
           </div>
+        </section>
+
+        {/* Today's verse */}
+        <section className="mx-auto w-[min(calc(100%-2rem),72rem)] pb-14">
+          <div className="rounded-3xl bg-gold-soft p-6 text-gold-ink sm:p-10">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em]">Today’s verse</p>
+            {verse ? (
+              <>
+                <p lang="ar" dir="rtl" className="mt-4 font-arabic text-2xl leading-[2.1] sm:text-3xl">
+                  {verse.arabic}
+                </p>
+                <p className="mt-4 max-w-3xl text-base leading-relaxed sm:text-lg">“{verse.translation}”</p>
+                <p className="mt-2 text-sm font-semibold">
+                  {verse.surahName} · {verse.reference}
+                </p>
+                <Link href="/quran" className={`${btnSecondary} mt-6 no-underline`}>
+                  <SanctuaryIcon glyph="quran" size={18} className="text-icon" />
+                  Read the Qur’an
+                </Link>
+              </>
+            ) : (
+              <p className="mt-4 h-24" aria-hidden="true" />
+            )}
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex w-[min(calc(100%-2rem),72rem)] flex-col gap-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>Dhikrly · v2.4.6</p>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
+            {[
+              ['/about', 'About'],
+              ['/privacy-policy', 'Privacy'],
+              ['/terms', 'Terms'],
+              ['/contact', 'Contact'],
+              ['/tech', 'How it’s built'],
+            ].map(([href, label]) => (
+              <Link key={href} href={href} className="text-muted no-underline hover:text-ink">
+                {label}
+              </Link>
+            ))}
+            <a href="https://github.com/nazrulislambhat/dhikrly" className="text-muted no-underline hover:text-ink">
+              GitHub
+            </a>
+          </nav>
         </div>
       </footer>
     </div>

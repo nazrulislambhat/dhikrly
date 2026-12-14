@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
+import { announceSyncStatus } from '@/lib/syncStatus';
 import { load, save, STORAGE_KEY, CUSTOM_DUAS_KEY, STREAK_KEY } from '@/lib/storage';
 import { clearLocalEdit, getLocalEditTime } from '@/lib/localEdits';
 import { diffChecked } from '@/lib/practiceEntries';
@@ -314,6 +315,10 @@ export function useSync({
   onRemoteCheckedUpdate,
 }: UseSyncOptions) {
   const [status, setStatus] = useState<SyncStatus>('synced');
+  // Let the app-wide notifier show real progress instead of a timer.
+  useEffect(() => {
+    announceSyncStatus('adhkar', status);
+  }, [status]);
   const [readyUserId, setReadyUserId] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

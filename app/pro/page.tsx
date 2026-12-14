@@ -180,19 +180,19 @@ export default function DhikrlyProPage() {
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10 min-w-0">
           
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-surface/60 to-transparent p-4 sm:p-10 text-center sm:text-left min-w-0">
+          <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-mint p-4 sm:p-10 text-center sm:text-left min-w-0">
             <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#DDB771]/10 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
               <div className="space-y-3 max-w-2xl min-w-0">
-                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
+                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-ink">
                   <Heart className="h-4 w-4 shrink-0 text-[#DDB771]" />
                   <span className="truncate">DHIKRLY KHIDMAH · WAQF</span>
                 </div>
 
-                <h1 className="scroll-reveal scroll-delay-1 text-2xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
-                  Elevate Your <span className="text-primary font-sans">Spiritual Journey</span>
+                <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl break-words">
+                  Elevate Your <span className="text-icon">Spiritual Journey</span>
                 </h1>
 
                 <p className="scroll-reveal scroll-delay-2 text-xs sm:text-base text-[var(--app-muted)] leading-relaxed break-words">
@@ -227,7 +227,7 @@ export default function DhikrlyProPage() {
                 <p className="text-xs text-[var(--app-muted)] leading-relaxed">
                   Zero ads, zero data selling, and zero commercial tracking. Ever. All basic worship tools remain 100% free forever for all Muslims worldwide.
                 </p>
-                <div className="pt-2 border-t border-[var(--app-line)] flex items-center justify-between text-[11px] font-mono text-[var(--app-muted)]">
+                <div className="pt-2 border-t border-[var(--app-line)] flex items-center justify-between text-[11px] tabular-nums text-[var(--app-muted)]">
                   <span>Waqf-Backed</span>
                   <span className="text-[#08A045] font-bold">100% Halal</span>
                 </div>
@@ -239,10 +239,10 @@ export default function DhikrlyProPage() {
           <section className="space-y-6" aria-labelledby="features-heading">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--app-line)] pb-4 min-w-0">
               <div className="min-w-0">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary block mb-1">
+                <span className="text-[10px] tabular-nums font-bold uppercase tracking-widest text-primary block mb-1">
                   INDEPENDENT ARCHITECTURE
                 </span>
-                <h2 id="features-heading" className="text-xl sm:text-3xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
+                <h2 id="features-heading" className="text-xl sm:text-3xl font-bold tracking-tight text-[var(--app-ink)] font-display break-words">
                   Advanced Tools in Active Development
                 </h2>
               </div>
@@ -266,7 +266,7 @@ export default function DhikrlyProPage() {
                           <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
                         </span>
                         <div className="text-left sm:text-right max-w-full">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary max-w-full">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary max-w-full">
                             <Clock3 className="h-3 w-3 shrink-0 text-[#DDB771]" />
                             <span className="break-words">{feature.stage}</span>
                           </span>
@@ -288,7 +288,7 @@ export default function DhikrlyProPage() {
 
                       {/* Feature Highlights */}
                       <div className="space-y-2 pt-2 border-t border-[var(--app-line)] min-w-0">
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
                           Capabilities
                         </p>
                         <ul className="space-y-1.5 text-xs text-[var(--app-ink)]">
@@ -349,7 +349,7 @@ export default function DhikrlyProPage() {
                 <HelpCircle className="h-5 w-5" />
               </span>
               <div>
-                <h2 id="faq-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 id="faq-title" className="text-xl sm:text-2xl font-bold tracking-tight">
                   Frequently Asked Questions
                 </h2>
                 <p className="text-xs text-[var(--app-muted)]">

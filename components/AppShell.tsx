@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEffect, useState, useRef } from 'react';
 import {
   CalendarCheck,
@@ -35,11 +36,28 @@ import {
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
-import DhikrlyProModal from '@/components/DhikrlyProModal';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
-import { usePro } from '@/hooks/usePro';
+import OfflinePackPrompt from '@/components/OfflinePackPrompt';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
+import LauncherSheet from '@/components/LauncherSheet';
+import { useStoredJSON } from '@/hooks/useStoredJSON';
+import { minutesLabel, useMounted, useNow } from '@/hooks/useClock';
+import { usePrayerTimes } from '@/hooks/usePrayerTimes';
+import { getSalahSettings } from '@/lib/salahStorage';
+import { formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
+import { PRAYER_LABELS } from '@/lib/prayerDial';
+import {
+  NAV_GROUPS,
+  OPEN_LAUNCHER_EVENT,
+  TAB_ITEMS,
+  groupOf,
+  isActiveItem,
+  sectionLabel,
+  type NavItem,
+} from '@/lib/navigation';
 
 export type AppSection =
+  | 'today'
   | 'adhkar'
   | 'salah'
   | 'quran'
@@ -61,6 +79,8 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
+export type { NavGroup, NavItem } from '@/lib/navigation';
+export { NAV_GROUPS, TAB_ITEMS, isActiveItem, sectionLabel } from '@/lib/navigation';
 const mainNavItems = [
   { href: '/salah', label: 'Ṣalāh', section: 'salah', Icon: MihrabBrandIcon },
   { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: LampBrandIcon },
@@ -68,18 +88,34 @@ const mainNavItems = [
   { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh', Icon: PrayerBeadsBrandIcon },
 ];
 
-export interface HubCategory {
-  title: string;
-  items: {
-    href: string;
-    label: string;
-    desc: string;
-    section: string;
-    Icon: React.ComponentType<{ className?: string }>;
-    badge?: string;
-  }[];
+function Brand() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-deep font-arabic text-lg text-gold" aria-hidden="true">
+        ذ
+      </span>
+      <span className="font-display text-lg font-bold tracking-tight text-ink">Dhikrly</span>
+    </span>
+  );
 }
 
+function SidebarLink({ item, active }: { item: NavItem; active: string }) {
+  const current = isActiveItem(item, active);
+  return (
+    <Link
+      href={item.href}
+      aria-current={current ? 'page' : undefined}
+      className={`flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        current
+          ? 'bg-mint font-bold text-mint-ink shadow-[inset_3px_0_0_var(--app-primary)]'
+          : 'font-medium text-ink hover:bg-surface-hover'
+      }`}
+    >
+      <SanctuaryIcon glyph={item.glyph} size={20} className={current ? '' : 'text-icon'} />
+      <span className="truncate">{item.label}</span>
+    </Link>
+  );
+}
 const HUB_CATEGORIES: HubCategory[] = [
   {
     title: 'Daily Worship & Tadabbur',
@@ -224,35 +260,119 @@ const HUB_CATEGORIES: HubCategory[] = [
   },
 ];
 
-const allMoreItems = HUB_CATEGORIES.flatMap((c) => c.items);
+const SIDEBAR_GROUPS_KEY = 'dhikrly_sidebar_groups_v1';
+const sanitizeOpen = (raw: unknown): Record<string, boolean> =>
+  raw && typeof raw === 'object'
+    ? Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter(([, v]) => typeof v === 'boolean')) as Record<string, boolean>
+    : {};
 
-export default function AppShell({
-  active,
-  dark,
-  onToggleDark,
-  children,
-}: AppShellProps) {
+/** Groups fold to one line; Worship and the current page's group start open. */
+function SidebarGroups({ active }: { active: string }) {
+  const [stored, setStored] = useStoredJSON<Record<string, boolean>>(SIDEBAR_GROUPS_KEY, {}, sanitizeOpen);
+  const currentGroup = groupOf(active);
+  return (
+    <>
+      {NAV_GROUPS.map((group, index) => {
+        const holdsCurrent = group.title === currentGroup;
+        const open = holdsCurrent || (stored[group.title] ?? index === 0);
+        const listId = `sidebar-group-${index}`;
+        return (
+          <div key={group.title} className="mt-3 first:mt-1">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              disabled={holdsCurrent}
+              onClick={() => setStored({ ...stored, [group.title]: !open })}
+              className="flex min-h-8 w-full items-center justify-between rounded-lg px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted transition-colors hover:text-ink disabled:cursor-default disabled:hover:text-muted"
+            >
+              <span>{group.title}</span>
+              <span className="flex items-center gap-1 text-[12px] tracking-normal" aria-hidden="true">
+                {open ? null : group.items.length}
+                <SanctuaryIcon
+                  glyph="chevron"
+                  size={14}
+                  className={`transition-transform ${open ? 'rotate-90' : ''} ${holdsCurrent ? 'opacity-0' : ''}`}
+                />
+              </span>
+            </button>
+            {open ? (
+              <nav id={listId} aria-label={group.title} className="motion-unfold mt-0.5 flex flex-col gap-0.5">
+                {group.items.map((item) => (
+                  <SidebarLink key={item.href} item={item} active={active} />
+                ))}
+              </nav>
+            ) : null}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** Live next prayer at the foot of the sidebar. */
+function SidebarNextPrayer() {
+  const mounted = useMounted();
+  const now = useNow(30_000);
+  const settings = useMemo(() => (mounted ? getSalahSettings() : null), [mounted]);
+  const location = settings?.location ?? null;
+  const { times } = usePrayerTimes(location, settings?.calcMethod ?? 'Karachi', settings?.asrMethod ?? 'Standard');
+  const next = times ? getCurrentAndNextPrayer(times, now) : null;
+
+  return (
+    <Link
+      href="/salah"
+      className="block rounded-2xl bg-deep p-3.5 text-deep-fg no-underline transition-colors hover:bg-deep-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      {next && location ? (
+        <>
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-deep-muted">
+            Next · {PRAYER_LABELS[next.next].en}
+          </span>
+          <span className="mt-0.5 flex items-baseline gap-2" suppressHydrationWarning>
+            <span className="font-display text-lg font-bold">{formatTime(next.nextTime, location.timezone)}</span>
+            <span className="text-[13px] font-semibold text-gold">in {minutesLabel(next.minutesUntilNext)}</span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-deep-muted">Prayer times</span>
+          <span className="mt-0.5 block text-sm font-semibold">{mounted && !location ? 'Set your location' : 'Loading…'}</span>
+        </>
+      )}
+    </Link>
+  );
+}
+
+function IconLink({ href, glyph, label, current }: { href: string; glyph: 'settings' | 'download'; label: string; current: boolean }) {
+  return (
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      aria-current={current ? 'page' : undefined}
+      className={`grid h-11 flex-1 place-items-center rounded-xl border no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        current ? 'border-primary bg-mint text-mint-ink' : 'border-border text-icon hover:bg-surface-hover'
+      }`}
+    >
+      <SanctuaryIcon glyph={glyph} size={20} />
+    </Link>
+  );
+}
+
+export default function AppShell({ active, dark, onToggleDark, children }: AppShellProps) {
   useServiceWorker();
-  const { isPro } = usePro();
-  const [showProModal, setShowProModal] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
-  const [desktopDropdownOpen, setDesktopDropdownOpen] = useState(false);
-  const desktopDropdownRef = useRef<HTMLDivElement>(null);
-
-  const muted = 'text-muted';
-  const surface = 'border-border bg-surface/90 backdrop-blur-xl';
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const closeLauncher = useCallback(() => setLauncherOpen(false), []);
 
   useEffect(() => {
     scheduleNotifications();
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        scheduleNotifications();
-      }
+      if (document.visibilityState === 'visible') scheduleNotifications();
     };
     document.addEventListener('visibilitychange', handleVisibility);
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
   useEffect(() => {
@@ -261,56 +381,46 @@ export default function AppShell({
       ?.setAttribute('content', dark ? '#041D1C' : '#F8FAF6');
   }, [dark]);
 
-  // Global Cmd+K / Ctrl+K keyboard shortcut for Command Palette
+  // Global ⌘K / Ctrl+K search; Today's "All tools" opens the launcher.
   useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+    const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
         setShowCommandPalette((prev) => !prev);
       } else if (e.key === 'Escape') {
-        setShowMoreMenu(false);
-        setDesktopDropdownOpen(false);
         setShowCommandPalette(false);
       }
     };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+    const openLauncher = () => setLauncherOpen(true);
+    window.addEventListener('keydown', handleKey);
+    window.addEventListener(OPEN_LAUNCHER_EVENT, openLauncher);
+    return () => {
+      window.removeEventListener('keydown', handleKey);
+      window.removeEventListener(OPEN_LAUNCHER_EVENT, openLauncher);
+    };
   }, []);
 
-  // Close desktop dropdown on outside click
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        desktopDropdownRef.current &&
-        !desktopDropdownRef.current.contains(event.target as Node)
-      ) {
-        setDesktopDropdownOpen(false);
-      }
-    };
-    if (desktopDropdownOpen) {
-      document.addEventListener('mousedown', handleOutsideClick);
-    }
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [desktopDropdownOpen]);
-
-  const activeDropdownItem = allMoreItems.find(
-    (item) =>
-      item.section === active ||
-      (item.section === 'ramadan' && active === 'ramadhan'),
-  );
-  const isDropdownActive = Boolean(activeDropdownItem);
+  const moreActive = !TAB_ITEMS.some((item) => isActiveItem(item, active));
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
-    <div className="min-h-dvh flex flex-col">
+    <div className="flex min-h-dvh flex-col bg-canvas">
       <UpdateBanner dark={dark} />
-
-      {/* Global Quick Search Command Palette */}
       <CommandPaletteModal
         dark={dark}
         isOpen={showCommandPalette}
         onClose={() => setShowCommandPalette(false)}
       />
 
+      <div className="flex min-h-dvh flex-1">
+        {/* ── Sidebar: tablets & desktops ── */}
+        <aside
+          aria-label="Dhikrly"
+          className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface md:flex"
+        >
+          <header className="desktop-drag-header flex h-16 items-center px-5 [.desktop-app_&]:pl-20">
+            <Link href="/today" className="no-underline" aria-label="Dhikrly, Today">
+              <Brand />
       {/* ── Responsive Header (Visible on Tablets & Desktops: md:flex) ── */}
       <header
         className={`desktop-drag-header hidden md:sticky md:top-0 md:z-40 md:flex md:h-14 md:items-center md:border-b md:backdrop-blur-md ${surface} transition-colors`}
@@ -495,21 +605,32 @@ export default function AppShell({
             >
               <UserRound className="h-3.5 w-3.5 group-hover:scale-110 transition-transform duration-200" aria-hidden="true" />
             </Link>
-
+          </header>
+          <div className="px-3">
             <button
               type="button"
-              className={`flex min-h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border px-2.5 text-xs font-medium cursor-pointer btn-interactive group ${muted}`}
-              onClick={onToggleDark}
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => setShowCommandPalette(true)}
+              className="flex min-h-10 w-full items-center gap-2.5 rounded-xl border border-border bg-canvas px-3 text-sm text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {dark ? (
-                <Sun className="h-3.5 w-3.5 group-hover:rotate-45 transition-transform duration-300" aria-hidden="true" />
-              ) : (
-                <Moon className="h-3.5 w-3.5 group-hover:-rotate-12 transition-transform duration-300" aria-hidden="true" />
-              )}
+              <SanctuaryIcon glyph="search" size={18} />
+              <span className="flex-1 text-left">Search</span>
+              <kbd className="rounded-md border border-border px-1.5 tabular-nums text-[11px]">⌘K</kbd>
             </button>
           </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-2">
+            <SidebarGroups active={active} />
+          </div>
+          <div className="space-y-2 border-t border-border p-3">
+            <SidebarNextPrayer />
+            <div className="flex gap-2">
+              <IconLink href="/settings" glyph="settings" label="Settings & themes" current={active === 'settings'} />
+              <IconLink href="/download" glyph="download" label="Apps & offline" current={active === 'download'} />
+              <button
+                type="button"
+                onClick={onToggleDark}
+                aria-label={dark ? 'Use light appearance' : 'Use dark appearance'}
+                title={dark ? 'Light appearance' : 'Dark appearance'}
+                className="grid h-11 flex-1 place-items-center rounded-xl border border-border text-icon transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         </div>
       </header>
 
@@ -534,175 +655,101 @@ export default function AppShell({
                 aria-label="Download app & install PWA"
                 title="Get App"
               >
-                <Smartphone className="h-3.5 w-3.5 text-primary" />
-              </Link>
-
-              {/* Quick Search in Mobile Header */}
-              <button
-                type="button"
-                onClick={() => setShowCommandPalette(true)}
-                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink shadow-2xs cursor-pointer"
-                aria-label="Open search command palette"
-                title="Search"
-              >
-                <Search className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                className="grid h-8 w-8 place-items-center rounded-full border border-border bg-surface text-ink shadow-2xs cursor-pointer"
-                onClick={onToggleDark}
-                aria-label={
-                  dark ? 'Use light appearance' : 'Use dark appearance'
-                }
-                title={dark ? 'Use light appearance' : 'Use dark appearance'}
-              >
-                {dark ? (
-                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
+                <SanctuaryIcon glyph={dark ? 'sunrise' : 'moon'} size={20} />
               </button>
             </div>
           </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* ── Phone header: menu · section title · search ── */}
+          <header className="sticky top-0 z-30 border-b border-border bg-canvas/95 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
+            <div className="flex h-11 items-center justify-between gap-3">
+              <button
+                ref={menuButtonRef}
+                type="button"
+                onClick={() => setLauncherOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={launcherOpen}
+                aria-controls="dhikrly-drawer"
+                className="grid h-11 w-11 place-items-center rounded-[14px] border border-border bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <SanctuaryIcon glyph="menu" size={22} />
+              </button>
+              <p className="truncate text-[15px] font-bold text-ink">{sectionLabel(active)}</p>
+              <button
+                type="button"
+                onClick={() => setShowCommandPalette(true)}
+                aria-label="Search Dhikrly"
+                className="grid h-11 w-11 place-items-center rounded-[14px] border border-border bg-surface text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <SanctuaryIcon glyph="search" size={22} />
+              </button>
+            </div>
+          </header>
+
+          <main className="page-enter min-h-dvh min-w-0 max-w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
+            {children}
+          </main>
         </div>
+      </div>
 
-        {children}
-      </main>
-
-      {/* ── Mobile Floating Bottom Capsule Dock (Screens < 768px: md:hidden) ── */}
+      {/* ── Phone tab bar ── */}
       <nav
-        className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm grid grid-cols-5 gap-1 rounded-full border border-border/80 bg-surface/95 p-1.5 shadow-xl backdrop-blur-xl md:hidden"
-        aria-label="Main mobile navigation"
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 md:hidden"
       >
-        {mainNavItems.map((item) => {
-          const isCurrent =
-            active === item.section ||
-            (item.section === 'adhkar' && active === 'adhkaar');
+        {TAB_ITEMS.map((item) => {
+          const current = isActiveItem(item, active);
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={isCurrent ? 'page' : undefined}
-              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium no-underline transition-all ${
-                isCurrent
-                  ? 'bg-primary text-white shadow-xs font-semibold'
-                  : 'text-muted hover:text-ink hover:bg-surface-hover/80'
+              aria-current={current ? 'page' : undefined}
+              className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                current ? 'font-bold text-ink' : 'font-semibold text-muted'
               }`}
             >
-              <item.Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{item.label}</span>
+              <span
+                className={`grid h-[30px] w-[52px] place-items-center rounded-full ${
+                  current ? 'bg-mint text-mint-ink' : ''
+                }`}
+              >
+                <SanctuaryIcon glyph={item.glyph} size={22} />
+              </span>
+              {item.label}
             </Link>
           );
         })}
-
-        {/* More Button */}
         <button
           type="button"
-          onClick={() => setShowMoreMenu(true)}
-          className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-all cursor-pointer ${
-            isDropdownActive
-              ? 'bg-primary text-white shadow-xs font-semibold'
-              : 'text-muted hover:text-ink hover:bg-surface-hover/80'
+          onClick={() => setLauncherOpen(true)}
+          aria-expanded={launcherOpen}
+          aria-controls="dhikrly-drawer"
+          className={`flex min-h-11 flex-col items-center justify-center gap-0.5 text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            moreActive ? 'font-bold text-ink' : 'font-semibold text-muted'
           }`}
-          aria-expanded={showMoreMenu}
-          aria-label="More Dhikrly pages"
         >
-          <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
-          <span>More</span>
+          <span
+            className={`grid h-[30px] w-[52px] place-items-center rounded-full ${
+              moreActive ? 'bg-mint text-mint-ink' : ''
+            }`}
+          >
+            <SanctuaryIcon glyph="menu" size={22} />
+          </span>
+          More
         </button>
       </nav>
 
-      {/* ── Mobile Bottom Sheet Drawer ── */}
-      {showMoreMenu && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 backdrop-blur-xs md:hidden">
-          <div
-            className="fixed inset-0"
-            onClick={() => setShowMoreMenu(false)}
-            aria-hidden="true"
-          />
-          <div className="relative z-10 max-h-[85dvh] overflow-y-auto rounded-t-[28px] border-t border-border bg-surface p-5 shadow-2xl">
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-extrabold text-[var(--app-ink)] font-display">
-                  Explore Dhikrly
-                </h3>
-                <p className="text-xs text-[var(--app-muted)]">
-                  All daily tools for your deen
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowMoreMenu(false)}
-                className="grid h-8 w-8 place-items-center rounded-full border border-border text-muted hover:text-ink cursor-pointer"
-                aria-label="Close menu"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <LauncherSheet
+        open={launcherOpen}
+        active={active}
+        dark={dark}
+        onToggleDark={onToggleDark}
+        onClose={closeLauncher}
+      />
 
-            <div className="space-y-4">
-              {HUB_CATEGORIES.map((cat) => (
-                <div key={cat.title}>
-                  <h4 className="mb-2 text-[10px] font-extrabold uppercase tracking-wider text-muted">
-                    {cat.title}
-                  </h4>
-                  <div className="grid gap-2">
-                    {cat.items.map((item) => {
-                      const isCurrent =
-                        active === item.section ||
-                        (item.section === 'ramadan' && active === 'ramadhan') ||
-                        (item.section === 'adhkar' && active === 'adhkaar');
-
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setShowMoreMenu(false)}
-                          className={`flex items-center gap-3 rounded-2xl border p-3 no-underline transition-all ${
-                            isCurrent
-                              ? 'border-primary/40 bg-primary/10 text-primary font-medium'
-                              : 'border-border bg-surface hover:bg-surface-hover text-ink'
-                          }`}
-                        >
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface-hover text-muted border border-border/60">
-                            <item.Icon className="h-4 w-4" />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <span className="block text-xs font-bold text-ink">
-                              {item.label}
-                            </span>
-                            <span className="block text-[10px] text-muted truncate">
-                              {item.desc}
-                            </span>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5 pt-3 border-t border-border">
-              <a
-                href="https://buymeacoffee.com/nazrulislambhat"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full rounded-full py-2.5 px-4 text-xs font-semibold text-ink border border-border hover:bg-surface-hover transition-colors no-underline"
-              >
-                <Coffee className="h-4 w-4 text-muted" />
-                <span>Support Dhikrly</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {showProModal && (
-        <DhikrlyProModal dark={dark} onClose={() => setShowProModal(false)} />
-      )}
+      <OfflinePackPrompt />
     </div>
   );
 }

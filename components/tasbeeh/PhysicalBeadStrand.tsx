@@ -483,7 +483,7 @@ export default function PhysicalBeadStrand({
             <text
               textAnchor="middle"
               dy="3"
-              className="text-[8px] font-extrabold uppercase tracking-widest fill-muted select-none"
+              className="text-[8px] font-bold uppercase tracking-widest fill-muted select-none"
             >
               {isDragging ? 'Drop' : 'Pull'}
             </text>
@@ -655,7 +655,7 @@ export default function PhysicalBeadStrand({
         {/* Pulse hint on right vertical pull track */}
         {!hasInteracted && count === 0 && (
           <div className="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 pointer-events-none animate-pulse">
-            <span className="text-[8px] font-extrabold uppercase tracking-widest text-muted">Pull</span>
+            <span className="text-[8px] font-bold uppercase tracking-widest text-muted">Pull</span>
             <div className="w-1 h-6 rounded-full bg-primary/40 relative overflow-hidden">
               <div className="w-full h-1/2 bg-primary rounded-full animate-bounce" />
             </div>

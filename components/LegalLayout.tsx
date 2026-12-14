@@ -47,6 +47,12 @@ export default function LegalLayout({
             className="flex items-center gap-3 text-primary transition-opacity hover:opacity-80"
             aria-label="Dhikrly home"
           >
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-lg font-bold text-white shadow-xs" aria-hidden="true">
+              ذ
+            </span>
+            <span>
+              <span className="block text-lg font-bold tracking-tight text-[var(--app-ink)]">Dhikrly</span>
+              <span className="hidden sm:block -mt-0.5 text-[10px] text-[var(--app-muted)]">A little, every day</span>
             <BrandLogo size="md" />
             <span className="hidden sm:block text-[10px] font-medium text-[var(--app-muted)] border-l border-[var(--app-line)] pl-3">
               A little, every day
@@ -76,13 +82,13 @@ export default function LegalLayout({
       {/* Centered Editorial Header */}
       <header className="border-b border-[var(--app-line)] bg-[var(--app-surface)] py-12 sm:py-16 text-center">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-4">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-bold text-primary tracking-wide">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#DDB771]" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>LEGAL, PRIVACY & COMPLIANCE</span>
           </div>
           <ScrollRevealText
             as="h1"
-            className="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-ink"
+            className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl"
           >
             {title}
           </ScrollRevealText>
@@ -98,7 +104,7 @@ export default function LegalLayout({
       {/* Unified Document Content Card matching Home & App Width */}
       <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-8 sm:py-12">
         <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 sm:p-10 lg:p-12 shadow-xs">
-          <article className="w-full max-w-none [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-[var(--app-line)] [&_h2]:pb-2 [&_h2]:font-serif [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:font-normal [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-serif [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-normal [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.8] [&_p]:text-[var(--app-muted)] [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-sm sm:[&_ul_li]:text-base [&_ul_li]:leading-[1.8] [&_ul_li]:text-[var(--app-muted)] [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80">
+          <article className="w-full max-w-none [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-[var(--app-line)] [&_h2]:pb-2 [&_h2]:font-display [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:font-normal [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-normal [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.8] [&_p]:text-[var(--app-muted)] [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-sm sm:[&_ul_li]:text-base [&_ul_li]:leading-[1.8] [&_ul_li]:text-[var(--app-muted)] [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80">
             {children}
           </article>
         </div>

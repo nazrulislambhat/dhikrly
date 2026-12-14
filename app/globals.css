@@ -30,6 +30,19 @@
   --color-link-subtle: var(--app-link-subtle);
   --color-link-fg: var(--app-link-fg);
 
+  /* ── Sanctuary redesign tokens (tiles, bento widgets, dial cards) ── */
+  --color-deep: var(--app-deep);
+  --color-deep-raised: var(--app-deep-raised);
+  --color-deep-fg: var(--app-deep-fg);
+  --color-deep-muted: var(--app-deep-muted);
+  --color-deep-line: var(--app-deep-line);
+  --color-gold: var(--app-gold);
+  --color-gold-soft: var(--app-gold-soft);
+  --color-gold-ink: var(--app-gold-ink);
+  --color-mint: var(--app-mint);
+  --color-mint-ink: var(--app-mint-ink);
+  --color-icon: var(--app-icon);
+
   /* Unified Aliases (High-contrast mappings guarantee existing components never break or lose contrast) */
   --color-dhikr-50: var(--scale-green-50);
   --color-dhikr-100: var(--scale-green-100);
@@ -268,6 +281,18 @@
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: #DDB771;
+
+    /* Sanctuary redesign tokens — every text pair below meets WCAG AA (≥4.5:1) */
+    --app-deep: #073B3A;          /* hero tiles, dial + Qibla cards */
+    --app-deep-raised: #0B4E4D;   /* chips inside deep cards */
+    --app-deep-fg: #FFFFFF;       /* 11.9:1 on --app-deep */
+    --app-deep-muted: #B5D3C8;    /* 7.6:1 on --app-deep */
+    --app-deep-line: #2C6461;
+    --app-gold-soft: #F6EBD3;     /* tasbīḥ + sunnah widgets */
+    --app-gold-ink: #5A4111;      /* 8.4:1 on --app-gold-soft */
+    --app-mint: #E6F5EE;
+    --app-mint-ink: #07513B;      /* 8.2:1 on --app-mint */
+    --app-icon: #0B6E4F;          /* line icons on light surfaces (≥3:1) */
   }
 
   html.dark {
@@ -342,6 +367,17 @@
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
     --app-gold: #DDB771;
+
+    --app-deep: #062F2E;
+    --app-deep-raised: #0B4E4D;
+    --app-deep-fg: #F2F8EE;
+    --app-deep-muted: #A9C9BE;
+    --app-deep-line: #1E5552;
+    --app-gold-soft: rgba(221, 183, 113, 0.16);
+    --app-gold-ink: #EBD3A4;
+    --app-mint: rgba(11, 110, 79, 0.24);
+    --app-mint-ink: #C9EBD9;
+    --app-icon: #6BBF59;          /* Apple Sage: ≥3:1 on dark pine surfaces */
     color-scheme: dark;
   }
 
@@ -996,3 +1032,113 @@ html.dark .hover-lift:hover {
   }
 }
 
+
+/* ─────────────────────────────────────────────────────────────
+   Sanctuary motion
+   Pages rise in, their sections follow a beat apart; sheets slide
+   up; menus unfold. Short, eased, and off for reduced motion.
+───────────────────────────────────────────────────────────── */
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-page: 320ms;
+  --motion-step: 45ms;
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-only {
+  from { opacity: 0; }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Each page: the container fades in, then its first sections rise in.
+   Fill mode is "backwards", never "both": an element that keeps a transform
+   animation applied becomes the containing block for position:fixed children,
+   which would trap full-screen dialogs inside the page. The container itself
+   only animates opacity for the same reason. */
+.page-enter > * {
+  animation: fade-only 240ms ease-out backwards;
+}
+.page-enter > * > * {
+  animation: page-in var(--motion-page) var(--motion-ease) backwards;
+  animation-delay: calc(var(--i, 8) * var(--motion-step));
+}
+.page-enter > * > :nth-child(1) { --i: 1; }
+.page-enter > * > :nth-child(2) { --i: 2; }
+.page-enter > * > :nth-child(3) { --i: 3; }
+.page-enter > * > :nth-child(4) { --i: 4; }
+.page-enter > * > :nth-child(5) { --i: 5; }
+.page-enter > * > :nth-child(6) { --i: 6; }
+.page-enter > * > :nth-child(7) { --i: 7; }
+
+/* Tiles inside a grid follow one another (Today's tools, menu tiles). */
+.stagger > * {
+  animation: pop-in 260ms var(--motion-ease) backwards;
+}
+.stagger > :nth-child(1) { animation-delay: 60ms; }
+.stagger > :nth-child(2) { animation-delay: 90ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 150ms; }
+.stagger > :nth-child(5) { animation-delay: 180ms; }
+.stagger > :nth-child(6) { animation-delay: 210ms; }
+.stagger > :nth-child(7) { animation-delay: 240ms; }
+.stagger > :nth-child(n + 8) { animation-delay: 270ms; }
+
+.motion-sheet {
+  animation: sheet-up 340ms var(--motion-ease) both;
+}
+@media (min-width: 768px) {
+  .motion-sheet { animation-name: pop-in; animation-duration: 240ms; }
+}
+.motion-backdrop {
+  animation: backdrop-in 240ms ease-out both;
+}
+.motion-unfold {
+  animation: unfold 200ms var(--motion-ease) backwards;
+}
+
+/* The "animate-in" helpers the dialogs already use (fade / zoom / slide). */
+.animate-in {
+  animation: enter var(--tw-duration, 200ms) var(--motion-ease) backwards;
+  --enter-opacity: 1;
+  --enter-scale: 1;
+  --enter-y: 0;
+}
+.animate-in.fade-in { --enter-opacity: 0; }
+.animate-in.zoom-in-95 { --enter-scale: 0.95; }
+.animate-in.slide-in-from-bottom-2 { --enter-y: 0.5rem; }
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity);
+    transform: translateY(var(--enter-y)) scale(var(--enter-scale));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter > *,
+  .page-enter > * > *,
+  .stagger > *,
+  .motion-sheet,
+  .motion-backdrop,
+  .motion-unfold,
+  .animate-in {
+    animation: none !important;
+  }
+}

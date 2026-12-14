@@ -355,10 +355,10 @@ export default function LocalMasjidModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="local-masjid-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm  animate-in fade-in duration-200"
     >
       <div
-        className={`relative flex max-h-[92vh] w-full max-w-2xl flex-col rounded-3xl border shadow-2xl overflow-hidden ${bgModal}`}
+        className={`relative flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden ${bgModal}`}
       >
         {/* ── Modal Header ── */}
         <div className="flex items-start justify-between border-b px-5 py-4 sm:px-6 sm:py-5 border-inherit">
@@ -372,7 +372,7 @@ export default function LocalMasjidModal({
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="local-masjid-title" className="font-serif text-lg font-bold sm:text-xl">
+                <h2 id="local-masjid-title" className="font-display text-lg font-bold sm:text-xl">
                   Local Masjid Timings & Azaan Alerts
                 </h2>
                 <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
@@ -655,7 +655,7 @@ export default function LocalMasjidModal({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3 border-inherit">
                       <div className="flex items-center gap-2">
-                        <span className="font-serif text-sm font-bold">
+                        <span className="font-display text-sm font-bold">
                           {prayer === 'dhuhr' ? 'Dhuhr / Jumu‘ah' : PRAYER_LABELS[prayer].en}
                         </span>
                         <span className="font-arabic text-xs opacity-60" dir="rtl">
@@ -785,7 +785,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={onClose}
-              className={`rounded-[4px] border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
+              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
                 dark ? 'border-white/10 hover:bg-white/5 text-stone-300' : 'border-stone-200 hover:bg-stone-50 text-stone-700'
               }`}
             >
@@ -794,7 +794,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Check className="h-4 w-4" />
               <span>Save & Sync</span>

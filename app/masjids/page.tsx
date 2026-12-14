@@ -29,6 +29,7 @@ import { getDayLog, getSalahSettings, saveDayLog, saveSalahSettings } from '@/li
 import { getTodayKey } from '@/lib/dates';
 import type { PrayerName, SalahLocation } from '@/types/salah';
 import { playCheck } from '@/lib/sounds';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 interface Masjid {
   id: string;
@@ -483,26 +484,12 @@ export default function MasjidsPage() {
     <AppShell active="masjids" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Landmark className="h-3.5 w-3.5" />
-              <span>COMMUNITY MOSQUE FINDER</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)] font-serif">
-              Nearby Masjids
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--app-muted)] max-w-xl">
-              Locate nearby houses of Allah, calculate walking and driving distances, view facilities, and join congregation (Jamā‘ah).
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
-            <button
+        <PageHeader glyph="masjid" eyebrow="Community" title="Masjids near you" description="Find nearby masjids, their distance and facilities, and save your local jamāʿah times.">
+<button
               type="button"
               onClick={detectExactLocation}
               disabled={loading || locatingGps}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold shadow-sm transition-all disabled:opacity-60 ${
+              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold shadow-sm transition-all disabled:opacity-60 ${
                 isLiveGPS
                   ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-emerald-500/20'
                   : 'bg-emerald-800 text-white dark:bg-emerald-500 dark:text-emerald-950 hover:opacity-90 active:scale-95'
@@ -526,8 +513,7 @@ export default function MasjidsPage() {
               <Compass className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>{location?.city ? `${location.city}` : 'Change City'}</span>
             </button>
-          </div>
-        </header>
+</PageHeader>
 
         {/* Quick City Presets Strip */}
         <div className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1.5 max-w-full text-xs">
@@ -589,7 +575,7 @@ export default function MasjidsPage() {
             <div className="flex items-start gap-2.5">
               <LocateFixed className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                <p className="font-bold text-amber-950 dark:text-amber-200">
                   Showing mosques near approximate city center ({location.city})
                 </p>
                 <p className="text-amber-800/80 dark:text-amber-300/80 mt-0.5 text-[11px]">
@@ -617,7 +603,7 @@ export default function MasjidsPage() {
                 <Check className="h-4 w-4" />
               </span>
               <div>
-                <p className="font-extrabold">{loggedStatusToast.text}</p>
+                <p className="font-bold">{loggedStatusToast.text}</p>
                 <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">At {loggedStatusToast.masjidName}</p>
               </div>
             </div>
@@ -647,7 +633,7 @@ export default function MasjidsPage() {
                 />
 
                 {/* Cardinal Heading Markers on Rim */}
-                <span className="absolute top-1.5 left-1/2 -translate-x-1/2 text-[10px] font-black text-emerald-700 dark:text-emerald-300">
+                <span className="absolute top-1.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                   N
                 </span>
                 <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-stone-400">
@@ -708,7 +694,7 @@ export default function MasjidsPage() {
                 {selectedRadarMasjid && (
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-900 dark:text-amber-200 shadow-xs">
                     <span className="truncate max-w-[150px]">{selectedRadarMasjid.name}</span>
-                    <span className="text-emerald-700 dark:text-emerald-300 font-mono">
+                    <span className="text-emerald-700 dark:text-emerald-300 tabular-nums">
                       {selectedRadarMasjid.distance}km
                     </span>
                     <button
@@ -749,7 +735,7 @@ export default function MasjidsPage() {
 
                 {/* Radius Selector */}
                 <div className="flex items-center gap-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1 shadow-xs shrink-0">
-                  <span className="text-[10px] font-extrabold text-[var(--app-muted)] uppercase px-2 hidden sm:inline">
+                  <span className="text-[10px] font-bold text-[var(--app-muted)] uppercase px-2 hidden sm:inline">
                     Range
                   </span>
                   {[1, 3, 5, 10, 25].map((r) => (
@@ -967,7 +953,7 @@ export default function MasjidsPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-extrabold text-[var(--app-ink)] break-words">
+                        <h3 className="text-base font-bold text-[var(--app-ink)] break-words">
                           {masjid.name}
                         </h3>
                         {masjid.nameAr && (
@@ -1086,7 +1072,7 @@ export default function MasjidsPage() {
               <Users className="h-5 w-5" />
             </span>
             <div className="space-y-1 text-xs">
-              <h4 className="font-extrabold text-[var(--app-ink)] text-sm">
+              <h4 className="font-bold text-[var(--app-ink)] text-sm">
                 The Virtue of Walking to the Masjid & Jamā‘ah
               </h4>
               <p className="text-[var(--app-muted)] leading-relaxed">
@@ -1103,10 +1089,10 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="jamah-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 overflow-y-auto backdrop-blur-sm bg-deep/60 animate-in fade-in duration-200"
         >
           <div
-            className={`relative w-full max-w-md rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 ${
+            className={`relative w-full max-w-md rounded-t-3xl sm:rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 ${
               dark
                 ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
                 : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
@@ -1114,7 +1100,7 @@ export default function MasjidsPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase">
                   <Users className="h-3 w-3" /> Jamā‘ah Prayer Log
                 </span>
                 <h3 id="jamah-dialog-title" className="text-base sm:text-lg font-bold text-[var(--app-ink)] mt-1">
@@ -1155,9 +1141,9 @@ export default function MasjidsPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-extrabold">{p.label}</span>
+                      <span className="font-bold">{p.label}</span>
                       {isCurrent && (
-                        <span className="rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] px-2 py-0.5 font-black uppercase">
+                        <span className="rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] px-2 py-0.5 font-bold uppercase">
                           Current Prayer
                         </span>
                       )}
@@ -1188,7 +1174,7 @@ export default function MasjidsPage() {
               <button
                 type="button"
                 onClick={handleConfirmJamahLog}
-                className="flex-1 rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 py-2.5 text-xs font-extrabold shadow-md hover:brightness-110 active:scale-95 transition-all text-center"
+                className="flex-1 rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 py-2.5 text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition-all text-center"
               >
                 Save Jamā‘ah (+27x)
               </button>
@@ -1203,10 +1189,10 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="city-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 overflow-y-auto backdrop-blur-sm bg-deep/60 animate-in fade-in duration-200"
         >
           <div
-            className={`relative w-full max-w-lg rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col ${
+            className={`relative w-full max-w-lg rounded-t-3xl sm:rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[92dvh] flex flex-col ${
               dark
                 ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
                 : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
@@ -1214,7 +1200,7 @@ export default function MasjidsPage() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300 uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 uppercase">
                   <Compass className="h-3 w-3" /> Location Switcher
                 </span>
                 <h3 id="city-dialog-title" className="text-base sm:text-lg font-bold text-[var(--app-ink)] mt-1">
@@ -1265,7 +1251,7 @@ export default function MasjidsPage() {
                     className="w-full text-left rounded-xl p-2 text-xs font-semibold hover:bg-emerald-500/10 flex items-center justify-between"
                   >
                     <span>{res.city}, {res.country}</span>
-                    <span className="text-[10px] text-[var(--app-muted)] font-mono">{res.lat.toFixed(2)}°, {res.lng.toFixed(2)}°</span>
+                    <span className="text-[10px] text-[var(--app-muted)] tabular-nums">{res.lat.toFixed(2)}°, {res.lng.toFixed(2)}°</span>
                   </button>
                 ))}
               </div>

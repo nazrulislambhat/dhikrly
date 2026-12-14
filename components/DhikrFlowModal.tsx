@@ -266,7 +266,7 @@ export default function DhikrFlowModal({
                 <Heart className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <h2 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-primary truncate">
+                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-primary truncate">
                   Khushū‘ Recitation Flow
                 </h2>
                 <p className="text-[11px] text-muted truncate">
@@ -352,12 +352,12 @@ export default function DhikrFlowModal({
             <div className="my-auto flex flex-col items-center justify-center text-center py-10 px-4 animate-in zoom-in-95 duration-300">
               <div className="relative mb-4 grid h-20 w-20 place-items-center rounded-3xl bg-primary-light border-2 border-primary/30 text-primary shadow-xl">
                 <CheckCircle2 className="h-10 w-10 animate-bounce" />
-                <span className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-link text-white text-xs font-black shadow-md">
+                <span className="absolute -top-1 -right-1 grid h-6 w-6 place-items-center rounded-full bg-link text-white text-xs font-bold shadow-md">
                   ★
                 </span>
               </div>
 
-              <h3 className="font-editorial text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                 Māshā’Allāh! Routine Completed
               </h3>
 
@@ -388,7 +388,7 @@ export default function DhikrFlowModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-2.5 text-xs font-extrabold text-white shadow-md hover:bg-primary-hover transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-primary-hover transition-all cursor-pointer"
                 >
                   <span>Return to Adhkār</span>
                   <ArrowRight className="h-4 w-4" />
@@ -400,7 +400,7 @@ export default function DhikrFlowModal({
             <div className="flex flex-col items-center max-w-3xl mx-auto w-full">
               {/* Category & Tags Strip */}
               <div className="flex flex-wrap items-center justify-center gap-2 mb-4">
-                <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider bg-primary-light text-primary border border-primary/20">
+                <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider bg-primary-light text-primary border border-primary/20">
                   {currentDua.category === 'quran' ? "Qur'ān" : 'Athkār'}
                 </span>
                 {currentDua.session.map((s) => (
@@ -419,7 +419,7 @@ export default function DhikrFlowModal({
               </div>
 
               {/* Title & Reference */}
-              <h1 className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-center text-ink">
+              <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-center text-ink">
                 {currentDua.title}
               </h1>
 
@@ -534,7 +534,7 @@ export default function DhikrFlowModal({
                 </svg>
 
                 <div className="text-center z-10 select-none">
-                  <span className="block font-editorial text-2xl sm:text-3xl font-extrabold text-primary leading-none">
+                  <span className="block font-display text-2xl sm:text-3xl font-bold text-primary leading-none">
                     {tapCount}
                   </span>
                   <span className="block text-[10px] font-bold text-muted uppercase tracking-widest mt-0.5">
@@ -575,7 +575,7 @@ export default function DhikrFlowModal({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-4 py-2 text-xs font-extrabold text-white shadow-md hover:bg-primary-hover transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-md hover:bg-primary-hover transition-all cursor-pointer"
               title="Next Remembrance (→)"
             >
               <span className="hidden sm:inline">

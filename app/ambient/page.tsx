@@ -38,6 +38,7 @@ import {
   type AmbientTrackConfig,
   type AmbientTrackId,
 } from '@/lib/ambientAudio';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 const ICON_MAP = {
   CloudRain,
@@ -308,21 +309,8 @@ export default function AmbientPage() {
     <AppShell active="ambient" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Headphones className="h-3.5 w-3.5" />
-              <span>ISLAMIC AMBIENT SOUNDSCAPES</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Ambient & Dhikr Focus
-            </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Calming acoustic soundscapes synthesized in real-time. Designed for deep Khushū‘, Qur’an recitation, Tahajjud, and tranquil contemplation.
-            </p>
-          </div>
-
-          {/* Arabic Ayah */}
+        <PageHeader glyph="moon" eyebrow="Heart & growth" title="Ambient & focus" description="Calm soundscapes for Qurʾan, tahajjud and quiet reflection.">
+{/* Arabic Ayah */}
           <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-4 text-right">
             <p className="text-lg font-bold text-emerald-900 dark:text-emerald-200" dir="rtl" lang="ar">
               أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
@@ -331,7 +319,7 @@ export default function AmbientPage() {
               “Unquestionably, by the remembrance of Allah hearts are assured.” (13:28)
             </p>
           </div>
-        </header>
+</PageHeader>
 
         {/* Master Audio Control & Visualizer Hero */}
         <section className={`${cardClass} mb-8 p-6 relative overflow-hidden`}>
@@ -407,7 +395,7 @@ export default function AmbientPage() {
         {/* Atmosphere Presets */}
         <section className="mb-8">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--app-ink)]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--app-ink)]">
               Curated Atmosphere Presets
             </h2>
             <span className="text-xs text-[var(--app-muted)]">Instant multi-track balance</span>
@@ -451,7 +439,7 @@ export default function AmbientPage() {
         {/* Multi-track Soundboard */}
         <section className="mb-8">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--app-ink)]">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--app-ink)]">
               Individual Sound Generators
             </h2>
             <button
@@ -586,7 +574,7 @@ export default function AmbientPage() {
                 }`}
               />
               <div
-                className={`grid h-36 w-36 place-items-center rounded-full border-2 border-emerald-500/40 bg-gradient-to-tr from-emerald-600 to-teal-500 text-white shadow-xl transition-all duration-1000 ${
+                className={`grid h-36 w-36 place-items-center rounded-full border-2 border-emerald-500/40 bg-primary text-white shadow-xl transition-all duration-1000 ${
                   breathPhase === 'inhale'
                     ? 'scale-105 shadow-emerald-500/50'
                     : breathPhase === 'hold'
@@ -600,7 +588,7 @@ export default function AmbientPage() {
                     {breathPhase === 'hold' && 'Hold'}
                     {breathPhase === 'exhale' && 'Exhale'}
                   </span>
-                  <span className="block text-base font-extrabold mt-0.5">
+                  <span className="block text-base font-bold mt-0.5">
                     {breathPhase === 'inhale' && 'سُبْحَانَ اللَّهِ'}
                     {breathPhase === 'hold' && 'الْحَمْدُ لِلَّهِ'}
                     {breathPhase === 'exhale' && 'اللَّهُ أَكْبَرُ'}
@@ -630,7 +618,7 @@ export default function AmbientPage() {
               {/* Active countdown display */}
               {timerRemaining !== null ? (
                 <div className="my-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5 text-center">
-                  <span className="text-3xl font-extrabold tracking-tight text-emerald-900 dark:text-emerald-200">
+                  <span className="text-3xl font-bold tracking-tight text-emerald-900 dark:text-emerald-200">
                     {formatTimer(timerRemaining)}
                   </span>
                   <span className="block text-xs text-[var(--app-muted)] mt-1">

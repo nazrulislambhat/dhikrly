@@ -41,17 +41,17 @@ export default function DhikrlyProModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="donations-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-5 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 overflow-y-auto  bg-deep/60 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className={`relative w-full max-w-2xl max-h-[94vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden min-w-0 ${
+        className={`relative w-full max-w-2xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden min-w-0 ${
           dark
             ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
             : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
         }`}
       >
         {/* Top Decorative Banner */}
-        <div className="relative bg-gradient-to-r from-emerald-950 via-[#133c30] to-emerald-900 px-4 py-5 sm:px-8 sm:py-7 text-white overflow-hidden shrink-0">
+        <div className="relative bg-deep px-4 py-5 sm:px-8 sm:py-7 text-white overflow-hidden shrink-0">
           <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-amber-400/15 blur-2xl pointer-events-none" />
 
@@ -66,7 +66,7 @@ export default function DhikrlyProModal({
           </button>
 
           <div className="flex items-center gap-2 mb-2 pr-8 sm:pr-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/20 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-amber-200">
               <Heart className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-300 shrink-0" />
               <span>We Work On Donations · 100% Free Waqf</span>
             </span>
@@ -74,7 +74,7 @@ export default function DhikrlyProModal({
 
           <h2
             id="donations-modal-title"
-            className="font-serif text-xl sm:text-3xl font-extrabold tracking-tight text-emerald-100 break-words pr-8 sm:pr-0"
+            className="font-display text-xl sm:text-3xl font-bold tracking-tight text-emerald-100 break-words pr-8 sm:pr-0"
           >
             We Work On Donations
           </h2>
@@ -93,10 +93,10 @@ export default function DhikrlyProModal({
               </span>
               <div className="flex-1 space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-extrabold text-amber-950 dark:text-amber-200 text-sm">
+                  <span className="font-bold text-amber-950 dark:text-amber-200 text-sm">
                     We Are Paying Out of Pocket for Everything
                   </span>
-                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                  <span className="rounded-full bg-amber-500/25 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
                     Community Sustained
                   </span>
                 </div>
@@ -126,7 +126,7 @@ export default function DhikrlyProModal({
                 href="https://buymeacoffee.com/nazrulislambhat"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/50 bg-[#FFDD00] hover:bg-[#ffe533] px-5 py-2.5 text-xs font-black text-stone-950 shadow-md transition-all active:scale-95 no-underline cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-amber-500/50 bg-[#FFDD00] hover:bg-[#ffe533] px-5 py-2.5 text-xs font-bold text-stone-950 shadow-md transition-all active:scale-95 no-underline cursor-pointer"
               >
                 <Coffee className="h-4 w-4 text-stone-900 shrink-0" />
                 <span>Support via Buy Me a Coffee</span>
@@ -271,7 +271,7 @@ export default function DhikrlyProModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-2.5 text-xs font-extrabold text-white shadow-md hover:brightness-110 active:scale-95 transition-all text-center cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-2.5 text-xs font-bold text-white shadow-md hover:brightness-110 active:scale-95 transition-all text-center cursor-pointer"
             >
               <span>Continue to Worship</span>
             </button>

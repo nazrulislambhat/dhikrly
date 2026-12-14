@@ -66,7 +66,7 @@ function CallbackHandler() {
           !
         </div>
         <div>
-          <h2 className="text-base font-extrabold text-ink">Sign in failed</h2>
+          <h2 className="text-base font-bold text-ink">Sign in failed</h2>
           <p className="text-xs text-muted mt-1 leading-relaxed">{error}</p>
         </div>
         <button

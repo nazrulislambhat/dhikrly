@@ -94,7 +94,7 @@ export default function MasjidFinder({ location, dark, onSelectLocalMasjid }: Ma
             <Landmark className="h-5 w-5" />
           </span>
           <div>
-            <h3 className={`font-serif text-base font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
+            <h3 className={`font-display text-base font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
               Masjids near you
             </h3>
             <p className={`mt-0.5 text-xs ${muted}`}>Find a place to pray in congregation</p>

@@ -73,6 +73,8 @@ import { useSync } from '@/hooks/useSync';
 import { loadSalah } from '@/lib/salahStorage';
 import { calculatePrayerTimes, getCurrentAndNextPrayer, formatTime } from '@/lib/prayerTimes';
 import type { SalahSettings } from '@/types/salah';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
+import { btnGold, btnIcon, btnSecondary } from '@/components/sanctuary/ui';
 
 /* ── Static data ── */
 const BASE_DUAS = DUAS_JSON as Dua[];
@@ -497,41 +499,23 @@ export default function DuasTracker() {
           {/* Jumu'ah Mode Banner (Active on Fridays or preview) */}
           <JumuahBanner dark={dark} />
 
-          {/* ── Top Context Bar ── */}
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            {/* Left: Date & Prayer Capsule */}
-            <div className="flex flex-wrap items-center gap-2">
-              <div
-                suppressHydrationWarning
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold backdrop-blur-md whitespace-nowrap ${
-                  dark
-                    ? 'border-white/[0.08] bg-white/[0.04] text-stone-300'
-                    : 'border-stone-200/90 bg-white/90 text-stone-700 shadow-xs'
-                }`}
-              >
-                <span className="text-amber-500 dark:text-amber-400">🌙</span>
-                <span suppressHydrationWarning>{getHijriDate()}</span>
-                <span className="opacity-40">•</span>
-                <span suppressHydrationWarning className="text-[11px] font-medium opacity-80">{getGregorianDate()}</span>
-              </div>
-
+          {/* ── Top context: date, next prayer and quick controls ── */}
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p suppressHydrationWarning className="min-w-0 text-sm text-muted">
+              <span suppressHydrationWarning>{getHijriDate()}</span>
+              <span aria-hidden="true"> · </span>
+              <span suppressHydrationWarning>{getGregorianDate()}</span>
               {nextPrayerInfo && (
-                <Link
-                  href="/salah"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold no-underline transition-all hover:scale-105 whitespace-nowrap shrink-0 ${
-                    dark
-                      ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
-                      : 'border-emerald-600/20 bg-emerald-50 text-emerald-800'
-                  }`}
-                >
-                  <Clock3 className="h-3 w-3" />
-                  <span>Next: {nextPrayerInfo.name} at {nextPrayerInfo.timeStr}</span>
-                </Link>
+                <>
+                  <span aria-hidden="true"> · </span>
+                  <Link href="/salah" className="font-semibold text-icon no-underline hover:underline">
+                    {nextPrayerInfo.name} at {nextPrayerInfo.timeStr}
+                  </Link>
+                </>
               )}
-            </div>
+            </p>
 
-            {/* Right: Quick Controls (Sound, Reminders, Auth/Sync) */}
-            <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -541,39 +525,24 @@ export default function DuasTracker() {
                     return nextVal;
                   });
                 }}
-                title={soundEnabled ? 'Sound Enabled' : 'Sound Muted'}
-                aria-label={soundEnabled ? 'Sound Enabled' : 'Sound Muted'}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
-                  soundEnabled
-                    ? dark
-                      ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                      : 'border-emerald-600/30 bg-emerald-50 text-emerald-800'
-                    : dark
-                      ? 'border-white/10 bg-white/5 text-stone-400'
-                      : 'border-stone-200 bg-white text-stone-500'
-                }`}
+                aria-pressed={soundEnabled}
+                aria-label={soundEnabled ? 'Mute sounds' : 'Turn sounds on'}
+                title={soundEnabled ? 'Sound on' : 'Sound muted'}
+                className={btnIcon}
               >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{soundEnabled ? 'Sound' : 'Muted'}</span>
+                {soundEnabled ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
               </button>
-
               <button
                 type="button"
                 onClick={() => setActiveModal('notifications')}
-                title="Notification Reminders"
-                aria-label="Notification Reminders"
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
-                  dark
-                    ? 'border-white/10 bg-white/5 text-stone-300 hover:text-white'
-                    : 'border-stone-200 bg-white text-stone-600 hover:text-stone-900 shadow-xs'
-                }`}
+                aria-label="Reminders"
+                title="Reminders"
+                className={btnIcon}
               >
-                <Bell className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Reminders</span>
+                <Bell className="h-[18px] w-[18px]" />
               </button>
-
               {authLoading ? (
-                <div className="h-8 w-24 animate-pulse rounded-[4px] bg-black/10 dark:bg-white/10 shrink-0" />
+                <div className="h-11 w-24 animate-pulse rounded-2xl bg-surface-hover" />
               ) : user ? (
                 <UserMenu
                   user={user}
@@ -587,12 +556,9 @@ export default function DuasTracker() {
                   }}
                 />
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('auth')}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-primary/30 bg-primary px-3 text-xs font-bold text-white transition-all hover:bg-primary-hover shadow-xs active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <span>Sync / Login</span>
+                <button type="button" onClick={() => setActiveModal('auth')} className={btnSecondary}>
+                  <SanctuaryIcon glyph="sync" size={18} className="text-icon" />
+                  <span>Sign in to sync</span>
                 </button>
               )}
             </div>
@@ -601,11 +567,7 @@ export default function DuasTracker() {
           {/* ── Hero Sanctuary Dashboard ── */}
           <div className="mb-8">
             <section
-              className={`relative overflow-hidden rounded-3xl border p-6 sm:p-9 text-white shadow-2xl transition-all ${
-                dark
-                  ? `border-emerald-500/25 bg-gradient-to-br ${timeGreeting.gradient}`
-                  : `border-emerald-800 bg-gradient-to-br ${timeGreeting.gradient}`
-              }`}
+              className="relative overflow-hidden rounded-3xl bg-deep p-6 text-deep-fg shadow-md sm:p-9"
               aria-label="Daily Remembrance Sanctuary"
             >
               {/* Subtle Ambient Brand Symbol Motif */}
@@ -619,17 +581,17 @@ export default function DuasTracker() {
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
                 {/* Left: Inspiring Headline & Context */}
                 <div>
-                  <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
-                    <Sun className="h-3 w-3 text-amber-300" />
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-gold">
+                    <SanctuaryIcon glyph="adhkar" size={16} />
                     <span>{timeGreeting.title}</span>
                   </div>
 
-                  <h1 className="scroll-reveal scroll-delay-1 mt-3 font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+                  <h1 className="mt-2 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
                     Make room for what matters.
                   </h1>
 
                   <p
-                    className="scroll-reveal scroll-delay-2 mt-1 font-quran text-xl sm:text-2xl text-emerald-200/90 font-normal"
+                    className="mt-1 font-quran text-xl text-gold sm:text-2xl"
                     dir="rtl"
                     lang="ar"
                     translate="no"
@@ -637,7 +599,7 @@ export default function DuasTracker() {
                     أَذْكَار يَوْمِيَّة · {timeGreeting.arabic}
                   </p>
 
-                  <p className="scroll-reveal scroll-delay-3 mt-2 text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-md">
+                  <p className="mt-2 max-w-md text-sm leading-relaxed text-deep-muted">
                     {done === total && total > 0
                       ? 'Alḥamdulillāh! All daily remembrances completed today. May Allah accept your devotion and bless your time.'
                       : done > 0
@@ -646,15 +608,15 @@ export default function DuasTracker() {
                   </p>
 
                   {/* Highlights Bar: Streak + Quick Action CTA */}
-                  <div className="animate-text-reveal reveal-delay-4 mt-5 flex flex-wrap items-center gap-2.5">
+                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
                     {/* Primary Khushū‘ Flow Recitation Button */}
                     <button
                       type="button"
                       onClick={() => handleStartFocusFlow()}
-                      className="tap-bounce btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-white px-3.5 py-2 text-xs font-extrabold text-stone-900 shadow-md hover:bg-white/90 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className={btnGold}
                       title="Enter full-screen focused recitation sanctuary"
                     >
-                      <Play className="h-4 w-4 text-emerald-700 shrink-0 fill-current" />
+                      <SanctuaryIcon glyph="play" size={18} />
                       <span>Start Khushū‘ Flow</span>
                     </button>
 
@@ -668,7 +630,7 @@ export default function DuasTracker() {
                         const el = document.getElementById('daily-adhkar');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="tap-bounce btn-interactive group inline-flex items-center gap-1.5 rounded-[4px] border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-deep-line px-4 text-sm font-semibold text-deep-fg transition-colors hover:bg-deep-raised"
                     >
                       <span>
                         {done === total && total > 0
@@ -678,15 +640,15 @@ export default function DuasTracker() {
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 arrow-nudge" />
                     </button>
 
-                    <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-link/30 bg-link-light px-2.5 py-2 text-xs font-bold text-link whitespace-nowrap shrink-0">
-                      <Flame className="h-4 w-4 text-link fill-link/30 shrink-0" />
-                      <span>{streak.current}d Streak</span>
-                      <span className="opacity-60 font-normal text-[10px]">• Best: {streak.best}d</span>
+                    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-deep-raised px-3.5 text-[13px] font-semibold whitespace-nowrap">
+                      <Flame className="h-4 w-4 shrink-0 text-gold" />
+                      <span>{streak.current}-day streak</span>
+                      <span className="text-xs font-normal text-deep-muted">· best {streak.best}d</span>
                     </div>
 
-                    <div className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-emerald-100">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
-                      <span>{done} / {total} Done</span>
+                    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-deep-raised px-3.5 text-[13px] font-semibold whitespace-nowrap">
+                      <SanctuaryIcon glyph="check" size={16} className="text-gold" />
+                      <span>{done} of {total} done</span>
                     </div>
                   </div>
 
@@ -703,18 +665,14 @@ export default function DuasTracker() {
                   >
                     <svg className="absolute inset-0 -rotate-90 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
                       <circle
-                        className="fill-none stroke-white/15 stroke-[7px]"
+                        className="fill-none stroke-[var(--app-deep-line)] stroke-[7px]"
                         cx="50"
                         cy="50"
                         r="42"
                       />
                       <circle
                         suppressHydrationWarning
-                        className={`fill-none stroke-[7px] [stroke-linecap:round] transition-all duration-700 ease-out ${
-                          pct === 100
-                            ? 'stroke-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
-                            : 'stroke-emerald-300'
-                        }`}
+                        className="fill-none stroke-[var(--app-gold)] stroke-[7px] [stroke-linecap:round] transition-all duration-700 ease-out"
                         cx="50"
                         cy="50"
                         r="42"
@@ -725,10 +683,10 @@ export default function DuasTracker() {
                       />
                     </svg>
                     <div className="grid justify-items-center text-center">
-                      <strong suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+                      <strong suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
                         {pct}%
                       </strong>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100/75">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-deep-muted">
                         {pct === 100 ? 'Completed' : 'Today'}
                       </span>
                     </div>
@@ -810,7 +768,7 @@ export default function DuasTracker() {
                     <pillar.Icon className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-extrabold leading-tight">{pillar.title}</div>
+                    <div className="truncate text-xs font-bold leading-tight">{pillar.title}</div>
                     <div className="truncate text-[10px] text-muted mt-0.5">
                       {pillar.desc}
                     </div>
@@ -887,7 +845,7 @@ export default function DuasTracker() {
                     type="button"
                     onClick={handleReset}
                     title="Reset today's checks"
-                    className="inline-flex h-7 items-center gap-1 rounded-[4px] border border-stone-200 dark:border-white/10 px-2 text-[11px] font-semibold text-stone-500 hover:text-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex h-7 items-center gap-1 rounded-xl border border-stone-200 dark:border-white/10 px-2 text-[11px] font-semibold text-stone-500 hover:text-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <RotateCcw className="h-3 w-3 shrink-0" />
                     <span>Reset</span>
@@ -910,7 +868,7 @@ export default function DuasTracker() {
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       aria-label="Search remembrances"
-                      className="h-10 w-full rounded-[4px] border border-border bg-surface pl-10 pr-9 text-xs text-ink placeholder-muted outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs"
+                      className="h-10 w-full rounded-xl border border-border bg-surface pl-10 pr-9 text-xs text-ink placeholder-muted outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs"
                     />
                     {search && (
                       <button
@@ -928,7 +886,7 @@ export default function DuasTracker() {
                     type="button"
                     onClick={() => setPriOnly((p) => !p)}
                     aria-pressed={priOnly}
-                    className={`tap-bounce inline-flex h-10 items-center gap-1.5 rounded-[4px] border px-3 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    className={`tap-bounce inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       priOnly
                         ? 'border-link/50 bg-link-light text-link shadow-xs'
                         : 'border-border bg-surface text-muted hover:text-ink shadow-xs'
@@ -944,7 +902,7 @@ export default function DuasTracker() {
                   <button
                     type="button"
                     onClick={() => setActiveModal('addDua')}
-                    className="tap-bounce inline-flex h-10 items-center gap-1.5 rounded-[4px] border border-primary/30 bg-primary-light px-3.5 text-xs font-bold text-primary transition hover:bg-primary/20 shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+                    className="tap-bounce inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary-light px-3.5 text-xs font-bold text-primary transition hover:bg-primary/20 shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Add Custom</span>
@@ -962,7 +920,7 @@ export default function DuasTracker() {
                         key={key}
                         onClick={() => setFilter(key)}
                         aria-pressed={active}
-                        className={`tap-bounce inline-flex min-h-8 shrink-0 items-center gap-2 rounded-[4px] px-3 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                        className={`tap-bounce inline-flex min-h-8 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                           active
                             ? 'bg-primary text-white shadow-xs'
                             : 'border border-border bg-surface text-muted hover:text-ink shadow-xs'
@@ -970,7 +928,7 @@ export default function DuasTracker() {
                       >
                         <span>{label}</span>
                         <span
-                          className={`rounded-[2px] px-1.5 py-0.2 text-[10px] tabular-nums font-mono ${
+                          className={`rounded-[2px] px-1.5 py-0.2 text-[10px] tabular-nums tabular-nums ${
                             active
                               ? 'bg-white/20 text-white'
                               : 'bg-black/5 dark:bg-white/10 text-muted'
@@ -1055,7 +1013,7 @@ export default function DuasTracker() {
                   <span className="text-[var(--app-ink)]">Today&apos;s Devotion Goal</span>
                   <span
                     suppressHydrationWarning
-                    className="font-mono text-sm text-emerald-700 dark:text-emerald-300 font-extrabold"
+                    className="tabular-nums text-sm text-emerald-700 dark:text-emerald-300 font-bold"
                   >
                     {pct}%
                   </span>
@@ -1064,7 +1022,7 @@ export default function DuasTracker() {
                   <ProgressBar pct={pct} dark={dark} />
                 </div>
                 {/* Milestone indicators */}
-                <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono mb-2">
+                <div className="flex items-center justify-between text-[10px] text-stone-400 tabular-nums mb-2">
                   <span>Start</span>
                   <span>25%</span>
                   <span>50%</span>
@@ -1151,7 +1109,7 @@ export default function DuasTracker() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Support Dhikrly"
-                className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#FFDD00] px-3 py-2 text-xs font-black text-amber-950 no-underline shadow-sm transition-all hover:scale-105 hover:bg-[#ffe234] active:scale-95"
+                className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#FFDD00] px-3 py-2 text-xs font-bold text-amber-950 no-underline shadow-sm transition-all hover:scale-105 hover:bg-[#ffe234] active:scale-95"
               >
                 <Coffee className="h-4 w-4 text-amber-900" />
                 <span>Support Dhikrly</span>

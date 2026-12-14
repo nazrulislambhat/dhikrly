@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import { load, SETTINGS_KEY } from '@/lib/storage';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 interface CurrencyInfo {
   code: string;
@@ -144,19 +145,7 @@ export default function ZakatPage() {
     <AppShell active="zakat" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-8">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-            <Scale className="h-3.5 w-3.5" />
-            <span>THE THIRD PILLAR OF ISLAM</span>
-          </div>
-          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-            Zakāt & Nisāb Calculator
-          </h1>
-          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-            Assess your gold, silver, cash, and investments against current Nisāb thresholds to
-            calculate your exact 2.5% Zakāt obligation with complete precision.
-          </p>
-        </header>
+        <PageHeader glyph="zakat" eyebrow="Pillars" title="Zakāt calculator" description="Check your wealth against the Nisāb and work out the 2.5% due." />
 
         {/* Currency & Nisab Standard Settings */}
         <section className={`${cardClass} mb-8`}>
@@ -284,7 +273,7 @@ export default function ZakatPage() {
         <section
           className={`mb-8 rounded-3xl border p-6 sm:p-8 relative overflow-hidden transition-all ${
             isZakatDue
-              ? 'border-emerald-500/40 bg-gradient-to-br from-emerald-900/30 via-emerald-800/15 to-transparent shadow-lg'
+              ? 'border-emerald-500/40 bg-mint shadow-lg'
               : 'border-[var(--app-line)] bg-black/5 dark:bg-white/5'
           }`}
         >
@@ -307,7 +296,7 @@ export default function ZakatPage() {
               <div className="text-xs text-[var(--app-muted)] font-medium">
                 Total Zakāt Owed ({yearType === 'lunar' ? '2.5%' : '2.577%'} of Net Wealth)
               </div>
-              <div className="text-4xl sm:text-5xl font-extrabold tracking-tight text-emerald-800 dark:text-emerald-300 mt-1">
+              <div className="text-4xl sm:text-5xl font-bold tracking-tight text-emerald-800 dark:text-emerald-300 mt-1">
                 {formatMoney(zakatOwed)}
               </div>
 
@@ -341,7 +330,7 @@ export default function ZakatPage() {
           <section className={cardClass}>
             <div className="flex items-center gap-2 mb-1">
               <Coins className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+              <h2 className="text-base font-bold text-[var(--app-ink)]">
                 Zakatable Wealth & Assets
               </h2>
             </div>
@@ -492,7 +481,7 @@ export default function ZakatPage() {
             <div className={cardClass}>
               <div className="flex items-center gap-2 mb-1">
                 <Building className="h-5 w-5 text-red-500" />
-                <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h2 className="text-base font-bold text-[var(--app-ink)]">
                   Deductible Liabilities & Debts
                 </h2>
               </div>

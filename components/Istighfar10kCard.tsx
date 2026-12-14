@@ -165,7 +165,7 @@ export default function Istighfar10kCard({
             </span>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase text-primary">
+                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-primary">
                   10,000 Goal
                 </span>
                 {currentMilestone && (
@@ -175,12 +175,12 @@ export default function Istighfar10kCard({
                   </span>
                 )}
                 {state.completedRounds > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
                     🏆 {state.completedRounds}× Completed
                   </span>
                 )}
               </div>
-              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight mt-1 text-ink">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight mt-1 text-ink">
                 10,000 Istighfār Sanctuary
               </h2>
             </div>
@@ -197,7 +197,7 @@ export default function Istighfar10kCard({
                   setWarningModalOpen(true);
                 }
               }}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-deep dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-bold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
             >
               <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
               <span>
@@ -225,14 +225,14 @@ export default function Istighfar10kCard({
           <div
             data-testid="card-hardened-lock-active-alert"
             onClick={() => setModalOpen(true)}
-            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
+            className="rounded-2xl border border-[#DDB771]/60 bg-deep dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
           >
             <div className="flex items-center gap-2.5 font-bold">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
                 <Lock className="h-4 w-4 text-[#DDB771]" />
               </span>
               <div>
-                <p className="font-extrabold text-sm text-[#DDB771]">
+                <p className="font-bold text-sm text-[#DDB771]">
                   2-Hour Hardened Lock Session Active
                 </p>
                 <p className="text-[11px] text-emerald-100/90 font-medium">
@@ -240,7 +240,7 @@ export default function Istighfar10kCard({
                 </p>
               </div>
             </div>
-            <span className="font-extrabold text-white underline text-xs ml-2 shrink-0">
+            <span className="font-bold text-white underline text-xs ml-2 shrink-0">
               Return to Sanctuary →
             </span>
           </div>
@@ -276,7 +276,7 @@ export default function Istighfar10kCard({
             <span className="text-muted">
               Current Devotion Progress:
             </span>
-            <span suppressHydrationWarning className="font-mono text-sm text-primary font-black tabular-nums">
+            <span suppressHydrationWarning className="tabular-nums text-sm text-primary font-bold tabular-nums">
               {state.count.toLocaleString()} / {state.target.toLocaleString()}{' '}
               <span className="text-xs text-muted font-normal">({pct}%)</span>
             </span>
@@ -285,12 +285,12 @@ export default function Istighfar10kCard({
           <div className="relative h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
             <div
               suppressHydrationWarning
-              className="h-full rounded-full bg-gradient-to-r from-primary to-[#08A045] transition-all duration-500 ease-out"
+              className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
               style={{ width: `${pct}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted pt-0.5">
+          <div className="flex items-center justify-between text-[10px] tabular-nums text-muted pt-0.5">
             <span>0</span>
             <span>2.5k</span>
             <span>5k (Halfway)</span>
@@ -383,18 +383,18 @@ export default function Istighfar10kCard({
               data-testid="card-istighfar-tasbeeh-btn"
               onClick={() => handleIncrement(step)}
               aria-label={`Tap button to seek forgiveness: ${state.count} of ${state.target}`}
-              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
+              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-deep text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
             >
               <span className="font-arabic text-xs sm:text-sm font-bold text-[#DDB771] drop-shadow-xs tracking-wide">
                 أَسْتَغْفِرُ اللَّهَ
               </span>
-              <span suppressHydrationWarning className="font-mono text-3xl sm:text-4xl font-black tracking-tight tabular-nums drop-shadow-md my-0.5">
+              <span suppressHydrationWarning className="tabular-nums text-3xl sm:text-4xl font-bold tracking-tight tabular-nums drop-shadow-md my-0.5">
                 {state.count.toLocaleString()}
               </span>
               <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-100/90">
                 of {state.target.toLocaleString()}
               </span>
-              <span className="mt-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white tracking-wider uppercase shadow-xs">
+              <span className="mt-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-bold text-white tracking-wider uppercase shadow-xs">
                 +{step} Tap
               </span>
             </button>
@@ -412,7 +412,7 @@ export default function Istighfar10kCard({
                   onClick={() => setStep(s)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
                     step === s
-                      ? 'bg-[#0B6E4F] text-white shadow-xs font-black'
+                      ? 'bg-[#0B6E4F] text-white shadow-xs font-bold'
                       : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
                   }`}
                 >
@@ -458,7 +458,7 @@ export default function Istighfar10kCard({
                 data-testid={`card-istighfar-add-${delta}`}
                 onClick={() => handleIncrement(delta)}
                 style={{ minHeight: '44px' }}
-                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-extrabold text-ink dark:text-[#F2F8EE] hover:border-[#0B6E4F] hover:bg-[#0B6E4F]/10 hover:text-[#0B6E4F] dark:hover:bg-[#0B4E4D] dark:hover:border-[#0B6E4F]/40 transition-all cursor-pointer shadow-xs active:scale-95"
+                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-bold text-ink dark:text-[#F2F8EE] hover:border-[#0B6E4F] hover:bg-[#0B6E4F]/10 hover:text-[#0B6E4F] dark:hover:bg-[#0B4E4D] dark:hover:border-[#0B6E4F]/40 transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 +{delta}
               </button>
@@ -525,8 +525,8 @@ export default function Istighfar10kCard({
                   className="rounded-2xl border border-border bg-surface p-4 space-y-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-extrabold text-primary">{virtue.source}</span>
-                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-mono uppercase text-muted">
+                    <span className="font-bold text-primary">{virtue.source}</span>
+                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] tabular-nums uppercase text-muted">
                       {virtue.category}
                     </span>
                   </div>

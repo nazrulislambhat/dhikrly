@@ -1,13 +1,16 @@
 {
   "name": "Dhikrly — Qur’an, Adhkār & Ṣalāh",
   "short_name": "Dhikrly",
-  "description": "Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.",
-  "start_url": "/",
+  "description": "Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.",
+  "start_url": "/today",
   "display": "standalone",
   "background_color": "#F8FAF6",
   "theme_color": "#073B3A",
   "lang": "en",
-  "categories": ["lifestyle", "productivity"],
+  "categories": [
+    "lifestyle",
+    "productivity"
+  ],
   "icons": [
     {
       "src": "/app-icon/dhikrly-app-icon-square-192.png",
@@ -37,6 +40,52 @@
   "screenshots": [],
   "shortcuts": [
     {
+      "name": "Today",
+      "short_name": "Today",
+      "description": "Next prayer and daily practice",
+      "url": "/today",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ṣalāh",
+      "short_name": "Ṣalāh",
+      "description": "Prayer times and log",
+      "url": "/salah",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Tasbīḥ",
+      "short_name": "Tasbīḥ",
+      "description": "Open the counter",
+      "url": "/tasbeeh",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Adhkār",
+      "short_name": "Adhkār",
+      "description": "Morning and evening adhkār",
+      "url": "/adhkar",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
       "name": "Morning Adhkār",
       "short_name": "Morning",
       "description": "Open morning session",

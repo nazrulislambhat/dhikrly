@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dhikrly.com'),
   title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
   description:
-    'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+    'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
   manifest: '/manifest.json',
   icons: {
     icon: [
@@ -32,6 +32,7 @@ export const metadata: Metadata = {
     type: 'website',
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
+      'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
     images: [
       {

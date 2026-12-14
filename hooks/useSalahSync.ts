@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
+import { announceSyncStatus } from '@/lib/syncStatus';
 import { getAllLogs, saveDayLog, saveAllLogs, emptyDay } from '@/lib/salahStorage';
 import type { DayLog, PrayerName, SunnahLog, NaflLog } from '@/types/salah';
 import type { SyncStatus } from '@/hooks/useSync';
@@ -220,6 +221,10 @@ export function useSalahSync({
   onRemoteLogUpdate,
 }: UseSalahSyncOptions) {
   const [status, setStatus] = useState<SyncStatus>('synced');
+  // Let the app-wide notifier show real progress instead of a timer.
+  useEffect(() => {
+    announceSyncStatus('salah', status);
+  }, [status]);
   const [readyUserId, setReadyUserId] = useState<string | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

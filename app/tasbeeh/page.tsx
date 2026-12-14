@@ -24,6 +24,8 @@ import PhysicalBeadStrand, {
 } from '@/components/tasbeeh/PhysicalBeadStrand';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { BeadMaterial, playBeadClick, playComplete, preloadBeadSounds } from '@/lib/sounds';
+import PageHeader from '@/components/sanctuary/PageHeader';
+import { loadTasbeehSession, saveTasbeehSession } from '@/lib/tasbeehSession';
 
 interface DhikrPreset {
   id: string;
@@ -130,6 +132,8 @@ export default function TasbeehPage() {
 
   // Lifetime counts
   const [lifetimeTotal, setLifetimeTotal] = useState<number>(0);
+  const [sessionRestored, setSessionRestored] = useState(false);
+  const todayTotalRef = useRef(0);
 
   useEffect(() => {
     const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
@@ -148,8 +152,34 @@ export default function TasbeehPage() {
 
       const storedView = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
       if (storedView === 'strand' || storedView === 'ring') setViewMode(storedView);
+
+      // Pick up today's session where it was left, so the count survives a reload
+      // and matches what the Today screen shows.
+      const session = loadTasbeehSession();
+      if (session) {
+        const preset = DHIKR_PRESETS.find((p) => p.id === session.presetId);
+        if (preset) setActivePreset(preset);
+        setCount(session.count);
+        setTarget(session.target);
+        setRounds(session.rounds);
+        todayTotalRef.current = session.todayTotal;
+      }
     } catch {}
+    setSessionRestored(true);
   }, []);
+
+  useEffect(() => {
+    if (!sessionRestored) return;
+    saveTasbeehSession({
+      presetId: activePreset.id,
+      name: activePreset.name,
+      nameAr: activePreset.nameAr,
+      count,
+      target,
+      rounds,
+      todayTotal: todayTotalRef.current,
+    });
+  }, [sessionRestored, activePreset, count, target, rounds]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -170,6 +200,7 @@ export default function TasbeehPage() {
 
     setHistory((prev) => [...prev.slice(-30), count]);
     const nextCount = count + 1;
+    todayTotalRef.current += 1;
     setCount(nextCount);
 
     const newLifetime = lifetimeTotal + 1;
@@ -373,21 +404,8 @@ export default function TasbeehPage() {
       <div className={`mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 sm:py-6 lg:px-4 ${isFullScreen ? 'max-w-screen' : ''}`}>
         {/* Header (hidden in full-screen mode) */}
         {!isFullScreen && (
-          <header className="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                <CircleDot className="h-3.5 w-3.5" />
-                <span>TACTILE 6-BEAD LOOP & REMEMBRANCE</span>
-              </div>
-              <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-                Tasbīḥ Counter
-              </h1>
-              <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-                A tactile, responsive digital sanctuary with a continuous 6-bead physical loop, material-tuned acoustic clacks, and post-ṣalāh guidance.
-              </p>
-            </div>
-
-            {/* Quick Action Badges */}
+          <PageHeader glyph="tasbih" eyebrow="Daily practice" title="Tasbīḥ" description="Count your dhikr on a tactile bead loop, with sound and post-ṣalāh sets.">
+{/* Quick Action Badges */}
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
               {/* Post-Salah Sequence Button */}
               <button
@@ -433,7 +451,7 @@ export default function TasbeehPage() {
                 </button>
               </div>
             </div>
-          </header>
+</PageHeader>
         )}
 
         {/* Preset Selector Bar */}
@@ -468,7 +486,7 @@ export default function TasbeehPage() {
         {sequenceMode && (
           <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold text-xs">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-bold text-xs">
                 {sequenceStep + 1}/3
               </span>
               <div>
@@ -579,14 +597,14 @@ export default function TasbeehPage() {
                   <div className="my-2 sm:my-4">
                     <div className="flex items-baseline gap-3">
                       <span
-                        className={`font-serif text-7xl sm:text-8xl lg:text-9xl font-light tracking-tight text-[var(--app-ink)] leading-none tabular-nums select-none transition-transform duration-150 ${
+                        className={`font-display text-7xl sm:text-8xl lg:text-9xl font-light tracking-tight text-[var(--app-ink)] leading-none tabular-nums select-none transition-transform duration-150 ${
                           completedCelebration ? 'scale-105 text-amber-500 animate-pulse' : ''
                         }`}
                       >
                         {count}
                       </span>
                       <div className="flex flex-col">
-                        <span className="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-[var(--app-muted)]">
+                        <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-[var(--app-muted)]">
                           {target > 0 ? `OF ${target}` : 'UNLIMITED'}
                         </span>
                         {target > 0 && (
@@ -599,7 +617,7 @@ export default function TasbeehPage() {
 
                     {/* Diamond Marks for rounds completed (Daana readout__marks) */}
                     <div className="flex items-center gap-2 mt-3">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--app-muted)]">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--app-muted)]">
                         ROUNDS:
                       </span>
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -645,7 +663,7 @@ export default function TasbeehPage() {
                   {/* Artisan Bead Material Selector */}
                   <div className="mt-3 pt-3 border-t border-[var(--app-line)]/70">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-[var(--app-muted)]">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--app-muted)]">
                         BEAD MATERIAL
                       </span>
                       <span className="text-xs font-semibold text-[var(--app-ink)]">
@@ -683,25 +701,25 @@ export default function TasbeehPage() {
                   {/* Keyboard Shortcuts Hint */}
                   <div className="mt-4 hidden sm:flex items-center gap-1.5 text-[11px] text-[var(--app-muted)]">
                     <span>Keyboard:</span>
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] font-mono text-[10px]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] tabular-nums text-[10px]">
                       Space
                     </kbd>
                     <span>or</span>
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] font-mono text-[10px]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] tabular-nums text-[10px]">
                       ↓
                     </kbd>
                     <span>pull</span>
                     <span className="mx-1">·</span>
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] font-mono text-[10px]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] tabular-nums text-[10px]">
                       U
                     </kbd>
                     <span>or</span>
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] font-mono text-[10px]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] tabular-nums text-[10px]">
                       ↑
                     </kbd>
                     <span>undo</span>
                     <span className="mx-1">·</span>
-                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] font-mono text-[10px]">
+                    <kbd className="px-1.5 py-0.5 rounded-md bg-[var(--app-line)] text-[var(--app-ink)] tabular-nums text-[10px]">
                       R
                     </kbd>
                     <span>reset</span>
@@ -730,7 +748,7 @@ export default function TasbeehPage() {
               {/* Active Dhikr Title & Meaning */}
               <div className="text-center mb-6">
                 <h2
-                  className="text-2xl sm:text-3xl font-extrabold text-[var(--app-ink)] font-arabic"
+                  className="text-2xl sm:text-3xl font-bold text-[var(--app-ink)] font-arabic"
                   dir="rtl"
                   lang="ar"
                 >
@@ -899,12 +917,12 @@ export default function TasbeehPage() {
                   onClick={handleIncrement}
                   className={`tap-bounce absolute w-[13.5rem] h-[13.5rem] sm:w-[15.5rem] sm:h-[15.5rem] rounded-full flex flex-col items-center justify-center transition-all shadow-2xl active:scale-95 cursor-pointer ${
                     completedCelebration
-                      ? 'bg-gradient-to-tr from-amber-500 via-emerald-500 to-teal-400 text-white animate-bounce shadow-amber-500/40'
-                      : 'bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-900 text-white hover:from-emerald-600 hover:to-teal-800 dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-600 dark:shadow-emerald-950/60'
+                      ? 'bg-gold text-white animate-bounce shadow-amber-500/40'
+                      : 'bg-deep text-white hover:from-emerald-600 hover:to-teal-800 dark:from-emerald-600 dark:via-emerald-700 dark:to-teal-600 dark:shadow-emerald-950/60'
                   }`}
                   aria-label={`Tap to count dhikr: ${count} of ${target > 0 ? target : 'unlimited'}`}
                 >
-                  <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums drop-shadow-sm">
+                  <span className="font-display text-5xl sm:text-6xl font-bold tracking-tight tabular-nums drop-shadow-sm">
                     {count}
                   </span>
                   <span className="mt-1 text-xs uppercase tracking-widest opacity-80 font-bold">
@@ -1034,7 +1052,7 @@ export default function TasbeehPage() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
               All-Time Dhikr Counted
             </span>
-            <div suppressHydrationWarning className="mt-2 text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
+            <div suppressHydrationWarning className="mt-2 text-3xl font-bold text-emerald-700 dark:text-emerald-300">
               {lifetimeTotal.toLocaleString()}
             </div>
             <p className="mt-1 text-xs text-[var(--app-muted)]">

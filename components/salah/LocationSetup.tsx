@@ -129,7 +129,7 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
       <span className={`mb-4 grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-emerald-400/10 text-emerald-200' : 'bg-emerald-50 text-emerald-800'}`}>
         <Landmark className="h-7 w-7" aria-hidden="true" />
       </span>
-      <h1 className={`font-serif text-2xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
+      <h1 className={`font-display text-2xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
         Set Your Location
       </h1>
       <p className={`mt-2 mb-8 text-center text-sm ${muted}`}>
