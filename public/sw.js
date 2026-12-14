@@ -3,7 +3,7 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.8';
+const CACHE_NAME = 'dhikrly-v2.9';
 /* User-approved "download everything" pack. Kept across SW versions and
    refreshed by the page when its swVersion no longer matches CACHE_NAME. */
 const OFFLINE_PACK_PREFIX = 'dhikrly-offline-pack';
@@ -119,6 +119,36 @@ function discoverAssets(url, contentType, text) {
   return [...found];
 }
 
+/* Same algorithm as lib/offlinePackCrawl.ts (the page's fallback copy). */
+function isRetryable(status) {
+  return status === null || status === 408 || status === 429 || status >= 500;
+}
+
+async function fetchWithRetry(url, attempts = 3) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let status = null;
+    try {
+      const sameOrigin = url.startsWith('/');
+      const res = await fetch(url, { cache: 'no-cache', mode: sameOrigin ? 'same-origin' : 'cors', credentials: 'same-origin' });
+      if (res.ok) return res;
+      status = res.status;
+      lastError = new Error(String(res.status));
+    } catch (err) {
+      lastError = err;
+    }
+    if (!isRetryable(status) || attempt === attempts) break;
+    await new Promise((r) => setTimeout(r, 500 * attempt));
+  }
+  throw lastError;
+}
+
+/* A redirected response can't answer a navigation from the cache, so keep a plain copy. */
+async function storable(res) {
+  if (!res.redirected) return res;
+  return new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers: res.headers });
+}
+
 async function cacheOfflinePack(urls, report) {
   const cacheName = `${OFFLINE_PACK_PREFIX}-${Date.now()}`;
   const cache = await caches.open(cacheName);
@@ -132,9 +162,7 @@ async function cacheOfflinePack(urls, report) {
     while (queue.length > 0) {
       const url = queue.shift();
       try {
-        const sameOrigin = url.startsWith('/');
-        const res = await fetch(url, { cache: 'no-cache', mode: sameOrigin ? 'same-origin' : 'cors', credentials: 'same-origin' });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await fetchWithRetry(url);
         const contentType = res.headers.get('content-type') || '';
         const textual = /text\/html|css|javascript/.test(contentType) || url.startsWith('https://fonts.googleapis.com/');
         if (textual) {
@@ -146,7 +174,7 @@ async function cacheOfflinePack(urls, report) {
             }
           }
         }
-        await cache.put(url, res);
+        await cache.put(url, await storable(res));
         saved += 1;
       } catch {
         if (requested.has(url)) failed.push(url);

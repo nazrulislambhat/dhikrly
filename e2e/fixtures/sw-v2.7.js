@@ -1,0 +1,366 @@
+/* ──────────────────────────────────────────────────────────────
+   Service Worker — Daily Adhkār & Du'ā PWA
+   Strategy: Cache-first for static assets, network-first for pages
+────────────────────────────────────────────────────────────── */
+
+const CACHE_NAME = 'dhikrly-v2.7';
+const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
+const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
+const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);
+const STATIC_ASSETS = [
+  '/',
+  '/adhkar',
+  '/salah',
+  '/quran',
+  '/tasbeeh',
+  '/settings',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+];
+
+function isQuranAudioRequest(url) {
+  return (
+    url.pathname === '/api/quran/audio' ||
+    url.hostname.includes('islamic.network') ||
+    url.hostname.includes('quran.foundation') ||
+    url.hostname.includes('quranicaudio.com') ||
+    url.hostname.includes('qurancdn.com') ||
+    url.pathname.endsWith('.mp3')
+  );
+}
+
+function getCanonicalAudioKey(url) {
+  if (url.pathname === '/api/quran/audio') {
+    const wrapped = url.searchParams.get('url');
+    if (wrapped) return wrapped;
+  }
+  return url.toString();
+}
+
+async function createRangeResponseFromCache(cachedResponse, rangeHeader) {
+  if (!rangeHeader) return cachedResponse;
+  const arrayBuffer = await cachedResponse.arrayBuffer();
+  const totalBytes = arrayBuffer.byteLength;
+  const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
+  if (!match) {
+    return new Response(arrayBuffer, {
+      status: 200,
+      headers: cachedResponse.headers,
+    });
+  }
+  const start = Math.min(Number(match[1]), totalBytes);
+  const end = match[2] ? Math.min(Number(match[2]), totalBytes - 1) : totalBytes - 1;
+  if (start > end || start >= totalBytes) {
+    return new Response(null, {
+      status: 416,
+      headers: { 'Content-Range': `bytes */${totalBytes}` },
+    });
+  }
+  const slice = arrayBuffer.slice(start, end + 1);
+  const headers = new Headers(cachedResponse.headers);
+  headers.set('Content-Range', `bytes ${start}-${end}/${totalBytes}`);
+  headers.set('Content-Length', String(slice.byteLength));
+  headers.set('Accept-Ranges', 'bytes');
+  return new Response(slice, { status: 206, statusText: 'Partial Content', headers });
+}
+
+/* ── Install: pre-cache static assets with fault tolerance ── */
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      // Use individual caching so one missing optional asset never breaks SW installation
+      return Promise.allSettled(
+        STATIC_ASSETS.map((asset) =>
+          fetch(asset, { cache: 'no-cache' })
+            .then((res) => {
+              if (res.ok) return cache.put(asset, res);
+            })
+            .catch(() => {})
+        )
+      );
+    })
+  );
+});
+
+/* ── Message from page: activate new SW on user's request ── */
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+/* ── Activate: purge old static caches while preserving Offline Qur'an audio cache ── */
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !PRESERVED_CACHES.has(key))
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+/* ── Fetch: intelligent offline caching strategy ── */
+self.addEventListener('fetch', (event) => {
+  // Skip non-GET requests
+  if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+
+  // Skip chrome-extensions and Next.js webpack hot reload
+  if (
+    url.protocol.startsWith('chrome-extension') ||
+    url.pathname.includes('webpack-hmr')
+  ) {
+    return;
+  }
+
+  // 0. Offline Qur'an Audio Routing: Cache-First (preserving Range support) -> Network Fallback
+  if (isQuranAudioRequest(url)) {
+    event.respondWith(
+      (async () => {
+        const rangeHeader = event.request.headers.get('range');
+        const canonicalKey = getCanonicalAudioKey(url);
+        try {
+          const audioCache = await caches.open(AUDIO_CACHE_NAME);
+          const matched =
+            (await audioCache.match(canonicalKey)) ||
+            (await audioCache.match(event.request.url)) ||
+            (await caches.match(canonicalKey));
+          if (matched) {
+            return rangeHeader
+              ? await createRangeResponseFromCache(matched, rangeHeader)
+              : matched;
+          }
+        } catch {
+          // ignore cache read failures and continue to network
+        }
+        try {
+          return await fetch(event.request);
+        } catch {
+          return new Response('Audio offline and not downloaded', {
+            status: 503,
+            statusText: 'Offline',
+          });
+        }
+      })()
+    );
+    return;
+  }
+
+  // Skip other dynamic API endpoints
+  if (url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // 1. Next.js Static Chunks & Build Artifacts: Cache-First (immutable by hash)
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => cached || new Response('', { status: 408 }));
+      })
+    );
+    return;
+  }
+
+  // 2. Same-origin pages / documents: Network-First with Cache & Shell fallback
+  if (url.origin === location.origin) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(async () => {
+          // If offline, attempt exact match first, then path/navigation fallback
+          const cached = await caches.match(event.request);
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            const pathMatch = await caches.match(url.pathname, { ignoreSearch: true });
+            if (pathMatch) return pathMatch;
+            const home = await caches.match('/');
+            if (home) return home;
+            const adhkar = await caches.match('/adhkar');
+            if (adhkar) return adhkar;
+          }
+          return new Response('Offline', { status: 503, statusText: 'Offline' });
+        })
+    );
+    return;
+  }
+
+  // 3. Cross-origin static assets (fonts, audio, CDN icons): Cache-First
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => new Response('', { status: 408, statusText: 'Network unavailable' }));
+    })
+  );
+});
+
+/* ── Push Notifications ── */
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data?.json() ?? {};
+  } catch {
+    data = { body: event.data?.text() || "Time for your daily adhkār & du'ā" };
+  }
+
+  const title = data.title || 'Dhikrly — Adhkār & Qur’an 🌙';
+  const options = {
+    body: data.body || "Begin your session with remembrance and du'ā for peace of heart.",
+    icon: data.icon || '/icon-192.png',
+    badge: data.badge || '/icon-192.png',
+    image: data.image,
+    tag: data.tag || 'dhikrly-reminder',
+    renotify: true,
+    requireInteraction: false,
+    data: {
+      url: data.url || '/',
+      timestamp: Date.now(),
+      ...data.data,
+    },
+    // Islamic gentle rhythm: short vibration, pause, short vibration, pause, long vibration
+    vibrate: [120, 80, 120, 80, 240],
+    actions: data.actions || [
+      { action: 'open_app', title: 'Open Dhikrly 🤲' },
+      { action: 'open_quran', title: 'Read Qur’an 📖' },
+    ],
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+/* ── Notification click & action routing ── */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  const action = event.action;
+  let targetPath = event.notification.data?.url || '/';
+
+  if (action === 'open_quran') {
+    targetPath = '/quran';
+  } else if (action === 'open_salah') {
+    targetPath = '/salah';
+  } else if (action === 'open_insights') {
+    targetPath = '/insights';
+  } else if (action === 'open_sunnah') {
+    targetPath = '/sunnah';
+  }
+
+  const targetUrl = new URL(targetPath, self.location.origin).href;
+
+  event.waitUntil(
+    clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            if ('navigate' in client && client.url !== targetUrl) {
+              client.navigate(targetUrl);
+            }
+            return client.focus();
+          }
+        }
+        if (clients.openWindow) return clients.openWindow(targetUrl);
+      })
+  );
+});
+
+/* ── Background Fetch API for Large Offline Qur'an Audio Packs ── */
+self.addEventListener('backgroundfetchsuccess', (event) => {
+  event.waitUntil(
+    (async () => {
+      try {
+        const bgFetch = event.registration;
+        const records = await bgFetch.matchAll();
+        const audioCache = await caches.open(AUDIO_CACHE_NAME);
+
+        await Promise.all(
+          records.map(async (record) => {
+            try {
+              const response = await record.responseReady;
+              if (response && response.ok) {
+                const reqUrl = new URL(record.request.url);
+                const canonicalKey = getCanonicalAudioKey(reqUrl);
+                await audioCache.put(canonicalKey, response.clone());
+              }
+            } catch {
+              // skip failed record
+            }
+          })
+        );
+
+        const clientList = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+        for (const client of clientList) {
+          client.postMessage({
+            type: 'BG_FETCH_COMPLETE',
+            id: bgFetch.id,
+            jobId: bgFetch.id,
+          });
+        }
+
+        if (event.updateUI) {
+          await event.updateUI({ title: 'Dhikrly Offline Qur’an Ready' });
+        }
+      } catch (err) {
+        console.warn('[SW] backgroundfetchsuccess error:', err);
+      }
+    })()
+  );
+});
+
+self.addEventListener('backgroundfetchfail', (event) => {
+  event.waitUntil(
+    (async () => {
+      if (event.updateUI) {
+        await event.updateUI({ title: 'Offline Qur’an Download Paused — Open Dhikrly to Resume' });
+      }
+    })()
+  );
+});
+
+self.addEventListener('backgroundfetchabort', (event) => {
+  event.waitUntil(Promise.resolve());
+});
+
+self.addEventListener('backgroundfetchclick', (event) => {
+  const targetUrl = new URL('/settings?tab=offline-quran', self.location.origin).href;
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+    })
+  );
+});

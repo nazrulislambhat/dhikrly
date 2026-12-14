@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const BENGALURU = {
   calcMethod: 'Karachi',
@@ -98,4 +100,43 @@ test('Today’s tasbīḥ card shows the live count from the Tasbīḥ screen', 
     window.dispatchEvent(new Event('dhikrly:tasbeeh-updated'));
   });
   await expect(page.getByText('40 counted today')).toBeVisible();
+});
+
+test('offline pack works while the previous service worker (v2.7) is still active', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'Run once');
+  test.setTimeout(180_000);
+  // Right after a deploy the page is new but the running worker is the old one,
+  // which ignores the download request. The page must save the pack itself.
+  const oldWorker = readFileSync(join(__dirname, 'fixtures/sw-v2.7.js'), 'utf8');
+  await context.route('**/sw.js', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: oldWorker }),
+  );
+  await page.goto('/today');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+
+  // Record every status the download passes through.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __packStatuses: string[] }).__packStatuses = seen;
+    window.addEventListener('dhikrly:offline-pack-updated', (e) => {
+      seen.push((e as CustomEvent<{ status: string }>).detail.status);
+    });
+  });
+
+  await page.getByRole('button', { name: 'Download' }).click();
+  await expect(page.getByText('Saving Dhikrly for offline…')).toBeVisible();
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('dhikrly_offline_pack_v1') || '{}').status === 'ready',
+    null,
+    { timeout: 150_000 },
+  );
+  const statuses = await page.evaluate(() => (window as unknown as { __packStatuses: string[] }).__packStatuses);
+  expect(statuses).not.toContain('error');
+  await expect(page.getByText('Some pages couldn’t be saved')).toHaveCount(0);
+
+  await context.setOffline(true);
+  await page.goto('/zakat');
+  await expect(page.locator('h1').first()).toContainText('Zakāt');
+  await context.setOffline(false);
 });
