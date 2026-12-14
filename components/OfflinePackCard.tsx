@@ -2,7 +2,7 @@
 
 import SanctuaryIcon from '@/components/SanctuaryIcon';
 import { useOfflinePack } from '@/hooks/useOfflinePack';
-import { progressPercent } from '@/lib/offlinePack';
+import { progressPercent, failedPageLabels } from '@/lib/offlinePack';
 
 function savedOn(iso: string | null): string {
   if (!iso) return '';
@@ -43,7 +43,9 @@ export default function OfflinePackCard({ className = '' }: { className?: string
                   : ready
                     ? `Ready offline · ${state.saved} files saved ${savedOn(state.updatedAt)}${state.persisted ? ' · protected from clean-up' : ''}`
                     : state.status === 'error'
-                      ? `Last attempt saved ${state.saved} of ${state.total} files. Try again on a steadier connection.`
+                      ? failedPageLabels(state.failed).length > 0
+                        ? `Not saved: ${failedPageLabels(state.failed).join(', ')}. Everything else works offline.`
+                        : `The last download stopped after ${state.saved} files. Try again.`
                       : 'Not downloaded'}
             </p>
           </div>

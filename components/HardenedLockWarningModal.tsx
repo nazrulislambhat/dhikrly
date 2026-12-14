@@ -56,13 +56,13 @@ export default function HardenedLockWarningModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="hardened-warning-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm  overflow-y-auto"
     >
       <div
-        className={`relative w-full max-w-lg max-h-[min(90dvh,42rem)] flex flex-col rounded-3xl border border-[#DDB771]/40 ${
+        className={`relative w-full max-w-lg max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-[#DDB771]/40 ${
           isDarkMode
-            ? 'dark bg-gradient-to-b from-[#073B3A] via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-[0_25px_60px_rgba(0,0,0,0.7)]'
-            : 'bg-gradient-to-b from-white via-[#f8faf8] to-[#edf7f2] text-stone-900 shadow-2xl'
+            ? 'dark bg-deep text-[#F2F8EE] shadow-[0_25px_60px_rgba(0,0,0,0.7)]'
+            : 'bg-primary text-stone-900 shadow-2xl'
         } overflow-hidden transition-all my-auto`}
       >
         {/* Header with Sanctuary Shield Emblem (Pinned, Never Scrolled Out or Cut Off) */}
@@ -72,13 +72,13 @@ export default function HardenedLockWarningModal({
               <Lock className="h-5 w-5 text-[#DDB771] dark:text-[#E8C88B]" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 dark:border-[#DDB771]/50 bg-amber-500/10 dark:bg-[#DDB771]/20 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-[#E8C88B]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 dark:border-[#DDB771]/50 bg-amber-500/10 dark:bg-[#DDB771]/20 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-[#E8C88B]">
                 <AlertTriangle className="h-2.5 w-2.5 sm:h-3 sm:w-3 shrink-0" />
                 <span>Solemn Focus Commitment</span>
               </span>
               <h2
                 id="hardened-warning-title"
-                className="text-sm sm:text-lg font-extrabold tracking-tight mt-0.5 text-ink dark:text-[#F8FCF5] truncate"
+                className="text-sm sm:text-lg font-bold tracking-tight mt-0.5 text-ink dark:text-[#F8FCF5] truncate"
               >
                 Hardened 10K Astaghfār Mode
               </h2>
@@ -138,7 +138,7 @@ export default function HardenedLockWarningModal({
               “Enter with a sincere heart, turning completely to Allah alone, seeking pardon for every past slip and divine relief for every distress.”
             </p>
             <p className="font-semibold text-muted dark:text-[#A7D1C0] text-[10px] pt-0.5">
-              Current progress: <span className="font-mono text-ink dark:text-[#F8FCF5] font-bold">{currentCount.toLocaleString()}</span> / {target.toLocaleString()} Astaghfār
+              Current progress: <span className="tabular-nums text-ink dark:text-[#F8FCF5] font-bold">{currentCount.toLocaleString()}</span> / {target.toLocaleString()} Astaghfār
             </p>
           </div>
 
@@ -177,7 +177,7 @@ export default function HardenedLockWarningModal({
             data-testid="confirm-hardened-lock-btn"
             onClick={handleStart}
             disabled={!acknowledged}
-            className="w-full sm:w-auto inline-flex min-h-10 sm:min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-5 sm:px-6 text-xs font-extrabold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
+            className="w-full sm:w-auto inline-flex min-h-10 sm:min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-deep px-5 sm:px-6 text-xs font-bold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
           >
             <Lock className="h-4 w-4 text-[#DDB771]" aria-hidden="true" />
             <span>Bismillāh · Lock Screen &amp; Begin</span>

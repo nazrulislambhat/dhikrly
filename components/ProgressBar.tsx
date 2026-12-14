@@ -21,10 +21,10 @@ export default function ProgressBar({ pct, dark }: ProgressBarProps) {
         suppressHydrationWarning
         className={`h-full rounded-full transition-all duration-700 ease-out relative ${
           clampedPct === 100
-            ? 'bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.5)]'
+            ? 'bg-primary shadow-[0_0_12px_rgba(52,211,153,0.5)]'
             : clampedPct > 50
-              ? 'bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-400'
-              : 'bg-gradient-to-r from-amber-500 via-amber-400 to-emerald-500'
+              ? 'bg-primary'
+              : 'bg-gold'
         }`}
         style={{ width: `${clampedPct}%` }}
       >

@@ -70,7 +70,7 @@ export default function NotFoundPage() {
         </p>
 
         {/* 404 Headline */}
-        <h1 className="mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--app-ink)]">
+        <h1 className="mt-6 font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl">
           Page Not Found
         </h1>
         <p className="mt-2 max-w-md text-sm text-[var(--app-muted)]">

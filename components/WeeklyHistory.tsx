@@ -93,9 +93,9 @@ export default function WeeklyHistory({
               <div
                 className={`w-full absolute bottom-0 rounded-full transition-all duration-500 ${
                   h.pct === 100
-                    ? 'bg-gradient-to-t from-emerald-600 to-emerald-400'
+                    ? 'bg-primary'
                     : h.pct > 0
-                      ? 'bg-gradient-to-t from-amber-600 to-amber-400'
+                      ? 'bg-gold'
                       : 'bg-transparent'
                 }`}
                 style={{ height: `${Math.max(h.pct > 0 ? 6 : 0, (h.pct / 100) * 42)}px` }}

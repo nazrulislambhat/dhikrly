@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import SanctuaryIcon from '@/components/SanctuaryIcon';
 import { useOfflinePack } from '@/hooks/useOfflinePack';
-import { progressPercent, shouldOfferOfflinePack } from '@/lib/offlinePack';
+import { failedPageLabels, progressPercent, shouldOfferOfflinePack } from '@/lib/offlinePack';
 
 const OFFER_DELAY_MS = 4000;
 
@@ -25,10 +25,14 @@ export default function OfflinePackPrompt() {
   useEffect(() => {
     if (!startedHere || state.status === 'downloading') return;
     const show = window.setTimeout(() => setShowDone(true), 0);
-    const hide = window.setTimeout(() => {
-      setShowDone(false);
-      setStartedHere(false);
-    }, 5000);
+    // Success fades away; a failure stays until the user retries or dismisses it.
+    const hide =
+      state.status === 'ready'
+        ? window.setTimeout(() => {
+            setShowDone(false);
+            setStartedHere(false);
+          }, 5000)
+        : 0;
     return () => {
       window.clearTimeout(show);
       window.clearTimeout(hide);
@@ -87,12 +91,39 @@ export default function OfflinePackPrompt() {
             <>
               <p className="text-[15px] font-bold leading-5">Some pages couldn’t be saved</p>
               <p className="mt-1 text-[13px] leading-5 text-muted">
-                Try again from Settings when your connection is steadier.
+                {failedPageLabels(state.failed).length > 0
+                  ? `Not saved: ${failedPageLabels(state.failed).join(', ')}. The rest already work offline.`
+                  : 'The download stopped before it finished. Anything already saved still works offline.'}
               </p>
             </>
           )}
         </div>
       </div>
+
+      {showDone && state.status === 'error' ? (
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setShowDone(false);
+              setStartedHere(false);
+            }}
+            className="min-h-11 rounded-full border border-border text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            Close
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowDone(false);
+              void download();
+            }}
+            className="min-h-11 rounded-full bg-primary text-sm font-bold text-primary-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
 
       {offering ? (
         <div className="mt-4 grid grid-cols-2 gap-2">

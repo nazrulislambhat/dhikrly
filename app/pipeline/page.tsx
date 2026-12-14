@@ -223,19 +223,19 @@ export default function EngineeringPipelinePage() {
       <AppShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10">
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-4 sm:p-8 lg:p-10 text-center sm:text-left">
+          <header className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gold-soft p-4 sm:p-8 lg:p-10 text-center sm:text-left">
             <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
               <div className="space-y-3 max-w-2xl min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/40 bg-amber-500/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                   <Layers className="h-4 w-4 shrink-0" />
                   <span className="truncate">ENGINEERING PIPELINE & ARCHITECTURE</span>
                 </div>
 
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
-                  Native Apps <span className="text-amber-600 dark:text-amber-400 font-sans">& Infrastructure</span>
+                <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl break-words">
+                  Native Apps <span className="text-icon">& Infrastructure</span>
                 </h1>
 
                 <p className="text-xs sm:text-base text-[var(--app-muted)] leading-relaxed">
@@ -270,7 +270,7 @@ export default function EngineeringPipelinePage() {
                   <Hammer className="h-4 w-4 shrink-0" />
                   <span>Architecture Status</span>
                 </div>
-                <p className="text-xl sm:text-2xl font-black text-emerald-800 dark:text-emerald-300">Active Planning</p>
+                <p className="text-xl sm:text-2xl font-bold text-emerald-800 dark:text-emerald-300">Active Planning</p>
                 <p className="text-xs text-[var(--app-muted)]">Native OS targets: iOS · Android · macOS</p>
                 <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
                   Primary Language: <strong className="text-[var(--app-ink)]">Swift · Kotlin · Go</strong>
@@ -283,14 +283,14 @@ export default function EngineeringPipelinePage() {
           <section className="space-y-6" aria-labelledby="platforms-title">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h2 id="platforms-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 id="platforms-title" className="text-xl sm:text-2xl font-bold tracking-tight">
                   Native Apps Ecosystem
                 </h2>
                 <p className="text-xs text-[var(--app-muted)] mt-0.5">
                   Deep OS-level integration for iPhone, iPad, Apple Watch, Android, and Mac.
                 </p>
               </div>
-              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <span className="shrink-0 rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 2026 Target
               </span>
             </div>
@@ -337,10 +337,10 @@ export default function EngineeringPipelinePage() {
               {/* macOS */}
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-soft text-gold-ink dark:text-gold-ink">
                     <Laptop className="h-5 w-5" />
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-purple-600 dark:text-purple-400">macOS Agent</span>
+                  <span className="text-[10px] font-mono font-bold text-gold-ink dark:text-gold-ink">macOS Agent</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[var(--app-ink)]">Native macOS Desktop</h3>
@@ -375,14 +375,14 @@ export default function EngineeringPipelinePage() {
           </section>
 
           {/* Planned Separate Backend Architecture */}
-          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/5 via-emerald-950/20 to-transparent p-5 sm:p-8 space-y-6" aria-labelledby="backend-title">
+          <section className="rounded-3xl border border-amber-500/30 bg-gold-soft p-5 sm:p-8 space-y-6" aria-labelledby="backend-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
                   <Server className="h-6 w-6" />
                 </span>
                 <div>
-                  <h2 id="backend-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                  <h2 id="backend-title" className="text-xl sm:text-2xl font-bold tracking-tight">
                     Planned Dedicated Backend Architecture (Go / Rust)
                   </h2>
                   <p className="text-xs text-[var(--app-muted)]">
@@ -436,7 +436,7 @@ export default function EngineeringPipelinePage() {
           <section className="space-y-5" aria-labelledby="architecture-items-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 id="architecture-items-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 id="architecture-items-title" className="text-xl sm:text-2xl font-bold tracking-tight">
                   Detailed Architecture Specifications
                 </h2>
                 <p className="text-xs text-[var(--app-muted)] mt-0.5">
@@ -484,7 +484,7 @@ export default function EngineeringPipelinePage() {
                           <Icon className="h-6 w-6" />
                         </span>
                         <div className="text-right shrink-0">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                             <Clock3 className="h-3 w-3" />
                             {item.status}
                           </span>
@@ -506,7 +506,7 @@ export default function EngineeringPipelinePage() {
 
                       {/* Highlights */}
                       <div className="space-y-2 pt-2 border-t border-[var(--app-line)]">
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
                           Planned Capabilities
                         </p>
                         <ul className="space-y-1.5 text-xs text-[var(--app-ink)]">
@@ -536,7 +536,7 @@ export default function EngineeringPipelinePage() {
                 <Calendar className="h-5 w-5" />
               </span>
               <div>
-                <h2 id="roadmap-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 id="roadmap-title" className="text-xl sm:text-2xl font-bold tracking-tight">
                   Engineering Rollout Timeline (2026)
                 </h2>
                 <p className="text-xs text-[var(--app-muted)]">
@@ -556,7 +556,7 @@ export default function EngineeringPipelinePage() {
                   }`}
                 >
                   <div className="space-y-2">
-                    <span className="inline-block text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                       {p.phase}
                     </span>
                     <h3 className="font-bold text-sm text-[var(--app-ink)]">{p.title}</h3>

@@ -6,6 +6,7 @@ import {
   progressPercent,
   sanitizeOfflinePackState,
   shouldOfferOfflinePack,
+  failedPageLabels,
 } from './offlinePack';
 
 describe('offline pack', () => {
@@ -28,6 +29,29 @@ describe('offline pack', () => {
 
   it('treats an interrupted download as an error instead of a stuck spinner', () => {
     expect(sanitizeOfflinePackState({ status: 'downloading', saved: 3, total: 9 }).status).toBe('error');
+    const now = Date.parse('2026-12-14T10:00:00Z');
+    const stale = new Date(now - 5 * 60_000).toISOString();
+    expect(sanitizeOfflinePackState({ status: 'downloading', updatedAt: stale }, now).status).toBe('error');
+  });
+
+  it('keeps a download that is still reporting progress (regression: showed an error mid-download)', () => {
+    const now = Date.parse('2026-12-14T10:00:00Z');
+    const recent = new Date(now - 5_000).toISOString();
+    expect(sanitizeOfflinePackState({ status: 'downloading', saved: 40, total: 147, updatedAt: recent }, now).status).toBe(
+      'downloading',
+    );
+  });
+
+  it('names failed pages and ignores failed assets', () => {
+    expect(failedPageLabels(['/salah', '/adhkar/library', '/', '/sounds/tasbeeh/amber/count-1.wav'])).toEqual([
+      'Salah',
+      'Adhkar › library',
+      'Home',
+    ]);
+  });
+
+  it('does not list redirect-only routes', () => {
+    expect(OFFLINE_PACK_ROUTES).not.toContain('/privacy');
   });
 
   it('rejects malformed stored state', () => {

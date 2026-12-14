@@ -980,16 +980,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           {/* Header Title */}
           <header className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
-                <Palette className="h-3.5 w-3.5" />
-                <span>SACRED SPACE & APP PREFERENCES</span>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+                <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Settings & themes</span>
               </div>
-              <h1 className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl text-ink">
-                Profile & Settings
+              <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
+                Settings
               </h1>
-              <p className="mt-1.5 text-sm text-ink/75 max-w-2xl">
-                Personalize your profile picture, live accent color, Qur’an hifz veiling, prayer
-                calibration, haptics, and data sovereignty.
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+                Your profile, theme, Qur’an reading, prayer calculation and your data.
               </p>
             </div>
 
@@ -999,7 +998,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 type="button"
                 onClick={() => void handleProfileSave()}
                 disabled={isSaving}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
                   hasUnsavedChanges
                     ? 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover animate-pulse'
                     : 'border border-border bg-surface hover:bg-surface/80 text-ink/80'
@@ -1064,7 +1063,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       />
                     ) : null}
                     <div
-                      className={`avatar-initials-fallback h-full w-full items-center justify-center text-xl sm:text-2xl font-black text-primary ${
+                      className={`avatar-initials-fallback h-full w-full items-center justify-center text-xl sm:text-2xl font-bold text-primary ${
                         hasPhoto ? 'hidden' : 'flex'
                       }`}
                     >
@@ -1096,7 +1095,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </span>
                   </div>
 
-                  <h2 id="profile-title" className="text-xl sm:text-2xl font-black text-ink truncate">
+                  <h2 id="profile-title" className="text-xl sm:text-2xl font-bold text-ink truncate">
                     {profile.displayName || (loading ? 'Loading…' : user?.email ?? 'Pilgrim of Dhikrly')}
                   </h2>
 
@@ -1229,7 +1228,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             </span>
                             <div className="flex flex-col items-center gap-0.5">
                               <span className="text-xs font-bold text-ink">{pal.name}</span>
-                              <span className="text-[10px] font-mono text-ink/50 uppercase">{pal.dot}</span>
+                              <span className="text-[10px] tabular-nums text-ink/50 uppercase">{pal.dot}</span>
                             </div>
                           </button>
                         );
@@ -1246,7 +1245,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           Custom Hex Code
                         </label>
                       </div>
-                      <span className="text-[11px] font-mono text-ink/60">
+                      <span className="text-[11px] tabular-nums text-ink/60">
                         Type or pick any custom HEX (e.g. #3B82F6)
                       </span>
                     </div>
@@ -1281,7 +1280,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                       {/* Text Input */}
                       <div className="relative flex-1 min-w-0">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-ink/40 select-none">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 tabular-nums text-sm font-bold text-ink/40 select-none">
                           #
                         </span>
                         <input
@@ -1300,7 +1299,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             }
                           }}
                           placeholder={getAccentHex(accentColor).replace(/^#/, '') || '3B82F6'}
-                          className="w-full rounded-xl border border-border bg-surface pl-8 pr-24 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-ink/30"
+                          className="w-full rounded-xl border border-border bg-surface pl-8 pr-24 py-2.5 tabular-nums text-sm font-semibold uppercase tracking-wider text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-ink/30"
                         />
                         {/* Live Swatch Preview in Input */}
                         {normalizeHex(customHexInput) && (
@@ -2309,7 +2308,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         <h2 id="apps-heading" className="text-base font-bold text-ink">
                           Dhikrly on All Devices
                         </h2>
-                        <span className="rounded-full bg-primary/20 text-primary px-2 py-0.5 text-[10px] font-extrabold">
+                        <span className="rounded-full bg-primary/20 text-primary px-2 py-0.5 text-[10px] font-bold">
                           PWA Active
                         </span>
                       </div>
@@ -2364,19 +2363,19 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                       <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.totalDuas}</span>
+                        <span className="text-lg font-bold text-ink block">{storageStats.totalDuas}</span>
                         <span className="text-[10px] text-ink/70">Adhkār Completed</span>
                       </div>
                       <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.streakDays}</span>
+                        <span className="text-lg font-bold text-ink block">{storageStats.streakDays}</span>
                         <span className="text-[10px] text-ink/70">Streak Record Days</span>
                       </div>
                       <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.bookmarks}</span>
+                        <span className="text-lg font-bold text-ink block">{storageStats.bookmarks}</span>
                         <span className="text-[10px] text-ink/70">Qur’an Bookmarks</span>
                       </div>
                       <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.salahLogs}</span>
+                        <span className="text-lg font-bold text-ink block">{storageStats.salahLogs}</span>
                         <span className="text-[10px] text-ink/70">Ṣalāh Days Logged</span>
                       </div>
                     </div>
@@ -2497,7 +2496,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           {!(activeTab === 'offline-quran' && !hasUnsavedChanges) && (
             <aside
               aria-label="Settings sync status"
-              className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+              className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
             >
               <div
                 className={`flex items-center gap-2.5 sm:gap-3 rounded-full border px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs shadow-xl backdrop-blur-xl transition-all ${
@@ -2564,9 +2563,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm animate-in fade-in duration-200"
         >
-          <div className="w-full max-w-md rounded-3xl border border-red-500/30 bg-surface p-6 shadow-2xl text-ink space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-red-500/30 bg-surface p-6 shadow-2xl text-ink space-y-4">
             <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
               <div className="grid h-10 w-10 place-items-center rounded-2xl bg-red-500/15">
                 <Trash2 className="h-5 w-5" />

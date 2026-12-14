@@ -68,6 +68,7 @@ import {
   type QuranSurah,
   type QuranVerse,
 } from '@/lib/quran';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
 
 const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
 
@@ -1621,14 +1622,14 @@ export default function QuranPage() {
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 pb-12 sm:py-6 lg:px-4">
           <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>THE NOBLE QUR&rsquo;AN · القُرْآن الكَرِيم</span>
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+                <SanctuaryIcon glyph="quran" size={16} />
+                <span>The Noble Qur&rsquo;an</span>
               </div>
-              <h1 className={`scroll-reveal scroll-delay-1 mt-0.5 truncate font-ui text-2xl font-bold tracking-[-0.045em] sm:text-3xl ${dark ? 'text-stone-900 dark:text-stone-100' : 'text-stone-900'}`}>
+              <h1 className="mt-1.5 truncate font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
                 {currentSurah?.englishName ?? 'Read & listen'}
               </h1>
-              <p className={`scroll-reveal scroll-delay-2 mt-0.5 text-xs ${muted}`} suppressHydrationWarning>
+              <p className="mt-1.5 text-sm text-muted" suppressHydrationWarning>
                 {mounted && progress.lastRead && lastReadSurah
                   ? `Last read: ${lastReadSurah.englishName} · Verse ${progress.lastRead.ayah}`
                   : 'Read, listen, and reflect with word-by-word pronunciation and memorization tools'}
@@ -1640,7 +1641,7 @@ export default function QuranPage() {
                   type="button"
                   onClick={() => setOfflineModalOpen(true)}
                   data-testid="quran-offline-header-btn"
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-[4px] border px-3 text-xs font-semibold shrink-0 cursor-pointer btn-interactive transition-colors ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-2xl border px-3 text-xs font-semibold shrink-0 cursor-pointer btn-interactive transition-colors ${
                     isCurrentOffline
                       ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
                       : card
@@ -1658,7 +1659,7 @@ export default function QuranPage() {
               <button
                 type="button"
                 onClick={() => setTrackerOpen(true)}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-[4px] bg-emerald-800 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 whitespace-nowrap shrink-0 cursor-pointer btn-interactive group"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-2xl bg-emerald-800 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 whitespace-nowrap shrink-0 cursor-pointer btn-interactive group"
               >
                 <Plus className="h-4 w-4 shrink-0 icon-nudge" />
                 <span>Track Reading</span>
@@ -1669,7 +1670,7 @@ export default function QuranPage() {
                   onClick={() => {
                     if (progress.lastRead) openLocation(progress.lastRead);
                   }}
-                  className={`hidden min-h-9 rounded-[4px] border px-3 text-xs font-medium sm:block whitespace-nowrap shrink-0 cursor-pointer btn-interactive ${card}`}
+                  className={`hidden min-h-9 rounded-2xl border px-3 text-xs font-medium sm:block whitespace-nowrap shrink-0 cursor-pointer btn-interactive ${card}`}
                 >
                   Continue reading
                 </button>
@@ -1680,14 +1681,14 @@ export default function QuranPage() {
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Open Quran settings"
                 title="Quran settings"
-                className={`grid h-9 w-9 place-items-center rounded-[4px] border text-lg shrink-0 cursor-pointer btn-interactive ${card}`}
+                className={`grid h-9 w-9 place-items-center rounded-2xl border text-lg shrink-0 cursor-pointer btn-interactive ${card}`}
               >
                 <Settings2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </header>
 
-          <section className={`mb-4 rounded-[6px] border px-4 py-3 hover-lift ${card}`} aria-label="Daily Quran reading progress">
+          <section className={`mb-4 rounded-3xl border px-4 py-3 hover-lift ${card}`} aria-label="Daily Quran reading progress">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xs font-semibold">Today’s reading & Khatm Tracker</h2>
@@ -1701,13 +1702,13 @@ export default function QuranPage() {
                 <button
                   type="button"
                   onClick={() => setTrackerOpen(true)}
-                  className="rounded-[4px] border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/20 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   + Log to Tracker
                 </button>
                 <Link
                   href="/insights"
-                  className="rounded-[4px] border border-[var(--app-line)] px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all whitespace-nowrap shrink-0"
+                  className="rounded-2xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-medium hover:bg-black/5 dark:hover:bg-white/5 transition-all whitespace-nowrap shrink-0"
                 >
                   View Graphs →
                 </Link>
@@ -2214,7 +2215,7 @@ export default function QuranPage() {
                     aria-valuenow={mushafPageNumber}
                   >
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500 transition-[width] duration-300"
+                      className="h-full bg-primary transition-[width] duration-300"
                       style={{ width: `${(mushafPageNumber / TOTAL_MUSHAF_PAGES) * 100}%` }}
                     />
                   </div>
@@ -2316,7 +2317,7 @@ export default function QuranPage() {
                           aria-hidden="true"
                         />
                         <div
-                          className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-emerald-800 via-amber-400/80 to-emerald-800 dark:from-emerald-600 dark:via-amber-400/80 dark:to-emerald-600"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-deep dark:from-emerald-600 dark:via-amber-400/80 dark:to-emerald-600"
                           aria-hidden="true"
                         />
 
@@ -2364,8 +2365,8 @@ export default function QuranPage() {
                                   <div
                                     className={`my-6 overflow-hidden rounded-xl border p-3 text-center shadow-md ${
                                       dark
-                                        ? 'border-amber-500/30 bg-gradient-to-r from-[#0a2319] via-[#123828] to-[#0a2319] text-amber-300 shadow-[0_4px_16px_rgba(0,0,0,0.4)]'
-                                        : 'border-amber-700/25 bg-gradient-to-r from-[#173829] via-[#1f4a37] to-[#173829] text-amber-200 shadow-md'
+                                        ? 'border-amber-500/30 bg-deep text-amber-300 shadow-[0_4px_16px_rgba(0,0,0,0.4)]'
+                                        : 'border-amber-700/25 bg-deep text-amber-200 shadow-md'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between px-2 text-[10px] uppercase tracking-widest text-amber-300/80">
@@ -2703,7 +2704,7 @@ export default function QuranPage() {
 
             {settingsOpen && (
               <div
-                className="fixed inset-0 z-[60] flex items-end bg-stone-950/45 backdrop-blur-sm min-[900px]:items-stretch min-[900px]:justify-end"
+                className="fixed inset-0 z-[60] flex items-end bg-deep/60 backdrop-blur-sm min-[900px]:items-stretch min-[900px]:justify-end"
                 onClick={(event) => {
                   if (event.target === event.currentTarget) setSettingsOpen(false);
                 }}
@@ -2951,7 +2952,7 @@ export default function QuranPage() {
                             setSettingsOpen(false);
                             setOfflineModalOpen(true);
                           }}
-                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-[4px] bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 cursor-pointer"
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-emerald-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 cursor-pointer"
                         >
                           <Download className="h-3.5 w-3.5" />
                           Manage
@@ -3052,11 +3053,11 @@ export default function QuranPage() {
               >
                 <Repeat2 className="h-4 w-4" aria-hidden="true" />
                 {rangeLoopActive ? (
-                  <span className="text-[10px] tabular-nums font-mono">
+                  <span className="text-[10px] tabular-nums tabular-nums">
                     {rangeStartAyah}–{rangeEndAyah}
                   </span>
                 ) : repeatCountTarget > 1 ? (
-                  <span className="text-[10px] tabular-nums font-mono">{repeatCountTarget}×</span>
+                  <span className="text-[10px] tabular-nums tabular-nums">{repeatCountTarget}×</span>
                 ) : repeatCountTarget === -1 || settings.repeatVerse ? (
                   <span className="text-[10px] tabular-nums">∞</span>
                 ) : null}

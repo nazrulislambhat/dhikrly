@@ -28,6 +28,7 @@ import {
   type StudyLevel,
 } from '@/data/fiqhBooksData';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
 
 const SAVED_BOOKS_STORAGE_KEY = 'dhikrly_bookmarked_books_v1';
 
@@ -161,19 +162,19 @@ export default function FiqhBooksPage() {
       <AppShell active="books" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
           {/* Header & Hadith Showcase */}
-          <header className={`${cardClass} overflow-hidden relative`}>
+          <header className="relative">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                  <Library className="h-3.5 w-3.5" />
-                  <span>TAFAQQUH FID-DĪN · 4 SUNNI MADHHABS</span>
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+                  <SanctuaryIcon glyph="library" size={16} />
+                  <span>Heart & growth</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl font-black text-ink tracking-tight">
-                  Sunni Fiqh Library & Books
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
+                  Fiqh library
                 </h1>
 
-                <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
+                <p className="max-w-xl text-sm leading-relaxed text-muted">
                   Curated classical and contemporary Islamic jurisprudence manuals across the Ḥanafī,
                   Shāfi‘ī, Mālikī, and Ḥanbalī schools of thought. Includes verified English
                   translations, pedagogical study levels, and trusted bookstores.
@@ -435,7 +436,7 @@ export default function FiqhBooksPage() {
                         <p className="font-arabic text-primary text-lg sm:text-xl font-bold leading-relaxed text-right">
                           {book.titleArabic}
                         </p>
-                        <h2 className="text-lg font-black text-ink mt-0.5">
+                        <h2 className="text-lg font-bold text-ink mt-0.5">
                           {book.titleEnglish}
                         </h2>
                         <p className="text-xs text-ink/75 font-semibold mt-0.5">

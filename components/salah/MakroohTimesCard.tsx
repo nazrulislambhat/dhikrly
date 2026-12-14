@@ -28,42 +28,42 @@ export default function MakroohTimesCard({
   const cardBase = 'border-border bg-surface text-ink shadow-xs';
 
   return (
-    <div className={`rounded-2xl border p-4 sm:p-5 transition-all shadow-sm min-w-0 max-w-full overflow-hidden ${cardBase}`}>
+    <div className={`rounded-3xl border p-4 sm:p-5 min-w-0 max-w-full overflow-hidden ${cardBase}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status indicator */}
         <div className="flex items-center gap-3 min-w-0">
           {isMakrooh ? (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF3A20]/15 text-[#FF3A20] border border-[#FF3A20]/30">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-red-500/10 text-red-600">
               <AlarmClock className="h-5 w-5 animate-pulse text-[#FF3A20]" />
             </div>
           ) : (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-300">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-mint text-mint-ink">
               <CheckCircle2 className="h-5 w-5" />
             </div>
           )}
 
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-x-2">
               <span
-                className={`text-[10px] font-bold uppercase tracking-wider ${
+                className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
                   isMakrooh
                     ? 'text-[#FF3A20]'
                     : 'text-emerald-600 dark:text-emerald-400'
                 }`}
               >
-                {isMakrooh ? 'Makrooh Window Active' : 'Permissible Time to Pray'}
+                {isMakrooh ? 'Makrūh time now' : 'Fine to pray now'}
               </span>
-              <span className="text-[10px] text-stone-400">• Sahih Muslim 831</span>
+              <span className="text-[11px] text-muted">Ṣaḥīḥ Muslim 831</span>
               {asrMethod === 'Hanafi' && (
                 <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.2 text-[9px] font-semibold text-emerald-700 dark:text-emerald-300">
                   Ḥanafī
                 </span>
               )}
             </div>
-            <p className="font-serif text-sm font-bold sm:text-base truncate">
+            <p className="text-[15px] font-bold">
               {isMakrooh && activeInterval
                 ? `${activeInterval.name} (${minutesRemaining}m remaining)`
-                : 'All voluntary & nafl prayers permissible right now'}
+                : 'Voluntary and nafl prayers are allowed'}
             </p>
           </div>
         </div>
@@ -72,11 +72,7 @@ export default function MakroohTimesCard({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-            dark
-              ? 'border-white/10 text-stone-300 hover:bg-white/5'
-              : 'border-stone-200 text-stone-600 hover:bg-stone-50'
-          }`}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-2xl border border-border px-4 text-sm font-semibold whitespace-nowrap shrink-0 text-ink transition-colors hover:bg-surface-hover`}
           aria-expanded={expanded}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -105,7 +101,7 @@ export default function MakroohTimesCard({
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <span className="text-xs font-bold text-[var(--app-ink)]">{int.name}</span>
                     {isActive && (
-                      <span className="rounded-full bg-[#FF3A20]/20 px-2 py-0.5 text-[9px] font-extrabold text-[#FF3A20] animate-pulse">
+                      <span className="rounded-full bg-[#FF3A20]/20 px-2 py-0.5 text-[9px] font-bold text-[#FF3A20] animate-pulse">
                         ACTIVE NOW
                       </span>
                     )}
@@ -113,7 +109,7 @@ export default function MakroohTimesCard({
                   <p className="font-arabic text-[11px] text-stone-400 mb-1.5" dir="rtl">
                     {int.nameAr}
                   </p>
-                  <p className="text-xs font-extrabold text-[#FF3A20]">
+                  <p className="text-xs font-bold text-[#FF3A20]">
                     {formatTime(int.start, timezone)} — {formatTime(int.end, timezone)}
                   </p>
                   <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400 leading-tight">

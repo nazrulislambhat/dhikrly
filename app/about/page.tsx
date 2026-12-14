@@ -49,8 +49,8 @@ export default function AboutPage() {
           
           {/* ── 1. Centered Hero Section ── */}
           <section className="text-center w-full space-y-6">
-            <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary tracking-wide">
-              <Heart className="h-3.5 w-3.5 text-[#DDB771]" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>FOUNDATION & ETHOS</span>
             </div>
 
@@ -64,7 +64,7 @@ export default function AboutPage() {
 
             <ScrollRevealText
               as="h1"
-              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12] max-w-4xl mx-auto"
+              className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl max-w-4xl mx-auto"
             >
               A Minimalist Sanctuary for Daily Remembrance
             </ScrollRevealText>
@@ -103,7 +103,7 @@ export default function AboutPage() {
               >
                 «مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ»
               </p>
-              <blockquote className="text-sm sm:text-base font-serif italic text-muted max-w-2xl mx-auto leading-relaxed">
+              <blockquote className="text-sm sm:text-base font-display italic text-muted max-w-2xl mx-auto leading-relaxed">
                 “Whoever recites Āyat al-Kursī after every obligatory prayer, nothing prevents him from entering Paradise except death.”
               </blockquote>
               <cite className="block mt-3 text-xs font-semibold uppercase tracking-wider text-[#DDB771]">
@@ -117,7 +117,7 @@ export default function AboutPage() {
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <h2
                 id="principles-heading"
-                className="scroll-reveal font-serif text-2xl sm:text-4xl font-normal tracking-tight text-ink"
+                className="scroll-reveal font-display text-2xl sm:text-4xl font-normal tracking-tight text-ink"
               >
                 The Three Pillars of Dhikrly
               </h2>
@@ -189,7 +189,7 @@ export default function AboutPage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                 ORIGIN STORY
               </span>
-              <h2 className="font-serif text-2xl sm:text-3xl text-ink font-normal tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl text-ink font-normal tracking-tight">
                 Why We Built Dhikrly
               </h2>
               <div className="space-y-4 text-sm text-muted leading-[1.8]">
@@ -211,7 +211,7 @@ export default function AboutPage() {
             <div className="text-center max-w-2xl mx-auto space-y-3">
               <h2
                 id="features-heading"
-                className="scroll-reveal font-serif text-2xl sm:text-4xl font-normal tracking-tight text-ink"
+                className="scroll-reveal font-display text-2xl sm:text-4xl font-normal tracking-tight text-ink"
               >
                 Everything You Need for Daily Worship
               </h2>
@@ -270,7 +270,7 @@ export default function AboutPage() {
                 <ShieldCheck className="h-4 w-4" />
                 Open to Scholarly Review
               </span>
-              <h3 className="font-serif text-xl sm:text-2xl text-ink font-normal">
+              <h3 className="font-display text-xl sm:text-2xl text-ink font-normal">
                 Commitment to Religious Accuracy
               </h3>
               <p className="text-xs sm:text-sm text-muted leading-relaxed max-w-xl mx-auto">
@@ -290,7 +290,7 @@ export default function AboutPage() {
 
           {/* ── 7. Centered Call-to-Action ── */}
           <section className="scroll-reveal my-16 text-center max-w-2xl mx-auto space-y-5">
-            <h2 className="font-serif text-2xl sm:text-4xl text-ink font-normal tracking-tight">
+            <h2 className="font-display text-2xl sm:text-4xl text-ink font-normal tracking-tight">
               Begin Your Daily Remembrance
             </h2>
             <p className="text-sm text-muted max-w-md mx-auto leading-relaxed">

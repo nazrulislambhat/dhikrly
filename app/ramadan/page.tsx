@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import { load, SETTINGS_KEY } from '@/lib/storage';
-import { getSalahSettings } from '@/lib/salahStorage';
+import { getSalahSettings, DEFAULT_SALAH_SETTINGS } from '@/lib/salahStorage';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import {
   getKhatmahProgress,
@@ -32,6 +32,8 @@ import {
   type RamadanDua,
 } from '@/lib/ramadan';
 import { playCheck } from '@/lib/sounds';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
+import { formatTime } from '@/lib/prayerTimes';
 
 const ASHRA_TABS = [
   { id: 'all', label: 'All Du‘ās' },
@@ -46,7 +48,8 @@ export default function RamadanPage() {
   const [mounted, setMounted] = useState<boolean>(false);
   const [dark, setDark] = useState<boolean>(false);
 
-  const salahSettings = useMemo(() => getSalahSettings(), []);
+  // Read saved settings only after mount: the page is prerendered without them.
+  const salahSettings = useMemo(() => (mounted ? getSalahSettings() : DEFAULT_SALAH_SETTINGS), [mounted]);
   const { times, loading: timesLoading } = usePrayerTimes(
     salahSettings.location,
     salahSettings.calcMethod,
@@ -68,7 +71,7 @@ export default function RamadanPage() {
     completedPages: 0,
   });
 
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     setMounted(true);
@@ -107,7 +110,7 @@ export default function RamadanPage() {
       const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
       return {
         countdownText: `${hours}h ${mins}m`,
-        countdownSub: `Remaining until Ifṭār (${times.maghrib.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`,
+        countdownSub: `Remaining until Ifṭār (${formatTime(times.maghrib, salahSettings.location?.timezone)})`,
         isFastingHours: true,
       };
     } else {
@@ -194,20 +197,20 @@ export default function RamadanPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="scroll-reveal inline-flex items-center gap-1.5 rounded-full border border-dhikr-500/20 bg-dhikr-500/10 px-2.5 py-1 text-[11px] font-semibold text-dhikr-800 dark:text-dhikr-300">
-              <MoonStar className="h-3 w-3" />
-              <span>RAMADAN KAREEM · رَمَضَانُ كَرِيم</span>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+              <SanctuaryIcon glyph="ramadan" size={16} />
+              <span>Seasons & pillars</span>
             </div>
-            <h1 className="scroll-reveal scroll-delay-1 mt-2 font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--app-ink)]">
-              Ramadan Companion
+            <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
+              Ramadan
             </h1>
-            <p className="scroll-reveal scroll-delay-2 mt-0.5 text-xs text-[var(--app-muted)]">
-              Daily fasts, prayer countdowns, Qur’an Khatmah planner, and authentic supplications.
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+              Your fasts, suḥūr and ifṭār times, Qur’an khatmah and the duʿās of the month.
             </p>
           </div>
 
-          <div className="scroll-reveal scroll-delay-3 rounded-2xl border border-[var(--app-line)] bg-white/40 dark:bg-white/[0.02] px-4 py-2.5 text-right">
-            <p className="font-arabic text-sm sm:text-base font-semibold text-dhikr-800 dark:text-dhikr-300" dir="rtl" lang="ar">
+          <div className="scroll-reveal scroll-delay-3 rounded-2xl bg-gold-soft px-4 py-3 text-right">
+            <p className="font-arabic text-base font-semibold text-gold-ink" dir="rtl" lang="ar">
               شَهْرُ رَمَضَانَ الَّذِي أُنزِلَ فِيهِ الْقُرْآنُ
             </p>
             <p className="text-[10px] text-[var(--app-muted)] mt-0.5">
@@ -220,8 +223,8 @@ export default function RamadanPage() {
         <div
           className={`mb-6 overflow-hidden rounded-3xl border transition-all ${
             dark
-              ? 'border-primary/25 bg-gradient-to-br from-[#0d1411] via-[#131d18] to-[#0a0f0d]'
-              : 'border-border bg-gradient-to-br from-primary-subtle via-brand-100 to-canvas shadow-xs'
+              ? 'border-primary/25 bg-deep'
+              : 'border-border bg-mint shadow-xs'
           }`}
         >
           <div className="p-5 sm:p-6">
@@ -265,7 +268,7 @@ export default function RamadanPage() {
 
                   <p
                     suppressHydrationWarning
-                    className="mt-1 text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-[var(--app-ink)]"
+                    className="mt-1 text-3xl sm:text-4xl font-bold tracking-tight tabular-nums text-[var(--app-ink)]"
                   >
                     {countdownText}
                   </p>
@@ -291,7 +294,7 @@ export default function RamadanPage() {
                     suppressHydrationWarning
                     className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-[var(--app-ink)]"
                   >
-                    {times?.fajr.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ?? '--:--'}
+                    {(times ? formatTime(times.fajr, salahSettings.location?.timezone) : null) ?? '--:--'}
                   </p>
                 </div>
 
@@ -309,7 +312,7 @@ export default function RamadanPage() {
                     suppressHydrationWarning
                     className="mt-0.5 text-sm sm:text-base font-bold tabular-nums text-dhikr-700 dark:text-dhikr-300"
                   >
-                    {times?.maghrib.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) ?? '--:--'}
+                    {(times ? formatTime(times.maghrib, salahSettings.location?.timezone) : null) ?? '--:--'}
                   </p>
                 </div>
               </div>
@@ -326,7 +329,7 @@ export default function RamadanPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[var(--app-muted)]">Tarāwīḥ:</span>
-                  <strong className="text-purple-700 dark:text-purple-300 font-bold">
+                  <strong className="text-gold-ink dark:text-gold-ink font-bold">
                     {totalTarawihNights} nights
                   </strong>
                 </div>
@@ -412,7 +415,7 @@ export default function RamadanPage() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-dhikr-500/10 px-2.5 py-0.5 font-bold text-dhikr-800 dark:text-dhikr-300">
                   <Check className="h-3 w-3" /> {totalFastedDays} Fasts
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/10 px-2.5 py-0.5 font-bold text-purple-800 dark:text-purple-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 font-bold text-gold-ink dark:text-gold-ink">
                   <Moon className="h-3 w-3" /> {totalTarawihNights} Tarāwīḥ
                 </span>
                 {totalSadaqahDays > 0 && (
@@ -683,8 +686,8 @@ export default function RamadanPage() {
 
         {/* ── Day Deeds Detail Modal ── */}
         {showDayModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-            <div className="w-full max-w-sm rounded-3xl border border-border bg-surface p-5 sm:p-6 shadow-2xl transition-all">
+          <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm">
+            <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl border border-border bg-surface p-5 sm:p-6 shadow-2xl transition-all">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--app-line)]">
                 <div>
                   <h3 className="text-base font-bold text-[var(--app-ink)]">

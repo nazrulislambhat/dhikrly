@@ -28,6 +28,7 @@ import {
   type QadaPrayerName,
   type QadaState,
 } from '@/lib/qadaStorage';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 interface PrayerMeta {
   key: QadaPrayerName;
@@ -127,23 +128,8 @@ export default function QadaPage() {
     <AppShell active="qada" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>SYSTEMATIC PRAYER REPAYMENT</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Missed Prayer (Qadā) Tracker
-            </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Keep a faithful account of missed obligatory prayers, establish a daily repayment
-              plan, and fulfill your obligations before Allah with peace of mind.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
+        <PageHeader glyph="qada" eyebrow="Worship" title="Qaḍāʾ tracker" description="Keep count of missed prayers and make them up with a daily plan.">
+<button
               type="button"
               onClick={() => setShowWizard(true)}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
@@ -158,19 +144,18 @@ export default function QadaPage() {
               <Clock className="h-4 w-4" />
               <span>Today’s Ṣalāh</span>
             </Link>
-          </div>
-        </header>
+</PageHeader>
 
         {/* Wizard Modal */}
         {showWizard && (
           <div
-            className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm"
             onClick={(e) => e.target === e.currentTarget && setShowWizard(false)}
           >
-            <div className="w-full max-w-md rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
+            <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
               <div className="flex items-center gap-2 mb-2">
                 <Wand2 className="h-5 w-5 text-emerald-600" />
-                <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h3 className="text-base font-bold text-[var(--app-ink)]">
                   Estimate Missed Prayers Duration
                 </h3>
               </div>
@@ -245,7 +230,7 @@ export default function QadaPage() {
                 Repayment Journey
               </span>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="text-4xl sm:text-5xl font-extrabold text-[var(--app-ink)]">
+                <span className="text-4xl sm:text-5xl font-bold text-[var(--app-ink)]">
                   {totalRemaining.toLocaleString()}
                 </span>
                 <span className="text-sm font-semibold text-[var(--app-muted)]">
@@ -301,7 +286,7 @@ export default function QadaPage() {
           <div className="mt-6">
             <div className="h-2.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden shadow-inner">
               <div
-                className="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-700"
+                className="h-full bg-primary rounded-full transition-all duration-700"
                 style={{ width: `${Math.max(1, progressPct)}%` }}
               />
             </div>
@@ -334,7 +319,7 @@ export default function QadaPage() {
                     </div>
 
                     <div className="text-right">
-                      <span className="text-2xl font-extrabold text-[var(--app-ink)]">
+                      <span className="text-2xl font-bold text-[var(--app-ink)]">
                         {count.toLocaleString()}
                       </span>
                       <p className="text-[9px] uppercase tracking-wider text-[var(--app-muted)] font-bold">

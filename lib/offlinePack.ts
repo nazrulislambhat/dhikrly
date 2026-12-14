@@ -10,9 +10,14 @@
  * `useSalahSync`) once the connection returns.
  */
 
+import { crawlOfflinePack, type CrawlResult } from '@/lib/offlinePackCrawl';
+
 export const OFFLINE_PACK_STORAGE_KEY = 'dhikrly_offline_pack_v1';
 export const OFFLINE_PACK_EVENT = 'dhikrly:offline-pack-updated';
 export const BACKGROUND_SYNC_TAG = 'dhikrly-sync';
+/** Must match OFFLINE_PACK_PREFIX and OFFLINE_PACK_MANIFEST in public/sw.js. */
+export const OFFLINE_PACK_CACHE_PREFIX = 'dhikrly-offline-pack';
+export const OFFLINE_PACK_MANIFEST_URL = '/__offline-pack-manifest';
 
 /** Every page that should open offline. Dynamic/auth-only routes are excluded. */
 export const OFFLINE_PACK_ROUTES: readonly string[] = [
@@ -39,7 +44,6 @@ export const OFFLINE_PACK_ROUTES: readonly string[] = [
   '/settings',
   '/download',
   '/about',
-  '/privacy',
   '/privacy-policy',
   '/terms',
 ];
@@ -93,7 +97,13 @@ export const DEFAULT_OFFLINE_PACK_STATE: OfflinePackState = {
 
 const STATUSES: readonly OfflinePackStatus[] = ['unset', 'declined', 'downloading', 'ready', 'error'];
 
-export function sanitizeOfflinePackState(raw: unknown): OfflinePackState {
+/** A download that hasn't reported progress for this long is treated as interrupted. */
+export const DOWNLOAD_STALE_MS = 90_000;
+
+/** True while this tab is running a download; other tabs rely on `updatedAt`. */
+let downloadRunningHere = false;
+
+export function sanitizeOfflinePackState(raw: unknown, now = Date.now()): OfflinePackState {
   if (!raw || typeof raw !== 'object') return DEFAULT_OFFLINE_PACK_STATE;
   const v = raw as Partial<OfflinePackState>;
   const status = STATUSES.includes(v.status as OfflinePackStatus)
@@ -101,8 +111,14 @@ export function sanitizeOfflinePackState(raw: unknown): OfflinePackState {
     : 'unset';
   const count = (n: unknown) => (Number.isSafeInteger(n) && Number(n) >= 0 ? Number(n) : 0);
   return {
-    // A download interrupted by closing the tab must not look like it is still running.
-    status: status === 'downloading' ? 'error' : status,
+    // A download interrupted by closing the tab must not look like it is still running,
+    // but one that is still reporting progress (here or in another tab) is left alone.
+    status:
+      status === 'downloading' &&
+      !downloadRunningHere &&
+      !(typeof v.updatedAt === 'string' && now - Date.parse(v.updatedAt) < DOWNLOAD_STALE_MS)
+        ? 'error'
+        : status,
     saved: count(v.saved),
     total: count(v.total),
     failed: Array.isArray(v.failed) ? v.failed.filter((u): u is string => typeof u === 'string').slice(0, 50) : [],
@@ -198,25 +214,15 @@ export async function downloadOfflinePack(): Promise<OfflinePackState> {
   };
   saveOfflinePackState(base);
 
-  try {
-    const registration = await serviceWorkerReady();
-    const worker = registration.active;
-    if (!worker) throw new Error('No active service worker');
+  downloadRunningHere = true;
+  const onProgress = (p: { saved: number; total: number }) =>
+    saveOfflinePackState({ ...base, saved: p.saved, total: p.total, updatedAt: new Date().toISOString() });
 
-    const result = await new Promise<WorkerDone>((resolve, reject) => {
-      const channel = new MessageChannel();
-      const timeout = window.setTimeout(() => reject(new Error('Offline download timed out')), 5 * 60_000);
-      channel.port1.onmessage = (event: MessageEvent<WorkerProgress | WorkerDone>) => {
-        const data = event.data;
-        if (data?.type === 'OFFLINE_PACK_PROGRESS') {
-          saveOfflinePackState({ ...base, saved: data.saved, total: data.total });
-        } else if (data?.type === 'OFFLINE_PACK_DONE') {
-          window.clearTimeout(timeout);
-          resolve(data);
-        }
-      };
-      worker.postMessage({ type: 'CACHE_OFFLINE_PACK', urls }, [channel.port2]);
-    });
+  try {
+    const worker = await packCapableWorker();
+    // The worker keeps going if the user leaves the page; the page fallback
+    // covers an older worker that doesn't know how to download the pack.
+    const result = worker ? await downloadInWorker(worker, urls, onProgress) : await downloadInPage(urls, onProgress);
 
     const pagesFailed = result.failed.filter((u) => OFFLINE_PACK_ROUTES.includes(u));
     const state: OfflinePackState = {
@@ -227,20 +233,112 @@ export async function downloadOfflinePack(): Promise<OfflinePackState> {
       persisted,
       updatedAt: new Date().toISOString(),
     };
+    downloadRunningHere = false;
     saveOfflinePackState(state);
     return state;
   } catch {
-    const state: OfflinePackState = { ...base, status: 'error', updatedAt: new Date().toISOString() };
+    downloadRunningHere = false;
+    const state: OfflinePackState = {
+      ...loadOfflinePackState(),
+      status: 'error',
+      persisted,
+      updatedAt: new Date().toISOString(),
+    };
     saveOfflinePackState(state);
     return state;
   }
+}
+
+/** Page names for the pages that failed, for the error message. */
+export function failedPageLabels(failed: readonly string[]): string[] {
+  return failed
+    .filter((u) => OFFLINE_PACK_ROUTES.includes(u))
+    .map((u) => (u === '/' ? 'Home' : u.slice(1).replace(/\//g, ' › ').replace(/^./, (c) => c.toUpperCase())));
+}
+
+/**
+ * The active worker, if it can build the pack. A worker from before the
+ * offline pack existed never answers `OFFLINE_PACK_INFO`, so it is skipped.
+ */
+async function packCapableWorker(): Promise<ServiceWorker | null> {
+  let registration: ServiceWorkerRegistration;
+  try {
+    registration = await serviceWorkerReady();
+  } catch {
+    return null;
+  }
+  const worker = registration.active;
+  if (!worker) return null;
+  const answered = await new Promise<boolean>((resolve) => {
+    const channel = new MessageChannel();
+    const timer = window.setTimeout(() => resolve(false), 2500);
+    channel.port1.onmessage = (e: MessageEvent<{ type?: string }>) => {
+      window.clearTimeout(timer);
+      resolve(e.data?.type === 'OFFLINE_PACK_INFO');
+    };
+    worker.postMessage({ type: 'OFFLINE_PACK_INFO' }, [channel.port2]);
+  });
+  return answered ? worker : null;
+}
+
+/** Fails only if the worker goes quiet for a full minute, not after a fixed total time. */
+function downloadInWorker(
+  worker: ServiceWorker,
+  urls: string[],
+  onProgress: (p: { saved: number; total: number }) => void,
+): Promise<WorkerDone> {
+  return new Promise<WorkerDone>((resolve, reject) => {
+    const channel = new MessageChannel();
+    let timer = 0;
+    const arm = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => reject(new Error('Offline download stalled')), 60_000);
+    };
+    arm();
+    channel.port1.onmessage = (event: MessageEvent<WorkerProgress | WorkerDone>) => {
+      const data = event.data;
+      if (data?.type === 'OFFLINE_PACK_PROGRESS') {
+        arm();
+        onProgress(data);
+      } else if (data?.type === 'OFFLINE_PACK_DONE') {
+        window.clearTimeout(timer);
+        resolve(data);
+      }
+    };
+    worker.postMessage({ type: 'CACHE_OFFLINE_PACK', urls }, [channel.port2]);
+  });
+}
+
+/** Same crawl, run by the page into the same kind of cache the worker serves from. */
+async function downloadInPage(
+  urls: string[],
+  onProgress: (p: { saved: number; total: number }) => void,
+): Promise<CrawlResult> {
+  const cacheName = `${OFFLINE_PACK_CACHE_PREFIX}-${Date.now()}`;
+  const cache = await caches.open(cacheName);
+  const result = await crawlOfflinePack(urls, {
+    fetch: (url, init) => fetch(url, init),
+    cache,
+    report: onProgress,
+  });
+  await cache.put(
+    OFFLINE_PACK_MANIFEST_URL,
+    new Response(JSON.stringify({ urls, swVersion: null, createdAt: new Date().toISOString(), saved: result.saved }), {
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+  const keys = await caches.keys();
+  await Promise.all(
+    keys.filter((k) => k.startsWith(OFFLINE_PACK_CACHE_PREFIX) && k !== cacheName).map((k) => caches.delete(k)),
+  );
+  return result;
 }
 
 /** Remove the downloaded pack (pages still cache normally as they are visited). */
 export async function removeOfflinePack(): Promise<void> {
   if (isOfflinePackSupported()) {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('dhikrly-offline-pack')).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith(OFFLINE_PACK_CACHE_PREFIX)).map((k) => caches.delete(k)));
   }
   saveOfflinePackState({ ...DEFAULT_OFFLINE_PACK_STATE, status: 'declined', updatedAt: new Date().toISOString() });
 }

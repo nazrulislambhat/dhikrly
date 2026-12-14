@@ -90,7 +90,7 @@ export default function AddDuaModal({
     }));
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
+  const overlay = 'bg-deep/60 backdrop-blur-sm';
   const panel = 'border-border bg-surface text-ink shadow-2xl';
   const inputBase =
     'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary focus:ring-1 focus:ring-primary/20';
@@ -145,15 +145,15 @@ export default function AddDuaModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      className={`fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6 shadow-2xl ${panel}`}
+        className={`max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-6 shadow-xl ${panel}`}
       >
         <div className="mb-5 flex items-center justify-between">
           <h2
-            className={`font-serif text-lg font-semibold ${
+            className={`font-display text-lg font-semibold ${
               dark ? 'text-stone-100' : 'text-stone-800'
             }`}
           >

@@ -19,7 +19,7 @@ export default function NaflPanel({ nafl, dark, onToggle }: NaflPanelProps) {
 
   return (
     <div className={`rounded-2xl border p-4 ${card}`}>
-      <h3 className={`mb-3 font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+      <h3 className={`mb-3 font-display text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
         Nafl Prayers
       </h3>
 
@@ -30,13 +30,13 @@ export default function NaflPanel({ nafl, dark, onToggle }: NaflPanelProps) {
             onClick={() => onToggle(n.key)}
             className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all active:scale-[0.98] ${
               nafl[n.key]
-                ? dark ? 'border-violet-500/25 bg-violet-500/10' : 'border-violet-300/40 bg-violet-50'
+                ? dark ? 'border-gold bg-gold-soft' : 'border-gold bg-gold-soft'
                 : dark ? 'border-white/[0.06] bg-white/[0.03]' : 'border-stone-100 bg-stone-50'
             }`}
           >
             <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-all ${
               nafl[n.key]
-                ? 'border-violet-500 bg-violet-500'
+                ? 'border-gold bg-gold'
                 : dark ? 'border-white/20' : 'border-stone-300'
             }`}>
               {nafl[n.key] && (
@@ -49,7 +49,7 @@ export default function NaflPanel({ nafl, dark, onToggle }: NaflPanelProps) {
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span className={`text-[13px] font-medium ${nafl[n.key]
-                  ? dark ? 'text-violet-400' : 'text-violet-700'
+                  ? dark ? 'text-gold-ink' : 'text-gold-ink'
                   : dark ? 'text-stone-300' : 'text-stone-700'
                 }`}>
                   {n.label}

@@ -69,13 +69,13 @@ function StateBadge({
       );
     case 'downloading':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-primary/30 bg-primary/10 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-primary/30 bg-primary/10 px-2 sm:px-2.5 py-0.5 text-[11px] tabular-nums font-bold text-primary shrink-0">
           <span>Downloading {percent}%</span>
         </span>
       );
     case 'paused':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] tabular-nums font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
           <Pause className="h-3 w-3" aria-hidden="true" />
           <span>Paused {percent}%</span>
         </span>
@@ -292,7 +292,7 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
       }`}
     >
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-ink tabular-nums">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs tabular-nums font-bold text-ink tabular-nums">
           {surahNumber}
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -469,7 +469,7 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
       className="min-h-[76px] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3"
     >
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-primary tabular-nums">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs tabular-nums font-bold text-primary tabular-nums">
           {juzNumber}
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -1286,7 +1286,7 @@ export default function OfflineQuranManager({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Text &amp; WBW Metadata (IndexedDB)
               </span>
-              <p className="mt-1 text-lg font-extrabold text-ink">
+              <p className="mt-1 text-lg font-bold text-ink">
                 {formatBytes(storage?.textBytes ?? 0)}
               </p>
               <span className="text-[11px] text-ink/65">
@@ -1297,7 +1297,7 @@ export default function OfflineQuranManager({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Audio Packs (CacheStorage)
               </span>
-              <p className="mt-1 text-lg font-extrabold text-ink">
+              <p className="mt-1 text-lg font-bold text-ink">
                 {formatBytes(storage?.audioBytes ?? 0)}
               </p>
               <span className="text-[11px] text-ink/65">
@@ -1308,7 +1308,7 @@ export default function OfflineQuranManager({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Browser Quota Estimate
               </span>
-              <p className="mt-1 text-lg font-extrabold text-primary">
+              <p className="mt-1 text-lg font-bold text-primary">
                 {formatBytes(storage?.estimateUsageBytes ?? 0)}
               </p>
               <span className="text-[11px] text-ink/65">
@@ -1425,7 +1425,7 @@ export default function OfflineQuranManager({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-ink truncate">{job.label}</span>
                     <span className="text-[11px] text-ink/60">({job.reciterName})</span>
-                    <span className="font-mono text-[11px] font-bold text-primary tabular-nums">
+                    <span className="tabular-nums text-[11px] font-bold text-primary tabular-nums">
                       {job.percent}% ({job.completedAyahs}/{job.totalAyahs})
                     </span>
                   </div>

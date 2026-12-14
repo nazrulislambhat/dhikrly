@@ -115,8 +115,8 @@ export default function ContactPage() {
           
           {/* ── 1. Centered Hero Section ── */}
           <section className="text-center w-full space-y-6">
-            <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-bold text-primary tracking-wide">
-              <MessageSquare className="h-3.5 w-3.5 text-[#DDB771]" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+              <MessageSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>DIRECT INQUIRIES & SUPPORT</span>
             </div>
 
@@ -130,7 +130,7 @@ export default function ContactPage() {
 
             <ScrollRevealText
               as="h1"
-              className="font-serif text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-ink leading-[1.12] max-w-4xl mx-auto"
+              className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl max-w-4xl mx-auto"
             >
               We Welcome Every Pilgrim's Voice
             </ScrollRevealText>
@@ -143,7 +143,7 @@ export default function ContactPage() {
             <div className="scroll-reveal scroll-delay-3 pt-2 flex flex-wrap items-center justify-center gap-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-xs">
                 <Mail className="h-4 w-4 text-primary" />
-                <span className="font-mono text-[13px]">nazrul@stacknothing.com</span>
+                <span className="tabular-nums text-[13px]">nazrul@stacknothing.com</span>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
@@ -169,7 +169,7 @@ export default function ContactPage() {
           {/* ── 2. Four Centered Inquiry Categories ── */}
           <section className="scroll-reveal scroll-delay-2 my-12 sm:my-16 space-y-6">
             <div className="text-center max-w-xl mx-auto">
-              <h2 className="font-serif text-2xl sm:text-3xl text-ink font-normal tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl text-ink font-normal tracking-tight">
                 How Can We Help You?
               </h2>
               <p className="text-xs sm:text-sm text-muted mt-1">
@@ -223,7 +223,7 @@ export default function ContactPage() {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
                     MESSAGE COMPOSER
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl text-ink font-normal mt-0.5">
+                  <h3 className="font-display text-xl sm:text-2xl text-ink font-normal mt-0.5">
                     {currentCategory.title}
                   </h3>
                 </div>

@@ -266,7 +266,7 @@ export default function DailyTodoWidget() {
           <span className="font-semibold text-[11px] text-[var(--app-muted)]">
             Today&apos;s Progress
           </span>
-          <span suppressHydrationWarning className="font-mono font-bold text-primary">
+          <span suppressHydrationWarning className="tabular-nums font-bold text-primary">
             {completedCount} / {totalCount} ({progressPct}%)
           </span>
         </div>
@@ -275,7 +275,7 @@ export default function DailyTodoWidget() {
             suppressHydrationWarning
             className={`h-full rounded-full transition-all duration-300 ease-out ${
               allCompleted
-                ? 'bg-gradient-to-r from-primary to-link'
+                ? 'bg-primary'
                 : 'bg-primary'
             }`}
             style={{ width: `${progressPct}%` }}

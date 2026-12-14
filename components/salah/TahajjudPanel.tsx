@@ -21,7 +21,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
     <div className={`rounded-2xl border p-4 ${card}`}>
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <h3 className={`font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+          <h3 className={`font-display text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
             Tahajjud
           </h3>
           {times && (
@@ -34,7 +34,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
           onClick={() => onUpdate({ prayed: !tahajjud.prayed })}
           className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
             tahajjud.prayed
-              ? 'border-violet-500 bg-violet-500'
+              ? 'border-gold bg-gold'
               : dark ? 'border-white/20' : 'border-stone-300'
           }`}
         >

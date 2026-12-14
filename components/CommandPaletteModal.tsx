@@ -296,7 +296,7 @@ export default function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-black/60 backdrop-blur-md transition-all"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-deep/60 backdrop-blur-sm transition-all"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -406,10 +406,10 @@ export default function CommandPaletteModal({
         <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[11px] text-muted">
           <div className="flex items-center gap-2">
             <span>Navigate with</span>
-            <span className="rounded border border-border px-1 font-mono text-[10px]">↑</span>
-            <span className="rounded border border-border px-1 font-mono text-[10px]">↓</span>
+            <span className="rounded border border-border px-1 tabular-nums text-[10px]">↑</span>
+            <span className="rounded border border-border px-1 tabular-nums text-[10px]">↓</span>
             <span>and</span>
-            <span className="rounded border border-border px-1.5 font-mono text-[10px]">↵ Enter</span>
+            <span className="rounded border border-border px-1.5 tabular-nums text-[10px]">↵ Enter</span>
           </div>
           <span>Dhikrly Quick Nav</span>
         </div>

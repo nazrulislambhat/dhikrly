@@ -40,7 +40,7 @@ export default function QuranWordModal({
     setTimeout(() => setIsPlaying(false), 1200);
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-sm';
+  const overlay = 'bg-deep/60 backdrop-blur-sm';
   const panel = 'border-border bg-surface text-ink shadow-2xl';
 
   return (
@@ -48,10 +48,10 @@ export default function QuranWordModal({
       role="dialog"
       aria-modal="true"
       aria-label="Word analysis"
-      className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${overlay}`}
+      className={`fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-sm rounded-3xl border p-6 ${panel} relative text-center`}>
+      <div className={`max-h-[92dvh] overflow-y-auto w-full max-w-sm rounded-t-3xl sm:rounded-3xl border p-6 ${panel} relative text-center`}>
         {/* Close Button */}
         <button
           type="button"
@@ -63,8 +63,8 @@ export default function QuranWordModal({
         </button>
 
         {/* Ayah Location Chip */}
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 mb-4">
-          <BookOpen className="h-3 w-3" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+          <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             Surah {surahNumber}:{ayahNumber} · Word {word.position}
           </span>
@@ -89,7 +89,7 @@ export default function QuranWordModal({
           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
             Word Translation
           </span>
-          <p className="mt-0.5 text-lg font-extrabold text-[var(--app-ink)]">
+          <p className="mt-0.5 text-lg font-bold text-[var(--app-ink)]">
             {word.translation || '—'}
           </p>
         </div>
