@@ -50,7 +50,7 @@ export default function OfflinePackPrompt() {
       role="status"
       aria-live="polite"
       aria-label="Offline download"
-      className="fixed inset-x-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-[45] mx-auto max-w-sm rounded-3xl border border-border bg-surface p-4 text-ink shadow-2xl md:inset-x-auto md:bottom-6 md:right-6"
+      className="fixed inset-x-4 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-[45] mx-auto max-w-sm rounded-3xl border border-border bg-surface p-4 text-ink shadow-2xl md:inset-x-auto md:right-6"
     >
       <div className="flex items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-mint text-mint-ink">
