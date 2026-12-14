@@ -152,8 +152,8 @@ export async function GET(request: Request) {
           JSON.stringify({
             title: schedule.title,
             body: schedule.body,
-            icon: '/icon-192.png',
-            badge: '/icon-192.png',
+            icon: '/app-icon/dhikrly-app-icon-square-192.png',
+            badge: '/symbol/dhikrly-symbol-pine.png',
             tag: schedule.tag,
             url: schedule.url,
             actions: [

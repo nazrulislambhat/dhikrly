@@ -6,14 +6,26 @@ import HardenedLockEnforcer from '@/components/HardenedLockEnforcer';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dhikrly.com'),
   title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
   description:
     'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
     title: 'Dhikrly',
+    startupImage: ['/splash/dhikrly-splash-1290x2796.png'],
   },
   formatDetection: { telephone: false },
   openGraph: {
@@ -21,6 +33,22 @@ export const metadata: Metadata = {
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
       'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
+      'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+    images: [
+      {
+        url: '/social/dhikrly-link-preview-1200x630.png',
+        width: 1200,
+        height: 630,
+        alt: 'Dhikrly — Adhkār, Qur’an & Ṣalāh',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
+    description:
+      'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+    images: ['/social/dhikrly-link-preview-1200x630.png'],
   },
 };
 
@@ -41,10 +69,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="apple-touch-icon" href="/icon-192.png" />
-        <link rel="apple-touch-icon" sizes="152x152" href="/icon-192.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/icon-192.png" />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="apple-touch-startup-image" href="/splash/dhikrly-splash-1290x2796.png" />
 
         {/* Chrome & Android browser address bar & status bar theme color */}
         <meta name="theme-color" content="#F8FAF6" media="(prefers-color-scheme: light)" />

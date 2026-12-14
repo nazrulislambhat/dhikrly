@@ -385,9 +385,13 @@ export default function DownloadPage() {
               <div className="relative rounded-3xl border-2 border-primary/50 bg-gradient-to-b from-primary/10 via-surface to-surface p-6 shadow-md flex flex-col justify-between group hover:border-primary transition-all">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-fg shadow-sm">
-                      <Zap className="h-6 w-6" />
-                    </span>
+                    <Image
+                      src="/app-icon/dhikrly-app-icon-rounded-120.png"
+                      alt="Dhikrly App Icon"
+                      width={48}
+                      height={48}
+                      className="h-12 w-12 rounded-2xl shadow-sm"
+                    />
                     <span className="rounded-full bg-primary/20 border border-primary/40 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide">
                       ● Live Now
                     </span>

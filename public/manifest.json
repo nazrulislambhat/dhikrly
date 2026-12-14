@@ -13,16 +13,28 @@
   ],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/app-icon/dhikrly-app-icon-square-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/app-icon/dhikrly-app-icon-square-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-rounded-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-rounded-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "screenshots": [],
@@ -74,6 +86,25 @@
           "sizes": "192x192"
         }
       ]
+      "name": "Morning Adhkār",
+      "short_name": "Morning",
+      "description": "Open morning session",
+      "url": "/?session=morning",
+      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Evening Adhkār",
+      "short_name": "Evening",
+      "description": "Open evening session",
+      "url": "/?session=evening",
+      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Read Quran",
+      "short_name": "Quran",
+      "description": "Open the Quran reader",
+      "url": "/quran",
+      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
