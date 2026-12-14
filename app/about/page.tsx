@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import ScrollRevealText from '@/components/ScrollRevealText';
+import { BrandSymbol } from '@/components/BrandLogo';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 export default function AboutPage() {
@@ -92,8 +93,8 @@ export default function AboutPage() {
           {/* ── 2. Hadith Anchor Quote Card ── */}
           <section className="scroll-reveal scroll-delay-2 my-10 sm:my-14 w-full">
             <div className="relative overflow-hidden rounded-2xl border border-[#DDB771]/30 bg-surface p-7 sm:p-10 shadow-sm text-center">
-              <div className="pointer-events-none absolute -right-6 -bottom-6 text-[#DDB771]/10 font-arabic text-8xl select-none" aria-hidden="true">
-                ذ
+              <div className="pointer-events-none absolute -right-4 -bottom-4 opacity-15 select-none" aria-hidden="true">
+                <BrandSymbol variant="gold" className="h-28 w-28" />
               </div>
               <p
                 className="font-arabic text-xl sm:text-2xl text-ink leading-relaxed mb-4"

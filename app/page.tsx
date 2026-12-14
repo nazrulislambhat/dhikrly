@@ -47,6 +47,8 @@ import {
   getClosestMasjid,
 } from '@/lib/dailySanctuary';
 import { playCheck } from '@/lib/sounds';
+import { BrandLogo } from '@/components/BrandLogo';
+import { BrandIcon } from '@/components/BrandIcon';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
 
@@ -158,16 +160,8 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-border bg-surface/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 w-[min(calc(100%-2rem),72rem)] items-center justify-between px-2 sm:px-4 lg:px-4">
           {/* Brand Mark */}
-          <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
-            <span className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
-              ذ
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
-                dhikrly
-              </span>
-             
-            </span>
+          <Link href="/" className="inline-flex items-center group shrink-0 transition-transform hover:scale-[1.02]" aria-label="Dhikrly home">
+            <BrandLogo size="sm" />
           </Link>
 
           {/* Desktop Navigation */}
@@ -797,8 +791,8 @@ export default function LandingPage() {
             {/* Feature 3 */}
             <div className="origin-zoom-card group rounded-2xl border border-border bg-surface p-6 shadow-sm hover-lift transition scroll-reveal scroll-delay-3">
               <div className="origin-zoom-target">
-                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-ink mb-4 group-hover:scale-105 transition-transform duration-200">
-                  <Landmark className="h-4 w-4 text-primary" />
+                <div className="grid h-10 w-10 place-items-center rounded-xl border border-border bg-surface-hover text-primary mb-4 group-hover:scale-105 transition-transform duration-200">
+                  <BrandIcon name="mihrab" className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-ink font-display scroll-reveal-text scroll-delay-4">
                   Local Mosque Timings Sync
@@ -868,7 +862,7 @@ export default function LandingPage() {
               <div className="p-6 sm:p-7 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
-                    <Clock3 className="h-3 w-3" />
+                    <BrandIcon name="mihrab" className="h-3.5 w-3.5" />
                     <span>Live Ṣalāh Workspace</span>
                   </span>
                   <Link
@@ -919,7 +913,7 @@ export default function LandingPage() {
               <div className="p-6 sm:p-7 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
-                    <Heart className="h-3 w-3" />
+                    <BrandIcon name="lamp" className="h-3.5 w-3.5" />
                     <span>Sacred Adhkār</span>
                   </span>
                   <Link
@@ -1101,7 +1095,7 @@ export default function LandingPage() {
               <div className="p-6 sm:p-7 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary uppercase font-mono">
-                    <Heart className="h-3 w-3" />
+                    <BrandIcon name="prayer-beads" className="h-3.5 w-3.5" />
                     <span>Pure Sanctuary</span>
                   </span>
                   <Link
@@ -1153,6 +1147,15 @@ export default function LandingPage() {
       {/* ── Bottom Call To Action ── */}
       <section className="py-16 text-center">
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
+          <div className="mx-auto mb-6 w-fit rounded-3xl border border-border/80 bg-[#F8FAF6] px-6 py-4 shadow-xs scroll-reveal">
+            <Image
+              src="/illustration/dhikrly-dawn-prayer.svg"
+              alt="Dhikrly Dawn Prayer Sanctuary Illustration"
+              width={240}
+              height={156}
+              className="mx-auto h-auto w-56 sm:w-64"
+            />
+          </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink font-display scroll-reveal-text">
             Begin with presence of mind.
           </h2>
@@ -1184,16 +1187,8 @@ export default function LandingPage() {
       <footer className="border-t border-border py-8 text-xs text-muted bg-surface/50">
         <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4">
           <div className="flex items-center gap-2.5">
-            <Link href="/" className="inline-flex items-center gap-2 group shrink-0">
-              <span className="grid h-7 w-7 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105">
-                ذ
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold tracking-tight text-ink font-display lowercase">
-                  dhikrly
-                </span>
-                
-              </span>
+            <Link href="/" className="inline-flex items-center group shrink-0 transition-transform hover:scale-[1.02]" aria-label="Dhikrly home">
+              <BrandLogo size="sm" />
             </Link>
             <span className="rounded-full bg-surface-hover border border-border px-2 py-0.5 font-mono text-[10px] font-semibold text-muted">
               v2.4.6

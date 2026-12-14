@@ -145,8 +145,8 @@ export default function UmrahPage() {
         artist: 'Pilgrims Chanting · Sacred Makkah',
         album: 'Hajj & ‘Umrah Companion · Dhikrly',
         artwork: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/app-icon/dhikrly-app-icon-square-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/app-icon/dhikrly-app-icon-square-512.png', sizes: '512x512', type: 'image/png' },
         ],
       });
       setMediaPlaybackState('playing');

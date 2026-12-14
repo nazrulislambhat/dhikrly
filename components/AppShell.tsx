@@ -3,24 +3,17 @@
 import Link from 'next/link';
 import { useEffect, useState, useRef } from 'react';
 import {
-  BookOpen,
   CalendarCheck,
   ChevronDown,
-  CircleDot,
-  Clock3,
   Coffee,
-  Compass,
   Headphones,
   HeartHandshake,
-  Landmark,
   LineChart,
   Moon,
-  MoonStar,
   MoreHorizontal,
   Scale,
   Search,
   ShieldCheck,
-  Heart,
   BookmarkCheck,
   Sun,
   UserRound,
@@ -29,6 +22,15 @@ import {
   Smartphone,
   Download,
 } from 'lucide-react';
+import { BrandLogo } from '@/components/BrandLogo';
+import {
+  CompassBrandIcon,
+  CrescentBrandIcon,
+  LampBrandIcon,
+  MihrabBrandIcon,
+  OpenBookBrandIcon,
+  PrayerBeadsBrandIcon,
+} from '@/components/BrandIcon';
 
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
@@ -60,10 +62,10 @@ interface AppShellProps {
 }
 
 const mainNavItems = [
-  { href: '/salah', label: 'Ṣalāh', section: 'salah', Icon: Clock3 },
-  { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: Heart },
-  { href: '/quran', label: 'Qur’an', section: 'quran', Icon: BookOpen },
-  { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh', Icon: CircleDot },
+  { href: '/salah', label: 'Ṣalāh', section: 'salah', Icon: MihrabBrandIcon },
+  { href: '/adhkar', label: 'Adhkār', section: 'adhkar', Icon: LampBrandIcon },
+  { href: '/quran', label: 'Qur’an', section: 'quran', Icon: OpenBookBrandIcon },
+  { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh', Icon: PrayerBeadsBrandIcon },
 ];
 
 export interface HubCategory {
@@ -87,21 +89,21 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Daily Adhkār & Du‘ā',
         desc: 'Daily checklist, streak heatmap & habits',
         section: 'adhkar',
-        Icon: CalendarCheck,
+        Icon: LampBrandIcon,
       },
       {
         href: '/names',
         label: '99 Names of Allāh',
         desc: 'Asmā’ al-Ḥusnā, audio & memorization',
         section: 'names',
-        Icon: Compass,
+        Icon: CrescentBrandIcon,
       },
       {
         href: '/tadabbur',
         label: 'Situational Du‘ā',
         desc: 'Du‘ās for anxiety, grief & life situations',
         section: 'tadabbur',
-        Icon: BookOpen,
+        Icon: OpenBookBrandIcon,
       },
       {
         href: '/sunnah',
@@ -122,7 +124,7 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Sunni Fiqh Library',
         desc: 'Recommended books across 4 Madhhabs & where to buy',
         section: 'books',
-        Icon: BookOpen,
+        Icon: OpenBookBrandIcon,
         badge: 'New',
       },
     ],
@@ -135,14 +137,14 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Qibla Compass',
         desc: 'Accurate Ka’bah direction anywhere',
         section: 'qibla',
-        Icon: Compass,
+        Icon: CompassBrandIcon,
       },
       {
         href: '/masjids',
         label: 'Masjid Finder',
         desc: 'Nearby verified mosques & prayer times',
         section: 'masjids',
-        Icon: Landmark,
+        Icon: MihrabBrandIcon,
       },
       {
         href: '/halal',
@@ -168,7 +170,7 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Ramaḍān Hub',
         desc: 'Suhoor/Iftar countdowns & Khatmah',
         section: 'ramadan',
-        Icon: MoonStar,
+        Icon: CrescentBrandIcon,
       },
       {
         href: '/zakat',
@@ -182,7 +184,7 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Ḥajj & ‘Umrah',
         desc: 'Live Ṭawāf & Sa‘ī round counters & Talbiyah',
         section: 'umrah',
-        Icon: Compass,
+        Icon: CompassBrandIcon,
       },
     ],
   },
@@ -317,20 +319,10 @@ export default function AppShell({
           {/* Logo Mark */}
           <Link
             href="/"
-            className="mr-auto inline-flex items-center gap-2.5 no-underline shrink-0 group"
+            className="mr-auto inline-flex items-center no-underline shrink-0 group transition-transform hover:scale-[1.02]"
             aria-label="Dhikrly home"
           >
-            <span
-              className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs transition-transform group-hover:scale-105"
-              aria-hidden="true"
-            >
-              ذ
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
-                dhikrly
-              </span>
-              </span>
+            <BrandLogo size="sm" />
           </Link>
 
           {/* Main 4 Navigation Tabs */}
@@ -528,20 +520,10 @@ export default function AppShell({
           <div className="mx-auto flex h-full w-[min(calc(100%-2rem),72rem)] items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 no-underline group"
+              className="inline-flex items-center no-underline group transition-transform hover:scale-[1.02]"
               aria-label="Dhikrly home"
             >
-              <span
-                className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-surface text-xs font-bold text-ink shadow-2xs"
-                aria-hidden="true"
-              >
-                ذ
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="text-sm font-extrabold tracking-tight text-[var(--app-ink)] font-display lowercase">
-                  dhikrly
-                </span>
-              </span>
+              <BrandLogo size="sm" />
             </Link>
 
             <div className="flex items-center gap-1.5">

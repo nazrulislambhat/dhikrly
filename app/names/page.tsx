@@ -115,8 +115,8 @@ export default function NamesPage() {
         artist: `${item.nameAr} · Asmā' Allāh al-Ḥusnā`,
         album: '99 Names of Allah · Dhikrly',
         artwork: [
-          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/app-icon/dhikrly-app-icon-square-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/app-icon/dhikrly-app-icon-square-512.png', sizes: '512x512', type: 'image/png' },
         ],
       });
       setMediaPlaybackState('playing');

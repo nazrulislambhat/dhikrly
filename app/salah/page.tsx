@@ -70,6 +70,7 @@ import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
 import AppShell from '@/components/AppShell';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
+import { BrandIcon } from '@/components/BrandIcon';
 import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
 
 type Tab = 'today' | 'insights' | 'masjid';
@@ -655,11 +656,8 @@ export default function SalahPage() {
                     until prayer
                   </p>
                 </div>
-                <span className={`pointer-events-none absolute -bottom-6 right-2 sm:right-4 opacity-[0.08] sm:opacity-[0.12] ${dark ? 'text-emerald-100' : 'text-emerald-900'}`} aria-hidden="true">
-                  <svg viewBox="0 0 180 150" className="h-28 w-36 sm:h-44 sm:w-52" fill="none">
-                    <path d="M30 132V73h120v59M24 132h132M41 72c0-22 18-40 49-40s49 18 49 40M90 32V15m-5 4h10M35 73V41l8-13 8 13v32m86 0V41l8-13 8 13v32M80 132V98a10 10 0 0 1 20 0v34" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-                    <path d="M68 73c0-12 10-22 22-22s22 10 22 22" stroke="currentColor" strokeWidth="4" />
-                  </svg>
+                <span className={`pointer-events-none absolute -bottom-4 right-2 sm:right-4 opacity-[0.08] sm:opacity-[0.12] ${dark ? 'text-emerald-100' : 'text-emerald-900'}`} aria-hidden="true">
+                  <BrandIcon name="mihrab" className="h-28 w-28 sm:h-40 sm:w-40" />
                 </span>
               </div>
             )
