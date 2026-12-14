@@ -19,7 +19,7 @@ test('Today shows the next prayer, widgets and tools without overflowing', async
   await page.goto('/today');
   await expect(page.getByRole('heading', { name: 'Assalamu Alaikum' })).toBeVisible();
   await expect(page.getByText('Next prayer')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Quick tools' }).getByRole('link')).toHaveCount(4);
+  await expect(page.getByRole('navigation', { name: 'Quick tools' }).getByRole('link')).toHaveCount(8);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
@@ -47,8 +47,13 @@ test('desktop navigation: persistent sidebar', async ({ page, isMobile }) => {
   await page.goto('/today');
   const sidebar = page.getByRole('complementary', { name: 'Dhikrly' });
   await expect(sidebar).toBeVisible();
+  // Tools starts folded; opening it reveals its pages and stays open after navigating.
+  await expect(sidebar.getByRole('link', { name: 'Halal scanner' })).toHaveCount(0);
+  await sidebar.getByRole('button', { name: /^Tools/ }).click();
   await sidebar.getByRole('link', { name: 'Halal scanner' }).click();
   await expect(page).toHaveURL(/\/halal$/);
+  await expect(sidebar.getByRole('link', { name: 'Halal scanner' })).toHaveAttribute('aria-current', 'page');
+  await expect(sidebar.getByRole('link', { name: /^Next|Prayer times/ })).toBeVisible();
 });
 
 test('offline pack: after consent, pages never visited open offline', async ({ page, context, isMobile }) => {
@@ -99,7 +104,8 @@ test('Today’s tasbīḥ card shows the live count from the Tasbīḥ screen', 
     );
     window.dispatchEvent(new Event('dhikrly:tasbeeh-updated'));
   });
-  await expect(page.getByText('40 counted today')).toBeVisible();
+  // Both the Tasbīḥ card and the Tasbīḥ tool tile show it.
+  await expect(page.getByText('40 counted today')).toHaveCount(2);
 });
 
 test('offline pack works while the previous service worker (v2.7) is still active', async ({ page, context, isMobile }) => {
@@ -139,4 +145,31 @@ test('offline pack works while the previous service worker (v2.7) is still activ
   await page.goto('/zakat');
   await expect(page.locator('h1').first()).toContainText('Zakāt');
   await context.setOffline(false);
+});
+
+test('phone menu: search narrows the launcher', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Phone only');
+  await page.goto('/today');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'More' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Menu' });
+  await sheet.getByRole('searchbox').fill('hisn');
+  await expect(sheet.getByRole('link', { name: 'Ḥiṣn al-Muslim' })).toBeVisible();
+  await expect(sheet.getByRole('link', { name: 'Qibla' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
+test('Today: edit, reorder and keep your tools; All tools opens the menu', async ({ page }) => {
+  await page.goto('/today');
+  const tools = page.getByRole('navigation', { name: 'Quick tools' });
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByRole('button', { name: 'Remove Halal scanner' }).click();
+  await page.getByRole('region', { name: 'Add tools' }).getByRole('button', { name: 'Zakāt' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(tools.getByRole('link', { name: /Zakāt/ })).toBeVisible();
+  await expect(tools.getByRole('link', { name: /Halal scanner/ })).toHaveCount(0);
+  await page.reload();
+  await expect(tools.getByRole('link', { name: /Zakāt/ })).toBeVisible();
+  await page.getByRole('button', { name: /^All \d+ tools$/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
 });
