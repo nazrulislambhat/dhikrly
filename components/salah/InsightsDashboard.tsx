@@ -140,7 +140,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
         {[
           { label: '30d avg',  value: `${Math.round(stats.avg30 * 100)}%`, accent: dark ? 'text-emerald-300' : 'text-emerald-800' },
           { label: 'This week', value: `${Math.round(stats.avg7 * 100)}%`, accent: dark ? 'text-emerald-400' : 'text-emerald-600' },
-          { label: 'Perfect days', value: stats.perfect30, accent: dark ? 'text-violet-400' : 'text-violet-600' },
+          { label: 'Perfect days', value: stats.perfect30, accent: dark ? 'text-gold-ink' : 'text-gold-ink' },
         ].map((s) => (
           <div key={s.label} suppressHydrationWarning className={`rounded-2xl border px-3 py-4 text-center ${card}`}>
             <div suppressHydrationWarning className={`text-xl font-light leading-none ${s.accent}`}>{s.value}</div>

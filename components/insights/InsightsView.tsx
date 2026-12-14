@@ -523,13 +523,13 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
               <LineChartIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>SPIRITUAL ANALYTICS & QUR’AN TRACKER</span>
+              <span>Heart & growth</span>
             </div>
             <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
-              Spiritual Insights
+              Insights
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Track consistency, observe daily prayer fulfillment, and track your Qur’an reading progress & Khatm.
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+              How steady your prayers, adhkār and Qur’an reading have been.
             </p>
           </div>
 
@@ -865,7 +865,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     Jamā‘ah & Night Vigil
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-bold text-purple-600 dark:text-purple-300">
+                    <span suppressHydrationWarning className="text-3xl sm:text-4xl font-bold text-gold-ink dark:text-gold-ink">
                       {jamahCount}
                     </span>
                     <span suppressHydrationWarning className="text-xs text-[var(--app-muted)]">
@@ -879,7 +879,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 <div className="mt-3 h-1.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
                   <div
                     suppressHydrationWarning
-                    className="h-full bg-purple-500 rounded-full"
+                    className="h-full bg-gold rounded-full"
                     style={{
                       width: `${Math.min(100, (jamahCount / (daysCount * 2)) * 100)}%`,
                     }}
@@ -1406,7 +1406,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                                   <p className="text-xs text-emerald-600 font-semibold">
                                     Prayed: {d.prayed}%
                                   </p>
-                                  <p className="text-xs text-purple-600 font-semibold">
+                                  <p className="text-xs text-gold-ink font-semibold">
                                     Jamā‘ah: {d.jamah}%
                                   </p>
                                   <p className="text-xs text-amber-600 font-semibold">

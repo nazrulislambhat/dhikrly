@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import { load, SETTINGS_KEY } from '@/lib/storage';
-import { getSalahSettings } from '@/lib/salahStorage';
+import { getSalahSettings, DEFAULT_SALAH_SETTINGS } from '@/lib/salahStorage';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import {
   getKhatmahProgress,
@@ -48,7 +48,8 @@ export default function RamadanPage() {
   const [mounted, setMounted] = useState<boolean>(false);
   const [dark, setDark] = useState<boolean>(false);
 
-  const salahSettings = useMemo(() => getSalahSettings(), []);
+  // Read saved settings only after mount: the page is prerendered without them.
+  const salahSettings = useMemo(() => (mounted ? getSalahSettings() : DEFAULT_SALAH_SETTINGS), [mounted]);
   const { times, loading: timesLoading } = usePrayerTimes(
     salahSettings.location,
     salahSettings.calcMethod,
@@ -70,7 +71,7 @@ export default function RamadanPage() {
     completedPages: 0,
   });
 
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
     setMounted(true);
@@ -328,7 +329,7 @@ export default function RamadanPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[var(--app-muted)]">Tarāwīḥ:</span>
-                  <strong className="text-purple-700 dark:text-purple-300 font-bold">
+                  <strong className="text-gold-ink dark:text-gold-ink font-bold">
                     {totalTarawihNights} nights
                   </strong>
                 </div>
@@ -414,7 +415,7 @@ export default function RamadanPage() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-dhikr-500/10 px-2.5 py-0.5 font-bold text-dhikr-800 dark:text-dhikr-300">
                   <Check className="h-3 w-3" /> {totalFastedDays} Fasts
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-500/10 px-2.5 py-0.5 font-bold text-purple-800 dark:text-purple-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-2.5 py-0.5 font-bold text-gold-ink dark:text-gold-ink">
                   <Moon className="h-3 w-3" /> {totalTarawihNights} Tarāwīḥ
                 </span>
                 {totalSadaqahDays > 0 && (

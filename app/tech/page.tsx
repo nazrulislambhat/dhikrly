@@ -375,7 +375,7 @@ export default function TechStackPage() {
               </div>
 
               <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
+                <div className="flex items-center gap-2 text-xs font-bold text-gold-ink dark:text-gold-ink">
                   <Server className="h-4 w-4" />
                   <span>Layer 4: Cloud & Sync</span>
                 </div>

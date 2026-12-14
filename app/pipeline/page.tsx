@@ -337,10 +337,10 @@ export default function EngineeringPipelinePage() {
               {/* macOS */}
               <div className="min-w-0 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-gold-soft text-gold-ink dark:text-gold-ink">
                     <Laptop className="h-5 w-5" />
                   </span>
-                  <span className="text-[10px] font-mono font-bold text-purple-600 dark:text-purple-400">macOS Agent</span>
+                  <span className="text-[10px] font-mono font-bold text-gold-ink dark:text-gold-ink">macOS Agent</span>
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-[var(--app-ink)]">Native macOS Desktop</h3>

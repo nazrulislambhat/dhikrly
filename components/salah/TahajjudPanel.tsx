@@ -34,7 +34,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
           onClick={() => onUpdate({ prayed: !tahajjud.prayed })}
           className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
             tahajjud.prayed
-              ? 'border-violet-500 bg-violet-500'
+              ? 'border-gold bg-gold'
               : dark ? 'border-white/20' : 'border-stone-300'
           }`}
         >

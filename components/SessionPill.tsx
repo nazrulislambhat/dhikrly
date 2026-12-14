@@ -11,8 +11,8 @@ const SESSION_CLASSES: Record<string, { dark: string; light: string }> = {
     light: 'bg-amber-100 text-amber-700',
   },
   Evening: {
-    dark: 'bg-violet-400/10 text-violet-300',
-    light: 'bg-violet-100 text-violet-700',
+    dark: 'bg-gold-soft text-gold-ink',
+    light: 'bg-gold-soft text-gold-ink',
   },
   'After Ṣalāh': {
     dark: 'bg-emerald-400/10 text-emerald-300',

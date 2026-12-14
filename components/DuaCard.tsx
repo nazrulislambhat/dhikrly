@@ -188,7 +188,7 @@ export default function DuaCard({
           )}
 
           {dua.custom && (
-            <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300 border border-purple-500/20">
+            <span className="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-gold-ink dark:text-gold-ink border border-gold">
               Custom
             </span>
           )}

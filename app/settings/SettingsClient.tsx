@@ -982,14 +982,13 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
                 <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>SACRED SPACE & APP PREFERENCES</span>
+                <span>Settings & themes</span>
               </div>
               <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
-                Profile & Settings
+                Settings
               </h1>
-              <p className="mt-1.5 text-sm text-ink/75 max-w-2xl">
-                Personalize your profile picture, live accent color, Qur’an hifz veiling, prayer
-                calibration, haptics, and data sovereignty.
+              <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">
+                Your profile, theme, Qur’an reading, prayer calculation and your data.
               </p>
             </div>
 
@@ -999,7 +998,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 type="button"
                 onClick={() => void handleProfileSave()}
                 disabled={isSaving}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
                   hasUnsavedChanges
                     ? 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover animate-pulse'
                     : 'border border-border bg-surface hover:bg-surface/80 text-ink/80'

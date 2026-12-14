@@ -74,7 +74,7 @@ import SanctuaryIcon from '@/components/SanctuaryIcon';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
 import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
-import { btnIcon, btnSecondary } from '@/components/sanctuary/ui';
+import { btnIcon, btnPrimary, btnSecondary } from '@/components/sanctuary/ui';
 import PageHeader from '@/components/sanctuary/PageHeader';
 
 type Tab = 'today' | 'insights' | 'masjid';
@@ -1092,54 +1092,25 @@ export default function SalahPage() {
                   })()}
                 </div>
               ) : (
-                <div
-                  className={`rounded-2xl border p-4 sm:p-5 transition-all ${
-                    dark ? 'border-emerald-400/20 bg-emerald-400/[0.03]' : 'border-emerald-200 bg-emerald-50/60'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                          dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-100 text-emerald-800'
-                        }`}
-                      >
-                        <Landmark className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h2
-                            className={`font-display text-sm sm:text-base font-semibold ${
-                              dark ? 'text-stone-100' : 'text-stone-900'
-                            }`}
-                          >
-                            Local Masjid Timings & Azaan Alerts
-                          </h2>
-                          <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                          >
-                            Up to 5 Mosques
-                          </span>
-                        </div>
-                        <p className={`mt-0.5 text-xs ${dark ? 'text-stone-400' : 'text-stone-600'}`}>
-                          Add up to 5 local masjids (Home, Work, Jumu‘ah) with custom Azaan & Iqāmah timings and automatic notifications. All data is synced to Supabase with zero data loss.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrayerFocusForModal(undefined);
-                        setShowLocalMasjidModal(true);
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 dark:bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-800 dark:hover:bg-emerald-500 active:scale-95"
-                    >
-                      <Plus className="h-4 w-4" aria-hidden="true" />
-                      <span>Add Local Timings</span>
-                    </button>
+                <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-mint p-4 text-mint-ink">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-surface text-icon">
+                    <SanctuaryIcon glyph="masjid" size={22} />
+                  </span>
+                  <div className="min-w-0 flex-1 basis-48">
+                    <h2 className="text-[15px] font-bold">Add your masjid</h2>
+                    <p className="text-[13px] opacity-90">See its adhān and iqāmah next to each prayer, with reminders. Up to five.</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrayerFocusForModal(undefined);
+                      setShowLocalMasjidModal(true);
+                    }}
+                    className={`${btnPrimary} w-full sm:w-auto`}
+                  >
+                    <SanctuaryIcon glyph="plus" size={18} />
+                    Add masjid
+                  </button>
                 </div>
               )}
 
@@ -1194,7 +1165,7 @@ export default function SalahPage() {
                         endTime={window?.end}
                         endLabel={window?.endLabel}
                         timezone={settings.location!.timezone}
-                        isCurrent={isToday && current === prayer}
+                        isCurrent={isToday && current === prayer && (!window?.end || now < window.end)}
                         isNext={isToday && next === prayer && current !== prayer}
                         dark={dark}
                         allMasjids={prayerMasjids}

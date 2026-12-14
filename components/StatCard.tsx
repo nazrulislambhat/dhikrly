@@ -40,9 +40,9 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
       case 'purple':
         return {
           icon: dark
-            ? 'text-purple-300 bg-purple-500/20 border border-purple-500/30'
-            : 'text-purple-800 bg-purple-50 border border-purple-500/20',
-          val: dark ? 'text-purple-300' : 'text-purple-700',
+            ? 'text-gold-ink bg-gold-soft border border-gold'
+            : 'text-gold-ink bg-gold-soft border border-gold',
+          val: dark ? 'text-gold-ink' : 'text-gold-ink',
         };
       default:
         return {

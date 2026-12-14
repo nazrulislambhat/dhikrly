@@ -27,23 +27,28 @@ import {
 } from '@/lib/qibla';
 import { playCheck } from '@/lib/sounds';
 import PageHeader from '@/components/sanctuary/PageHeader';
+import { useDarkMode } from '@/hooks/useDarkMode';
+import { useMounted } from '@/hooks/useClock';
 
 export default function QiblaPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, toggleDark] = useDarkMode();
+  const mounted = useMounted();
 
-  const [location, setLocation] = useState<SalahLocation>(() => {
-    const saved = getSalahSettings().location;
-    if (saved) return saved;
-    return {
+  // The saved city is only readable in the browser; until then (and on the
+  // prerendered page) London is shown, so server and client markup agree.
+  const [pickedLocation, setLocation] = useState<SalahLocation | null>(null);
+  const location: SalahLocation = useMemo(
+    () =>
+      pickedLocation ??
+      (mounted ? getSalahSettings().location : null) ?? {
       lat: 51.5074,
       lng: -0.1278,
       city: 'London',
       country: 'UK',
       timezone: 'Europe/London',
-    };
-  });
+      },
+    [pickedLocation, mounted],
+  );
 
   const [heading, setHeading] = useState<number>(0); // Current device direction (0-360)
   const [deviceSensorActive, setDeviceSensorActive] = useState<boolean>(false);
@@ -265,7 +270,7 @@ export default function QiblaPage() {
   const muted = dark ? 'text-stone-400' : 'text-stone-500';
 
   return (
-    <AppShell active="qibla" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <AppShell active="qibla" dark={dark} onToggleDark={toggleDark}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
         <PageHeader glyph="qibla" eyebrow="Direction" title="Qibla" description="Face the Kaʿbah from wherever you are, using your location and compass.">
