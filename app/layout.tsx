@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
       'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
-      'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
     images: [
       {
         url: '/social/dhikrly-link-preview-1200x630.png',
@@ -47,7 +46,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
-      'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
+      'Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.',
     images: ['/social/dhikrly-link-preview-1200x630.png'],
   },
 };

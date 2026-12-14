@@ -3,13 +3,12 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.9';
+const CACHE_NAME = 'dhikrly-v2.10';
 /* User-approved "download everything" pack. Kept across SW versions and
    refreshed by the page when its swVersion no longer matches CACHE_NAME. */
 const OFFLINE_PACK_PREFIX = 'dhikrly-offline-pack';
 const OFFLINE_PACK_MANIFEST = '/__offline-pack-manifest';
 const BACKGROUND_SYNC_TAG = 'dhikrly-sync';
-const CACHE_NAME = 'dhikrly-v2.8';
 const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
 const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);

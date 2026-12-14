@@ -3,6 +3,7 @@
   "short_name": "Dhikrly",
   "description": "Prayer times with Makrūh windows, morning and evening adhkār, the Qur’an, tasbīḥ, Qibla and a halal scanner. Private, ad-free and works offline.",
   "start_url": "/today",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F8FAF6",
   "theme_color": "#073B3A",
@@ -16,13 +17,31 @@
       "src": "/app-icon/dhikrly-app-icon-square-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-square-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/app-icon/dhikrly-app-icon-square-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-square-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-square-1024.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/app-icon/dhikrly-app-icon-rounded-512.png",
@@ -35,9 +54,44 @@
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/app-icon/dhikrly-app-icon-rounded.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "/screenshots/desktop-hero-sanctuary.png",
+      "sizes": "1024x511",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dhikrly Sanctuary Dashboard"
+    },
+    {
+      "src": "/screenshots/desktop-salah-hub.png",
+      "sizes": "1024x511",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Ṣalāh Timings & Tracker"
+    },
+    {
+      "src": "/screenshots/mobile-salah-prayers.png",
+      "sizes": "677x1024",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mobile Ṣalāh Tracker"
+    },
+    {
+      "src": "/screenshots/mobile-live-widget.png",
+      "sizes": "727x1024",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Daily Sanctuary Live View"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Today",
@@ -46,8 +100,9 @@
       "url": "/today",
       "icons": [
         {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
+          "src": "/app-icon/dhikrly-app-icon-square-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
@@ -58,8 +113,9 @@
       "url": "/salah",
       "icons": [
         {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
+          "src": "/icons/mihrab.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
@@ -70,8 +126,9 @@
       "url": "/tasbeeh",
       "icons": [
         {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
+          "src": "/icons/prayer-beads.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
     },
@@ -82,29 +139,24 @@
       "url": "/adhkar",
       "icons": [
         {
-          "src": "/icon-192.png",
-          "sizes": "192x192"
+          "src": "/icons/crescent.png",
+          "sizes": "192x192",
+          "type": "image/png"
         }
       ]
-      "name": "Morning Adhkār",
-      "short_name": "Morning",
-      "description": "Open morning session",
-      "url": "/?session=morning",
-      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Evening Adhkār",
-      "short_name": "Evening",
-      "description": "Open evening session",
-      "url": "/?session=evening",
-      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
-    },
-    {
-      "name": "Read Quran",
-      "short_name": "Quran",
-      "description": "Open the Quran reader",
+      "name": "Qur’an",
+      "short_name": "Qur’an",
+      "description": "Read and listen to the Qur’an",
       "url": "/quran",
-      "icons": [{ "src": "/app-icon/dhikrly-app-icon-square-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/open-book.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

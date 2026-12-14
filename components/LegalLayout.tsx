@@ -47,12 +47,6 @@ export default function LegalLayout({
             className="flex items-center gap-3 text-primary transition-opacity hover:opacity-80"
             aria-label="Dhikrly home"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-lg font-bold text-white shadow-xs" aria-hidden="true">
-              ذ
-            </span>
-            <span>
-              <span className="block text-lg font-bold tracking-tight text-[var(--app-ink)]">Dhikrly</span>
-              <span className="hidden sm:block -mt-0.5 text-[10px] text-[var(--app-muted)]">A little, every day</span>
             <BrandLogo size="md" />
             <span className="hidden sm:block text-[10px] font-medium text-[var(--app-muted)] border-l border-[var(--app-line)] pl-3">
               A little, every day

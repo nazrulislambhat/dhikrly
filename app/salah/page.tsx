@@ -73,7 +73,6 @@ import PrayerDial from '@/components/PrayerDial';
 import SanctuaryIcon from '@/components/SanctuaryIcon';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
-import { BrandIcon } from '@/components/BrandIcon';
 import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
 import { btnIcon, btnPrimary, btnSecondary } from '@/components/sanctuary/ui';
 import PageHeader from '@/components/sanctuary/PageHeader';
@@ -586,58 +585,6 @@ export default function SalahPage() {
               </button>
             </div>
           ) : null}
-          ) : (
-            times && (
-              <div
-                className={`scroll-reveal relative mt-5 flex min-h-36 items-center justify-between overflow-hidden rounded-2xl border px-4 py-4 sm:px-7 hover-lift min-w-0 max-w-full ${
-                  dark
-                    ? 'border-[#6BBF59]/20 bg-gradient-to-br from-[#073B3A] via-[#0B4E4D] to-[#041D1C] text-[#F2F8EE]'
-                    : 'border-[#D2E7C9] bg-gradient-to-br from-[#F0F6EC] via-[#E2EFE0] to-[#D5E7D2] text-[#073B3A] shadow-sm'
-                }`}
-              >
-                <div className="relative z-10 min-w-0 flex-1 pr-2">
-                  <p
-                    className={`text-[10px] font-semibold uppercase tracking-[0.16em] ${dark ? 'text-emerald-200/70' : 'text-emerald-900/65'}`}
-                  >
-                    {current
-                      ? `Current · ${current.charAt(0).toUpperCase() + current.slice(1)}`
-                      : 'Before Fajr'}
-                  </p>
-                  <p
-                    className={`mt-0.5 sm:mt-1 font-serif text-xl sm:text-2xl font-semibold truncate ${dark ? 'text-white' : 'text-emerald-950'}`}
-                  >
-                    {next.charAt(0).toUpperCase() + next.slice(1)} is next
-                  </p>
-                  <p suppressHydrationWarning className={`mt-0.5 sm:mt-1 text-xs sm:text-sm ${dark ? 'text-stone-300' : 'text-emerald-950/80'}`}>
-                    {times[next].toLocaleTimeString('en', {
-                      hour: 'numeric',
-                      minute: '2-digit',
-                      timeZone: settings.location!.timezone,
-                    })}
-                  </p>
-                </div>
-                <div className="relative z-10 shrink-0 text-right pl-2">
-                  <p
-                    suppressHydrationWarning
-                    className={`text-2xl sm:text-4xl font-semibold tabular-nums tracking-tight ${dark ? 'text-emerald-200' : 'text-emerald-900'}`}
-                  >
-                    {minutesUntilNext < 60
-                      ? `${minutesUntilNext}m`
-                      : `${Math.floor(minutesUntilNext / 60)}h ${minutesUntilNext % 60}m`}
-                  </p>
-                  <p
-                    suppressHydrationWarning
-                    className={`mt-0.5 sm:mt-1 text-[11px] sm:text-xs ${dark ? 'text-stone-300' : 'text-emerald-900/70'}`}
-                  >
-                    until prayer
-                  </p>
-                </div>
-                <span className={`pointer-events-none absolute -bottom-4 right-2 sm:right-4 opacity-[0.08] sm:opacity-[0.12] ${dark ? 'text-emerald-100' : 'text-emerald-900'}`} aria-hidden="true">
-                  <BrandIcon name="mihrab" className="h-28 w-28 sm:h-40 sm:w-40" />
-                </span>
-              </div>
-            )
-          )}
 
           {timesLoading && (
             <div

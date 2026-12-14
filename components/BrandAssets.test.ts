@@ -5,6 +5,7 @@ import path from 'path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { BrandLogo, BrandSymbol } from './BrandLogo';
 import { BrandIcon, type BrandIconName } from './BrandIcon';
+import { offlinePackAssets } from '@/lib/offlinePack';
 
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
 
@@ -54,11 +55,13 @@ describe('Public brand assets integrity', () => {
     const manifestRaw = fs.readFileSync(path.join(PUBLIC_DIR, 'manifest.json'), 'utf8');
     const manifest = JSON.parse(manifestRaw) as {
       icons: { src: string }[];
+      screenshots?: { src: string }[];
       shortcuts?: { icons?: { src: string }[] }[];
     };
 
     const allSrcs = [
       ...manifest.icons.map((i) => i.src),
+      ...(manifest.screenshots ?? []).map((s) => s.src),
       ...(manifest.shortcuts ?? []).flatMap((s) => (s.icons ?? []).map((i) => i.src)),
     ];
 
@@ -66,6 +69,14 @@ describe('Public brand assets integrity', () => {
     for (const src of allSrcs) {
       expect(src).not.toMatch(/^\/icon-\d+\.png$/);
       expect(fs.existsSync(path.join(PUBLIC_DIR, src.replace(/^\//, '')))).toBe(true);
+    }
+  });
+
+  it('verifies every offlinePackAssets() entry exists in public/', () => {
+    const assets = offlinePackAssets();
+    expect(assets.length).toBeGreaterThan(0);
+    for (const asset of assets) {
+      expect(fs.existsSync(path.join(PUBLIC_DIR, asset.replace(/^\//, '')))).toBe(true);
     }
   });
 });
