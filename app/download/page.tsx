@@ -389,6 +389,14 @@ export default function DownloadPage() {
                       <Zap className="h-6 w-6" />
                     </span>
                     <span className="rounded-full bg-primary/20 border border-primary/40 px-2.5 py-1 text-[11px] font-bold text-primary uppercase tracking-wide">
+                    <Image
+                      src="/app-icon/dhikrly-app-icon-rounded-120.png"
+                      alt="Dhikrly App Icon"
+                      width={48}
+                      height={48}
+                      className="h-12 w-12 rounded-2xl shadow-sm"
+                    />
+                    <span className="rounded-full bg-primary/20 border border-primary/40 px-2.5 py-1 text-[11px] font-extrabold text-primary uppercase tracking-wide">
                       ● Live Now
                     </span>
                   </div>

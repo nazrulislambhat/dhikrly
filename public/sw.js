@@ -9,6 +9,7 @@ const CACHE_NAME = 'dhikrly-v2.9';
 const OFFLINE_PACK_PREFIX = 'dhikrly-offline-pack';
 const OFFLINE_PACK_MANIFEST = '/__offline-pack-manifest';
 const BACKGROUND_SYNC_TAG = 'dhikrly-sync';
+const CACHE_NAME = 'dhikrly-v2.8';
 const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
 const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);
@@ -21,8 +22,23 @@ const STATIC_ASSETS = [
   '/tasbeeh',
   '/settings',
   '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/apple-touch-icon.png',
+  '/app-icon/dhikrly-app-icon-square-192.png',
+  '/app-icon/dhikrly-app-icon-square-512.png',
+  '/logos/dhikrly-logo-horizontal-transparent.svg',
+  '/logos/dhikrly-logo-horizontal-on-pine.svg',
+  '/symbol/dhikrly-symbol-gold-on-pine.svg',
+  '/symbol/dhikrly-symbol-gold.svg',
+  '/symbol/dhikrly-symbol-pine.svg',
+  '/icons/compass.svg',
+  '/icons/crescent.svg',
+  '/icons/lamp.svg',
+  '/icons/mihrab.svg',
+  '/icons/open-book.svg',
+  '/icons/prayer-beads.svg',
+  '/illustration/dhikrly-dawn-prayer.svg',
 ];
 
 function isQuranAudioRequest(url) {
@@ -395,8 +411,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Dhikrly — Adhkār & Qur’an 🌙';
   const options = {
     body: data.body || "Begin your session with remembrance and du'ā for peace of heart.",
-    icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/icon-192.png',
+    icon: data.icon || '/app-icon/dhikrly-app-icon-square-192.png',
+    badge: data.badge || '/symbol/dhikrly-symbol-pine.png',
     image: data.image,
     tag: data.tag || 'dhikrly-reminder',
     renotify: true,

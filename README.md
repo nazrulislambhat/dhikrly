@@ -1,6 +1,6 @@
 # Dhikrly — ذِكْرلي
 
-![Dhikrly Preview](https://raw.githubusercontent.com/nazrulislambhat/dhikrly/main/public/dhikrly-cover-4k.svg)
+![Dhikrly Preview](https://raw.githubusercontent.com/nazrulislambhat/dhikrly/develop/public/social/dhikrly-link-preview-1200x630@2x.png)
 
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
 > Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and cross-device sync.

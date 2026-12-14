@@ -58,6 +58,7 @@ import NotificationSettings from '@/components/NotificationSettings';
 import AddDuaModal from '@/components/AddDuaModal';
 import AuthModal from '@/components/AuthModal';
 import DhikrFlowModal from '@/components/DhikrFlowModal';
+import { BrandSymbol } from '@/components/BrandLogo';
 import UserMenu from '@/components/UserMenu';
 import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
@@ -569,26 +570,12 @@ export default function DuasTracker() {
               className="relative overflow-hidden rounded-3xl bg-deep p-6 text-deep-fg shadow-md sm:p-9"
               aria-label="Daily Remembrance Sanctuary"
             >
-              {/* Subtle Ambient Islamic Geometric Motif */}
+              {/* Subtle Ambient Brand Symbol Motif */}
               <div
-                className="pointer-events-none absolute -bottom-10 right-8 hidden lg:block opacity-10 select-none"
+                className="pointer-events-none absolute -bottom-8 right-6 hidden lg:block opacity-15 select-none"
                 aria-hidden="true"
               >
-                <svg viewBox="0 0 200 200" className="h-56 w-56" fill="none">
-                  {/* Islamic 8-Point Rosette & Arch */}
-                  <circle cx="100" cy="100" r="90" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-                  <path
-                    d="M100 10 L125 75 L190 100 L125 125 L100 190 L75 125 L10 100 L75 75 Z"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  />
-                  <path
-                    d="M36 36 L164 36 L164 164 L36 164 Z"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    transform="rotate(45 100 100)"
-                  />
-                </svg>
+                <BrandSymbol variant="gold" className="h-44 w-44" />
               </div>
 
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
