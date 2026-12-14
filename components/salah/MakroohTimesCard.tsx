@@ -60,7 +60,7 @@ export default function MakroohTimesCard({
                 </span>
               )}
             </div>
-            <p className="font-serif text-sm font-bold sm:text-base truncate">
+            <p className="font-display text-sm font-bold sm:text-base truncate">
               {isMakrooh && activeInterval
                 ? `${activeInterval.name} (${minutesRemaining}m remaining)`
                 : 'All voluntary & nafl prayers permissible right now'}
@@ -105,7 +105,7 @@ export default function MakroohTimesCard({
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <span className="text-xs font-bold text-[var(--app-ink)]">{int.name}</span>
                     {isActive && (
-                      <span className="rounded-full bg-[#FF3A20]/20 px-2 py-0.5 text-[9px] font-extrabold text-[#FF3A20] animate-pulse">
+                      <span className="rounded-full bg-[#FF3A20]/20 px-2 py-0.5 text-[9px] font-bold text-[#FF3A20] animate-pulse">
                         ACTIVE NOW
                       </span>
                     )}
@@ -113,7 +113,7 @@ export default function MakroohTimesCard({
                   <p className="font-arabic text-[11px] text-stone-400 mb-1.5" dir="rtl">
                     {int.nameAr}
                   </p>
-                  <p className="text-xs font-extrabold text-[#FF3A20]">
+                  <p className="text-xs font-bold text-[#FF3A20]">
                     {formatTime(int.start, timezone)} — {formatTime(int.end, timezone)}
                   </p>
                   <p className="mt-1 text-[11px] text-stone-500 dark:text-stone-400 leading-tight">

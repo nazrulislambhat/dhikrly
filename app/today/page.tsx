@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
 import AppShell from '@/components/AppShell';
 import SanctuaryIcon, { type SanctuaryGlyph } from '@/components/SanctuaryIcon';
 import { useDarkMode } from '@/hooks/useDarkMode';
@@ -13,29 +13,9 @@ import { calculateQiblaBearing, getCompassDirection } from '@/lib/qibla';
 import { getHijriDate, getTodayKey } from '@/lib/dates';
 import { load, STORAGE_KEY } from '@/lib/storage';
 import { SUNNAH_ITEMS, SUNNAH_STORAGE_KEY } from '@/lib/sunnahData';
-import { normalizeTasbihState } from '@/lib/tasbih';
-
-const noopSubscribe = () => () => {};
-
-function useMounted(): boolean {
-  return useSyncExternalStore(noopSubscribe, () => true, () => false);
-}
-
-function useNow(intervalMs: number): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), intervalMs);
-    return () => window.clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-function minutesLabel(minutes: number): string {
-  if (minutes < 60) return `${minutes}m`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h}h ${m}m` : `${h}h`;
-}
+import { loadTasbeehSession } from '@/lib/tasbeehSession';
+import { useLiveRevision } from '@/hooks/useLiveRevision';
+import { minutesLabel, useMounted, useNow } from '@/hooks/useClock';
 
 function Tile({
   href,
@@ -70,9 +50,11 @@ export default function TodayPage() {
   const [dark, toggleDark] = useDarkMode();
   const mounted = useMounted();
   const now = useNow(1000);
-  const todayKey = getTodayKey();
+  const todayKey = mounted ? getTodayKey() : '';
+  const revision = useLiveRevision();
 
-  const settings = useMemo(() => (mounted ? getSalahSettings() : null), [mounted]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const settings = useMemo(() => (mounted ? getSalahSettings() : null), [mounted, revision]);
   const location = settings?.location ?? null;
   const { times } = usePrayerTimes(
     location,
@@ -85,7 +67,7 @@ export default function TodayPage() {
     const log = getDayLog(todayKey);
     const checked = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {})[todayKey] ?? {};
     const sunnah = load<Record<string, boolean>>(`${SUNNAH_STORAGE_KEY}${todayKey}`, {});
-    const tasbih = normalizeTasbihState(load<unknown>('tasbih_counter_v1', null));
+    const tasbih = loadTasbeehSession(todayKey);
     return {
       logged: Object.fromEntries(DIAL_PRAYERS.map((p) => [p, isPrayed(log.prayers[p])])),
       adhkarDone: Object.values(checked).filter(Boolean).length,
@@ -93,7 +75,9 @@ export default function TodayPage() {
       tasbih,
       masjid: getActiveLocalMasjid(),
     };
-  }, [mounted, todayKey]);
+    // `revision` re-reads storage whenever adhkār, ṣalāh, tasbīḥ or sunnah data changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, todayKey, revision]);
 
   const next = times ? getCurrentAndNextPrayer(times, now) : null;
   const qibla = location ? calculateQiblaBearing(location.lat, location.lng) : null;
@@ -174,14 +158,19 @@ export default function TodayPage() {
               <span className="text-[13px] font-bold">Tasbīḥ</span>
               <SanctuaryIcon glyph="tasbih" size={22} />
             </span>
-            <span lang="ar" dir="rtl" className="font-arabic text-[22px] leading-[30px]">
-              سُبْحَانَ اللَّهِ
+            <span lang="ar" dir="rtl" className="truncate font-arabic text-lg leading-7">
+              {local?.tasbih?.nameAr ?? 'سُبْحَانَ اللَّهِ'}
             </span>
-            <span className="font-display text-2xl font-bold leading-7 tabular-nums">
-              {local?.tasbih.count ?? 0}
-              {local?.tasbih.target ? (
-                <span className="text-[13px] font-semibold"> of {local.tasbih.target}</span>
-              ) : null}
+            <span>
+              <span className="block font-display text-2xl font-bold leading-7 tabular-nums">
+                {local?.tasbih?.count ?? 0}
+                {local?.tasbih?.target ? (
+                  <span className="text-[13px] font-semibold"> of {local.tasbih.target}</span>
+                ) : null}
+              </span>
+              <span className="text-xs font-medium">
+                {local?.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today'}
+              </span>
             </span>
           </Link>
           <Link

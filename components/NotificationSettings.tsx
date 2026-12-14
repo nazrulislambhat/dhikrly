@@ -308,18 +308,18 @@ export default function NotificationSettings({
     setTimeout(() => setStatus('idle'), 2500);
   }, [settings, permission, userId, subscribe, unsubscribe]);
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
+  const overlay = 'bg-deep/60 backdrop-blur-sm';
   const panel = 'bg-surface border-border text-ink';
   const input =
     'bg-surface-hover border-border text-ink focus:border-primary';
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      className={`fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border p-6 shadow-2xl ${panel}`}
+        className={`max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-6 shadow-xl ${panel}`}
       >
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
@@ -329,7 +329,7 @@ export default function NotificationSettings({
             </span>
             <div>
               <h2
-                className={`font-serif text-lg font-bold ${
+                className={`font-display text-lg font-bold ${
                   dark ? 'text-stone-100' : 'text-stone-800'
                 }`}
               >

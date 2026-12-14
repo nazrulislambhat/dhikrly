@@ -36,6 +36,7 @@ import {
   registerMediaActionHandlers,
 } from '@/lib/mediaSession';
 import { speakArabicText } from '@/lib/duaAudio';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 export default function NamesPage() {
   const [dark, setDark] = useState<boolean>(
@@ -207,23 +208,8 @@ export default function NamesPage() {
     <AppShell active="names" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              <Heart className="h-3.5 w-3.5 text-[#DDB771]" />
-              <span>THE 99 BEAUTIFUL NAMES · أَسْمَاءُ اللَّهِ الحُسْنَى</span>
-            </div>
-            <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Asmā' Allāh al-Ḥusnā
-            </h1>
-            <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-              Immerse your heart in the attributes of the Divine. Explore spiritual reflections,
-              listen to harmonic pronunciations, and track your Hifdh memorization of all 99 Names.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
+        <PageHeader glyph="names" eyebrow="Heart & growth" title="The 99 Names" description="Learn the Names of Allah with meanings, recitation and memorisation.">
+<button
               type="button"
               onClick={() => {
                 if (isContinuousTour) {
@@ -259,18 +245,17 @@ export default function NamesPage() {
               <Layers className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>{viewMode === 'grid' ? 'Flashcard Mode' : 'Grid View'}</span>
             </button>
-          </div>
-        </header>
+</PageHeader>
 
         {/* ── MEMORIZATION PROGRESS CARD ── */}
         <section className={`${cardClass} mb-8 p-6`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h2 className="text-base font-bold text-[var(--app-ink)]">
                   Hifdh Memorization Tracker
                 </h2>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
                   {memorizedCount} of 99 ({progressPct}%)
                 </span>
               </div>
@@ -350,7 +335,7 @@ export default function NamesPage() {
                     <span className="font-bold">
                       Name #{filteredNames[flashcardIndex].number} of 99
                     </span>
-                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-emerald-800 dark:text-emerald-300 font-extrabold">
+                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-emerald-800 dark:text-emerald-300 font-bold">
                       {filteredNames[flashcardIndex].category}
                     </span>
                   </div>
@@ -364,7 +349,7 @@ export default function NamesPage() {
                       >
                         {filteredNames[flashcardIndex].nameAr}
                       </p>
-                      <h3 className="text-xl font-extrabold text-[var(--app-ink)]">
+                      <h3 className="text-xl font-bold text-[var(--app-ink)]">
                         {filteredNames[flashcardIndex].transliteration}
                       </h3>
                       <p className="text-xs text-[var(--app-muted)] italic">
@@ -373,7 +358,7 @@ export default function NamesPage() {
                     </div>
                   ) : (
                     <div className="my-auto space-y-3">
-                      <h4 className="text-xl font-extrabold text-[var(--app-ink)]">
+                      <h4 className="text-xl font-bold text-[var(--app-ink)]">
                         “{filteredNames[flashcardIndex].meaning}”
                       </h4>
                       <p className="text-xs text-[var(--app-muted)] leading-relaxed">
@@ -479,7 +464,7 @@ export default function NamesPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 text-[11px] font-extrabold text-[var(--app-ink)]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 text-[11px] font-bold text-[var(--app-ink)]">
                       {item.number}
                     </span>
 
@@ -514,13 +499,13 @@ export default function NamesPage() {
 
                   <div className="my-3 text-center">
                     <p
-                      className="font-arabic text-3xl font-extrabold text-emerald-800 dark:text-emerald-300"
+                      className="font-arabic text-3xl font-bold text-emerald-800 dark:text-emerald-300"
                       dir="rtl"
                       lang="ar"
                     >
                       {item.nameAr}
                     </p>
-                    <h3 className="mt-1 text-sm font-extrabold text-[var(--app-ink)]">
+                    <h3 className="mt-1 text-sm font-bold text-[var(--app-ink)]">
                       {item.transliteration}
                     </h3>
                     <p className="text-xs text-[var(--app-muted)] font-medium">
@@ -561,9 +546,9 @@ export default function NamesPage() {
 
         {/* ── DETAILS & CONTEMPLATION (TADABBUR) MODAL ── */}
         {selectedName && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm">
             <div className="fixed inset-0" onClick={() => setSelectedName(null)} />
-            <div className="relative z-10 w-full max-w-lg rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
+            <div className="relative z-10 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
               <div className="flex items-center justify-between pb-3 border-b border-[var(--app-line)]">
                 <span className="text-xs font-bold text-[var(--app-muted)]">
                   Name #{selectedName.number} of 99 · {selectedName.category}
@@ -579,13 +564,13 @@ export default function NamesPage() {
 
               <div className="my-5 text-center">
                 <p
-                  className="font-arabic text-5xl font-extrabold text-emerald-700 dark:text-emerald-300 mb-2"
+                  className="font-arabic text-5xl font-bold text-emerald-700 dark:text-emerald-300 mb-2"
                   dir="rtl"
                   lang="ar"
                 >
                   {selectedName.nameAr}
                 </p>
-                <h3 className="text-2xl font-extrabold text-[var(--app-ink)]">
+                <h3 className="text-2xl font-bold text-[var(--app-ink)]">
                   {selectedName.transliteration}
                 </h3>
                 <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200 mt-1">

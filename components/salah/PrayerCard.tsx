@@ -132,14 +132,14 @@ export default function PrayerCard({
         {/* Prayer info */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className={`font-serif text-base sm:text-lg font-bold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
+            <h3 className={`font-display text-base sm:text-lg font-bold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
               {label.en}
             </h3>
             <span className={`font-arabic text-sm ${dark ? 'text-stone-400' : 'text-stone-500'}`} dir="rtl">
               {label.ar}
             </span>
             {isCurrent && (
-              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                 dark
                   ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
                   : 'bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs'
@@ -148,7 +148,7 @@ export default function PrayerCard({
               </span>
             )}
             {isNext && (
-              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
+              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
                 dark
                   ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
                   : 'bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs'

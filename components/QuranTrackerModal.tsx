@@ -146,9 +146,9 @@ export default function QuranTrackerModal({
     'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary';
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9990] flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm ">
       <div
-        className={`w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${modalBg}`}
+        className={`w-full max-w-xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${modalBg}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-inherit px-5 py-4 shrink-0">
@@ -432,7 +432,7 @@ export default function QuranTrackerModal({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-extrabold ${
+                        className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-bold ${
                           isCompleted
                             ? 'bg-emerald-600 text-white'
                             : 'bg-black/5 dark:bg-white/5 text-[var(--app-muted)]'

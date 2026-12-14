@@ -33,6 +33,7 @@ import {
   setVoiceGender,
   type VoiceGender,
 } from '@/lib/duaAudio';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 export default function TadabburPage() {
   const [dark, setDark] = useState<boolean>(
@@ -122,22 +123,8 @@ export default function TadabburPage() {
     <AppShell active="tadabbur" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>DAILY TADABBUR & SITUATION-BASED DU‘Ā FINDER</span>
-            </div>
-            <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--app-ink)]">
-              What is your heart carrying today?
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--app-muted)] max-w-2xl leading-relaxed">
-              Filter authentic prophetic supplications by your current emotional state or life moment.
-              Listen to authentic male-cadenced Arabic recitation (with male and female voice options).
-            </p>
-          </div>
-
-          {/* Voice Gender Switcher */}
+        <PageHeader glyph="lamp" eyebrow="Heart & growth" title="What is your heart carrying today?" description="Find authentic duʿās for how you feel and what you are going through.">
+{/* Voice Gender Switcher */}
           <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1.5 shadow-xs self-start md:self-auto shrink-0">
             <span className="text-[11px] text-[var(--app-muted)] px-2 font-bold flex items-center gap-1">
               <Volume2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
@@ -168,23 +155,23 @@ export default function TadabburPage() {
               <span>♀ Female</span>
             </button>
           </div>
-        </header>
+</PageHeader>
 
         {/* ── DAILY TADABBUR SPOTLIGHT BANNER ── */}
         <section
           className={`mb-8 overflow-hidden rounded-3xl border border-[var(--app-line)] p-6 sm:p-7 shadow-sm ${
             dark
-              ? 'bg-gradient-to-br from-[#123329] via-[#142621] to-[#0d1815]'
-              : 'bg-gradient-to-br from-[#eafaf1] via-[#f4fbf7] to-[#ffffff]'
+              ? 'bg-deep'
+              : 'bg-mint'
           }`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
                 <Lightbulb className="h-3.5 w-3.5" />
                 <span>Today’s Spiritual Contemplation (Tadabbur)</span>
               </span>
-              <h2 className="mt-2 text-xl font-extrabold text-[var(--app-ink)]">
+              <h2 className="mt-2 text-xl font-bold text-[var(--app-ink)]">
                 “When you ask, ask Allah; when you seek help, seek help from Allah.”
               </h2>
               <p className="mt-1 text-xs text-[var(--app-muted)] max-w-2xl leading-relaxed">
@@ -271,7 +258,7 @@ export default function TadabburPage() {
                 {/* Top: Mood Badge & Action buttons */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                       <span>{dua.emotionEmoji}</span>
                       <span>{dua.emotionLabel}</span>
                     </span>
@@ -318,7 +305,7 @@ export default function TadabburPage() {
                   </div>
                 </div>
 
-                <h3 className="text-base font-extrabold text-[var(--app-ink)] mb-2">
+                <h3 className="text-base font-bold text-[var(--app-ink)] mb-2">
                   {dua.title}
                 </h3>
 

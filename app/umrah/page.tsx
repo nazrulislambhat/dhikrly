@@ -40,6 +40,7 @@ import {
   registerMediaActionHandlers,
 } from '@/lib/mediaSession';
 import { speakArabicText } from '@/lib/duaAudio';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 export default function UmrahPage() {
   const [dark, setDark] = useState<boolean>(
@@ -224,24 +225,8 @@ export default function UmrahPage() {
     <AppShell active="umrah" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Compass className="h-3.5 w-3.5" />
-              <span>THE SACRED PILGRIMAGE · مَنَاسِكُ الحَجِّ وَالعُمْرَةِ</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Hajj & ‘Umrah Pilgrim Companion
-            </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-              Your comprehensive, interactive companion for the sacred pilgrimage. Track your
-              7-circuit Ṭawāf and 7-lap Sa‘ī with haptic counters, chant along with the Talbiyah
-              player, and access authentic station du‘ās.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
+        <PageHeader glyph="umrah" eyebrow="Seasons & pillars" title="Ḥajj & ʿUmrah" description="Count your ṭawāf and saʿī, and follow every rite with its duʿās.">
+<button
               type="button"
               onClick={() => {
                 if (isTalbiyahPlaying) {
@@ -268,15 +253,14 @@ export default function UmrahPage() {
                 </>
               )}
             </button>
-          </div>
-        </header>
+</PageHeader>
 
         {/* ── TALBIYAH BANNER & PLAYER ── */}
         <section
           className={`relative mb-8 overflow-hidden rounded-3xl border border-[var(--app-line)] p-6 sm:p-7 shadow-sm ${
             dark
-              ? 'bg-gradient-to-br from-[#123329] via-[#142621] to-[#0d1815]'
-              : 'bg-gradient-to-br from-[#e8f6ef] via-[#f4fbf7] to-[#ffffff]'
+              ? 'bg-deep'
+              : 'bg-mint'
           }`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--app-line)]">
@@ -285,10 +269,10 @@ export default function UmrahPage() {
                 <Volume2 className="h-6 w-6" />
               </span>
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                   {isTalbiyahPlaying ? 'Chanting in Background' : 'The Sacred Anthem'}
                 </span>
-                <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h2 className="text-base font-bold text-[var(--app-ink)]">
                   {TALBIYAH.title}
                 </h2>
               </div>
@@ -324,7 +308,7 @@ export default function UmrahPage() {
 
           <div className="my-5 text-right">
             <p
-              className="font-arabic text-2xl sm:text-3xl font-extrabold text-emerald-800 dark:text-emerald-300 leading-loose select-text"
+              className="font-arabic text-2xl sm:text-3xl font-bold text-emerald-800 dark:text-emerald-300 leading-loose select-text"
               dir="rtl"
               lang="ar"
             >
@@ -402,8 +386,8 @@ export default function UmrahPage() {
               className="my-6 mx-auto grid h-52 w-52 place-items-center rounded-full border-8 border-emerald-500/30 bg-emerald-50 text-emerald-900 shadow-xl hover:scale-105 active:scale-95 transition-all dark:bg-emerald-500/10 dark:text-emerald-200"
             >
               <div>
-                <span className="text-6xl font-black">{tawafCircuit}</span>
-                <span className="block text-sm font-extrabold uppercase tracking-widest mt-1 text-emerald-700 dark:text-emerald-400">
+                <span className="text-6xl font-bold">{tawafCircuit}</span>
+                <span className="block text-sm font-bold uppercase tracking-widest mt-1 text-emerald-700 dark:text-emerald-400">
                   {tawafCircuit === 7 ? 'Completed! 🎉' : `Circuit ${tawafCircuit + 1} of 7`}
                 </span>
                 <span className="block text-[11px] text-[var(--app-muted)] mt-1">
@@ -425,7 +409,7 @@ export default function UmrahPage() {
                 </p>
               ) : (
                 <div className="text-center py-1">
-                  <p className="text-emerald-700 dark:text-emerald-300 font-extrabold text-sm">
+                  <p className="text-emerald-700 dark:text-emerald-300 font-bold text-sm">
                     Alhamdulillah! 7 circuits completed.
                   </p>
                   <p className="text-xs text-[var(--app-muted)] mt-1">
@@ -475,8 +459,8 @@ export default function UmrahPage() {
               className="my-6 mx-auto grid h-52 w-52 place-items-center rounded-full border-8 border-teal-500/30 bg-teal-50 text-teal-900 shadow-xl hover:scale-105 active:scale-95 transition-all dark:bg-teal-500/10 dark:text-teal-200"
             >
               <div>
-                <span className="text-6xl font-black">{saiLap}</span>
-                <span className="block text-sm font-extrabold uppercase tracking-widest mt-1 text-teal-700 dark:text-teal-400">
+                <span className="text-6xl font-bold">{saiLap}</span>
+                <span className="block text-sm font-bold uppercase tracking-widest mt-1 text-teal-700 dark:text-teal-400">
                   {saiLap === 7 ? 'Completed! 🎉' : `Lap ${saiLap + 1} of 7`}
                 </span>
                 <span className="block text-[11px] text-[var(--app-muted)] mt-1">
@@ -489,7 +473,7 @@ export default function UmrahPage() {
             <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4 text-xs text-left">
               {saiLap < 7 ? (
                 <div>
-                  <span className="font-extrabold text-sm text-[var(--app-ink)] block">
+                  <span className="font-bold text-sm text-[var(--app-ink)] block">
                     Current Course: {saiLap % 2 === 0 ? 'Safā ➔ Marwah' : 'Marwah ➔ Safā'}
                   </span>
                   <p className="text-[var(--app-muted)] mt-1">
@@ -498,7 +482,7 @@ export default function UmrahPage() {
                 </div>
               ) : (
                 <div className="text-center py-1">
-                  <p className="text-teal-700 dark:text-teal-300 font-extrabold text-sm">
+                  <p className="text-teal-700 dark:text-teal-300 font-bold text-sm">
                     Mabrooq! All 7 laps completed at Mount Marwah.
                   </p>
                   <p className="text-xs text-[var(--app-muted)] mt-1">
@@ -528,12 +512,12 @@ export default function UmrahPage() {
               <div key={step.id} className={`${cardClass} p-6`}>
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
                   <div className="flex items-start gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white font-black text-sm dark:bg-emerald-400 dark:text-emerald-950">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-800 text-white font-bold text-sm dark:bg-emerald-400 dark:text-emerald-950">
                       {step.number}
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                        <h3 className="text-base font-bold text-[var(--app-ink)]">
                           {step.title}
                         </h3>
                       </div>

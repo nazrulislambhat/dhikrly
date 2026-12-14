@@ -154,17 +154,17 @@ export default function OnboardingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 overflow-y-auto  bg-deep/60 backdrop-blur-sm animate-in fade-in duration-200"
     >
       <div
-        className={`relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden ${
+        className={`relative w-full max-w-xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden ${
           dark
             ? 'bg-[#101b17] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(10,30,22,0.8)]'
             : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
         }`}
       >
         {/* Header Header */}
-        <div className="relative bg-gradient-to-r from-emerald-900 via-[#133c30] to-emerald-950 px-5 py-5 sm:px-7 sm:py-6 text-white shrink-0">
+        <div className="relative bg-deep px-5 py-5 sm:px-7 sm:py-6 text-white shrink-0">
           <button
             type="button"
             onClick={handleSkip}
@@ -182,7 +182,7 @@ export default function OnboardingModal({
             <span className="text-xs text-stone-300">· Step {step} of 2</span>
           </div>
 
-          <h2 id="onboarding-title" className="font-serif text-xl sm:text-2xl font-bold text-amber-100">
+          <h2 id="onboarding-title" className="font-display text-xl sm:text-2xl font-bold text-amber-100">
             {step === 1 ? 'Calibrate Your Prayer Times' : 'Madhhab & Jurisprudence'}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-stone-200/90 leading-relaxed">
@@ -363,7 +363,7 @@ export default function OnboardingModal({
               <button
                 type="button"
                 onClick={handleFinish}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-900 text-white px-5 py-2.5 text-xs font-extrabold shadow-md hover:opacity-95 transition-all"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white px-5 py-2.5 text-xs font-bold shadow-md hover:opacity-95 transition-all"
               >
                 <Check className="h-4 w-4" />
                 <span>Enter Dhikrly</span>

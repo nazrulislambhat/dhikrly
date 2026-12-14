@@ -22,12 +22,16 @@ interface PrayerDialProps {
 
 const C = 120; // viewBox centre (0–240)
 const R = 100; // ring radius
+const PAD_X = 52; // room for labels left and right of the ring
+const PAD_Y = 34; // room above and below
+const VB_W = 240 + PAD_X * 2;
+const VB_H = 240 + PAD_Y * 2;
 
 /**
  * 24-hour prayer dial: midnight at top, noon at bottom. The bright arc runs from
  * the current prayer to now; the gold ring marks the next prayer.
  */
-export default function PrayerDial({ times, now, logged = {}, size = 220, timezone }: PrayerDialProps) {
+export default function PrayerDial({ times, now, logged = {}, size = 200, timezone }: PrayerDialProps) {
   const { current, next, nextTime } = getCurrentAndNextPrayer(times, now);
   const nowAngle = timeToAngle(now);
   const fromAngle = current ? timeToAngle(times[current]) : timeToAngle(times.isha) - 360;
@@ -35,13 +39,21 @@ export default function PrayerDial({ times, now, logged = {}, size = 220, timezo
   const nowPoint = pointOnDial(nowAngle, R, C);
   const sunrise = pointOnDial(timeToAngle(times.sunrise), R, C);
   const label = PRAYER_LABELS[next];
+  // Push every other label of a tight cluster further out so neighbours never touch.
+  const staggered = new Set<string>();
+  DIAL_PRAYERS.reduce<{ angle: number; far: boolean } | null>((prev, name) => {
+    const angle = timeToAngle(times[name]);
+    const far = prev !== null && angle - prev.angle < 34 && !prev.far;
+    if (far) staggered.add(name);
+    return { angle, far };
+  }, null);
 
   return (
-    <div className="relative mx-auto" style={{ width: size, height: size }}>
+    <div className="relative mx-auto" style={{ width: (size * VB_W) / 240, height: (size * VB_H) / 240 }}>
       <svg
-        width={size}
-        height={size}
-        viewBox="0 0 240 240"
+        width="100%"
+        height="100%"
+        viewBox={`${-PAD_X} ${-PAD_Y} ${VB_W} ${VB_H}`}
         role="img"
         aria-label={`24-hour prayer dial. Next is ${label.en} at ${formatTime(nextTime, timezone)}.`}
       >
@@ -55,7 +67,11 @@ export default function PrayerDial({ times, now, logged = {}, size = 220, timezo
         {DIAL_PRAYERS.map((name) => {
           const angle = timeToAngle(times[name]);
           const p = pointOnDial(angle, R, C);
-          const t = pointOnDial(angle, R - 24, C);
+          // Labels sit just outside the ring and grow away from it, so prayers that
+          // fall close together (Asr, Maghrib, Isha) never overlap each other.
+          const t = pointOnDial(angle, R + (staggered.has(name) ? 31 : 16), C);
+          const anchor = t.x < C - 6 ? 'end' : t.x > C + 6 ? 'start' : 'middle';
+          const dy = t.y > C + 60 ? 10 : t.y < C - 60 ? 0 : 4;
           const isNext = name === next;
           const done = Boolean(logged[name]);
           return (
@@ -67,8 +83,8 @@ export default function PrayerDial({ times, now, logged = {}, size = 220, timezo
               )}
               <text
                 x={t.x}
-                y={t.y + 4}
-                textAnchor="middle"
+                y={t.y + dy}
+                textAnchor={anchor}
                 fontSize={11}
                 fontWeight={600}
                 fill={isNext ? 'var(--app-gold)' : 'var(--app-deep-muted)'}

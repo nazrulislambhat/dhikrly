@@ -69,3 +69,33 @@ test('offline pack: after consent, pages never visited open offline', async ({ p
   await expect(page.getByRole('status').filter({ hasText: 'Offline' })).toBeVisible();
   await context.setOffline(false);
 });
+
+test('Ṣalāh shows the next prayer once, in the dial', async ({ page }) => {
+  await page.goto('/salah');
+  await expect(page.getByRole('img', { name: /24-hour prayer dial/ })).toBeVisible();
+  await expect(page.getByText(/ is next$/)).toHaveCount(0);
+  await expect(page.getByText('Preview Jumu’ah Mode')).toHaveCount(0);
+});
+
+test('Today’s tasbīḥ card shows the live count from the Tasbīḥ screen', async ({ page }) => {
+  await page.goto('/today');
+  await expect(page.getByText('Not started today').first()).toBeVisible();
+  // Another screen (or tab) saving a session updates Today without a reload.
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'dhikrly_tasbeeh_session_v1',
+      JSON.stringify({
+        date: new Date().toISOString().slice(0, 10),
+        presetId: 'subhanallah',
+        name: 'Subḥān Allāh',
+        nameAr: 'سُبْحَانَ اللَّهِ',
+        count: 7,
+        target: 33,
+        rounds: 0,
+        todayTotal: 40,
+      }),
+    );
+    window.dispatchEvent(new Event('dhikrly:tasbeeh-updated'));
+  });
+  await expect(page.getByText('40 counted today')).toBeVisible();
+});

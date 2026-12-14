@@ -79,16 +79,16 @@ export default function MissedDayRecovery({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center ${overlay}`}
+      className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl ${panel}`}
+        className={`max-h-[92dvh] overflow-y-auto w-full max-w-sm rounded-t-3xl sm:rounded-3xl border p-6 shadow-xl ${panel}`}
       >
         <div className="mb-1 flex items-start justify-between">
           <div>
             <h2
-              className={`font-serif text-lg font-semibold ${
+              className={`font-display text-lg font-semibold ${
                 dark ? 'text-stone-100' : 'text-stone-800'
               }`}
             >

@@ -64,7 +64,7 @@ export default function QuranOfflineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/65 sm:backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm "
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
@@ -74,7 +74,7 @@ export default function QuranOfflineModal({
         }
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface text-ink shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-border bg-surface text-ink shadow-xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4 bg-canvas/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">

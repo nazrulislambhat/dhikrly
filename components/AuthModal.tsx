@@ -72,7 +72,7 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
     // On success the page redirects — no cleanup needed
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
+  const overlay = 'bg-deep/60 backdrop-blur-sm';
   const panel = 'border-border bg-surface text-ink shadow-2xl';
   const inputCls =
     'border-border bg-surface-hover text-ink placeholder-muted focus:border-link focus:ring-1 focus:ring-link/20';
@@ -93,15 +93,15 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      className={`fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border p-6 shadow-2xl ${panel}`}>
+      <div className={`max-h-[92dvh] w-full max-w-sm overflow-y-auto rounded-t-3xl sm:rounded-3xl border p-6 shadow-xl ${panel}`}>
 
         {/* Header */}
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <h2 className={`font-serif text-xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+            <h2 className={`font-display text-xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
               {TITLE[view]}
             </h2>
             <p className={`mt-1 text-[11px] ${mutedText}`}>{SUBTITLE[view]}</p>
@@ -121,7 +121,7 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
             }`}
           >
             <p className="font-semibold mb-0.5">Cloud sync setup required</p>
-            Supabase is not configured yet. Add your credentials to <code className="font-mono text-[10px] bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">.env.local</code> to enable cross-device sync.
+            Supabase is not configured yet. Add your credentials to <code className="tabular-nums text-[10px] bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">.env.local</code> to enable cross-device sync.
           </div>
         )}
 

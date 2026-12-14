@@ -34,7 +34,7 @@ export default function ErrorBoundary({
         </div>
 
         <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-black tracking-tight text-stone-900 dark:text-stone-100">
+          <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
             A fleeting interruption occurred
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 max-w-md mx-auto leading-relaxed">
@@ -63,7 +63,7 @@ export default function ErrorBoundary({
         </div>
 
         {error?.digest && (
-          <p className="text-[10px] text-stone-400 font-mono">
+          <p className="text-[10px] text-stone-400 tabular-nums">
             Error digest: {error.digest}
           </p>
         )}

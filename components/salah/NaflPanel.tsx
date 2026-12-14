@@ -19,7 +19,7 @@ export default function NaflPanel({ nafl, dark, onToggle }: NaflPanelProps) {
 
   return (
     <div className={`rounded-2xl border p-4 ${card}`}>
-      <h3 className={`mb-3 font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+      <h3 className={`mb-3 font-display text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
         Nafl Prayers
       </h3>
 

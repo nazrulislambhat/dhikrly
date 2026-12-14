@@ -69,13 +69,13 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
         </span>
         <span
           suppressHydrationWarning
-          className={`font-display text-2xl font-extrabold tracking-tight tabular-nums ${styles.val}`}
+          className={`font-display text-2xl font-bold tracking-tight tabular-nums ${styles.val}`}
         >
           {value}
         </span>
       </div>
       <div
-        className={`mt-2 text-[10px] font-extrabold uppercase tracking-wider ${
+        className={`mt-2 text-[10px] font-bold uppercase tracking-wider ${
           dark ? 'text-stone-400' : 'text-stone-500'
         }`}
       >

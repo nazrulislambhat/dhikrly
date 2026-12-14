@@ -130,8 +130,8 @@ export default function DuaCard({
       className={`group relative rounded-2xl border hover-lift transition-all scroll-reveal shadow-sm ${
         checked
           ? dark
-            ? 'border-primary/40 bg-gradient-to-b from-primary/15 to-surface shadow-xs'
-            : 'border-primary/30 bg-gradient-to-b from-primary-subtle to-white shadow-xs'
+            ? 'border-primary/40 bg-mint shadow-xs'
+            : 'border-primary/30 bg-mint shadow-xs'
           : dark
             ? 'border-white/[0.08] bg-surface/90 hover:border-primary/40'
             : 'border-border bg-white hover:border-primary/40 shadow-xs'
@@ -140,7 +140,7 @@ export default function DuaCard({
       {/* Decorative top accent highlight for priority or completed */}
       {dua.priority && (
         <div
-          className="absolute inset-x-8 top-0 h-0.5 rounded-full bg-gradient-to-r from-link via-primary to-link opacity-80"
+          className="absolute inset-x-8 top-0 h-0.5 rounded-full bg-primary opacity-80"
           aria-hidden="true"
         />
       )}
@@ -151,7 +151,7 @@ export default function DuaCard({
         <div className="flex flex-wrap items-center gap-1.5 min-w-0">
           {/* Category Pill */}
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-primary-light text-primary border border-primary/20"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-primary-light text-primary border border-primary/20"
           >
             {dua.category === 'quran'
               ? "Qur'ān"
@@ -177,7 +177,7 @@ export default function DuaCard({
           {/* Target Count Indicator */}
           {targetCount > 1 && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
                 checked
                   ? 'bg-primary-light text-primary'
                   : 'bg-link-light text-link'
@@ -188,7 +188,7 @@ export default function DuaCard({
           )}
 
           {dua.custom && (
-            <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-extrabold text-purple-700 dark:text-purple-300 border border-purple-500/20">
+            <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-700 dark:text-purple-300 border border-purple-500/20">
               Custom
             </span>
           )}
@@ -213,7 +213,7 @@ export default function DuaCard({
             aria-label={`Adjust Arabic font size (current: ${arabicFontSize})`}
             className="grid h-7 w-7 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink hover:border-primary/40 text-xs font-bold transition-all cursor-pointer btn-interactive"
           >
-            <span className="text-[11px] font-serif">A±</span>
+            <span className="text-[11px] font-display">A±</span>
           </button>
 
           {/* Audio Recitation Player */}
@@ -335,7 +335,7 @@ export default function DuaCard({
         {expanded && (
           <div className="space-y-2 pt-1">
             {dua.transliteration && (
-              <p className="font-serif text-xs sm:text-[13px] leading-relaxed italic text-primary/85">
+              <p className="font-display text-xs sm:text-[13px] leading-relaxed italic text-primary/85">
                 {dua.transliteration}
               </p>
             )}
@@ -380,7 +380,7 @@ export default function DuaCard({
               aria-label={`Tap to count (${tapCount} of ${targetCount})`}
               className="tap-bounce inline-flex items-center gap-1.5 rounded-full border border-link/40 bg-link-light text-link hover:text-link-hover px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
             >
-              <span className="grid h-4 w-4 place-items-center rounded-full bg-link/20 text-[10px] font-extrabold text-link">
+              <span className="grid h-4 w-4 place-items-center rounded-full bg-link/20 text-[10px] font-bold text-link">
                 {tapCount}
               </span>
               <span>Tap Bead ({targetCount - tapCount})</span>

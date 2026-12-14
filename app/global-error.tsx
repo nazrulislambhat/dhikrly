@@ -23,7 +23,7 @@ export default function GlobalError({
           </div>
 
           <div className="space-y-2">
-            <p className="font-serif text-2xl text-amber-800">
+            <p className="font-display text-2xl text-amber-800">
               حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ
             </p>
             <p className="text-xs text-stone-500 italic">
@@ -32,7 +32,7 @@ export default function GlobalError({
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-stone-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
               Application Error
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed">

@@ -289,7 +289,7 @@ export default function AppShell({ active, dark, onToggleDark, children }: AppSh
             >
               <SanctuaryIcon glyph="search" size={18} />
               <span className="flex-1 text-left">Search</span>
-              <kbd className="rounded-md border border-border px-1.5 font-mono text-[11px]">⌘K</kbd>
+              <kbd className="rounded-md border border-border px-1.5 tabular-nums text-[11px]">⌘K</kbd>
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-3 pb-4">

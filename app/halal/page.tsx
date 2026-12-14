@@ -29,6 +29,7 @@ import {
   type AdditiveInfo,
   type AnalyzedProduct,
 } from '@/lib/halalData';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 export default function HalalScannerPage() {
   const [dark, setDark] = useState<boolean>(
@@ -415,25 +416,13 @@ export default function HalalScannerPage() {
     <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-8">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#08A045]" />
-            <span>HALAL INGREDIENT & ADDITIVE SCANNER</span>
-          </div>
-          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-            Halal Food Scanner
-          </h1>
-          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-            Scan packaged food barcodes or search E-numbers to identify Halal, Mushbooh (doubtful),
-            and Haram additives according to authentic Islamic dietary jurisprudence.
-          </p>
-        </header>
+        <PageHeader glyph="halal" eyebrow="Tools" title="Halal scanner" description="Scan a barcode or search an E-number to see if an ingredient is halal, doubtful or haram." />
 
         {/* Scanner & Manual Barcode Input Card */}
         <section className={`${cardClass} mb-8`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+              <h2 className="text-base font-bold text-[var(--app-ink)]">
                 Scan Product Barcode
               </h2>
               <p className="text-xs text-[var(--app-muted)]">
@@ -670,7 +659,7 @@ export default function HalalScannerPage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                   Barcode: {analyzedProduct.barcode}
                 </span>
-                <h2 className="mt-1 text-2xl font-extrabold text-[var(--app-ink)]">
+                <h2 className="mt-1 text-2xl font-bold text-[var(--app-ink)]">
                   {analyzedProduct.name}
                 </h2>
                 {analyzedProduct.brand && (
@@ -680,7 +669,7 @@ export default function HalalScannerPage() {
 
               {/* Status Verdict Badge */}
               <div
-                className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-extrabold text-sm shadow-sm ${
+                className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-bold text-sm shadow-sm ${
                   analyzedProduct.overallStatus === 'halal'
                     ? 'border border-emerald-500/30 bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
                     : analyzedProduct.overallStatus === 'mushbooh'
@@ -734,11 +723,11 @@ export default function HalalScannerPage() {
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-xs text-[var(--app-ink)]">
+                          <span className="font-bold text-xs text-[var(--app-ink)]">
                             {item.code}: {item.name}
                           </span>
                           <span
-                            className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                            className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
                               item.status === 'haram'
                                 ? 'bg-red-500 text-white'
                                 : item.status === 'mushbooh'
@@ -781,7 +770,7 @@ export default function HalalScannerPage() {
         <section className={cardClass}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+              <h2 className="text-base font-bold text-[var(--app-ink)]">
                 Instant E-Number & Additive Search
               </h2>
               <p className="text-xs text-[var(--app-muted)]">
@@ -815,7 +804,7 @@ export default function HalalScannerPage() {
                           {item.code}: {item.name}
                         </strong>
                         <span
-                          className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                          className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full ${
                             item.status === 'haram'
                               ? 'bg-red-500/20 text-red-700 dark:text-red-300'
                               : item.status === 'mushbooh'

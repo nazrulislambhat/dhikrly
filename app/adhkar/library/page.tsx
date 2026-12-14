@@ -153,11 +153,11 @@ export default function AdhkarPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Heart className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+              <Heart className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>FORTRESS OF THE MUSLIM · حِصْنُ الْمُسْلِمِ</span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+            <h1 className="mt-1.5 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[34px]">
               Authentic Adhkār Library
             </h1>
             <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
@@ -259,7 +259,7 @@ export default function AdhkarPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-[var(--app-ink)]">
+                <h2 className="text-lg font-bold text-[var(--app-ink)]">
                   {currentMeta?.label}
                 </h2>
                 <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 font-arabic" dir="rtl" lang="ar">
@@ -334,7 +334,7 @@ export default function AdhkarPage() {
                 {/* Card Header: Title & Action Buttons */}
                 <div className="flex items-start justify-between gap-4 mb-4">
                   <div>
-                    <h3 className="text-sm font-extrabold text-[var(--app-ink)]">{item.title}</h3>
+                    <h3 className="text-sm font-bold text-[var(--app-ink)]">{item.title}</h3>
                     <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold font-arabic mt-0.5" dir="rtl" lang="ar">
                       {item.titleAr}
                     </p>
@@ -422,7 +422,7 @@ export default function AdhkarPage() {
                               </a>
                             )}
                           </div>
-                          <p className="italic text-[var(--app-ink)]/90 text-xs font-serif leading-relaxed">
+                          <p className="italic text-[var(--app-ink)]/90 text-xs font-display leading-relaxed">
                             &ldquo;{item.sharh.text}&rdquo;
                           </p>
                         </div>
@@ -440,7 +440,7 @@ export default function AdhkarPage() {
                   <button
                     type="button"
                     onClick={() => handleIncrement(item)}
-                    className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-extrabold transition-all active:scale-95 shadow-xs ${
+                    className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold transition-all active:scale-95 shadow-xs ${
                       isCompleted
                         ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
                         : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200'

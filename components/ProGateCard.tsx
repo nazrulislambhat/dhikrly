@@ -33,7 +33,7 @@ export default function ProGateCard({
 }: ProGateCardProps) {
   return (
     <div
-      className={`relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-b from-emerald-500/[0.08] via-surface/95 to-surface/98 p-6 sm:p-8 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-mint p-6 sm:p-8 shadow-2xl backdrop-blur-xl ${className}`}
     >
       {/* Decorative ambient radial glow */}
       <div
@@ -47,14 +47,14 @@ export default function ProGateCard({
 
       <div className="relative z-10 flex flex-col items-center text-center max-w-xl mx-auto space-y-4">
         {/* Waqf Badge */}
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300 shadow-xs">
-          <Zap className="h-3.5 w-3.5 text-emerald-500" />
+        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+          <Zap className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{badge}</span>
         </div>
 
         {/* Feature Title */}
         <div className="space-y-1">
-          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-ink">
+          <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
             {title}
           </h3>
           <p className="text-xs font-semibold text-emerald-700/80 dark:text-emerald-400/90 uppercase tracking-wider">
@@ -72,7 +72,7 @@ export default function ProGateCard({
         {/* Highlights Checklist */}
         {highlights.length > 0 && (
           <div className="w-full text-left rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 my-2 space-y-2">
-            <span className="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
               Included 100% Free in Dhikrly:
             </span>
             <ul className="space-y-1.5">
@@ -108,7 +108,7 @@ export default function ProGateCard({
           <button
             type="button"
             onClick={openProModal}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Zap className="h-4 w-4" />
             <span>Feature Unlocked · Enjoy Dhikrly</span>

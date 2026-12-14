@@ -256,19 +256,19 @@ export default function TechStackPage() {
       <AppShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-10">
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-amber-500/5 to-transparent p-6 sm:p-10 text-center sm:text-left">
+          <header className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-mint p-6 sm:p-10 text-center sm:text-left">
             <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
             <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
 
             <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  <Terminal className="h-4 w-4" />
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+                  <Terminal className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>ARCHITECTURE, TECH STACK & APIS</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif">
-                  Under the Hood <span className="text-emerald-700 dark:text-emerald-400 font-sans">of Dhikrly</span>
+                <h1 className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl">
+                  Under the Hood <span className="text-icon">of Dhikrly</span>
                 </h1>
 
                 <p className="text-sm sm:text-base text-[var(--app-muted)] leading-relaxed">
@@ -278,7 +278,7 @@ export default function TechStackPage() {
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
                   <Link
                     href="/pipeline"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 px-5 py-3 text-xs font-black text-white shadow-lg shadow-emerald-900/15 hover:brightness-110 active:scale-95 transition-all no-underline"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-primary px-5 py-3 text-xs font-bold text-white shadow-lg shadow-emerald-900/15 hover:brightness-110 active:scale-95 transition-all no-underline"
                   >
                     <Layers className="h-4 w-4" />
                     <span>View Engineering Pipeline</span>
@@ -303,7 +303,7 @@ export default function TechStackPage() {
                   <Cpu className="h-4 w-4" />
                   <span>Technical Principles</span>
                 </div>
-                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">Zero Tracking</p>
+                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">Zero Tracking</p>
                 <p className="text-xs text-[var(--app-muted)]">No analytics cookies · No ad SDKs</p>
                 <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
                   Total Static Routes: <strong className="text-[var(--app-ink)]">33 Pages</strong>
@@ -320,7 +320,7 @@ export default function TechStackPage() {
               </span>
               <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                     Our Privacy & Security Architecture
                   </span>
                   <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
@@ -339,7 +339,7 @@ export default function TechStackPage() {
 
           {/* Architecture Layer Overview */}
           <section className="space-y-4" aria-labelledby="architecture-layers-title">
-            <h2 id="architecture-layers-title" className="text-2xl font-black tracking-tight">
+            <h2 id="architecture-layers-title" className="text-2xl font-bold tracking-tight">
               System Architecture Layers
             </h2>
 
@@ -390,7 +390,7 @@ export default function TechStackPage() {
           <section className="space-y-6" aria-labelledby="catalog-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 id="catalog-title" className="text-2xl font-black tracking-tight">
+                <h2 id="catalog-title" className="text-2xl font-bold tracking-tight">
                   Detailed Technologies & APIs Directory
                 </h2>
                 <p className="text-xs text-[var(--app-muted)] mt-0.5">
@@ -432,7 +432,7 @@ export default function TechStackPage() {
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                      <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                         {item.badge}
                       </span>
                       <span className="text-[10px] text-[var(--app-muted)] font-mono">
@@ -471,13 +471,13 @@ export default function TechStackPage() {
           </section>
 
           {/* Planned Separate Backend Architecture Diagram Box */}
-          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-6 sm:p-8 space-y-6">
+          <section className="rounded-3xl border border-amber-500/30 bg-gold-soft p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
                 <Server className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                   Planned Dedicated Backend Architecture (Go / Rust)
                 </h2>
                 <p className="text-xs text-[var(--app-muted)]">

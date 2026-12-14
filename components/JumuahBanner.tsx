@@ -129,19 +129,9 @@ export default function JumuahBanner({
     return null;
   }
 
+  // Outside Friday the banner stays out of the way; the full mode appears on Jumu'ah.
   if (!isJumuahActive) {
-    return (
-      <div className="mb-6 flex justify-end">
-        <button
-          type="button"
-          onClick={() => setForcePreview(true)}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Calendar className="h-3 w-3 text-amber-500 shrink-0" />
-          <span>Preview Jumu’ah Mode</span>
-        </button>
-      </div>
-    );
+    return null;
   }
 
   const getSunnahIcon = (iconName: string) => {
@@ -171,7 +161,7 @@ export default function JumuahBanner({
   return (
     <section
       aria-label="Jumu'ah Mode"
-      className="mb-8 rounded-3xl border border-amber-500/30 bg-gradient-to-br from-emerald-950 via-[#0d221c] to-[#122b22] text-white p-5 sm:p-7 shadow-xl relative overflow-hidden"
+      className="mb-8 rounded-3xl border border-amber-500/30 bg-deep text-white p-5 sm:p-7 shadow-xl relative overflow-hidden"
     >
       {/* Background Islamic Pattern Accent */}
       <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
@@ -180,15 +170,15 @@ export default function JumuahBanner({
       {/* Top Banner Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-200 uppercase tracking-wider">
-            <Calendar className="h-3.5 w-3.5 text-amber-300" />
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-icon">
+            <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
               {windowInfo.isEve
                 ? 'Jumu’ah Eve (Thursday Maghrib)'
                 : 'Blessed Friday · Sayyid al-Ayyām'}
             </span>
           </div>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight font-serif text-amber-100">
+          <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight font-display text-amber-100">
             Jumu’ah Mubarak 🕌
           </h2>
           <p className="mt-1 text-xs text-stone-300 max-w-xl leading-relaxed">
@@ -201,7 +191,7 @@ export default function JumuahBanner({
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Link
             href="/quran"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-xs font-bold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gold px-4 py-2.5 text-xs font-bold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition-all active:scale-[0.98]"
           >
             <BookOpen className="h-4 w-4" />
             <span>Read Surah Al-Kahf (18)</span>
@@ -226,7 +216,7 @@ export default function JumuahBanner({
             <Clock className="h-3.5 w-3.5" />
             <span>Jumu’ah Khutbah & Prayer</span>
           </div>
-          <div className="mt-1 text-xl font-extrabold text-white">~{formattedDhuhr}</div>
+          <div className="mt-1 text-xl font-bold text-white">~{formattedDhuhr}</div>
           <p className="mt-0.5 text-[10px] text-stone-300">
             Arrive early to pray Tahiyyat al-Masjid before the Khutbah starts.
           </p>
@@ -238,7 +228,7 @@ export default function JumuahBanner({
             <HandHeart className="h-3.5 w-3.5 text-amber-300" />
             <span>Hour of Response (Du’ā)</span>
           </div>
-          <div className="mt-1 text-xl font-extrabold text-amber-100">
+          <div className="mt-1 text-xl font-bold text-amber-100">
             {formattedAsr} – {formattedMaghrib}
           </div>
           <p className="mt-0.5 text-[10px] text-amber-200/90">
@@ -301,7 +291,7 @@ export default function JumuahBanner({
 
         <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500"
+            className="h-full bg-gold rounded-full transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -350,7 +340,7 @@ export default function JumuahBanner({
                     )}
                   </div>
                   <p className="mt-0.5 text-[11px] text-stone-300 leading-snug">{item.desc}</p>
-                  <p className="mt-1 text-[10px] text-stone-400 italic font-serif">
+                  <p className="mt-1 text-[10px] text-stone-400 italic font-display">
                     {item.hadith}
                   </p>
                 </div>

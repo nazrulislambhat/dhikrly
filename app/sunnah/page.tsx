@@ -38,6 +38,7 @@ import {
 } from '@/lib/sunnahData';
 import { sunnahAudioEngine } from '@/lib/sunnahAudio';
 import { fireNotification } from '@/components/NotificationSettings';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 const CATEGORY_ICONS: Record<string, React.ElementType> = {
   Heart,
@@ -167,6 +168,7 @@ export default function SunnahPage() {
     const next = { ...completed, [id]: !completed[id] };
     setCompleted(next);
     save(`${SUNNAH_STORAGE_KEY}${todayKey}`, next);
+    window.dispatchEvent(new Event('dhikrly:sunnah-updated'));
 
     if (next[id]) {
       playCheck();
@@ -292,24 +294,8 @@ export default function SunnahPage() {
     <AppShell active="sunnah" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Heart className="h-3.5 w-3.5" />
-              <span>REVIVE THE PROPHETIC TRADITION · إِحْيَاءُ السُّنَّةِ</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Daily Sunnah & Notification Player
-            </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-              Track authentic daily Sunnahs, listen to continuous prophetic supplications with
-              lockscreen background audio, and configure scheduled reminders for Duḥā, Rawātib,
-              and Tahajjud.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 self-start md:self-auto">
-            <button
+        <PageHeader glyph="sunnah" eyebrow="Daily practice" title="Daily Sunnah" description="Track the day’s Sunnahs, listen to their duʿās and set gentle reminders.">
+<button
               type="button"
               onClick={() => setShowNotifDrawer(!showNotifDrawer)}
               className="inline-flex items-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-emerald-500/10 transition-colors"
@@ -317,15 +303,14 @@ export default function SunnahPage() {
               <Bell className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>Notification Reminders</span>
             </button>
-          </div>
-        </header>
+</PageHeader>
 
         {/* ── NOTIFICATION DRAWER / SCHEDULER PANEL ── */}
         {showNotifDrawer && (
           <section className={`${cardClass} mb-8 p-6 transition-all`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--app-line)]">
               <div>
-                <h2 className="text-base font-extrabold text-[var(--app-ink)] flex items-center gap-2">
+                <h2 className="text-base font-bold text-[var(--app-ink)] flex items-center gap-2">
                   <BellRing className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Sunnah Notification Scheduler</span>
                 </h2>
@@ -431,8 +416,8 @@ export default function SunnahPage() {
         <section
           className={`relative mb-8 overflow-hidden rounded-3xl border border-[var(--app-line)] p-6 sm:p-7 shadow-md ${
             dark
-              ? 'bg-gradient-to-br from-[#12332a] via-[#14231f] to-[#0e1916]'
-              : 'bg-gradient-to-br from-[#e8f6ef] via-[#f2faf6] to-[#ffffff]'
+              ? 'bg-deep'
+              : 'bg-mint'
           }`}
         >
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -456,7 +441,7 @@ export default function SunnahPage() {
                   <span className="text-[11px] text-[var(--app-muted)]">{currentSunnah.reference}</span>
                 </div>
 
-                <h2 className="mt-1 text-lg sm:text-xl font-extrabold text-[var(--app-ink)] truncate">
+                <h2 className="mt-1 text-lg sm:text-xl font-bold text-[var(--app-ink)] truncate">
                   {currentSunnah.audioTitle || currentSunnah.title}
                 </h2>
                 <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold font-arabic" dir="rtl" lang="ar">
@@ -564,10 +549,10 @@ export default function SunnahPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h3 className="text-base font-bold text-[var(--app-ink)]">
                   Today’s Sunnah Revival
                 </h3>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
                   {completedCount} of {totalCount} Revived ({progressPct}%)
                 </span>
               </div>
@@ -581,6 +566,7 @@ export default function SunnahPage() {
               onClick={() => {
                 setCompleted({});
                 save(`${SUNNAH_STORAGE_KEY}${todayKey}`, {});
+                window.dispatchEvent(new Event('dhikrly:sunnah-updated'));
               }}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 transition-colors self-start sm:self-auto"
             >
@@ -676,11 +662,11 @@ export default function SunnahPage() {
 
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-base font-extrabold text-[var(--app-ink)]">
+                        <h4 className="text-base font-bold text-[var(--app-ink)]">
                           {item.title}
                         </h4>
                         {item.rakats && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                             {item.rakats} Rak‘ahs
                           </span>
                         )}

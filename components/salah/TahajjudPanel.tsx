@@ -21,7 +21,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
     <div className={`rounded-2xl border p-4 ${card}`}>
       <div className="mb-3 flex items-center justify-between">
         <div>
-          <h3 className={`font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+          <h3 className={`font-display text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
             Tahajjud
           </h3>
           {times && (

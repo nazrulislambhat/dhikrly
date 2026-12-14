@@ -26,6 +26,7 @@ import {
   type CityPreset,
 } from '@/lib/qibla';
 import { playCheck } from '@/lib/sounds';
+import PageHeader from '@/components/sanctuary/PageHeader';
 
 export default function QiblaPage() {
   const [dark, setDark] = useState<boolean>(
@@ -267,22 +268,8 @@ export default function QiblaPage() {
     <AppShell active="qibla" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <CompassIcon className="h-3.5 w-3.5" />
-              <span>HIGH-PRECISION QIBLA COMPASS</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Qibla Direction
-            </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Turn your face toward the Sacred Mosque (Al-Masjid Al-Haram) from anywhere on earth using spherical trigonometry and magnetometer sensors.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
+        <PageHeader glyph="qibla" eyebrow="Direction" title="Qibla" description="Face the Kaʿbah from wherever you are, using your location and compass.">
+<button
               type="button"
               onClick={detectLocation}
               disabled={gpsLoading}
@@ -291,8 +278,7 @@ export default function QiblaPage() {
               <LocateFixed className={`h-4 w-4 text-emerald-700 dark:text-emerald-300 ${gpsLoading ? 'animate-spin' : ''}`} />
               <span>{gpsLoading ? 'Locating…' : 'Use GPS Location'}</span>
             </button>
-          </div>
-        </header>
+</PageHeader>
 
         {/* Permission Request for iOS Safari */}
         {permissionRequired && (
@@ -324,7 +310,7 @@ export default function QiblaPage() {
             {/* Alignment status banner */}
             <div className="mb-6 flex items-center justify-center">
               {isAligned ? (
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-lg animate-pulse">
+                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-white shadow-lg animate-pulse">
                   <span>✓ You are facing the Holy Ka’bah!</span>
                 </div>
               ) : (
@@ -347,7 +333,7 @@ export default function QiblaPage() {
                 style={{ transform: `rotate(${-currentHeading}deg)` }}
               >
                 {/* Cardinal Directions */}
-                <span className="absolute top-2 text-xs font-extrabold text-red-500">
+                <span className="absolute top-2 text-xs font-bold text-red-500">
                   N <span className="text-[9px] font-arabic">(شمال)</span>
                 </span>
                 <span className="absolute bottom-2 text-xs font-bold text-[var(--app-muted)]">
@@ -371,9 +357,9 @@ export default function QiblaPage() {
                       className="grid h-8 w-8 place-items-center rounded-lg bg-stone-900 border-2 border-amber-400 text-[11px] shadow-lg"
                       title="Holy Ka'bah"
                     >
-                      <span className="text-amber-300 font-extrabold">🕋</span>
+                      <span className="text-amber-300 font-bold">🕋</span>
                     </div>
-                    <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-[var(--app-surface)] px-1 rounded shadow-xs mt-0.5">
+                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-[var(--app-surface)] px-1 rounded shadow-xs mt-0.5">
                       Qibla
                     </span>
                   </div>
@@ -405,7 +391,7 @@ export default function QiblaPage() {
 
             {/* Heading Angle Indicator */}
             <div className="mt-4 text-center">
-              <span className="text-2xl font-extrabold text-[var(--app-ink)]">
+              <span className="text-2xl font-bold text-[var(--app-ink)]">
                 {Math.round(currentHeading)}°
               </span>
               <span className="block text-xs text-[var(--app-muted)]">
@@ -440,11 +426,11 @@ export default function QiblaPage() {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Current Location
                   </span>
-                  <h2 className="text-lg font-extrabold text-[var(--app-ink)] mt-0.5">
+                  <h2 className="text-lg font-bold text-[var(--app-ink)] mt-0.5">
                     {location.city || `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
                   </h2>
                 </div>
-                <span className="rounded-xl border border-[var(--app-line)] bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
+                <span className="rounded-xl border border-[var(--app-line)] bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-200">
                   {qiblaBearing}° {cardinal.en}
                 </span>
               </div>
@@ -452,7 +438,7 @@ export default function QiblaPage() {
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-3">
                   <span className="text-[10px] font-bold text-[var(--app-muted)]">Bearing</span>
-                  <span className="block text-xl font-extrabold text-[var(--app-ink)] mt-0.5">
+                  <span className="block text-xl font-bold text-[var(--app-ink)] mt-0.5">
                     {qiblaBearing}°
                   </span>
                   <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
@@ -462,7 +448,7 @@ export default function QiblaPage() {
 
                 <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-3">
                   <span className="text-[10px] font-bold text-[var(--app-muted)]">Distance to Ka’bah</span>
-                  <span className="block text-xl font-extrabold text-[var(--app-ink)] mt-0.5">
+                  <span className="block text-xl font-bold text-[var(--app-ink)] mt-0.5">
                     {distance.km.toLocaleString()} km
                   </span>
                   <span className="text-[11px] text-[var(--app-muted)]">

@@ -18,7 +18,7 @@ export default function SunnahPanel({ sunnah, dark, onToggle }: SunnahPanelProps
   return (
     <div className={`rounded-2xl border p-4 ${card}`}>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className={`font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+        <h3 className={`font-display text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
           Sunnah Prayers
         </h3>
         <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
