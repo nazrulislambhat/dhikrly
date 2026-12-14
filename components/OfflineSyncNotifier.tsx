@@ -115,7 +115,7 @@ export default function OfflineSyncNotifier() {
     <aside
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] z-[60] md:top-3 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
+      className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] z-[60] md:top-[4.75rem] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
     >
       <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-deep-line bg-deep px-4 py-2 text-[13px] whitespace-nowrap text-deep-fg shadow-xl">
         <SanctuaryIcon

@@ -6,7 +6,7 @@ import AppShell from '@/components/AppShell';
 import SanctuaryIcon, { type SanctuaryGlyph } from '@/components/SanctuaryIcon';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
-import { getActiveLocalMasjid, getDayLog, getSalahSettings, isPrayed } from '@/lib/salahStorage';
+import { getActiveLocalMasjid, getDayLog, getSalahSettings, isPrayed, saveDayLog } from '@/lib/salahStorage';
 import { getCurrentAndNextPrayer, formatTime } from '@/lib/prayerTimes';
 import { DIAL_PRAYERS, PRAYER_LABELS } from '@/lib/prayerDial';
 import { calculateQiblaBearing, getCompassDirection } from '@/lib/qibla';
@@ -20,100 +20,119 @@ import { useStoredJSON } from '@/hooks/useStoredJSON';
 import { getQadaState } from '@/lib/qadaStorage';
 import { QURAN_PROGRESS_KEY, type QuranReadingProgress } from '@/lib/quran';
 import { getSurahByNumber } from '@/lib/quranTracker';
-import { NAV_GROUPS, OPEN_LAUNCHER_EVENT } from '@/lib/navigation';
+import { QuickAddField, OPEN_QUICK_ADD_EVENT } from '@/components/QuickAdd';
+import { CARD_NAMES, TODAY_CARDS_KEY, sanitizeCardLayout, type CardId, type CardLayout } from '@/lib/todayCards';
+import type { ReminderCategory } from '@/lib/quickAdd';
 import {
-  DEFAULT_TODAY_TOOLS,
-  MAX_TODAY_TOOLS,
-  TODAY_TOOLS_KEY,
-  TOOL_CATALOGUE,
-  moveTool,
-  sanitizeTodayTools,
-  toggleTool,
-  toolByHref,
-} from '@/lib/todayTools';
+  REMINDERS_KEY,
+  dateKey,
+  nextDue,
+  removeReminder,
+  sanitizeReminders,
+  toggleReminderDone,
+  type Reminder,
+} from '@/lib/reminders';
 
-/** Short line under each tool when there's no live figure to show. */
-const TOOL_HINTS: Record<string, string> = {
-  '/halal': 'Barcode · E-numbers',
-  '/tadabbur': 'Duʿās for how you feel',
-  '/adhkar/library': 'Fortress of the Muslim',
-  '/names': 'Learn the 99 Names',
-  '/books': 'Ḥanafī · Shāfiʿī · more',
-  '/ramadan': 'Fasts & khatmah',
-  '/zakat': 'Nisāb calculator',
-  '/umrah': 'Ṭawāf & saʿī counter',
-  '/ambient': 'Calm soundscapes',
-  '/insights': 'How steady you’ve been',
+/** Size of each card in the grid (desktop: 4 columns of 150px rows). */
+const CARD_SPAN: Record<CardId, string> = {
+  next: 'col-span-2',
+  salah: 'col-span-2 md:col-span-1 md:row-span-2',
+  tasbih: '',
+  adhkar: '',
+  qibla: '',
+  reminders: 'col-span-2 md:row-span-2',
+  quran: '',
+  sunnah: '',
+  masjid: '',
+  qada: '',
 };
 
-/** Practice tools get the soft mint; utilities stay plain. */
-const MINT_GROUPS = new Set(['Worship', 'Daily practice']);
-const toneOf = (href: string) =>
-  NAV_GROUPS.some((g) => MINT_GROUPS.has(g.title) && g.items.some((i) => i.href === href)) ? 'mint' : 'plain';
+const tone = {
+  deep: 'bg-deep text-deep-fg',
+  gold: 'bg-gold-soft text-gold-ink',
+  mint: 'bg-mint text-mint-ink',
+  plain: 'border border-border bg-surface text-ink',
+};
 
-function ToolTile({
+function CardFrame({
+  id,
   href,
-  glyph,
-  title,
-  meta,
+  look,
   editing,
   index,
   count,
   onMove,
-  onRemove,
+  onHide,
+  children,
 }: {
-  href: string;
-  glyph: SanctuaryGlyph;
-  title: string;
-  meta: string;
+  id: CardId;
+  href?: string;
+  look: keyof typeof tone;
   editing: boolean;
   index: number;
   count: number;
   onMove: (by: -1 | 1) => void;
-  onRemove: () => void;
+  onHide: () => void;
+  children: React.ReactNode;
 }) {
-  const mint = toneOf(href) === 'mint';
-  const tone = mint ? 'bg-mint text-mint-ink' : 'border border-border bg-surface text-ink';
-  const body = (
-    <>
-      <SanctuaryIcon glyph={glyph} size={22} className={mint ? '' : 'text-icon'} />
-      <span className="min-w-0">
-        <span className="block truncate text-[15px] font-bold leading-5">{title}</span>
-        <span suppressHydrationWarning className={`block truncate text-xs ${mint ? '' : 'text-muted'}`}>
-          {meta}
-        </span>
-      </span>
-    </>
-  );
-  if (!editing) {
+  const base = `relative flex min-h-[132px] flex-col rounded-[22px] p-4 md:p-[18px] ${tone[look]} ${CARD_SPAN[id]}`;
+  if (editing) {
+    const small =
+      'grid h-9 w-9 place-items-center rounded-xl border border-border bg-surface text-ink shadow-xs disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+    return (
+      <section aria-label={CARD_NAMES[id]} className={`${base} outline-2 outline-offset-2 outline-dashed outline-border`}>
+        <div className="pointer-events-none opacity-60">{children}</div>
+        <div className="absolute right-2 top-2 flex gap-1">
+          <button type="button" className={small} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${CARD_NAMES[id]} earlier`}>
+            <SanctuaryIcon glyph="back" size={16} />
+          </button>
+          <button type="button" className={small} onClick={() => onMove(1)} disabled={index === count - 1} aria-label={`Move ${CARD_NAMES[id]} later`}>
+            <SanctuaryIcon glyph="chevron" size={16} />
+          </button>
+          <button type="button" className={small} onClick={onHide} aria-label={`Hide ${CARD_NAMES[id]}`}>
+            <SanctuaryIcon glyph="close" size={16} />
+          </button>
+        </div>
+      </section>
+    );
+  }
+  if (href) {
     return (
       <Link
         href={href}
-        className={`flex min-h-[92px] flex-col justify-between gap-2 rounded-[20px] p-4 no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transform-none ${tone}`}
+        aria-label={CARD_NAMES[id]}
+        className={`${base} no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transform-none`}
       >
-        {body}
+        {children}
       </Link>
     );
   }
-  const small =
-    'grid h-9 w-9 place-items-center rounded-xl border border-border bg-surface text-ink shadow-xs disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
   return (
-    <div className={`relative flex min-h-[92px] flex-col justify-between gap-2 rounded-[20px] p-4 ${tone}`}>
-      {body}
-      <div className="absolute right-2 top-2 flex gap-1">
-        <button type="button" className={small} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${title} earlier`}>
-          <SanctuaryIcon glyph="back" size={16} />
-        </button>
-        <button type="button" className={small} onClick={() => onMove(1)} disabled={index === count - 1} aria-label={`Move ${title} later`}>
-          <SanctuaryIcon glyph="chevron" size={16} />
-        </button>
-        <button type="button" className={small} onClick={onRemove} aria-label={`Remove ${title}`}>
-          <SanctuaryIcon glyph="close" size={16} />
-        </button>
-      </div>
+    <section aria-label={CARD_NAMES[id]} className={base}>
+      {children}
+    </section>
+  );
+}
+
+function CardHead({ title, glyph, iconClass = '', aside }: { title: string; glyph: SanctuaryGlyph; iconClass?: string; aside?: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[15px] font-bold leading-5">{title}</span>
+      {aside ?? <SanctuaryIcon glyph={glyph} size={20} className={iconClass} />}
     </div>
   );
 }
+
+const CATEGORY_GLYPH: Record<ReminderCategory, SanctuaryGlyph> = {
+  quran: 'quran',
+  tasbih: 'tasbih',
+  fast: 'moon',
+  dua: 'dua',
+  adhkar: 'adhkar',
+  salah: 'salah',
+  sadaqah: 'zakat',
+  other: 'check',
+};
 
 export default function TodayPage() {
   const [dark, toggleDark] = useDarkMode();
@@ -163,218 +182,349 @@ export default function TodayPage() {
   const weekday = mounted ? now.toLocaleDateString(undefined, { weekday: 'long' }) : '\u00a0';
 
   const [editing, setEditing] = useState(false);
-  const [tools, setTools] = useStoredJSON<string[]>(TODAY_TOOLS_KEY, [...DEFAULT_TODAY_TOOLS], sanitizeTodayTools);
+  const [layout, setLayout] = useStoredJSON<CardLayout>(TODAY_CARDS_KEY, sanitizeCardLayout(null), sanitizeCardLayout);
+  const [reminders] = useStoredJSON<Reminder[]>(REMINDERS_KEY, [], sanitizeReminders);
+  const [showAllReminders, setShowAllReminders] = useState(false);
 
-  function toolMeta(href: string): string {
-    if (!local) return '\u00a0';
-    switch (href) {
-      case '/adhkar':
-        return local.adhkarDone > 0 ? `${local.adhkarDone} done today` : 'Not started today';
-      case '/salah':
-        return `${loggedCount} of 5 logged`;
-      case '/quran': {
-        const surah = local.lastRead ? getSurahByNumber(local.lastRead.surah) : undefined;
-        return surah && local.lastRead ? `${surah.englishName} · v${local.lastRead.ayah}` : 'Start reading';
-      }
-      case '/tasbeeh':
-        return local.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today';
-      case '/qibla':
-        return qibla !== null ? `${Math.round(qibla)}° ${getCompassDirection(qibla).en}` : 'Set your location';
-      case '/masjids':
-        return iqamah && next ? `Iqāmah ${PRAYER_LABELS[next.next].en} ${iqamah}` : local.masjid ? local.masjid.name : 'Add your masjids';
-      case '/sunnah':
-        return `${local.sunnahDone} of ${SUNNAH_ITEMS.length} today`;
-      case '/qada':
-        return local.qadaOwed > 0 ? `${local.qadaOwed} to make up` : 'Nothing owed';
-      default:
-        return TOOL_HINTS[href] ?? '';
-    }
-  }
+  const visible = layout.order.filter((c) => !layout.hidden.includes(c));
+  const move = (id: CardId, by: -1 | 1) => {
+    const i = visible.indexOf(id);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= visible.length) return;
+    const nextVisible = [...visible];
+    [nextVisible[i], nextVisible[j]] = [nextVisible[j], nextVisible[i]];
+    setLayout({ order: [...nextVisible, ...layout.hidden], hidden: layout.hidden });
+  };
+  const hide = (id: CardId) => setLayout({ order: layout.order, hidden: [...layout.hidden, id] });
+  const show = (id: CardId) =>
+    setLayout({ order: [...visible, id, ...layout.hidden.filter((h) => h !== id)], hidden: layout.hidden.filter((h) => h !== id) });
+
+  const fmt = (d: Date) => formatTime(d, location?.timezone);
+  const due = mounted
+    ? reminders
+        .map((r) => ({ r, n: nextDue(r, now, times ?? {}, fmt) }))
+        .filter((x) => x.n.day || x.n.doneToday)
+        .sort((a, b) => Number(b.n.dueToday && !b.n.doneToday) - Number(a.n.dueToday && !a.n.doneToday) || (a.n.day?.getTime() ?? 0) - (b.n.day?.getTime() ?? 0) || (a.n.at?.getTime() ?? 0) - (b.n.at?.getTime() ?? 0))
+    : [];
+  const shownReminders = showAllReminders ? due : due.slice(0, 4);
+
+  const togglePrayer = (p: (typeof DIAL_PRAYERS)[number]) => {
+    const log = getDayLog(todayKey);
+    log.prayers[p] = isPrayed(log.prayers[p]) ? null : 'prayed';
+    saveDayLog(log);
+  };
+
+  const cardBody: Record<CardId, { href?: string; look: keyof typeof tone; body: React.ReactNode }> = {
+    next: {
+      href: '/salah',
+      look: 'deep',
+      body: (
+        <>
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-deep-muted">Next prayer</span>
+            {next ? (
+              <span lang="ar" dir="rtl" className="font-arabic text-2xl leading-none text-gold">
+                {PRAYER_LABELS[next.next].ar}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-auto font-display text-[30px] font-bold leading-tight tracking-[-0.02em] md:text-[36px]" suppressHydrationWarning>
+            {next ? `${PRAYER_LABELS[next.next].en} in ${minutesLabel(next.minutesUntilNext)}` : location ? 'Calculating…' : 'Set your location'}
+          </p>
+          <p className="text-[13px] text-deep-muted" suppressHydrationWarning>
+            {next && location
+              ? `${formatTime(next.nextTime, location.timezone)}${iqamah ? ` · Jamāʿah at ${local?.masjid?.name ?? 'your masjid'} ${iqamah}` : ''}`
+              : 'Prayer times for your city'}
+          </p>
+        </>
+      ),
+    },
+    salah: {
+      look: 'plain',
+      body: (
+        <>
+          <CardHead title="Ṣalāh today" glyph="salah" aside={<span className="text-xs text-muted">{loggedCount} of 5</span>} />
+          <ul className="mt-2 flex flex-1 flex-col justify-between">
+            {DIAL_PRAYERS.map((p) => {
+              const done = Boolean(local?.logged[p]);
+              const isNext = next?.next === p;
+              return (
+                <li key={p}>
+                  <button
+                    type="button"
+                    onClick={() => togglePrayer(p)}
+                    aria-pressed={done}
+                    aria-label={`${PRAYER_LABELS[p].en}${done ? ', prayed' : ''}`}
+                    className="flex min-h-10 w-full items-center gap-2.5 rounded-lg text-left text-sm hover:bg-surface-hover"
+                  >
+                    <span
+                      className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${done ? 'border-primary bg-primary text-primary-fg' : 'border-muted/50'}`}
+                      aria-hidden="true"
+                    >
+                      {done ? <SanctuaryIcon glyph="check" size={12} /> : null}
+                    </span>
+                    <span className={`flex-1 ${done ? 'text-muted line-through' : isNext ? 'font-bold' : 'font-semibold'}`}>{PRAYER_LABELS[p].en}</span>
+                    <span className={`font-semibold tabular-nums ${isNext ? 'text-gold-ink' : ''}`} suppressHydrationWarning>
+                      {times && location ? formatTime(times[p], location.timezone) : ''}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ),
+    },
+    tasbih: {
+      href: '/tasbeeh',
+      look: 'gold',
+      body: (
+        <>
+          <CardHead title="Tasbīḥ" glyph="tasbih" />
+          <span lang="ar" dir="rtl" className="mt-auto truncate font-arabic text-xl leading-8">
+            {local?.tasbih?.nameAr ?? 'سُبْحَانَ اللَّهِ'}
+          </span>
+          <span className="font-display text-2xl font-bold tabular-nums">
+            {local?.tasbih?.count ?? 0}
+            <span className="text-[13px] font-semibold">
+              {local?.tasbih?.target ? ` of ${local.tasbih.target}` : ''} · {local?.tasbih ? `${local.tasbih.todayTotal} today` : 'start'}
+            </span>
+          </span>
+        </>
+      ),
+    },
+    adhkar: {
+      href: '/adhkar',
+      look: 'mint',
+      body: (
+        <>
+          <CardHead title={afterAsr ? 'Evening adhkār' : 'Morning adhkār'} glyph={afterAsr ? 'moon' : 'sunrise'} />
+          <span className="mt-auto font-display text-2xl font-bold tabular-nums">{local?.adhkarDone ?? 0}</span>
+          <span className="text-[13px]">{local && local.adhkarDone > 0 ? 'done today · continue' : 'not started today'}</span>
+        </>
+      ),
+    },
+    qibla: {
+      href: '/qibla',
+      look: 'deep',
+      body: (
+        <>
+          <CardHead title="Qibla" glyph="qibla" iconClass="text-gold" />
+          <span className="mt-auto font-display text-[28px] font-bold" suppressHydrationWarning>
+            {qibla !== null ? (
+              <>
+                {Math.round(qibla)}° <span className="text-sm font-semibold text-deep-muted">{getCompassDirection(qibla).en}</span>
+              </>
+            ) : (
+              <span className="text-base">Set your location</span>
+            )}
+          </span>
+        </>
+      ),
+    },
+    reminders: {
+      look: 'plain',
+      body: (
+        <>
+          <CardHead
+            title="Your reminders"
+            glyph="check"
+            aside={
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event(OPEN_QUICK_ADD_EVENT))}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full px-2 text-xs font-bold text-icon hover:bg-surface-hover"
+              >
+                <SanctuaryIcon glyph="plus" size={14} /> Add
+              </button>
+            }
+          />
+          {due.length === 0 ? (
+            <div className="mt-2 flex flex-1 flex-col justify-center gap-2 text-sm text-muted">
+              <p>Type a reminder in plain words in the bar above, for example:</p>
+              <p className="font-semibold text-ink">“Read al-Kahf every Friday after Jumuʿah”</p>
+            </div>
+          ) : (
+            <ul className="mt-2 flex flex-col gap-1 overflow-y-auto">
+              {shownReminders.map(({ r, n }) => {
+                const canTick = n.dueToday;
+                const done = n.doneToday;
+                return (
+                  <li key={r.id} className="group flex items-center gap-2.5 rounded-xl px-1 py-1.5 hover:bg-surface-hover">
+                    {canTick ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleReminderDone(r.id, dateKey(now))}
+                        aria-pressed={done}
+                        aria-label={`${r.title}${done ? ', done today' : ''}`}
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${done ? 'border-primary bg-primary text-primary-fg' : 'border-muted/50'}`}
+                      >
+                        {done ? <SanctuaryIcon glyph="check" size={12} /> : null}
+                      </button>
+                    ) : (
+                      <SanctuaryIcon glyph={CATEGORY_GLYPH[r.category]} size={18} className="shrink-0 text-icon" />
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate text-[13.5px] font-bold ${done ? 'text-muted line-through' : ''}`}>{r.title || r.text}</span>
+                      <span className="block truncate text-xs text-muted" suppressHydrationWarning>
+                        {done ? `Done today · next ${n.label.replace(/^Tomorrow/, 'tomorrow')}` : n.label}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeReminder(r.id)}
+                      aria-label={`Delete reminder: ${r.title || r.text}`}
+                      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted opacity-0 hover:bg-surface hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+                    >
+                      <SanctuaryIcon glyph="close" size={15} />
+                    </button>
+                  </li>
+                );
+              })}
+              {due.length > 4 ? (
+                <li>
+                  <button type="button" onClick={() => setShowAllReminders((v) => !v)} className="min-h-8 px-1 text-xs font-bold text-icon">
+                    {showAllReminders ? 'Show fewer' : `Show all ${due.length}`}
+                  </button>
+                </li>
+              ) : null}
+            </ul>
+          )}
+        </>
+      ),
+    },
+    quran: {
+      href: '/quran',
+      look: 'plain',
+      body: (
+        <>
+          <CardHead title="Qur’an" glyph="quran" iconClass="text-icon" />
+          {(() => {
+            const surah = local?.lastRead ? getSurahByNumber(local.lastRead.surah) : undefined;
+            return (
+              <>
+                <span lang="ar" dir="rtl" className="mt-auto font-arabic text-xl leading-8">
+                  {surah?.name ?? 'القرآن الكريم'}
+                </span>
+                <span className="text-[13px] text-muted">
+                  {surah && local?.lastRead ? `${surah.englishName} · verse ${local.lastRead.ayah}` : 'Start reading'}
+                </span>
+              </>
+            );
+          })()}
+        </>
+      ),
+    },
+    sunnah: {
+      href: '/sunnah',
+      look: 'plain',
+      body: (
+        <>
+          <CardHead title="Daily Sunnah" glyph="sunnah" iconClass="text-icon" />
+          <span className="mt-auto font-display text-[28px] font-bold tabular-nums">
+            {local?.sunnahDone ?? 0} <span className="text-sm font-semibold text-muted">of {SUNNAH_ITEMS.length}</span>
+          </span>
+        </>
+      ),
+    },
+    masjid: {
+      href: '/masjids',
+      look: 'plain',
+      body: (
+        <>
+          <CardHead title={local?.masjid?.name ?? 'Your masjid'} glyph="masjid" iconClass="text-icon" />
+          <span className="mt-auto text-[13px] text-muted" suppressHydrationWarning>
+            {iqamah && next ? (
+              <>
+                Iqāmah {PRAYER_LABELS[next.next].en} <b className="text-ink">{iqamah}</b>
+              </>
+            ) : local?.masjid ? (
+              'No iqāmah times yet'
+            ) : (
+              'Add your masjid for jamāʿah times'
+            )}
+          </span>
+        </>
+      ),
+    },
+    qada: {
+      href: '/qada',
+      look: 'plain',
+      body: (
+        <>
+          <CardHead title="Qaḍāʾ" glyph="qada" iconClass="text-icon" />
+          <span className="mt-auto font-display text-[28px] font-bold tabular-nums">{local?.qadaOwed ?? 0}</span>
+          <span className="text-[13px] text-muted">{local && local.qadaOwed > 0 ? 'prayers to make up' : 'nothing owed'}</span>
+        </>
+      ),
+    },
+  };
 
   return (
     <AppShell active="today" dark={dark} onToggleDark={toggleDark}>
-      <div className="mx-auto w-full max-w-5xl px-5 pb-8 pt-5 md:px-8 md:pt-8">
-        <p className="text-sm text-muted">
-          {weekday}
-          {hijri ? ` · ${hijri}` : ''}
-          {location ? ` · ${location.city}` : ''}
-        </p>
-        <h1 className="mt-1 font-display text-[28px] font-bold leading-[34px] tracking-tight text-ink md:text-[32px] md:leading-10">
-          Assalamu Alaikum
-        </h1>
-
-        <div className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:grid-cols-4 md:gap-4">
-          {/* Next prayer — tile launcher hero */}
-          <Link
-            href="/salah"
-            className="col-span-2 flex min-h-[140px] flex-col justify-between rounded-3xl bg-deep p-5 text-deep-fg no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:min-h-[176px] md:p-6"
-          >
-            {times && next ? (
-              <>
-                <span className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.08em] text-deep-muted">Next prayer</span>
-                  <span lang="ar" dir="rtl" className="font-arabic text-[22px] leading-none text-gold">
-                    {PRAYER_LABELS[next.next].ar}
-                  </span>
-                </span>
-                <span className="flex items-end justify-between gap-3">
-                  <span>
-                    <span className="block font-display text-[32px] font-bold leading-[38px] tracking-tight md:text-[40px] md:leading-[46px]">
-                      {PRAYER_LABELS[next.next].en} in {minutesLabel(next.minutesUntilNext)}
-                    </span>
-                    <span className="text-[13px] text-deep-muted">
-                      {formatTime(next.nextTime, location?.timezone)}
-                      {iqamah ? ` · Iqāmah ${iqamah}` : ''}
-                    </span>
-                  </span>
-                  <span role="img" aria-label={`${loggedCount} of 5 prayers logged today`} className="flex gap-1.5 pb-1.5">
-                    {DIAL_PRAYERS.map((p) => (
-                      <span
-                        key={p}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          local?.logged[p] ? 'bg-gold' : p === next.next ? 'border-2 border-gold' : 'border-2 border-deep-line'
-                        }`}
-                      />
-                    ))}
-                  </span>
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="text-xs font-bold uppercase tracking-[0.08em] text-deep-muted">Prayer times</span>
-                <span>
-                  <span className="block font-display text-2xl font-bold leading-8">
-                    {mounted && !location ? 'Set your location' : 'Calculating…'}
-                  </span>
-                  <span className="text-[13px] text-deep-muted">Open Ṣalāh to choose your city and method</span>
-                </span>
-              </>
-            )}
-          </Link>
-
-          {/* Bento widgets */}
-          <Link
-            href="/tasbeeh"
-            className="flex min-h-[136px] flex-col justify-between rounded-3xl bg-gold-soft p-4 text-gold-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-[176px] md:p-5"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-[13px] font-bold">Tasbīḥ</span>
-              <SanctuaryIcon glyph="tasbih" size={22} />
-            </span>
-            <span lang="ar" dir="rtl" className="truncate font-arabic text-lg leading-7">
-              {local?.tasbih?.nameAr ?? 'سُبْحَانَ اللَّهِ'}
-            </span>
-            <span>
-              <span className="block font-display text-2xl font-bold leading-7 tabular-nums">
-                {local?.tasbih?.count ?? 0}
-                {local?.tasbih?.target ? (
-                  <span className="text-[13px] font-semibold"> of {local.tasbih.target}</span>
-                ) : null}
-              </span>
-              <span className="text-xs font-medium">
-                {local?.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today'}
-              </span>
-            </span>
-          </Link>
-          <Link
-            href="/qibla"
-            className="flex min-h-[136px] flex-col justify-between rounded-3xl bg-deep p-4 text-deep-fg no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-[176px] md:p-5"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-[13px] font-bold">Qibla</span>
-              <SanctuaryIcon glyph="qibla" size={22} className="text-gold" />
-            </span>
-            <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-              <circle cx="26" cy="26" r="24" fill="none" stroke="var(--app-deep-line)" strokeWidth="2" />
-              <path
-                d="M26 6l5 20-5-3-5 3z"
-                fill="var(--app-gold)"
-                transform={`rotate(${qibla ?? 0} 26 26)`}
-              />
-              <circle cx="26" cy="26" r="3" fill="var(--app-deep-fg)" />
-            </svg>
-            <span className="text-[15px] font-bold">
-              {qibla !== null ? (
-                <>
-                  {Math.round(qibla)}°{' '}
-                  <span className="text-[13px] font-semibold text-deep-muted">{getCompassDirection(qibla).en}</span>
-                </>
-              ) : (
-                'Set location'
-              )}
-            </span>
-          </Link>
-        </div>
-
-        <div className="mb-3 mt-6 flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase leading-4 tracking-[0.08em] text-muted">Your tools</h2>
+      <div className="mx-auto w-[min(100%-2rem,68rem)] pb-8 pt-5 md:pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="font-display text-[26px] font-bold leading-tight tracking-[-0.02em] text-ink md:text-[32px]">Assalāmu ʿalaikum</h1>
+            <p className="mt-0.5 text-sm text-muted" suppressHydrationWarning>
+              {weekday}
+              {hijri ? ` · ${hijri}` : ''}
+              {location ? ` · ${location.city}` : ''}
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}
             aria-pressed={editing}
-            className="min-h-9 rounded-full px-3 text-sm font-bold text-icon hover:bg-surface-hover"
+            className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+              editing ? 'bg-primary text-primary-fg' : 'border border-border bg-surface text-ink hover:bg-surface-hover'
+            }`}
           >
-            {editing ? 'Done' : 'Edit'}
+            <SanctuaryIcon glyph={editing ? 'check' : 'settings'} size={17} />
+            {editing ? 'Done' : 'Arrange cards'}
           </button>
         </div>
-        <nav aria-label="Quick tools" className="stagger grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {tools.map((href, index) => {
-            const item = toolByHref(href);
-            if (!item) return null;
-            return (
-              <ToolTile
-                key={href}
-                href={href}
-                glyph={href === '/adhkar' ? (afterAsr ? 'moon' : 'sunrise') : item.glyph}
-                title={href === '/adhkar' ? (afterAsr ? 'Evening adhkār' : 'Morning adhkār') : item.label}
-                meta={toolMeta(href)}
-                editing={editing}
-                index={index}
-                count={tools.length}
-                onMove={(by) => setTools(moveTool(tools, href, by))}
-                onRemove={() => setTools(toggleTool(tools, href))}
-              />
-            );
-          })}
-        </nav>
 
-        {editing ? (
-          <section aria-label="Add tools" className="mt-4 rounded-3xl border border-border bg-surface p-4">
-            <p className="text-sm font-bold text-ink">
-              Add tools <span className="font-medium text-muted">· {tools.length} of {MAX_TODAY_TOOLS}</span>
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {TOOL_CATALOGUE.filter((t) => !tools.includes(t.href)).map((t) => (
+        <div className="relative z-20 mb-4 mt-4">
+          <QuickAddField variant="inline" />
+        </div>
+
+        {editing && layout.hidden.length > 0 ? (
+          <section aria-label="Hidden cards" className="mb-4 rounded-2xl border border-dashed border-border p-3">
+            <p className="text-sm font-semibold text-ink">Hidden cards</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {layout.hidden.map((id) => (
                 <button
-                  key={t.href}
+                  key={id}
                   type="button"
-                  disabled={tools.length >= MAX_TODAY_TOOLS}
-                  onClick={() => setTools(toggleTool(tools, t.href))}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-canvas px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
+                  onClick={() => show(id)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-hover"
                 >
-                  <SanctuaryIcon glyph={t.glyph} size={18} className="text-icon" />
-                  {t.label}
+                  <SanctuaryIcon glyph="plus" size={15} className="text-icon" />
+                  {CARD_NAMES[id]}
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setTools([...DEFAULT_TODAY_TOOLS])}
-              className="mt-3 text-[13px] font-semibold text-muted underline-offset-2 hover:underline"
-            >
-              Reset to default
-            </button>
           </section>
-        ) : (
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event(OPEN_LAUNCHER_EVENT))}
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-sm font-bold text-icon transition-colors hover:bg-surface-hover"
-          >
-            <SanctuaryIcon glyph="menu" size={18} />
-            All {TOOL_CATALOGUE.length + 1} tools
-          </button>
-        )}
+        ) : null}
+
+        <div className="stagger grid grid-flow-row-dense grid-cols-2 gap-3 md:auto-rows-[150px] md:grid-cols-4 md:gap-3.5">
+          {visible.map((id, index) => (
+            <CardFrame
+              key={id}
+              id={id}
+              href={cardBody[id].href}
+              look={cardBody[id].look}
+              editing={editing}
+              index={index}
+              count={visible.length}
+              onMove={(by) => move(id, by)}
+              onHide={() => hide(id)}
+            >
+              {cardBody[id].body}
+            </CardFrame>
+          ))}
+        </div>
       </div>
     </AppShell>
   );

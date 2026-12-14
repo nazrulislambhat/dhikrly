@@ -61,7 +61,7 @@ export default function PWAProvider({
     <>
       {children}
       <div
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6 left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border bg-surface text-ink p-4 shadow-2xl"
+        className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border bg-surface text-ink p-4 shadow-2xl"
       >
       <div className="flex items-start gap-3">
         <div
