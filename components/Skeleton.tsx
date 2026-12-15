@@ -50,39 +50,21 @@ export function PrayerCardSkeleton() {
  */
 export function AyahReaderSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="space-y-5">
+    <VStack gap={0}>
       {Array.from({ length: count }).map((_, index) => (
-        <div
-          key={index}
-          className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
-        >
-          {/* Card Top: verse badge & audio control skeleton */}
-          <div className="flex items-center justify-between border-b border-[var(--app-line)] pb-4">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-7 w-16 rounded-full" />
-              <Skeleton className="h-7 w-20 rounded-full" />
-            </div>
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-8 w-8 rounded-xl" />
-              <Skeleton className="h-8 w-8 rounded-xl" />
-            </div>
-          </div>
-
-          {/* Arabic Verse Placeholder (RTL lines) */}
-          <div className="my-6 space-y-3 text-right" dir="rtl">
-            <Skeleton className="h-7 w-full rounded-xl" />
-            <Skeleton className="h-7 w-11/12 rounded-xl" />
-            <Skeleton className="h-7 w-4/5 rounded-xl" />
-          </div>
-
-          {/* Translation Lines */}
-          <div className="space-y-2 pt-2 border-t border-[var(--app-line)]">
-            <Skeleton className="h-4 w-full rounded-lg" />
-            <Skeleton className="h-4 w-3/4 rounded-lg" />
-          </div>
-        </div>
+        <VStack key={index} gap={4} className="border-b border-[var(--color-border)] px-2 py-6 sm:px-4">
+          <Skeleton className="h-4 w-12 rounded" />
+          <VStack gap={3} hAlign="end">
+            <Skeleton className="h-7 w-full rounded-lg" />
+            <Skeleton className="h-7 w-4/5 rounded-lg" />
+          </VStack>
+          <VStack gap={2}>
+            <Skeleton className="h-4 w-full rounded" />
+            <Skeleton className="h-4 w-3/4 rounded" />
+          </VStack>
+        </VStack>
       ))}
-    </div>
+    </VStack>
   );
 }
 
@@ -91,35 +73,15 @@ export function AyahReaderSkeleton({ count = 4 }: { count?: number }) {
  */
 export function MushafPageSkeleton() {
   return (
-    <div className="mx-auto min-h-[min(72vh,58rem)] w-[min(100%,44rem)] rounded-[1.35rem] border border-[var(--app-line)] bg-stone-50/50 p-6 sm:p-12 dark:bg-[#17251f]/60 shadow-md">
-      {/* Surah Header Banner placeholder */}
-      <div className="mx-auto mb-8 flex h-14 max-w-sm items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-50/40 p-2 dark:bg-emerald-950/20">
-        <Skeleton className="h-6 w-48 rounded-lg" />
-      </div>
-
-      {/* Rhythmic lines simulating Quran page calligraphy */}
-      <div className="space-y-5 text-right" dir="rtl">
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((line) => (
-          <div key={line} className="flex items-center justify-between gap-3">
-            <Skeleton className="h-4 w-5 rounded-full shrink-0" />
-            <Skeleton
-              className={`h-5 rounded-md ${
-                line % 3 === 0
-                  ? 'w-[94%]'
-                  : line % 2 === 0
-                    ? 'w-full'
-                    : 'w-[88%]'
-              }`}
-            />
-          </div>
-        ))}
-      </div>
-
-      {/* Page bottom number */}
-      <div className="mt-10 flex justify-center">
-        <Skeleton className="h-6 w-16 rounded-full" />
-      </div>
-    </div>
+    <VStack
+      gap={5}
+      className="mx-auto min-h-[min(72vh,58rem)] w-[min(100%,46rem)] rounded-2xl border border-[var(--color-border)] p-6 sm:p-12"
+    >
+      <Skeleton className="mx-auto h-12 w-full max-w-sm rounded-xl" />
+      {[94, 100, 88, 100, 94, 88, 100, 94, 88, 100].map((w, i) => (
+        <Skeleton key={i} className={`ms-auto h-5 rounded ${w === 100 ? 'w-full' : w === 94 ? 'w-[94%]' : 'w-[88%]'}`} />
+      ))}
+    </VStack>
   );
 }
 

@@ -437,7 +437,7 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
 
     // Open expandable Surah Index & verify "Offline" badge appears for Surah 108
     await page.getByTestId('toggle-surah-index-btn').click();
-    await expect(page.getByTestId('surah-index-badge-108')).toBeVisible();
+    await expect(page.getByTestId('surah-index-item-108')).toContainText('saved offline');
 
     // 4. GO OFFLINE via browser context (DevTools Offline equivalent)
     await context.setOffline(true);
@@ -447,7 +447,7 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
     // Switch to Surah 108 while completely offline!
     await page.getByTestId('surah-index-item-108').click();
     await expect(page.getByRole('heading', { name: 'Al-Kawthar' })).toBeVisible();
-    await expect(page.getByTestId('active-surah-offline-badge')).toHaveText(/Offline Ready/);
+    await expect(page.getByTestId('active-surah-offline-badge')).toHaveText(/saved offline/);
     await expect(page.getByText('إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ')).toBeVisible();
     await expect(
       page.getByText('Indeed, We have granted you, [O Muhammad], al-Kawthar.'),
@@ -461,7 +461,7 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
     await expect(page.getByRole('dialog', { name: 'Word analysis' })).toBeHidden();
 
     // Click Listen on Verse 1 while offline and verify `<audio>` resolves to local `blob:` URL & plays cleanly
-    await page.getByRole('button', { name: 'Play verse 1' }).click();
+    await page.getByRole('button', { name: 'Play āyah 1' }).click();
     const audioElement = page.locator('audio');
     await expect
       .poll(async () => audioElement.evaluate((el: HTMLAudioElement) => el.currentSrc || el.src))
