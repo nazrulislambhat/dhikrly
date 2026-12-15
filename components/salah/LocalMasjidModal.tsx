@@ -1,24 +1,22 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {
-  Bell,
-  BellRing,
-  Check,
-  Clock3,
-  Cloud,
-  Crown,
-  HelpCircle,
-  Info,
-  Landmark,
-  Plus,
-  RotateCcw,
-  Zap,
-  Star,
-  Trash2,
-  Volume2,
-  X,
-} from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Switch } from '@astryxdesign/core/Switch';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { TimeInput, type ISOTimeString } from '@astryxdesign/core/TimeInput';
+import { VStack } from '@astryxdesign/core/VStack';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
 import type {
   PrayerName,
   LocalPrayerTiming,
@@ -27,7 +25,7 @@ import type {
   PrayerTimesResult,
 } from '@/types/salah';
 import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
-import { formatTime, formatTimeString } from '@/lib/prayerTimes';
+import { formatTime } from '@/lib/prayerTimes';
 import {
   getNotificationPermission,
   requestNotificationPermission,
@@ -37,7 +35,8 @@ import {
 interface LocalMasjidModalProps {
   isOpen: boolean;
   onClose: () => void;
-  dark: boolean;
+  /** Kept for callers; colours come from the theme. */
+  dark?: boolean;
   currentSettings?: LocalMasjidSettings | null;
   allMasjids?: LocalMasjidItem[];
   initialActiveId?: string | null;
@@ -48,12 +47,18 @@ interface LocalMasjidModalProps {
   onSave: (settings: LocalMasjidSettings | null) => void;
 }
 
-const PRESET_LABELS = ['Home', 'Work', 'Jumu‘ah', 'Campus', 'Travel', 'Local'];
+const PRESET_LABELS = ['Home', 'Work', 'Jumuʿah', 'Campus', 'Travel', 'Local'];
+
+const OFFSET_OPTIONS = [
+  { value: '0', label: 'At adhān' },
+  { value: '5', label: '5 min before' },
+  { value: '10', label: '10 min before' },
+  { value: '15', label: '15 min before' },
+];
 
 export default function LocalMasjidModal({
   isOpen,
   onClose,
-  dark,
   currentSettings,
   allMasjids,
   initialActiveId,
@@ -137,12 +142,6 @@ export default function LocalMasjidModal({
 
   const currentEditingMasjid =
     masjids.find((m) => m.id === editingId) ?? masjids[0] ?? null;
-
-  const bgModal = dark ? 'bg-[#101c19] text-stone-100 border-white/10' : 'bg-white text-stone-900 border-stone-200';
-  const cardRow = dark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-stone-50 border-stone-200';
-  const inputBg = dark
-    ? 'bg-black/30 border-white/15 text-stone-100 focus:border-emerald-400 focus:ring-emerald-400/20'
-    : 'bg-white border-stone-300 text-stone-900 focus:border-emerald-600 focus:ring-emerald-500/20';
 
   const updateCurrentMasjid = (updates: Partial<LocalMasjidItem>) => {
     if (!currentEditingMasjid) return;
@@ -274,7 +273,7 @@ export default function LocalMasjidModal({
       .filter((m) => m.name.trim().length > 0)
       .map((m, idx) => ({
         ...m,
-        name: m.name.trim() || `Mosque #${idx + 1}`,
+        name: m.name.trim() || `Masjid ${idx + 1}`,
         notes: m.notes?.trim() || undefined,
         label: m.label?.trim() || undefined,
         updatedAt: m.updatedAt || new Date().toISOString(),
@@ -316,7 +315,7 @@ export default function LocalMasjidModal({
     const validMasjids = masjids
       .map((m, idx) => ({
         ...m,
-        name: m.name.trim() || `Mosque #${idx + 1}`,
+        name: m.name.trim() || `Masjid ${idx + 1}`,
         notes: m.notes?.trim() || undefined,
         label: m.label?.trim() || undefined,
         updatedAt: m.updatedAt || new Date().toISOString(),
@@ -350,458 +349,228 @@ export default function LocalMasjidModal({
     ? PRAYERS.every((p) => currentEditingMasjid.timings?.[p]?.notifyAzan)
     : false;
 
+  const permissionBanner =
+    permission === 'granted'
+      ? { status: 'success' as const, title: 'Notifications are on. Reminders arrive at the times you set.' }
+      : permission === 'denied'
+        ? { status: 'warning' as const, title: 'Notifications are blocked. Allow them in your browser settings to get reminders.' }
+        : permission === 'unsupported'
+          ? { status: 'warning' as const, title: 'This browser can’t show notifications.' }
+          : { status: 'info' as const, title: 'Allow notifications to get adhān reminders.' };
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="local-masjid-title"
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm  animate-in fade-in duration-200"
+    <Dialog
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      purpose="form"
+      width={640}
+      maxHeight="90dvh"
     >
-      <div
-        className={`relative flex max-h-[92dvh] w-full max-w-2xl flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden ${bgModal}`}
-      >
-        {/* ── Modal Header ── */}
-        <div className="flex items-start justify-between border-b px-5 py-4 sm:px-6 sm:py-5 border-inherit">
-          <div className="flex items-center gap-3">
-            <span
-              className={`grid h-11 w-11 place-items-center rounded-2xl ${
-                dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-50 text-emerald-800'
-              }`}
-            >
-              <Landmark className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 id="local-masjid-title" className="font-display text-lg font-bold sm:text-xl">
-                  Local Masjid Timings & Azaan Alerts
-                </h2>
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                  Up to 5 Mosques
-                </span>
-              </div>
-              <p className={`text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
-                Add up to 5 local mosques with custom Azaan & Iqāmah timings. All data syncs to Supabase with zero data loss.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className={`rounded-full p-2 transition ${
-              dark ? 'hover:bg-white/10 text-stone-400 hover:text-stone-200' : 'hover:bg-stone-100 text-stone-500'
-            }`}
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* ── 5-Masjid Tab Strip ── */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b px-5 py-2.5 sm:px-6 border-inherit scrollbar-none">
-          {masjids.map((m, idx) => {
-            const isEditing = m.id === currentEditingMasjid?.id;
-            const isActive = m.id === activeId;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setEditingId(m.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-                  isEditing
-                    ? dark
-                      ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
-                      : 'bg-emerald-50 text-emerald-900 border border-emerald-300 shadow-sm'
-                    : dark
-                      ? 'bg-white/[0.04] text-stone-400 hover:text-stone-200'
-                      : 'bg-stone-100 text-stone-600 hover:text-stone-900'
-                }`}
-              >
-                <Landmark className="h-3.5 w-3.5 shrink-0" />
-                <span>{m.name.trim() || `Mosque #${idx + 1}`}</span>
-                {m.label && (
-                  <span className="rounded bg-black/10 dark:bg-white/10 px-1 py-0.2 text-[9px] font-medium">
-                    {m.label}
-                  </span>
-                )}
-                {isActive && (
-                  <span className="inline-flex items-center text-amber-500" title="Active mosque for daily tracker">
-                    <Star className="h-3 w-3 fill-amber-500" />
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          {masjids.length < MAX_LOCAL_MASJIDS && (
-            <button
-              type="button"
-              onClick={handleAddMasjid}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-                dark
-                  ? 'border-emerald-400/30 text-emerald-300 hover:bg-emerald-400/10'
-                  : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
-              }`}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add Mosque ({masjids.length}/5)</span>
-            </button>
-          )}
-        </div>
-
-        {/* ── Scrollable Body for Currently Selected Mosque ── */}
-        {currentEditingMasjid && (
-          <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 space-y-4">
-            {/* Active Toggle & Label Chips */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 ${
-                currentEditingMasjid.id === activeId
-                  ? dark
-                    ? 'border-emerald-400/30 bg-emerald-400/10'
-                    : 'border-emerald-300 bg-emerald-50'
-                  : dark
-                    ? 'border-white/10 bg-white/[0.02]'
-                    : 'border-stone-200 bg-white'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveId(currentEditingMasjid.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold transition ${
-                    currentEditingMasjid.id === activeId
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : dark
-                        ? 'bg-white/10 text-stone-300 hover:bg-white/20'
-                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                  }`}
-                >
-                  <Star
-                    className={`h-3.5 w-3.5 ${currentEditingMasjid.id === activeId ? 'fill-white' : ''}`}
+      <Layout
+        header={
+          <DialogHeader
+            title="Your masjids"
+            subtitle={`Adhān and iqāmah times for up to ${MAX_LOCAL_MASJIDS} masjids, with reminders`}
+            onOpenChange={() => onClose()}
+          />
+        }
+        content={
+          <LayoutContent>
+            <VStack gap={5}>
+              <HStack gap={2} vAlign="center">
+                <VStack className="min-w-0 flex-1">
+                  <TabList
+                    role="tablist"
+                    value={currentEditingMasjid?.id ?? ''}
+                    onChange={setEditingId}
+                    hasDivider
+                  >
+                    {masjids.map((m, idx) => (
+                      <Tab key={m.id} value={m.id} label={m.name.trim() || `Masjid ${idx + 1}`} />
+                    ))}
+                  </TabList>
+                </VStack>
+                {masjids.length < MAX_LOCAL_MASJIDS && (
+                  <Button
+                    label="Add masjid"
+                    variant="ghost"
+                    size="sm"
+                    icon={<SanctuaryIcon glyph="plus" size={16} />}
+                    onClick={handleAddMasjid}
                   />
-                  <span>
-                    {currentEditingMasjid.id === activeId
-                      ? 'Active Mosque (Currently displaying)'
-                      : 'Set as Active Mosque'}
-                  </span>
-                </button>
-              </div>
-
-              {/* Quick Label Chips */}
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-[11px] opacity-70">Category:</span>
-                {PRESET_LABELS.map((lbl) => (
-                  <button
-                    key={lbl}
-                    type="button"
-                    onClick={() => updateCurrentMasjid({ label: lbl })}
-                    className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition ${
-                      currentEditingMasjid.label === lbl
-                        ? 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                        : dark
-                          ? 'bg-white/5 text-stone-300 hover:bg-white/10'
-                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
-                    }`}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Mosque Name & Notes */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Mosque / Masjid Name
-                </label>
-                <input
-                  type="text"
-                  value={currentEditingMasjid.name}
-                  onChange={(e) => updateCurrentMasjid({ name: e.target.value })}
-                  placeholder="e.g. Masjid Al-Noor / Central Mosque"
-                  className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold mb-1">
-                  Schedule Notes (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={currentEditingMasjid.notes || ''}
-                  onChange={(e) => updateCurrentMasjid({ notes: e.target.value })}
-                  placeholder="e.g. Jumu‘ah Khutbah at 1:15 PM"
-                  className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
-                />
-              </div>
-            </div>
-
-            {/* Smart Quick Actions Bar */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 ${
-                dark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-emerald-50/50 border-emerald-100'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-xs font-semibold">Quick setup:</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {calculatedTimes && (
-                  <button
-                    type="button"
-                    onClick={handlePrefillCalculated}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                      dark
-                        ? 'bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'
-                        : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
-                    }`}
-                  >
-                    <Zap className="h-3.5 w-3.5" />
-                    Pre-fill Azaan from calculated times
-                  </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => handleToggleAllNotifications(!allNotificationsEnabled)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                    allNotificationsEnabled
-                      ? dark
-                        ? 'bg-amber-400/20 text-amber-200'
-                        : 'bg-amber-100 text-amber-900'
-                      : dark
-                        ? 'bg-white/10 text-stone-300 hover:bg-white/15'
-                        : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50'
-                  }`}
-                >
-                  <Bell className="h-3.5 w-3.5" />
-                  {allNotificationsEnabled ? 'Disable alerts' : 'Plan Azan alerts for all 5'}
-                </button>
-              </div>
-            </div>
+              </HStack>
 
-            {/* Browser Notification Status Banner */}
-            <div
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
-                permission === 'granted'
-                  ? dark
-                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                  : permission === 'denied'
-                    ? 'border-red-400/20 bg-red-400/10 text-red-200'
-                    : 'border-amber-400/20 bg-amber-400/10 text-amber-200'
-              }`}
-            >
-              <div className="flex items-center gap-2">
-                <BellRing className="h-4 w-4 shrink-0" />
-                <span>
-                  {permission === 'granted'
-                    ? 'Browser notifications are enabled. Azan alerts will fire on time.'
-                    : permission === 'denied'
-                      ? 'Notifications are blocked in your browser settings.'
-                      : 'Enable browser notifications so you never miss local Azan alerts.'}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {permission !== 'granted' && permission !== 'denied' && (
-                  <button
-                    type="button"
-                    onClick={handleRequestPermission}
-                    className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white shadow-sm transition hover:bg-emerald-700"
-                  >
-                    Enable Notifications
-                  </button>
-                )}
-                {permission === 'granted' && (
-                  <button
-                    type="button"
-                    onClick={handleTestNotification}
-                    disabled={testing}
-                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
-                      dark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-white border text-emerald-900 hover:bg-stone-50'
-                    }`}
-                  >
-                    <Volume2 className="h-3.5 w-3.5" />
-                    {testing ? 'Testing…' : 'Test Azan Alert'}
-                  </button>
-                )}
-              </div>
-            </div>
+              {currentEditingMasjid && (
+                <>
+                  <Grid columns={1} gap={3} className="sm:grid-cols-2">
+                    <TextInput
+                      label="Name"
+                      placeholder="Masjid al-Noor"
+                      value={currentEditingMasjid.name}
+                      onChange={(value) => updateCurrentMasjid({ name: value })}
+                    />
+                    <Selector
+                      label="Label"
+                      options={
+                        currentEditingMasjid.label && !PRESET_LABELS.includes(currentEditingMasjid.label)
+                          ? [currentEditingMasjid.label, ...PRESET_LABELS]
+                          : PRESET_LABELS
+                      }
+                      value={currentEditingMasjid.label}
+                      onChange={(value) => updateCurrentMasjid({ label: value })}
+                    />
+                    <TextInput
+                      label="Notes"
+                      isOptional
+                      placeholder="Jumuʿah khuṭbah at 1:15 PM"
+                      value={currentEditingMasjid.notes || ''}
+                      onChange={(value) => updateCurrentMasjid({ notes: value })}
+                    />
+                    <Switch
+                      label="Primary masjid"
+                      description="Its times show on each prayer and drive reminders"
+                      value={currentEditingMasjid.id === activeId}
+                      isDisabled={currentEditingMasjid.id === activeId}
+                      disabledMessage="Make another masjid primary to change this"
+                      onChange={(checked) => {
+                        if (checked) setActiveId(currentEditingMasjid.id);
+                      }}
+                    />
+                  </Grid>
 
-            {testStatus && (
-              <p className={`text-xs text-center font-medium ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>
-                {testStatus}
-              </p>
-            )}
-
-            {/* ── 5 Daily Prayer Timings & Azan Alerts ── */}
-            <div className="space-y-3">
-              {PRAYERS.map((prayer) => {
-                const timing = currentEditingMasjid.timings?.[prayer] ?? {
-                  azanTime: '',
-                  iqamahTime: '',
-                  notifyAzan: false,
-                  notifyOffsetMinutes: 0,
-                };
-                const calcDate = calculatedTimes?.[prayer];
-                const isFocused = initialPrayerFocus === prayer;
-
-                return (
-                  <div
-                    key={prayer}
-                    className={`rounded-2xl border p-4 transition-all ${cardRow} ${
-                      isFocused ? 'ring-2 ring-emerald-500/50' : ''
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3 border-inherit">
-                      <div className="flex items-center gap-2">
-                        <span className="font-display text-sm font-bold">
-                          {prayer === 'dhuhr' ? 'Dhuhr / Jumu‘ah' : PRAYER_LABELS[prayer].en}
-                        </span>
-                        <span className="font-arabic text-xs opacity-60" dir="rtl">
-                          {PRAYER_LABELS[prayer].ar}
-                        </span>
-                      </div>
-                      {calcDate && (
-                        <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                            dark ? 'bg-white/5 text-stone-400' : 'bg-stone-100 text-stone-600'
-                          }`}
-                          title="Automatic astronomical calculation time"
-                        >
-                          <Clock3 className="h-3 w-3" />
-                          Calc: {formatTime(calcDate, timezone)}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      {/* Azaan time input */}
-                      <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300 mb-1">
-                          Azaan Time
-                        </label>
-                        <input
-                          type="time"
-                          value={timing.azanTime || ''}
-                          onChange={(e) => updatePrayerTiming(prayer, { azanTime: e.target.value })}
-                          className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
+                  <Banner
+                    status={permissionBanner.status}
+                    title={permissionBanner.title}
+                    collapsible={false}
+                    endContent={
+                      permission === 'default' ? (
+                        <Button label="Allow" variant="secondary" size="sm" onClick={handleRequestPermission} />
+                      ) : permission === 'granted' ? (
+                        <Button
+                          label="Send a test"
+                          variant="secondary"
+                          size="sm"
+                          isLoading={testing}
+                          onClick={handleTestNotification}
                         />
-                        {timing.azanTime && (
-                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                            Display: {formatTimeString(timing.azanTime)}
-                          </p>
-                        )}
-                      </div>
+                      ) : undefined
+                    }
+                  />
+                  {testStatus && (
+                    <Text type="supporting" color="secondary" role="status">
+                      {testStatus}
+                    </Text>
+                  )}
 
-                      {/* Iqamah time input */}
-                      <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300 mb-1">
-                          Iqāmah / Jamā‘ah Time
-                        </label>
-                        <input
-                          type="time"
-                          value={timing.iqamahTime || ''}
-                          onChange={(e) => updatePrayerTiming(prayer, { iqamahTime: e.target.value })}
-                          className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
+                  <HStack gap={2} wrap="wrap">
+                    {calculatedTimes && (
+                      <Button
+                        label="Fill adhān with calculated times"
+                        variant="secondary"
+                        size="sm"
+                        onClick={handlePrefillCalculated}
+                      />
+                    )}
+                    <Button
+                      label={allNotificationsEnabled ? 'Turn off all reminders' : 'Remind me for all five'}
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => handleToggleAllNotifications(!allNotificationsEnabled)}
+                    />
+                  </HStack>
+
+                  <List hasDividers edge="flush">
+                    {PRAYERS.map((prayer) => {
+                      const timing = currentEditingMasjid.timings?.[prayer] ?? {};
+                      const calcDate = calculatedTimes?.[prayer];
+                      const name = prayer === 'dhuhr' ? 'Dhuhr and Jumuʿah' : PRAYER_LABELS[prayer].en;
+                      return (
+                        <ListItem
+                          key={prayer}
+                          isSelected={initialPrayerFocus === prayer}
+                          align="start"
+                          label={
+                            <VStack gap={3} className="py-2">
+                              <HStack gap={2} vAlign="center" hAlign="between" wrap="wrap">
+                                <HStack gap={2} vAlign="center">
+                                  <Heading level={3} className="text-base">
+                                    {name}
+                                  </Heading>
+                                  <Text color="secondary" className="font-[family-name:var(--dhikrly-font-arabic)]">
+                                    <span lang="ar" dir="rtl">
+                                      {PRAYER_LABELS[prayer].ar}
+                                    </span>
+                                  </Text>
+                                </HStack>
+                                {calcDate && (
+                                  <Text type="supporting" color="secondary" hasTabularNumbers>
+                                    Calculated {formatTime(calcDate, timezone)}
+                                  </Text>
+                                )}
+                              </HStack>
+                              <Grid columns={2} gap={3}>
+                                <TimeInput
+                                  label="Adhān"
+                                  value={(timing.azanTime || undefined) as ISOTimeString | undefined}
+                                  hasClear
+                                  onChange={(value) => updatePrayerTiming(prayer, { azanTime: value ?? '' })}
+                                />
+                                <TimeInput
+                                  label="Iqāmah"
+                                  value={(timing.iqamahTime || undefined) as ISOTimeString | undefined}
+                                  hasClear
+                                  onChange={(value) => updatePrayerTiming(prayer, { iqamahTime: value ?? '' })}
+                                />
+                              </Grid>
+                              <HStack gap={3} vAlign="center" wrap="wrap">
+                                <Switch
+                                  label="Adhān reminder"
+                                  value={Boolean(timing.notifyAzan)}
+                                  onChange={(checked) => updatePrayerTiming(prayer, { notifyAzan: checked })}
+                                />
+                                {timing.notifyAzan && (
+                                  <Selector
+                                    label={`${name} reminder time`}
+                                    isLabelHidden
+                                    size="sm"
+                                    options={OFFSET_OPTIONS}
+                                    value={String(timing.notifyOffsetMinutes ?? 0)}
+                                    onChange={(value) =>
+                                      updatePrayerTiming(prayer, { notifyOffsetMinutes: Number(value ?? 0) })
+                                    }
+                                  />
+                                )}
+                              </HStack>
+                            </VStack>
+                          }
                         />
-                        {timing.iqamahTime && (
-                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                            Display: {formatTimeString(timing.iqamahTime)}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Azan Notification Planning Section */}
-                    <div
-                      className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5 border ${
-                        timing.notifyAzan
-                          ? dark
-                            ? 'border-amber-500/30 bg-amber-500/10'
-                            : 'border-amber-200 bg-amber-50/70'
-                          : dark
-                            ? 'border-white/5 bg-white/[0.01]'
-                            : 'border-stone-100 bg-white'
-                      }`}
-                    >
-                      <label className="flex items-center gap-2 cursor-pointer select-none">
-                        <input
-                          type="checkbox"
-                          checked={!!timing.notifyAzan}
-                          onChange={(e) => updatePrayerTiming(prayer, { notifyAzan: e.target.checked })}
-                          className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500"
-                        />
-                        <span className="text-xs font-semibold">
-                          Plan Azan notification
-                        </span>
-                      </label>
-
-                      {timing.notifyAzan && (
-                        <div className="flex items-center gap-2 text-xs">
-                          <span className="text-[11px] opacity-75">Alert at:</span>
-                          <select
-                            value={timing.notifyOffsetMinutes ?? 0}
-                            onChange={(e) =>
-                              updatePrayerTiming(prayer, { notifyOffsetMinutes: parseInt(e.target.value, 10) })
-                            }
-                            className={`rounded-lg border px-2 py-1 text-xs outline-none ${inputBg}`}
-                          >
-                            <option value="0">At Azan time</option>
-                            <option value="5">5 min before Azan</option>
-                            <option value="10">10 min before Azan</option>
-                            <option value="15">15 min before Azan</option>
-                          </select>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* ── Modal Footer ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-5 py-4 sm:px-6 border-inherit">
-          <div className="flex items-center gap-3">
-            {masjids.length > 0 && (
-              <button
-                type="button"
-                onClick={handleDeleteCurrentMasjid}
-                className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 transition whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete Mosque</span>
-              </button>
-            )}
-            <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1 whitespace-nowrap">
-              <Cloud className="h-3 w-3 text-emerald-500 shrink-0" />
-              <span>Synced with Account</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                dark ? 'border-white/10 hover:bg-white/5 text-stone-300' : 'border-stone-200 hover:bg-stone-50 text-stone-700'
-              }`}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Check className="h-4 w-4" />
-              <span>Save & Sync</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+                      );
+                    })}
+                  </List>
+                </>
+              )}
+            </VStack>
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter hasDivider>
+            <HStack gap={2} hAlign="between" vAlign="center" className="w-full">
+              {masjids.length > 0 ? (
+                <Button label="Delete masjid" variant="destructive" size="sm" onClick={handleDeleteCurrentMasjid} />
+              ) : (
+                <span />
+              )}
+              <HStack gap={2}>
+                <Button label="Cancel" variant="secondary" onClick={onClose} />
+                <Button label="Save" variant="primary" onClick={handleSave} />
+              </HStack>
+            </HStack>
+          </LayoutFooter>
+        }
+      />
+    </Dialog>
   );
 }
