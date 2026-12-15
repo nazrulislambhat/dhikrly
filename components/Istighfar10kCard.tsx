@@ -1,18 +1,22 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  Heart,
-  RotateCcw,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
-  Undo2,
-  Maximize2,
-  CheckCircle2,
-  CloudCheck,
-  Lock,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Lock, Maximize2, Undo2 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Icon } from '@astryxdesign/core/Icon';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Text } from '@astryxdesign/core/Text';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
+import { VStack } from '@astryxdesign/core/VStack';
 import {
   DEFAULT_ISTIGHFAR_10K_STATE,
   ISTIGHFAR_FORMULAS,
@@ -145,415 +149,240 @@ export default function Istighfar10kCard({
     });
   }, [state.count]);
 
+  const lastStep = state.history[state.history.length - 1];
+  const lockLabel = lockStatus.isLocked
+    ? 'Resume the 2-hour lock'
+    : lockStatus.reason === 'completed' || lockStatus.reason === 'timeout'
+      ? 'See the lock result'
+      : '2-hour lock';
+
   return (
     <>
-      <section
-        id="istighfar-10k"
-        data-testid="istighfar-10k-card"
-        aria-label="10,000 Istighfār Sanctuary & Virtues"
-        className={`rounded-3xl border border-primary/20 bg-gradient-to-br ${
-          dark
-            ? 'dark from-[#073B3A]/60 via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-xl'
-            : 'from-white via-[#f4faf6] to-[#edf7f2] text-stone-900 shadow-md'
-        } p-5 sm:p-7 space-y-5 transition-all ${className}`}
-      >
-        {/* Card Header & Milestone Capsule */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-primary shrink-0 shadow-xs">
-              <Heart className="h-5 w-5 fill-primary/20" aria-hidden="true" />
-            </span>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase text-primary">
-                  10,000 Goal
-                </span>
-                {currentMilestone && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/15 px-2.5 py-0.5 text-[10px] font-bold text-ink">
-                    <CheckCircle2 className="h-3 w-3 text-[#08A045]" />
-                    <span>{currentMilestone.title}</span>
-                  </span>
-                )}
-                {state.completedRounds > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                    🏆 {state.completedRounds}× Completed
-                  </span>
-                )}
-              </div>
-              <h2 className="text-lg sm:text-xl font-bold tracking-tight mt-1 text-ink">
-                10,000 Istighfār Sanctuary
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
-            <button
-              type="button"
-              data-testid="start-hardened-lock-btn"
-              onClick={() => {
-                if (lockStatus.isLocked || lockStatus.reason === 'completed' || lockStatus.reason === 'timeout') {
-                  setModalOpen(true);
-                } else {
-                  setWarningModalOpen(true);
-                }
-              }}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-deep dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-bold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
-            >
-              <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
-              <span>
-                {lockStatus.isLocked
-                  ? 'Resume 2h Lock'
-                  : lockStatus.reason === 'completed' || lockStatus.reason === 'timeout'
-                    ? 'View Lock Result'
-                    : '2-Hour Lock Mode'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setModalOpen(true)}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary-light px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all cursor-pointer shadow-xs whitespace-nowrap"
-            >
-              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Full Focus Mode</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Hardened Lock Active Notification Alert Banner */}
-        {lockStatus.isLocked && (
-          <div
-            data-testid="card-hardened-lock-active-alert"
-            onClick={() => setModalOpen(true)}
-            className="rounded-2xl border border-[#DDB771]/60 bg-deep dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
-          >
-            <div className="flex items-center gap-2.5 font-bold">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
-                <Lock className="h-4 w-4 text-[#DDB771]" />
-              </span>
-              <div>
-                <p className="font-bold text-sm text-[#DDB771]">
-                  2-Hour Hardened Lock Session Active
-                </p>
-                <p className="text-[11px] text-emerald-100/90 font-medium">
-                  Lock lifts on 10,000 completions or 2-hour timeout. Tap to open full screen.
-                </p>
-              </div>
-            </div>
-            <span className="font-bold text-white underline text-xs ml-2 shrink-0">
-              Return to Sanctuary →
-            </span>
-          </div>
-        )}
-
-        {/* Milestone Celebration Message if recently crossed */}
-        {recentMilestone && (
-          <div className="rounded-2xl border border-[#DDB771]/40 bg-[#DDB771]/15 p-3.5 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-white/40 dark:bg-[#073B3A] text-ink dark:text-[#E8C88B] font-bold">
-                ✓
-              </span>
-              <div>
-                <p className="font-bold text-ink">
-                  {recentMilestone.title} ({recentMilestone.count.toLocaleString()} completed)
-                </p>
-                <p className="text-[11px] text-muted">{recentMilestone.reflection}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setRecentMilestone(null)}
-              className="text-[11px] text-muted hover:text-ink font-semibold ml-2 cursor-pointer"
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-
-        {/* Live Progress Bar & Stats */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-muted">
-              Current Devotion Progress:
-            </span>
-            <span suppressHydrationWarning className="tabular-nums text-sm text-primary font-bold tabular-nums">
-              {state.count.toLocaleString()} / {state.target.toLocaleString()}{' '}
-              <span className="text-xs text-muted font-normal">({pct}%)</span>
-            </span>
-          </div>
-
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
-            <div
-              suppressHydrationWarning
-              className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-
-          <div className="flex items-center justify-between text-[10px] tabular-nums text-muted pt-0.5">
-            <span>0</span>
-            <span>2.5k</span>
-            <span>5k (Halfway)</span>
-            <span>7.5k</span>
-            <span className={pct === 100 ? 'text-[#08A045] font-bold' : ''}>10,000 Done</span>
-          </div>
-        </div>
-
-        {/* Active Formula Vocalized Display */}
-        <div className="rounded-2xl border border-border/80 bg-surface/90 p-4 sm:p-5 space-y-2 text-center">
-          <p
-            className="font-arabic text-2xl sm:text-3xl font-bold text-ink leading-relaxed select-text"
-            dir="rtl"
-            lang="ar"
-            translate="no"
-          >
-            {activeFormula.ar}
-          </p>
-          <p className="text-xs italic text-muted font-medium">
-            “{activeFormula.transliteration}”
-          </p>
-          <p className="text-xs text-muted max-w-lg mx-auto">
-            {activeFormula.en}
-          </p>
-        </div>
-
-        {/* ── 10,000 Celestial Istighfār Portal Tap Disc ── */}
-        <div className="my-3 flex flex-col items-center justify-center space-y-3">
-          <div className="relative flex h-56 w-56 sm:h-64 sm:w-64 select-none items-center justify-center touch-manipulation">
-            {/* SVG Circular 10,000 Devotion Progress Perimeter with 10 Milestone Illuminations */}
-            <svg
-              className="absolute inset-0 h-full w-full pointer-events-none select-none overflow-visible"
-              viewBox="0 0 200 200"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="card-istighfar-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#08A045" />
-                  <stop offset="60%" stopColor="#0B6E4F" />
-                  <stop offset="100%" stopColor="#DDB771" />
-                </linearGradient>
-              </defs>
-
-              {/* Background Orbit Ring */}
-              <circle
-                cx="100"
-                cy="100"
-                r="82"
-                fill="none"
-                stroke="currentColor"
-                className="text-stone-300/40 dark:text-stone-800"
-                strokeWidth="3.5"
-              />
-
-              {/* Active 10,000 Progress Arc */}
-              <circle
-                cx="100"
-                cy="100"
-                r="82"
-                fill="none"
-                stroke="url(#card-istighfar-ring-gradient)"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                className="transition-all duration-300 -rotate-90 origin-center"
-                style={{
-                  strokeDasharray: '515.22',
-                  strokeDashoffset: `${515.22 - (515.22 * pct) / 100}`,
+      <Card>
+        <VStack
+          as="section"
+          gap={5}
+          id="istighfar-10k"
+          data-testid="istighfar-10k-card"
+          aria-labelledby="istighfar-10k-title"
+          className={className}
+        >
+          <HStack gap={3} hAlign="between" vAlign="start" wrap="wrap">
+            <VStack gap={1} className="min-w-0">
+              <Heading level={2} id="istighfar-10k-title">
+                10,000 istighfār
+              </Heading>
+              <Text color="secondary">
+                {[
+                  currentMilestone ? `Reached ${currentMilestone.title}` : null,
+                  state.completedRounds > 0
+                    ? `${state.completedRounds} ${state.completedRounds === 1 ? 'round' : 'rounds'} finished`
+                    : null,
+                  user ? 'Synced with your account' : 'Saved on this device',
+                ]
+                  .filter(Boolean)
+                  .join('. ')}
+              </Text>
+            </VStack>
+            <HStack gap={2} wrap="wrap">
+              <Button
+                label={lockLabel}
+                variant="secondary"
+                data-testid="start-hardened-lock-btn"
+                icon={<Icon icon={Lock} size="sm" />}
+                onClick={() => {
+                  if (lockStatus.isLocked || lockStatus.reason === 'completed' || lockStatus.reason === 'timeout') {
+                    setModalOpen(true);
+                  } else {
+                    setWarningModalOpen(true);
+                  }
                 }}
               />
+              <Button
+                label="Focus mode"
+                variant="secondary"
+                icon={<Icon icon={Maximize2} size="sm" />}
+                onClick={() => setModalOpen(true)}
+              />
+            </HStack>
+          </HStack>
 
-              {/* 10 Sacred Milestone Pips (1k, 2k, 3k ... 10k) */}
-              {milestonePips.map((pip) => (
+          {lockStatus.isLocked && (
+            <Banner
+              data-testid="card-hardened-lock-active-alert"
+              status="warning"
+              collapsible={false}
+              title="A 2-hour lock is running"
+              description="It ends at 10,000 or after two hours."
+              endContent={<Button label="Return to it" variant="secondary" size="sm" onClick={() => setModalOpen(true)} />}
+            />
+          )}
+
+          {recentMilestone && (
+            <Banner
+              status="success"
+              collapsible={false}
+              title={`${recentMilestone.title}, ${recentMilestone.count.toLocaleString()} reached`}
+              description={recentMilestone.reflection}
+              endContent={<Button label="Dismiss" variant="ghost" size="sm" onClick={() => setRecentMilestone(null)} />}
+            />
+          )}
+
+          <VStack gap={2} hAlign="center" className="text-center">
+            <p
+              className="font-[family-name:var(--dhikrly-font-arabic)] text-3xl leading-relaxed text-[var(--color-text-primary)]"
+              dir="rtl"
+              lang="ar"
+              translate="no"
+            >
+              {activeFormula.ar}
+            </p>
+            <Text color="secondary">{activeFormula.transliteration}</Text>
+            <Text as="p" className="max-w-lg">
+              {activeFormula.en}
+            </Text>
+          </VStack>
+
+          <VStack gap={4} hAlign="center">
+            <span className="relative grid h-60 w-60 select-none place-items-center touch-manipulation">
+              <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="82" fill="none" className="stroke-[var(--color-border)]" strokeWidth="4" />
                 <circle
-                  key={pip.mark}
-                  cx={pip.x}
-                  cy={pip.y}
-                  r={pip.isReached ? 4 : 2.5}
-                  className={`transition-all duration-300 ${
-                    pip.isReached
-                      ? 'fill-[#DDB771] stroke-white dark:stroke-stone-900 stroke-[1.5px]'
-                      : 'fill-stone-300/60 dark:fill-stone-700/60'
-                  }`}
+                  cx="100"
+                  cy="100"
+                  r="82"
+                  fill="none"
+                  className="origin-center -rotate-90 stroke-[var(--color-accent)] transition-[stroke-dashoffset] duration-300"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray="515.22"
+                  strokeDashoffset={515.22 - (515.22 * pct) / 100}
+                />
+                {milestonePips.map((pip) => (
+                  <circle
+                    key={pip.mark}
+                    cx={pip.x}
+                    cy={pip.y}
+                    r={pip.isReached ? 4 : 2.5}
+                    className={pip.isReached ? 'fill-[var(--color-accent)]' : 'fill-[var(--color-border-emphasized)]'}
+                  />
+                ))}
+              </svg>
+              <button
+                type="button"
+                data-testid="card-istighfar-tasbeeh-btn"
+                onClick={() => handleIncrement(step)}
+                aria-label={`Count ${step}: ${state.count} of ${state.target}`}
+                className="relative z-10 flex h-44 w-44 cursor-pointer flex-col items-center justify-center rounded-full bg-[var(--color-accent)] text-white transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-outline-color)]"
+              >
+                <span className="font-[family-name:var(--dhikrly-font-arabic)] text-base" lang="ar" dir="rtl">
+                  أَسْتَغْفِرُ اللَّهَ
+                </span>
+                <span suppressHydrationWarning className="text-4xl font-semibold tabular-nums">
+                  {state.count.toLocaleString()}
+                </span>
+                <span className="text-sm tabular-nums opacity-90">of {state.target.toLocaleString()}, +{step} a tap</span>
+              </button>
+            </span>
+
+            <HStack gap={2} vAlign="center" wrap="wrap" hAlign="center">
+              <Text color="secondary">Each tap counts</Text>
+              <HStack gap={1}>
+                {[1, 10, 33, 100].map((s) => (
+                  <ToggleButton
+                    key={s}
+                    label={`+${s}`}
+                    size="sm"
+                    data-testid={`istighfar-step-${s}`}
+                    isPressed={step === s}
+                    onPressedChange={() => setStep(s)}
+                  />
+                ))}
+              </HStack>
+            </HStack>
+          </VStack>
+
+          <ProgressBar
+            label={`${state.count.toLocaleString()} of ${state.target.toLocaleString()}, ${pct}%`}
+            value={state.count}
+            max={state.target}
+          />
+
+          <Selector
+            label="Formula"
+            value={state.selectedFormulaId}
+            options={ISTIGHFAR_FORMULAS.map((formula) => ({ value: formula.id, label: formula.name }))}
+            onChange={(id) => id && setIstighfar10kFormula(id)}
+          />
+
+          <VStack gap={2}>
+            <Text weight="medium">Add at once</Text>
+            <Grid columns={{ minWidth: 88, max: 5 }} gap={2}>
+              {[1, 10, 33, 100, 1000].map((delta) => (
+                <Button
+                  key={delta}
+                  label={`+${delta.toLocaleString()}`}
+                  variant="secondary"
+                  width="100%"
+                  data-testid={`card-istighfar-add-${delta}`}
+                  onClick={() => handleIncrement(delta)}
                 />
               ))}
-            </svg>
+            </Grid>
+          </VStack>
 
-            {/* Inner Tactile Tap Button */}
-            <button
-              type="button"
-              data-testid="card-istighfar-tasbeeh-btn"
-              onClick={() => handleIncrement(step)}
-              aria-label={`Tap button to seek forgiveness: ${state.count} of ${state.target}`}
-              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-deep text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
-            >
-              <span className="font-arabic text-xs sm:text-sm font-bold text-[#DDB771] drop-shadow-xs tracking-wide">
-                أَسْتَغْفِرُ اللَّهَ
-              </span>
-              <span suppressHydrationWarning className="tabular-nums text-3xl sm:text-4xl font-bold tracking-tight tabular-nums drop-shadow-md my-0.5">
-                {state.count.toLocaleString()}
-              </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-100/90">
-                of {state.target.toLocaleString()}
-              </span>
-              <span className="mt-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-bold text-white tracking-wider uppercase shadow-xs">
-                +{step} Tap
-              </span>
-            </button>
-          </div>
-
-          {/* Tap Step Multiplier Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-muted">Tap Step:</span>
-            <div className="inline-flex rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 p-1 text-xs">
-              {[1, 10, 33, 100].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  data-testid={`istighfar-step-${s}`}
-                  onClick={() => setStep(s)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
-                    step === s
-                      ? 'bg-[#0B6E4F] text-white shadow-xs font-bold'
-                      : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
-                  }`}
-                >
-                  +{s}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Formula Selection Chips */}
-        <div className="flex flex-wrap gap-1.5">
-          {ISTIGHFAR_FORMULAS.map((formula) => {
-            const isSelected = formula.id === state.selectedFormulaId;
-            return (
-              <button
-                key={formula.id}
-                type="button"
-                onClick={() => setIstighfar10kFormula(formula.id)}
-                aria-pressed={isSelected}
-                className={`tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                    : 'border-border bg-canvas text-ink hover:border-primary/40'
-                }`}
-              >
-                <span>{formula.name}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Quick Increment Controls (Touch targets >= 44px) */}
-        <div className="space-y-2">
-          <span className="text-[11px] font-semibold text-muted block">
-            Quick Invocations:
-          </span>
-          <div className="grid grid-cols-5 gap-2">
-            {[1, 10, 33, 100, 1000].map((delta) => (
-              <button
-                key={delta}
-                type="button"
-                data-testid={`card-istighfar-add-${delta}`}
-                onClick={() => handleIncrement(delta)}
-                style={{ minHeight: '44px' }}
-                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-bold text-ink dark:text-[#F2F8EE] hover:border-[#0B6E4F] hover:bg-[#0B6E4F]/10 hover:text-[#0B6E4F] dark:hover:bg-[#0B4E4D] dark:hover:border-[#0B6E4F]/40 transition-all cursor-pointer shadow-xs active:scale-95"
-              >
-                +{delta}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Action Row: Undo & Reset & Supabase Sync status */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-border/70">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
+          <HStack gap={2}>
+            <Button
+              label={lastStep ? `Undo the last ${lastStep}` : 'Undo'}
+              variant="secondary"
               data-testid="card-istighfar-undo"
+              isDisabled={state.history.length === 0}
+              icon={<Icon icon={Undo2} size="sm" />}
               onClick={handleUndo}
-              disabled={state.history.length === 0}
-              style={{ minHeight: '44px' }}
-              className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-canvas px-3.5 text-xs font-semibold text-ink hover:border-primary/40 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
-            >
-              <Undo2 className="h-4 w-4" aria-hidden="true" />
-              <span suppressHydrationWarning>
-                Undo ({state.history[state.history.length - 1] ? `-${state.history[state.history.length - 1]}` : 'None'})
-              </span>
-            </button>
+            />
+            <Button label="Reset to zero" variant="ghost" onClick={handleReset} />
+          </HStack>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] hover:bg-[#FF3A20]/10 transition cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset</span>
-            </button>
-          </div>
+          <Divider />
 
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-            <CloudCheck className="h-3.5 w-3.5 text-primary" />
-            <span suppressHydrationWarning>
-              {user ? 'Synced with Supabase Account' : 'Saved Locally (Offline First)'}
-            </span>
-          </div>
-        </div>
-
-        {/* Expandable Virtues & Divine Promises Drawer */}
-        <div className="border-t border-border/70 pt-4">
-          <button
-            type="button"
-            data-testid="toggle-istighfar-virtues"
-            onClick={() => setShowVirtues((v) => !v)}
-            aria-expanded={showVirtues}
-            className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-border bg-canvas px-4 text-xs font-bold text-ink hover:border-primary/40 transition-colors cursor-pointer"
+          <Collapsible
+            isOpen={showVirtues}
+            onOpenChange={setShowVirtues}
+            trigger={
+              <Text weight="semibold" data-testid="toggle-istighfar-virtues">
+                Why istighfār: {ISTIGHFAR_VIRTUES.length} sources
+              </Text>
+            }
           >
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Virtues &amp; Prophetic Promises of Istighfār ({ISTIGHFAR_VIRTUES.length})</span>
-            </div>
-            {showVirtues ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
-
-          {showVirtues && (
-            <div className="mt-3 space-y-3">
+            <List hasDividers edge="flush">
               {ISTIGHFAR_VIRTUES.map((virtue) => (
-                <article
+                <ListItem
                   key={virtue.id}
-                  className="rounded-2xl border border-border bg-surface p-4 space-y-2 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-primary">{virtue.source}</span>
-                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] tabular-nums uppercase text-muted">
-                      {virtue.category}
-                    </span>
-                  </div>
-
-                  {virtue.arabic && (
-                    <p
-                      className="font-arabic text-sm sm:text-base text-ink font-semibold leading-relaxed"
-                      dir="rtl"
-                      lang="ar"
-                      translate="no"
-                    >
-                      {virtue.arabic}
-                    </p>
-                  )}
-
-                  <p className="text-ink leading-relaxed">{virtue.text}</p>
-
-                  <div className="rounded-xl border border-border/60 bg-canvas p-2.5 text-muted">
-                    <strong className="text-primary font-bold">Divine Benefit: </strong>
-                    {virtue.benefit}
-                  </div>
-                </article>
+                  label={virtue.source}
+                  description={
+                    <VStack gap={2} className="pt-1">
+                      {virtue.arabic && (
+                        <p
+                          className="font-[family-name:var(--dhikrly-font-arabic)] text-lg leading-relaxed text-[var(--color-text-primary)]"
+                          dir="rtl"
+                          lang="ar"
+                          translate="no"
+                        >
+                          {virtue.arabic}
+                        </p>
+                      )}
+                      <Text as="p">{virtue.text}</Text>
+                      <Text as="p" color="secondary">
+                        {virtue.benefit}
+                      </Text>
+                    </VStack>
+                  }
+                />
               ))}
-            </div>
-          )}
-        </div>
-      </section>
+            </List>
+          </Collapsible>
+        </VStack>
+      </Card>
 
       {/* Focus Sanctuary Modal (local instance for unlocked focus mode) */}
       {!lockStatus.isLocked && lockStatus.reason !== 'completed' && lockStatus.reason !== 'timeout' && (

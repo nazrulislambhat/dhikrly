@@ -83,7 +83,7 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     await expect(page.getByText('Imam Aḥmad ibn Ḥanbal & The Baker')).toBeVisible();
 
     // Test Full Focus Mode Modal opens full screen and has no animate-fade-in
-    await page.getByRole('button', { name: /Full Focus Mode/i }).click();
+    await page.getByRole('button', { name: /Focus mode/i }).click();
     const modal = page.getByRole('dialog', { name: '10,000 Istighfār Sanctuary' });
     await expect(modal).toBeVisible();
     await expect(modal).not.toHaveClass(/animate-fade-in/);

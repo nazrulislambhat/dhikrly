@@ -650,7 +650,7 @@ export default function DuasTracker() {
               <WeeklyHistory total={total} streakBest={streak.best} />
               <DailyTodoWidget />
               <Card>
-                <Collapsible trigger={<Text weight="semibold">The past year</Text>}>
+                <Collapsible defaultIsOpen={false} trigger={<Text weight="semibold">The past year</Text>}>
                   <VStack className="pt-3">
                     <StreakHeatmap total={total} />
                   </VStack>
