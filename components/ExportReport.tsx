@@ -215,7 +215,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
           className={`mb-4 text-[12px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}
         >
           Generate a printable PDF report with your completion stats, day-by-day
-          breakdown, and per-du'ā rates.
+          breakdown, and per-du’ā rates.
         </p>
 
         <div className="mb-6 grid grid-cols-2 gap-2">
@@ -271,7 +271,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
         </div>
 
         <p className={`mt-3 text-[10px] ${dark ? 'text-stone-700' : 'text-stone-400'}`}>
-          Opens in a new tab. Use your browser's Save as PDF option.
+          Opens in a new tab. Use your browser’s Save as PDF option.
         </p>
       </div>
     </div>

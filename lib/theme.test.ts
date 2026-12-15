@@ -18,10 +18,12 @@ import {
   getAccentName,
 } from './theme';
 
+type Listener = (event: Event) => void;
+
 describe('theme accent palette system', () => {
   let mockStore: Record<string, string> = {};
   let mockStyles: Record<string, string> = {};
-  let listeners: Record<string, Function[]> = {};
+  let listeners: Record<string, Listener[]> = {};
 
   beforeEach(() => {
     mockStore = {};
@@ -56,11 +58,11 @@ describe('theme accent palette system', () => {
       dispatchEvent: (event: any) => {
         (listeners[event.type] || []).forEach((fn) => fn(event));
       },
-      addEventListener: (type: string, fn: Function) => {
+      addEventListener: (type: string, fn: Listener) => {
         listeners[type] = listeners[type] || [];
         listeners[type].push(fn);
       },
-      removeEventListener: (type: string, fn: Function) => {
+      removeEventListener: (type: string, fn: Listener) => {
         if (!listeners[type]) return;
         listeners[type] = listeners[type].filter((f) => f !== fn);
       },

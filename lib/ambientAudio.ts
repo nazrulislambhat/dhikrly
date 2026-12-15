@@ -433,7 +433,7 @@ class ProceduralSoundEngine {
           if (!currentGain || currentGain.gain.value <= 0.01) return;
 
           const numChirps = Math.floor(Math.random() * 3) + 2;
-          let startTime = this.ctx.currentTime;
+          const startTime = this.ctx.currentTime;
           const base = 2400 + Math.random() * 800;
 
           for (let i = 0; i < numChirps; i++) {

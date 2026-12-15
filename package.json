@@ -6,13 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "backup:db": "bash scripts/backup-db.sh"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.25",
+    "@astryxdesign/theme-neutral": "^0.7.25",
+    "@lucasmarkes/hairline": "^0.5.1",
     "@sentry/nextjs": "^11.16.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.99.2",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
@@ -29,6 +33,7 @@
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.25",
     "@playwright/test": "^1.65.0",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/node": "^20",

@@ -636,7 +636,7 @@ export default function DownloadPage() {
                       </span>
                       <Download className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-bold text-ink">Select 'Add to Home Screen'</h3>
+                    <h3 className="text-sm font-bold text-ink">Select ‘Add to Home Screen’</h3>
                     <p className="text-xs text-muted leading-relaxed">
                       Scroll down through the share sheet options and tap <strong>‘Add to Home Screen’</strong> (marked with a square plus icon).
                     </p>
@@ -649,7 +649,7 @@ export default function DownloadPage() {
                       </span>
                       <CheckCircle2 className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-sm font-bold text-ink">Tap 'Add' to Complete</h3>
+                    <h3 className="text-sm font-bold text-ink">Tap ‘Add’ to Complete</h3>
                     <p className="text-xs text-muted leading-relaxed">
                       Tap <strong>‘Add’</strong> in the top-right corner. Dhikrly will appear right on your iOS Home Screen with its clean icon and full-screen khushū’ experience!
                     </p>
@@ -679,7 +679,7 @@ export default function DownloadPage() {
                       </span>
                       <Download className="h-4 w-4 text-muted" />
                     </div>
-                    <h3 className="text-sm font-bold text-ink">Tap 'Install App'</h3>
+                    <h3 className="text-sm font-bold text-ink">Tap ‘Install App’</h3>
                     <p className="text-xs text-muted leading-relaxed">
                       Select <strong>‘Install App’</strong> or <strong>‘Add to Home screen’</strong> from the dropdown menu list.
                     </p>

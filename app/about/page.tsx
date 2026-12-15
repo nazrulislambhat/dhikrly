@@ -302,7 +302,7 @@ export default function AboutPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-fg px-5 py-2.5 text-xs font-bold hover:bg-primary-hover transition-all shadow-xs cursor-pointer active:scale-95"
               >
                 <Clock3 className="h-4 w-4" />
-                <span>Today's Ṣalāh Dashboard</span>
+                <span>Today’s Ṣalāh Dashboard</span>
               </Link>
               <Link
                 href="/adhkar"

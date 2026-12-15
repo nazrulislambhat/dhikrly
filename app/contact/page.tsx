@@ -132,7 +132,7 @@ export default function ContactPage() {
               as="h1"
               className="font-display text-[32px] font-bold leading-[1.1] tracking-[-0.03em] text-ink sm:text-5xl max-w-4xl mx-auto"
             >
-              We Welcome Every Pilgrim's Voice
+              We Welcome Every Pilgrim’s Voice
             </ScrollRevealText>
 
             <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted leading-relaxed max-w-3xl mx-auto">

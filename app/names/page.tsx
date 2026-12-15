@@ -592,7 +592,7 @@ export default function NamesPage() {
                   </strong>
                   <p className="text-[var(--app-muted)]">{selectedName.reflection}</p>
                   <span className="block mt-2 font-bold text-[11px] opacity-80">
-                    📖 Qur'anic Occurrence: {selectedName.quranicReference}
+                    📖 Qur’anic Occurrence: {selectedName.quranicReference}
                   </span>
                 </div>
               </div>

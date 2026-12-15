@@ -1,8 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap');
+/* Cascade-layer order for Tailwind + Astryx. Must stay above every @import:
+   it ranks the layers before Tailwind names its own. See `npx astryx docs styling-libraries/tailwind`. */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
 
 @import 'tailwindcss';
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+/* The Dhikrly theme stylesheet and its fonts load through astryx-themes.ts. */
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Migration bridge: the theme styles bare headings and paragraphs (colour, size)
+   for Astryx pages. Screens not yet on Astryx components expect plain elements
+   to inherit from their parent, as Tailwind's preflight does, so restore that.
+   Astryx Heading and Text style themselves in a higher layer and are unaffected.
+   Remove once no screen renders raw h1-h6, p or small. */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, p, small) {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+}
+
+/* Astryx defines its own --color-border on :root, above Tailwind's theme layer.
+   `inline` makes `border-border` read --app-border directly, so the app keeps its colour. */
+@theme inline {
+  --color-border: var(--app-border);
+}
 
 @theme {
   --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
@@ -14,7 +40,6 @@
   --color-canvas: var(--app-bg);
   --color-surface: var(--app-surface);
   --color-surface-hover: var(--app-surface-hover);
-  --color-border: var(--app-border);
   --color-ink: var(--app-ink);
   --color-muted: var(--app-muted);
 
