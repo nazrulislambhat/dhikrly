@@ -1,8 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { ClickableCard } from '@astryxdesign/core/ClickableCard';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import AppShell from '@/components/AppShell';
+import PageHeader from '@/components/sanctuary/PageHeader';
 import SanctuaryIcon, { type SanctuaryGlyph } from '@/components/SanctuaryIcon';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -20,7 +29,7 @@ import { useStoredJSON } from '@/hooks/useStoredJSON';
 import { getQadaState } from '@/lib/qadaStorage';
 import { QURAN_PROGRESS_KEY, type QuranReadingProgress } from '@/lib/quran';
 import { getSurahByNumber } from '@/lib/quranTracker';
-import { NAV_GROUPS, OPEN_LAUNCHER_EVENT } from '@/lib/navigation';
+import { OPEN_LAUNCHER_EVENT } from '@/lib/navigation';
 import {
   DEFAULT_TODAY_TOOLS,
   MAX_TODAY_TOOLS,
@@ -34,22 +43,19 @@ import {
 
 /** Short line under each tool when there's no live figure to show. */
 const TOOL_HINTS: Record<string, string> = {
-  '/halal': 'Barcode · E-numbers',
+  '/halal': 'Scan a barcode',
   '/tadabbur': 'Duʿās for how you feel',
   '/adhkar/library': 'Fortress of the Muslim',
   '/names': 'Learn the 99 Names',
-  '/books': 'Ḥanafī · Shāfiʿī · more',
-  '/ramadan': 'Fasts & khatmah',
+  '/books': 'Books across the four madhhabs',
+  '/ramadan': 'Fasts and khatmah',
   '/zakat': 'Nisāb calculator',
-  '/umrah': 'Ṭawāf & saʿī counter',
+  '/umrah': 'Ṭawāf and saʿī counter',
   '/ambient': 'Calm soundscapes',
   '/insights': 'How steady you’ve been',
 };
 
-/** Practice tools get the soft mint; utilities stay plain. */
-const MINT_GROUPS = new Set(['Worship', 'Daily practice']);
-const toneOf = (href: string) =>
-  NAV_GROUPS.some((g) => MINT_GROUPS.has(g.title) && g.items.some((i) => i.href === href)) ? 'mint' : 'plain';
+const ARABIC = 'font-[family-name:var(--dhikrly-font-arabic)]';
 
 function ToolTile({
   href,
@@ -72,46 +78,77 @@ function ToolTile({
   onMove: (by: -1 | 1) => void;
   onRemove: () => void;
 }) {
-  const mint = toneOf(href) === 'mint';
-  const tone = mint ? 'bg-mint text-mint-ink' : 'border border-border bg-surface text-ink';
   const body = (
-    <>
-      <SanctuaryIcon glyph={glyph} size={22} className={mint ? '' : 'text-icon'} />
-      <span className="min-w-0">
-        <span className="block truncate text-[15px] font-bold leading-5">{title}</span>
-        <span suppressHydrationWarning className={`block truncate text-xs ${mint ? '' : 'text-muted'}`}>
+    <VStack gap={3} hAlign="start" className="h-full justify-between">
+      <SanctuaryIcon glyph={glyph} size={20} className="text-[var(--color-icon-secondary)]" />
+      <VStack gap={0} className="min-w-0 max-w-full">
+        <Text weight="semibold" maxLines={1}>
+          {title}
+        </Text>
+        <Text type="supporting" color="secondary" maxLines={1}>
           {meta}
-        </span>
-      </span>
-    </>
+        </Text>
+      </VStack>
+    </VStack>
   );
+
   if (!editing) {
     return (
-      <Link
-        href={href}
-        className={`flex min-h-[92px] flex-col justify-between gap-2 rounded-[20px] p-4 no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-reduce:transform-none ${tone}`}
-      >
+      <ClickableCard href={href} label={title} padding={4} className="min-h-24">
         {body}
-      </Link>
+      </ClickableCard>
     );
   }
-  const small =
-    'grid h-9 w-9 place-items-center rounded-xl border border-border bg-surface text-ink shadow-xs disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+
   return (
-    <div className={`relative flex min-h-[92px] flex-col justify-between gap-2 rounded-[20px] p-4 ${tone}`}>
+    <Card padding={4} className="relative min-h-24">
       {body}
-      <div className="absolute right-2 top-2 flex gap-1">
-        <button type="button" className={small} onClick={() => onMove(-1)} disabled={index === 0} aria-label={`Move ${title} earlier`}>
-          <SanctuaryIcon glyph="back" size={16} />
-        </button>
-        <button type="button" className={small} onClick={() => onMove(1)} disabled={index === count - 1} aria-label={`Move ${title} later`}>
-          <SanctuaryIcon glyph="chevron" size={16} />
-        </button>
-        <button type="button" className={small} onClick={onRemove} aria-label={`Remove ${title}`}>
-          <SanctuaryIcon glyph="close" size={16} />
-        </button>
-      </div>
-    </div>
+      <HStack gap={1} className="absolute end-2 top-2">
+        <IconButton
+          label={`Move ${title} earlier`}
+          variant="secondary"
+          size="sm"
+          icon={<SanctuaryIcon glyph="back" size={16} />}
+          isDisabled={index === 0}
+          onClick={() => onMove(-1)}
+        />
+        <IconButton
+          label={`Move ${title} later`}
+          variant="secondary"
+          size="sm"
+          icon={<SanctuaryIcon glyph="chevron" size={16} />}
+          isDisabled={index === count - 1}
+          onClick={() => onMove(1)}
+        />
+        <IconButton
+          label={`Remove ${title}`}
+          variant="secondary"
+          size="sm"
+          icon={<SanctuaryIcon glyph="close" size={16} />}
+          onClick={onRemove}
+        />
+      </HStack>
+    </Card>
+  );
+}
+
+/** The signature: today's five prayers, filled once logged, the next one ringed in gold. */
+function PrayerDots({ logged, next, count }: { logged: Record<string, boolean>; next: string; count: number }) {
+  return (
+    <span role="img" aria-label={`${count} of 5 prayers logged today`} className="flex gap-1.5 pb-1.5">
+      {DIAL_PRAYERS.map((p) => (
+        <span
+          key={p}
+          className={`h-2.5 w-2.5 rounded-full ${
+            logged[p]
+              ? 'bg-[var(--color-accent)]'
+              : p === next
+                ? 'border-2 border-[var(--dhikrly-color-prayer-now)]'
+                : 'border-2 border-[var(--color-border-emphasized)]'
+          }`}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -174,7 +211,7 @@ export default function TodayPage() {
         return `${loggedCount} of 5 logged`;
       case '/quran': {
         const surah = local.lastRead ? getSurahByNumber(local.lastRead.surah) : undefined;
-        return surah && local.lastRead ? `${surah.englishName} · v${local.lastRead.ayah}` : 'Start reading';
+        return surah && local.lastRead ? `${surah.englishName}, verse ${local.lastRead.ayah}` : 'Start reading';
       }
       case '/tasbeeh':
         return local.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today';
@@ -191,191 +228,175 @@ export default function TodayPage() {
     }
   }
 
+  const subtitle = [hijri, location?.city].filter(Boolean).join(', ');
+
   return (
     <AppShell active="today" dark={dark} onToggleDark={toggleDark}>
-      <div className="mx-auto w-full max-w-5xl px-5 pb-8 pt-5 md:px-8 md:pt-8">
-        <p className="text-sm text-muted">
-          {weekday}
-          {hijri ? ` · ${hijri}` : ''}
-          {location ? ` · ${location.city}` : ''}
-        </p>
-        <h1 className="mt-1 font-display text-[28px] font-bold leading-[34px] tracking-tight text-ink md:text-[32px] md:leading-10">
-          Assalamu Alaikum
-        </h1>
+      <VStack gap={6} className="mx-auto w-full max-w-5xl px-5 pb-8 pt-5 md:px-8 md:pt-8">
+        <PageHeader title={weekday} description={subtitle || '\u00a0'} className="mb-0" />
 
-        <div className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:grid-cols-4 md:gap-4">
-          {/* Next prayer — tile launcher hero */}
-          <Link
+        <Grid columns={{ minWidth: 150, max: 4 }} gap={3}>
+          {/* The next prayer: the one rich moment on this screen. */}
+          <ClickableCard
             href="/salah"
-            className="col-span-2 flex min-h-[140px] flex-col justify-between rounded-3xl bg-deep p-5 text-deep-fg no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 md:min-h-[176px] md:p-6"
+            label={times && next ? `Ṣalāh, ${PRAYER_LABELS[next.next].en} is next` : 'Ṣalāh, set your location'}
+            padding={5}
+            className="col-span-2 min-h-44"
           >
-            {times && next ? (
-              <>
-                <span className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.08em] text-deep-muted">Next prayer</span>
-                  <span lang="ar" dir="rtl" className="font-arabic text-[22px] leading-none text-gold">
+            <VStack gap={6} className="h-full justify-between">
+              <HStack hAlign="between" vAlign="center">
+                <Text type="supporting" color="secondary">
+                  {times && next ? 'Next prayer' : 'Prayer times'}
+                </Text>
+                {times && next ? (
+                  <span lang="ar" dir="rtl" className={`${ARABIC} text-2xl leading-none text-[var(--dhikrly-color-prayer-now)]`}>
                     {PRAYER_LABELS[next.next].ar}
                   </span>
-                </span>
-                <span className="flex items-end justify-between gap-3">
-                  <span>
-                    <span className="block font-display text-[32px] font-bold leading-[38px] tracking-tight md:text-[40px] md:leading-[46px]">
-                      {PRAYER_LABELS[next.next].en} in {minutesLabel(next.minutesUntilNext)}
-                    </span>
-                    <span className="text-[13px] text-deep-muted">
-                      {formatTime(next.nextTime, location?.timezone)}
-                      {iqamah ? ` · Iqāmah ${iqamah}` : ''}
-                    </span>
-                  </span>
-                  <span role="img" aria-label={`${loggedCount} of 5 prayers logged today`} className="flex gap-1.5 pb-1.5">
-                    {DIAL_PRAYERS.map((p) => (
-                      <span
-                        key={p}
-                        className={`h-2.5 w-2.5 rounded-full ${
-                          local?.logged[p] ? 'bg-gold' : p === next.next ? 'border-2 border-gold' : 'border-2 border-deep-line'
-                        }`}
-                      />
-                    ))}
-                  </span>
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="text-xs font-bold uppercase tracking-[0.08em] text-deep-muted">Prayer times</span>
-                <span>
-                  <span className="block font-display text-2xl font-bold leading-8">
-                    {mounted && !location ? 'Set your location' : 'Calculating…'}
-                  </span>
-                  <span className="text-[13px] text-deep-muted">Open Ṣalāh to choose your city and method</span>
-                </span>
-              </>
-            )}
-          </Link>
-
-          {/* Bento widgets */}
-          <Link
-            href="/tasbeeh"
-            className="flex min-h-[136px] flex-col justify-between rounded-3xl bg-gold-soft p-4 text-gold-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-[176px] md:p-5"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-[13px] font-bold">Tasbīḥ</span>
-              <SanctuaryIcon glyph="tasbih" size={22} />
-            </span>
-            <span lang="ar" dir="rtl" className="truncate font-arabic text-lg leading-7">
-              {local?.tasbih?.nameAr ?? 'سُبْحَانَ اللَّهِ'}
-            </span>
-            <span>
-              <span className="block font-display text-2xl font-bold leading-7 tabular-nums">
-                {local?.tasbih?.count ?? 0}
-                {local?.tasbih?.target ? (
-                  <span className="text-[13px] font-semibold"> of {local.tasbih.target}</span>
                 ) : null}
-              </span>
-              <span className="text-xs font-medium">
-                {local?.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today'}
-              </span>
-            </span>
-          </Link>
-          <Link
-            href="/qibla"
-            className="flex min-h-[136px] flex-col justify-between rounded-3xl bg-deep p-4 text-deep-fg no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-[176px] md:p-5"
-          >
-            <span className="flex items-center justify-between">
-              <span className="text-[13px] font-bold">Qibla</span>
-              <SanctuaryIcon glyph="qibla" size={22} className="text-gold" />
-            </span>
-            <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
-              <circle cx="26" cy="26" r="24" fill="none" stroke="var(--app-deep-line)" strokeWidth="2" />
-              <path
-                d="M26 6l5 20-5-3-5 3z"
-                fill="var(--app-gold)"
-                transform={`rotate(${qibla ?? 0} 26 26)`}
-              />
-              <circle cx="26" cy="26" r="3" fill="var(--app-deep-fg)" />
-            </svg>
-            <span className="text-[15px] font-bold">
-              {qibla !== null ? (
-                <>
-                  {Math.round(qibla)}°{' '}
-                  <span className="text-[13px] font-semibold text-deep-muted">{getCompassDirection(qibla).en}</span>
-                </>
+              </HStack>
+              {times && next ? (
+                <HStack gap={3} hAlign="between" vAlign="end">
+                  <VStack gap={1}>
+                    <Text type="display-3" as="p">
+                      {PRAYER_LABELS[next.next].en} in {minutesLabel(next.minutesUntilNext)}
+                    </Text>
+                    <Text color="secondary" hasTabularNumbers>
+                      {formatTime(next.nextTime, location?.timezone)}
+                      {iqamah ? `, iqāmah ${iqamah}` : ''}
+                    </Text>
+                  </VStack>
+                  <PrayerDots logged={local?.logged ?? {}} next={next.next} count={loggedCount} />
+                </HStack>
               ) : (
-                'Set location'
+                <VStack gap={1}>
+                  <Text type="display-3" as="p">
+                    {mounted && !location ? 'Set your location' : 'Calculating'}
+                  </Text>
+                  <Text color="secondary">Open Ṣalāh to choose your city and method</Text>
+                </VStack>
               )}
-            </span>
-          </Link>
-        </div>
+            </VStack>
+          </ClickableCard>
 
-        <div className="mb-3 mt-6 flex items-center justify-between">
-          <h2 className="text-xs font-bold uppercase leading-4 tracking-[0.08em] text-muted">Your tools</h2>
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            aria-pressed={editing}
-            className="min-h-9 rounded-full px-3 text-sm font-bold text-icon hover:bg-surface-hover"
-          >
-            {editing ? 'Done' : 'Edit'}
-          </button>
-        </div>
-        <nav aria-label="Quick tools" className="stagger grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-          {tools.map((href, index) => {
-            const item = toolByHref(href);
-            if (!item) return null;
-            return (
-              <ToolTile
-                key={href}
-                href={href}
-                glyph={href === '/adhkar' ? (afterAsr ? 'moon' : 'sunrise') : item.glyph}
-                title={href === '/adhkar' ? (afterAsr ? 'Evening adhkār' : 'Morning adhkār') : item.label}
-                meta={toolMeta(href)}
-                editing={editing}
-                index={index}
-                count={tools.length}
-                onMove={(by) => setTools(moveTool(tools, href, by))}
-                onRemove={() => setTools(toggleTool(tools, href))}
-              />
-            );
-          })}
-        </nav>
+          <ClickableCard href="/tasbeeh" label="Tasbīḥ" padding={5} className="min-h-44">
+            <VStack gap={3} className="h-full justify-between">
+              <HStack hAlign="between" vAlign="center">
+                <Text weight="semibold">Tasbīḥ</Text>
+                <SanctuaryIcon glyph="tasbih" size={20} className="text-[var(--color-icon-secondary)]" />
+              </HStack>
+              <span lang="ar" dir="rtl" className={`${ARABIC} truncate text-lg leading-7`}>
+                {local?.tasbih?.nameAr ?? 'سُبْحَانَ اللَّهِ'}
+              </span>
+              <VStack gap={0}>
+                <Text type="display-3" as="p" hasTabularNumbers>
+                  {local?.tasbih?.count ?? 0}
+                  {local?.tasbih?.target ? (
+                    <Text color="secondary" size="sm">
+                      {` of ${local.tasbih.target}`}
+                    </Text>
+                  ) : null}
+                </Text>
+                <Text type="supporting" color="secondary">
+                  {local?.tasbih ? `${local.tasbih.todayTotal} counted today` : 'Not started today'}
+                </Text>
+              </VStack>
+            </VStack>
+          </ClickableCard>
 
-        {editing ? (
-          <section aria-label="Add tools" className="mt-4 rounded-3xl border border-border bg-surface p-4">
-            <p className="text-sm font-bold text-ink">
-              Add tools <span className="font-medium text-muted">· {tools.length} of {MAX_TODAY_TOOLS}</span>
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {TOOL_CATALOGUE.filter((t) => !tools.includes(t.href)).map((t) => (
-                <button
-                  key={t.href}
-                  type="button"
-                  disabled={tools.length >= MAX_TODAY_TOOLS}
-                  onClick={() => setTools(toggleTool(tools, t.href))}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-canvas px-3.5 text-[13px] font-semibold text-ink hover:bg-surface-hover disabled:opacity-40"
-                >
-                  <SanctuaryIcon glyph={t.glyph} size={18} className="text-icon" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setTools([...DEFAULT_TODAY_TOOLS])}
-              className="mt-3 text-[13px] font-semibold text-muted underline-offset-2 hover:underline"
-            >
-              Reset to default
-            </button>
-          </section>
-        ) : (
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event(OPEN_LAUNCHER_EVENT))}
-            className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-sm font-bold text-icon transition-colors hover:bg-surface-hover"
-          >
-            <SanctuaryIcon glyph="menu" size={18} />
-            All {TOOL_CATALOGUE.length + 1} tools
-          </button>
-        )}
-      </div>
+          <ClickableCard href="/qibla" label="Qibla" padding={5} className="min-h-44">
+            <VStack gap={3} className="h-full justify-between">
+              <HStack hAlign="between" vAlign="center">
+                <Text weight="semibold">Qibla</Text>
+                <SanctuaryIcon glyph="qibla" size={20} className="text-[var(--color-icon-secondary)]" />
+              </HStack>
+              <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+                <circle cx="26" cy="26" r="24" fill="none" stroke="var(--color-border-emphasized)" strokeWidth="1.5" />
+                <path d="M26 6l5 20-5-3-5 3z" fill="var(--color-accent)" transform={`rotate(${qibla ?? 0} 26 26)`} />
+                <circle cx="26" cy="26" r="2.5" fill="var(--color-text-primary)" />
+              </svg>
+              {qibla !== null ? (
+                <Text weight="semibold" hasTabularNumbers>
+                  {Math.round(qibla)}°{' '}
+                  <Text color="secondary">{getCompassDirection(qibla).en}</Text>
+                </Text>
+              ) : (
+                <Text weight="semibold">Set your location</Text>
+              )}
+            </VStack>
+          </ClickableCard>
+        </Grid>
+
+        <VStack gap={3}>
+          <HStack hAlign="between" vAlign="center">
+            <Heading level={2}>Your tools</Heading>
+            <Button
+              label={editing ? 'Done' : 'Edit'}
+              variant={editing ? 'primary' : 'ghost'}
+              size="sm"
+              onClick={() => setEditing((v) => !v)}
+            />
+          </HStack>
+          <nav aria-label="Your tools">
+            <Grid columns={{ minWidth: 150, max: 4 }} gap={3}>
+              {tools.map((href, index) => {
+                const item = toolByHref(href);
+                if (!item) return null;
+                return (
+                  <ToolTile
+                    key={href}
+                    href={href}
+                    glyph={href === '/adhkar' ? (afterAsr ? 'moon' : 'sunrise') : item.glyph}
+                    title={href === '/adhkar' ? (afterAsr ? 'Evening adhkār' : 'Morning adhkār') : item.label}
+                    meta={toolMeta(href)}
+                    editing={editing}
+                    index={index}
+                    count={tools.length}
+                    onMove={(by) => setTools(moveTool(tools, href, by))}
+                    onRemove={() => setTools(toggleTool(tools, href))}
+                  />
+                );
+              })}
+            </Grid>
+          </nav>
+
+          {editing ? (
+            <Card padding={4}>
+              <VStack gap={3}>
+                <HStack gap={2} vAlign="center">
+                  <Text weight="semibold">Add tools</Text>
+                  <Text color="secondary" hasTabularNumbers>
+                    {tools.length} of {MAX_TODAY_TOOLS}
+                  </Text>
+                </HStack>
+                <HStack gap={2} wrap="wrap">
+                  {TOOL_CATALOGUE.filter((t) => !tools.includes(t.href)).map((t) => (
+                    <Button
+                      key={t.href}
+                      label={t.label}
+                      variant="secondary"
+                      size="sm"
+                      icon={<SanctuaryIcon glyph={t.glyph} size={16} />}
+                      isDisabled={tools.length >= MAX_TODAY_TOOLS}
+                      onClick={() => setTools(toggleTool(tools, t.href))}
+                    />
+                  ))}
+                </HStack>
+                <HStack>
+                  <Button label="Reset to default" variant="ghost" size="sm" onClick={() => setTools([...DEFAULT_TODAY_TOOLS])} />
+                </HStack>
+              </VStack>
+            </Card>
+          ) : (
+            <Button
+              label={`All ${TOOL_CATALOGUE.length + 1} tools`}
+              variant="secondary"
+              width="100%"
+              icon={<SanctuaryIcon glyph="menu" size={16} />}
+              onClick={() => window.dispatchEvent(new Event(OPEN_LAUNCHER_EVENT))}
+            />
+          )}
+        </VStack>
+      </VStack>
     </AppShell>
   );
 }
