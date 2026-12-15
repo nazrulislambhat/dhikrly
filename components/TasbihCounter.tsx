@@ -39,12 +39,12 @@ export default function TasbihCounter() {
   };
 
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-sm">
+    <div className="mx-auto flex w-full flex-col items-center gap-5 border border-frame bg-bg-raised p-5">
       <div className="flex w-full items-center justify-between">
-        <h2 className="text-sm font-bold text-[var(--app-ink)]">
+        <h2 className="text-sm font-semibold text-ink">
           Tasbih Counter
         </h2>
-        <span className="text-xs text-[var(--app-muted)]">
+        <span className="text-xs text-ink-muted">
           {rounds} {rounds === 1 ? 'round' : 'rounds'} completed
         </span>
       </div>
@@ -56,10 +56,10 @@ export default function TasbihCounter() {
             type="button"
             onClick={() => setTarget(t)}
             aria-pressed={target === t}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+            className={`border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
               target === t
-                ? 'bg-primary text-white'
-                : 'border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'border-lapis bg-lapis text-on-lapis'
+                : 'border-rule bg-bg-panel text-ink-muted hover:text-ink'
             }`}
           >
             {t}×
@@ -69,10 +69,10 @@ export default function TasbihCounter() {
           type="button"
           onClick={() => setTarget(null)}
           aria-pressed={target === null}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+          className={`border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer ${
             target === null
-              ? 'bg-primary text-white'
-              : 'border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+              ? 'border-lapis bg-lapis text-on-lapis'
+              : 'border-rule bg-bg-panel text-ink-muted hover:text-ink'
           }`}
         >
           No target
@@ -90,11 +90,11 @@ export default function TasbihCounter() {
           step={1}
           required
           placeholder="Custom target"
-          className="min-w-0 flex-1 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+          className="min-w-0 flex-1 border-[1.5px] border-frame bg-bg-panel px-3 py-2 text-xs text-ink outline-none focus:border-lapis"
         />
         <button
           type="submit"
-          className="shrink-0 rounded-xl border border-primary/30 bg-primary-light px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/20"
+          className="pk-btn pk-btn--outline !min-h-0 !px-3 !py-2 text-xs shrink-0"
         >
           Set target
         </button>
@@ -104,7 +104,7 @@ export default function TasbihCounter() {
         type="button"
         onClick={increment}
         aria-label={`Count dhikr${target === null ? `, ${count}` : `, ${count} of ${target}`}`}
-        className="relative flex h-48 w-48 sm:h-52 sm:w-52 select-none items-center justify-center rounded-full bg-primary-subtle text-ink shadow-inner transition-transform active:scale-95"
+        className="relative flex h-48 w-48 sm:h-52 sm:w-52 select-none items-center justify-center rounded-full border border-frame bg-bg-panel text-ink transition-colors hover:border-lapis cursor-pointer"
       >
         <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 200 200">
           <circle
@@ -114,7 +114,7 @@ export default function TasbihCounter() {
             fill="none"
             strokeWidth="1.5"
             strokeDasharray="3 3"
-            className="stroke-primary/25"
+            className="stroke-rule"
           />
           {Array.from({ length: totalBeads }, (_, i) => {
             const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalBeads;
@@ -132,7 +132,7 @@ export default function TasbihCounter() {
                     cy={y}
                     r="6.5"
                     fill="none"
-                    stroke="var(--app-primary, #059669)"
+                    stroke="var(--lapis)"
                     strokeWidth="1.5"
                     className="animate-ping"
                     opacity="0.6"
@@ -144,7 +144,7 @@ export default function TasbihCounter() {
                     cy={y}
                     r="5.5"
                     fill="none"
-                    stroke="#DDB771"
+                    stroke="var(--jasper)"
                     strokeWidth="1.2"
                   />
                 )}
@@ -154,8 +154,8 @@ export default function TasbihCounter() {
                   r={isActive ? 5 : isFilled ? 4 : 3}
                   className={`transition-all duration-150 ${
                     isFilled
-                      ? 'fill-primary stroke-primary-hover'
-                      : 'fill-primary-subtle stroke-primary/30'
+                      ? 'fill-lapis stroke-lapis'
+                      : 'fill-bg-raised stroke-rule'
                   }`}
                   strokeWidth="1"
                 />
@@ -165,20 +165,20 @@ export default function TasbihCounter() {
         </svg>
 
         <div className="flex flex-col items-center">
-          <span className="text-2xl font-bold tabular-nums">{count}</span>
-          <span className="mt-1 text-xs text-primary/80">
+          <span className="pk-display text-3xl font-normal tabular-nums text-ink">{count}</span>
+          <span className="mt-1 text-xs text-ink-subtle">
             {target === null ? 'count' : `of ${target}`}
           </span>
         </div>
       </button>
 
       <p
-        className={`-mt-2 text-xs font-semibold text-primary ${
+        className={`-mt-2 text-xs font-semibold text-lapis ${
           justCompleted ? 'visible' : 'invisible'
         }`}
         aria-live="polite"
       >
-        Target reached — masha&apos;Allah
+        Target reached — mā shā’a Allāh
       </p>
 
       <div className="flex items-center gap-5">
@@ -186,7 +186,7 @@ export default function TasbihCounter() {
           type="button"
           onClick={undo}
           disabled={!canUndo}
-          className="text-xs font-semibold text-[var(--app-muted)] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
+          className="text-xs font-semibold text-ink-muted underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
         >
           Undo last
         </button>
@@ -194,13 +194,13 @@ export default function TasbihCounter() {
           type="button"
           onClick={reset}
           disabled={count === 0}
-          className="text-xs font-semibold text-[var(--app-muted)] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
+          className="text-xs font-semibold text-ink-muted underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
         >
           Reset count
         </button>
       </div>
       {storageError && (
-        <p role="alert" className="text-center text-xs text-red-700 dark:text-red-300">
+        <p role="alert" className="text-center text-xs text-carnelian">
           {storageError}
         </p>
       )}

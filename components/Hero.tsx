@@ -2,26 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Download,
-  Heart,
-  RotateCcw,
-  Sliders,
-  ChevronDown,
-  Volume2,
-  Clock3,
-  AlarmClock,
-  MapPin,
-} from 'lucide-react';
-import ScrollRevealText from '@/components/ScrollRevealText';
 import { playCheck } from '@/lib/sounds';
-import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
-import { PRAYER_LABELS } from '@/types/salah';
+import type { DayLog, PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
+import { PRAYERS, PRAYER_LABELS } from '@/types/salah';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import { checkMakroohStatus } from '@/lib/makroohTimes';
-import { getSalahSettings } from '@/lib/salahStorage';
+import { getDayLog, getSalahSettings, isPrayed, saveDayLog } from '@/lib/salahStorage';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { PrayerFlower, type PrayerFlowerItem } from '@/components/parchinkari/PrayerFlower';
 
 interface DhikrOption {
   id: string;
@@ -57,7 +46,7 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
     id: 'lailahaillallah',
     arabic: 'لَا إِلٰهَ إِلَّا اللهُ',
     transliteration: 'Lā ilāha illallāh',
-    meaning: 'There is no god worthy of worship except Allah',
+    meaning: 'There is no deity worthy of worship except Allah',
     defaultTarget: 100,
   },
   {
@@ -77,7 +66,7 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
   {
     id: 'salawat',
     arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ',
-    transliteration: 'Ṣallallāhu ‘alā Muḥammad',
+    transliteration: 'Allāhumma ṣalli ‘alā Muḥammad',
     meaning: 'O Allah, send blessings upon Prophet Muhammad',
     defaultTarget: 100,
   },
@@ -92,44 +81,49 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
     id: 'hasbunallah',
     arabic: 'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
     transliteration: 'Ḥasbunallāhu wa ni‘mal-Wakīl',
-    meaning: 'Allah is sufficient for us and He is the best Disposer',
+    meaning: 'Allah is sufficient for us, and He is the best Disposer of affairs',
     defaultTarget: 33,
   },
   {
     id: 'yahayyu',
     arabic: 'يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ',
-    transliteration: 'Yā Ḥayyu Yā Qayyūm',
+    transliteration: 'Yā Ḥayyu Yā Qayyūm bi-raḥmatika astaghīth',
     meaning: 'O Ever-Living, O Sustainer, in Your mercy I seek relief',
     defaultTarget: 33,
   },
 ];
 
+function getTodayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export default function Hero() {
-  // ── Live Ṣalāh Timings & Second-by-Second Timer ──
-  const [now, setNow] = useState<Date>(new Date());
+  const [now, setNow] = useState<Date>(() => new Date());
   const [location, setLocation] = useState<SalahLocation | null>(null);
   const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+  const [dayLog, setDayLog] = useState<DayLog | null>(null);
 
-  // Frequent Adhkar Selection (Local on-device only — zero cloud latency)
   const [selectedDhikrId, setSelectedDhikrId] = useState<string>('subhanallah');
   const [count, setCount] = useState<number>(0);
   const [maxCount, setMaxCount] = useState<number>(33);
   const [isEditingMax, setIsEditingMax] = useState<boolean>(false);
   const [customMaxInput, setCustomMaxInput] = useState<string>('33');
 
-  // Load effective location and calculate prayer times
   useEffect(() => {
     const loc = getEffectiveLocation();
-    setLocation(loc);
-
     const settings = getSalahSettings();
     const today = new Date();
+    const todayKey = today.toISOString().slice(0, 10);
+
+    queueMicrotask(() => {
+      setLocation(loc);
+      setDayLog(getDayLog(todayKey));
+    });
 
     calculatePrayerTimes(loc, today, settings.calcMethod, settings.asrMethod)
       .then((res) => setTimes(res))
       .catch(() => {});
 
-    // Live clock ticker every second for precision countdown
     const ticker = setInterval(() => {
       setNow(new Date());
     }, 1000);
@@ -137,45 +131,82 @@ export default function Hero() {
     return () => clearInterval(ticker);
   }, []);
 
-  // Compute live current and next prayer
-  const { current, next, nextTime } = times
+  const { next, nextTime } = times
     ? getCurrentAndNextPrayer(times, now)
     : {
-        current: null,
         next: 'fajr' as PrayerName,
         nextTime: new Date(now.getTime() + 1800000),
       };
 
-  // Check Makrooh / Prohibited Prayer Status
   const makrooh = times
     ? checkMakroohStatus(times, now, getSalahSettings().asrMethod)
     : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
 
-  // Calculate formatted countdown string (hours, minutes, seconds)
   const diffSec = Math.max(0, Math.floor((nextTime.getTime() - now.getTime()) / 1000));
   const cdH = Math.floor(diffSec / 3600);
   const cdM = Math.floor((diffSec % 3600) / 60);
   const cdS = diffSec % 60;
   const countdownFormatted =
     cdH > 0
-      ? `${cdH}h ${cdM.toString().padStart(2, '0')}m ${cdS.toString().padStart(2, '0')}s`
-      : `${cdM}m ${cdS.toString().padStart(2, '0')}s`;
+      ? `${cdH}h ${cdM.toString().padStart(2, '0')}m`
+      : cdM > 0
+        ? `in ${cdM} min`
+        : `${cdS}s`;
+
+  const flowerPrayers: PrayerFlowerItem[] = PRAYERS.map((p) => {
+    const status = dayLog?.prayers?.[p] ?? null;
+    const prayed = isPrayed(status);
+    const state: PrayerFlowerItem['state'] = prayed
+      ? 'prayed'
+      : next === p
+        ? 'next'
+        : 'later';
+    const pTime = times ? times[p] : null;
+    const timeLabel = pTime && location ? formatTime(pTime, location.timezone) : '—';
+    return {
+      name: p,
+      label: PRAYER_LABELS[p].en,
+      timeLabel,
+      state,
+      status,
+    };
+  });
+
+  const handleTogglePrayer = (prayer: PrayerName) => {
+    try {
+      playCheck();
+    } catch {}
+    const todayKey = getTodayIso();
+    const currentLog = dayLog ?? getDayLog(todayKey);
+    const currentStatus = currentLog.prayers[prayer];
+    const nextStatus = isPrayed(currentStatus) ? null : 'prayed';
+    const updated: DayLog = {
+      ...currentLog,
+      prayers: {
+        ...currentLog.prayers,
+        [prayer]: nextStatus,
+      },
+    };
+    saveDayLog(updated);
+    setDayLog(updated);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
+    }
+  };
 
   const activeDhikr =
     FREQUENT_ADHKAR.find((d) => d.id === selectedDhikrId) || FREQUENT_ADHKAR[0];
 
-  // Handle switching dhikr in dropdown
   const handleSelectDhikr = (dhikrId: string) => {
     setSelectedDhikrId(dhikrId);
     const item = FREQUENT_ADHKAR.find((d) => d.id === dhikrId);
     const newTarget = item?.defaultTarget || 33;
     setMaxCount(newTarget);
     setCustomMaxInput(String(newTarget));
-    setCount(0); // Reset to 0 as requested
+    setCount(0);
     setIsEditingMax(false);
   };
 
-  // Increment with acoustic feedback and haptics
   const handleIncrement = () => {
     try {
       playCheck();
@@ -188,14 +219,10 @@ export default function Hero() {
 
     setCount((prev) => {
       if (maxCount > 0 && prev >= maxCount) {
-        return 1; // Cycle restart
+        return 1;
       }
       return prev + 1;
     });
-  };
-
-  const handleReset = () => {
-    setCount(0);
   };
 
   const handleSaveCustomMax = (e?: React.FormEvent) => {
@@ -208,244 +235,157 @@ export default function Hero() {
   };
 
   const isCompleted = maxCount > 0 && count >= maxCount;
-  const progressPct = maxCount > 0 ? Math.min(100, Math.round((count / maxCount) * 100)) : 0;
+  const nextPrayerTimeLabel =
+    times && location ? formatTime(nextTime, location.timezone) : '—';
 
   return (
-    <section className="pt-14 pb-14 sm:pt-20 sm:pb-20 border-b border-border bg-canvas">
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-3 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          
-          {/* Left Column: Editorial & Architecture */}
-          <div className="lg:col-span-7 space-y-6 text-center sm:text-left">
-            <ScrollRevealText
-              as="h1"
-              className="text-4xl sm:text-6xl font-extrabold tracking-tight text-ink font-display leading-[1.08]"
-            >
-              The quiet room <br className="hidden sm:inline" />
-              <span className="text-primary font-serif italic font-normal">for your heart.</span>
-            </ScrollRevealText>
-
-            <p className="scroll-reveal scroll-delay-2 text-base sm:text-lg text-muted max-w-xl leading-relaxed mx-auto sm:mx-0">
-              A distraction-free Islamic workspace engineered with mathematical restraint. Astronomical prayer timings, Makrūh windows, authentic morning & evening adhkār, complete Qur’an, and private cross-device sync.
-            </p>
-
-            {/* CTAs */}
-            <div className="scroll-reveal scroll-delay-3 pt-2 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-              <Link
-                href="/salah"
-                className="btn-interactive group inline-flex items-center gap-2 rounded-xl bg-primary text-white px-5 py-2.5 text-sm font-semibold shadow-xs hover:bg-primary-hover transition whitespace-nowrap shrink-0 active:scale-95 cursor-pointer"
-              >
-                <span>Launch Ṣalāh</span>
-                <ArrowRight className="h-4 w-4 shrink-0 arrow-nudge text-[#DDB771]" />
-              </Link>
-
-              <Link
-                href="/adhkar"
-                className="btn-interactive inline-flex items-center gap-2 rounded-xl border border-border bg-surface text-ink px-4 py-2.5 text-sm font-semibold hover:bg-surface-hover hover:border-primary/40 transition whitespace-nowrap shrink-0 shadow-2xs active:scale-95 cursor-pointer"
-              >
-                <Heart className="h-4 w-4 text-[#DDB771]" />
-                <span>Explore Adhkār</span>
-              </Link>
-
-              <Link
-                href="/download"
-                className="btn-interactive group inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-medium text-muted hover:text-ink transition whitespace-nowrap shrink-0 active:scale-95 cursor-pointer"
-              >
-                <Download className="h-3.5 w-3.5 shrink-0 icon-nudge" />
-                <span>macOS & PWA</span>
-              </Link>
-            </div>
-
-            {/* 3 Metric Architectural Stats */}
-            <div className="scroll-reveal scroll-delay-4 pt-6 grid grid-cols-3 gap-4 border-t border-border/80 max-w-md mx-auto sm:mx-0">
-              <div>
-                <span className="block text-2xl font-black text-ink font-mono">0</span>
-                <span className="text-[11px] font-medium text-muted">Ads or Trackers</span>
-              </div>
-              <div>
-                <span className="block text-2xl font-black text-primary font-mono">100%</span>
-                <span className="text-[11px] font-medium text-muted">Offline-First</span>
-              </div>
-              <div>
-                <span className="block text-2xl font-black text-[#DDB771] font-mono">38+</span>
-                <span className="text-[11px] font-medium text-muted">Verified Du'as</span>
-              </div>
-            </div>
+    <section className="pt-[var(--space-8)] pb-[var(--space-10)] md:pt-[var(--space-12)] md:pb-[var(--space-12)]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left Column: Parchinkari Cover Typography & Actions */}
+        <div className="lg:col-span-7 space-y-[var(--space-6)]">
+          <div className="inline-flex items-center gap-2 border border-rule bg-bg-panel px-3 py-1.5 text-[13px] font-medium text-ink-muted">
+            <InlayFlower tone="lapis" size={14} />
+            <span>Remembrance, inlaid into the day</span>
           </div>
 
-          {/* Right Column: Live Interactive Sanctuary Widget */}
-          <div className="lg:col-span-5 scroll-reveal scroll-delay-2">
-            <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-sm space-y-4 hover-lift">
-              
-              {/* Header Widget Bar */}
-              <div className="flex items-center justify-between border-b border-border/70 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#08A045] animate-pulse" />
-                  <span className="text-xs font-mono font-bold text-ink uppercase tracking-wider">
-                    Live Sanctuary Widget
-                  </span>
+          <h1 className="pk-display text-[44px] sm:text-[64px] lg:text-[86px] leading-[0.98] font-semibold tracking-[-0.01em] text-ink m-0">
+            Remembrance, <br className="hidden sm:inline" />
+            inlaid into the day.
+          </h1>
+
+          <p className="text-[19px] leading-[1.6] text-ink-muted max-w-xl m-0">
+            The quiet room for your heart — astronomical prayer timings, morning and evening adhkār, tasbīḥ, and the Qur’an. Offline-first and free of noise.
+          </p>
+
+          {/* CTA Pair (Solid primary cover CTA + Outline + Quiet) */}
+          <div className="pt-2 flex flex-wrap items-center gap-[var(--space-3)]">
+            <Link href="/salah" className="pk-btn pk-btn--solid">
+              Begin today
+            </Link>
+            <a href="#sanctuary-preview" className="pk-btn pk-btn--outline">
+              See how it works
+            </a>
+            <Link href="/download" className="pk-btn pk-btn--quiet px-2">
+              macOS &amp; PWA
+            </Link>
+          </div>
+
+          {/* 3-Column Ruled Stat Row */}
+          <div className="pt-[var(--space-6)] border-t border-rule grid grid-cols-3 max-w-lg">
+            <div className="pr-[var(--space-4)]">
+              <div className="pk-stat__value text-ink">0</div>
+              <div className="pk-stat__label">Ads or trackers</div>
+            </div>
+            <div className="px-[var(--space-4)] border-l border-rule">
+              <div className="pk-stat__value text-lapis">100%</div>
+              <div className="pk-stat__label">Offline-first</div>
+            </div>
+            <div className="pl-[var(--space-4)] border-l border-rule">
+              <div className="pk-stat__value text-ink">38+</div>
+              <div className="pk-stat__label">Verified adhkār</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Flush Cover Inlay Slabs + Interactive PrayerFlower & Tasbīḥ Panel */}
+        <div className="lg:col-span-5">
+          <div className="border-[1.5px] border-frame bg-bg-raised">
+            {/* Flush cut-stone inlay header bar inspired by Parchinkari Cover mockup */}
+            <div className="grid grid-cols-12 h-3 border-b border-frame" aria-hidden="true">
+              <div className="col-span-3 bg-lapis-tint" />
+              <div className="col-span-2 bg-malachite" />
+              <div className="col-span-3 bg-lapis" />
+              <div className="col-span-2 bg-carnelian" />
+              <div className="col-span-2 bg-inverse-bg" />
+            </div>
+
+            <div className="p-[var(--space-6)] space-y-[var(--space-5)]">
+              {/* Live Prayer Flower Status Header */}
+              <div className="flex items-start justify-between gap-3 border-b border-vein pb-3">
+                <div>
+                  <h2 className="pk-display text-[24px] leading-[1.2] font-bold text-ink m-0">
+                    Today’s five prayers
+                  </h2>
+                  <p suppressHydrationWarning className="text-[14px] text-ink-subtle mt-1 m-0">
+                    {location?.city ? `${location.city} · ` : ''}
+                    Next: {PRAYER_LABELS[next].en} — {countdownFormatted}, {nextPrayerTimeLabel}
+                  </p>
                 </div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#08A045] font-semibold bg-[#08A045]/10 px-2 py-0.5 rounded-full">
-                  Real-Time Engine
+                <span suppressHydrationWarning className="pk-badge pk-badge--next shrink-0">
+                  {PRAYER_LABELS[next].en}
                 </span>
               </div>
 
-              {/* ── Live Prayer Capsule with Real-Time Countdown Timer ── */}
-              <Link
-                href="/salah"
-                className="block rounded-xl border border-primary/25 bg-primary/5 hover:bg-primary/10 transition-all p-3.5 space-y-2 group shadow-2xs cursor-pointer"
-                title="View full Ṣalāh Schedule"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#08A045] animate-pulse" />
-                        <span suppressHydrationWarning>
-                          {current ? `Current · ${PRAYER_LABELS[current].en}` : 'Before Fajr'}
-                        </span>
-                      </span>
-                      {location && (
-                        <>
-                          <span className="text-[10px] text-muted">•</span>
-                          <span suppressHydrationWarning className="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted truncate max-w-[140px]">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />
-                            {location.city}
-                          </span>
-                        </>
-                      )}
-                    </div>
+              {/* Signature Interactive Prayer Flower */}
+              <div className="py-1 flex flex-col items-center">
+                <PrayerFlower
+                  variant="landing"
+                  prayers={flowerPrayers}
+                  onTogglePrayer={handleTogglePrayer}
+                />
+                <p className="text-[13px] text-ink-subtle text-center mt-2 m-0">
+                  Tap any petal to mark a kept prayer in carnelian.
+                </p>
+              </div>
 
-                    <p className="text-base sm:text-lg font-serif font-bold text-ink mt-0.5 group-hover:text-primary transition-colors">
-                      Next: {PRAYER_LABELS[next].en}{' '}
-                      <span className="font-arabic font-normal text-sm text-muted">
-                        ({PRAYER_LABELS[next].ar})
-                      </span>
-                    </p>
-
-                    <p suppressHydrationWarning className="text-[11px] text-muted">
-                      Scheduled at{' '}
-                      <strong className="text-ink font-semibold">
-                        {times && location
-                          ? formatTime(nextTime, location.timezone)
-                          : '—'}
-                      </strong>
-                    </p>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span suppressHydrationWarning className="font-mono text-lg sm:text-xl font-black text-primary tracking-tight tabular-nums block">
-                      {countdownFormatted}
-                    </span>
-                    <span className="block text-[10px] text-muted font-medium">
-                      until {PRAYER_LABELS[next].en}
-                    </span>
-                  </div>
+              {/* Prohibited Makrūh Alert (Carnelian 600 weight, words explain clearly) */}
+              {makrooh.isMakrooh && (
+                <div
+                  role="status"
+                  className="border border-carnelian bg-bg-panel px-3 py-2 text-[13px] font-semibold text-carnelian"
+                >
+                  Makrūh window active · wait {makrooh.minutesRemaining} min before Nafl prayer.
                 </div>
+              )}
 
-                {/* Mini 5-Prayer Timings Strip in Hero */}
-                {times && location && (
-                  <div className="pt-2 border-t border-border/60 grid grid-cols-5 gap-1 text-center">
-                    {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as PrayerName[]).map((p) => {
-                      const isCur = current === p;
-                      const isNxt = next === p;
-                      const pDate = times[p];
-                      const formatted = pDate ? formatTime(pDate, location.timezone) : '—';
-                      return (
-                        <div
-                          key={p}
-                          className={`rounded px-1 py-1 transition-all ${
-                            isCur
-                              ? 'bg-primary text-white font-bold shadow-2xs'
-                              : isNxt
-                                ? 'bg-primary/15 text-primary font-bold'
-                                : 'bg-surface border border-border/40 text-muted'
-                          }`}
-                        >
-                          <div className="text-[9px] uppercase tracking-wider font-semibold">
-                            {PRAYER_LABELS[p].en.slice(0, 3)}
-                          </div>
-                          <div suppressHydrationWarning className="font-mono text-[9px] mt-0.5 font-medium">
-                            {formatted.replace(/\s?[AP]M/, '')}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Prohibited / Makrooh Window Banner in Hero (#FF3A20) */}
-                {makrooh.isMakrooh && (
-                  <div className="pt-2 border-t border-[#FF3A20]/20 flex items-center gap-1.5 text-[11px] text-[#FF3A20] font-semibold">
-                    <AlarmClock className="h-3.5 w-3.5 animate-pulse shrink-0 text-[#FF3A20]" />
-                    <span className="truncate">
-                      Prohibited prayer window active ({makrooh.minutesRemaining}m remaining)
-                    </span>
-                  </div>
-                )}
-              </Link>
-
-              {/* Interactive Demo Tasbih Counter (Starts from 0, with Frequent Adhkar Dropdown & Custom Goal) */}
-              <div className="rounded-xl border border-border bg-canvas p-4 text-center space-y-3">
-                
-                {/* Dhikr Selector Dropdown */}
-                <div className="space-y-1.5 text-left">
-                  <label htmlFor="tasbih-dhikr-select" className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted block">
-                    Frequent Adhkār:
+              {/* Compact Interactive Tasbīḥ Bar */}
+              <div className="border-t border-vein pt-[var(--space-5)] space-y-3">
+                <div className="pk-field">
+                  <label htmlFor="tasbih-dhikr-select" className="text-[13px] font-medium text-ink-subtle">
+                    Quick tasbīḥ
                   </label>
-                  <div className="relative">
-                    <select
-                      id="tasbih-dhikr-select"
-                      value={selectedDhikrId}
-                      onChange={(e) => handleSelectDhikr(e.target.value)}
-                      className="w-full appearance-none rounded-lg border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-2xs hover:border-primary/50 focus:border-primary focus:outline-none transition cursor-pointer pr-8"
-                    >
-                      {FREQUENT_ADHKAR.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.transliteration} ({d.arabic}) — Goal {d.defaultTarget}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted" />
-                  </div>
+                  <select
+                    id="tasbih-dhikr-select"
+                    value={selectedDhikrId}
+                    onChange={(e) => handleSelectDhikr(e.target.value)}
+                    className="pk-field__input w-full text-[14px] cursor-pointer"
+                  >
+                    {FREQUENT_ADHKAR.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.transliteration} — {d.defaultTarget}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                {/* Dhikr Text Banner */}
-                <div className="py-1">
-                  <p className="font-arabic text-2xl text-ink font-semibold leading-relaxed" dir="rtl" lang="ar">
+                <div className="border border-rule bg-bg-panel p-4 text-center space-y-2">
+                  <p className="pk-ar text-[26px] leading-[1.9] text-ink m-0" dir="rtl" lang="ar" translate="no">
                     {activeDhikr.arabic}
                   </p>
-                  <p className="text-xs font-semibold text-primary mt-0.5">
-                    {activeDhikr.transliteration}
-                  </p>
-                  <p className="text-[11px] text-muted italic mt-0.5 line-clamp-1">
+                  <p className="font-display italic font-medium text-[18px] leading-[1.4] text-ink-muted m-0">
                     “{activeDhikr.meaning}”
                   </p>
                 </div>
 
-                {/* Target Counter & Custom Max Controller */}
-                <div className="flex items-center justify-between text-xs px-1 border-t border-border/60 pt-2.5">
-                  <span className="text-[11px] text-muted font-medium">
-                    Progress: <strong className="text-ink font-mono">{progressPct}%</strong>
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="text-[14px] text-ink-muted tabular-nums">
+                      <strong className="font-display text-[22px] text-ink">{count}</strong> of {maxCount}
+                    </span>
 
-                  <div className="flex items-center gap-1.5">
                     {isEditingMax ? (
-                      <form onSubmit={handleSaveCustomMax} className="inline-flex items-center gap-1">
-                        <span className="text-[11px] text-muted">Max:</span>
+                      <form onSubmit={handleSaveCustomMax} className="inline-flex items-center gap-1.5">
                         <input
                           type="number"
                           min="1"
                           max="99999"
+                          aria-label="Custom tasbīḥ goal"
                           value={customMaxInput}
                           onChange={(e) => setCustomMaxInput(e.target.value)}
-                          className="w-16 rounded border border-primary px-1.5 py-0.5 text-xs font-mono font-bold text-ink bg-surface focus:outline-none"
+                          className="w-20 border-[1.5px] border-lapis bg-bg-raised px-2 py-1 text-[13px] text-ink min-h-[36px]"
                           autoFocus
                         />
-                        <button
-                          type="submit"
-                          className="px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold cursor-pointer"
-                        >
+                        <button type="submit" className="pk-btn pk-btn--primary !min-h-[36px] !py-1 !px-3 text-[13px]">
                           Set
                         </button>
                       </form>
@@ -453,53 +393,34 @@ export default function Hero() {
                       <button
                         type="button"
                         onClick={() => setIsEditingMax(true)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-border bg-surface hover:border-primary/40 text-[11px] font-mono text-muted hover:text-ink transition cursor-pointer"
-                        title="Click to set custom target max count"
+                        className="pk-btn pk-btn--quiet !min-h-[44px] text-[13px]"
                       >
-                        <Sliders className="h-3 w-3 text-[#DDB771]" />
-                        <span>Goal: <strong className="text-ink">{maxCount}</strong></span>
+                        Change goal
                       </button>
                     )}
                   </div>
-                </div>
 
-                {/* Interactive Tapper Circle & Reset */}
-                <div className="pt-1 flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleIncrement}
-                    className={`h-20 w-20 rounded-full font-mono text-3xl font-black shadow-lg flex flex-col items-center justify-center transition-all cursor-pointer active:scale-90 select-none ${
-                      isCompleted
-                        ? 'bg-[#08A045] hover:bg-[#0B6E4F] text-white ring-4 ring-[#08A045]/25 animate-pulse'
-                        : 'bg-primary hover:bg-primary-hover text-white shadow-md'
-                    }`}
-                    title="Tap to count (acoustic click enabled)"
-                  >
-                    <span>{count}</span>
-                    <span className="text-[9px] font-sans font-normal opacity-75">
-                      {isCompleted ? 'Goal ✓' : 'TAP'}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="h-9 w-9 rounded-full border border-border bg-surface hover:bg-surface-hover text-muted hover:text-ink grid place-items-center transition cursor-pointer shadow-2xs"
-                    title="Reset counter to 0"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-center gap-2 text-[10px] text-muted">
-                  <Volume2 className="h-3 w-3 text-[#DDB771]" />
-                  <span>Tap circle to count · Zero cloud sync overhead</span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleIncrement}
+                      className="pk-btn pk-btn--primary !py-2.5 !px-5 text-[14px]"
+                    >
+                      {isCompleted ? `${count} counted, restart` : `Count (${count})`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCount(0)}
+                      disabled={count === 0}
+                      className="pk-btn pk-btn--outline !py-2.5 !px-3.5 text-[14px]"
+                    >
+                      Reset
+                    </button>
+                  </div>
                 </div>
               </div>
-
             </div>
           </div>
-
         </div>
       </div>
     </section>

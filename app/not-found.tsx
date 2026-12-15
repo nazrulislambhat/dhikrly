@@ -9,10 +9,10 @@ import {
   Clock3,
   Home,
   ArrowRight,
-  LineChart,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { load, SETTINGS_KEY } from '@/lib/storage';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 export default function NotFoundPage() {
   const [dark, setDark] = useState<boolean>(
@@ -21,6 +21,9 @@ export default function NotFoundPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
+    const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
+    save(SETTINGS_KEY, { ...existing, dark });
   }, [dark]);
 
   const quickLinks = [
@@ -58,22 +61,23 @@ export default function NotFoundPage() {
     <AppShell active="home" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto flex min-h-[75vh] w-[min(calc(100%-2rem),48rem)] flex-col items-center justify-center py-12 text-center">
         {/* Quranic Ayah of Guidance */}
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-          <span>Surah Ad-Duha · 93:7</span>
+        <div className="mb-4 pk-badge pk-badge--next">
+          <InlayFlower tone="lapis" size={14} />
+          <span>Sūrah aḍ-Ḍuḥā · 93:7</span>
         </div>
 
-        <p className="font-arabic text-2xl sm:text-3xl font-bold leading-relaxed text-emerald-900 dark:text-emerald-200">
+        <p className="pk-ar text-2xl sm:text-3xl leading-[1.9] text-ink" dir="rtl" lang="ar">
           وَوَجَدَكَ ضَالًّا فَهَدَىٰ
         </p>
-        <p className="mt-1 text-xs italic text-[var(--app-muted)]">
+        <p className="mt-1 text-xs italic text-ink-subtle">
           “And He found you lost and guided you.”
         </p>
 
         {/* 404 Headline */}
-        <h1 className="mt-6 text-4xl sm:text-5xl font-extrabold tracking-tight text-[var(--app-ink)]">
+        <h1 className="pk-display mt-6 text-4xl sm:text-5xl font-normal tracking-tight text-ink">
           Page Not Found
         </h1>
-        <p className="mt-2 max-w-md text-sm text-[var(--app-muted)]">
+        <p className="mt-2 max-w-md text-sm text-ink-muted">
           The path you are seeking does not exist or may have been relocated.
           Return to remembrance, prayer, or your Qur’an recitation.
         </p>
@@ -82,7 +86,7 @@ export default function NotFoundPage() {
         <div className="mt-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-primary-hover transition-all"
+            className="pk-btn pk-btn--primary !py-3 !px-6 text-sm"
           >
             <Home className="h-4 w-4" />
             <span>Return to Home</span>
@@ -97,19 +101,19 @@ export default function NotFoundPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group flex items-start gap-4 rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs transition-all hover:border-primary/40 hover:shadow-sm"
+                className="group flex items-start gap-4 border border-frame bg-bg-raised p-4 transition-colors hover:border-lapis no-underline"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary-light text-primary">
+                <span className="grid h-10 w-10 shrink-0 place-items-center border border-lapis bg-lapis-tint text-lapis">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-bold text-[var(--app-ink)] group-hover:text-primary transition-colors">
+                    <h2 className="text-sm font-semibold text-ink group-hover:text-lapis transition-colors">
                       {item.title}
                     </h2>
-                    <ArrowRight className="h-4 w-4 text-[var(--app-muted)] transition-transform group-hover:translate-x-1" />
+                    <ArrowRight className="h-4 w-4 text-ink-subtle transition-transform group-hover:translate-x-1" />
                   </div>
-                  <p className="mt-0.5 text-xs text-[var(--app-muted)] line-clamp-2">
+                  <p className="mt-0.5 text-xs text-ink-muted line-clamp-2">
                     {item.desc}
                   </p>
                 </div>

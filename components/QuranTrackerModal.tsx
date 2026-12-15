@@ -2,22 +2,18 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Plus,
-  Search,
-  X,
-} from 'lucide-react';
+  CheckOutlineIcon,
+  CloseOutlineIcon,
+  PlusOutlineIcon,
+  SearchOutlineIcon,
+} from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import {
   ALL_SURAHS,
   addReadingLog,
   batchSetSurahsCompleted,
   getQuranTrackerData,
   toggleSurahCompleted,
-  type SurahMeta,
 } from '@/lib/quranTracker';
 
 interface QuranTrackerModalProps {
@@ -30,7 +26,6 @@ interface QuranTrackerModalProps {
 }
 
 export default function QuranTrackerModal({
-  dark,
   isOpen,
   onClose,
   onSaved,
@@ -54,14 +49,16 @@ export default function QuranTrackerModal({
 
   useEffect(() => {
     if (isOpen) {
-      setTrackerData(getQuranTrackerData());
-      if (initialTab) setActiveTab(initialTab);
-      if (initialSurahNumber) {
-        setSelectedSurahNum(initialSurahNumber);
-        const s = ALL_SURAHS.find((surah) => surah.number === initialSurahNumber);
-        setFromAyah(1);
-        setToAyah(s ? s.numberOfAyahs : 7);
-      }
+      queueMicrotask(() => {
+        setTrackerData(getQuranTrackerData());
+        if (initialTab) setActiveTab(initialTab);
+        if (initialSurahNumber) {
+          setSelectedSurahNum(initialSurahNumber);
+          const s = ALL_SURAHS.find((surah) => surah.number === initialSurahNumber);
+          setFromAyah(1);
+          setToAyah(s ? s.numberOfAyahs : 7);
+        }
+      });
     }
   }, [isOpen, initialTab, initialSurahNumber]);
 
@@ -70,17 +67,7 @@ export default function QuranTrackerModal({
     [selectedSurahNum],
   );
 
-  const filteredSurahs = useMemo(() => {
-    const q = searchFilter.trim().toLowerCase();
-    if (!q) return ALL_SURAHS;
-    return ALL_SURAHS.filter(
-      (s) =>
-        s.number.toString() === q ||
-        s.englishName.toLowerCase().includes(q) ||
-        s.name.includes(q) ||
-        s.englishNameTranslation.toLowerCase().includes(q),
-    );
-  }, [searchFilter]);
+  const filteredSurahs = useMemo(() => ALL_SURAHS, []);
 
   const checklistSurahs = useMemo(() => {
     const q = checklistSearch.trim().toLowerCase();
@@ -140,61 +127,64 @@ export default function QuranTrackerModal({
     if (onSaved) onSaved();
   };
 
-  const modalBg = 'border-border bg-surface text-ink';
-
-  const inputBg =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary';
-
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[9990] flex items-center justify-center bg-black/55 p-3 sm:p-4"
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
-        className={`w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${modalBg}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Qur’an Reading Tracker"
+        className="pk-frame pk-frame--raised flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden bg-bg-raised text-ink shadow-overlay"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-inherit px-5 py-4 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <BookOpen className="h-5 w-5" />
-            </div>
+        <div className="flex shrink-0 items-center justify-between border-b border-line bg-bg px-5 py-4">
+          <div className="flex items-center gap-3">
+            <InlayFlower size={22} stroke="var(--lapis)" center="var(--jasper)" />
             <div>
-              <h2 className="text-base font-bold tracking-tight">Qur’an Reading Tracker</h2>
-              <p className="text-xs text-[var(--app-muted)]">
-                Track your Khatm progress & record reading sessions
+              <h2 className="font-display text-lg font-medium tracking-tight text-ink">
+                Qur’an Reading Tracker
+              </h2>
+              <p className="text-xs text-ink-3">
+                Track your Khatm progress &amp; record reading sessions
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors"
+            className="grid h-11 w-11 shrink-0 place-items-center border border-line text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
             aria-label="Close modal"
           >
-            <X className="h-4 w-4" />
+            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Mode Tabs */}
-        <div className="flex border-b border-inherit px-5 pt-2 shrink-0 gap-2">
+        <div className="flex shrink-0 gap-2 border-b border-line px-5 pt-2">
           <button
+            type="button"
             onClick={() => setActiveTab('log')}
-            className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 ${
+            className={`min-h-[40px] border-b-2 px-3 text-xs font-medium transition-colors ${
               activeTab === 'log'
-                ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'border-carnelian text-carnelian'
+                : 'border-transparent text-ink-3 hover:text-ink'
             }`}
           >
-            + Log Reading Session
+            Log Reading Session
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('checklist')}
-            className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`flex min-h-[40px] items-center gap-2 border-b-2 px-3 text-xs font-medium transition-colors ${
               activeTab === 'checklist'
-                ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'border-carnelian text-carnelian'
+                : 'border-transparent text-ink-3 hover:text-ink'
             }`}
           >
-            <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Offline Surahs Checklist</span>
-            <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
+            <span className="pk-badge pk-badge--malachite font-mono">
               {trackerData.completedSurahs.length}/114
             </span>
           </button>
@@ -202,43 +192,40 @@ export default function QuranTrackerModal({
 
         {/* Tab 1: Log Specific Reading (From Ayah to To Ayah) */}
         {activeTab === 'log' ? (
-          <form onSubmit={handleSaveLog} className="flex-1 overflow-y-auto p-5 space-y-4">
+          <form onSubmit={handleSaveLog} className="flex-1 space-y-4 overflow-y-auto p-5">
             {/* Surah Selector */}
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--app-muted)] mb-1.5">
+              <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 Select Surah
               </label>
-              <div className="relative">
-                <select
-                  value={selectedSurahNum}
-                  onChange={(e) => handleSurahChange(parseInt(e.target.value, 10))}
-                  className={`w-full appearance-none rounded-2xl border px-3.5 py-2.5 text-sm font-semibold transition-colors pr-10 ${inputBg}`}
-                >
-                  {ALL_SURAHS.map((s) => (
-                    <option key={s.number} value={s.number} className="bg-surface text-ink">
-                      {s.number}. {s.englishName} ({s.name}) — {s.numberOfAyahs} Ayahs
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-              </div>
+              <select
+                value={selectedSurahNum}
+                onChange={(e) => handleSurahChange(parseInt(e.target.value, 10))}
+                className="pk-field__input w-full text-sm font-medium"
+              >
+                {filteredSurahs.map((s) => (
+                  <option key={s.number} value={s.number} className="bg-bg-raised text-ink">
+                    {s.number}. {s.englishName} ({s.name}) — {s.numberOfAyahs} Ayahs
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Selected Surah Preview Banner */}
-            <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
+            <div className="flex items-center justify-between border border-line bg-bg p-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
                   Surah #{selectedSurah.number} · {selectedSurah.revelationType}
                 </span>
-                <h3 className="text-sm font-bold text-[var(--app-ink)] mt-0.5">
+                <h3 className="mt-0.5 font-display text-base font-medium text-ink">
                   {selectedSurah.englishName} ({selectedSurah.englishNameTranslation})
                 </h3>
               </div>
               <div className="text-right">
-                <span className="font-arabic text-xl font-bold text-emerald-700 dark:text-emerald-300 block">
+                <span className="block font-arabic text-xl text-lapis" dir="rtl" lang="ar">
                   {selectedSurah.name}
                 </span>
-                <span className="text-[11px] text-[var(--app-muted)] font-medium">
+                <span className="font-mono text-[10px] text-ink-3">
                   {selectedSurah.numberOfAyahs} Total Ayahs
                 </span>
               </div>
@@ -247,7 +234,7 @@ export default function QuranTrackerModal({
             {/* Ayah Range (From & To) */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   From Ayah
                 </label>
                 <input
@@ -259,13 +246,13 @@ export default function QuranTrackerModal({
                     const v = parseInt(e.target.value, 10) || 1;
                     setFromAyah(Math.max(1, Math.min(v, selectedSurah.numberOfAyahs)));
                   }}
-                  className={`w-full rounded-2xl border px-3.5 py-2 text-sm font-semibold ${inputBg}`}
+                  className="pk-field__input w-full font-mono text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   To Ayah
                 </label>
                 <input
@@ -277,7 +264,7 @@ export default function QuranTrackerModal({
                     const v = parseInt(e.target.value, 10) || fromAyah;
                     setToAyah(Math.max(fromAyah, Math.min(v, selectedSurah.numberOfAyahs)));
                   }}
-                  className={`w-full rounded-2xl border px-3.5 py-2 text-sm font-semibold ${inputBg}`}
+                  className="pk-field__input w-full font-mono text-sm"
                   required
                 />
               </div>
@@ -285,7 +272,9 @@ export default function QuranTrackerModal({
 
             {/* Quick Ayah Jump Buttons */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold text-[var(--app-muted)] mr-1">Quick:</span>
+              <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                Quick
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -293,37 +282,37 @@ export default function QuranTrackerModal({
                   setToAyah(selectedSurah.numberOfAyahs);
                   setIsCompletedSurah(true);
                 }}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
+                className="min-h-[36px] border border-line bg-bg px-3 text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
                 Full Surah (1–{selectedSurah.numberOfAyahs})
               </button>
               <button
                 type="button"
                 onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 9))}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
+                className="min-h-[36px] border border-line bg-bg px-3 text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
                 +10 Ayahs
               </button>
               <button
                 type="button"
                 onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 19))}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
+                className="min-h-[36px] border border-line bg-bg px-3 text-xs text-ink-2 hover:border-line-strong hover:text-ink"
               >
                 +20 Ayahs
               </button>
             </div>
 
             {/* Date & Completion Checkbox */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   Reading Date
                 </label>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className={`w-full rounded-2xl border px-3 py-2 text-xs font-semibold ${inputBg}`}
+                  className="pk-field__input w-full text-xs"
                   required
                 />
               </div>
@@ -334,11 +323,11 @@ export default function QuranTrackerModal({
                   id="markCompleteSurah"
                   checked={isCompletedSurah}
                   onChange={(e) => setIsCompletedSurah(e.target.checked)}
-                  className="h-4 w-4 rounded accent-emerald-600 cursor-pointer"
+                  className="h-4 w-4 cursor-pointer accent-[var(--lapis)]"
                 />
                 <label
                   htmlFor="markCompleteSurah"
-                  className="text-xs font-semibold text-[var(--app-ink)] cursor-pointer select-none"
+                  className="cursor-pointer select-none text-xs font-medium text-ink"
                 >
                   Mark entire Surah as completed
                 </label>
@@ -347,7 +336,7 @@ export default function QuranTrackerModal({
 
             {/* Notes (Optional) */}
             <div>
-              <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 Reflection / Session Note (Optional)
               </label>
               <input
@@ -355,7 +344,7 @@ export default function QuranTrackerModal({
                 placeholder="e.g. Read after Fajr, completed with translation"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className={`w-full rounded-2xl border px-3.5 py-2 text-xs ${inputBg}`}
+                className="pk-field__input w-full text-xs"
               />
             </div>
 
@@ -363,40 +352,40 @@ export default function QuranTrackerModal({
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 py-3 text-xs font-bold text-white shadow-md transition-all flex items-center justify-center gap-2"
+                className="pk-btn pk-btn--primary min-h-[44px] w-full gap-1.5 text-xs"
               >
-                <Plus className="h-4 w-4" />
+                <PlusOutlineIcon className="h-4 w-4" aria-hidden="true" />
                 <span>Save Reading ({toAyah - fromAyah + 1} Ayahs)</span>
               </button>
             </div>
           </form>
         ) : (
           /* Tab 2: Offline Surahs Checklist */
-          <div className="flex-1 flex flex-col overflow-hidden p-5">
+          <div className="flex flex-1 flex-col overflow-hidden p-5">
             {/* Explainer & Batch Presets */}
-            <div className="mb-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shrink-0">
+            <div className="mb-3 flex shrink-0 flex-col items-start justify-between gap-2 border border-line bg-bg p-3.5 sm:flex-row sm:items-center">
               <div className="text-xs">
-                <strong className="text-emerald-800 dark:text-emerald-300">
+                <strong className="font-medium text-lapis">
                   Read Surahs offline?
                 </strong>
-                <p className="text-[var(--app-muted)] text-[11px] mt-0.5">
-                  Check off any completed Surahs below to instantly update your Khatm progress.
+                <p className="mt-0.5 text-[11px] text-ink-3">
+                  Check off completed Surahs below to update your Khatm progress.
                 </p>
               </div>
 
               {/* Quick Batch Add */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={handleBatchCheckFirst5}
-                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  className="min-h-[36px] border border-line bg-bg-raised px-2.5 text-[11px] font-medium text-lapis hover:border-line-strong"
                 >
                   + First 5 Surahs
                 </button>
                 <button
                   type="button"
                   onClick={handleBatchCheckJuz30}
-                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                  className="min-h-[36px] border border-line bg-bg-raised px-2.5 text-[11px] font-medium text-lapis hover:border-line-strong"
                 >
                   + Juz 30 (Amma)
                 </button>
@@ -405,18 +394,21 @@ export default function QuranTrackerModal({
 
             {/* Search Input for Checklist */}
             <div className="relative mb-3 shrink-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400" />
+              <SearchOutlineIcon
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-3"
+                aria-hidden="true"
+              />
               <input
                 type="text"
-                placeholder="Search Surah by name or number (e.g. Baqarah, Yasin, 18)..."
+                placeholder="Search Surah by name or number (e.g. Baqarah, Yasin, 18)…"
                 value={checklistSearch}
                 onChange={(e) => setChecklistSearch(e.target.value)}
-                className={`w-full rounded-xl border pl-9 pr-3 py-1.5 text-xs ${inputBg}`}
+                className="pk-field__input h-10 w-full pl-9 pr-3 text-xs"
               />
             </div>
 
             {/* 114 Surahs Checklist Grid */}
-            <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid flex-1 grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
               {checklistSurahs.map((surah) => {
                 const isCompleted = trackerData.completedSurahs.includes(surah.number);
                 return (
@@ -424,32 +416,36 @@ export default function QuranTrackerModal({
                     key={surah.number}
                     type="button"
                     onClick={() => handleToggleSurah(surah.number)}
-                    className={`flex items-center justify-between p-2.5 rounded-2xl border text-left transition-all ${
+                    className={`flex min-h-[52px] items-center justify-between border px-3 py-2.5 text-left transition-colors ${
                       isCompleted
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100'
-                        : 'border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-ink)] hover:border-emerald-500/30'
+                        ? 'border-malachite/60 bg-malachite-wash text-ink'
+                        : 'border-line bg-bg text-ink hover:border-line-strong'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <div
-                        className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-extrabold ${
+                        className={`grid h-6 w-6 shrink-0 place-items-center font-mono text-[10px] ${
                           isCompleted
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-black/5 dark:bg-white/5 text-[var(--app-muted)]'
+                            ? 'bg-malachite text-on-accent'
+                            : 'border border-line bg-bg-raised text-ink-3'
                         }`}
                       >
-                        {isCompleted ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : surah.number}
+                        {isCompleted ? (
+                          <CheckOutlineIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          surah.number
+                        )}
                       </div>
                       <div className="min-w-0">
-                        <span className="block text-xs font-bold truncate">
+                        <span className="block truncate text-xs font-medium">
                           {surah.englishName}
                         </span>
-                        <span className="block text-[10px] text-[var(--app-muted)]">
+                        <span className="block font-mono text-[10px] text-ink-3">
                           {surah.numberOfAyahs} Ayahs · {surah.revelationType}
                         </span>
                       </div>
                     </div>
-                    <span className="font-arabic text-sm font-bold text-emerald-800 dark:text-emerald-300 ml-2 shrink-0">
+                    <span className="ml-2 shrink-0 font-arabic text-sm text-lapis" dir="rtl" lang="ar">
                       {surah.name}
                     </span>
                   </button>
@@ -457,14 +453,14 @@ export default function QuranTrackerModal({
               })}
             </div>
 
-            <div className="pt-3 border-t border-inherit flex items-center justify-between shrink-0">
-              <span className="text-xs font-semibold text-[var(--app-muted)]">
+            <div className="flex shrink-0 items-center justify-between border-t border-line pt-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">
                 Completed: {trackerData.completedSurahs.length} of 114 Surahs
               </span>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white transition-colors"
+                className="pk-btn pk-btn--primary min-h-[40px] px-4 text-xs"
               >
                 Done
               </button>

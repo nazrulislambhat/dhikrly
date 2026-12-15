@@ -3,45 +3,20 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  AlertCircle,
   ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Clock3,
-  Cloud,
-  Code,
   Coffee,
-  Coins,
-  Compass,
   Cpu,
-  Crown,
-  Database,
   ExternalLink,
-  Flame,
   Globe,
-  HardDrive,
-  Headphones,
-  HeartHandshake,
-  Key,
-  Laptop,
   Layers,
-  LineChart,
-  Lock,
-  MapPin,
-  Mic,
   Monitor,
-  Radio,
-  Scale,
   Server,
   ShieldCheck,
-  Smartphone,
   Heart,
-  Terminal,
   Volume2,
-  Wifi,
-  Zap,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface TechItem {
@@ -239,6 +214,7 @@ export default function TechStackPage() {
   /* ── Dark mode persistence & HTML class toggle ── */
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
       dark: false,
       sound: true,
@@ -252,33 +228,30 @@ export default function TechStackPage() {
   });
 
   return (
-    <div className="min-h-dvh text-[var(--app-ink)]">
+    <div className="min-h-dvh bg-bg-page text-ink">
       <AppShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-10">
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-amber-500/5 to-transparent p-6 sm:p-10 text-center sm:text-left">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
+          <header className="pk-frame pk-frame--raised p-6 sm:p-10 text-center sm:text-left">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  <Terminal className="h-4 w-4" />
-                  <span>ARCHITECTURE, TECH STACK & APIS</span>
+                <div className="pk-badge pk-badge--next mx-auto sm:mx-0">
+                  <InlayFlower tone="lapis" size={14} />
+                  <span className="uppercase tracking-wider">Architecture, Tech Stack &amp; APIs</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif">
-                  Under the Hood <span className="text-emerald-700 dark:text-emerald-400 font-sans">of Dhikrly</span>
+                <h1 className="pk-display text-3xl sm:text-5xl font-normal tracking-tight text-ink">
+                  Under the Hood <span className="text-lapis">of Dhikrly</span>
                 </h1>
 
-                <p className="text-sm sm:text-base text-[var(--app-muted)] leading-relaxed">
+                <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
                   A transparent technical guide to every open-source library, astronomical solar engine, audio DSP pipeline, and external API powering Dhikrly.
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
                   <Link
                     href="/pipeline"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 px-5 py-3 text-xs font-black text-white shadow-lg shadow-emerald-900/15 hover:brightness-110 active:scale-95 transition-all no-underline"
+                    className="pk-btn pk-btn--primary !py-2.5 !px-5 text-xs"
                   >
                     <Layers className="h-4 w-4" />
                     <span>View Engineering Pipeline</span>
@@ -289,48 +262,48 @@ export default function TechStackPage() {
                     href="https://buymeacoffee.com/nazrulislambhat"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-[#FFDD00]/25 px-5 py-3 text-xs font-bold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200 hover:bg-[#FFDD00]/40 transition-colors shadow-xs no-underline"
+                    className="pk-btn pk-btn--outline !py-2.5 !px-5 text-xs"
                   >
-                    <Coffee className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    <Coffee className="h-4 w-4 text-jasper" />
                     <span>Support Open-Source Khidmah</span>
                   </a>
                 </div>
               </div>
 
               {/* Architecture Quick Facts */}
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-sm text-center sm:text-right shrink-0 min-w-[240px] space-y-2">
-                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="border border-frame bg-bg-panel p-5 text-center sm:text-right shrink-0 min-w-[240px] space-y-2">
+                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-semibold text-lapis">
                   <Cpu className="h-4 w-4" />
                   <span>Technical Principles</span>
                 </div>
-                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">Zero Tracking</p>
-                <p className="text-xs text-[var(--app-muted)]">No analytics cookies · No ad SDKs</p>
-                <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
-                  Total Static Routes: <strong className="text-[var(--app-ink)]">33 Pages</strong>
+                <p className="pk-display text-2xl font-normal text-lapis">Zero Tracking</p>
+                <p className="text-xs text-ink-muted">No analytics cookies · No ad SDKs</p>
+                <div className="pt-2 border-t border-vein text-[11px] text-ink-muted">
+                  Total Static Routes: <strong className="text-ink">33 Pages</strong>
                 </div>
               </div>
             </div>
           </header>
 
           {/* Privacy & Security Manifesto */}
-          <section className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-7 relative overflow-hidden">
+          <section className="border-l-2 border-lapis bg-bg-panel p-6 sm:p-7">
             <div className="flex flex-col sm:flex-row items-start gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-md">
+              <span className="grid h-12 w-12 shrink-0 place-items-center bg-lapis text-on-lapis">
                 <ShieldCheck className="h-6 w-6" />
               </span>
               <div className="space-y-1.5 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    Our Privacy & Security Architecture
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-lapis">
+                    Our Privacy &amp; Security Architecture
                   </span>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                  <span className="border border-malachite bg-bg-raised px-2.5 py-0.5 text-[10px] font-semibold text-malachite">
                     Ethical Engineering
                   </span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-[var(--app-ink)]">
+                <h2 className="pk-display text-lg sm:text-xl font-normal text-ink">
                   Zero Third-Party Trackers. 100% Offline Capable. Client-Side Cryptography.
                 </h2>
-                <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
                   Unlike commercial apps that sell your location data or inject telemetry trackers, Dhikrly contains zero Facebook Pixels, zero Google Analytics tags, and zero third-party advertising scripts. Prayer calculations, missed prayer tracking, and dhikr counts happen entirely on your local device.
                 </p>
               </div>
@@ -339,47 +312,47 @@ export default function TechStackPage() {
 
           {/* Architecture Layer Overview */}
           <section className="space-y-4" aria-labelledby="architecture-layers-title">
-            <h2 id="architecture-layers-title" className="text-2xl font-black tracking-tight">
+            <h2 id="architecture-layers-title" className="pk-display text-2xl font-normal tracking-tight text-ink">
               System Architecture Layers
             </h2>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="border border-frame bg-bg-raised p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-lapis">
                   <Monitor className="h-4 w-4" />
-                  <span>Layer 1: Frontend & PWA</span>
+                  <span>Layer 1: Frontend &amp; PWA</span>
                 </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Next.js 16 + React 19 App Router with Turbopack, Tailwind CSS design system, and Service Worker offline caching.
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Next.js 16 + React 19 App Router with Turbopack, Parchinkari stone design tokens, and Service Worker offline caching.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
+              <div className="border border-frame bg-bg-raised p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <Volume2 className="h-4 w-4" />
-                  <span>Layer 2: Audio & Media DSP</span>
+                  <span>Layer 2: Audio &amp; Media DSP</span>
                 </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Web Audio API multi-bus DSP mixer with gain nodes, lossless Haramayn ambient soundscapes, and W3C MediaSession controls.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F]">
+              <div className="border border-frame bg-bg-raised p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-malachite">
                   <Globe className="h-4 w-4" />
                   <span>Layer 3: External APIs</span>
                 </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Quran.com API v4, EveryAyah CDN, Adhan.js astronomical math, OpenStreetMap Nominatim & Overpass QL spatial queries.
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Quran.com API v4, EveryAyah CDN, Adhan.js astronomical math, OpenStreetMap Nominatim &amp; Overpass QL spatial queries.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
+              <div className="border border-frame bg-bg-raised p-5 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-carnelian">
                   <Server className="h-4 w-4" />
-                  <span>Layer 4: Cloud & Sync</span>
+                  <span>Layer 4: Cloud &amp; Sync</span>
                 </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Supabase PostgreSQL with Row Level Security (RLS), Web Push VAPID alerts, and planned dedicated Go/Rust microservices.
                 </p>
               </div>
@@ -390,16 +363,16 @@ export default function TechStackPage() {
           <section className="space-y-6" aria-labelledby="catalog-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 id="catalog-title" className="text-2xl font-black tracking-tight">
-                  Detailed Technologies & APIs Directory
+                <h2 id="catalog-title" className="pk-display text-2xl font-normal tracking-tight text-ink">
+                  Detailed Technologies &amp; APIs Directory
                 </h2>
-                <p className="text-xs text-[var(--app-muted)] mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Filter by category to inspect exact versions, roles, and technical specifications.
                 </p>
               </div>
 
               {/* Filter Tabs */}
-              <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] text-xs font-bold">
+              <div className="flex flex-wrap gap-1.5 p-1 border border-frame bg-bg-raised text-xs font-semibold">
                 {[
                   { id: 'all', label: 'All Technologies' },
                   { id: 'core', label: 'Core Frontend' },
@@ -412,10 +385,10 @@ export default function TechStackPage() {
                     key={t.id}
                     type="button"
                     onClick={() => setFilter(t.id)}
-                    className={`rounded-xl px-3 py-1.5 transition-colors ${
+                    className={`px-3 py-1.5 transition-colors cursor-pointer ${
                       filter === t.id
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'bg-lapis text-on-lapis'
+                        : 'text-ink-muted hover:text-ink'
                     }`}
                   >
                     {t.label}
@@ -428,29 +401,29 @@ export default function TechStackPage() {
               {filteredItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-xs hover:border-emerald-500/40 transition-all space-y-4"
+                  className="flex flex-col justify-between border border-frame bg-bg-raised p-5 hover:border-lapis transition-colors space-y-4"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                      <span className="border border-lapis bg-lapis-tint px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-lapis">
                         {item.badge}
                       </span>
-                      <span className="text-[10px] text-[var(--app-muted)] font-mono">
+                      <span className="text-[10px] text-ink-subtle font-mono">
                         {item.role}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-[var(--app-ink)]">
+                    <h3 className="text-base font-semibold text-ink">
                       {item.name}
                     </h3>
 
-                    <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                    <p className="text-xs text-ink-muted leading-relaxed">
                       {item.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[var(--app-line)] flex items-center justify-between text-[11px]">
-                    <span className="font-mono text-[10px] text-[var(--app-muted)] truncate max-w-[200px]">
+                  <div className="pt-3 border-t border-vein flex items-center justify-between text-[11px]">
+                    <span className="font-mono text-[10px] text-ink-subtle truncate max-w-[200px]">
                       {item.specs}
                     </span>
                     {item.link && (
@@ -458,7 +431,7 @@ export default function TechStackPage() {
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
+                        className="inline-flex items-center gap-1 font-semibold text-lapis hover:underline shrink-0"
                       >
                         <span>Docs</span>
                         <ExternalLink className="h-3 w-3" />
@@ -471,65 +444,65 @@ export default function TechStackPage() {
           </section>
 
           {/* Planned Separate Backend Architecture Diagram Box */}
-          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-6 sm:p-8 space-y-6">
+          <section className="pk-frame p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+              <span className="grid h-10 w-10 shrink-0 place-items-center border border-jasper bg-bg-panel text-jasper">
                 <Server className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 className="pk-display text-xl sm:text-2xl font-normal tracking-tight text-ink">
                   Planned Dedicated Backend Architecture (Go / Rust)
                 </h2>
-                <p className="text-xs text-[var(--app-muted)]">
+                <p className="text-xs text-ink-muted">
                   Technical specification for scaling Dhikrly across native mobile apps and heavy AI inference.
                 </p>
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <div className="border border-rule bg-bg-raised p-4 space-y-2">
+                <h3 className="font-semibold text-xs uppercase tracking-wider text-ink">
                   1. High-Performance API Gateway
                 </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Written in Go or Rust with gRPC and HTTP/3. Eliminates cold-start serverless overhead, manages connection pools, and routes requests to specialized workers.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+              <div className="border border-rule bg-bg-raised p-4 space-y-2">
+                <h3 className="font-semibold text-xs uppercase tracking-wider text-lapis">
                   2. Whisper AI GPU Speech Cluster
                 </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Dedicated inference pods running ONNX-optimized Whisper v3 models. Audio streams are analyzed in real-time for Quran memorization (Hifdh) and destroyed immediately without storage.
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Dedicated inference pods running ONNX-optimized Whisper v3 models. Audio streams are analyzed in real-time for Qur’an memorization (Hifdh) and destroyed immediately without storage.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B6E4F]">
-                  3. Realtime WebSockets & Presence
+              <div className="border border-rule bg-bg-raised p-4 space-y-2">
+                <h3 className="font-semibold text-xs uppercase tracking-wider text-malachite">
+                  3. Realtime WebSockets &amp; Presence
                 </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Lightweight WebSocket cluster for Family & Halāqah Khatmah circles, allowing real-time shared reading progress and communal Ramadan milestones.
+                <p className="text-xs text-ink-muted leading-relaxed">
+                  Lightweight WebSocket cluster for Family &amp; Halāqah Khatmah circles, allowing real-time shared reading progress and communal Ramadan milestones.
                 </p>
               </div>
             </div>
           </section>
 
           {/* Navigation Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border border-frame bg-bg-raised p-5">
             <div className="flex items-center gap-3">
-              <Heart className="h-5 w-5 text-emerald-600" />
+              <Heart className="h-5 w-5 text-carnelian" />
               <div>
-                <p className="text-xs font-bold">Have an API suggestion or security feedback?</p>
-                <p className="text-[11px] text-[var(--app-muted)]">We welcome contributions and corrections from the community.</p>
+                <p className="text-xs font-semibold text-ink">Have an API suggestion or security feedback?</p>
+                <p className="text-[11px] text-ink-muted">We welcome contributions and corrections from the community.</p>
               </div>
             </div>
 
             <div className="flex items-center gap-3">
               <Link
                 href="/pipeline"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 no-underline"
+                className="pk-btn pk-btn--primary !py-2.5 !px-4 text-xs"
               >
                 <span>View Engineering Pipeline</span>
                 <ArrowRight className="h-3.5 w-3.5" />

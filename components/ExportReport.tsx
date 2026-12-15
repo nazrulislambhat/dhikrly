@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, STORAGE_KEY, STREAK_KEY } from '@/lib/storage';
 import { getTodayKey, formatDateLabel } from '@/lib/dates';
 import type { Dua, Streak } from '@/types';
@@ -13,7 +15,7 @@ interface ExportReportProps {
 
 type ReportRange = 'weekly' | 'monthly';
 
-export default function ExportReport({ dark, duas, onClose }: ExportReportProps) {
+export default function ExportReport({ duas, onClose }: ExportReportProps) {
   const [range, setRange] = useState<ReportRange>('weekly');
   const [generating, setGenerating] = useState(false);
 
@@ -178,63 +180,58 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
     }, 300);
   };
 
-  const overlay = dark
-    ? 'bg-[#0c1a2e]/80 backdrop-blur-sm'
-    : 'bg-stone-900/40 backdrop-blur-sm';
-  const panel = dark
-    ? 'bg-[#111f33] border-white/10'
-    : 'bg-white border-stone-200';
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${overlay}`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl ${panel}`}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2
-            className={`font-serif text-lg font-semibold ${
-              dark ? 'text-stone-100' : 'text-stone-800'
-            }`}
-          >
-            Export Progress Report
-          </h2>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="export-report-title"
+        className="pk-frame pk-frame--raised w-full max-w-sm bg-bg-raised p-6 text-ink shadow-overlay"
+      >
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-line pb-4">
+          <div className="flex items-center gap-2.5">
+            <InlayFlower size={20} stroke="var(--lapis)" center="var(--jasper)" />
+            <h2
+              id="export-report-title"
+              className="font-display text-lg font-medium text-ink"
+            >
+              Export Progress Report
+            </h2>
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${
-              dark
-                ? 'text-stone-500 hover:bg-white/5 hover:text-stone-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600'
-            }`}
+            aria-label="Close export dialog"
+            className="grid h-11 w-11 shrink-0 place-items-center border border-line text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
           >
-            ✕
+            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <p
-          className={`mb-4 text-[12px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}
-        >
+        <p className="mb-4 text-xs leading-relaxed text-ink-3">
           Generate a printable PDF report with your completion stats, day-by-day
-          breakdown, and per-du'ā rates.
+          breakdown, and per-du’ā rates.
         </p>
 
         <div className="mb-6 grid grid-cols-2 gap-2">
           {(['weekly', 'monthly'] as ReportRange[]).map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`rounded-xl border py-3 text-[13px] font-medium transition-all ${
+              className={`min-h-[44px] border px-3 py-3 text-center text-xs font-medium transition-colors ${
                 range === r
-                  ? dark
-                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                    : 'border-amber-400/50 bg-amber-50 text-amber-700'
-                  : dark
-                    ? 'border-white/[0.07] text-stone-500 hover:text-stone-300'
-                    : 'border-stone-200 text-stone-400 hover:text-stone-600'
+                  ? 'border-lapis bg-lapis-wash text-lapis'
+                  : 'border-line bg-bg text-ink-2 hover:border-line-strong hover:text-ink'
               }`}
             >
-              <div className="text-lg">{r === 'weekly' ? '📅' : '📆'}</div>
-              <div className="mt-1">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                {r === 'weekly' ? '7 Days' : '30 Days'}
+              </div>
+              <div className="mt-1 font-medium">
                 {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
               </div>
             </button>
@@ -243,35 +240,24 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={onClose}
-            className={`flex-1 rounded-xl border py-2.5 text-sm transition-all ${
-              dark
-                ? 'border-white/10 text-stone-400 hover:text-stone-200'
-                : 'border-stone-200 text-stone-500 hover:text-stone-700'
-            }`}
+            className="pk-btn min-h-[44px] flex-1"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={generateReport}
             disabled={generating}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-              generating
-                ? 'cursor-wait opacity-70 ' +
-                  (dark
-                    ? 'bg-amber-400/10 text-amber-400/50'
-                    : 'bg-amber-200 text-amber-600')
-                : dark
-                  ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                  : 'bg-amber-500 text-white hover:bg-amber-600'
-            }`}
+            className="pk-btn pk-btn--primary min-h-[44px] flex-1 disabled:cursor-wait disabled:opacity-70"
           >
-            {generating ? 'Generating…' : '↓ Export PDF'}
+            {generating ? 'Generating…' : 'Export PDF'}
           </button>
         </div>
 
-        <p className={`mt-3 text-[10px] ${dark ? 'text-stone-700' : 'text-stone-400'}`}>
-          Opens in a new tab. Use your browser's Save as PDF option.
+        <p className="mt-3 text-[11px] text-ink-3">
+          Opens in a new tab. Use your browser’s Save as PDF option.
         </p>
       </div>
     </div>

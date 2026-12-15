@@ -6,9 +6,9 @@ export default function MasjidsLoading() {
       <PageHeaderSkeleton />
 
       {/* Map / Search Skeleton */}
-      <div className="mb-6 rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6">
-        <Skeleton className="h-11 w-full rounded-2xl mb-4" />
-        <Skeleton className="h-64 w-full rounded-2xl" />
+      <div className="mb-6 border border-frame bg-bg-raised p-6">
+        <Skeleton className="h-11 w-full mb-4" />
+        <Skeleton className="h-64 w-full" />
       </div>
 
       {/* Masjid Cards Skeleton */}
@@ -16,13 +16,13 @@ export default function MasjidsLoading() {
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="flex items-center justify-between rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4"
+            className="flex items-center justify-between border border-rule bg-bg-raised p-4"
           >
             <div className="space-y-1.5">
-              <Skeleton className="h-5 w-48 rounded-md" />
-              <Skeleton className="h-3.5 w-64 rounded-sm" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-3.5 w-64" />
             </div>
-            <Skeleton className="h-9 w-24 rounded-xl" />
+            <Skeleton className="h-9 w-24" />
           </div>
         ))}
       </div>

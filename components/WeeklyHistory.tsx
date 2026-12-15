@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { load, STORAGE_KEY } from '@/lib/storage';
 import { getTodayKey } from '@/lib/dates';
 import type { HistoryDay } from '@/types';
-import { Calendar, Flame } from 'lucide-react';
 
 interface WeeklyHistoryProps {
   dark: boolean;
@@ -13,13 +12,12 @@ interface WeeklyHistoryProps {
 }
 
 export default function WeeklyHistory({
-  dark,
   total,
   streakBest,
 }: WeeklyHistoryProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const today = getTodayKey();
@@ -50,23 +48,17 @@ export default function WeeklyHistory({
 
   return (
     <div
-      className={`rounded-2xl border p-4.5 transition-all duration-200 ${
-        dark
-          ? 'border-white/[0.08] bg-[#111e1a]/90 backdrop-blur-md'
-          : 'border-stone-200/90 bg-white shadow-xs'
-      }`}
+      className="pk-frame bg-bg-raised p-4.5"
       suppressHydrationWarning
     >
-      <div className="flex items-center justify-between gap-2 mb-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--app-ink)]">
-          <Calendar className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+      <div className="mb-3.5 flex items-center justify-between gap-2">
+        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
           <span>Weekly Consistency</span>
         </div>
         <div
           suppressHydrationWarning
-          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 bg-amber-500/10"
+          className="pk-badge pk-badge--carnelian"
         >
-          <Flame className="h-3 w-3" />
           <span>Best: {mounted ? streakBest : 0}d</span>
         </div>
       </div>
@@ -79,37 +71,33 @@ export default function WeeklyHistory({
             title={`${h.label}: ${h.pct}% completed`}
           >
             {/* Tooltip on hover */}
-            <div className="absolute -top-7 hidden group-hover:flex items-center justify-center rounded-md bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-1.5 py-0.5 text-[9px] font-bold shadow-md z-10 whitespace-nowrap">
+            <div className="absolute -top-7 z-10 hidden whitespace-nowrap border border-line-strong bg-bg-raised px-1.5 py-0.5 font-mono text-[10px] text-ink shadow-overlay group-hover:flex">
               {h.pct}%
             </div>
 
             {/* Bar track and fill */}
             <div
-              className={`w-full rounded-full overflow-hidden transition-all duration-300 relative ${
-                dark ? 'bg-white/[0.06]' : 'bg-black/[0.05]'
-              }`}
+              className="relative w-full overflow-hidden border border-line bg-bg-sunken"
               style={{ height: '42px' }}
             >
               <div
-                className={`w-full absolute bottom-0 rounded-full transition-all duration-500 ${
+                className={`absolute bottom-0 w-full transition-all duration-500 ${
                   h.pct === 100
-                    ? 'bg-gradient-to-t from-emerald-600 to-emerald-400'
+                    ? 'bg-malachite'
                     : h.pct > 0
-                      ? 'bg-gradient-to-t from-amber-600 to-amber-400'
+                      ? 'bg-carnelian'
                       : 'bg-transparent'
                 }`}
-                style={{ height: `${Math.max(h.pct > 0 ? 6 : 0, (h.pct / 100) * 42)}px` }}
+                style={{ height: `${Math.max(h.pct > 0 ? 4 : 0, (h.pct / 100) * 42)}px` }}
               />
             </div>
 
             {/* Day Label */}
             <span
-              className={`text-[10px] font-semibold tracking-tight transition-colors ${
+              className={`font-mono text-[10px] tracking-tight transition-colors ${
                 h.isToday
-                  ? 'text-emerald-700 dark:text-emerald-400 font-bold'
-                  : dark
-                    ? 'text-stone-400'
-                    : 'text-stone-500'
+                  ? 'font-medium text-carnelian'
+                  : 'text-ink-3'
               }`}
             >
               {h.isToday ? 'Today' : h.label}

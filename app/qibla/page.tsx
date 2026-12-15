@@ -1,18 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import {
-  Compass as CompassIcon,
-  HelpCircle,
-  Info,
-  LocateFixed,
-  MapPin,
-  RefreshCw,
-  RotateCw,
-  Sun,
-  Vibrate,
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { VineDivider } from '@/components/parchinkari/VineDivider';
 import AppShell from '@/components/AppShell';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
@@ -21,27 +11,21 @@ import {
   calculateDistanceToKaaba,
   calculateQiblaBearing,
   getCompassDirection,
-  KAABA_COORDINATES,
   POPULAR_CITIES,
   type CityPreset,
 } from '@/lib/qibla';
 import { playCheck } from '@/lib/sounds';
 
 export default function QiblaPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, setDark] = useState<boolean>(false);
+  const [darkHydrated, setDarkHydrated] = useState<boolean>(false);
 
-  const [location, setLocation] = useState<SalahLocation>(() => {
-    const saved = getSalahSettings().location;
-    if (saved) return saved;
-    return {
-      lat: 51.5074,
-      lng: -0.1278,
-      city: 'London',
-      country: 'UK',
-      timezone: 'Europe/London',
-    };
+  const [location, setLocation] = useState<SalahLocation>({
+    lat: 51.5074,
+    lng: -0.1278,
+    city: 'London',
+    country: 'UK',
+    timezone: 'Europe/London',
   });
 
   const [heading, setHeading] = useState<number>(0); // Current device direction (0-360)
@@ -51,6 +35,8 @@ export default function QiblaPage() {
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
   const [showCalibrationHelp, setShowCalibrationHelp] = useState<boolean>(false);
   const [isAligned, setIsAligned] = useState<boolean>(false);
+  void showCalibrationHelp;
+  void setShowCalibrationHelp;
 
   const targetHeadingRef = useRef<number>(0);
   const currentContinuousHeadingRef = useRef<number>(0);
@@ -58,8 +44,22 @@ export default function QiblaPage() {
   const needleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
+    const savedLoc = getSalahSettings().location;
+    queueMicrotask(() => {
+      setDark(savedDark);
+      if (savedLoc) setLocation(savedLoc);
+      setDarkHydrated(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!darkHydrated) return;
     document.documentElement.classList.toggle('dark', dark);
-  }, [dark]);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
+    const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
+    save(SETTINGS_KEY, { ...existing, dark });
+  }, [dark, darkHydrated]);
 
   // Qibla bearing from user's current location to Kaaba
   const qiblaBearing = useMemo(() => {
@@ -101,14 +101,13 @@ export default function QiblaPage() {
 
   // Setup DeviceOrientation listener (single source to prevent double-event conflicts)
   useEffect(() => {
-    // Check if iOS DeviceOrientation permissions are required
     if (
       typeof window !== 'undefined' &&
       'DeviceOrientationEvent' in window &&
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       typeof (DeviceOrientationEvent as any).requestPermission === 'function'
     ) {
-      setPermissionRequired(true);
+      queueMicrotask(() => setPermissionRequired(true));
     }
 
     let absoluteActive = false;
@@ -260,24 +259,25 @@ export default function QiblaPage() {
     saveSalahSettings({ ...s, location: newLoc });
   };
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-sm`;
-  const muted = dark ? 'text-stone-400' : 'text-stone-500';
+  const cardClass = 'pk-frame bg-bg-raised';
 
   return (
     <AppShell active="qibla" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),1200px)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col justify-between gap-4 border-b border-line pb-5 md:flex-row md:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <CompassIcon className="h-3.5 w-3.5" />
-              <span>HIGH-PRECISION QIBLA COMPASS</span>
+            <div className="flex items-center gap-2.5">
+              <InlayFlower tone="lapis" size={20} />
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
+                High-Precision Qibla Compass
+              </span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+            <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
               Qibla Direction
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Turn your face toward the Sacred Mosque (Al-Masjid Al-Haram) from anywhere on earth using spherical trigonometry and magnetometer sensors.
+            <p className="mt-1.5 max-w-xl text-sm text-ink-3">
+              Face the Sacred Mosque (Al-Masjid Al-Ḥarām) from anywhere on earth using spherical trigonometry and device orientation sensors.
             </p>
           </div>
 
@@ -286,9 +286,8 @@ export default function QiblaPage() {
               type="button"
               onClick={detectLocation}
               disabled={gpsLoading}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-emerald-500/10 transition-colors"
+              className="pk-btn pk-btn--primary min-h-[44px] px-4 text-xs disabled:opacity-60"
             >
-              <LocateFixed className={`h-4 w-4 text-emerald-700 dark:text-emerald-300 ${gpsLoading ? 'animate-spin' : ''}`} />
               <span>{gpsLoading ? 'Locating…' : 'Use GPS Location'}</span>
             </button>
           </div>
@@ -296,17 +295,17 @@ export default function QiblaPage() {
 
         {/* Permission Request for iOS Safari */}
         {permissionRequired && (
-          <div className="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="mb-6 flex flex-col items-center justify-between gap-3 border border-lapis bg-lapis-wash p-4 sm:flex-row">
             <div className="text-xs">
-              <strong className="text-emerald-900 dark:text-emerald-200">Enable Compass Motion Sensors</strong>
-              <p className="text-[var(--app-muted)] mt-0.5">
-                iOS requires permission to access your device’s magnetometer for live compass needle orientation.
+              <strong className="font-medium text-ink">Enable Compass Motion Sensors</strong>
+              <p className="mt-0.5 text-ink-3">
+                iOS requires permission to access your device’s magnetometer for live compass orientation.
               </p>
             </div>
             <button
               type="button"
               onClick={requestIosSensor}
-              className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950 shrink-0"
+              className="pk-btn pk-btn--primary min-h-[44px] shrink-0 px-4 text-xs"
             >
               Grant Sensor Access
             </button>
@@ -314,50 +313,49 @@ export default function QiblaPage() {
         )}
 
         {/* Main Compass Rose Display */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8 items-center">
+        <div className="mb-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Compass Visualizer Column (7 cols) */}
           <section
-            className={`${cardClass} lg:col-span-7 p-6 sm:p-10 flex flex-col items-center justify-center relative overflow-hidden ${
-              isAligned ? 'ring-4 ring-emerald-500/40 bg-emerald-500/5' : ''
+            className={`${cardClass} pk-frame--raised relative flex flex-col items-center justify-center overflow-hidden p-6 sm:p-10 lg:col-span-7 ${
+              isAligned ? 'border-malachite' : ''
             }`}
           >
             {/* Alignment status banner */}
             <div className="mb-6 flex items-center justify-center">
               {isAligned ? (
-                <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-extrabold text-white shadow-lg animate-pulse">
-                  <span>✓ You are facing the Holy Ka’bah!</span>
+                <div className="border border-malachite bg-malachite px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-on-accent">
+                  Facing the Holy Ka’bah
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--app-line)] bg-black/5 dark:bg-white/5 px-4 py-1 text-xs font-bold text-[var(--app-muted)]">
-                  <span>Rotate your device until the needle turns emerald</span>
+                <div className="border border-line bg-bg px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3">
+                  Align needle toward the Ka’bah
                 </div>
               )}
             </div>
 
-            {/* Luxury Brass / Emerald Compass Rose */}
-            <div className="relative my-4 grid h-80 w-80 sm:h-96 sm:w-96 place-items-center select-none">
-              {/* Outer Outer Decorative Ring */}
-              <div className="absolute inset-0 rounded-full border-4 border-stone-200 dark:border-stone-800 shadow-2xl" />
-              <div className="absolute inset-3 rounded-full border border-dashed border-emerald-500/30" />
+            {/* Marble & Inlay Compass Rose */}
+            <div className="relative my-4 grid h-80 w-80 select-none place-items-center sm:h-96 sm:w-96">
+              {/* Outer Rings */}
+              <div className="absolute inset-0 rounded-full border-2 border-line-strong bg-bg" />
+              <div className="absolute inset-3 rounded-full border border-dashed border-line" />
 
-              {/* Rotating Compass Dial with Degree Markings & Cardinals */}
+              {/* Rotating Compass Dial with Cardinals */}
               <div
                 ref={dialRef}
-                className="absolute inset-6 rounded-full will-change-transform flex items-center justify-center"
+                className="will-change-transform absolute inset-6 flex items-center justify-center rounded-full"
                 style={{ transform: `rotate(${-currentHeading}deg)` }}
               >
-                {/* Cardinal Directions */}
-                <span className="absolute top-2 text-xs font-extrabold text-red-500">
-                  N <span className="text-[9px] font-arabic">(شمال)</span>
+                <span className="absolute top-2 font-mono text-xs font-medium text-carnelian">
+                  N <span className="font-arabic text-[10px]">(شمال)</span>
                 </span>
-                <span className="absolute bottom-2 text-xs font-bold text-[var(--app-muted)]">
-                  S <span className="text-[9px] font-arabic">(جنوب)</span>
+                <span className="absolute bottom-2 font-mono text-xs text-ink-3">
+                  S <span className="font-arabic text-[10px]">(جنوب)</span>
                 </span>
-                <span className="absolute right-2 text-xs font-bold text-[var(--app-muted)]">
-                  E <span className="text-[9px] font-arabic">(شرق)</span>
+                <span className="absolute right-2 font-mono text-xs text-ink-3">
+                  E <span className="font-arabic text-[10px]">(شرق)</span>
                 </span>
-                <span className="absolute left-2 text-xs font-bold text-[var(--app-muted)]">
-                  W <span className="text-[9px] font-arabic">(غرب)</span>
+                <span className="absolute left-2 font-mono text-xs text-ink-3">
+                  W <span className="font-arabic text-[10px]">(غرب)</span>
                 </span>
 
                 {/* Kaaba Target Marker on the Dial */}
@@ -365,15 +363,14 @@ export default function QiblaPage() {
                   className="absolute inset-0 flex items-start justify-center"
                   style={{ transform: `rotate(${qiblaBearing}deg)` }}
                 >
-                  <div className="flex flex-col items-center -mt-3.5">
-                    {/* Ka'bah Icon */}
+                  <div className="-mt-3.5 flex flex-col items-center">
                     <div
-                      className="grid h-8 w-8 place-items-center rounded-lg bg-stone-900 border-2 border-amber-400 text-[11px] shadow-lg"
-                      title="Holy Ka'bah"
+                      className="grid h-8 w-8 place-items-center border border-jasper bg-ink"
+                      title="Holy Ka’bah"
                     >
-                      <span className="text-amber-300 font-extrabold">🕋</span>
+                      <span className="h-2.5 w-5 border-t-2 border-jasper" />
                     </div>
-                    <span className="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-[var(--app-surface)] px-1 rounded shadow-xs mt-0.5">
+                    <span className="mt-1 border border-line bg-bg-raised px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-lapis">
                       Qibla
                     </span>
                   </div>
@@ -383,106 +380,110 @@ export default function QiblaPage() {
               {/* Central Needle pointing to Kaaba relative to device heading */}
               <div
                 ref={needleRef}
-                className="relative z-20 flex h-64 w-8 items-center justify-center will-change-transform"
+                className="will-change-transform relative z-20 flex h-64 w-8 items-center justify-center"
                 style={{ transform: `rotate(${qiblaRelativeAngle}deg)` }}
               >
-                {/* Top Arrow: Points to Qibla */}
+                {/* Top Arrow */}
                 <div
-                  className={`w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-b-[90px] drop-shadow-md transition-colors ${
-                    isAligned
-                      ? 'border-b-emerald-500'
-                      : 'border-b-emerald-800 dark:border-b-emerald-400'
+                  className={`h-0 w-0 border-b-[90px] border-l-[12px] border-r-[12px] border-l-transparent border-r-transparent transition-colors ${
+                    isAligned ? 'border-b-malachite' : 'border-b-lapis'
                   }`}
                 />
                 {/* Center Pivot Gem */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-7 w-7 rounded-full border-2 border-white bg-amber-400 shadow-md grid place-items-center">
-                  <div className="h-2 w-2 rounded-full bg-emerald-950" />
+                <div className="absolute left-1/2 top-1/2 grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-carnelian bg-jasper">
+                  <div className="h-2 w-2 rounded-full bg-bg" />
                 </div>
                 {/* Bottom Tail */}
-                <div className="absolute top-1/2 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[80px] border-t-stone-400 dark:border-t-stone-600 opacity-60" />
+                <div className="absolute top-1/2 h-0 w-0 border-l-[10px] border-r-[10px] border-t-[80px] border-l-transparent border-r-transparent border-t-line-strong" />
               </div>
             </div>
 
             {/* Heading Angle Indicator */}
             <div className="mt-4 text-center">
-              <span className="text-2xl font-extrabold text-[var(--app-ink)]">
+              <span className="font-display text-3xl font-medium tabular-nums text-ink">
                 {Math.round(currentHeading)}°
               </span>
-              <span className="block text-xs text-[var(--app-muted)]">
+              <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                 {deviceSensorActive ? 'Live Sensor Heading' : 'Simulated Heading (Desktop Mode)'}
               </span>
             </div>
 
             {/* Slider for Desktop / Manual adjustment */}
             {!deviceSensorActive && (
-              <div className="w-full max-w-xs mt-4 flex items-center gap-3">
-                <span className="text-xs text-[var(--app-muted)]">0°</span>
+              <div className="mt-4 flex w-full max-w-xs items-center gap-3">
+                <span className="font-mono text-xs text-ink-3">0°</span>
                 <input
                   type="range"
                   min="0"
                   max="359"
                   value={manualHeading}
                   onChange={(e) => setManualHeading(parseInt(e.target.value, 10))}
-                  className="flex-1 h-1.5 accent-emerald-600 cursor-pointer rounded-lg bg-stone-200 dark:bg-stone-700"
+                  className="h-1.5 flex-1 cursor-pointer accent-[var(--lapis)]"
                   aria-label="Rotate compass heading"
                 />
-                <span className="text-xs text-[var(--app-muted)]">360°</span>
+                <span className="font-mono text-xs text-ink-3">360°</span>
               </div>
             )}
           </section>
 
           {/* Details & Location Selection Column (5 cols) */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="space-y-4 lg:col-span-5">
             {/* Location & Qibla Stats Card */}
             <section className={`${cardClass} p-6`}>
-              <div className="flex items-start justify-between mb-4">
+              <div className="mb-4 flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                     Current Location
                   </span>
-                  <h2 className="text-lg font-extrabold text-[var(--app-ink)] mt-0.5">
+                  <h2 className="mt-0.5 font-display text-xl font-medium text-ink">
                     {location.city || `${location.lat.toFixed(2)}°, ${location.lng.toFixed(2)}°`}
                   </h2>
                 </div>
-                <span className="rounded-xl border border-[var(--app-line)] bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-200">
+                <span className="pk-badge pk-badge--lapis font-mono">
                   {qiblaBearing}° {cardinal.en}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-3">
-                  <span className="text-[10px] font-bold text-[var(--app-muted)]">Bearing</span>
-                  <span className="block text-xl font-extrabold text-[var(--app-ink)] mt-0.5">
+              <div className="mb-4 grid grid-cols-2 border border-line bg-bg">
+                <div className="border-r border-line p-3.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    Bearing
+                  </span>
+                  <span className="mt-1 block font-display text-2xl font-medium tabular-nums text-ink">
                     {qiblaBearing}°
                   </span>
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-medium">
+                  <span className="font-arabic text-xs text-lapis" dir="rtl" lang="ar">
                     {cardinal.ar}
                   </span>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-3">
-                  <span className="text-[10px] font-bold text-[var(--app-muted)]">Distance to Ka’bah</span>
-                  <span className="block text-xl font-extrabold text-[var(--app-ink)] mt-0.5">
+                <div className="p-3.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+                    Distance to Ka’bah
+                  </span>
+                  <span className="mt-1 block font-display text-2xl font-medium tabular-nums text-ink">
                     {distance.km.toLocaleString()} km
                   </span>
-                  <span className="text-[11px] text-[var(--app-muted)]">
+                  <span className="font-mono text-[10px] text-ink-3">
                     ~{distance.miles.toLocaleString()} mi
                   </span>
                 </div>
               </div>
 
-              <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+              <VineDivider variant="card" className="mb-3" />
+
+              <p className="font-mono text-[11px] text-ink-3">
                 Coordinates: {location.lat.toFixed(4)}°N, {location.lng.toFixed(4)}°E · Holy Ka’bah: 21.4225°N, 39.8262°E
               </p>
             </section>
 
             {/* Popular City Selector */}
             <section className={`${cardClass} p-6`}>
-              <h3 className="text-sm font-bold text-[var(--app-ink)] mb-3">
+              <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 Select City Preset
               </h3>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
+              <div className="grid max-h-48 grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3">
                 {POPULAR_CITIES.map((c) => {
                   const isCur = location.city?.includes(c.name);
                   return (
@@ -490,26 +491,26 @@ export default function QiblaPage() {
                       key={c.name}
                       type="button"
                       onClick={() => handleCitySelect(c)}
-                      className={`text-left p-2.5 rounded-xl border text-xs font-semibold transition-all ${
+                      className={`min-h-[44px] border p-2.5 text-left text-xs transition-colors ${
                         isCur
-                          ? 'border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200'
-                          : 'border-[var(--app-line)] bg-[var(--app-surface)] hover:bg-emerald-500/5'
+                          ? 'border-lapis bg-lapis-wash text-lapis'
+                          : 'border-line bg-bg text-ink hover:border-line-strong'
                       }`}
                     >
-                      <span className="block font-bold">{c.name}</span>
-                      <span className="block text-[10px] text-[var(--app-muted)] truncate">{c.country}</span>
+                      <span className="block font-medium">{c.name}</span>
+                      <span className="block truncate font-mono text-[10px] text-ink-3">
+                        {c.country}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             </section>
 
-            {/* Accuracy & Figure-8 Calibration Guide */}
-            <section className={`${cardClass} p-5 flex items-start gap-3`}>
-              <Info className="h-5 w-5 text-emerald-700 dark:text-emerald-300 shrink-0 mt-0.5" />
-              <div className="text-xs leading-relaxed text-[var(--app-muted)]">
-                <strong className="text-[var(--app-ink)]">Calibration Tip:</strong> Keep your phone flat (horizontal) and away from metal objects, magnets, or laptops. If compass seems inaccurate, wave your device in a smooth figure-8 pattern in the air.
-              </div>
+            {/* Accuracy & Calibration Guide */}
+            <section className={`${cardClass} p-5 text-xs leading-relaxed text-ink-3`}>
+              <strong className="font-medium text-ink">Calibration Tip: </strong>
+              Keep your phone flat (horizontal) and away from metal objects or laptops. If the compass drifts, move your device in a smooth figure-8 motion.
             </section>
           </div>
         </div>

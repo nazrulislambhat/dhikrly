@@ -9,7 +9,7 @@ interface SalahHeatmapProps { dark: boolean; }
 export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const [rangeMode, setRangeMode] = useState<'1y' | '16w'>('1y');
@@ -80,48 +80,39 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
       totalFardCount: fardSum,
       activeDays: daysWithPrayers,
     };
-  }, [WEEKS, dataVersion]);
+  }, [WEEKS, dataVersion, mounted]);
 
   const color = (cell: HeatmapCell) => {
-    if (cell.isFuture) return dark ? 'bg-stone-800/50' : 'bg-stone-100';
-    if (cell.score === 0) return dark ? 'bg-stone-800' : 'bg-stone-100';
-    if (cell.score < 0.4) return dark ? 'bg-amber-900/60' : 'bg-amber-100';
-    if (cell.score < 0.8) return dark ? 'bg-amber-600/50' : 'bg-amber-300';
-    if (cell.score < 1)   return dark ? 'bg-emerald-700/60' : 'bg-emerald-300';
-    return 'bg-emerald-500';
+    if (cell.isFuture || cell.score === 0) return 'bg-bg-sunken border border-line';
+    if (cell.score < 0.4) return 'bg-carnelian/35';
+    if (cell.score < 0.8) return 'bg-lapis/55';
+    if (cell.score < 1) return 'bg-malachite/70';
+    return 'bg-malachite';
   };
 
-  const card = dark ? 'bg-white/[0.04] border-white/[0.07]' : 'bg-white border-stone-200 shadow-sm';
+  void dark;
 
   return (
-    <div suppressHydrationWarning className={`rounded-2xl border p-4 ${card}`}>
+    <div suppressHydrationWarning className="pk-frame bg-bg-raised p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p
-            className={`text-[10px] uppercase tracking-widest ${
-              dark ? 'text-stone-400' : 'text-stone-500'
-            } font-bold`}
-          >
-            Prayer Heatmap · {rangeMode === '1y' ? 'Past 52 Weeks (Full Year)' : 'Past 16 Weeks'}
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            Prayer Heatmap · {rangeMode === '1y' ? 'Past 52 Weeks' : 'Past 16 Weeks'}
           </p>
-          <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)] mt-0.5">
+          <p suppressHydrationWarning className="mt-0.5 font-mono text-[11px] text-ink-3">
             {mounted ? totalFardCount : 0} Farḍ prayers logged across {mounted ? activeDays : 0} days
           </p>
         </div>
 
         {/* Range Selector */}
-        <div
-          className={`inline-flex rounded-xl p-0.5 border text-xs font-semibold ${
-            dark ? 'border-white/10 bg-white/5' : 'border-stone-200 bg-stone-100'
-          }`}
-        >
+        <div className="inline-flex border border-line bg-bg text-xs">
           <button
             type="button"
             onClick={() => setRangeMode('16w')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
+            className={`min-h-[36px] border-r border-line px-3 text-[11px] font-medium transition-colors ${
               rangeMode === '16w'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'bg-carnelian-wash text-carnelian'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             16 Wks
@@ -129,10 +120,10 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
           <button
             type="button"
             onClick={() => setRangeMode('1y')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
+            className={`min-h-[36px] px-3 text-[11px] font-medium transition-colors ${
               rangeMode === '1y'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'bg-carnelian-wash text-carnelian'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             Full Year (365d)
@@ -148,9 +139,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
               return (
                 <div
                   key={col}
-                  className={`flex-1 text-[8px] font-medium truncate ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  }`}
+                  className="flex-1 truncate font-mono text-[8px] text-ink-3"
                 >
                   {lbl?.label ?? ''}
                 </div>
@@ -158,28 +147,28 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
             })}
           </div>
           <div className="flex gap-0.5">
-            <div className="mr-1.5 flex w-6 flex-col gap-0.5 shrink-0">
+            <div className="mr-1.5 flex w-6 shrink-0 flex-col gap-0.5">
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
                 <div
                   key={i}
-                  className={`flex h-3 items-center justify-end text-[7px] font-medium ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  } ${i % 2 === 0 ? 'opacity-0' : ''}`}
+                  className={`flex h-3 items-center justify-end font-mono text-[7px] text-ink-3 ${
+                    i % 2 === 0 ? 'opacity-0' : ''
+                  }`}
                 >
                   {d}
                 </div>
               ))}
             </div>
             {weeks.map((week, col) => (
-              <div key={col} className="flex flex-1 flex-col gap-0.5 min-w-[9px]">
+              <div key={col} className="flex min-w-[9px] flex-1 flex-col gap-0.5">
                 {week.map((cell) => (
                   <div
                     key={cell.date}
-                    className={`h-3 w-full cursor-pointer rounded-[2px] transition-all hover:scale-125 hover:z-10 ${color(
+                    className={`h-3 w-full cursor-pointer transition-opacity hover:opacity-80 ${color(
                       cell,
                     )} ${
                       cell.isToday
-                        ? 'ring-1 ring-amber-400 ring-offset-1 ring-offset-surface'
+                        ? 'outline-1 outline-carnelian outline-offset-1'
                         : ''
                     }`}
                     onMouseEnter={() => setTooltip(cell)}
@@ -191,14 +180,8 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
           </div>
 
           {tooltip && (
-            <div
-              className={`mt-2 rounded-xl border px-3 py-2 text-[10px] ${
-                dark
-                  ? 'border-white/10 bg-white/5 text-stone-200'
-                  : 'border-stone-200 bg-stone-50 text-stone-700'
-              }`}
-            >
-              <span className="font-bold">{tooltip.date}</span>
+            <div className="mt-2 border border-line bg-bg px-3 py-2 font-mono text-[10px] text-ink">
+              <span className="font-medium">{tooltip.date}</span>
               {' · '}
               {tooltip.fard === 0
                 ? 'No prayers logged'
@@ -206,18 +189,18 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
             </div>
           )}
 
-          <div className="mt-2.5 flex items-center justify-between text-[10px] text-[var(--app-muted)]">
+          <div className="mt-2.5 flex items-center justify-between font-mono text-[10px] text-ink-3">
             <span>Scroll horizontally to view past months</span>
             <div className="flex items-center gap-1.5">
               <span>0/5</span>
               {[
-                dark ? 'bg-stone-800' : 'bg-stone-100',
-                dark ? 'bg-amber-900/60' : 'bg-amber-100',
-                dark ? 'bg-amber-600/50' : 'bg-amber-300',
-                dark ? 'bg-emerald-700/60' : 'bg-emerald-300',
-                'bg-emerald-500',
+                'bg-bg-sunken border border-line',
+                'bg-carnelian/35',
+                'bg-lapis/55',
+                'bg-malachite/70',
+                'bg-malachite',
               ].map((c, i) => (
-                <div key={i} className={`h-3 w-3 rounded-[2px] ${c}`} />
+                <div key={i} className={`h-3 w-3 ${c}`} />
               ))}
               <span>5/5</span>
             </div>

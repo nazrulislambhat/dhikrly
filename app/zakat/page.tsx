@@ -1,22 +1,15 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import Link from 'next/link';
 import {
   AlertCircle,
-  Banknote,
   Building,
   CheckCircle2,
   Coins,
-  Crown,
-  DollarSign,
-  HelpCircle,
-  Info,
   Scale,
-  TrendingUp,
-  Wallet,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 
 interface CurrencyInfo {
@@ -57,12 +50,6 @@ export default function ZakatPage() {
   const [goldPrice, setGoldPrice] = useState<number>(curr.defaultGoldPerGram);
   const [silverPrice, setSilverPrice] = useState<number>(curr.defaultSilverPerGram);
 
-  // Update metal defaults on currency change
-  useEffect(() => {
-    setGoldPrice(curr.defaultGoldPerGram);
-    setSilverPrice(curr.defaultSilverPerGram);
-  }, [currency, curr]);
-
   // Assets
   const [cash, setCash] = useState<number | ''>('');
   const [goldGrams, setGoldGrams] = useState<number | ''>('');
@@ -72,7 +59,6 @@ export default function ZakatPage() {
   const [investments, setInvestments] = useState<number | ''>('');
   const [businessStock, setBusinessStock] = useState<number | ''>('');
   const [moneyOwedToYou, setMoneyOwedToYou] = useState<number | ''>('');
-  const [otherAssets, setOtherAssets] = useState<number | ''>('');
 
   // Liabilities
   const [debtsDue, setDebtsDue] = useState<number | ''>('');
@@ -80,6 +66,7 @@ export default function ZakatPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
   // Derived values
@@ -102,8 +89,7 @@ export default function ZakatPage() {
       effectiveSilverVal +
       (Number(investments) || 0) +
       (Number(businessStock) || 0) +
-      (Number(moneyOwedToYou) || 0) +
-      (Number(otherAssets) || 0)
+      (Number(moneyOwedToYou) || 0)
     );
   }, [
     cash,
@@ -112,7 +98,6 @@ export default function ZakatPage() {
     investments,
     businessStock,
     moneyOwedToYou,
-    otherAssets,
   ]);
 
   const totalLiabilities = useMemo(() => {
@@ -137,42 +122,48 @@ export default function ZakatPage() {
     })}`;
   };
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-sm`;
-  const inputClass = `w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 px-4 py-3 text-xs font-semibold outline-none transition-colors focus:border-emerald-500`;
+  const cardClass = 'pk-frame p-6';
+  const inputClass = 'pk-field__input w-full text-xs text-ink';
 
   return (
     <AppShell active="zakat" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-8">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-            <Scale className="h-3.5 w-3.5" />
-            <span>THE THIRD PILLAR OF ISLAM</span>
+        <header className="mb-8 pb-4 border-b border-line">
+          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <InlayFlower tone="carnelian" size={14} />
+            <span>The Third Pillar of Islam</span>
           </div>
-          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-            Zakāt & Nisāb Calculator
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
+            Zakāt &amp; Nisāb Calculator
           </h1>
-          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+          <p className="mt-1 text-sm text-ink-2 max-w-2xl">
             Assess your gold, silver, cash, and investments against current Nisāb thresholds to
             calculate your exact 2.5% Zakāt obligation with complete precision.
           </p>
         </header>
 
         {/* Currency & Nisab Standard Settings */}
-        <section className={`${cardClass} mb-8`}>
+        <section className={`${cardClass} mb-6`}>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Currency Selector */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)] block mb-1.5">
+              <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1.5">
                 Currency
               </label>
               <select
                 value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className={inputClass}
+                onChange={(e) => {
+                  const code = e.target.value;
+                  setCurrency(code);
+                  const nextCurr = CURRENCIES[code] || CURRENCIES.USD;
+                  setGoldPrice(nextCurr.defaultGoldPerGram);
+                  setSilverPrice(nextCurr.defaultSilverPerGram);
+                }}
+                className={`${inputClass} cursor-pointer`}
               >
                 {Object.values(CURRENCIES).map((c) => (
-                  <option key={c.code} value={c.code}>
+                  <option className="bg-bg-raised text-ink" key={c.code} value={c.code}>
                     {c.code} ({c.symbol}) – {c.name}
                   </option>
                 ))}
@@ -181,17 +172,17 @@ export default function ZakatPage() {
 
             {/* Nisab Benchmark Standard */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)] block mb-1.5">
+              <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1.5">
                 Nisāb Benchmark Standard
               </label>
-              <div className="flex rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-1">
+              <div className="flex border border-line bg-bg-sunken p-1">
                 <button
                   type="button"
                   onClick={() => setNisabStandard('silver')}
-                  className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`flex-1 min-h-10 py-2 text-xs font-medium transition-colors cursor-pointer ${
                     nisabStandard === 'silver'
-                      ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                      : 'text-[var(--app-muted)]'
+                      ? 'bg-lapis text-bg-raised'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Silver (Recommended)
@@ -199,10 +190,10 @@ export default function ZakatPage() {
                 <button
                   type="button"
                   onClick={() => setNisabStandard('gold')}
-                  className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`flex-1 min-h-10 py-2 text-xs font-medium transition-colors cursor-pointer ${
                     nisabStandard === 'gold'
-                      ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                      : 'text-[var(--app-muted)]'
+                      ? 'bg-lapis text-bg-raised'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Gold (87.48g)
@@ -212,17 +203,17 @@ export default function ZakatPage() {
 
             {/* Year Type (Lunar vs Solar) */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)] block mb-1.5">
+              <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1.5">
                 Calendar Calculation
               </label>
-              <div className="flex rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-1">
+              <div className="flex border border-line bg-bg-sunken p-1">
                 <button
                   type="button"
                   onClick={() => setYearType('lunar')}
-                  className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`flex-1 min-h-10 py-2 text-xs font-medium transition-colors cursor-pointer ${
                     yearType === 'lunar'
-                      ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                      : 'text-[var(--app-muted)]'
+                      ? 'bg-lapis text-bg-raised'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Lunar (2.5%)
@@ -230,10 +221,10 @@ export default function ZakatPage() {
                 <button
                   type="button"
                   onClick={() => setYearType('solar')}
-                  className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+                  className={`flex-1 min-h-10 py-2 text-xs font-medium transition-colors cursor-pointer ${
                     yearType === 'solar'
-                      ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                      : 'text-[var(--app-muted)]'
+                      ? 'bg-lapis text-bg-raised'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Solar (2.577%)
@@ -243,9 +234,9 @@ export default function ZakatPage() {
           </div>
 
           {/* Metal Price per gram configuration */}
-          <div className="mt-4 pt-4 border-t border-[var(--app-line)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="mt-4 pt-4 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)] block mb-1">
+              <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1">
                 Gold Price per Gram ({curr.symbol}/g)
               </label>
               <input
@@ -256,13 +247,13 @@ export default function ZakatPage() {
                 onChange={(e) => setGoldPrice(Number(e.target.value) || 0)}
                 className={inputClass}
               />
-              <span className="text-[10px] text-[var(--app-muted)] mt-1 block">
+              <span className="font-mono text-[10px] text-ink-3 mt-1 block">
                 Gold Nisāb ({GOLD_NISAB_GRAMS}g) = {formatMoney(goldNisabValue)}
               </span>
             </div>
 
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)] block mb-1">
+              <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1">
                 Silver Price per Gram ({curr.symbol}/g)
               </label>
               <input
@@ -273,7 +264,7 @@ export default function ZakatPage() {
                 onChange={(e) => setSilverPrice(Number(e.target.value) || 0)}
                 className={inputClass}
               />
-              <span className="text-[10px] text-[var(--app-muted)] mt-1 block">
+              <span className="font-mono text-[10px] text-ink-3 mt-1 block">
                 Silver Nisāb ({SILVER_NISAB_GRAMS}g) = {formatMoney(silverNisabValue)}
               </span>
             </div>
@@ -282,78 +273,76 @@ export default function ZakatPage() {
 
         {/* Hero Result Banner */}
         <section
-          className={`mb-8 rounded-3xl border p-6 sm:p-8 relative overflow-hidden transition-all ${
-            isZakatDue
-              ? 'border-emerald-500/40 bg-gradient-to-br from-emerald-900/30 via-emerald-800/15 to-transparent shadow-lg'
-              : 'border-[var(--app-line)] bg-black/5 dark:bg-white/5'
+          className={`mb-6 pk-frame p-6 sm:p-8 ${
+            isZakatDue ? 'pk-frame--raised border-malachite' : 'bg-bg-sunken'
           }`}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] mb-2">
                 {isZakatDue ? (
-                  <span className="text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                  <span className="text-malachite flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     Zakāt is Fard (Obligatory) Upon You
                   </span>
                 ) : (
-                  <span className="text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+                  <span className="text-carnelian font-semibold flex items-center gap-1.5">
                     <AlertCircle className="h-4 w-4" />
                     Wealth Below Nisāb Threshold ({formatMoney(currentNisabThreshold)})
                   </span>
                 )}
               </div>
 
-              <div className="text-xs text-[var(--app-muted)] font-medium">
+              <div className="text-xs text-ink-2">
                 Total Zakāt Owed ({yearType === 'lunar' ? '2.5%' : '2.577%'} of Net Wealth)
               </div>
-              <div className="text-4xl sm:text-5xl font-extrabold tracking-tight text-emerald-800 dark:text-emerald-300 mt-1">
+              <div className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-lapis mt-1">
                 {formatMoney(zakatOwed)}
               </div>
 
-              <p className="mt-2 text-xs text-[var(--app-muted)] max-w-lg">
-                Net Zakatable Wealth: <strong>{formatMoney(netZakatableWealth)}</strong> · Nisāb
-                Threshold: <strong>{formatMoney(currentNisabThreshold)}</strong> (
+              <p className="mt-2 text-xs text-ink-2 max-w-lg">
+                Net Zakatable Wealth: <strong className="text-ink">{formatMoney(netZakatableWealth)}</strong> · Nisāb
+                Threshold: <strong className="text-ink">{formatMoney(currentNisabThreshold)}</strong> (
                 {nisabStandard === 'silver' ? 'Silver Standard' : 'Gold Standard'}).
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 text-xs space-y-1.5 min-w-[240px]">
+            <div className="border border-line bg-bg-raised p-4 text-xs space-y-2 min-w-[240px]">
               <div className="flex justify-between">
-                <span className="text-[var(--app-muted)]">Zakatable Assets:</span>
-                <span className="font-bold text-[var(--app-ink)]">{formatMoney(totalAssets)}</span>
+                <span className="text-ink-2">Zakatable Assets:</span>
+                <span className="font-mono font-medium text-ink">{formatMoney(totalAssets)}</span>
               </div>
-              <div className="flex justify-between text-red-500">
+              <div className="flex justify-between text-carnelian">
                 <span>Deductions / Debts:</span>
-                <span className="font-bold">-{formatMoney(totalLiabilities)}</span>
+                <span className="font-mono font-medium">-{formatMoney(totalLiabilities)}</span>
               </div>
-              <div className="border-t border-[var(--app-line)] pt-1.5 flex justify-between font-bold text-[var(--app-ink)]">
+              <div className="border-t border-line pt-2 flex justify-between font-medium text-ink">
                 <span>Net Zakatable:</span>
-                <span>{formatMoney(netZakatableWealth)}</span>
+                <span className="font-mono">{formatMoney(netZakatableWealth)}</span>
               </div>
             </div>
           </div>
         </section>
 
         {/* Input Forms Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
           {/* 1. Zakatable Assets Card */}
           <section className={cardClass}>
             <div className="flex items-center gap-2 mb-1">
-              <Coins className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
-                Zakatable Wealth & Assets
+              <Coins className="h-5 w-5 text-lapis" />
+              <h2 className="font-display text-lg font-semibold text-ink">
+                Zakatable Wealth &amp; Assets
               </h2>
             </div>
-            <p className="text-xs text-[var(--app-muted)] mb-5">
+            <p className="text-xs text-ink-2 mb-5">
               Enter assets held continuously or accumulated over the past year.
             </p>
 
             <div className="space-y-4">
               {/* Cash */}
               <div>
-                <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
-                  Cash in Hand & Bank Accounts
+                <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
+                  Cash in Hand &amp; Bank Accounts
                 </label>
                 <input
                   type="number"
@@ -367,7 +356,7 @@ export default function ZakatPage() {
               {/* Gold */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
                     Gold (Grams)
                   </label>
                   <input
@@ -381,7 +370,7 @@ export default function ZakatPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
                     or Gold Value ({curr.symbol})
                   </label>
                   <input
@@ -399,7 +388,7 @@ export default function ZakatPage() {
               {/* Silver */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
                     Silver (Grams)
                   </label>
                   <input
@@ -413,7 +402,7 @@ export default function ZakatPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
                     or Silver Value ({curr.symbol})
                   </label>
                   <input
@@ -431,11 +420,11 @@ export default function ZakatPage() {
               {/* Stocks / Investments */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-[var(--app-ink)]">
-                    Stocks, Shares, Crypto & Mutual Funds
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+                    Stocks, Shares, Crypto &amp; Funds
                   </label>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[9px] font-bold text-emerald-800 dark:text-emerald-300">
-                    <Scale className="h-2.5 w-2.5 text-emerald-600 dark:text-emerald-400" />
+                  <span className="pk-badge pk-badge--malachite">
+                    <Scale className="h-2.5 w-2.5" />
                     <span>AAOIFI Standards</span>
                   </span>
                 </div>
@@ -448,15 +437,15 @@ export default function ZakatPage() {
                   }
                   className={inputClass}
                 />
-                <p className="text-[10px] text-[var(--app-muted)] mt-1">
+                <p className="text-[11px] text-ink-3 mt-1">
                   Compliant with AAOIFI Standard No. 35 equity screening, dividend purification, and 401(k) net-asset valuation.
                 </p>
               </div>
 
               {/* Business Merchandise */}
               <div>
-                <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
-                  Business Inventory & Trade Goods
+                <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
+                  Business Inventory &amp; Trade Goods
                 </label>
                 <input
                   type="number"
@@ -471,7 +460,7 @@ export default function ZakatPage() {
 
               {/* Money owed to you */}
               <div>
-                <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
                   Money Owed to You (Receivables expected)
                 </label>
                 <input
@@ -488,22 +477,22 @@ export default function ZakatPage() {
           </section>
 
           {/* 2. Liabilities & Deductions Card */}
-          <section className="flex flex-col justify-between">
+          <section className="flex flex-col justify-between gap-6">
             <div className={cardClass}>
               <div className="flex items-center gap-2 mb-1">
-                <Building className="h-5 w-5 text-red-500" />
-                <h2 className="text-base font-extrabold text-[var(--app-ink)]">
-                  Deductible Liabilities & Debts
+                <Building className="h-5 w-5 text-carnelian" />
+                <h2 className="font-display text-lg font-semibold text-ink">
+                  Deductible Liabilities &amp; Debts
                 </h2>
               </div>
-              <p className="text-xs text-[var(--app-muted)] mb-5">
+              <p className="text-xs text-ink-2 mb-5">
                 Debts and living expenses due immediately can be deducted from Zakatable wealth.
               </p>
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
-                    Immediate Debts & Outstanding Loan Payments
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
+                    Immediate Debts &amp; Loan Payments
                   </label>
                   <input
                     type="number"
@@ -514,14 +503,14 @@ export default function ZakatPage() {
                     }
                     className={inputClass}
                   />
-                  <span className="text-[10px] text-[var(--app-muted)] mt-1 block">
+                  <span className="text-[11px] text-ink-3 mt-1 block">
                     Only include the portion of debt due immediately or within the month.
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
-                    Unpaid Rent, Utility Bills & Immediate Living Expenses
+                  <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block mb-1">
+                    Unpaid Rent, Bills &amp; Immediate Expenses
                   </label>
                   <input
                     type="number"
@@ -537,13 +526,13 @@ export default function ZakatPage() {
             </div>
 
             {/* 8 Eligible Categories of Zakat (Surah At-Tawbah 9:60) */}
-            <div className="mt-6 rounded-3xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-xs">
-              <strong className="text-emerald-800 dark:text-emerald-200 block mb-1">
+            <div className="pk-frame bg-bg-sunken p-5 text-xs">
+              <strong className="font-display text-sm text-ink block mb-1">
                 The 8 Quranic Recipients of Zakāt (Surah At-Tawbah 9:60):
               </strong>
-              <p className="text-[11px] text-[var(--app-muted)] leading-relaxed">
+              <p className="text-xs text-ink-2 leading-relaxed">
                 1. The Poor (Al-Fuqara) · 2. The Needy (Al-Masakin) · 3. Zakāt Administrators · 4.
-                Those whose hearts are to be reconciled · 5. Freeing slaves & captives · 6. Those in
+                Those whose hearts are to be reconciled · 5. Freeing slaves &amp; captives · 6. Those in
                 burdened debt (Al-Gharimin) · 7. In the Cause of Allah (Fi Sabilillah) · 8. The
                 stranded traveler (Ibn As-Sabil).
               </p>

@@ -2,15 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Accessibility,
-  ArrowRight,
   Car,
   Check,
   Compass,
-  Copy,
-  ExternalLink,
   Footprints,
-  Info,
   Landmark,
   LocateFixed,
   MapPin,
@@ -24,6 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getDayLog, getSalahSettings, saveDayLog, saveSalahSettings } from '@/lib/salahStorage';
 import { getTodayKey } from '@/lib/dates';
@@ -124,9 +121,13 @@ export default function MasjidsPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     try {
       const savedFavs = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
-      if (savedFavs) setFavorites(JSON.parse(savedFavs));
+      if (savedFavs) {
+        const parsed = JSON.parse(savedFavs);
+        queueMicrotask(() => setFavorites(parsed));
+      }
     } catch {
       // Ignore
     }
@@ -477,22 +478,22 @@ export default function MasjidsPage() {
     return masjids.find((m) => m.id === selectedMasjidId) || null;
   }, [masjids, selectedMasjidId]);
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-sm`;
+  const cardClass = 'pk-frame';
 
   return (
     <AppShell active="masjids" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Landmark className="h-3.5 w-3.5" />
-              <span>COMMUNITY MOSQUE FINDER</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              <InlayFlower tone="carnelian" size={14} />
+              <span>Community Mosque Finder</span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)] font-serif">
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
               Nearby Masjids
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--app-muted)] max-w-xl">
+            <p className="mt-1 text-xs sm:text-sm text-ink-2 max-w-xl">
               Locate nearby houses of Allah, calculate walking and driving distances, view facilities, and join congregation (Jamā‘ah).
             </p>
           </div>
@@ -502,11 +503,7 @@ export default function MasjidsPage() {
               type="button"
               onClick={detectExactLocation}
               disabled={loading || locatingGps}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold shadow-sm transition-all disabled:opacity-60 ${
-                isLiveGPS
-                  ? 'bg-emerald-700 text-white dark:bg-emerald-500 dark:text-emerald-950 shadow-emerald-500/20'
-                  : 'bg-emerald-800 text-white dark:bg-emerald-500 dark:text-emerald-950 hover:opacity-90 active:scale-95'
-              }`}
+              className="pk-btn pk-btn--primary disabled:opacity-60"
             >
               <LocateFixed className={`h-4 w-4 ${locatingGps ? 'animate-spin' : ''}`} />
               <span>
@@ -521,9 +518,9 @@ export default function MasjidsPage() {
             <button
               type="button"
               onClick={() => setCityPickerOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3.5 py-2.5 text-xs font-bold text-[var(--app-ink)] hover:border-emerald-500/40 transition-colors shadow-xs"
+              className="pk-btn pk-btn--outline"
             >
-              <Compass className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Compass className="h-4 w-4 text-lapis" />
               <span>{location?.city ? `${location.city}` : 'Change City'}</span>
             </button>
           </div>
@@ -534,17 +531,17 @@ export default function MasjidsPage() {
           <button
             type="button"
             onClick={detectExactLocation}
-            className={`rounded-xl px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1 ${
+            className={`min-h-9 border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 cursor-pointer ${
               isLiveGPS
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'bg-[var(--app-surface)] border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                ? 'border-lapis bg-lapis text-bg-raised'
+                : 'bg-bg-raised border-line text-lapis hover:border-line-strong'
             }`}
           >
             <LocateFixed className="h-3 w-3" />
             <span>My Live GPS</span>
           </button>
 
-          <span className="text-[11px] font-bold text-[var(--app-muted)] shrink-0 mx-1 flex items-center gap-1">
+          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 shrink-0 mx-1 flex items-center gap-1">
             <Compass className="h-3 w-3" /> Cities:
           </span>
           {[
@@ -564,10 +561,10 @@ export default function MasjidsPage() {
                 key={c.city}
                 type="button"
                 onClick={() => handleSelectCityPreset(c)}
-                className={`rounded-xl px-2.5 py-1 text-[11px] font-bold whitespace-nowrap shrink-0 transition-all ${
+                className={`min-h-9 border px-3 py-1 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isCurrent
-                    ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                    : 'bg-[var(--app-surface)] border border-[var(--app-line)] text-[var(--app-muted)] hover:text-[var(--app-ink)] hover:border-emerald-500/40'
+                    ? 'border-carnelian bg-carnelian text-bg-raised'
+                    : 'bg-bg-raised border-line text-ink-2 hover:text-ink hover:border-line-strong'
                 }`}
               >
                 {c.city}
@@ -578,21 +575,21 @@ export default function MasjidsPage() {
 
         {/* Live GPS Status / Approximate Fallback Notice */}
         {locatingGps && (
-          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-xs font-bold text-emerald-900 dark:text-emerald-200 animate-pulse shadow-xs">
-            <RefreshCw className="h-4 w-4 animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <div className="mb-6 flex items-center gap-3 border border-lapis bg-bg-raised p-4 text-xs font-medium text-ink">
+            <RefreshCw className="h-4 w-4 animate-spin text-lapis shrink-0" />
             <span>Acquiring high-accuracy live GPS coordinates from your device to find nearby mosques...</span>
           </div>
         )}
 
         {!isLiveGPS && !locatingGps && location && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs shadow-xs">
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-jasper bg-bg-raised p-4 text-xs">
             <div className="flex items-start gap-2.5">
-              <LocateFixed className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <LocateFixed className="h-4 w-4 text-jasper shrink-0 mt-0.5" />
               <div>
-                <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                <p className="font-medium text-ink">
                   Showing mosques near approximate city center ({location.city})
                 </p>
-                <p className="text-amber-800/80 dark:text-amber-300/80 mt-0.5 text-[11px]">
+                <p className="text-ink-2 mt-0.5 text-[11px]">
                   For genuine walking &amp; driving distances directly from where you are standing right now, enable live device GPS.
                 </p>
               </div>
@@ -601,9 +598,9 @@ export default function MasjidsPage() {
               type="button"
               onClick={detectExactLocation}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 dark:bg-amber-500 text-white dark:text-amber-950 px-3.5 py-2 font-bold text-xs shrink-0 shadow-xs hover:opacity-90 active:scale-95 transition-all"
+              className="pk-btn pk-btn--outline shrink-0"
             >
-              <LocateFixed className="h-3.5 w-3.5" />
+              <LocateFixed className="h-3.5 w-3.5 text-jasper" />
               <span>Use My Exact Location (GPS)</span>
             </button>
           </div>
@@ -611,20 +608,20 @@ export default function MasjidsPage() {
 
         {/* Jamā'ah Logged Toast Banner */}
         {loggedStatusToast && (
-          <div className="mb-6 flex items-center justify-between rounded-2xl border border-emerald-500/40 bg-emerald-500/15 p-4 text-xs font-bold text-emerald-900 dark:text-emerald-200 animate-in fade-in duration-200 shadow-sm">
+          <div className="mb-6 flex items-center justify-between border border-malachite bg-bg-raised p-4 text-xs font-medium text-ink">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-emerald-600 text-white shadow-xs">
+              <span className="grid h-7 w-7 place-items-center bg-malachite text-bg-raised">
                 <Check className="h-4 w-4" />
               </span>
               <div>
-                <p className="font-extrabold">{loggedStatusToast.text}</p>
-                <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">At {loggedStatusToast.masjidName}</p>
+                <p className="font-medium text-ink">{loggedStatusToast.text}</p>
+                <p className="text-[11px] text-ink-2">At {loggedStatusToast.masjidName}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setLoggedStatusToast(null)}
-              className="p-1 rounded-lg text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20"
+              className="min-h-10 min-w-10 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -632,41 +629,41 @@ export default function MasjidsPage() {
         )}
 
         {/* Spatial Radar & Search Controls Section */}
-        <section className={`${cardClass} mb-8 p-4 sm:p-6 relative overflow-hidden`}>
+        <section className={`${cardClass} mb-6 p-4 sm:p-6 relative overflow-hidden`}>
           <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
             {/* Visual Spatial Radar */}
             <div className="relative flex flex-col items-center shrink-0">
-              <div className="relative grid h-52 w-52 sm:h-56 sm:w-56 place-items-center rounded-full border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 shadow-inner overflow-hidden">
+              <div className="relative grid h-52 w-52 sm:h-56 sm:w-56 place-items-center rounded-full border border-line-strong bg-bg-sunken overflow-hidden">
                 {/* Radar Sweep Animated Beam */}
                 <div
                   className="absolute inset-0 pointer-events-none animate-radar-sweep"
                   style={{
                     background:
-                      'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(16, 185, 129, 0.18) 45deg, transparent 50deg)',
+                      'conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(47, 90, 140, 0.16) 45deg, transparent 50deg)',
                   }}
                 />
 
                 {/* Cardinal Heading Markers on Rim */}
-                <span className="absolute top-1.5 left-1/2 -translate-x-1/2 text-[10px] font-black text-emerald-700 dark:text-emerald-300">
+                <span className="absolute top-1.5 left-1/2 -translate-x-1/2 font-mono text-[10px] font-medium text-carnelian">
                   N
                 </span>
-                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-stone-400">
+                <span className="absolute bottom-1.5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-ink-3">
                   S
                 </span>
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-ink-3">
                   E
                 </span>
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-stone-400">
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-ink-3">
                   W
                 </span>
 
                 {/* Concentric distance rings */}
-                <div className="absolute h-40 w-40 sm:h-44 sm:w-44 rounded-full border border-dashed border-emerald-500/20" />
-                <div className="absolute h-26 w-26 sm:h-28 sm:w-28 rounded-full border border-emerald-500/25" />
-                <div className="absolute h-14 w-14 rounded-full border border-emerald-500/30" />
+                <div className="absolute h-40 w-40 sm:h-44 sm:w-44 rounded-full border border-dashed border-line-strong" />
+                <div className="absolute h-26 w-26 sm:h-28 sm:w-28 rounded-full border border-line" />
+                <div className="absolute h-14 w-14 rounded-full border border-line" />
 
-                {/* User Center Pulse Pin */}
-                <div className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-emerald-800 text-white shadow-lg ring-4 ring-emerald-500/20 dark:bg-emerald-400 dark:text-emerald-950">
+                {/* User Center Pin */}
+                <div className="relative z-10 grid h-8 w-8 place-items-center rounded-full bg-lapis text-bg-raised">
                   <MapPin className="h-4 w-4" />
                 </div>
 
@@ -688,10 +685,10 @@ export default function MasjidsPage() {
                       type="button"
                       onClick={() => handleSelectRadarMasjid(m.id)}
                       style={{ left: `${x}px`, top: `${y}px` }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-all cursor-pointer ${
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform cursor-pointer ${
                         isSelected
-                          ? 'h-5 w-5 bg-amber-400 ring-4 ring-amber-300/50 z-30 scale-125 shadow-md'
-                          : 'h-3.5 w-3.5 bg-emerald-600 dark:bg-emerald-400 z-20 hover:scale-150 hover:bg-amber-400'
+                          ? 'h-5 w-5 bg-carnelian ring-2 ring-carnelian/40 z-30 scale-125'
+                          : 'h-3.5 w-3.5 bg-malachite z-20 hover:scale-150 hover:bg-carnelian'
                       }`}
                       title={`${m.name} (${m.distance} km · ${m.cardinal || ''})`}
                     />
@@ -701,20 +698,20 @@ export default function MasjidsPage() {
 
               {/* Radar Legend and Tooltip */}
               <div className="text-center mt-2 space-y-1">
-                <span className="text-[11px] font-bold text-[var(--app-muted)]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
                   Live Compass Radar · {radiusKm}km Radius ({masjids.length} plotted)
                 </span>
 
                 {selectedRadarMasjid && (
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-900 dark:text-amber-200 shadow-xs">
-                    <span className="truncate max-w-[150px]">{selectedRadarMasjid.name}</span>
-                    <span className="text-emerald-700 dark:text-emerald-300 font-mono">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 border border-carnelian bg-bg-sunken text-xs text-ink">
+                    <span className="truncate max-w-[150px] font-medium">{selectedRadarMasjid.name}</span>
+                    <span className="text-lapis font-mono">
                       {selectedRadarMasjid.distance}km
                     </span>
                     <button
                       type="button"
                       onClick={() => handleSelectRadarMasjid(selectedRadarMasjid.id)}
-                      className="text-amber-800 dark:text-amber-300 underline text-[10px]"
+                      className="text-carnelian underline text-[11px] cursor-pointer"
                     >
                       Jump to card
                     </button>
@@ -728,19 +725,19 @@ export default function MasjidsPage() {
               <div className="flex flex-col sm:flex-row gap-3">
                 {/* Search input with Clear button */}
                 <div className="relative flex-1">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)] pointer-events-none" />
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search by mosque name, Arabic name, or street…"
-                    className="w-full rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] pl-10 pr-9 py-3 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500 transition-colors"
+                    className="pk-field__input w-full pl-10 pr-9 text-xs text-ink"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-3 hover:text-ink cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -748,8 +745,8 @@ export default function MasjidsPage() {
                 </div>
 
                 {/* Radius Selector */}
-                <div className="flex items-center gap-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1 shadow-xs shrink-0">
-                  <span className="text-[10px] font-extrabold text-[var(--app-muted)] uppercase px-2 hidden sm:inline">
+                <div className="flex items-center gap-1 border border-line bg-bg-sunken p-1 shrink-0">
+                  <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.1em] px-2 hidden sm:inline">
                     Range
                   </span>
                   {[1, 3, 5, 10, 25].map((r) => (
@@ -757,10 +754,10 @@ export default function MasjidsPage() {
                       key={r}
                       type="button"
                       onClick={() => setRadiusKm(r)}
-                      className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition-all ${
+                      className={`min-h-9 px-2.5 py-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                         radiusKm === r
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                          : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                          ? 'bg-lapis text-bg-raised'
+                          : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       {r}km
@@ -770,15 +767,15 @@ export default function MasjidsPage() {
               </div>
 
               {/* Category Filter Pills & Sort Selector */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 border-t border-[var(--app-line)]">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-line">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setActiveFilter('all')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                    className={`min-h-10 border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       activeFilter === 'all'
-                        ? 'border border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 shadow-xs'
-                        : 'border border-[var(--app-line)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'border-carnelian bg-carnelian text-bg-raised'
+                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
                     All Masjids ({masjids.length})
@@ -786,36 +783,36 @@ export default function MasjidsPage() {
                   <button
                     type="button"
                     onClick={() => setActiveFilter('nearby')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    className={`min-h-10 border px-3 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                       activeFilter === 'nearby'
-                        ? 'border border-emerald-500 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 shadow-xs'
-                        : 'border border-[var(--app-line)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'border-carnelian bg-carnelian text-bg-raised'
+                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    <Footprints className="h-3 w-3" />
+                    <Footprints className="h-3.5 w-3.5" />
                     <span>Walking (&lt;1.5km)</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveFilter('favorites')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    className={`min-h-10 border px-3 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                       activeFilter === 'favorites'
-                        ? 'border border-amber-500 bg-amber-500/15 text-amber-800 dark:text-amber-200 shadow-xs'
-                        : 'border border-[var(--app-line)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'border-lapis bg-lapis text-on-lapis'
+                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    <Star className="h-3 w-3 text-amber-500 fill-amber-400" />
+                    <Star className={`h-3.5 w-3.5 ${activeFilter === 'favorites' ? 'fill-current' : 'text-lapis'}`} />
                     <span>Starred ({favorites.length})</span>
                   </button>
                 </div>
 
                 {/* Sort selector */}
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--app-muted)] ml-auto">
-                  <span className="text-[11px]">Sort:</span>
+                <div className="flex items-center gap-1.5 text-xs text-ink-2 ml-auto">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Sort</span>
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-2.5 py-1 text-xs text-[var(--app-ink)] font-bold outline-none cursor-pointer"
+                    onChange={(e) => setSortBy(e.target.value as 'distance' | 'name' | 'facilities')}
+                    className="pk-field__input min-h-10 px-2.5 py-1 text-xs text-ink cursor-pointer"
                   >
                     <option value="distance">Distance (Closest)</option>
                     <option value="name">Name (A → Z)</option>
@@ -826,8 +823,8 @@ export default function MasjidsPage() {
 
               {/* Multi-Select Facility Filter Chips */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[11px] font-bold text-[var(--app-muted)] flex items-center gap-1 mr-1">
-                  <SlidersHorizontal className="h-3 w-3" /> Facilities:
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 flex items-center gap-1 mr-1">
+                  <SlidersHorizontal className="h-3 w-3" /> Facilities
                 </span>
                 {AVAILABLE_FACILITIES.map((facility) => {
                   const isSelected = selectedFacilities.includes(facility);
@@ -836,10 +833,10 @@ export default function MasjidsPage() {
                       key={facility}
                       type="button"
                       onClick={() => toggleFacilityFilter(facility)}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`min-h-9 border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                          : 'bg-black/5 dark:bg-white/5 text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                          ? 'border-lapis bg-lapis text-bg-raised'
+                          : 'border-line bg-bg-sunken text-ink-2 hover:text-ink hover:border-line-strong'
                       }`}
                     >
                       {isSelected ? `✓ ${facility}` : `+ ${facility}`}
@@ -851,14 +848,14 @@ export default function MasjidsPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedFacilities([])}
-                    className="text-[10px] text-amber-700 dark:text-amber-400 font-bold hover:underline ml-1"
+                    className="text-xs text-carnelian font-medium hover:underline ml-1 cursor-pointer"
                   >
                     Reset filters
                   </button>
                 )}
 
                 {loading && (
-                  <span className="ml-auto flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300 font-semibold animate-pulse">
+                  <span className="ml-auto flex items-center gap-1.5 text-xs text-lapis font-medium">
                     <RefreshCw className="h-3 w-3 animate-spin" /> Fetching mosques…
                   </span>
                 )}
@@ -868,32 +865,32 @@ export default function MasjidsPage() {
         </section>
 
         {error && (
-          <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs font-medium text-amber-900 dark:text-amber-200">
+          <div className="mb-6 border border-carnelian bg-bg-raised p-4 text-xs font-semibold text-carnelian">
             {error}
           </div>
         )}
 
         {/* Results Count Bar */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--app-muted)] font-semibold">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-2">
           <span>
-            Showing <strong className="text-[var(--app-ink)]">{filteredMasjids.length}</strong> of{' '}
+            Showing <strong className="text-ink">{filteredMasjids.length}</strong> of{' '}
             {masjids.length} masjids within {radiusKm}km
           </span>
           {location && (
             <div className="flex items-center gap-2">
               {isLiveGPS ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 shadow-2xs">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="pk-badge pk-badge--malachite">
+                  <span className="h-2 w-2 rounded-full bg-malachite" />
                   <span>Exact Live Spot: <strong>{location.city}</strong></span>
-                  {gpsAccuracy ? <span className="opacity-75 font-normal">(±{gpsAccuracy}m)</span> : null}
+                  {gpsAccuracy ? <span className="opacity-75">(±{gpsAccuracy}m)</span> : null}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={detectExactLocation}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 px-3 py-1 text-[11px] font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-500/25 transition-colors"
+                  className="pk-badge pk-badge--lapis cursor-pointer"
                 >
-                  <Compass className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <Compass className="h-3.5 w-3.5" />
                   <span>Approximate: <strong>{location.city}</strong> · Tap for Exact Live GPS</span>
                 </button>
               )}
@@ -904,13 +901,13 @@ export default function MasjidsPage() {
         {/* Masjids Cards Grid */}
         {filteredMasjids.length === 0 && !loading ? (
           <div className={`${cardClass} mb-8 p-8 text-center`}>
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 mb-3">
+            <div className="mx-auto grid h-14 w-14 place-items-center border border-line bg-bg-sunken text-lapis mb-3">
               <Landmark className="h-7 w-7" />
             </div>
-            <h3 className="text-base font-bold text-[var(--app-ink)]">
+            <h3 className="font-display text-xl font-semibold text-ink">
               No masjids matching your criteria
             </h3>
-            <p className="mt-1 text-xs text-[var(--app-muted)] max-w-md mx-auto">
+            <p className="mt-1 text-xs text-ink-2 max-w-md mx-auto">
               Try clearing facility filters, expanding search radius to 10km or 25km, or switching your city.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -918,7 +915,7 @@ export default function MasjidsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedFacilities([])}
-                  className="rounded-xl border border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-200"
+                  className="pk-btn pk-btn--outline"
                 >
                   Clear Facility Filters
                 </button>
@@ -926,21 +923,21 @@ export default function MasjidsPage() {
               <button
                 type="button"
                 onClick={() => setRadiusKm(10)}
-                className="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-200"
+                className="pk-btn pk-btn--outline"
               >
                 Expand to 10 km
               </button>
               <button
                 type="button"
                 onClick={() => setRadiusKm(25)}
-                className="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:text-emerald-200"
+                className="pk-btn pk-btn--outline"
               >
                 Expand to 25 km
               </button>
               <button
                 type="button"
                 onClick={() => setCityPickerOpen(true)}
-                className="rounded-xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 px-3.5 py-2 text-xs font-bold"
+                className="pk-btn pk-btn--primary"
               >
                 Choose Another City
               </button>
@@ -960,19 +957,19 @@ export default function MasjidsPage() {
                   ref={(el) => {
                     cardRefs.current[masjid.id] = el;
                   }}
-                  className={`${cardClass} p-5 flex flex-col justify-between transition-all ${
-                    isSelected ? 'border-amber-500 ring-2 ring-amber-400/40 shadow-md' : 'hover:border-emerald-500/40'
+                  className={`${cardClass} p-5 flex flex-col justify-between transition-colors ${
+                    isSelected ? 'border-carnelian bg-bg-sunken' : 'hover:border-line-strong'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-base font-extrabold text-[var(--app-ink)] break-words">
+                        <h3 className="font-display text-lg font-semibold text-ink break-words">
                           {masjid.name}
                         </h3>
                         {masjid.nameAr && (
                           <p
-                            className="text-xs text-emerald-700 dark:text-emerald-300 font-medium font-arabic mt-0.5"
+                            className="text-sm text-lapis font-arabic mt-0.5"
                             dir="rtl"
                             lang="ar"
                           >
@@ -985,12 +982,12 @@ export default function MasjidsPage() {
                         <button
                           type="button"
                           onClick={() => handleShareMasjid(masjid)}
-                          className="p-1.5 rounded-xl border border-[var(--app-line)] text-stone-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                          className="min-h-10 min-w-10 grid place-items-center border border-line bg-bg-sunken text-ink-3 hover:text-lapis transition-colors cursor-pointer"
                           title="Share mosque location"
                           aria-label="Share mosque"
                         >
                           {copiedId === masjid.id ? (
-                            <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            <Check className="h-4 w-4 text-malachite" />
                           ) : (
                             <Share2 className="h-4 w-4" />
                           )}
@@ -998,42 +995,41 @@ export default function MasjidsPage() {
                         <button
                           type="button"
                           onClick={() => toggleFavorite(masjid.id)}
-                          className="p-1.5 rounded-xl border border-[var(--app-line)] text-stone-400 hover:text-amber-500 transition-colors"
+                          className="min-h-10 min-w-10 grid place-items-center border border-line bg-bg-sunken text-ink-3 hover:text-jasper transition-colors cursor-pointer"
                           title={isFav ? 'Remove from favorites' : 'Add to favorites'}
                           aria-label="Star favorite"
                         >
-                          <Star className={`h-4 w-4 ${isFav ? 'fill-amber-400 text-amber-400' : ''}`} />
+                          <Star className={`h-4 w-4 ${isFav ? 'fill-jasper text-jasper' : ''}`} />
                         </button>
                       </div>
                     </div>
 
-                    <p className="text-xs text-[var(--app-muted)] mb-3 leading-relaxed break-words">
+                    <p className="text-xs text-ink-2 mb-3 leading-relaxed break-words">
                       {masjid.address}
                     </p>
 
                     {/* Travel Distance & Directional Heading */}
                     <div className="flex flex-wrap items-center gap-2 mb-3.5">
-                      <span className="rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-200">
+                      <span className="pk-badge pk-badge--lapis">
                         {masjid.distance} km
                       </span>
 
-                      {/* Directional Compass Needle */}
                       <span
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--app-ink)]"
+                        className="inline-flex items-center gap-1.5 border border-line bg-bg-sunken px-2 py-0.5 font-mono text-[10px] font-medium text-ink"
                         title={`Heading: ${masjid.cardinal || ''} (${masjid.bearing}° from your location)`}
                       >
                         <Navigation
-                          className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0"
+                          className="h-3 w-3 text-lapis shrink-0"
                           style={{ transform: `rotate(${masjid.bearing}deg)` }}
                         />
                         <span>{masjid.cardinal || 'Dir'} · {masjid.bearing}°</span>
                       </span>
 
-                      <span className="flex items-center gap-1 text-[11px] text-[var(--app-muted)] font-medium">
+                      <span className="flex items-center gap-1 text-[11px] text-ink-3">
                         <Footprints className="h-3 w-3 shrink-0" /> ~{walkMins}m
                       </span>
 
-                      <span className="flex items-center gap-1 text-[11px] text-[var(--app-muted)] font-medium">
+                      <span className="flex items-center gap-1 text-[11px] text-ink-3">
                         <Car className="h-3 w-3 shrink-0" /> ~{driveMins}m
                       </span>
                     </div>
@@ -1043,7 +1039,7 @@ export default function MasjidsPage() {
                       {masjid.facilities.map((f) => (
                         <span
                           key={f}
-                          className="rounded-full bg-black/5 dark:bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-[var(--app-muted)]"
+                          className="pk-badge"
                         >
                           {f}
                         </span>
@@ -1052,14 +1048,14 @@ export default function MasjidsPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="pt-3 border-t border-[var(--app-line)] flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-line flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => {
                         setJamahModalMasjid(masjid);
                         setSelectedPrayer(getCurrentSuggestedPrayer());
                       }}
-                      className="flex-1 rounded-xl border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 transition-colors text-center"
+                      className="pk-btn pk-btn--outline flex-1 justify-center"
                     >
                       Log Jamā‘ah Here
                     </button>
@@ -1067,7 +1063,7 @@ export default function MasjidsPage() {
                     <button
                       type="button"
                       onClick={() => openNavigation(masjid)}
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-800 dark:bg-emerald-400 px-4 py-2.5 text-xs font-bold text-white dark:text-emerald-950 shadow-xs hover:brightness-110 transition-all shrink-0"
+                      className="pk-btn pk-btn--primary shrink-0"
                     >
                       <Navigation className="h-3.5 w-3.5" />
                       <span>Directions</span>
@@ -1080,16 +1076,16 @@ export default function MasjidsPage() {
         )}
 
         {/* Community & Virtue Note */}
-        <section className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-4 sm:p-6 mb-8">
+        <section className="pk-frame bg-bg-sunken p-4 sm:p-6 mb-8">
           <div className="flex items-start gap-3 sm:gap-4">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+            <span className="grid h-10 w-10 shrink-0 place-items-center bg-malachite text-bg-raised">
               <Users className="h-5 w-5" />
             </span>
             <div className="space-y-1 text-xs">
-              <h4 className="font-extrabold text-[var(--app-ink)] text-sm">
-                The Virtue of Walking to the Masjid & Jamā‘ah
+              <h4 className="font-display text-base font-semibold text-ink">
+                The Virtue of Walking to the Masjid &amp; Jamā‘ah
               </h4>
-              <p className="text-[var(--app-muted)] leading-relaxed">
+              <p className="text-ink-2 leading-relaxed">
                 The Prophet ﷺ said: <em>&ldquo;Whoever purifies himself in his house, then walks to one of the houses of Allah to fulfill one of the obligations of Allah, for every step he takes one sin is wiped away and by the other his status is raised.&rdquo;</em> (Ṣaḥīḥ Muslim 666).
               </p>
             </div>
@@ -1103,24 +1099,18 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="jamah-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto bg-black/60"
         >
-          <div
-            className={`relative w-full max-w-md rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 ${
-              dark
-                ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
-                : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
-            }`}
-          >
+          <div className="pk-frame pk-frame--raised shadow-overlay relative w-full max-w-md p-5 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300 uppercase">
+                <span className="pk-badge pk-badge--lapis">
                   <Users className="h-3 w-3" /> Jamā‘ah Prayer Log
                 </span>
-                <h3 id="jamah-dialog-title" className="text-base sm:text-lg font-bold text-[var(--app-ink)] mt-1">
+                <h3 id="jamah-dialog-title" className="font-display text-lg font-semibold text-ink mt-2">
                   Log Congregation at {jamahModalMasjid.name}
                 </h3>
-                <p className="text-xs text-[var(--app-muted)]">
+                <p className="text-xs text-ink-2">
                   Which Farḍ prayer did you perform together in congregation?
                 </p>
               </div>
@@ -1129,9 +1119,9 @@ export default function MasjidsPage() {
                 type="button"
                 onClick={() => setJamahModalMasjid(null)}
                 aria-label="Close dialog"
-                className="grid h-7 w-7 place-items-center rounded-full bg-black/5 dark:bg-white/10 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                className="min-h-11 min-w-11 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <CloseOutlineIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -1146,23 +1136,21 @@ export default function MasjidsPage() {
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPrayer(p.id)}
-                    className={`flex items-center justify-between rounded-2xl border p-3 text-xs font-bold transition-all ${
+                    className={`flex min-h-11 items-center justify-between border p-3 text-xs font-medium transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-500/20 text-emerald-950 dark:text-emerald-100 ring-2 ring-emerald-500/30 shadow-xs'
-                        : dark
-                          ? 'border-white/10 bg-white/[0.03] text-stone-300 hover:border-white/20'
-                          : 'border-stone-200 bg-stone-50/80 text-stone-700 hover:border-stone-300'
+                        ? 'border-lapis bg-bg-sunken text-ink'
+                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-extrabold">{p.label}</span>
+                      <span>{p.label}</span>
                       {isCurrent && (
-                        <span className="rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[9px] px-2 py-0.5 font-black uppercase">
+                        <span className="pk-badge pk-badge--carnelian">
                           Current Prayer
                         </span>
                       )}
                     </div>
-                    <span className="font-arabic text-sm text-emerald-700 dark:text-emerald-300 font-bold">
+                    <span className="font-arabic text-base text-lapis" dir="rtl" lang="ar">
                       {p.labelAr}
                     </span>
                   </button>
@@ -1171,9 +1159,9 @@ export default function MasjidsPage() {
             </div>
 
             {/* Hadith motivation quote */}
-            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-[11px] text-emerald-900 dark:text-emerald-200">
-              <p className="leading-tight">
-                ⭐️ <strong>27x Multiplier:</strong> Prayer in congregation is 27 times more rewarding than prayer alone. (Ṣaḥīḥ al-Bukhārī).
+            <div className="border border-line bg-bg-sunken p-3 text-xs text-ink-2">
+              <p className="leading-snug">
+                <strong>27× Multiplier:</strong> Prayer in congregation is 27 times more rewarding than prayer alone. (Ṣaḥīḥ al-Bukhārī).
               </p>
             </div>
 
@@ -1181,16 +1169,16 @@ export default function MasjidsPage() {
               <button
                 type="button"
                 onClick={() => setJamahModalMasjid(null)}
-                className="flex-1 rounded-2xl border border-[var(--app-line)] py-2.5 text-xs font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+                className="pk-btn pk-btn--outline flex-1 justify-center"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmJamahLog}
-                className="flex-1 rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 py-2.5 text-xs font-extrabold shadow-md hover:brightness-110 active:scale-95 transition-all text-center"
+                className="pk-btn pk-btn--primary flex-1 justify-center"
               >
-                Save Jamā‘ah (+27x)
+                Save Jamā‘ah (+27×)
               </button>
             </div>
           </div>
@@ -1203,24 +1191,18 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="city-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto backdrop-blur-md bg-black/60 animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 overflow-y-auto bg-black/60"
         >
-          <div
-            className={`relative w-full max-w-lg rounded-3xl border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col ${
-              dark
-                ? 'bg-[#12221d] border-emerald-500/30 text-stone-100 shadow-[0_0_50px_rgba(20,40,30,0.8)]'
-                : 'bg-white border-emerald-500/30 text-stone-900 shadow-2xl'
-            }`}
-          >
+          <div className="pk-frame pk-frame--raised shadow-overlay relative w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[90vh] flex flex-col">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300 uppercase">
+                <span className="pk-badge pk-badge--lapis">
                   <Compass className="h-3 w-3" /> Location Switcher
                 </span>
-                <h3 id="city-dialog-title" className="text-base sm:text-lg font-bold text-[var(--app-ink)] mt-1">
+                <h3 id="city-dialog-title" className="font-display text-lg font-semibold text-ink mt-2">
                   Change Mosque Location
                 </h3>
-                <p className="text-xs text-[var(--app-muted)]">
+                <p className="text-xs text-ink-2">
                   Pick a popular city or type any town worldwide to explore nearby masjids.
                 </p>
               </div>
@@ -1229,9 +1211,9 @@ export default function MasjidsPage() {
                 type="button"
                 onClick={() => setCityPickerOpen(false)}
                 aria-label="Close dialog"
-                className="grid h-7 w-7 place-items-center rounded-full bg-black/5 dark:bg-white/10 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                className="min-h-11 min-w-11 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <CloseOutlineIcon className="h-4 w-4" />
               </button>
             </div>
 
@@ -1242,12 +1224,12 @@ export default function MasjidsPage() {
                 value={citySearchQuery}
                 onChange={(e) => setCitySearchQuery(e.target.value)}
                 placeholder="Search any city (e.g. Manchester, Istanbul, Houston)…"
-                className="flex-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3.5 py-2.5 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+                className="pk-field__input flex-1 text-xs text-ink"
               />
               <button
                 type="submit"
                 disabled={citySearchLoading}
-                className="rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 px-4 py-2.5 text-xs font-bold shrink-0 disabled:opacity-50"
+                className="pk-btn pk-btn--primary shrink-0 disabled:opacity-50"
               >
                 {citySearchLoading ? 'Searching…' : 'Search'}
               </button>
@@ -1255,17 +1237,17 @@ export default function MasjidsPage() {
 
             {/* Geocode search results */}
             {citySearchResults.length > 0 && (
-              <div className="space-y-1 border border-[var(--app-line)] rounded-2xl p-2 max-h-40 overflow-y-auto">
-                <p className="text-[10px] font-bold text-[var(--app-muted)] uppercase px-2 mb-1">Search Results</p>
+              <div className="space-y-1 border border-line bg-bg-sunken p-2 max-h-40 overflow-y-auto">
+                <p className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.1em] px-2 mb-1">Search Results</p>
                 {citySearchResults.map((res, i) => (
                   <button
                     key={i}
                     type="button"
                     onClick={() => handleSelectCityPreset(res)}
-                    className="w-full text-left rounded-xl p-2 text-xs font-semibold hover:bg-emerald-500/10 flex items-center justify-between"
+                    className="w-full text-left p-2 text-xs font-medium hover:bg-bg-raised flex items-center justify-between cursor-pointer"
                   >
                     <span>{res.city}, {res.country}</span>
-                    <span className="text-[10px] text-[var(--app-muted)] font-mono">{res.lat.toFixed(2)}°, {res.lng.toFixed(2)}°</span>
+                    <span className="text-[10px] text-ink-3 font-mono">{res.lat.toFixed(2)}°, {res.lng.toFixed(2)}°</span>
                   </button>
                 ))}
               </div>
@@ -1273,8 +1255,8 @@ export default function MasjidsPage() {
 
             {/* Preset Global Cities */}
             <div className="flex-1 overflow-y-auto space-y-2">
-              <p className="text-[10px] font-bold text-[var(--app-muted)] uppercase tracking-wider">
-                Popular Islamic & Global Hubs
+              <p className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.12em]">
+                Popular Hubs
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PRESET_CITIES.map((c) => {
@@ -1284,37 +1266,35 @@ export default function MasjidsPage() {
                       key={c.city}
                       type="button"
                       onClick={() => handleSelectCityPreset(c)}
-                      className={`text-left rounded-2xl border p-2.5 transition-all text-xs ${
+                      className={`text-left border p-2.5 transition-colors text-xs cursor-pointer ${
                         isCurrent
-                          ? 'border-emerald-500 bg-emerald-500/20 font-bold ring-2 ring-emerald-500/30'
-                          : dark
-                            ? 'border-white/10 bg-white/[0.03] hover:border-white/20'
-                            : 'border-stone-200 bg-stone-50/70 hover:border-stone-300'
+                          ? 'border-lapis bg-bg-sunken font-medium'
+                          : 'border-line bg-bg-raised hover:border-line-strong'
                       }`}
                     >
-                      <div className="font-bold text-[var(--app-ink)] truncate">{c.city}</div>
-                      <div className="text-[10px] text-[var(--app-muted)] truncate">{c.country}</div>
+                      <div className="font-medium text-ink truncate">{c.city}</div>
+                      <div className="text-[10px] text-ink-3 truncate">{c.country}</div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[var(--app-line)] flex items-center justify-between">
+            <div className="pt-2 border-t border-line flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => {
                   setCityPickerOpen(false);
                   detectExactLocation();
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-lapis hover:underline cursor-pointer"
               >
                 <LocateFixed className="h-3.5 w-3.5" /> Use My Exact GPS Coordinates
               </button>
               <button
                 type="button"
                 onClick={() => setCityPickerOpen(false)}
-                className="rounded-xl px-3 py-1.5 text-xs font-bold text-stone-500 hover:text-stone-800 dark:hover:text-stone-200"
+                className="pk-btn pk-btn--outline"
               >
                 Close
               </button>

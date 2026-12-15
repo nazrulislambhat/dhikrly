@@ -14,12 +14,12 @@ import {
   Mic,
   Scale,
   ShieldCheck,
-  Heart,
   Users,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { load, SETTINGS_KEY } from '@/lib/storage';
 
 interface ProFeature {
   id: string;
@@ -170,32 +170,35 @@ export default function DhikrlyProPage() {
 
   useEffect(() => {
     const s = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-    setDark(s.dark);
     document.documentElement.classList.toggle('dark', s.dark);
+    document.documentElement.dataset.theme = s.dark ? 'onyx' : 'marble';
+    queueMicrotask(() => setDark(s.dark));
   }, []);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
+  }, [dark]);
+
   return (
-    <div className="min-h-dvh text-[var(--app-ink)] overflow-x-hidden">
+    <div className="min-h-dvh text-ink overflow-x-hidden">
       <AppShell active="pro" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8 space-y-8 sm:space-y-10 min-w-0">
+        <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8 space-y-8 min-w-0">
           
           {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-surface/60 to-transparent p-4 sm:p-10 text-center sm:text-left min-w-0">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#DDB771]/10 blur-3xl pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
+          <header className="pk-frame pk-frame--raised p-6 sm:p-10 text-center sm:text-left min-w-0">
+            <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 min-w-0">
               <div className="space-y-3 max-w-2xl min-w-0">
-                <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-ink">
-                  <Heart className="h-4 w-4 shrink-0 text-[#DDB771]" />
-                  <span className="truncate">DHIKRLY KHIDMAH · WAQF</span>
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                  <InlayFlower tone="carnelian" size={14} />
+                  <span className="truncate">Dhikrly Khidmah · Waqf</span>
                 </div>
 
-                <h1 className="scroll-reveal scroll-delay-1 text-2xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
-                  Elevate Your <span className="text-primary font-sans">Spiritual Journey</span>
+                <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-ink break-words">
+                  Elevate Your <span className="text-lapis">Spiritual Journey</span>
                 </h1>
 
-                <p className="scroll-reveal scroll-delay-2 text-xs sm:text-base text-[var(--app-muted)] leading-relaxed break-words">
+                <p className="text-xs sm:text-base text-ink-2 leading-relaxed break-words">
                   100% free, sustainable, ad-free Islamic software. AI Quran memorization coaching, encrypted multi-device sync, studio Haramayn soundscapes, and spiritual analytics — open to the entire Ummah with zero paywalls.
                 </p>
 
@@ -203,15 +206,15 @@ export default function DhikrlyProPage() {
                   <button
                     type="button"
                     onClick={() => setShowModal(true)}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary text-white hover:bg-primary-hover px-5 py-3 text-xs sm:text-sm font-bold shadow-lg transition-transform active:scale-95 cursor-pointer w-full sm:w-auto"
+                    className="pk-btn pk-btn--primary w-full sm:w-auto justify-center"
                   >
-                    <span>View Pro Plans & Waqf</span>
+                    <span>View Support &amp; Waqf</span>
                     <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
 
                   <Link
                     href="/pipeline"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 px-4 py-3 text-xs sm:text-sm font-semibold transition-colors w-full sm:w-auto text-center"
+                    className="pk-btn pk-btn--outline w-full sm:w-auto justify-center no-underline"
                   >
                     <span>Technical Pipeline</span>
                   </Link>
@@ -219,17 +222,17 @@ export default function DhikrlyProPage() {
               </div>
 
               {/* Trust Badge Card */}
-              <div className="w-full sm:w-72 shrink-0 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)]/90 backdrop-blur-md p-4 sm:p-5 space-y-3 shadow-sm min-w-0 text-left">
-                <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-wider">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#08A045]" />
+              <div className="w-full sm:w-72 shrink-0 border border-line bg-bg-sunken p-4 sm:p-5 space-y-3 min-w-0 text-left">
+                <div className="flex items-center gap-2 font-mono text-[10px] font-medium text-malachite uppercase tracking-[0.12em]">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
                   <span>The Dhikrly Pledge</span>
                 </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Zero ads, zero data selling, and zero commercial tracking. Ever. All basic worship tools remain 100% free forever for all Muslims worldwide.
+                <p className="text-xs text-ink-2 leading-relaxed">
+                  Zero ads, zero data selling, and zero commercial tracking. Ever. All core worship tools remain 100% free forever for Muslims worldwide.
                 </p>
-                <div className="pt-2 border-t border-[var(--app-line)] flex items-center justify-between text-[11px] font-mono text-[var(--app-muted)]">
+                <div className="pt-2 border-t border-line flex items-center justify-between text-[11px] font-mono text-ink-3">
                   <span>Waqf-Backed</span>
-                  <span className="text-[#08A045] font-bold">100% Halal</span>
+                  <span className="text-malachite font-medium">100% Halal</span>
                 </div>
               </div>
             </div>
@@ -237,17 +240,17 @@ export default function DhikrlyProPage() {
 
           {/* Features Grid */}
           <section className="space-y-6" aria-labelledby="features-heading">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[var(--app-line)] pb-4 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-line pb-4 min-w-0">
               <div className="min-w-0">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-primary block mb-1">
-                  INDEPENDENT ARCHITECTURE
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis block mb-1">
+                  Independent Architecture
                 </span>
-                <h2 id="features-heading" className="text-xl sm:text-3xl font-black tracking-tight text-[var(--app-ink)] font-serif break-words">
+                <h2 id="features-heading" className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-ink break-words">
                   Advanced Tools in Active Development
                 </h2>
               </div>
-              <p className="text-xs text-[var(--app-muted)] max-w-sm sm:text-right break-words">
-                Every feature is vetted for Fiqh authenticity, psychological calm, and zero distraction.
+              <p className="text-xs text-ink-2 max-w-sm sm:text-right break-words">
+                Every feature is vetted for Fiqh authenticity, calm focus, and zero distraction.
               </p>
             </div>
 
@@ -257,59 +260,59 @@ export default function DhikrlyProPage() {
                 return (
                   <article
                     key={feature.id}
-                    className="group rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 sm:p-6 flex flex-col justify-between hover:border-primary/40 transition-all shadow-xs hover:shadow-md min-w-0"
+                    className="pk-frame p-5 sm:p-6 flex flex-col justify-between hover:border-line-strong transition-colors min-w-0"
                   >
                     <div className="space-y-4 min-w-0">
                       {/* Card Header */}
                       <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-2.5 min-w-0">
-                        <span className="grid h-11 w-11 sm:h-12 sm:w-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                          <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+                        <span className="grid h-11 w-11 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
+                          <Icon className="h-5 w-5" />
                         </span>
                         <div className="text-left sm:text-right max-w-full">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary max-w-full">
-                            <Clock3 className="h-3 w-3 shrink-0 text-[#DDB771]" />
+                          <span className="pk-badge pk-badge--lapis max-w-full">
+                            <Clock3 className="h-3 w-3 shrink-0" />
                             <span className="break-words">{feature.stage}</span>
                           </span>
                         </div>
                       </div>
 
                       <div className="min-w-0">
-                        <h3 className="text-base sm:text-lg font-bold text-[var(--app-ink)] leading-snug break-words">
+                        <h3 className="font-display text-lg font-semibold text-ink leading-snug break-words">
                           {feature.title}
                         </h3>
-                        <p className="mt-1 text-xs font-semibold text-primary break-words">
+                        <p className="mt-1 text-xs font-medium text-lapis break-words">
                           {feature.tagline}
                         </p>
                       </div>
 
-                      <p className="text-xs text-[var(--app-muted)] leading-relaxed break-words">
+                      <p className="text-xs text-ink-2 leading-relaxed break-words">
                         {feature.description}
                       </p>
 
                       {/* Feature Highlights */}
-                      <div className="space-y-2 pt-2 border-t border-[var(--app-line)] min-w-0">
-                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-stone-400">
+                      <div className="space-y-2 pt-3 border-t border-line min-w-0">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                           Capabilities
                         </p>
-                        <ul className="space-y-1.5 text-xs text-[var(--app-ink)]">
+                        <ul className="space-y-1.5 text-xs text-ink">
                           {feature.highlights.map((h, i) => (
                             <li key={i} className="flex items-start gap-2 min-w-0">
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#08A045] mt-0.5" />
-                              <span className="text-[11px] leading-tight break-words min-w-0 flex-1">{h}</span>
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-malachite mt-0.5" />
+                              <span className="text-xs leading-tight break-words min-w-0 flex-1">{h}</span>
                             </li>
                           ))}
                         </ul>
                       </div>
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-[var(--app-line)] flex items-center justify-between text-[10px] text-[var(--app-muted)] min-w-0 gap-2">
+                    <div className="mt-5 pt-3 border-t border-line flex items-center justify-between text-[11px] text-ink-3 min-w-0 gap-2">
                       <span className="truncate min-w-0 flex-1">{feature.specs}</span>
                       <button
                         type="button"
                         onClick={() => setShowModal(true)}
-                        className="font-bold text-primary hover:underline shrink-0 cursor-pointer"
+                        className="font-medium text-lapis hover:underline shrink-0 cursor-pointer"
                       >
-                        Details &rarr;
+                        Details →
                       </button>
                     </div>
                   </article>
@@ -319,23 +322,23 @@ export default function DhikrlyProPage() {
           </section>
 
           {/* Architecture Redirect Banner */}
-          <section className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 min-w-0">
+          <section className="pk-frame p-5 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 min-w-0">
             <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-                <Layers className="h-4 w-4 shrink-0 text-[#DDB771]" />
-                <span>Engineering & Mobile Pipeline</span>
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-lapis">
+                <Layers className="h-4 w-4 shrink-0" />
+                <span>Engineering &amp; Mobile Pipeline</span>
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-[var(--app-ink)] break-words">
-                Looking for our Native Apps (iOS, Android, Mac) & Architecture?
+              <h2 className="font-display text-lg font-semibold text-ink break-words">
+                Looking for our Native Apps (iOS, Android, Mac) &amp; Architecture?
               </h2>
-              <p className="text-xs text-[var(--app-muted)] break-words">
+              <p className="text-xs text-ink-2 break-words">
                 We maintain a dedicated technical roadmap for native mobile engineering, Go/Rust microservices, and Whisper speech models.
               </p>
             </div>
 
             <Link
               href="/pipeline"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-primary text-white hover:bg-primary-hover px-5 py-3 text-xs font-bold shrink-0 no-underline w-full sm:w-auto text-center"
+              className="pk-btn pk-btn--primary shrink-0 no-underline w-full sm:w-auto justify-center"
             >
               <span>Explore /pipeline</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -343,16 +346,16 @@ export default function DhikrlyProPage() {
           </section>
 
           {/* FAQs */}
-          <section className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 sm:p-8 space-y-6" aria-labelledby="faq-title">
+          <section className="pk-frame p-6 sm:p-8 space-y-6" aria-labelledby="faq-title">
             <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+              <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                 <HelpCircle className="h-5 w-5" />
               </span>
               <div>
-                <h2 id="faq-title" className="text-xl sm:text-2xl font-black tracking-tight">
+                <h2 id="faq-title" className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink">
                   Frequently Asked Questions
                 </h2>
-                <p className="text-xs text-[var(--app-muted)]">
+                <p className="text-xs text-ink-2">
                   Clear answers about our Khidmah philosophy and development roadmap.
                 </p>
               </div>
@@ -360,9 +363,9 @@ export default function DhikrlyProPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               {FAQS.map((faq, i) => (
-                <div key={i} className="rounded-2xl border border-[var(--app-line)] p-4 space-y-1.5">
-                  <h3 className="text-xs font-bold text-[var(--app-ink)]">{faq.q}</h3>
-                  <p className="text-xs text-[var(--app-muted)] leading-relaxed">{faq.a}</p>
+                <div key={i} className="border border-line bg-bg-sunken p-4 space-y-1.5">
+                  <h3 className="text-xs font-medium text-ink">{faq.q}</h3>
+                  <p className="text-xs text-ink-2 leading-relaxed">{faq.a}</p>
                 </div>
               ))}
             </div>

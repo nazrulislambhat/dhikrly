@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Coffee, Moon, MoonStar, ShieldCheck, Sun, ArrowLeft } from 'lucide-react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import ScrollRevealText from '@/components/ScrollRevealText';
+import { MoonOutlineIcon, SunOutlineIcon } from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 
 interface LegalLayoutProps {
   title: string;
@@ -29,6 +29,7 @@ export default function LegalLayout({
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
       dark,
       sound: true,
@@ -37,99 +38,87 @@ export default function LegalLayout({
   }, [dark]);
 
   return (
-    <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-ink)] transition-colors antialiased selection:bg-primary/20">
+    <div className="min-h-screen bg-bg-page text-ink antialiased">
       {/* Nav */}
-      <nav className="sticky top-0 z-10 border-b border-[var(--app-line)] bg-[var(--app-surface)]/90 backdrop-blur-md">
-        <div className="mx-auto flex w-[min(calc(100%-2rem),72rem)] items-center justify-between px-2 sm:px-4 lg:px-4 py-3.5">
-          <Link
-            href="/"
-            className="flex items-center gap-3 text-primary transition-opacity hover:opacity-80"
-          >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-lg font-bold text-white shadow-xs" aria-hidden="true">
-              ذ
-            </span>
-            <span>
-              <span className="block text-lg font-extrabold tracking-tight text-[var(--app-ink)]">Dhikrly</span>
-              <span className="hidden sm:block -mt-0.5 text-[10px] text-[var(--app-muted)]">A little, every day</span>
-            </span>
+      <nav className="sticky top-0 z-10 border-b border-vein bg-bg-page">
+        <div className="pk-nav mx-auto max-w-[var(--content-max)] justify-between">
+          <Link href="/" className="pk-wordmark no-underline">
+            Dhikrly
           </Link>
-          <div className="flex items-center gap-2.5">
+
+          <div className="flex items-center gap-[var(--space-3)]">
             <button
               type="button"
               onClick={() => setDark((v) => !v)}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--app-line)] text-muted hover:text-ink transition-colors hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
-              aria-label={dark ? 'Use light mode' : 'Use dark mode'}
-              title={dark ? 'Use light mode' : 'Use dark mode'}
+              className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-frame hover:text-lapis cursor-pointer"
+              aria-label={dark ? 'Switch to Marble theme' : 'Switch to Onyx night theme'}
+              title={dark ? 'Marble theme' : 'Onyx night'}
             >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {dark ? <SunOutlineIcon /> : <MoonOutlineIcon />}
             </button>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--app-line)] px-3 py-1.5 text-xs font-semibold text-[var(--app-muted)] transition-colors hover:text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
+              className="pk-btn pk-btn--outline !py-2 !px-4 text-[14px]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back to App</span>
+              Back to app
             </Link>
           </div>
         </div>
       </nav>
 
-      {/* Centered Editorial Header */}
-      <header className="border-b border-[var(--app-line)] bg-[var(--app-surface)] py-12 sm:py-16 text-center">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 space-y-4">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-bold text-primary tracking-wide">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#DDB771]" />
-            <span>LEGAL, PRIVACY & COMPLIANCE</span>
+      {/* Header */}
+      <header className="border-b border-vein bg-bg-panel py-[var(--space-12)]">
+        <div className="mx-auto max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] text-center space-y-4">
+          <div className="inline-flex items-center gap-2 border border-rule bg-bg-raised px-3.5 py-1.5 text-[13px] font-medium text-ink-subtle">
+            <InlayFlower tone="lapis" size={16} />
+            <span>Legal, privacy and compliance</span>
           </div>
-          <ScrollRevealText
-            as="h1"
-            className="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-ink"
-          >
+          <h1 className="pk-display text-[40px] md:text-[54px] font-semibold leading-[1.05] text-ink m-0">
             {title}
-          </ScrollRevealText>
-          <p className="scroll-reveal scroll-delay-1 text-sm sm:text-base text-[var(--app-muted)] max-w-2xl mx-auto leading-relaxed">
+          </h1>
+          <p className="text-[19px] leading-[1.6] text-ink-muted max-w-2xl mx-auto">
             {subtitle}
           </p>
-          <p className="scroll-reveal scroll-delay-2 text-xs font-medium text-[var(--app-muted)]">
+          <p className="text-[13px] text-ink-subtle">
             Last updated: {lastUpdated}
           </p>
         </div>
       </header>
 
-      {/* Unified Document Content Card matching Home & App Width */}
-      <main className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-8 sm:py-12">
-        <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 sm:p-10 lg:p-12 shadow-xs">
-          <article className="w-full max-w-none [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-[var(--app-line)] [&_h2]:pb-2 [&_h2]:font-serif [&_h2]:text-2xl sm:[&_h2]:text-3xl [&_h2]:font-normal [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-serif [&_h3]:text-lg sm:[&_h3]:text-xl [&_h3]:font-normal [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-sm sm:[&_p]:text-base [&_p]:leading-[1.8] [&_p]:text-[var(--app-muted)] [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-sm sm:[&_ul_li]:text-base [&_ul_li]:leading-[1.8] [&_ul_li]:text-[var(--app-muted)] [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_a:hover]:opacity-80">
+      {/* Document Content */}
+      <main className="mx-auto max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] py-[var(--space-10)]">
+        <div className="pk-frame pk-frame--raised">
+          <article className="w-full max-w-none [&_h2]:mb-3 [&_h2]:mt-10 [&_h2]:border-b [&_h2]:border-vein [&_h2]:pb-2 [&_h2]:font-display [&_h2]:text-[28px] [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-[22px] [&_h3]:font-bold [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-[16px] [&_p]:leading-[1.6] [&_p]:text-ink-muted [&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-[16px] [&_ul_li]:leading-[1.6] [&_ul_li]:text-ink-muted [&_a]:text-lapis [&_a]:underline [&_a]:underline-offset-4">
             {children}
           </article>
         </div>
       </main>
 
-      {/* Centered Footer */}
-      <footer className="border-t border-[var(--app-line)] bg-[var(--app-surface)] py-10">
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 text-center space-y-4">
-          <p className="font-arabic text-xl text-primary/80" dir="rtl" lang="ar">
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+      {/* Footer */}
+      <footer className="border-t border-vein bg-bg-page py-[var(--space-10)]">
+        <div className="mx-auto max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] text-center space-y-4">
+          <p className="pk-ar text-[26px] leading-[2] text-ink" dir="rtl" lang="ar">
+            بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-[var(--app-muted)]">
-            <Link href="/about" className="transition-colors hover:text-ink">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-[14px] font-medium text-ink">
+            <Link href="/about" className="pk-tab no-underline">
               About
             </Link>
-            <Link href="/privacy-policy" className="transition-colors hover:text-ink">
+            <Link href="/privacy-policy" className="pk-tab no-underline">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="transition-colors hover:text-ink">
+            <Link href="/terms" className="pk-tab no-underline">
               Terms
             </Link>
-            <Link href="/contact" className="transition-colors hover:text-ink">
+            <Link href="/contact" className="pk-tab no-underline">
               Contact
             </Link>
-            <Link href="/tech" className="transition-colors hover:text-ink">
+            <Link href="/tech" className="pk-tab no-underline">
               Architecture
             </Link>
           </div>
-          <p className="text-[11px] text-[var(--app-muted)]">
-            © {new Date().getFullYear()} Dhikrly. Built with sincerity for the global Ummah.
+          <p className="text-[13px] text-ink-subtle">
+            © {new Date().getFullYear()} Dhikrly.
           </p>
         </div>
       </footer>

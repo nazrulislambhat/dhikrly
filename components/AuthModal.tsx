@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
 
 type AuthView = 'signin' | 'signup' | 'reset';
 
@@ -29,13 +30,22 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
     }
   }, [user, onClose]);
 
-  const clearMessages = () => { setError(''); setSuccess(''); };
+  const clearMessages = () => {
+    setError('');
+    setSuccess('');
+  };
 
   const handleSubmit = async () => {
-    if (!email.trim()) { setError('Email is required'); return; }
-    if (view !== 'reset' && !password.trim()) { setError('Password is required'); return; }
+    if (!email.trim()) {
+      setError('Enter your email address.');
+      return;
+    }
+    if (view !== 'reset' && !password.trim()) {
+      setError('Enter your password.');
+      return;
+    }
     if (view === 'signup' && password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError('Use a password with at least 8 characters.');
       return;
     }
 
@@ -44,16 +54,25 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
 
     try {
       if (view === 'signin') {
-        const { error } = await signInWithEmail(email, password);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await signInWithEmail(email, password);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         onClose();
       } else if (view === 'signup') {
-        const { error } = await signUpWithEmail(email, password);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await signUpWithEmail(email, password);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         setSuccess('Check your email for a confirmation link.');
       } else if (view === 'reset') {
-        const { error } = await resetPassword(email);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await resetPassword(email);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         setSuccess('Password reset link sent. Check your email.');
       }
     } finally {
@@ -64,131 +83,117 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     clearMessages();
-    const { error } = await signInWithGoogle();
-    if (error) {
-      setError(error.message);
+    const { error: err } = await signInWithGoogle();
+    if (err) {
+      setError(err.message);
       setGoogleLoading(false);
     }
-    // On success the page redirects — no cleanup needed
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-  const inputCls =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-link focus:ring-1 focus:ring-link/20';
-  const mutedText = 'text-muted';
-  const divider = 'border-border';
-
   const TITLE: Record<AuthView, string> = {
-    signin: 'Welcome back',
+    signin: 'Sign in',
     signup: 'Create account',
     reset: 'Reset password',
   };
 
   const SUBTITLE: Record<AuthView, string> = {
-    signin: 'Sign in to sync your adhkār across devices',
-    signup: 'Your progress will be synced across all your devices',
-    reset: 'We\'ll send a reset link to your email',
+    signin: 'Keep your prayers and adhkār synced across devices.',
+    signup: 'Your local records sync when you sign in.',
+    reset: 'Enter your email to receive a reset link.',
   };
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(29,28,26,0.56)] p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-dialog-title"
+      data-theme={dark ? 'onyx' : 'marble'}
     >
-      <div className={`max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border p-6 shadow-2xl ${panel}`}>
-
-        {/* Header */}
-        <div className="mb-6 flex items-start justify-between">
+      <div
+        className="pk-frame pk-frame--raised max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto text-ink"
+        style={{ boxShadow: 'var(--shadow-overlay)' }}
+      >
+        <div className="mb-[var(--space-5)] flex items-start justify-between gap-3 pb-[var(--space-3)] border-b border-vein">
           <div>
-            <h2 className={`font-serif text-xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
+            <h2 id="auth-dialog-title" className="pk-display text-[28px] font-bold text-ink m-0">
               {TITLE[view]}
             </h2>
-            <p className={`mt-1 text-[11px] ${mutedText}`}>{SUBTITLE[view]}</p>
+            <p className="mt-1 text-[13px] text-ink-subtle m-0">{SUBTITLE[view]}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${dark ? 'text-stone-500 hover:text-stone-300' : 'text-stone-400 hover:text-stone-600'}`}
-          >✕</button>
+            aria-label="Close sign-in dialog"
+            className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] -mt-2 -mr-2 place-items-center text-frame hover:text-lapis cursor-pointer"
+          >
+            <CloseOutlineIcon />
+          </button>
         </div>
 
         {!hasSupabaseConfig && (
-          <div
-            className={`mb-4 rounded-xl border p-3 text-[11px] leading-relaxed ${
-              dark
-                ? 'border-amber-400/20 bg-amber-400/10 text-amber-300'
-                : 'border-amber-200 bg-amber-50 text-amber-800'
-            }`}
-          >
-            <p className="font-semibold mb-0.5">Cloud sync setup required</p>
-            Supabase is not configured yet. Add your credentials to <code className="font-mono text-[10px] bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">.env.local</code> to enable cross-device sync.
+          <div className="mb-4 border-[1.5px] border-vein bg-bg-panel p-3 text-[13px] text-ink-muted">
+            <p className="font-semibold text-ink m-0 mb-1">Cloud sync setup required</p>
+            <p className="m-0">
+              Add Supabase keys in <code className="text-[12px]">.env.local</code> to enable sync.
+            </p>
           </div>
         )}
 
-        {/* Google button (not on reset view) */}
         {view !== 'reset' && (
           <>
             <button
+              type="button"
               onClick={handleGoogle}
               disabled={googleLoading}
-              className={`mb-4 flex w-full items-center justify-center gap-3 rounded-xl border py-2.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-                dark
-                  ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10'
-                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 shadow-sm'
-              }`}
+              className="pk-btn pk-btn--outline pk-btn--block mb-4 gap-3"
             >
-              {googleLoading ? (
-                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              ) : (
-                <GoogleIcon />
-              )}
-              {googleLoading ? 'Redirecting…' : 'Continue with Google'}
+              <GoogleIcon />
+              <span>{googleLoading ? 'Redirecting…' : 'Continue with Google'}</span>
             </button>
 
-            {/* Divider */}
-            <div className={`mb-4 flex items-center gap-3 ${mutedText}`}>
-              <div className={`flex-1 border-t ${divider}`} />
-              <span className="text-[10px] uppercase tracking-wider">or</span>
-              <div className={`flex-1 border-t ${divider}`} />
+            <div className="mb-4 flex items-center gap-3 text-ink-subtle">
+              <div className="flex-1 border-t border-vein" />
+              <span className="text-[13px]">or</span>
+              <div className="flex-1 border-t border-vein" />
             </div>
           </>
         )}
 
-        {/* Email */}
-        <div className="mb-3">
-          <label className={`mb-1 block text-[11px] uppercase tracking-wide ${mutedText}`}>
-            Email
-          </label>
+        <div className="pk-field mb-3">
+          <label htmlFor="auth-email-input">Email</label>
           <input
+            id="auth-email-input"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-            placeholder="you@example.com"
+            placeholder="name@example.com"
             autoComplete="email"
-            className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors ${inputCls}`}
           />
         </div>
 
-        {/* Password (not on reset view) */}
         {view !== 'reset' && (
-          <div className="mb-4">
-            <label className={`mb-1 block text-[11px] uppercase tracking-wide ${mutedText}`}>
-              Password
-            </label>
+          <div className="pk-field mb-4">
+            <label htmlFor="auth-password-input">Password</label>
             <input
+              id="auth-password-input"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-              placeholder={view === 'signup' ? 'Min. 8 characters' : '••••••••'}
+              placeholder={view === 'signup' ? 'At least 8 characters' : '••••••••'}
               autoComplete={view === 'signup' ? 'new-password' : 'current-password'}
-              className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors ${inputCls}`}
             />
             {view === 'signin' && (
               <button
-                onClick={() => { setView('reset'); clearMessages(); }}
-                className={`mt-1.5 text-[10px] transition-colors ${dark ? 'text-amber-400/60 hover:text-amber-400' : 'text-amber-600/70 hover:text-amber-700'}`}
+                type="button"
+                onClick={() => {
+                  setView('reset');
+                  clearMessages();
+                }}
+                className="pk-btn pk-btn--quiet self-start !py-1 !min-h-[var(--tap-min)] text-[13px]"
               >
                 Forgot password?
               </button>
@@ -196,27 +201,22 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
           </div>
         )}
 
-        {/* Error / Success messages */}
         {error && (
-          <div className={`mb-3 rounded-xl border px-3 py-2 text-[12px] ${dark ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-red-200 bg-red-50 text-red-600'}`}>
+          <p className="mb-3 text-[13px] font-semibold text-carnelian m-0" role="alert">
             {error}
-          </div>
+          </p>
         )}
         {success && (
-          <div className={`mb-3 rounded-xl border px-3 py-2 text-[12px] ${dark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>
+          <p className="mb-3 text-[13px] font-semibold text-malachite m-0" role="status">
             {success}
-          </div>
+          </p>
         )}
 
-        {/* Submit */}
         <button
+          type="button"
           onClick={handleSubmit}
           disabled={loading}
-          className={`w-full rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-            dark
-              ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-              : 'bg-amber-500 text-white hover:bg-amber-600'
-          }`}
+          className="pk-btn pk-btn--primary pk-btn--block"
         >
           {loading
             ? 'Please wait…'
@@ -227,44 +227,45 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
                 : 'Send reset link'}
         </button>
 
-        {/* View switcher */}
-        <div className={`mt-4 text-center text-[11px] ${mutedText}`}>
+        <div className="mt-4 text-center text-[14px] text-ink-muted">
           {view === 'signin' ? (
             <>
-              Don&apos;t have an account?{' '}
+              No account yet?{' '}
               <button
-                onClick={() => { setView('signup'); clearMessages(); }}
-                className={dark ? 'text-amber-400 hover:underline' : 'text-amber-600 hover:underline'}
+                type="button"
+                onClick={() => {
+                  setView('signup');
+                  clearMessages();
+                }}
+                className="pk-btn pk-btn--quiet !inline !py-0 !min-h-[var(--tap-min)] text-[14px]"
               >
-                Sign up
+                Create account
               </button>
             </>
           ) : (
             <>
               Already have an account?{' '}
               <button
-                onClick={() => { setView('signin'); clearMessages(); }}
-                className={dark ? 'text-amber-400 hover:underline' : 'text-amber-600 hover:underline'}
+                type="button"
+                onClick={() => {
+                  setView('signin');
+                  clearMessages();
+                }}
+                className="pk-btn pk-btn--quiet !inline !py-0 !min-h-[var(--tap-min)] text-[14px]"
               >
                 Sign in
               </button>
             </>
           )}
         </div>
-
-        {/* Privacy note */}
-        <p className={`mt-4 text-center text-[9px] leading-relaxed ${dark ? 'text-stone-700' : 'text-stone-300'}`}>
-          Your data is stored securely. Progress syncs across devices when signed in.
-        </p>
       </div>
     </div>
   );
 }
 
-/* ── Google SVG icon ── */
 function GoogleIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
         fill="#4285F4"

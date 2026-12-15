@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   BellRing,
@@ -11,36 +10,30 @@ import {
   Calendar,
   Camera,
   Check,
-  CheckCircle2,
   Clock3,
-  Compass,
   Download,
-  Eye,
-  EyeOff,
-  FileCheck,
   HardDrive,
-  Headphones,
   Heart,
   Link as LinkIcon,
-  Lock,
   MapPin,
-  Moon,
-  Music,
   Palette,
-  Pipette,
   RefreshCw,
-  Repeat,
-  RotateCcw,
-  Shield,
   ShieldCheck,
-  Smartphone,
   Sliders,
+  Smartphone,
   Trash2,
   Upload,
   UserRound,
-  Vibrate,
   Volume2,
 } from 'lucide-react';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { VineDivider } from '@/components/parchinkari/VineDivider';
+import {
+  CheckOutlineIcon,
+  CloseOutlineIcon,
+  MoonOutlineIcon,
+  SunOutlineIcon,
+} from '@/components/parchinkari/Icons';
 import AppShell from '@/components/AppShell';
 import AuthModal from '@/components/AuthModal';
 import NotificationSettings from '@/components/NotificationSettings';
@@ -74,14 +67,7 @@ import {
   type QuranSettings,
 } from '@/lib/quran';
 import {
-  ACCENT_PALETTES,
-  applyAccentTheme,
   DEFAULT_ACCENT,
-  getSavedAccent,
-  getAccentHex,
-  getAccentName,
-  normalizeHex,
-  getContrastColor,
   type AccentColorKey,
 } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
@@ -239,7 +225,7 @@ const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
 
 const TABS: { id: SettingsTab; label: string; icon: typeof UserRound }[] = [
   { id: 'all', label: 'All Settings', icon: Sliders },
-  { id: 'theme', label: 'Accent & Theme', icon: Palette },
+  { id: 'theme', label: 'Surface & Theme', icon: Palette },
   { id: 'profile', label: 'Identity & Photo', icon: UserRound },
   { id: 'quran', label: 'Qur’an & Hifz', icon: BookOpen },
   ...(OFFLINE_QURAN_ENABLED
@@ -263,10 +249,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   const activeTabRef = useRef<SettingsTab>(initialTab);
   const [dark, setDark] = useState<boolean>(false);
   const [sound, setSound] = useState<boolean>(true);
-  const [accentColor, setAccentColor] = useState<AccentColorKey>(DEFAULT_ACCENT);
-  const [customHexInput, setCustomHexInput] = useState<string>('');
-  const [customHexError, setCustomHexError] = useState<string>('');
-  const [voiceGender, setVoiceGenderState] = useState<VoiceGender>('male');
+  const [, setVoiceGenderState] = useState<VoiceGender>('male');
   const [salahSettings, setSalahSettings] = useState<SalahSettings>(DEFAULT_SALAH_SETTINGS);
   const [quranSettings, setQuranSettings] = useState<QuranSettings>(DEFAULT_QURAN_SETTINGS);
   const [profile, setProfile] = useState<UserProfileSettings>(DEFAULT_PROFILE);
@@ -312,93 +295,88 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
-  const colorPickerInputRef = useRef<HTMLInputElement>(null);
 
   const { user, loading, signOut } = useAuth();
 
   // Load initial settings on mount
   useEffect(() => {
-    setMounted(true);
-    try {
-      const tabParam = new URLSearchParams(window.location.search).get('tab');
-      if (tabParam && TABS.some((t) => t.id === tabParam)) {
-        setActiveTab((curr) => (curr === tabParam ? curr : (tabParam as SettingsTab)));
-      }
-    } catch {
-      // ignore query param error
-    }
     const existing = load<{ dark: boolean; sound?: boolean; haptic?: boolean }>(SETTINGS_KEY, {
       dark: false,
       sound: true,
       haptic: true,
     });
-    setDark(existing.dark);
-    setSound(existing.sound ?? true);
-    setVoiceGenderState(getVoiceGender());
-    setSalahSettings(getSalahSettings());
-
-    const savedAccent = getSavedAccent();
-    setAccentColor(savedAccent);
-    applyAccentTheme(savedAccent, existing.dark);
-    if (savedAccent.startsWith('#')) {
-      setCustomHexInput(savedAccent);
-    }
-
     const savedQuran = load<QuranSettings>(QURAN_SETTINGS_KEY, DEFAULT_QURAN_SETTINGS);
-    setQuranSettings(savedQuran);
-
     const savedProfile = load<UserProfileSettings>(PROFILE_KEY, DEFAULT_PROFILE);
-    if (savedProfile.accentColor) {
-      setAccentColor(savedProfile.accentColor);
-      applyAccentTheme(savedProfile.accentColor, existing.dark);
-      if (savedProfile.accentColor.startsWith('#')) {
-        setCustomHexInput(savedProfile.accentColor);
-      }
-    }
-    setProfile(savedProfile);
 
-    isLoaded.current = true;
+    let urlTab: SettingsTab | null = null;
+    try {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam && TABS.some((t) => t.id === tabParam)) {
+        urlTab = tabParam as SettingsTab;
+      }
+    } catch {
+      // ignore query param error
+    }
+
+    document.documentElement.classList.toggle('dark', existing.dark);
+    document.documentElement.dataset.theme = existing.dark ? 'onyx' : 'marble';
+
+    queueMicrotask(() => {
+      setMounted(true);
+      if (urlTab) {
+        setActiveTab((curr) => (curr === urlTab ? curr : urlTab));
+      }
+      setDark(existing.dark);
+      setSound(existing.sound ?? true);
+      setVoiceGenderState(getVoiceGender());
+      setSalahSettings(getSalahSettings());
+      setQuranSettings(savedQuran);
+      setProfile(savedProfile);
+      isLoaded.current = true;
+    });
   }, []);
 
   // Update theme & sound in storage
   useEffect(() => {
     if (!isLoaded.current) return;
     document.documentElement.classList.toggle('dark', dark);
-    applyAccentTheme(accentColor, dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     const existing = load<{ dark: boolean; sound?: boolean; haptic?: boolean }>(SETTINGS_KEY, {
       dark,
       sound: true,
       haptic: true,
     });
     save(SETTINGS_KEY, { ...existing, dark, sound });
-  }, [dark, sound, accentColor]);
+  }, [dark, sound]);
 
   // Sync with user metadata from Supabase
   useEffect(() => {
     if (user?.user_metadata) {
       const meta = user.user_metadata;
-      setProfile((prev) => {
-        const detectedAvatar =
-          prev.avatarUrl ||
-          (typeof meta.avatar_url === 'string' && meta.avatar_url ? meta.avatar_url : undefined) ||
-          (typeof meta.picture === 'string' && meta.picture ? meta.picture : undefined);
+      queueMicrotask(() => {
+        setProfile((prev) => {
+          const detectedAvatar =
+            prev.avatarUrl ||
+            (typeof meta.avatar_url === 'string' && meta.avatar_url ? meta.avatar_url : undefined) ||
+            (typeof meta.picture === 'string' && meta.picture ? meta.picture : undefined);
 
-        return {
-          ...prev,
-          displayName: prev.displayName || meta.full_name || meta.name || '',
-          avatarUrl: detectedAvatar,
-          accentColor: (meta.accent_color as AccentColorKey) || prev.accentColor || DEFAULT_ACCENT,
-          niyyah: meta.niyyah || prev.niyyah,
-          madhhab: meta.madhhab || prev.madhhab,
-          city: meta.city || prev.city,
-          country: meta.country || prev.country,
-          hijriOffset: meta.hijri_offset ?? prev.hijriOffset,
-          dailyDhikrGoal: meta.daily_dhikr_goal ?? prev.dailyDhikrGoal,
-          dailyQuranGoal: meta.daily_quran_goal ?? prev.dailyQuranGoal,
-          clockFormat: meta.clock_format || prev.clockFormat,
-          quranReciter: meta.quran_reciter || prev.quranReciter,
-          arabicFontSize: meta.arabic_font_size || prev.arabicFontSize,
-        };
+          return {
+            ...prev,
+            displayName: prev.displayName || meta.full_name || meta.name || '',
+            avatarUrl: detectedAvatar,
+            accentColor: (meta.accent_color as AccentColorKey) || prev.accentColor || DEFAULT_ACCENT,
+            niyyah: meta.niyyah || prev.niyyah,
+            madhhab: meta.madhhab || prev.madhhab,
+            city: meta.city || prev.city,
+            country: meta.country || prev.country,
+            hijriOffset: meta.hijri_offset ?? prev.hijriOffset,
+            dailyDhikrGoal: meta.daily_dhikr_goal ?? prev.dailyDhikrGoal,
+            dailyQuranGoal: meta.daily_quran_goal ?? prev.dailyQuranGoal,
+            clockFormat: meta.clock_format || prev.clockFormat,
+            quranReciter: meta.quran_reciter || prev.quranReciter,
+            arabicFontSize: meta.arabic_font_size || prev.arabicFontSize,
+          };
+        });
       });
     }
   }, [user]);
@@ -413,7 +391,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [profile, salahSettings, quranSettings, user, accentColor]);
+  }, [profile, salahSettings, quranSettings, user]);
 
   const updateProfileField = <K extends keyof UserProfileSettings>(
     field: K,
@@ -456,29 +434,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     }
   };
 
-  // Change App Accent Color dynamically
   const handleAccentChange = (accent: AccentColorKey) => {
-    setAccentColor(accent);
-    applyAccentTheme(accent, dark);
     updateProfileField('accentColor', accent);
-    setCustomHexError('');
-    if (accent.startsWith('#')) {
-      setCustomHexInput(accent);
-    }
-    setStatusMessage(`App accent color set to ${getAccentName(accent)}!`);
-    setTimeout(() => setStatusMessage(''), 2500);
-  };
-
-  const handleCustomHexApply = (candidate?: string) => {
-    const raw = candidate !== undefined ? candidate : customHexInput;
-    const normalized = normalizeHex(raw);
-    if (!normalized) {
-      setCustomHexError('Please enter a valid 3- or 6-digit hex code (e.g. #3B82F6 or 10B981)');
-      return;
-    }
-    setCustomHexError('');
-    setCustomHexInput(normalized);
-    handleAccentChange(normalized);
   };
 
   const handleProfileSave = async () => {
@@ -964,9 +921,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     }
   };
 
-  const cardClass = 'rounded-3xl border border-border bg-surface p-5 sm:p-7 shadow-xs';
-  const fieldClass =
-    'min-h-11 w-full rounded-xl border border-border bg-canvas px-3.5 py-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all';
+  const cardClass = 'pk-frame p-5 sm:p-7';
+  const fieldClass = 'pk-field__input min-h-11 w-full text-sm text-ink';
 
   const hasPhoto = Boolean(profile.avatarUrl);
 
@@ -975,20 +931,19 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   return (
     <div className="min-h-dvh text-ink">
       <AppShell active="settings" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
+        <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8 space-y-6">
           {/* Header Title */}
-          <header className="flex flex-wrap items-center justify-between gap-4">
+          <header className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-line">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-2">
-                <Palette className="h-3.5 w-3.5" />
-                <span>SACRED SPACE & APP PREFERENCES</span>
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3 mb-2">
+                <InlayFlower tone="carnelian" size={14} />
+                <span>Preferences &amp; Calibration</span>
               </div>
-              <h1 className="mt-0.5 text-3xl font-extrabold tracking-tight sm:text-4xl text-ink">
-                Profile & Settings
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink">
+                Profile &amp; Settings
               </h1>
-              <p className="mt-1.5 text-sm text-ink/75 max-w-2xl">
-                Personalize your profile picture, live accent color, Qur’an hifz veiling, prayer
-                calibration, haptics, and data sovereignty.
+              <p className="mt-1.5 text-sm text-ink-2 max-w-2xl">
+                Surface theme, identity, Qur’an reader scale, prayer calculation, haptics, and offline storage.
               </p>
             </div>
 
@@ -998,17 +953,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 type="button"
                 onClick={() => void handleProfileSave()}
                 disabled={isSaving}
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-[4px] px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer btn-interactive ${
-                  hasUnsavedChanges
-                    ? 'bg-primary text-primary-fg shadow-xs hover:bg-primary-hover animate-pulse'
-                    : 'border border-border bg-surface hover:bg-surface/80 text-ink/80'
+                className={`hidden sm:inline-flex pk-btn ${
+                  hasUnsavedChanges ? 'pk-btn--primary' : 'pk-btn--outline'
                 }`}
                 title="Save preferences"
               >
                 {isSaving ? (
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Check className="h-3.5 w-3.5" />
+                  <CheckOutlineIcon className="h-3.5 w-3.5" />
                 )}
                 <span>{isSaving ? 'Saving…' : hasUnsavedChanges ? 'Save Changes' : 'Saved'}</span>
               </button>
@@ -1016,26 +969,25 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
               <button
                 type="button"
                 onClick={() => setDark((v) => !v)}
-                className="flex items-center gap-1.5 rounded-2xl border border-border bg-surface hover:bg-surface/80 px-3 py-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
-                title="Toggle Appearance"
+                className="pk-btn pk-btn--outline"
+                title="Toggle Marble / Onyx theme"
               >
-                <Moon className="h-4 w-4" />
-                <span>{dark ? 'Dark Mode' : 'Light Mode'}</span>
+                {dark ? <MoonOutlineIcon className="h-4 w-4" /> : <SunOutlineIcon className="h-4 w-4" />}
+                <span>{dark ? 'Onyx (Dark)' : 'Marble (Light)'}</span>
               </button>
             </div>
           </header>
 
           {/* Alert Status Banners */}
           {statusMessage && (
-            <div className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 p-4 text-xs font-bold text-primary  shadow-xs">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <div className="flex items-center gap-3 border border-lapis bg-bg-raised px-4 py-3 text-xs font-medium text-ink">
+              <CheckOutlineIcon className="h-4 w-4 shrink-0 text-malachite" />
               <span>{statusMessage}</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-xs font-bold text-ink  shadow-xs">
-              <AlertCircle className="h-4 w-4 shrink-0 text-link" />
+            <div className="flex items-center gap-3 border border-carnelian bg-bg-raised px-4 py-3 text-xs font-medium text-carnelian">
               <span>{errorMessage}</span>
             </div>
           )}
@@ -1045,8 +997,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex items-center gap-4 sm:gap-6">
                 {/* Avatar Display (Real Photo or Monogram Initials) */}
-                <div className="relative group shrink-0">
-                  <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-3xl overflow-hidden border-2 border-primary/40 bg-primary/15 shadow-md flex items-center justify-center transition-all">
+                <div className="relative shrink-0">
+                  <div className="h-20 w-20 sm:h-24 sm:w-24 overflow-hidden border border-line-strong bg-bg-sunken flex items-center justify-center">
                     {hasPhoto ? (
                       <img
                         src={profile.avatarUrl}
@@ -1063,7 +1015,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       />
                     ) : null}
                     <div
-                      className={`avatar-initials-fallback h-full w-full items-center justify-center text-xl sm:text-2xl font-black text-primary ${
+                      className={`avatar-initials-fallback h-full w-full items-center justify-center font-display text-2xl sm:text-3xl font-semibold text-lapis ${
                         hasPhoto ? 'hidden' : 'flex'
                       }`}
                     >
@@ -1076,36 +1028,35 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     title="Change profile photo"
-                    className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-xl bg-primary text-primary-fg shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer border border-surface"
+                    className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center bg-lapis text-bg-raised border border-bg cursor-pointer hover:bg-lapis/90 transition-colors"
                   >
                     <Camera className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
                 {/* Profile Identity Details */}
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                    <span className="pk-badge pk-badge--lapis">
                       <ShieldCheck className="h-3 w-3" />
-                      {user ? 'Cloud Synced' : 'Offline Pilgrim'}
+                      {user ? 'Cloud Synced' : 'Local Only'}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-bold text-ink">
-                      <Palette className="h-3 w-3 text-primary" />
-                      {getAccentName(accentColor)}
+                    <span className="pk-badge">
+                      {dark ? 'Onyx Surface' : 'Marble Surface'}
                     </span>
                   </div>
 
-                  <h2 id="profile-title" className="text-xl sm:text-2xl font-black text-ink truncate">
+                  <h2 id="profile-title" className="font-display text-2xl font-semibold text-ink truncate">
                     {profile.displayName || (loading ? 'Loading…' : user?.email ?? 'Pilgrim of Dhikrly')}
                   </h2>
 
-                  <p className="text-xs text-ink/75 italic line-clamp-1">
+                  <p className="font-display italic text-sm text-ink-2 line-clamp-1">
                     {profile.niyyah
                       ? `“${profile.niyyah}”`
-                      : user?.email || 'Your spiritual records are preserved securely.'}
+                      : user?.email || 'Your spiritual records are preserved privately on this device.'}
                   </p>
 
-                  <div className="flex items-center gap-2 pt-1 text-[11px] text-ink/60">
+                  <div className="flex items-center gap-2 pt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
                     <MapPin className="h-3 w-3" />
                     <span>
                       {profile.city && profile.country
@@ -1125,14 +1076,14 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <button
                       type="button"
                       onClick={() => void signOut()}
-                      className="min-h-10 rounded-xl border border-border px-4 text-xs font-semibold hover:bg-canvas transition-colors cursor-pointer text-ink"
+                      className="pk-btn pk-btn--outline"
                     >
                       Sign out
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowDeleteConfirm(true)}
-                      className="min-h-10 rounded-xl border border-red-500/30 px-3 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                      className="pk-btn pk-btn--outline text-carnelian border-carnelian"
                       title="Permanently delete your account and all synced data"
                     >
                       Delete Account
@@ -1142,7 +1093,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   <button
                     type="button"
                     onClick={() => setShowAuth(true)}
-                    className="min-h-10 rounded-xl bg-primary px-4 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
+                    className="pk-btn pk-btn--primary"
                   >
                     Sign In / Sync Cloud
                   </button>
@@ -1150,16 +1101,16 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 <button
                   type="button"
                   onClick={() => setShowProModal(true)}
-                  className="min-h-10 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 text-xs font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-all cursor-pointer"
+                  className="pk-btn pk-btn--outline"
                 >
-                  Support & Donations
+                  Support &amp; Donations
                 </button>
               </div>
             </div>
           </section>
 
           {/* Category Tabs Navigation */}
-          <nav className="flex items-center gap-1.5 overflow-x-auto pb-2 scrollbar-none" aria-label="Settings Categories">
+          <nav className="flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-line scrollbar-none" aria-label="Settings Categories">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1168,10 +1119,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  className={`inline-flex min-h-11 items-center gap-2 px-3.5 py-2 text-xs font-medium border transition-colors shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-primary text-primary-fg shadow-xs'
-                      : 'border border-border bg-surface text-ink hover:bg-canvas'
+                      ? 'border-carnelian bg-carnelian text-bg-raised'
+                      : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -1183,184 +1134,99 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
           {/* Main Settings Sections */}
           <div className="space-y-6">
-            {/* Section: Live App Accent Theme (Feature 1) */}
+            {/* Section: Parchinkari Surface & Inlay Theme */}
             {shouldShowSection('theme') && (
               <section className={cardClass} aria-labelledby="accent-heading">
-                <div className="flex items-center gap-3 pb-4 border-b border-border">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 pb-4 border-b border-line">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                     <Palette className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 id="accent-heading" className="text-base font-bold text-ink">
-                      Live App Accent Theme
+                    <h2 id="accent-heading" className="font-display text-lg font-semibold text-ink">
+                      Parchinkari Stone &amp; Surface Theme
                     </h2>
-                    <p className="text-xs text-ink/75">
-                      Select your sacred brand accent color. Changes take effect across the entire app in real time.
+                    <p className="text-xs text-ink-2">
+                      Switch between sunlit Makrana Marble (light) and carved Onyx (dark) stone surfaces.
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-5 space-y-5">
                   <div>
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider mb-2.5">
-                      Sanctuary Presets
-                    </label>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                      {Object.values(ACCENT_PALETTES).map((pal) => {
-                        const isSelected = accentColor === pal.key;
-                        return (
-                          <button
-                            key={pal.key}
-                            type="button"
-                            onClick={() => handleAccentChange(pal.key)}
-                            className={`flex flex-col items-center gap-2.5 rounded-2xl border p-3.5 transition-all cursor-pointer text-center ${
-                              isSelected
-                                ? 'border-primary bg-primary/15 ring-2 ring-primary/40 shadow-xs'
-                                : 'border-border bg-canvas hover:border-primary/40'
-                            }`}
-                          >
-                            <span
-                              className="h-8 w-8 rounded-full shadow-sm flex items-center justify-center transition-transform hover:scale-110"
-                              style={{ backgroundColor: pal.dot }}
-                            >
-                              {isSelected && <Check className="h-4 w-4 text-white" />}
-                            </span>
-                            <div className="flex flex-col items-center gap-0.5">
-                              <span className="text-xs font-bold text-ink">{pal.name}</span>
-                              <span className="text-[10px] font-mono text-ink/50 uppercase">{pal.dot}</span>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Custom HEX Code Section */}
-                  <div className="rounded-2xl border border-border bg-canvas/60 p-4 space-y-3.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Pipette className="h-4 w-4 text-primary" />
-                        <label htmlFor="custom-hex-field" className="text-xs font-bold text-ink uppercase tracking-wider">
-                          Custom Hex Code
-                        </label>
-                      </div>
-                      <span className="text-[11px] font-mono text-ink/60">
-                        Type or pick any custom HEX (e.g. #3B82F6)
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                      {/* Color Picker Swatch Button & Hidden Native Input */}
-                      <div className="relative shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => colorPickerInputRef.current?.click()}
-                          title="Open color picker"
-                          className="h-11 w-11 rounded-xl border border-border shadow-xs flex items-center justify-center transition-transform hover:scale-105 active:scale-95 cursor-pointer relative overflow-hidden"
-                          style={{ backgroundColor: getAccentHex(accentColor) }}
-                        >
-                          <span
-                            className="text-[10px] font-bold"
-                            style={{ color: getContrastColor(getAccentHex(accentColor)) }}
-                          >
-                            HEX
-                          </span>
-                        </button>
-                        <input
-                          ref={colorPickerInputRef}
-                          type="color"
-                          value={getAccentHex(accentColor)}
-                          onChange={(e) => handleCustomHexApply(e.target.value)}
-                          className="sr-only"
-                          tabIndex={-1}
-                          aria-label="Choose custom accent color"
-                        />
-                      </div>
-
-                      {/* Text Input */}
-                      <div className="relative flex-1 min-w-0">
-                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-sm font-bold text-ink/40 select-none">
-                          #
-                        </span>
-                        <input
-                          id="custom-hex-field"
-                          type="text"
-                          maxLength={7}
-                          value={customHexInput.replace(/^#/, '')}
-                          onChange={(e) => {
-                            setCustomHexInput(e.target.value);
-                            setCustomHexError('');
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') {
-                              e.preventDefault();
-                              handleCustomHexApply();
-                            }
-                          }}
-                          placeholder={getAccentHex(accentColor).replace(/^#/, '') || '3B82F6'}
-                          className="w-full rounded-xl border border-border bg-surface pl-8 pr-24 py-2.5 font-mono text-sm font-semibold uppercase tracking-wider text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-ink/30"
-                        />
-                        {/* Live Swatch Preview in Input */}
-                        {normalizeHex(customHexInput) && (
-                          <span
-                            className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 rounded-md border border-black/10 shadow-xs"
-                            style={{ backgroundColor: normalizeHex(customHexInput)! }}
-                          />
-                        )}
-                      </div>
-
-                      {/* Apply Button */}
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3 mb-2.5">
+                      Stone Surface
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <button
                         type="button"
-                        onClick={() => handleCustomHexApply()}
-                        className="h-11 px-5 rounded-xl bg-primary text-primary-fg text-xs font-bold shadow-xs hover:bg-primary-hover active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                        onClick={() => setDark(false)}
+                        className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer min-h-14 ${
+                          !dark
+                            ? 'border-lapis bg-bg-sunken'
+                            : 'border-line bg-bg-raised hover:border-line-strong'
+                        }`}
                       >
-                        <Check className="h-4 w-4" />
-                        <span>Apply Hex</span>
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-8 w-8 place-items-center border border-[#d6d3cb] bg-[#f4f4f1] text-[#222220]">
+                            <SunOutlineIcon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium text-ink">Marble (Daylight)</div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+                              #f4f4f1 ground · hairline borders
+                            </div>
+                          </div>
+                        </div>
+                        {!dark && <CheckOutlineIcon className="h-4 w-4 text-lapis" />}
                       </button>
-                    </div>
 
-                    {customHexError && (
-                      <p className="text-xs text-red-500 font-medium flex items-center gap-1.5 pt-1">
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                        <span>{customHexError}</span>
-                      </p>
-                    )}
-
-                    {/* Quick Inspiration Swatches */}
-                    <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-[11px] font-medium text-ink/60">Inspirations:</span>
-                      {[
-                        { hex: '#2563EB', name: 'Sapphire' },
-                        { hex: '#8B5CF6', name: 'Lavender' },
-                        { hex: '#E11D48', name: 'Rose' },
-                        { hex: '#06B6D4', name: 'Cyan' },
-                        { hex: '#F97316', name: 'Sunset' },
-                      ].map((item) => (
-                        <button
-                          key={item.hex}
-                          type="button"
-                          onClick={() => handleCustomHexApply(item.hex)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-ink hover:border-primary/40 hover:bg-canvas transition-all cursor-pointer"
-                          title={`Apply ${item.name} (${item.hex})`}
-                        >
-                          <span
-                            className="h-2.5 w-2.5 rounded-full"
-                            style={{ backgroundColor: item.hex }}
-                          />
-                          <span>{item.name}</span>
-                        </button>
-                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setDark(true)}
+                        className={`flex items-center justify-between gap-3 border p-4 text-left transition-colors cursor-pointer min-h-14 ${
+                          dark
+                            ? 'border-lapis bg-bg-sunken'
+                            : 'border-line bg-bg-raised hover:border-line-strong'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="grid h-8 w-8 place-items-center border border-[#3a3833] bg-[#1d1c1a] text-[#edece6]">
+                            <MoonOutlineIcon className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-sm font-medium text-ink">Onyx (Night Watch)</div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+                              #1d1c1a ground · warm stone ink
+                            </div>
+                          </div>
+                        </div>
+                        {dark && <CheckOutlineIcon className="h-4 w-4 text-lapis" />}
+                      </button>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5 flex items-center gap-3 text-xs text-primary font-semibold">
-                    <Palette className="h-4 w-4 shrink-0" />
-                    <span>
-                      Active palette: <strong>({getAccentHex(accentColor)})</strong>.
-                      Applies dynamically to all buttons, badges, highlights, and borders.
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3 mb-2.5">
+                      Mineral Inlay Palette
                     </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {[
+                        { name: 'Lapis Lazuli', role: 'Primary Action', swatch: 'bg-lapis' },
+                        { name: 'Carnelian', role: 'Active & Current', swatch: 'bg-carnelian' },
+                        { name: 'Malachite', role: 'Prayed & Complete', swatch: 'bg-malachite' },
+                        { name: 'Jasper', role: 'Floral Core', swatch: 'bg-jasper' },
+                      ].map((stone) => (
+                        <div key={stone.name} className="border border-line bg-bg-sunken p-3 flex items-center gap-2.5">
+                          <span className={`h-4 w-4 shrink-0 ${stone.swatch}`} />
+                          <div className="min-w-0">
+                            <div className="text-xs font-medium text-ink truncate">{stone.name}</div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3 truncate">
+                              {stone.role}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </section>
@@ -1369,30 +1235,30 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Profile Picture & Identity */}
             {shouldShowSection('profile') && (
               <section className={cardClass} aria-labelledby="identity-heading">
-                <div className="flex items-center gap-3 pb-4 border-b border-border">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 pb-4 border-b border-line">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                     <UserRound className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 id="identity-heading" className="text-base font-bold text-ink">
-                      Profile Picture & Persona
+                    <h2 id="identity-heading" className="font-display text-lg font-semibold text-ink">
+                      Profile Picture &amp; Persona
                     </h2>
-                    <p className="text-xs text-ink/75">
-                      Upload your real profile picture, set your display name, spiritual aspiration, and home city.
+                    <p className="text-xs text-ink-2">
+                      Set your profile photo, display name, intention, and home city.
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-5 space-y-6">
                   {/* Photo Management Controls */}
-                  <div className="rounded-2xl border border-border bg-canvas p-4 sm:p-5 space-y-4">
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                  <div className="border border-line bg-bg-sunken p-4 sm:p-5 space-y-4">
+                    <label className="block font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                       User Profile Photo
                     </label>
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-14 w-14 rounded-2xl overflow-hidden border border-border bg-surface flex items-center justify-center shrink-0">
+                        <div className="h-14 w-14 overflow-hidden border border-line bg-bg-raised flex items-center justify-center shrink-0">
                           {hasPhoto ? (
                             <img
                               src={profile.avatarUrl}
@@ -1401,17 +1267,17 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-base font-bold text-primary">{initials}</span>
+                            <span className="font-display text-lg font-semibold text-lapis">{initials}</span>
                           )}
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-ink">
+                          <p className="text-xs font-medium text-ink">
                             {hasPhoto ? 'Custom Photo Active' : 'Monogram Initials Active'}
                           </p>
-                          <p className="text-[11px] text-ink/70">
+                          <p className="text-[11px] text-ink-3">
                             {hasPhoto
                               ? 'Saved locally & synced to your account avatar.'
-                              : 'Select an image or use your signed-in Google provider picture.'}
+                              : 'Select an image or use your signed-in provider picture.'}
                           </p>
                         </div>
                       </div>
@@ -1430,7 +1296,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
+                          className="pk-btn pk-btn--primary"
                         >
                           <Upload className="h-3.5 w-3.5" />
                           <span>Upload Photo</span>
@@ -1439,7 +1305,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         <button
                           type="button"
                           onClick={() => setShowUrlInput((v) => !v)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-surface/80 transition-all cursor-pointer"
+                          className="pk-btn pk-btn--outline"
                         >
                           <LinkIcon className="h-3.5 w-3.5" />
                           <span>Photo URL</span>
@@ -1449,10 +1315,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           <button
                             type="button"
                             onClick={handleRestoreOAuthPhoto}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-surface/80 transition-all cursor-pointer"
+                            className="pk-btn pk-btn--outline"
                             title="Fetch picture from Google or OAuth provider"
                           >
-                            <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                            <RefreshCw className="h-3.5 w-3.5 text-lapis" />
                             <span>Fetch Account Photo</span>
                           </button>
                         )}
@@ -1461,7 +1327,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           <button
                             type="button"
                             onClick={handleRemovePhoto}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-ink hover:text-link transition-all cursor-pointer"
+                            className="pk-btn pk-btn--outline text-carnelian"
                             title="Revert to monogram initials"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -1484,7 +1350,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         <button
                           type="button"
                           onClick={handleApplyUrl}
-                          className="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer shrink-0"
+                          className="pk-btn pk-btn--primary shrink-0"
                         >
                           Apply URL
                         </button>
@@ -1494,7 +1360,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Display Name */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink" htmlFor="profile-name">
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3" htmlFor="profile-name">
                       Display Name
                     </label>
                     <input
@@ -1509,8 +1375,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Niyyah (Spiritual Intention / Bio) */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink" htmlFor="profile-niyyah">
-                      My Niyyah & Spiritual Aspiration
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3" htmlFor="profile-niyyah">
+                      My Niyyah &amp; Spiritual Aspiration
                     </label>
                     <textarea
                       id="profile-niyyah"
@@ -1519,7 +1385,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       value={profile.niyyah}
                       onChange={(e) => updateProfileField('niyyah', e.target.value)}
                       maxLength={180}
-                      placeholder="What is your guiding spiritual intention?"
+                      placeholder="What is your guiding intention?"
                     />
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {NIYYAH_SUGGESTIONS.map((suggestion) => (
@@ -1527,7 +1393,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           key={suggestion}
                           type="button"
                           onClick={() => updateProfileField('niyyah', suggestion)}
-                          className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-[11px] text-ink/80 hover:text-ink hover:border-primary/50 transition-colors cursor-pointer text-left"
+                          className="min-h-11 border border-line bg-bg-sunken px-3 py-1 text-[11px] text-ink-2 hover:text-ink hover:border-line-strong transition-colors cursor-pointer text-left"
                         >
                           + “{suggestion.slice(0, 38)}…”
                         </button>
@@ -1537,7 +1403,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Madhhab & Fiqh Tradition */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink" htmlFor="profile-madhhab">
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3" htmlFor="profile-madhhab">
                       Jurisprudence Tradition (Madhhab)
                     </label>
                     <select
@@ -1548,21 +1414,21 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         updateProfileField('madhhab', e.target.value as UserProfileSettings['madhhab'])
                       }
                     >
-                      <option className="bg-surface text-ink" value="Standard">
+                      <option className="bg-bg-raised text-ink" value="Standard">
                         Standard (Shāfi‘ī, Mālikī, Ḥanbalī) — 1× shadow ‘Asr
                       </option>
-                      <option className="bg-surface text-ink" value="Hanafi">
+                      <option className="bg-bg-raised text-ink" value="Hanafi">
                         Ḥanafī — 2× shadow ‘Asr
                       </option>
-                      <option className="bg-surface text-ink" value="Jafari">
+                      <option className="bg-bg-raised text-ink" value="Jafari">
                         Ja‘farī
                       </option>
                     </select>
                     <div className="flex items-center justify-between pt-0.5">
-                      <span className="text-[11px] text-ink/60">Auto-syncs ‘Asr prayer shadow calculation</span>
+                      <span className="text-[11px] text-ink-3">Auto-syncs ‘Asr prayer shadow calculation</span>
                       <Link
                         href="/books"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-link hover:text-link-hover"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-lapis hover:underline"
                       >
                         <span>View recommended books</span>
                         <ArrowUpRight className="h-3 w-3" />
@@ -1573,16 +1439,16 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   {/* Home City & Country (GPS Auto-detect) */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-ink" htmlFor="profile-city">
-                        Home City & Country
+                      <label className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3" htmlFor="profile-city">
+                        Home City &amp; Country
                       </label>
                       <button
                         type="button"
                         onClick={handleDetectLocation}
                         disabled={isLocating}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-primary hover:underline disabled:opacity-50 cursor-pointer"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-medium text-lapis hover:underline disabled:opacity-50 cursor-pointer"
                       >
-                        <MapPin className="h-3 w-3" />
+                        <MapPin className="h-3.5 w-3.5" />
                         <span>{isLocating ? 'Detecting via GPS…' : 'Auto-detect GPS'}</span>
                       </button>
                     </div>
@@ -1610,23 +1476,23 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Qur’an & Hifz Memorization Suite (Feature 2) */}
             {shouldShowSection('quran') && (
               <section className={cardClass} aria-labelledby="quran-heading">
-                <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="flex items-center justify-between pb-4 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                       <BookOpen className="h-5 w-5" />
                     </span>
                     <div>
-                      <h2 id="quran-heading" className="text-base font-bold text-ink">
-                        Qur’an Recitation & Hifz Memorization Suite
+                      <h2 id="quran-heading" className="font-display text-lg font-semibold text-ink">
+                        Qur’an Recitation &amp; Hifz Suite
                       </h2>
-                      <p className="text-xs text-ink/75">
+                      <p className="text-xs text-ink-2">
                         Default reciter, memorization veiling, repeat loops, and word-by-word analysis.
                       </p>
                     </div>
                   </div>
                   <Link
                     href="/quran"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-link hover:text-link-hover cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis hover:underline cursor-pointer"
                   >
                     <span>Open Reader</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1636,7 +1502,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 <div className="mt-5 space-y-6">
                   {/* Reciter Selector */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                    <label className="block font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                       Default Holy Qur’an Reciter (Qari)
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -1647,18 +1513,20 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={qari.id}
                             type="button"
                             onClick={() => updateProfileField('quranReciter', qari.id)}
-                            className={`flex flex-col items-start p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                            className={`flex flex-col items-start p-3 border text-left transition-colors cursor-pointer min-h-14 ${
                               isSelected
-                                ? 'border-primary bg-primary/10 ring-2 ring-primary/40'
-                                : 'border-border bg-canvas hover:border-primary/40'
+                                ? 'border-lapis bg-bg-sunken'
+                                : 'border-line bg-bg-raised hover:border-line-strong'
                             }`}
                           >
                             <div className="flex items-center justify-between w-full">
-                              <span className="text-xs font-bold text-ink">{qari.name}</span>
-                              {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
+                              <span className="text-xs font-medium text-ink">{qari.name}</span>
+                              {isSelected && <Check className="h-3.5 w-3.5 text-lapis" />}
                             </div>
-                            <span className="text-[10px] text-primary font-semibold">{qari.origin}</span>
-                            <span className="text-[10px] text-ink/60 mt-0.5">{qari.style}</span>
+                            <span className="font-mono text-[10px] text-lapis uppercase tracking-[0.08em]">
+                              {qari.origin}
+                            </span>
+                            <span className="text-[11px] text-ink-3 mt-0.5">{qari.style}</span>
                           </button>
                         );
                       })}
@@ -1668,10 +1536,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   {/* Arabic Font Size Picker with Live Preview */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-bold text-ink uppercase tracking-wider">
+                      <label className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                         Arabic Reading Font Scale
                       </label>
-                      <span className="text-xs font-bold text-primary">
+                      <span className="font-mono text-xs font-medium text-lapis">
                         {profile.arabicFontSize || 32}px
                       </span>
                     </div>
@@ -1684,10 +1552,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={item.size}
                             type="button"
                             onClick={() => updateProfileField('arabicFontSize', item.size)}
-                            className={`rounded-xl border py-2.5 text-xs font-bold transition-all text-center cursor-pointer ${
+                            className={`min-h-11 border py-2.5 text-xs font-medium transition-colors text-center cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                             }`}
                           >
                             {item.label} ({item.size}px)
@@ -1697,34 +1565,36 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     {/* Live Arabic Typography Card */}
-                    <div className="rounded-2xl border border-border bg-canvas p-4 text-center">
-                      <span className="text-[10px] uppercase tracking-wider text-ink/60 font-semibold block mb-1">
-                        Live Arabic Preview
-                      </span>
+                    <div className="border border-line bg-bg-sunken p-5 text-center space-y-2">
+                      <div className="flex justify-center">
+                        <VineDivider variant="card" />
+                      </div>
                       <p
                         className="font-arabic text-ink leading-relaxed"
+                        dir="rtl"
+                        lang="ar"
                         style={{ fontSize: `${profile.arabicFontSize || 32}px` }}
                       >
                         بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
                       </p>
-                      <p className="text-[11px] text-ink/70 mt-1 italic">
+                      <p className="font-display italic text-sm text-ink-2">
                         In the name of Allah, the Entirely Merciful, the Especially Merciful.
                       </p>
                     </div>
                   </div>
 
                   {/* Hifz & Study Preferences */}
-                  <div className="divide-y divide-border border-t border-border pt-2 space-y-2">
+                  <div className="divide-y divide-line border-t border-line pt-2 space-y-2">
                     {/* Hifz Veiling */}
                     <label
                       className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-2"
                       htmlFor="hifz-toggle"
                     >
                       <div className="space-y-0.5">
-                        <strong className="text-xs font-bold text-ink block">
+                        <strong className="text-xs font-medium text-ink block">
                           Hifz Memorization Recall (Blur Veiling)
                         </strong>
-                        <span className="text-[11px] text-ink/70">
+                        <span className="text-[11px] text-ink-3">
                           Blurs upcoming ayahs in the reader until tapped, testing your memory.
                         </span>
                       </div>
@@ -1734,7 +1604,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         role="switch"
                         checked={profile.hifzVeiling ?? false}
                         onChange={(e) => updateProfileField('hifzVeiling', e.target.checked)}
-                        className="cursor-pointer"
+                        className="cursor-pointer accent-lapis h-4 w-4"
                       />
                     </label>
 
@@ -1744,10 +1614,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       htmlFor="wbw-toggle"
                     >
                       <div className="space-y-0.5">
-                        <strong className="text-xs font-bold text-ink block">
+                        <strong className="text-xs font-medium text-ink block">
                           Word-by-Word Translation Analysis
                         </strong>
-                        <span className="text-[11px] text-ink/70">
+                        <span className="text-[11px] text-ink-3">
                           Display breakdown of individual words and root grammar upon tapping.
                         </span>
                       </div>
@@ -1757,17 +1627,17 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         role="switch"
                         checked={profile.wordByWordEnabled ?? true}
                         onChange={(e) => updateProfileField('wordByWordEnabled', e.target.checked)}
-                        className="cursor-pointer"
+                        className="cursor-pointer accent-lapis h-4 w-4"
                       />
                     </label>
 
                     {/* Audio Repeat Count */}
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3">
                       <div className="space-y-0.5">
-                        <strong className="text-xs font-bold text-ink block">
+                        <strong className="text-xs font-medium text-ink block">
                           Ayah Audio Memorization Repeat
                         </strong>
-                        <span className="text-[11px] text-ink/70">
+                        <span className="text-[11px] text-ink-3">
                           Loop each verse N times during recitation before advancing.
                         </span>
                       </div>
@@ -1779,10 +1649,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                               key={repeat}
                               type="button"
                               onClick={() => updateProfileField('audioRepeatCount', repeat)}
-                              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                              className={`min-h-11 border px-3 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer ${
                                 isSelected
-                                  ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                                  : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                  ? 'border-lapis bg-lapis text-bg-raised'
+                                  : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                               }`}
                             >
                               {repeat}×
@@ -1799,23 +1669,23 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Offline Qur'an Full Package Manager & Storage Inspector */}
             {OFFLINE_QURAN_ENABLED && shouldShowSection('offline-quran') && (
               <section className={cardClass} aria-labelledby="offline-quran-settings-heading">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                       <HardDrive className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
-                      <h2 id="offline-quran-settings-heading" className="text-base font-bold text-ink">
+                      <h2 id="offline-quran-settings-heading" className="font-display text-lg font-semibold text-ink">
                         Offline Qur’an &amp; Storage Inspector
                       </h2>
-                      <p className="text-xs text-ink/75">
+                      <p className="text-xs text-ink-2">
                         Download Surahs, Juz (1–30), or all 114 Surahs for offline reading, WBW analysis, and Qāri audio.
                       </p>
                     </div>
                   </div>
                   <Link
                     href="/quran"
-                    className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-canvas px-3 text-xs font-bold text-link hover:text-link-hover cursor-pointer"
+                    className="pk-btn pk-btn--outline"
                   >
                     <span>Open Reader</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1836,23 +1706,23 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Prayer & Adhān Alerts Calibration (Feature 3) */}
             {shouldShowSection('prayer') && (
               <section className={cardClass} aria-labelledby="prayer-heading">
-                <div className="flex items-center justify-between pb-4 border-b border-border">
+                <div className="flex items-center justify-between pb-4 border-b border-line">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                       <Clock3 className="h-5 w-5" />
                     </span>
                     <div>
-                      <h2 id="prayer-heading" className="text-base font-bold text-ink">
-                        Prayer Times & Adhān Calibration
+                      <h2 id="prayer-heading" className="font-display text-lg font-semibold text-ink">
+                        Prayer Times &amp; Adhān Calibration
                       </h2>
-                      <p className="text-xs text-ink/75">
-                        Fajr & Isha calculation authorities, pre-prayer warning alerts, and Makrooh protection.
+                      <p className="text-xs text-ink-2">
+                        Fajr &amp; Isha calculation authorities, pre-prayer alerts, and Makrūh windows.
                       </p>
                     </div>
                   </div>
                   <Link
                     href="/salah"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-link hover:text-link-hover cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis hover:underline cursor-pointer"
                   >
                     <span>View Schedule</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1862,8 +1732,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 <div className="mt-5 space-y-6">
                   {/* Calculation Authority */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink" htmlFor="calc-method">
-                      Fajr & Isha Calculation Authority
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3" htmlFor="calc-method">
+                      Fajr &amp; Isha Calculation Authority
                     </label>
                     <select
                       id="calc-method"
@@ -1893,7 +1763,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         { id: 'Singapore', label: 'Majlis Ugama Islam Singapura (MUIS)' },
                         { id: 'Turkey', label: 'Diyanet İşleri Başkanlığı (Turkey)' },
                       ].map((item) => (
-                        <option className="bg-surface text-ink" key={item.id} value={item.id}>
+                        <option className="bg-bg-raised text-ink" key={item.id} value={item.id}>
                           {item.label}
                         </option>
                       ))}
@@ -1902,7 +1772,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Pre-Prayer Reminder Warning */}
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-semibold text-ink">
+                    <label className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                       Pre-Prayer Reminder Offset
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1918,10 +1788,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={item.minutes}
                             type="button"
                             onClick={() => updateProfileField('prePrayerAlertMinutes', item.minutes)}
-                            className={`rounded-xl border py-2 text-xs font-bold transition-all text-center cursor-pointer ${
+                            className={`min-h-11 border py-2 text-xs font-medium transition-colors text-center cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {item.label}
@@ -1933,14 +1803,14 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Makrooh Prohibited Prayer Protection */}
                   <label
-                    className="flex min-h-14 cursor-pointer items-center justify-between gap-4 pt-2 border-t border-border"
+                    className="flex min-h-14 cursor-pointer items-center justify-between gap-4 pt-2 border-t border-line"
                     htmlFor="makrooh-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Makrooh (Forbidden) Times Warning
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Warn when approaching prohibited prayer windows (Sunrise, Zenith Zawāl, Sunset).
                       </span>
                     </div>
@@ -1950,16 +1820,16 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={profile.makroohWarningEnabled ?? true}
                       onChange={(e) => updateProfileField('makroohWarningEnabled', e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
 
                   {/* Hijri Calendar Moon Sighting Offset */}
-                  <div className="space-y-2 pt-2 border-t border-border">
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                  <div className="space-y-2 pt-2 border-t border-line">
+                    <label className="block font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                       Hijri Moon Sighting Adjustment
                     </label>
-                    <p className="text-[11px] text-ink/70">
+                    <p className="text-[11px] text-ink-2">
                       Align the Islamic lunar date with verified local moon sighting in your country.
                     </p>
                     <div className="grid grid-cols-5 gap-1.5">
@@ -1970,10 +1840,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={offset}
                             type="button"
                             onClick={() => updateProfileField('hijriOffset', offset)}
-                            className={`rounded-xl border py-2 text-xs font-bold transition-all text-center cursor-pointer ${
+                            className={`min-h-11 border py-2 font-mono text-xs font-medium transition-colors text-center cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {offset === 0 ? '0 (Auto)' : offset > 0 ? `+${offset}d` : `${offset}d`}
@@ -1981,8 +1851,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         );
                       })}
                     </div>
-                    <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-center text-xs font-semibold text-primary">
-                      <Calendar className="mr-1.5 inline h-3.5 w-3.5" />
+                    <div className="border border-line bg-bg-sunken p-3 text-center text-xs font-medium text-ink">
+                      <Calendar className="mr-1.5 inline h-3.5 w-3.5 text-lapis" />
                       <span>Adjusted Today: {adjustedHijriDate}</span>
                     </div>
                   </div>
@@ -1993,31 +1863,31 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Dhikr, Sensory & Touch Ergonomics (Feature 4) */}
             {shouldShowSection('sensory') && (
               <section className={cardClass} aria-labelledby="sensory-heading">
-                <div className="flex items-center gap-3 pb-4 border-b border-border">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 pb-4 border-b border-line">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                     <Volume2 className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 id="sensory-heading" className="text-base font-bold text-ink">
-                      Dhikr Ergonomics, Haptics & Sound
+                    <h2 id="sensory-heading" className="font-display text-lg font-semibold text-ink">
+                      Dhikr Ergonomics, Haptics &amp; Sound
                     </h2>
-                    <p className="text-xs text-ink/75">
+                    <p className="text-xs text-ink-2">
                       Tactile vibration intensity, full-screen tap counting, bead click tones, and wake lock.
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 divide-y divide-border space-y-2">
+                <div className="mt-5 divide-y divide-line space-y-2">
                   {/* Sound Click */}
                   <label
                     className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-2"
                     htmlFor="sound-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
-                        Tasbīḥ & Count Audio Click
+                      <strong className="text-xs font-medium text-ink block">
+                        Tasbīḥ &amp; Count Audio Click
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Plays a soft acoustic bead click on every count tap.
                       </span>
                     </div>
@@ -2027,17 +1897,17 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={sound}
                       onChange={(e) => setSound(e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
 
                   {/* Bead click tone picker */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3">
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Bead Click Acoustic Tone
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Natural acoustic sound model for counter taps.
                       </span>
                     </div>
@@ -2055,10 +1925,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={t.id}
                             type="button"
                             onClick={() => updateProfileField('beadSoundTone', t.id)}
-                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                            className={`min-h-11 border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {t.label}
@@ -2074,10 +1944,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     htmlFor="haptic-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Haptic Vibration Feedback
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Gentle tactile pulses on mobile devices upon counting or achieving targets.
                       </span>
                     </div>
@@ -2087,17 +1957,17 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={profile.hapticEnabled ?? true}
                       onChange={(e) => updateProfileField('hapticEnabled', e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
 
                   {/* Haptic Pulse Intensity */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3">
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Vibration Pulse Strength
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Select tactile pulse duration on touch devices.
                       </span>
                     </div>
@@ -2115,10 +1985,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={h.id}
                             type="button"
                             onClick={() => updateProfileField('hapticIntensity', h.id)}
-                            className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                            className={`min-h-11 border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {h.label}
@@ -2134,10 +2004,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     htmlFor="fulltap-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Full-Screen Tap Counter
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Tap anywhere on screen to increment dhikr without looking at the display.
                       </span>
                     </div>
@@ -2147,7 +2017,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={profile.fullScreenTap ?? false}
                       onChange={(e) => updateProfileField('fullScreenTap', e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
 
@@ -2157,10 +2027,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     htmlFor="wakelock-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Keep Screen Awake During Dhikr
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Prevents display timeout while reciting adhkār or using tasbīḥ.
                       </span>
                     </div>
@@ -2170,7 +2040,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={profile.wakeLockEnabled ?? false}
                       onChange={(e) => updateProfileField('wakeLockEnabled', e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
                 </div>
@@ -2180,15 +2050,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Worship Goals & Habit Rhythm */}
             {shouldShowSection('goals') && (
               <section className={cardClass} aria-labelledby="goals-heading">
-                <div className="flex items-center gap-3 pb-4 border-b border-border">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 pb-4 border-b border-line">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                     <Heart className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 id="goals-heading" className="text-base font-bold text-ink">
-                      Daily Worship Targets & Habit Rhythm
+                    <h2 id="goals-heading" className="font-display text-lg font-semibold text-ink">
+                      Daily Worship Targets &amp; Habit Rhythm
                     </h2>
-                    <p className="text-xs text-ink/75">
+                    <p className="text-xs text-ink-2">
                       Set intentional targets for daily adhkār, verses, and automated progression.
                     </p>
                   </div>
@@ -2197,7 +2067,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 <div className="mt-5 space-y-6">
                   {/* Daily Dhikr Goal */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                    <label className="block font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                       Daily Dhikr Target
                     </label>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -2208,10 +2078,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={val}
                             type="button"
                             onClick={() => updateProfileField('dailyDhikrGoal', val)}
-                            className={`rounded-xl border py-2.5 text-xs font-bold transition-all text-center cursor-pointer ${
+                            className={`min-h-11 border py-2.5 font-mono text-xs font-medium transition-colors text-center cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {val}×
@@ -2223,7 +2093,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Daily Quran Target */}
                   <div className="space-y-2">
-                    <label className="block text-xs font-bold text-ink uppercase tracking-wider">
+                    <label className="block font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                       Daily Qur’an Ayah Target
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
@@ -2234,10 +2104,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             key={val}
                             type="button"
                             onClick={() => updateProfileField('dailyQuranGoal', val)}
-                            className={`rounded-xl border py-2.5 text-xs font-bold transition-all text-center cursor-pointer ${
+                            className={`min-h-11 border py-2.5 text-xs font-medium transition-colors text-center cursor-pointer ${
                               isSelected
-                                ? 'border-primary bg-primary/20 text-primary ring-1 ring-primary shadow-xs'
-                                : 'border-border bg-canvas text-ink/80 hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                             }`}
                           >
                             {val} Ayahs
@@ -2249,14 +2119,14 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   {/* Auto-advance on completion */}
                   <label
-                    className="flex min-h-14 cursor-pointer items-center justify-between gap-4 pt-2 border-t border-border"
+                    className="flex min-h-14 cursor-pointer items-center justify-between gap-4 pt-2 border-t border-line"
                     htmlFor="autoadvance-toggle"
                   >
                     <div className="space-y-0.5">
-                      <strong className="text-xs font-bold text-ink block">
+                      <strong className="text-xs font-medium text-ink block">
                         Auto-Advance upon Completion
                       </strong>
-                      <span className="text-[11px] text-ink/70">
+                      <span className="text-[11px] text-ink-3">
                         Automatically transition to the next dhikr when target count is achieved.
                       </span>
                     </div>
@@ -2266,19 +2136,19 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       role="switch"
                       checked={profile.autoAdvance ?? true}
                       onChange={(e) => updateProfileField('autoAdvance', e.target.checked)}
-                      className="cursor-pointer"
+                      className="cursor-pointer accent-lapis h-4 w-4"
                     />
                   </label>
 
                   {/* Notifications Hub Shortcut */}
-                  <div className="rounded-2xl border border-border bg-canvas p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="border border-line bg-bg-sunken p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <BellRing className="h-5 w-5 text-primary shrink-0" />
+                      <BellRing className="h-5 w-5 text-lapis shrink-0" />
                       <div>
-                        <strong className="text-xs font-bold text-ink block">
-                          Morning & Evening Reminders
+                        <strong className="text-xs font-medium text-ink block">
+                          Morning &amp; Evening Reminders
                         </strong>
-                        <span className="text-[11px] text-ink/70">
+                        <span className="text-[11px] text-ink-3">
                           {loadReminderSummary()}
                         </span>
                       </div>
@@ -2286,7 +2156,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <button
                       type="button"
                       onClick={() => setShowNotifications(true)}
-                      className="rounded-xl border border-border bg-surface px-4 py-2 text-xs font-bold text-ink hover:bg-surface/80 transition-all cursor-pointer shrink-0"
+                      className="pk-btn pk-btn--outline shrink-0"
                     >
                       Configure Push Times
                     </button>
@@ -2300,29 +2170,29 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
               <section className={cardClass} aria-labelledby="apps-heading">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                       <Smartphone className="h-5 w-5" />
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h2 id="apps-heading" className="text-base font-bold text-ink">
+                        <h2 id="apps-heading" className="font-display text-lg font-semibold text-ink">
                           Dhikrly on All Devices
                         </h2>
-                        <span className="rounded-full bg-primary/20 text-primary px-2 py-0.5 text-[10px] font-extrabold">
+                        <span className="pk-badge pk-badge--malachite">
                           PWA Active
                         </span>
                       </div>
-                      <p className="text-xs text-ink/75">
-                        iOS, Android & macOS native apps coming soon. Use the PWA today with 100% offline access & real-time sync.
+                      <p className="text-xs text-ink-2">
+                        Install as a local PWA today with full offline access &amp; encrypted sync.
                       </p>
                     </div>
                   </div>
 
                   <Link
                     href="/download"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-fg hover:bg-primary-hover transition-colors shrink-0 no-underline cursor-pointer"
+                    className="pk-btn pk-btn--primary shrink-0 no-underline"
                   >
-                    <span>Download & Setup Guide</span>
+                    <span>Download &amp; Setup Guide</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
@@ -2332,71 +2202,71 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             {/* Section: Data Sovereignty & Storage Diagnostics (Feature 5) */}
             {shouldShowSection('data') && (
               <section className={cardClass} aria-labelledby="data-heading">
-                <div className="flex items-center gap-3 pb-4 border-b border-border">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                <div className="flex items-center gap-3 pb-4 border-b border-line">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                     <HardDrive className="h-5 w-5" />
                   </span>
                   <div>
-                    <h2 id="data-heading" className="text-base font-bold text-ink">
-                      Data Sovereignty, Storage & Privacy
+                    <h2 id="data-heading" className="font-display text-lg font-semibold text-ink">
+                      Data Sovereignty, Storage &amp; Privacy
                     </h2>
-                    <p className="text-xs text-ink/75">
-                      Live storage diagnostics, complete encrypted JSON backup, and 1-click restore.
+                    <p className="text-xs text-ink-2">
+                      Live storage diagnostics, complete JSON backup, and 1-click restore.
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-5 space-y-5">
                   {/* Storage Diagnostics Inspector */}
-                  <div className="rounded-2xl border border-border bg-canvas p-4 sm:p-5 space-y-3">
+                  <div className="border border-line bg-bg-sunken p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-ink uppercase tracking-wider">
-                        Storage Diagnostics & Record Counts
+                      <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
+                        Storage Diagnostics &amp; Record Counts
                       </span>
-                      <span className="text-xs font-bold text-primary">
+                      <span className="font-mono text-xs font-medium text-lapis">
                         {storageStats.approxKb} KB used
                       </span>
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                      <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.totalDuas}</span>
-                        <span className="text-[10px] text-ink/70">Adhkār Completed</span>
+                      <div className="border border-line bg-bg-raised p-3 text-center">
+                        <span className="font-display text-xl font-semibold text-ink block">{storageStats.totalDuas}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Adhkār Completed</span>
                       </div>
-                      <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.streakDays}</span>
-                        <span className="text-[10px] text-ink/70">Streak Record Days</span>
+                      <div className="border border-line bg-bg-raised p-3 text-center">
+                        <span className="font-display text-xl font-semibold text-ink block">{storageStats.streakDays}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Streak Days</span>
                       </div>
-                      <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.bookmarks}</span>
-                        <span className="text-[10px] text-ink/70">Qur’an Bookmarks</span>
+                      <div className="border border-line bg-bg-raised p-3 text-center">
+                        <span className="font-display text-xl font-semibold text-ink block">{storageStats.bookmarks}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Bookmarks</span>
                       </div>
-                      <div className="rounded-xl border border-border bg-surface p-3 text-center">
-                        <span className="text-lg font-black text-ink block">{storageStats.salahLogs}</span>
-                        <span className="text-[10px] text-ink/70">Ṣalāh Days Logged</span>
+                      <div className="border border-line bg-bg-raised p-3 text-center">
+                        <span className="font-display text-xl font-semibold text-ink block">{storageStats.salahLogs}</span>
+                        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Ṣalāh Days Logged</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Offline Qur’an Packages & Audio */}
                   {OFFLINE_QURAN_ENABLED && (
-                    <div className="rounded-2xl border border-border bg-canvas p-4 sm:p-5 space-y-3">
+                    <div className="border border-line bg-bg-sunken p-4 sm:p-5 space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-                          <span className="text-xs font-bold text-ink uppercase tracking-wider">
+                          <BookOpen className="h-4 w-4 text-lapis" aria-hidden="true" />
+                          <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.14em]">
                             Offline Qur’an &amp; Audio Packages
                           </span>
                         </div>
-                        <span className="text-xs font-bold text-primary">
+                        <span className="font-mono text-xs font-medium text-lapis">
                           {offlineStorage?.completeSurahsCount ?? 0} audio · {offlineStorage?.textPacksCount ?? 0} text packs saved
                         </span>
                       </div>
-                      <p className="text-xs text-ink/75 leading-relaxed">
+                      <p className="text-xs text-ink-2 leading-relaxed">
                         Download Surahs, Juz (1–30), or all 114 Surahs with Uthmani script, word-by-word metadata, and Qāri audio for flights or travel without connectivity.
                       </p>
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <div className="text-xs text-ink/70">
+                        <div className="text-xs text-ink-2">
                           {offlineStorage ? (
                             <span>
                               Offline packs:{' '}
@@ -2412,7 +2282,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           <button
                             type="button"
                             onClick={() => setActiveTab('offline-quran')}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all cursor-pointer"
+                            className="pk-btn pk-btn--outline"
                           >
                             <HardDrive className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Open Offline Qur’an</span>
@@ -2420,7 +2290,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           <button
                             type="button"
                             onClick={() => setOfflineModalOpen(true)}
-                            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
+                            className="pk-btn pk-btn--primary"
                           >
                             <Download className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Manage Packages</span>
@@ -2445,7 +2315,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       type="button"
                       onClick={handleExportData}
                       disabled={isExporting}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all disabled:opacity-50 cursor-pointer"
+                      className="pk-btn pk-btn--primary w-full justify-center"
                     >
                       <Download className="h-4 w-4" />
                       <span>{isExporting ? 'Generating JSON…' : 'Export Spiritual Data (JSON)'}</span>
@@ -2455,10 +2325,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <button
                       type="button"
                       onClick={() => importInputRef.current?.click()}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-border bg-surface px-5 py-3.5 text-xs font-bold text-ink hover:bg-canvas transition-all cursor-pointer"
+                      className="pk-btn pk-btn--outline w-full justify-center"
                     >
-                      <Upload className="h-4 w-4 text-primary" />
-                      <span>Import & Restore Backup (JSON)</span>
+                      <Upload className="h-4 w-4 text-lapis" />
+                      <span>Import &amp; Restore Backup (JSON)</span>
                     </button>
                   </div>
 
@@ -2468,9 +2338,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       type="button"
                       onClick={handleClearCache}
                       disabled={isClearingCache}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink/80 hover:text-ink transition-colors cursor-pointer"
+                      className="pk-btn pk-btn--outline w-full justify-center"
                     >
-                      <RefreshCw className="h-3.5 w-3.5 text-primary" />
+                      <RefreshCw className="h-3.5 w-3.5 text-lapis" />
                       <span>{isClearingCache ? 'Clearing…' : 'Clear Temporary App Cache'}</span>
                     </button>
 
@@ -2478,7 +2348,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <button
                       type="button"
                       onClick={handleResetData}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink/80 hover:text-link transition-colors cursor-pointer"
+                      className="pk-btn pk-btn--outline w-full justify-center text-carnelian"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Reset All Local Data</span>
@@ -2489,53 +2359,42 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             )}
           </div>
 
-          {/* Floating Compact Sync & Save Island */}
+          {/* Floating Compact Sync & Save Bar */}
           {!(activeTab === 'offline-quran' && !hasUnsavedChanges) && (
             <aside
               aria-label="Settings sync status"
-              className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+              className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto"
             >
               <div
-                className={`flex items-center gap-2.5 sm:gap-3 rounded-full border px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs shadow-xl backdrop-blur-xl transition-all ${
-                  hasUnsavedChanges
-                    ? 'border-primary/50 bg-surface/95 dark:bg-surface/95 shadow-primary/10 ring-2 ring-primary/20'
-                    : 'border-border/80 bg-surface/90 dark:bg-surface/90 shadow-black/10'
+                className={`flex items-center gap-3 border px-4 py-2 text-xs bg-bg-raised shadow-overlay ${
+                  hasUnsavedChanges ? 'border-lapis' : 'border-line-strong'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   {hasUnsavedChanges ? (
-                    <span className="relative flex h-2 w-2 shrink-0">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 animate-ping" />
-                      <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                    </span>
+                    <span className="h-2 w-2 rounded-full bg-carnelian shrink-0" />
                   ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckOutlineIcon className="h-3.5 w-3.5 shrink-0 text-malachite" />
                   )}
-                  <span
-                    className={`text-[11px] sm:text-xs font-semibold ${
-                      hasUnsavedChanges ? 'text-ink' : 'text-muted'
-                    }`}
-                  >
-                    {hasUnsavedChanges
-                      ? 'Unsaved preferences'
-                      : 'Settings synced and saved across device & cloud.'}
+                  <span className="text-xs font-medium text-ink-2 whitespace-nowrap">
+                    {hasUnsavedChanges ? 'Unsaved preferences' : 'Saved on device & cloud'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 pl-1.5 border-l border-border/60">
+                <div className="flex items-center gap-1.5 pl-2 border-l border-line">
                   <button
                     type="button"
                     onClick={() => void handleProfileSave()}
                     disabled={isSaving}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] sm:text-xs font-bold transition-all active:scale-95 cursor-pointer ${
+                    className={`min-h-8 px-3 py-1 text-xs font-medium cursor-pointer transition-colors inline-flex items-center gap-1.5 ${
                       hasUnsavedChanges
-                        ? 'bg-primary text-primary-fg hover:bg-primary-hover shadow-xs'
-                        : 'text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/5'
+                        ? 'bg-lapis text-bg-raised hover:bg-lapis/90'
+                        : 'text-ink-2 hover:text-ink hover:bg-bg-sunken'
                     }`}
                   >
                     {isSaving ? (
                       <>
-                        <RefreshCw className="h-3 w-3 animate-spin text-current" />
+                        <RefreshCw className="h-3 w-3 animate-spin" />
                         <span>Saving…</span>
                       </>
                     ) : hasUnsavedChanges ? (
@@ -2560,18 +2419,29 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
         >
-          <div className="w-full max-w-md rounded-3xl border border-red-500/30 bg-surface p-6 shadow-2xl text-ink space-y-4">
-            <div className="flex items-center gap-3 text-red-600 dark:text-red-400">
-              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-red-500/15">
-                <Trash2 className="h-5 w-5" />
+          <div className="pk-frame pk-frame--raised shadow-overlay w-full max-w-md p-6 text-ink space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3 text-carnelian">
+                <div className="grid h-10 w-10 place-items-center border border-carnelian bg-bg-sunken shrink-0">
+                  <Trash2 className="h-5 w-5" />
+                </div>
+                <h3 id="delete-account-title" className="font-display text-lg font-semibold">
+                  Delete Account &amp; Cloud Data
+                </h3>
               </div>
-              <h3 id="delete-account-title" className="text-lg font-bold">
-                Delete Account & Cloud Data
-              </h3>
+              <button
+                type="button"
+                disabled={isDeletingAccount}
+                onClick={() => setShowDeleteConfirm(false)}
+                className="min-h-11 min-w-11 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
+                aria-label="Close"
+              >
+                <CloseOutlineIcon className="h-4 w-4" />
+              </button>
             </div>
-            <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
+            <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
               Are you sure you want to permanently delete your Dhikrly account (<strong>{user?.email}</strong>) and all synced records?
               This will erase all cloud records from the servers. This action is irreversible.
             </p>
@@ -2580,7 +2450,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={() => setShowDeleteConfirm(false)}
-                className="rounded-xl border border-border px-4 py-2 text-xs font-semibold hover:bg-canvas transition-colors"
+                className="pk-btn pk-btn--outline"
               >
                 Cancel
               </button>
@@ -2588,7 +2458,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={handleDeleteAccount}
-                className="rounded-xl bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-xs font-bold transition-all disabled:opacity-50 inline-flex items-center gap-1.5"
+                className="pk-btn border border-carnelian bg-carnelian text-bg-raised disabled:opacity-50"
               >
                 {isDeletingAccount ? (
                   <>
