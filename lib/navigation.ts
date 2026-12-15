@@ -84,10 +84,5 @@ export function sectionLabel(active: string): string {
 }
 
 
-/** The group that holds the current page, so it can start open. */
-export function groupOf(active: string): string | null {
-  return NAV_GROUPS.find((g) => g.items.some((item) => isActiveItem(item, active)))?.title ?? null;
-}
-
-/** Fired to open the full menu (the launcher sheet) from anywhere, e.g. Today's "All tools". */
+/** Fired to open every page (the phone drawer, or search on wider screens) from anywhere, e.g. Today's "All tools". */
 export const OPEN_LAUNCHER_EVENT = 'dhikrly:open-launcher';

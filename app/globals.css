@@ -423,26 +423,17 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(11 110 79 / 8%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 6%), transparent 38rem);
-    background-attachment: fixed;
   }
 
-  html.dark body {
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(107 191 89 / 7%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 5%), transparent 38rem);
-  }
 
   /* Unmarked prose links only - does not clobber buttons or explicit text- classes */
-  a:not([class*="text-"]):not([class*="bg-"]) {
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="astryx-"]) {
     color: var(--app-link);
     text-decoration-skip-ink: auto;
     transition: color 0.15s ease;
   }
 
-  a:not([class*="text-"]):not([class*="bg-"]):hover {
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="astryx-"]):hover {
     color: var(--app-link-hover);
   }
 
@@ -498,11 +489,6 @@ html:not(.dark) {
   color-scheme: light;
 }
 
-html.dark body {
-  background-image: 
-    radial-gradient(ellipse at 85% -10%, rgba(16, 185, 129, 0.05), transparent 44rem),
-    radial-gradient(ellipse at 15% 100%, rgba(251, 146, 60, 0.03), transparent 38rem);
-}
 
 /* ── Universal Clickable Cursor Rule ── */
 button,
@@ -1073,24 +1059,12 @@ html.dark .hover-lift:hover {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
-  to { transform: none; }
-}
 @keyframes pop-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
 @keyframes fade-only {
   from { opacity: 0; }
-}
-@keyframes backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes unfold {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
 }
 
 /* Each page: the container fades in, then its first sections rise in.
@@ -1113,7 +1087,7 @@ html.dark .hover-lift:hover {
 .page-enter > * > :nth-child(6) { --i: 6; }
 .page-enter > * > :nth-child(7) { --i: 7; }
 
-/* Tiles inside a grid follow one another (Today's tools, menu tiles). */
+/* Tiles inside a grid follow one another (Today's tools). */
 .stagger > * {
   animation: pop-in 260ms var(--motion-ease) backwards;
 }
@@ -1126,18 +1100,6 @@ html.dark .hover-lift:hover {
 .stagger > :nth-child(7) { animation-delay: 240ms; }
 .stagger > :nth-child(n + 8) { animation-delay: 270ms; }
 
-.motion-sheet {
-  animation: sheet-up 340ms var(--motion-ease) both;
-}
-@media (min-width: 768px) {
-  .motion-sheet { animation-name: pop-in; animation-duration: 240ms; }
-}
-.motion-backdrop {
-  animation: backdrop-in 240ms ease-out both;
-}
-.motion-unfold {
-  animation: unfold 200ms var(--motion-ease) backwards;
-}
 
 /* The "animate-in" helpers the dialogs already use (fade / zoom / slide). */
 .animate-in {
@@ -1160,9 +1122,6 @@ html.dark .hover-lift:hover {
   .page-enter > *,
   .page-enter > * > *,
   .stagger > *,
-  .motion-sheet,
-  .motion-backdrop,
-  .motion-unfold,
   .animate-in {
     animation: none !important;
   }
