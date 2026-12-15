@@ -1,32 +1,26 @@
 'use client';
 
-import React from 'react';
+import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
 
-interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SkeletonProps {
+  /** Size and shape with token-backed utilities, e.g. `h-10 w-28`. */
   className?: string;
 }
 
 /**
- * Base shimmering skeleton primitive.
- * Adapts automatically to light/dark themes with high-end emerald/stone styling.
+ * A loading placeholder. Astryx draws it (theme colour, a gentle pulse that
+ * stops under reduced motion); callers size it with utilities.
  */
-export function Skeleton({ className = '', ...props }: SkeletonProps) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`animate-shimmer rounded-xl bg-stone-200/70 dark:bg-stone-800/60 ${className}`}
-      {...props}
-    />
-  );
+export function Skeleton({ className = '' }: SkeletonProps) {
+  return <AstryxSkeleton aria-hidden="true" className={className} />;
 }
 
 /**
- * Standard page header skeleton with badge, title and subtitle placeholders.
+ * Page header placeholder: title and one line of description.
  */
 export function PageHeaderSkeleton() {
   return (
     <div className="mb-8 space-y-3">
-      <Skeleton className="h-6 w-36 rounded-full" />
       <Skeleton className="h-10 w-72 sm:w-96 rounded-2xl" />
       <Skeleton className="h-4 w-full max-w-xl rounded-lg" />
     </div>
