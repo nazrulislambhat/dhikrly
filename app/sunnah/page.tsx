@@ -294,7 +294,7 @@ export default function SunnahPage() {
     <AppShell active="sunnah" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="sunnah" eyebrow="Daily practice" title="Daily Sunnah" description="Track the day’s Sunnahs, listen to their duʿās and set gentle reminders.">
+        <PageHeader title="Daily Sunnah" description="Track the day’s Sunnahs, listen to their duʿās and set gentle reminders.">
 <button
               type="button"
               onClick={() => setShowNotifDrawer(!showNotifDrawer)}

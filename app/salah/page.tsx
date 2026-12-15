@@ -380,7 +380,7 @@ export default function SalahPage() {
       <div className="min-h-screen bg-canvas text-ink">
         <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
           <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-6">
-            <PageHeader glyph="salah" eyebrow="Worship" title="Ṣalāh" />
+            <PageHeader title="Ṣalāh" />
             <PrayerCardSkeleton />
           </div>
         </AppShell>
@@ -442,7 +442,7 @@ export default function SalahPage() {
       <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-2 pt-5 pb-10 sm:px-4 sm:pt-6 min-w-0 max-w-full overflow-x-clip">
         {/* ── Header ── */}
         <div className="mb-6 min-w-0 max-w-full">
-          <PageHeader glyph="salah" eyebrow="Worship" title="Ṣalāh" className="mb-0"
+          <PageHeader title="Ṣalāh" className="mb-0"
             meta={
               <div className="animate-text-reveal reveal-delay-2 mt-1 flex flex-wrap items-center gap-2 text-xs min-w-0">
                 <span suppressHydrationWarning className={`font-semibold uppercase tracking-[0.14em] ${dark ? 'text-emerald-300/80' : 'text-emerald-800/80'}`}>

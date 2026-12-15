@@ -309,7 +309,7 @@ export default function AmbientPage() {
     <AppShell active="ambient" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="moon" eyebrow="Heart & growth" title="Ambient & focus" description="Calm soundscapes for Qurʾan, tahajjud and quiet reflection.">
+        <PageHeader title="Ambient & focus" description="Calm soundscapes for Qurʾan, tahajjud and quiet reflection.">
 {/* Arabic Ayah */}
           <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-4 text-right">
             <p className="text-lg font-bold text-emerald-900 dark:text-emerald-200" dir="rtl" lang="ar">

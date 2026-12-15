@@ -123,7 +123,7 @@ export default function TadabburPage() {
     <AppShell active="tadabbur" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8">
         {/* Header */}
-        <PageHeader glyph="lamp" eyebrow="Heart & growth" title="What is your heart carrying today?" description="Find authentic duʿās for how you feel and what you are going through.">
+        <PageHeader title="What is your heart carrying today?" description="Find authentic duʿās for how you feel and what you are going through.">
 {/* Voice Gender Switcher */}
           <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1.5 shadow-xs self-start md:self-auto shrink-0">
             <span className="text-[11px] text-[var(--app-muted)] px-2 font-bold flex items-center gap-1">

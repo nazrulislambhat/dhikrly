@@ -273,7 +273,7 @@ export default function QiblaPage() {
     <AppShell active="qibla" dark={dark} onToggleDark={toggleDark}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="qibla" eyebrow="Direction" title="Qibla" description="Face the Kaʿbah from wherever you are, using your location and compass.">
+        <PageHeader title="Qibla" description="Face the Kaʿbah from wherever you are, using your location and compass.">
 <button
               type="button"
               onClick={detectLocation}

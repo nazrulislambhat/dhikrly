@@ -416,7 +416,7 @@ export default function HalalScannerPage() {
     <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="halal" eyebrow="Tools" title="Halal scanner" description="Scan a barcode or search an E-number to see if an ingredient is halal, doubtful or haram." />
+        <PageHeader title="Halal scanner" description="Scan a barcode or search an E-number to see if an ingredient is halal, doubtful or haram." />
 
         {/* Scanner & Manual Barcode Input Card */}
         <section className={`${cardClass} mb-8`}>

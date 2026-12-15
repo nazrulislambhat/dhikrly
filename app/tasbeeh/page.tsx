@@ -404,7 +404,7 @@ export default function TasbeehPage() {
       <div className={`mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 sm:py-6 lg:px-4 ${isFullScreen ? 'max-w-screen' : ''}`}>
         {/* Header (hidden in full-screen mode) */}
         {!isFullScreen && (
-          <PageHeader glyph="tasbih" eyebrow="Daily practice" title="Tasbīḥ" description="Count your dhikr on a tactile bead loop, with sound and post-ṣalāh sets.">
+          <PageHeader title="Tasbīḥ" description="Count your dhikr on a tactile bead loop, with sound and post-ṣalāh sets.">
 {/* Quick Action Badges */}
             <div className="flex items-center gap-2 shrink-0 flex-wrap">
               {/* Post-Salah Sequence Button */}

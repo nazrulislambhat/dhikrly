@@ -208,7 +208,7 @@ export default function NamesPage() {
     <AppShell active="names" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="names" eyebrow="Heart & growth" title="The 99 Names" description="Learn the Names of Allah with meanings, recitation and memorisation.">
+        <PageHeader title="The 99 Names" description="Learn the Names of Allah with meanings, recitation and memorisation.">
 <button
               type="button"
               onClick={() => {

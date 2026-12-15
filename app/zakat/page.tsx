@@ -145,7 +145,7 @@ export default function ZakatPage() {
     <AppShell active="zakat" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="zakat" eyebrow="Pillars" title="Zakāt calculator" description="Check your wealth against the Nisāb and work out the 2.5% due." />
+        <PageHeader title="Zakāt calculator" description="Check your wealth against the Nisāb and work out the 2.5% due." />
 
         {/* Currency & Nisab Standard Settings */}
         <section className={`${cardClass} mb-8`}>

@@ -225,7 +225,7 @@ export default function UmrahPage() {
     <AppShell active="umrah" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="umrah" eyebrow="Seasons & pillars" title="Ḥajj & ʿUmrah" description="Count your ṭawāf and saʿī, and follow every rite with its duʿās.">
+        <PageHeader title="Ḥajj & ʿUmrah" description="Count your ṭawāf and saʿī, and follow every rite with its duʿās.">
 <button
               type="button"
               onClick={() => {

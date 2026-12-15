@@ -484,7 +484,7 @@ export default function MasjidsPage() {
     <AppShell active="masjids" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
         {/* Header */}
-        <PageHeader glyph="masjid" eyebrow="Community" title="Masjids near you" description="Find nearby masjids, their distance and facilities, and save your local jamāʿah times.">
+        <PageHeader title="Masjids near you" description="Find nearby masjids, their distance and facilities, and save your local jamāʿah times.">
 <button
               type="button"
               onClick={detectExactLocation}
