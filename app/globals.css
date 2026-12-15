@@ -1,7 +1,7 @@
 @import 'tailwindcss';
-@import '../design-system/tokens.css';
-@import '../design-system/tailwind-theme.css';
-@import '../design-system/components/bundle.css' layer(components);
+@import './parchinkari/tokens.css';
+@import './parchinkari/tailwind-theme.css';
+@import './parchinkari/bundle.css' layer(components);
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="onyx"], [data-theme="onyx"] *));
 
