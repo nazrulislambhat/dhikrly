@@ -64,6 +64,9 @@ describe('Insights and Salah robustness', () => {
       location: { origin: 'http://localhost:3000' },
     };
     (global as any).localStorage = (global.window as any).localStorage;
+    // A window implies the frame-timing globals browser libraries read on import.
+    (global as any).requestAnimationFrame = (cb: () => void) => setTimeout(cb, 0);
+    (global as any).cancelAnimationFrame = (id: ReturnType<typeof setTimeout>) => clearTimeout(id);
     (global as any).document = {
       documentElement: {
         classList: {
