@@ -2496,7 +2496,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           {!(activeTab === 'offline-quran' && !hasUnsavedChanges) && (
             <aside
               aria-label="Settings sync status"
-              className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+              className="fixed bottom-[calc(6.25rem+env(safe-area-inset-bottom))] left-1/2 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 z-30 pointer-events-auto transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
             >
               <div
                 className={`flex items-center gap-2.5 sm:gap-3 rounded-full border px-3.5 py-1.5 sm:px-4 sm:py-2 text-xs shadow-xl backdrop-blur-xl transition-all ${

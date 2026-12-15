@@ -15,45 +15,45 @@ test.beforeEach(async ({ page }) => {
   }, BENGALURU);
 });
 
-test('Today shows the next prayer, widgets and tools without overflowing', async ({ page }) => {
+test('Today shows live cards and the quick-add bar without overflowing', async ({ page }) => {
   await page.goto('/today');
-  await expect(page.getByRole('heading', { name: 'Assalamu Alaikum' })).toBeVisible();
-  await expect(page.getByText('Next prayer')).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Quick tools' }).getByRole('link')).toHaveCount(8);
+  await expect(page.getByRole('heading', { name: 'Assalāmu ʿalaikum' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Next prayer' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Quick add a reminder in plain words' })).toBeVisible();
+  for (const name of ['Tasbīḥ', 'Qibla', 'Qur’an', 'Daily Sunnah']) {
+    await expect(page.getByRole('main').getByRole('link', { name, exact: true })).toBeVisible();
+  }
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
 
-test('phone navigation: tab bar and drawer reach every section', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'Tab bar and drawer are phone-only');
+test('dock: the same navigation on every screen, All opens every page', async ({ page }) => {
   await page.goto('/today');
-
-  const tabs = page.getByRole('navigation', { name: 'Main' });
-  await tabs.getByRole('link', { name: 'Ṣalāh' }).click();
+  const dock = page.getByRole('navigation', { name: 'Main' });
+  await expect(dock.getByRole('link', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
+  await dock.getByRole('link', { name: 'Ṣalāh' }).click();
   await expect(page).toHaveURL(/\/salah$/);
-  await expect(tabs.getByRole('link', { name: 'Ṣalāh' })).toHaveAttribute('aria-current', 'page');
+  await expect(dock.getByRole('link', { name: 'Ṣalāh' })).toHaveAttribute('aria-current', 'page');
 
-  await page.getByRole('button', { name: 'Open menu' }).click();
-  const drawer = page.getByRole('dialog', { name: 'Menu' });
-  await expect(drawer).toBeVisible();
-  await expect(drawer.getByRole('button', { name: 'Close menu' })).toBeFocused();
-  await drawer.getByRole('link', { name: 'Qibla' }).click();
-  await expect(page).toHaveURL(/\/qibla$/);
-  await expect(drawer).toBeHidden();
+  await dock.getByRole('button', { name: 'All pages' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Menu' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Close menu' })).toBeFocused();
+  await sheet.getByRole('link', { name: 'Halal scanner' }).click();
+  await expect(page).toHaveURL(/\/halal$/);
+  await expect(sheet).toBeHidden();
+  // Pages outside the dock light up "All".
+  await expect(dock.getByRole('button', { name: 'All pages' })).toHaveClass(/text-gold/);
 });
 
-test('desktop navigation: persistent sidebar', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'Sidebar is tablet/desktop only');
+test('desktop: more places in the dock and a top bar with search', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Wide screens only');
   await page.goto('/today');
-  const sidebar = page.getByRole('complementary', { name: 'Dhikrly' });
-  await expect(sidebar).toBeVisible();
-  // Tools starts folded; opening it reveals its pages and stays open after navigating.
-  await expect(sidebar.getByRole('link', { name: 'Halal scanner' })).toHaveCount(0);
-  await sidebar.getByRole('button', { name: /^Tools/ }).click();
-  await sidebar.getByRole('link', { name: 'Halal scanner' }).click();
-  await expect(page).toHaveURL(/\/halal$/);
-  await expect(sidebar.getByRole('link', { name: 'Halal scanner' })).toHaveAttribute('aria-current', 'page');
-  await expect(sidebar.getByRole('link', { name: /^Next|Prayer times/ })).toBeVisible();
+  const dock = page.getByRole('navigation', { name: 'Main' });
+  await expect(dock.getByRole('link', { name: 'Qibla' })).toBeVisible();
+  await expect(dock.getByRole('link', { name: 'Tasbīḥ' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Search Dhikrly' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Settings & themes' })).toBeVisible();
 });
 
 test('offline pack: after consent, pages never visited open offline', async ({ page, context, isMobile }) => {
@@ -86,7 +86,7 @@ test('Ṣalāh shows the next prayer once, in the dial', async ({ page }) => {
 
 test('Today’s tasbīḥ card shows the live count from the Tasbīḥ screen', async ({ page }) => {
   await page.goto('/today');
-  await expect(page.getByText('Not started today').first()).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Tasbīḥ', exact: true })).toContainText('start');
   // Another screen (or tab) saving a session updates Today without a reload.
   await page.evaluate(() => {
     localStorage.setItem(
@@ -104,8 +104,7 @@ test('Today’s tasbīḥ card shows the live count from the Tasbīḥ screen', 
     );
     window.dispatchEvent(new Event('dhikrly:tasbeeh-updated'));
   });
-  // Both the Tasbīḥ card and the Tasbīḥ tool tile show it.
-  await expect(page.getByText('40 counted today')).toHaveCount(2);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Tasbīḥ', exact: true })).toContainText('40 today');
 });
 
 test('offline pack works while the previous service worker (v2.7) is still active', async ({ page, context, isMobile }) => {
@@ -150,7 +149,7 @@ test('offline pack works while the previous service worker (v2.7) is still activ
 test('phone menu: search narrows the launcher', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Phone only');
   await page.goto('/today');
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'More' }).click();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'All pages' }).click();
   const sheet = page.getByRole('dialog', { name: 'Menu' });
   await sheet.getByRole('searchbox').fill('hisn');
   await expect(sheet.getByRole('link', { name: 'Ḥiṣn al-Muslim' })).toBeVisible();
@@ -159,17 +158,54 @@ test('phone menu: search narrows the launcher', async ({ page, isMobile }) => {
   await expect(sheet).toBeHidden();
 });
 
-test('Today: edit, reorder and keep your tools; All tools opens the menu', async ({ page }) => {
+test('Today: arrange cards, and the layout is kept', async ({ page }) => {
   await page.goto('/today');
-  const tools = page.getByRole('navigation', { name: 'Quick tools' });
-  await page.getByRole('button', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Remove Halal scanner' }).click();
-  await page.getByRole('region', { name: 'Add tools' }).getByRole('button', { name: 'Zakāt' }).click();
+  await page.getByRole('button', { name: 'Arrange cards' }).click();
+  await page.getByRole('button', { name: 'Hide Qaḍāʾ' }).click();
+  await page.getByRole('button', { name: 'Move Qibla earlier' }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(tools.getByRole('link', { name: /Zakāt/ })).toBeVisible();
-  await expect(tools.getByRole('link', { name: /Halal scanner/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Qaḍāʾ' })).toHaveCount(0);
   await page.reload();
-  await expect(tools.getByRole('link', { name: /Zakāt/ })).toBeVisible();
-  await page.getByRole('button', { name: /^All \d+ tools$/ }).click();
-  await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Qaḍāʾ' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Arrange cards' }).click();
+  await page.getByRole('region', { name: 'Hidden cards' }).getByRole('button', { name: 'Qaḍāʾ' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('link', { name: 'Qaḍāʾ' })).toBeVisible();
 });
+
+test('quick add: plain words become a reminder on Today', async ({ page }) => {
+  await page.goto('/today');
+  const box = page.getByRole('textbox', { name: 'Quick add a reminder in plain words' });
+  await box.click();
+  await box.fill('Read Sūrat al-Kahf every Friday after Jumuʿah');
+  await expect(page.getByText('Dhikrly understood')).toBeVisible();
+  await expect(page.getByText('Qur’an · Sūrah 18 Al-Kahf')).toBeVisible();
+  await expect(page.getByText('Every Friday', { exact: true })).toBeVisible();
+  await expect(page.getByText('After Jumuʿah', { exact: true })).toBeVisible();
+  await box.press('Enter');
+  const card = page.getByRole('region', { name: 'Your reminders' });
+  await expect(card.getByText('Read Sūrat al-Kahf')).toBeVisible();
+  await expect(card.getByText(/after Jumuʿah/)).toBeVisible();
+  await page.reload();
+  await expect(card.getByText('Read Sūrat al-Kahf')).toBeVisible();
+  await card.getByRole('button', { name: 'Delete reminder: Read Sūrat al-Kahf' }).click();
+  await expect(card.getByText('Read Sūrat al-Kahf')).toHaveCount(0);
+});
+
+test('quick add from anywhere: dock + and the Q key', async ({ page }) => {
+  await page.goto('/qibla');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Quick add (Q)' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Quick add' });
+  await expect(dialog).toBeVisible();
+  const box = dialog.getByRole('textbox', { name: 'Quick add a reminder in plain words' });
+  await expect(box).toBeFocused();
+  await box.fill('Read Yā-Sīn after Fajr');
+  await box.press('Enter');
+  await expect(dialog.getByRole('status')).toContainText('Read Yā-Sīn');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('q');
+  await expect(page.getByRole('dialog', { name: 'Quick add' })).toBeVisible();
+});
+

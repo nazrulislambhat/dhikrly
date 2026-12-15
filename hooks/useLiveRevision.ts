@@ -10,6 +10,7 @@ export const LIVE_DATA_EVENTS = [
   'dhikrly:tasbeeh-updated',
   'dhikrly:sunnah-updated',
   'dhikrly:quran-tracker-updated',
+  'dhikrly:reminders-updated',
 ] as const;
 
 /**
