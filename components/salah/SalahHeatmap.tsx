@@ -1,12 +1,29 @@
 'use client';
 
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { HStack } from '@astryxdesign/core/HStack';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Text } from '@astryxdesign/core/Text';
+import { VStack } from '@astryxdesign/core/VStack';
 import { getAllLogs, computeDayScore, isPrayed } from '@/lib/salahStorage';
+import { formatSafeDate } from '@/lib/dates';
 import type { HeatmapCell } from '@/types/salah';
 
-interface SalahHeatmapProps { dark: boolean; }
+interface SalahHeatmapProps {
+  /** Kept for callers; colours come from the theme. */
+  dark?: boolean;
+}
 
-export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
+/** One hue, the accent, from nothing logged to all five. */
+const LEVELS = [
+  'bg-[var(--color-border)]',
+  'bg-[color-mix(in_srgb,var(--color-accent)_25%,transparent)]',
+  'bg-[color-mix(in_srgb,var(--color-accent)_50%,transparent)]',
+  'bg-[color-mix(in_srgb,var(--color-accent)_75%,transparent)]',
+  'bg-[var(--color-accent)]',
+];
+
+export default function SalahHeatmap(_props: SalahHeatmapProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
     setMounted(true);
@@ -14,8 +31,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
 
   const [rangeMode, setRangeMode] = useState<'1y' | '16w'>('1y');
   const [dataVersion, setDataVersion] = useState(0);
-  const [tooltip, setTooltip] = useState<HeatmapCell | null>(null);
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onUpdate = () => setDataVersion((v) => v + 1);
@@ -82,148 +98,86 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
     };
   }, [WEEKS, dataVersion]);
 
-  const color = (cell: HeatmapCell) => {
-    if (cell.isFuture) return dark ? 'bg-stone-800/50' : 'bg-stone-100';
-    if (cell.score === 0) return dark ? 'bg-stone-800' : 'bg-stone-100';
-    if (cell.score < 0.4) return dark ? 'bg-amber-900/60' : 'bg-amber-100';
-    if (cell.score < 0.8) return dark ? 'bg-amber-600/50' : 'bg-amber-300';
-    if (cell.score < 1)   return dark ? 'bg-emerald-700/60' : 'bg-emerald-300';
-    return 'bg-emerald-500';
+  const levelClass = (cell: HeatmapCell) => {
+    if (cell.isFuture || cell.score === 0) return LEVELS[0];
+    if (cell.score < 0.4) return LEVELS[1];
+    if (cell.score < 0.8) return LEVELS[2];
+    if (cell.score < 1) return LEVELS[3];
+    return LEVELS[4];
   };
 
-  const card = dark ? 'bg-white/[0.04] border-white/[0.07]' : 'bg-white border-stone-200 shadow-sm';
+  const cellTitle = (cell: HeatmapCell) =>
+    `${formatSafeDate(cell.date, { weekday: 'short', day: 'numeric', month: 'short' }, cell.date)}: ${
+      cell.fard === 0 ? 'nothing logged' : `${cell.fard} of 5 prayers`
+    }`;
 
   return (
-    <div suppressHydrationWarning className={`rounded-2xl border p-4 ${card}`}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p
-            className={`text-[10px] uppercase tracking-widest ${
-              dark ? 'text-stone-400' : 'text-stone-500'
-            } font-bold`}
-          >
-            Prayer Heatmap · {rangeMode === '1y' ? 'Past 52 Weeks (Full Year)' : 'Past 16 Weeks'}
-          </p>
-          <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)] mt-0.5">
-            {mounted ? totalFardCount : 0} Farḍ prayers logged across {mounted ? activeDays : 0} days
-          </p>
-        </div>
-
-        {/* Range Selector */}
-        <div
-          className={`inline-flex rounded-xl p-0.5 border text-xs font-semibold ${
-            dark ? 'border-white/10 bg-white/5' : 'border-stone-200 bg-stone-100'
-          }`}
+    <VStack gap={3}>
+      <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+        <Text color="secondary">
+          {totalFardCount} farḍ prayers logged on {activeDays} days
+        </Text>
+        <SegmentedControl
+          label="Heatmap range"
+          size="sm"
+          value={rangeMode}
+          onChange={(v) => setRangeMode(v as '1y' | '16w')}
         >
-          <button
-            type="button"
-            onClick={() => setRangeMode('16w')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
-              rangeMode === '16w'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-            }`}
-          >
-            16 Wks
-          </button>
-          <button
-            type="button"
-            onClick={() => setRangeMode('1y')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
-              rangeMode === '1y'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-            }`}
-          >
-            Full Year (365d)
-          </button>
-        </div>
-      </div>
+          <SegmentedControlItem value="16w" label="16 weeks" />
+          <SegmentedControlItem value="1y" label="1 year" />
+        </SegmentedControl>
+      </HStack>
 
-      <div ref={scrollContainerRef} className="overflow-x-auto pb-1">
-        <div className={rangeMode === '1y' ? 'min-w-[720px]' : 'min-w-[340px]'}>
-          <div className="mb-1 flex pl-8">
-            {weeks.map((_, col) => {
-              const lbl = monthLabels.find((m) => m.col === col);
-              return (
-                <div
-                  key={col}
-                  className={`flex-1 text-[8px] font-medium truncate ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  }`}
-                >
-                  {lbl?.label ?? ''}
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex gap-0.5">
-            <div className="mr-1.5 flex w-6 flex-col gap-0.5 shrink-0">
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => (
-                <div
-                  key={i}
-                  className={`flex h-3 items-center justify-end text-[7px] font-medium ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  } ${i % 2 === 0 ? 'opacity-0' : ''}`}
-                >
+      <VStack ref={scrollContainerRef} isScrollable className="pb-1">
+        <VStack
+          gap={1}
+          role="img"
+          aria-label={`Prayer heatmap for the past ${WEEKS} weeks: ${totalFardCount} farḍ prayers logged on ${activeDays} days`}
+          className={rangeMode === '1y' ? 'min-w-[720px]' : 'min-w-[340px]'}
+        >
+          <HStack className="ps-8">
+            {weeks.map((_, col) => (
+              <Text key={col} type="supporting" color="secondary" className="flex-1 overflow-visible whitespace-nowrap text-xs">
+                {monthLabels.find((m) => m.col === col)?.label ?? ''}
+              </Text>
+            ))}
+          </HStack>
+          <HStack gap={0.5}>
+            <VStack gap={0.5} className="w-8 shrink-0">
+              {['', 'Mon', '', 'Wed', '', 'Fri', ''].map((d, i) => (
+                <Text key={i} type="supporting" color="secondary" className="h-3 text-[10px] leading-3">
                   {d}
-                </div>
+                </Text>
               ))}
-            </div>
+            </VStack>
             {weeks.map((week, col) => (
-              <div key={col} className="flex flex-1 flex-col gap-0.5 min-w-[9px]">
+              <VStack key={col} gap={0.5} className="min-w-[9px] flex-1">
                 {week.map((cell) => (
-                  <div
+                  <span
                     key={cell.date}
-                    className={`h-3 w-full cursor-pointer rounded-[2px] transition-all hover:scale-125 hover:z-10 ${color(
-                      cell,
-                    )} ${
-                      cell.isToday
-                        ? 'ring-1 ring-amber-400 ring-offset-1 ring-offset-surface'
-                        : ''
+                    title={cellTitle(cell)}
+                    className={`block h-3 w-full rounded-[2px] ${levelClass(cell)} ${
+                      cell.isToday ? 'outline outline-1 outline-offset-1 outline-[var(--dhikrly-color-prayer-now)]' : ''
                     }`}
-                    onMouseEnter={() => setTooltip(cell)}
-                    onMouseLeave={() => setTooltip(null)}
                   />
                 ))}
-              </div>
+              </VStack>
             ))}
-          </div>
+          </HStack>
+        </VStack>
+      </VStack>
 
-          {tooltip && (
-            <div
-              className={`mt-2 rounded-xl border px-3 py-2 text-[10px] ${
-                dark
-                  ? 'border-white/10 bg-white/5 text-stone-200'
-                  : 'border-stone-200 bg-stone-50 text-stone-700'
-              }`}
-            >
-              <span className="font-bold">{tooltip.date}</span>
-              {' · '}
-              {tooltip.fard === 0
-                ? 'No prayers logged'
-                : `${tooltip.fard}/5 prayers · ${Math.round(tooltip.score * 100)}%`}
-            </div>
-          )}
-
-          <div className="mt-2.5 flex items-center justify-between text-[10px] text-[var(--app-muted)]">
-            <span>Scroll horizontally to view past months</span>
-            <div className="flex items-center gap-1.5">
-              <span>0/5</span>
-              {[
-                dark ? 'bg-stone-800' : 'bg-stone-100',
-                dark ? 'bg-amber-900/60' : 'bg-amber-100',
-                dark ? 'bg-amber-600/50' : 'bg-amber-300',
-                dark ? 'bg-emerald-700/60' : 'bg-emerald-300',
-                'bg-emerald-500',
-              ].map((c, i) => (
-                <div key={i} className={`h-3 w-3 rounded-[2px] ${c}`} />
-              ))}
-              <span>5/5</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <HStack gap={1.5} vAlign="center" hAlign="end">
+        <Text type="supporting" color="secondary">
+          None
+        </Text>
+        {LEVELS.map((c) => (
+          <span key={c} className={`block h-3 w-3 rounded-[2px] ${c}`} aria-hidden="true" />
+        ))}
+        <Text type="supporting" color="secondary">
+          All five
+        </Text>
+      </HStack>
+    </VStack>
   );
 }

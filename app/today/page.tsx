@@ -12,6 +12,7 @@ import { Text } from '@astryxdesign/core/Text';
 import { VStack } from '@astryxdesign/core/VStack';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/sanctuary/PageHeader';
+import PrayerDots from '@/components/PrayerDots';
 import SanctuaryIcon, { type SanctuaryGlyph } from '@/components/SanctuaryIcon';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -133,25 +134,6 @@ function ToolTile({
 }
 
 /** The signature: today's five prayers, filled once logged, the next one ringed in gold. */
-function PrayerDots({ logged, next, count }: { logged: Record<string, boolean>; next: string; count: number }) {
-  return (
-    <span role="img" aria-label={`${count} of 5 prayers logged today`} className="flex gap-1.5 pb-1.5">
-      {DIAL_PRAYERS.map((p) => (
-        <span
-          key={p}
-          className={`h-2.5 w-2.5 rounded-full ${
-            logged[p]
-              ? 'bg-[var(--color-accent)]'
-              : p === next
-                ? 'border-2 border-[var(--dhikrly-color-prayer-now)]'
-                : 'border-2 border-[var(--color-border-emphasized)]'
-          }`}
-        />
-      ))}
-    </span>
-  );
-}
-
 export default function TodayPage() {
   const [dark, toggleDark] = useDarkMode();
   const mounted = useMounted();
@@ -265,7 +247,13 @@ export default function TodayPage() {
                       {iqamah ? `, iqāmah ${iqamah}` : ''}
                     </Text>
                   </VStack>
-                  <PrayerDots logged={local?.logged ?? {}} next={next.next} count={loggedCount} />
+                  <span className="pb-1.5">
+                    <PrayerDots
+                      logged={local?.logged ?? {}}
+                      next={next.next}
+                      label={`${loggedCount} of 5 prayers logged today`}
+                    />
+                  </span>
                 </HStack>
               ) : (
                 <VStack gap={1}>
