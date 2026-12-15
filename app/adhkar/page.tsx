@@ -1,32 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  Bell,
-  BookOpen,
-  CheckCircle2,
-  CircleDot,
-  Clock3,
-  Coffee,
-  Compass,
-  Flame,
-  HeartHandshake,
-  Headphones,
-  Landmark,
-  LineChart,
-  MoonStar,
-  Plus,
-  RotateCcw,
-  Search,
-  Heart,
-  Sun,
-  Play,
-  Star,
-  Volume2,
-  VolumeX,
-  X,
-  ArrowRight,
-} from 'lucide-react';
+import { Bell, Play, Plus, Star, Volume2, VolumeX } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Collapsible } from '@astryxdesign/core/Collapsible';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Heading } from '@astryxdesign/core/Heading';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Icon } from '@astryxdesign/core/Icon';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { ProgressBar } from '@astryxdesign/core/ProgressBar';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { ToggleButton } from '@astryxdesign/core/ToggleButton';
+import { VStack } from '@astryxdesign/core/VStack';
+import PageHeader from '@/components/sanctuary/PageHeader';
+import { Skeleton } from '@/components/Skeleton';
 import {
   useState,
   useEffect,
@@ -50,15 +42,12 @@ import { scheduleNotifications } from '@/components/NotificationSettings';
 import { playCheck } from '@/lib/sounds';
 
 import DuaCard from '@/components/DuaCard';
-import ProgressBar from '@/components/ProgressBar';
-import StatCard from '@/components/StatCard';
 import WeeklyHistory from '@/components/WeeklyHistory';
 import StreakHeatmap from '@/components/StreakHeatmap';
 import NotificationSettings from '@/components/NotificationSettings';
 import AddDuaModal from '@/components/AddDuaModal';
 import AuthModal from '@/components/AuthModal';
 import DhikrFlowModal from '@/components/DhikrFlowModal';
-import { BrandSymbol } from '@/components/BrandLogo';
 import UserMenu from '@/components/UserMenu';
 import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
@@ -73,27 +62,33 @@ import { useSync } from '@/hooks/useSync';
 import { loadSalah } from '@/lib/salahStorage';
 import { calculatePrayerTimes, getCurrentAndNextPrayer, formatTime } from '@/lib/prayerTimes';
 import type { SalahSettings } from '@/types/salah';
-import SanctuaryIcon from '@/components/SanctuaryIcon';
-import { btnGold, btnIcon, btnSecondary } from '@/components/sanctuary/ui';
 
 /* ── Static data ── */
 const BASE_DUAS = DUAS_JSON as Dua[];
 
 const CATS: CatEntry[] = [
   { key: 'all', label: 'All' },
-  { key: 'quran', label: "Qur'ān" },
+  { key: 'quran', label: 'Qurʾān' },
   { key: 'athkar', label: 'Athkār' },
-  { key: 'dua', label: "Du'ā" },
-  { key: 'custom', label: 'Custom' },
+  { key: 'dua', label: 'Duʿāʾ' },
+  { key: 'custom', label: 'Yours' },
 ];
 
-const CELESTIAL_PHASES = [
-  { id: 'fajr', periodId: 'morning', label: 'Dawn & Morning', icon: '🌅', filterTarget: 'athkar', hours: 'Fajr to Midday' },
-  { id: 'duha', periodId: 'midday', label: 'Midday Renewal', icon: '☀️', filterTarget: 'all', hours: 'Dhuhr Window' },
-  { id: 'asr', periodId: 'evening', label: 'Evening Adhkār', icon: '🌤️', filterTarget: 'athkar', hours: '‘Asr to Maghrib' },
-  { id: 'night', periodId: 'evening', label: 'Sleep & Night', icon: '🌙', filterTarget: 'athkar', hours: 'Night Routine' },
-  { id: 'tahajjud', periodId: 'tahajjud', label: 'Tahajjud Sanctuary', icon: '🌌', filterTarget: 'all', hours: 'Third of Night' },
-] as const;
+const SYNC_LINE = {
+  synced: 'Synced with your account',
+  syncing: 'Syncing',
+  offline: 'Saved on this device, will sync when you are back online',
+  error: 'Saved on this device, sync will try again',
+} as const;
+
+const FOOTER_LINKS: [string, string][] = [
+  ['/about', 'About'],
+  ['/privacy-policy', 'Privacy'],
+  ['/terms', 'Terms'],
+  ['/tech', 'How it works'],
+  ['/contact', 'Contact'],
+];
+
 
 type Modal = 'notifications' | 'addDua' | 'missedDay' | 'auth' | null;
 
@@ -134,7 +129,7 @@ export default function DuasTracker() {
     [customDuas],
   );
 
-  const { toast, showToast } = useToast();
+  const { showToast } = useToast();
 
   const handleAllCompleted = useCallback(() => {
     showToast('All daily duas completed. Māshā’Allāh, BarakAllahu feek!');
@@ -228,7 +223,6 @@ export default function DuasTracker() {
   const [search, setSearch] = useState('');
   const [priOnly, setPriOnly] = useState(false);
   const [activeModal, setActiveModal] = useState<Modal>(null);
-  const [showHeatmap, setShowHeatmap] = useState(false);
   const [nextPrayerInfo, setNextPrayerInfo] = useState<{ name: string; timeStr: string } | null>(null);
 
   /* ── Load Next Prayer Time if Location is Set ── */
@@ -282,67 +276,47 @@ export default function DuasTracker() {
     if (hour < 5) {
       return {
         period: 'tahajjud',
-        arabic: 'قِيَامُ اللَّيْلِ وَالسَّكِينَة',
         title: 'Night of Intimacy & Tahajjud',
         desc: 'The third of the night: a sacred time when supplications find immediate answer.',
-        cta: 'Begin Night Adhkār',
+        cta: 'Show night adhkār',
         filterTarget: 'all',
-        gradient: dark
-          ? 'from-[#0d1310] via-[#131d18] to-[#0a0f0d]'
-          : 'from-[#063327] via-[#084534] to-[#0a4e3c]',
       };
     }
     if (hour < 12) {
       return {
         period: 'morning',
-        arabic: 'صَبَاحُ الخَيْرِ وَالبَرَكَة',
         title: 'Morning of Grace & Barakah',
         desc: 'Begin your day with authentic morning protection, gratitude, and tranquil presence.',
-        cta: 'Start Morning Adhkār',
+        cta: 'Show morning adhkār',
         filterTarget: 'athkar',
-        gradient: dark
-          ? 'from-[#0e1713] via-[#16231c] to-[#0b110e]'
-          : 'from-[#064e3b] via-[#065f46] to-[#0d6e53]',
       };
     }
     if (hour < 17) {
       return {
         period: 'midday',
-        arabic: 'سَكِينَةُ الظَّهِيرَة',
         title: 'Midday Calm & Focus',
         desc: 'Pause amidst daily routines to re-center your heart on what truly matters.',
-        cta: 'Continue Daily Adhkār',
+        cta: 'Show all adhkār',
         filterTarget: 'all',
-        gradient: dark
-          ? 'from-[#0f1713] via-[#15241d] to-[#0b120f]'
-          : 'from-[#075340] via-[#09664f] to-[#085a46]',
       };
     }
     if (hour < 21) {
       return {
         period: 'evening',
-        arabic: 'مَسَاءُ الحِمَايَةِ وَالأَمَان',
         title: 'Evening Protection & Peace',
         desc: 'Wind down your day with the evening fortress athkār and authentic prophetic supplications.',
-        cta: 'Start Evening Adhkār',
+        cta: 'Show evening adhkār',
         filterTarget: 'athkar',
-        gradient: dark
-          ? 'from-[#111614] via-[#18211b] to-[#0c100e]'
-          : 'from-[#084c3b] via-[#0d5945] to-[#126852]',
       };
     }
     return {
       period: 'night',
-      arabic: 'لَيْلَةٌ مُبَارَكَة',
       title: 'Night of Peace & Gratitude',
       desc: 'Reflect upon the day’s blessings and entrust your night and sleep to the Almighty.',
-      cta: 'Read Bedtime Du‘ās',
+      cta: 'Show bedtime duʿāʾ',
       filterTarget: 'athkar',
-      gradient: dark
-        ? 'from-[#0c100e] via-[#111714] to-[#080c0a]'
-        : 'from-[#063b2d] via-[#074b3a] to-[#063327]',
     };
-  }, [dark]);
+  }, [mounted]);
 
   /* ── Dark mode + sound persistence ── */
   useEffect(() => {
@@ -450,697 +424,263 @@ export default function DuasTracker() {
     [filtered, allDuas, checked],
   );
 
-  const bg = 'min-h-screen bg-canvas text-ink antialiased selection:bg-primary/20';
+  const selectPillar = (tab: 'daily' | 'istighfar') => {
+    setActivePillarTab(tab);
+    if (typeof window !== 'undefined') {
+      window.location.hash = tab === 'istighfar' ? '#istighfar-10k' : '#daily-adhkar';
+    }
+  };
+
+  const summary =
+    done === total && total > 0
+      ? 'Every remembrance is done for today'
+      : `${done} of ${total} done, ${pending} left`;
 
   return (
-    <div className={bg}>
-      <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-        <PWAProvider dark={dark} />
+    <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((value) => !value)}>
+      <PWAProvider dark={dark} />
 
-        {/* Toast */}
-        {toast !== null && (
-          <div className="animate-fade-in fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-full border border-emerald-400/40 bg-emerald-700/95 px-6 py-2.5 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
-            {toast}
-          </div>
-        )}
+      {activeModal === 'auth' && <AuthModal dark={dark} onClose={() => setActiveModal(null)} />}
+      {activeModal === 'notifications' && (
+        <NotificationSettings dark={dark} userId={user?.id ?? null} onClose={() => setActiveModal(null)} />
+      )}
+      {activeModal === 'addDua' && (
+        <AddDuaModal dark={dark} onAdd={handleAddDua} onClose={() => setActiveModal(null)} />
+      )}
 
-        {/* Modals */}
-        {activeModal === 'auth' && (
-          <AuthModal dark={dark} onClose={() => setActiveModal(null)} />
-        )}
-        {activeModal === 'notifications' && (
-          <NotificationSettings
-            dark={dark}
-            userId={user?.id ?? null}
-            onClose={() => setActiveModal(null)}
-          />
-        )}
-        {activeModal === 'addDua' && (
-          <AddDuaModal
-            dark={dark}
-            onAdd={handleAddDua}
-            onClose={() => setActiveModal(null)}
-          />
-        )}
+      <DhikrFlowModal
+        isOpen={focusFlowOpen}
+        onClose={() => setFocusFlowOpen(false)}
+        duas={filtered.length > 0 ? filtered : allDuas}
+        initialIndex={focusInitialIndex}
+        checked={checked}
+        onToggle={toggle}
+        dark={dark}
+        soundEnabled={soundEnabled}
+      />
 
-        {/* Khushū‘ Focus Flow Recitation Modal */}
-        <DhikrFlowModal
-          isOpen={focusFlowOpen}
-          onClose={() => setFocusFlowOpen(false)}
-          duas={filtered.length > 0 ? filtered : allDuas}
-          initialIndex={focusInitialIndex}
-          checked={checked}
-          onToggle={toggle}
-          dark={dark}
-          soundEnabled={soundEnabled}
-        />
+      <VStack gap={6} className="mx-auto w-full max-w-6xl px-5 pb-12 pt-5 md:px-8 md:pt-8">
+        <JumuahBanner dark={dark} />
 
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 sm:py-6 lg:px-4">
-          {/* Jumu'ah Mode Banner (Active on Fridays or preview) */}
-          <JumuahBanner dark={dark} />
-
-          {/* ── Top context: date, next prayer and quick controls ── */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p suppressHydrationWarning className="min-w-0 text-sm text-muted">
-              <span suppressHydrationWarning>{getHijriDate()}</span>
-              <span aria-hidden="true"> · </span>
-              <span suppressHydrationWarning>{getGregorianDate()}</span>
-              {nextPrayerInfo && (
+        <PageHeader
+          title="Adhkār"
+          className="mb-0"
+          description={
+            <span suppressHydrationWarning>
+              {getHijriDate()}, {getGregorianDate()}
+              {nextPrayerInfo ? (
                 <>
-                  <span aria-hidden="true"> · </span>
-                  <Link href="/salah" className="font-semibold text-icon no-underline hover:underline">
+                  .{' '}
+                  <Link href="/salah" className="text-[var(--color-text-accent)] underline-offset-2 hover:underline">
                     {nextPrayerInfo.name} at {nextPrayerInfo.timeStr}
                   </Link>
                 </>
-              )}
-            </p>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setSoundEnabled((s) => {
-                    const nextVal = !s;
-                    if (nextVal) playCheck();
-                    return nextVal;
-                  });
+              ) : null}
+            </span>
+          }
+        >
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <ToggleButton
+              label={soundEnabled ? 'Sounds on' : 'Sounds off'}
+              isIconOnly
+              isPressed={soundEnabled}
+              icon={<Icon icon={VolumeX} size="sm" />}
+              pressedIcon={<Icon icon={Volume2} size="sm" />}
+              onPressedChange={(next) => {
+                setSoundEnabled(next);
+                if (next) playCheck();
+              }}
+            />
+            <IconButton
+              label="Reminders"
+              tooltip="Reminders"
+              icon={<Icon icon={Bell} size="sm" />}
+              onClick={() => setActiveModal('notifications')}
+            />
+            {authLoading ? (
+              <Skeleton className="h-10 w-32" />
+            ) : user ? (
+              <UserMenu
+                user={user}
+                dark={dark}
+                syncStatus={syncStatus}
+                onManualSync={manualSync}
+                lastSyncedAt={lastSyncedAt}
+                onSignOut={async () => {
+                  await signOut();
+                  showToast('Signed out');
                 }}
-                aria-pressed={soundEnabled}
-                aria-label={soundEnabled ? 'Mute sounds' : 'Turn sounds on'}
-                title={soundEnabled ? 'Sound on' : 'Sound muted'}
-                className={btnIcon}
-              >
-                {soundEnabled ? <Volume2 className="h-[18px] w-[18px]" /> : <VolumeX className="h-[18px] w-[18px]" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModal('notifications')}
-                aria-label="Reminders"
-                title="Reminders"
-                className={btnIcon}
-              >
-                <Bell className="h-[18px] w-[18px]" />
-              </button>
-              {authLoading ? (
-                <div className="h-11 w-24 animate-pulse rounded-2xl bg-surface-hover" />
-              ) : user ? (
-                <UserMenu
-                  user={user}
-                  dark={dark}
-                  syncStatus={syncStatus}
-                  onManualSync={manualSync}
-                  lastSyncedAt={lastSyncedAt}
-                  onSignOut={async () => {
-                    await signOut();
-                    showToast('Signed out.');
+              />
+            ) : (
+              <Button label="Sign in to sync" variant="secondary" onClick={() => setActiveModal('auth')} />
+            )}
+          </HStack>
+        </PageHeader>
+
+        <Card>
+          <VStack gap={4}>
+            <HStack gap={4} hAlign="between" vAlign="center" wrap="wrap">
+              <VStack gap={1} className="min-w-0">
+                <Text type="supporting" color="secondary">
+                  Today
+                </Text>
+                <Text type="display-3" hasTabularNumbers>
+                  <span suppressHydrationWarning>{pct}%</span>
+                </Text>
+                <Text color="secondary">
+                  <span suppressHydrationWarning>
+                    {summary}.{' '}
+                    {streak.current > 0
+                      ? `${streak.current}-day streak, best ${streak.best}`
+                      : `Best streak ${streak.best} days`}
+                  </span>
+                </Text>
+              </VStack>
+              <HStack gap={2} wrap="wrap">
+                <Button
+                  label="Recite in focus mode"
+                  variant="primary"
+                  icon={<Icon icon={Play} size="sm" />}
+                  onClick={() => handleStartFocusFlow()}
+                />
+                <Button
+                  label={done === total && total > 0 ? 'Review adhkār' : timeGreeting.cta}
+                  variant="secondary"
+                  onClick={() => {
+                    selectPillar('daily');
+                    if (timeGreeting.filterTarget !== 'all') setFilter(timeGreeting.filterTarget);
+                    document.getElementById('daily-adhkar')?.scrollIntoView({ behavior: 'smooth' });
                   }}
                 />
-              ) : (
-                <button type="button" onClick={() => setActiveModal('auth')} className={btnSecondary}>
-                  <SanctuaryIcon glyph="sync" size={18} className="text-icon" />
-                  <span>Sign in to sync</span>
-                </button>
-              )}
-            </div>
-          </div>
+              </HStack>
+            </HStack>
+            <ProgressBar label="Today’s adhkār" isLabelHidden value={pct} max={100} />
+          </VStack>
+        </Card>
 
-          {/* ── Hero Sanctuary Dashboard ── */}
-          <div className="mb-8">
-            <section
-              className="relative overflow-hidden rounded-3xl bg-deep p-6 text-deep-fg shadow-md sm:p-9"
-              aria-label="Daily Remembrance Sanctuary"
-            >
-              {/* Subtle Ambient Brand Symbol Motif */}
-              <div
-                className="pointer-events-none absolute -bottom-8 right-6 hidden lg:block opacity-15 select-none"
-                aria-hidden="true"
-              >
-                <BrandSymbol variant="gold" className="h-44 w-44" />
-              </div>
+        <TabList
+          role="tablist"
+          hasDivider
+          value={activePillarTab}
+          onChange={(v: string) => selectPillar(v === 'istighfar' ? 'istighfar' : 'daily')}
+        >
+          <Tab value="daily" label="Daily adhkār" data-testid="pillar-tab-daily" />
+          <Tab value="istighfar" label="10,000 istighfār" data-testid="pillar-tab-istighfar" />
+        </TabList>
 
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                {/* Left: Inspiring Headline & Context */}
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-gold">
-                    <SanctuaryIcon glyph="adhkar" size={16} />
-                    <span>{timeGreeting.title}</span>
-                  </div>
-
-                  <h1 className="mt-2 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] sm:text-4xl">
-                    Make room for what matters.
-                  </h1>
-
-                  <p
-                    className="mt-1 font-quran text-xl text-gold sm:text-2xl"
-                    dir="rtl"
-                    lang="ar"
-                    translate="no"
-                  >
-                    أَذْكَار يَوْمِيَّة · {timeGreeting.arabic}
-                  </p>
-
-                  <p className="mt-2 max-w-md text-sm leading-relaxed text-deep-muted">
-                    {done === total && total > 0
-                      ? 'Alḥamdulillāh! All daily remembrances completed today. May Allah accept your devotion and bless your time.'
-                      : done > 0
-                        ? `${done} of ${total} remembrances completed. Steadiness over speed — take each sacred moment with presence.`
-                        : timeGreeting.desc}
-                  </p>
-
-                  {/* Highlights Bar: Streak + Quick Action CTA */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                    {/* Primary Khushū‘ Flow Recitation Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleStartFocusFlow()}
-                      className={btnGold}
-                      title="Enter full-screen focused recitation sanctuary"
-                    >
-                      <SanctuaryIcon glyph="play" size={18} />
-                      <span>Start Khushū‘ Flow</span>
-                    </button>
-
-                    {/* Guided Category Filter CTA Button */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (timeGreeting.filterTarget && timeGreeting.filterTarget !== 'all') {
-                          setFilter(timeGreeting.filterTarget);
-                        }
-                        const el = document.getElementById('daily-adhkar');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-deep-line px-4 text-sm font-semibold text-deep-fg transition-colors hover:bg-deep-raised"
-                    >
-                      <span>
-                        {done === total && total > 0
-                          ? 'Review Adhkār'
-                          : timeGreeting.cta}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 arrow-nudge" />
-                    </button>
-
-                    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-deep-raised px-3.5 text-[13px] font-semibold whitespace-nowrap">
-                      <Flame className="h-4 w-4 shrink-0 text-gold" />
-                      <span>{streak.current}-day streak</span>
-                      <span className="text-xs font-normal text-deep-muted">· best {streak.best}d</span>
-                    </div>
-
-                    <div className="inline-flex min-h-11 items-center gap-1.5 rounded-2xl bg-deep-raised px-3.5 text-[13px] font-semibold whitespace-nowrap">
-                      <SanctuaryIcon glyph="check" size={16} className="text-gold" />
-                      <span>{done} of {total} done</span>
-                    </div>
-                  </div>
-
-                  
-                </div>
-
-                {/* Right: Circular Radial Progress Dial */}
-                <div className="flex items-center gap-5 shrink-0 self-center md:self-auto">
-                  <div
-                    className="relative grid h-32 w-32 place-items-center sm:h-36 sm:w-36"
-                    role="img"
-                    aria-label={`${pct}% complete`}
-                    suppressHydrationWarning
-                  >
-                    <svg className="absolute inset-0 -rotate-90 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
-                      <circle
-                        className="fill-none stroke-[var(--app-deep-line)] stroke-[7px]"
-                        cx="50"
-                        cy="50"
-                        r="42"
-                      />
-                      <circle
-                        suppressHydrationWarning
-                        className="fill-none stroke-[var(--app-gold)] stroke-[7px] [stroke-linecap:round] transition-all duration-700 ease-out"
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        style={{
-                          strokeDasharray: '264',
-                          strokeDashoffset: `${264 - (264 * pct) / 100}`,
-                        }}
-                      />
-                    </svg>
-                    <div className="grid justify-items-center text-center">
-                      <strong suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-                        {pct}%
-                      </strong>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-deep-muted">
-                        {pct === 100 ? 'Completed' : 'Today'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          {/* ── Daily Spiritual Pillars Hub ── */}
-          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 scroll-reveal">
-            {[
-              {
-                id: 'daily',
-                href: '#daily-adhkar',
-                Icon: Heart,
-                title: 'Daily Adhkār',
-                desc: `${done} of ${total} finished`,
-                badge: pct === 100 ? '100% Done' : `${pending} left`,
-                active: activePillarTab === 'daily',
-                onClick: () => setActivePillarTab('daily'),
-              },
-              {
-                id: 'istighfar',
-                href: '#istighfar-10k',
-                Icon: Heart,
-                title: '10k Istighfār',
-                desc: 'Repentance & Rizq',
-                badge: '10,000 Goal',
-                active: activePillarTab === 'istighfar',
-                onClick: () => setActivePillarTab('istighfar'),
-              },
-              {
-                id: 'salah',
-                href: '/salah',
-                Icon: Clock3,
-                title: 'Ṣalāh Times',
-                desc: nextPrayerInfo ? `Next: ${nextPrayerInfo.name} ${nextPrayerInfo.timeStr}` : 'Prayer schedule',
-                badge: 'Azan alerts',
-                active: false,
-              },
-              {
-                id: 'quran',
-                href: '/quran',
-                Icon: BookOpen,
-                title: 'Noble Qur’an',
-                desc: 'Read & listen',
-                badge: '114 Surahs',
-                active: false,
-              },
-              {
-                id: 'tasbeeh',
-                href: '/tasbeeh',
-                Icon: CircleDot,
-                title: 'Tasbīḥ Counter',
-                desc: 'Digital subḥah',
-                badge: 'Post-Salah',
-                active: false,
-              },
-            ].map((pillar) => {
-              const isHash = pillar.href.startsWith('#');
-              const cardClass = `group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg text-left w-full cursor-pointer ${
-                pillar.active
-                  ? 'border-primary/40 bg-primary-light text-primary shadow-xs'
-                  : dark
-                    ? 'border-white/[0.08] bg-surface/90 hover:border-primary/30 text-ink'
-                    : 'border-border bg-white hover:border-primary/30 text-ink shadow-xs'
-              }`;
-
-              const content = (
-                <>
-                  <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform group-hover:scale-105 ${
-                      pillar.active
-                        ? 'bg-primary text-white shadow-xs'
-                        : 'bg-primary-subtle text-primary'
-                    }`}
-                  >
-                    <pillar.Icon className="h-5 w-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-bold leading-tight">{pillar.title}</div>
-                    <div className="truncate text-[10px] text-muted mt-0.5">
-                      {pillar.desc}
-                    </div>
-                  </div>
-                </>
-              );
-
-              if (isHash) {
-                return (
-                  <button
-                    key={pillar.title}
-                    type="button"
-                    onClick={() => {
-                      pillar.onClick?.();
-                      if (typeof window !== 'undefined') {
-                        window.location.hash = pillar.href;
-                      }
-                    }}
-                    data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
-                    className={cardClass}
-                  >
-                    {content}
-                  </button>
-                );
-              }
-
-              return (
-                <Link
-                  key={pillar.title}
-                  href={pillar.href}
-                  onClick={pillar.onClick}
-                  data-testid={pillar.id ? `pillar-tab-${pillar.id}` : undefined}
-                  className={cardClass}
-                >
-                  {content}
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* ── Main View: 10,000 Istighfār Sanctuary OR Daily Remembrances ── */}
-          {activePillarTab === 'istighfar' ? (
-            <div className="mb-8">
-              <Istighfar10kCard dark={dark} soundEnabled={soundEnabled} />
-            </div>
-          ) : (
-            <div className="grid gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] min-[1100px]:items-start">
-              {/* Left: Remembrances Collection */}
-              <section
-                className="min-w-0"
-                id="daily-adhkar"
-                aria-label="Daily Remembrances Collection"
-              >
-                {/* Collection Header */}
-                <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 scroll-reveal">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--app-ink)] scroll-reveal-text">
-                    Daily Remembrances
-                  </h2>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 scroll-reveal-text scroll-delay-1">
-                    Authentic athkār and prophetic supplications for daily barakah
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto">
-                  <span
-                    suppressHydrationWarning
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300"
-                  >
-                    <span>{done} of {total} Completed</span>
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    title="Reset today's checks"
-                    className="inline-flex h-7 items-center gap-1 rounded-xl border border-stone-200 dark:border-white/10 px-2 text-[11px] font-semibold text-stone-500 hover:text-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <RotateCcw className="h-3 w-3 shrink-0" />
-                    <span>Reset</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Toolbar: Search, Filters & Actions */}
-              <div className="mb-5 space-y-3">
-                {/* Search Bar + Priority + Add Dua */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="relative min-w-[14rem] flex-1">
-                    <Search
-                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Search remembrances by title, meaning or Arabic..."
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      aria-label="Search remembrances"
-                      className="h-10 w-full rounded-xl border border-border bg-surface pl-10 pr-9 text-xs text-ink placeholder-muted outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 shadow-xs"
-                    />
-                    {search && (
-                      <button
-                        type="button"
-                        onClick={() => setSearch('')}
-                        aria-label="Clear search"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => setPriOnly((p) => !p)}
-                    aria-pressed={priOnly}
-                    className={`tap-bounce inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
-                      priOnly
-                        ? 'border-link/50 bg-link-light text-link shadow-xs'
-                        : 'border-border bg-surface text-muted hover:text-ink shadow-xs'
-                    }`}
-                  >
-                    <Star
-                      className={`h-3.5 w-3.5 shrink-0 ${priOnly ? 'fill-current text-amber-500' : 'text-stone-400'}`}
-                      aria-hidden="true"
-                    />
-                    <span>Priority</span>
-                  </button>
-
-                  <button
-                    type="button"
+        {activePillarTab === 'istighfar' ? (
+          <Istighfar10kCard dark={dark} soundEnabled={soundEnabled} />
+        ) : (
+          <Grid columns={1} gap={6} className="min-[1100px]:grid-cols-[minmax(0,1fr)_20rem] min-[1100px]:items-start">
+            <VStack as="section" gap={4} id="daily-adhkar" aria-labelledby="daily-adhkar-title" className="min-w-0 scroll-mt-20">
+              <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+                <Heading level={2} id="daily-adhkar-title">
+                  Remembrances
+                </Heading>
+                <HStack gap={2}>
+                  <Button
+                    label="Add your own"
+                    variant="secondary"
+                    icon={<Icon icon={Plus} size="sm" />}
                     onClick={() => setActiveModal('addDua')}
-                    className="tap-bounce inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary-light px-3.5 text-xs font-bold text-primary transition hover:bg-primary/20 shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Add Custom</span>
-                  </button>
-                </div>
+                  />
+                  <Button label="Reset today" variant="ghost" onClick={handleReset} />
+                </HStack>
+              </HStack>
 
-                {/* Category Filter Chips */}
-                <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-                  {CATS.map(({ key, label }: CatEntry) => {
-                    const active = filter === key;
-                    const count = catCount(key);
-                    if (count === 0 && key !== 'all') return null;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setFilter(key)}
-                        aria-pressed={active}
-                        className={`tap-bounce inline-flex min-h-8 shrink-0 items-center gap-2 rounded-xl px-3 text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                          active
-                            ? 'bg-primary text-white shadow-xs'
-                            : 'border border-border bg-surface text-muted hover:text-ink shadow-xs'
-                        }`}
-                      >
-                        <span>{label}</span>
-                        <span
-                          className={`rounded-[2px] px-1.5 py-0.2 text-[10px] tabular-nums tabular-nums ${
-                            active
-                              ? 'bg-white/20 text-white'
-                              : 'bg-black/5 dark:bg-white/10 text-muted'
-                          }`}
-                        >
-                          {catDone(key)}/{count}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <HStack gap={2} vAlign="center" wrap="wrap">
+                <VStack className="min-w-[14rem] flex-1">
+                  <TextInput
+                    label="Search remembrances"
+                    isLabelHidden
+                    placeholder="Search by title, meaning or Arabic"
+                    value={search}
+                    onChange={setSearch}
+                    hasClear
+                  />
+                </VStack>
+                <ToggleButton
+                  label="Priority only"
+                  isPressed={priOnly}
+                  icon={<Icon icon={Star} size="sm" />}
+                  onPressedChange={setPriOnly}
+                />
+              </HStack>
 
-              {/* Dua Cards Grid */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                {filtered.length === 0 && (
-                  <div className="col-span-full rounded-3xl border border-dashed border-stone-300 dark:border-white/10 p-12 text-center">
-                    <Heart className="mx-auto h-8 w-8 text-stone-400" />
-                    <h3 className="mt-2 text-sm font-bold text-[var(--app-ink)]">
-                      No remembrances found
-                    </h3>
-                    <p className="mt-1 text-xs text-stone-500">
-                      Try searching with a different term or clear your active filters.
-                    </p>
-                    <button
-                      type="button"
+              <TabList role="tablist" value={filter} onChange={setFilter}>
+                {CATS.filter(({ key }) => key === 'all' || catCount(key) > 0).map(({ key, label }: CatEntry) => (
+                  <Tab key={key} value={key} label={`${label} ${catDone(key)}/${catCount(key)}`} />
+                ))}
+              </TabList>
+
+              {filtered.length === 0 ? (
+                <EmptyState
+                  title="No remembrances match"
+                  description="Try another word, or clear the search and filters."
+                  actions={
+                    <Button
+                      label="Clear search and filters"
+                      variant="secondary"
                       onClick={() => {
                         setSearch('');
                         setFilter('all');
                         setPriOnly(false);
                       }}
-                      className="mt-4 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white hover:bg-primary-hover"
-                    >
-                      Clear Filters
-                    </button>
-                  </div>
-                )}
-
-                {filtered.map((d: Dua) => (
-                  <DuaCard
-                    key={d.id}
-                    dua={d}
-                    checked={!!checked[d.id]}
-                    onToggle={toggle}
-                    onDelete={d.custom ? handleDeleteDua : undefined}
-                    onOpenFocus={() => handleStartFocusFlow(d)}
-                    dark={dark}
-                    soundEnabled={soundEnabled}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* Right: Companion Sidebar Rail */}
-            <aside
-              className="grid min-w-0 content-start gap-4 min-[1100px]:sticky min-[1100px]:top-24 scroll-reveal scroll-delay-1"
-              aria-label="Your Spiritual Companion"
-            >
-              {/* 4 Stat Cards in 2x2 Grid */}
-              <div suppressHydrationWarning className="grid grid-cols-2 gap-2.5">
-                <StatCard label="Total" value={total} accent="green" dark={dark} />
-                <StatCard label="Done" value={done} accent="green" dark={dark} />
-                <StatCard
-                  label="Pending"
-                  value={pending}
-                  accent={pending > 0 ? 'amber' : 'green'}
-                  dark={dark}
+                    />
+                  }
                 />
-                <StatCard
-                  label="Streak"
-                  value={`${streak.current}d`}
-                  accent="gold"
-                  dark={dark}
-                />
-              </div>
+              ) : (
+                <Grid columns={{ minWidth: 320, max: 2 }} gap={4}>
+                  {filtered.map((d: Dua) => (
+                    <DuaCard
+                      key={d.id}
+                      dua={d}
+                      checked={!!checked[d.id]}
+                      onToggle={toggle}
+                      onDelete={d.custom ? handleDeleteDua : undefined}
+                      onOpenFocus={() => handleStartFocusFlow(d)}
+                      soundEnabled={soundEnabled}
+                    />
+                  ))}
+                </Grid>
+              )}
+            </VStack>
 
-              {/* Today's Progress Card */}
-              <section
-                className="rounded-3xl border border-border bg-surface/90 backdrop-blur-md p-5 shadow-xs transition-all"
-              >
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-[var(--app-ink)]">Today&apos;s Devotion Goal</span>
-                  <span
-                    suppressHydrationWarning
-                    className="tabular-nums text-sm text-emerald-700 dark:text-emerald-300 font-bold"
-                  >
-                    {pct}%
-                  </span>
-                </div>
-                <div className="my-3">
-                  <ProgressBar pct={pct} dark={dark} />
-                </div>
-                {/* Milestone indicators */}
-                <div className="flex items-center justify-between text-[10px] text-stone-400 tabular-nums mb-2">
-                  <span>Start</span>
-                  <span>25%</span>
-                  <span>50%</span>
-                  <span>75%</span>
-                  <span className={pct === 100 ? 'text-amber-500 font-bold' : ''}>100%</span>
-                </div>
-                <p
-                  suppressHydrationWarning
-                  className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed"
-                >
-                  {done === total && total > 0
-                    ? '✨ All daily duas finished. BarakAllahu feek!'
-                    : `${done} of ${total} finished · ${pending} remaining for today`}
-                </p>
-              </section>
+            <VStack as="aside" gap={4} aria-label="Your adhkār history" className="min-w-0 min-[1100px]:sticky min-[1100px]:top-24">
+              <WeeklyHistory total={total} streakBest={streak.best} />
+              <DailyTodoWidget />
+              <Card>
+                <Collapsible trigger={<Text weight="semibold">The past year</Text>}>
+                  <VStack className="pt-3">
+                    <StreakHeatmap total={total} />
+                  </VStack>
+                </Collapsible>
+              </Card>
+            </VStack>
+          </Grid>
+        )}
 
-              {/* Weekly Consistency Bar Chart */}
-              <WeeklyHistory dark={dark} total={total} streakBest={streak.best} />
-
-              {/* Daily Spiritual Checklist */}
-              <div>
-                <DailyTodoWidget />
-              </div>
-
-              {/* Activity Heatmap Accordion */}
-              <div
-                className="overflow-hidden rounded-3xl border border-border bg-surface/90 shadow-xs transition-all"
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowHeatmap((v) => !v)}
-                  aria-expanded={showHeatmap}
-                  className="flex min-h-12 w-full items-center justify-between px-4 text-xs font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                >
-                  <span>{showHeatmap ? 'Hide 365-Day Activity Map' : 'View 365-Day Activity Map'}</span>
-                  <span
-                    className="grid h-6 w-6 place-items-center rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold"
-                    aria-hidden="true"
-                  >
-                    {showHeatmap ? '−' : '+'}
-                  </span>
-                </button>
-                {showHeatmap && (
-                  <div className="p-3 border-t border-[var(--app-line)]">
-                    <StreakHeatmap dark={dark} total={total} />
-                  </div>
-                )}
-              </div>
-            </aside>
-          </div>
-          )}
-
-          {/* ── Footer ── */}
-          <footer className="mt-16 border-t border-border pt-8 pb-12 text-center scroll-reveal">
-            <p
-              className="font-arabic text-2xl text-primary/85"
-              dir="rtl"
-              lang="ar"
-              translate="no"
-            >
-              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-            </p>
-
-            <p className="mt-3 text-xs uppercase tracking-widest text-muted">
-              {user
-                ? `${
-                    syncStatus === 'synced'
-                      ? 'All changes synced with your account'
-                      : syncStatus === 'syncing'
-                        ? 'Syncing changes…'
-                        : syncStatus === 'offline'
-                          ? 'Saved locally · Waiting for connection'
-                          : 'Sync retry in progress'
-                  } · ${user.email} · v2.4.6`
-                : 'Progress saved securely in your browser · v2.4.6'}
-            </p>
-
-            {/* Support & Reviews Badges */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-          
-
-              <a
-                href="https://buymeacoffee.com/nazrulislambhat"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Support Dhikrly"
-                className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-[#FFDD00] px-3 py-2 text-xs font-bold text-amber-950 no-underline shadow-sm transition-all hover:scale-105 hover:bg-[#ffe234] active:scale-95"
-              >
-                <Coffee className="h-4 w-4 text-amber-900" />
-                <span>Support Dhikrly</span>
-              </a>
-            </div>
-
-            {/* Navigation Links */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs font-semibold text-muted">
-              <Link href="/about" className="transition-colors hover:text-ink">
-                About
-              </Link>
-              <Link href="/privacy-policy" className="transition-colors hover:text-ink">
-                Privacy Policy
-              </Link>
-              <Link href="/terms" className="transition-colors hover:text-ink">
-                Terms of Use
-              </Link>
-              <Link href="/tech" className="transition-colors hover:text-ink">
-                Tech Stack & APIs
-              </Link>
-              <Link href="/contact" className="transition-colors hover:text-ink">
-                Contact
-              </Link>
-            </div>
-
-            <p className="mt-4 text-xs text-muted">
-              © {new Date().getFullYear()} Dhikrly — Made for the Ummah
-            </p>
-          </footer>
-        </div>
-      </AppShell>
-    </div>
+        <HStack as="footer" gap={4} wrap="wrap" vAlign="center" className="border-t border-[var(--color-border)] pt-6">
+          <Text type="supporting" color="secondary" className="min-w-0 flex-1">
+            {user
+              ? SYNC_LINE[syncStatus as keyof typeof SYNC_LINE] ?? SYNC_LINE.error
+              : 'Your progress is saved in this browser'}
+          </Text>
+          {FOOTER_LINKS.map(([href, label]) => (
+            <Link key={href} href={href} className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]">
+              {label}
+            </Link>
+          ))}
+          <a
+            href="https://buymeacoffee.com/nazrulislambhat"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+          >
+            Support Dhikrly
+          </a>
+        </HStack>
+      </VStack>
+    </AppShell>
   );
 }

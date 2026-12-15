@@ -1,17 +1,11 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useToast as useAstryxToast } from '@astryxdesign/core/Toast';
 
-export function useToast(duration = 3500) {
-  const [toast, setToast] = useState<string | null>(null);
-
-  const showToast = useCallback(
-    (msg: string) => {
-      setToast(msg);
-      setTimeout(() => setToast(null), duration);
-    },
-    [duration]
-  );
-
-  return { toast, showToast };
+/** Shows a short confirmation through the Astryx toast viewport in AppShell. */
+export function useToast() {
+  const toast = useAstryxToast();
+  const showToast = useCallback((body: string) => toast({ body }), [toast]);
+  return { showToast };
 }

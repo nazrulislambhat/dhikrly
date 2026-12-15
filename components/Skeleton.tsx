@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
+import { Grid } from '@astryxdesign/core/Grid';
 import { VStack } from '@astryxdesign/core/VStack';
 
 interface SkeletonProps {
@@ -90,37 +91,22 @@ export function MushafPageSkeleton() {
  */
 export function AdhkarCardSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="space-y-4">
+    <Grid columns={{ minWidth: 320, max: 2 }} gap={4}>
       {Array.from({ length: count }).map((_, i) => (
-        <div
-          key={i}
-          className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
-        >
-          <div className="flex items-start justify-between gap-4 mb-4">
-            <div className="space-y-1.5">
-              <Skeleton className="h-4 w-44 rounded-md" />
-              <Skeleton className="h-3.5 w-28 rounded-sm" />
-            </div>
-            <Skeleton className="h-7 w-7 rounded-xl" />
-          </div>
-
-          <div className="my-5 rounded-2xl bg-black/5 dark:bg-white/5 p-5 space-y-2.5">
-            <Skeleton className="h-6 w-full rounded-lg" />
-            <Skeleton className="h-6 w-5/6 rounded-lg ml-auto" />
-          </div>
-
-          <div className="space-y-2 mb-4">
-            <Skeleton className="h-3.5 w-full rounded-md" />
-            <Skeleton className="h-3.5 w-3/4 rounded-md" />
-          </div>
-
-          <div className="pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
-            <Skeleton className="h-4 w-24 rounded-md" />
-            <Skeleton className="h-8 w-28 rounded-2xl" />
-          </div>
-        </div>
+        <VStack key={i} gap={4} className="rounded-2xl border border-[var(--color-border)] p-5">
+          <VStack gap={2}>
+            <Skeleton className="h-4 w-44 rounded" />
+            <Skeleton className="h-3.5 w-28 rounded" />
+          </VStack>
+          <VStack gap={2} hAlign="end">
+            <Skeleton className="h-6 w-full rounded" />
+            <Skeleton className="h-6 w-5/6 rounded" />
+          </VStack>
+          <Skeleton className="h-3.5 w-3/4 rounded" />
+          <Skeleton className="ms-auto h-8 w-28 rounded-lg" />
+        </VStack>
       ))}
-    </div>
+    </Grid>
   );
 }
 

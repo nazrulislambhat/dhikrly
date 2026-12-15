@@ -9,6 +9,7 @@ import {
   SideNavItem,
   SideNavSection,
 } from '@astryxdesign/core/SideNav';
+import { ToastViewport } from '@astryxdesign/core/Toast';
 import { TopNav } from '@astryxdesign/core/TopNav';
 import { MobileNav } from '@astryxdesign/core/MobileNav';
 import { Button } from '@astryxdesign/core/Button';
@@ -322,6 +323,7 @@ export default function AppShell({ active, dark, onToggleDark, children }: AppSh
 
   return (
     <>
+      <ToastViewport position="bottomEnd" inset={{ bottom: 88 }} />
       {showCommandPalette ? (
         <CommandPaletteModal
           dark={dark}
