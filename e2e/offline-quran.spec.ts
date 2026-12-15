@@ -455,10 +455,10 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
 
     // Verify Word-by-Word offline lookup works with zero network requests
     await page.locator('[data-word-key="108:1:0"]').click();
-    await expect(page.getByRole('dialog', { name: 'Word analysis' })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Word 1' })).toBeVisible();
     await expect(page.getByText('Indeed We')).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Word analysis' })).toBeHidden();
+    await expect(page.getByRole('dialog', { name: 'Word 1' })).toBeHidden();
 
     // Click Listen on Verse 1 while offline and verify `<audio>` resolves to local `blob:` URL & plays cleanly
     await page.getByRole('button', { name: 'Play āyah 1' }).click();

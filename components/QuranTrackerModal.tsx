@@ -1,27 +1,31 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Plus,
-  Search,
-  X,
-} from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { Grid } from '@astryxdesign/core/Grid';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Layout, LayoutContent, LayoutFooter } from '@astryxdesign/core/Layout';
+import { NumberInput } from '@astryxdesign/core/NumberInput';
+import { Selector } from '@astryxdesign/core/Selector';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
 import {
   ALL_SURAHS,
   addReadingLog,
   batchSetSurahsCompleted,
   getQuranTrackerData,
   toggleSurahCompleted,
-  type SurahMeta,
 } from '@/lib/quranTracker';
 
 interface QuranTrackerModalProps {
-  dark: boolean;
+  /** Kept for callers; the dialog follows the theme. */
+  dark?: boolean;
   isOpen: boolean;
   onClose: () => void;
   onSaved?: () => void;
@@ -30,7 +34,6 @@ interface QuranTrackerModalProps {
 }
 
 export default function QuranTrackerModal({
-  dark,
   isOpen,
   onClose,
   onSaved,
@@ -47,7 +50,6 @@ export default function QuranTrackerModal({
   const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [isCompletedSurah, setIsCompletedSurah] = useState<boolean>(true);
   const [notes, setNotes] = useState<string>('');
-  const [searchFilter, setSearchFilter] = useState<string>('');
   const [checklistSearch, setChecklistSearch] = useState<string>('');
 
   const [trackerData, setTrackerData] = useState(() => getQuranTrackerData());
@@ -69,18 +71,6 @@ export default function QuranTrackerModal({
     () => ALL_SURAHS.find((s) => s.number === selectedSurahNum) || ALL_SURAHS[0],
     [selectedSurahNum],
   );
-
-  const filteredSurahs = useMemo(() => {
-    const q = searchFilter.trim().toLowerCase();
-    if (!q) return ALL_SURAHS;
-    return ALL_SURAHS.filter(
-      (s) =>
-        s.number.toString() === q ||
-        s.englishName.toLowerCase().includes(q) ||
-        s.name.includes(q) ||
-        s.englishNameTranslation.toLowerCase().includes(q),
-    );
-  }, [searchFilter]);
 
   const checklistSurahs = useMemo(() => {
     const q = checklistSearch.trim().toLowerCase();
@@ -105,8 +95,7 @@ export default function QuranTrackerModal({
     }
   };
 
-  const handleSaveLog = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveLog = () => {
     addReadingLog({
       surahNumber: selectedSurah.number,
       fromAyah,
@@ -140,338 +129,162 @@ export default function QuranTrackerModal({
     if (onSaved) onSaved();
   };
 
-  const modalBg = 'border-border bg-surface text-ink';
-
-  const inputBg =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary';
+  const ayahCount = toAyah - fromAyah + 1;
+  const completedCount = trackerData.completedSurahs.length;
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-end justify-center sm:items-center sm:p-4 bg-deep/60 backdrop-blur-sm ">
-      <div
-        className={`w-full max-w-xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${modalBg}`}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-inherit px-5 py-4 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold tracking-tight">Qur’an Reading Tracker</h2>
-              <p className="text-xs text-[var(--app-muted)]">
-                Track your Khatm progress & record reading sessions
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 transition-colors"
-            aria-label="Close modal"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+    <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} purpose="form" width={600} maxHeight="92dvh">
+      <Layout
+        header={
+          <DialogHeader
+            title="Log Qurʾān reading"
+            subtitle="Record what you read, and mark the surahs you have finished"
+            onOpenChange={() => onClose()}
+          />
+        }
+        content={
+          <LayoutContent>
+            <VStack gap={5}>
+              <TabList role="tablist" value={activeTab} onChange={(v: string) => setActiveTab(v as 'log' | 'checklist')} hasDivider>
+                <Tab value="log" label="Log a reading" />
+                <Tab value="checklist" label={`Finished surahs, ${completedCount} of 114`} />
+              </TabList>
 
-        {/* Mode Tabs */}
-        <div className="flex border-b border-inherit px-5 pt-2 shrink-0 gap-2">
-          <button
-            onClick={() => setActiveTab('log')}
-            className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 ${
-              activeTab === 'log'
-                ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-            }`}
-          >
-            + Log Reading Session
-          </button>
-          <button
-            onClick={() => setActiveTab('checklist')}
-            className={`pb-2.5 px-3 text-xs font-bold transition-colors border-b-2 flex items-center gap-1.5 ${
-              activeTab === 'checklist'
-                ? 'border-emerald-500 text-emerald-700 dark:text-emerald-400'
-                : 'border-transparent text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Offline Surahs Checklist</span>
-            <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-bold text-emerald-600 dark:text-emerald-300">
-              {trackerData.completedSurahs.length}/114
-            </span>
-          </button>
-        </div>
-
-        {/* Tab 1: Log Specific Reading (From Ayah to To Ayah) */}
-        {activeTab === 'log' ? (
-          <form onSubmit={handleSaveLog} className="flex-1 overflow-y-auto p-5 space-y-4">
-            {/* Surah Selector */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--app-muted)] mb-1.5">
-                Select Surah
-              </label>
-              <div className="relative">
-                <select
-                  value={selectedSurahNum}
-                  onChange={(e) => handleSurahChange(parseInt(e.target.value, 10))}
-                  className={`w-full appearance-none rounded-2xl border px-3.5 py-2.5 text-sm font-semibold transition-colors pr-10 ${inputBg}`}
-                >
-                  {ALL_SURAHS.map((s) => (
-                    <option key={s.number} value={s.number} className="bg-surface text-ink">
-                      {s.number}. {s.englishName} ({s.name}) — {s.numberOfAyahs} Ayahs
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone-400" />
-              </div>
-            </div>
-
-            {/* Selected Surah Preview Banner */}
-            <div className="flex items-center justify-between rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Surah #{selectedSurah.number} · {selectedSurah.revelationType}
-                </span>
-                <h3 className="text-sm font-bold text-[var(--app-ink)] mt-0.5">
-                  {selectedSurah.englishName} ({selectedSurah.englishNameTranslation})
-                </h3>
-              </div>
-              <div className="text-right">
-                <span className="font-arabic text-xl font-bold text-emerald-700 dark:text-emerald-300 block">
-                  {selectedSurah.name}
-                </span>
-                <span className="text-[11px] text-[var(--app-muted)] font-medium">
-                  {selectedSurah.numberOfAyahs} Total Ayahs
-                </span>
-              </div>
-            </div>
-
-            {/* Ayah Range (From & To) */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
-                  From Ayah
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max={selectedSurah.numberOfAyahs}
-                  value={fromAyah}
-                  onChange={(e) => {
-                    const v = parseInt(e.target.value, 10) || 1;
-                    setFromAyah(Math.max(1, Math.min(v, selectedSurah.numberOfAyahs)));
-                  }}
-                  className={`w-full rounded-2xl border px-3.5 py-2 text-sm font-semibold ${inputBg}`}
-                  required
+              {activeTab === 'log' ? (
+                <VStack gap={4}>
+                  <Selector
+                    label="Surah"
+                    hasSearch
+                    searchPlaceholder="Name or number"
+                    value={String(selectedSurahNum)}
+                    options={ALL_SURAHS.map((s) => ({
+                      value: String(s.number),
+                      label: `${s.number}. ${s.englishName}`,
+                      description: `${s.englishNameTranslation}, ${s.numberOfAyahs} āyāt`,
+                    }))}
+                    onChange={(v) => handleSurahChange(Number(v))}
+                  />
+                  <HStack gap={3}>
+                    <VStack className="min-w-0 flex-1">
+                      <NumberInput
+                        label="From āyah"
+                        min={1}
+                        max={selectedSurah.numberOfAyahs}
+                        isIntegerOnly
+                        value={fromAyah}
+                        onChange={(v) => {
+                          const next = Math.max(1, Math.min(v ?? 1, selectedSurah.numberOfAyahs));
+                          setFromAyah(next);
+                          if (toAyah < next) setToAyah(next);
+                        }}
+                      />
+                    </VStack>
+                    <VStack className="min-w-0 flex-1">
+                      <NumberInput
+                        label="To āyah"
+                        min={fromAyah}
+                        max={selectedSurah.numberOfAyahs}
+                        isIntegerOnly
+                        value={toAyah}
+                        onChange={(v) =>
+                          setToAyah(Math.max(fromAyah, Math.min(v ?? fromAyah, selectedSurah.numberOfAyahs)))
+                        }
+                      />
+                    </VStack>
+                  </HStack>
+                  <HStack gap={2} wrap="wrap">
+                    <Button
+                      label={`Whole surah, ${selectedSurah.numberOfAyahs} āyāt`}
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        setFromAyah(1);
+                        setToAyah(selectedSurah.numberOfAyahs);
+                        setIsCompletedSurah(true);
+                      }}
+                    />
+                    <Button
+                      label="10 āyāt"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 9))}
+                    />
+                    <Button
+                      label="20 āyāt"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 19))}
+                    />
+                  </HStack>
+                  <DateInput
+                    label="Date"
+                    value={date as ISODateString}
+                    onChange={(v) => v && setDate(v)}
+                  />
+                  <CheckboxInput
+                    label="I finished this surah"
+                    value={isCompletedSurah}
+                    onChange={setIsCompletedSurah}
+                  />
+                  <TextInput
+                    label="Note"
+                    placeholder="Optional, such as read after Fajr"
+                    value={notes}
+                    onChange={setNotes}
+                  />
+                </VStack>
+              ) : (
+                <VStack gap={4}>
+                  <Text color="secondary">Read on paper or elsewhere? Tick the surahs you finished.</Text>
+                  <HStack gap={2} wrap="wrap">
+                    <Button label="Mark the first five" variant="secondary" size="sm" onClick={handleBatchCheckFirst5} />
+                    <Button label="Mark Juzʾ ʿAmma" variant="secondary" size="sm" onClick={handleBatchCheckJuz30} />
+                  </HStack>
+                  <TextInput
+                    label="Find a surah"
+                    isLabelHidden
+                    placeholder="Find a surah"
+                    value={checklistSearch}
+                    onChange={setChecklistSearch}
+                  />
+                  <Grid columns={{ minWidth: 220, max: 2 }} gap={2}>
+                    {checklistSurahs.map((surah) => (
+                      <CheckboxInput
+                        key={surah.number}
+                        label={`${surah.number}. ${surah.englishName}`}
+                        description={`${surah.numberOfAyahs} āyāt, ${surah.revelationType}`}
+                        value={trackerData.completedSurahs.includes(surah.number)}
+                        onChange={() => handleToggleSurah(surah.number)}
+                      />
+                    ))}
+                  </Grid>
+                </VStack>
+              )}
+            </VStack>
+          </LayoutContent>
+        }
+        footer={
+          <LayoutFooter hasDivider>
+            {activeTab === 'log' ? (
+              <HStack gap={2} hAlign="end">
+                <Button label="Cancel" variant="secondary" onClick={onClose} />
+                <Button
+                  label={`Save ${ayahCount} ${ayahCount === 1 ? 'āyah' : 'āyāt'}`}
+                  variant="primary"
+                  onClick={handleSaveLog}
                 />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
-                  To Ayah
-                </label>
-                <input
-                  type="number"
-                  min={fromAyah}
-                  max={selectedSurah.numberOfAyahs}
-                  value={toAyah}
-                  onChange={(e) => {
-                    const v = parseInt(e.target.value, 10) || fromAyah;
-                    setToAyah(Math.max(fromAyah, Math.min(v, selectedSurah.numberOfAyahs)));
-                  }}
-                  className={`w-full rounded-2xl border px-3.5 py-2 text-sm font-semibold ${inputBg}`}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Quick Ayah Jump Buttons */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold text-[var(--app-muted)] mr-1">Quick:</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setFromAyah(1);
-                  setToAyah(selectedSurah.numberOfAyahs);
-                  setIsCompletedSurah(true);
-                }}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
-              >
-                Full Surah (1–{selectedSurah.numberOfAyahs})
-              </button>
-              <button
-                type="button"
-                onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 9))}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
-              >
-                +10 Ayahs
-              </button>
-              <button
-                type="button"
-                onClick={() => setToAyah(Math.min(selectedSurah.numberOfAyahs, fromAyah + 19))}
-                className="rounded-xl border border-[var(--app-line)] px-2.5 py-1 text-xs font-medium hover:bg-emerald-500/10 transition-colors"
-              >
-                +20 Ayahs
-              </button>
-            </div>
-
-            {/* Date & Completion Checkbox */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
-                  Reading Date
-                </label>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className={`w-full rounded-2xl border px-3 py-2 text-xs font-semibold ${inputBg}`}
-                  required
-                />
-              </div>
-
-              <div className="flex items-center gap-2 pt-5">
-                <input
-                  type="checkbox"
-                  id="markCompleteSurah"
-                  checked={isCompletedSurah}
-                  onChange={(e) => setIsCompletedSurah(e.target.checked)}
-                  className="h-4 w-4 rounded accent-emerald-600 cursor-pointer"
-                />
-                <label
-                  htmlFor="markCompleteSurah"
-                  className="text-xs font-semibold text-[var(--app-ink)] cursor-pointer select-none"
-                >
-                  Mark entire Surah as completed
-                </label>
-              </div>
-            </div>
-
-            {/* Notes (Optional) */}
-            <div>
-              <label className="block text-xs font-bold text-[var(--app-muted)] mb-1">
-                Reflection / Session Note (Optional)
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Read after Fajr, completed with translation"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                className={`w-full rounded-2xl border px-3.5 py-2 text-xs ${inputBg}`}
-              />
-            </div>
-
-            {/* Submit */}
-            <div className="pt-2">
-              <button
-                type="submit"
-                className="w-full cursor-pointer rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 py-3 text-xs font-bold text-white shadow-md transition-all flex items-center justify-center gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                <span>Save Reading ({toAyah - fromAyah + 1} Ayahs)</span>
-              </button>
-            </div>
-          </form>
-        ) : (
-          /* Tab 2: Offline Surahs Checklist */
-          <div className="flex-1 flex flex-col overflow-hidden p-5">
-            {/* Explainer & Batch Presets */}
-            <div className="mb-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shrink-0">
-              <div className="text-xs">
-                <strong className="text-emerald-800 dark:text-emerald-300">
-                  Read Surahs offline?
-                </strong>
-                <p className="text-[var(--app-muted)] text-[11px] mt-0.5">
-                  Check off any completed Surahs below to instantly update your Khatm progress.
-                </p>
-              </div>
-
-              {/* Quick Batch Add */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleBatchCheckFirst5}
-                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
-                >
-                  + First 5 Surahs
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBatchCheckJuz30}
-                  className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
-                >
-                  + Juz 30 (Amma)
-                </button>
-              </div>
-            </div>
-
-            {/* Search Input for Checklist */}
-            <div className="relative mb-3 shrink-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-stone-400" />
-              <input
-                type="text"
-                placeholder="Search Surah by name or number (e.g. Baqarah, Yasin, 18)..."
-                value={checklistSearch}
-                onChange={(e) => setChecklistSearch(e.target.value)}
-                className={`w-full rounded-xl border pl-9 pr-3 py-1.5 text-xs ${inputBg}`}
-              />
-            </div>
-
-            {/* 114 Surahs Checklist Grid */}
-            <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {checklistSurahs.map((surah) => {
-                const isCompleted = trackerData.completedSurahs.includes(surah.number);
-                return (
-                  <button
-                    key={surah.number}
-                    type="button"
-                    onClick={() => handleToggleSurah(surah.number)}
-                    className={`flex items-center justify-between p-2.5 rounded-2xl border text-left transition-all ${
-                      isCompleted
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-950 dark:text-emerald-100'
-                        : 'border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-ink)] hover:border-emerald-500/30'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div
-                        className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-bold ${
-                          isCompleted
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-black/5 dark:bg-white/5 text-[var(--app-muted)]'
-                        }`}
-                      >
-                        {isCompleted ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : surah.number}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="block text-xs font-bold truncate">
-                          {surah.englishName}
-                        </span>
-                        <span className="block text-[10px] text-[var(--app-muted)]">
-                          {surah.numberOfAyahs} Ayahs · {surah.revelationType}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="font-arabic text-sm font-bold text-emerald-800 dark:text-emerald-300 ml-2 shrink-0">
-                      {surah.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-3 border-t border-inherit flex items-center justify-between shrink-0">
-              <span className="text-xs font-semibold text-[var(--app-muted)]">
-                Completed: {trackerData.completedSurahs.length} of 114 Surahs
-              </span>
-              <button
-                type="button"
-                onClick={onClose}
-                className="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white transition-colors"
-              >
-                Done
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+              </HStack>
+            ) : (
+              <HStack gap={2} hAlign="between" vAlign="center">
+                <Text color="secondary" hasTabularNumbers>
+                  {completedCount} of 114 finished
+                </Text>
+                <Button label="Done" variant="primary" onClick={onClose} />
+              </HStack>
+            )}
+          </LayoutFooter>
+        }
+      />
+    </Dialog>
   );
 }
