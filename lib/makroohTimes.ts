@@ -137,31 +137,31 @@ export function getPrayerWindows(times: PrayerTimesResult): Record<PrayerName, P
       name: 'fajr',
       start: times.fajr,
       end: times.sunrise,
-      endLabel: 'Sunrise',
+      endLabel: 'sunrise',
     },
     dhuhr: {
       name: 'dhuhr',
       start: times.dhuhr,
       end: times.asr,
-      endLabel: 'Asr Adhan',
+      endLabel: 'Asr',
     },
     asr: {
       name: 'asr',
       start: times.asr,
       end: times.maghrib,
-      endLabel: 'Sunset',
+      endLabel: 'sunset',
     },
     maghrib: {
       name: 'maghrib',
       start: times.maghrib,
       end: times.isha,
-      endLabel: 'Isha Adhan',
+      endLabel: 'Isha',
     },
     isha: {
       name: 'isha',
       start: times.isha,
       end: ishaMidnight,
-      endLabel: 'Midnight (Nisf al-Layl)',
+      endLabel: 'Islamic midnight',
     },
   };
 }

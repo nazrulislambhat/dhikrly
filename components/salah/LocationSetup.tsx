@@ -1,11 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Landmark, LocateFixed, Search } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Heading } from '@astryxdesign/core/Heading';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/VStack';
+import SanctuaryIcon from '@/components/SanctuaryIcon';
 import type { SalahLocation } from '@/types/salah';
 
 interface LocationSetupProps {
-  dark: boolean;
+  /** Kept for callers; colours come from the theme. */
+  dark?: boolean;
   onLocation: (loc: SalahLocation) => void;
 }
 
@@ -35,7 +44,7 @@ const CITIES: SalahLocation[] = [
   { lat: 41.0082, lng: 28.9784, city: 'Istanbul',  country: 'Turkey',       timezone: 'Europe/Istanbul' },
 ];
 
-export default function LocationSetup({ dark, onLocation }: LocationSetupProps) {
+export default function LocationSetup({ onLocation }: LocationSetupProps) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
@@ -49,7 +58,7 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
 
   const handleGPS = () => {
     if (!navigator.geolocation) {
-      setError('Geolocation is not supported by your browser.');
+      setError('This browser can’t share your location. Choose your city below.');
       return;
     }
     setLoading(true);
@@ -108,83 +117,60 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
         setLoading(false);
         console.warn('Geolocation error:', err);
         if (err.code === 1) {
-          setError('Location permission was denied. Please allow location access in macOS System Settings > Privacy & Security > Location Services, or select your city below.');
+          setError('Location access is turned off. Allow it in your browser or system settings, or choose your city below.');
         } else if (err.code === 3) {
-          setError('Location request timed out. Please try again or select your city below.');
+          setError('Finding your location took too long. Try again or choose your city below.');
         } else {
-          setError('Could not fetch location. Please select your city below.');
+          setError('Your location couldn’t be found. Choose your city below.');
         }
       },
       { timeout: 15000, enableHighAccuracy: false, maximumAge: 300000 }
     );
   };
 
-  const card  = dark ? 'bg-white/[0.04] border-white/[0.08]' : 'bg-white border-[var(--app-line)] shadow-sm';
-  const text  = dark ? 'text-stone-200' : 'text-stone-800';
-  const muted = dark ? 'text-stone-400' : 'text-stone-500';
-  const inp   = dark ? 'bg-white/5 border-white/10 text-stone-200 placeholder-stone-600' : 'bg-white border-[var(--app-line)] text-stone-700 placeholder-stone-400';
-
   return (
-    <div className="flex w-full max-w-md mx-auto flex-col items-center justify-start px-4 py-8">
-      <span className={`mb-4 grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-emerald-400/10 text-emerald-200' : 'bg-emerald-50 text-emerald-800'}`}>
-        <Landmark className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className={`font-display text-2xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
-        Set Your Location
-      </h1>
-      <p className={`mt-2 mb-8 text-center text-sm ${muted}`}>
-        Needed for accurate prayer times
-      </p>
+    <VStack gap={6} className="mx-auto w-full max-w-md px-5 pb-8 pt-8">
+      <VStack gap={1.5}>
+        <Heading level={1}>Set your location</Heading>
+        <Text color="secondary">Prayer times are calculated for where you are.</Text>
+      </VStack>
 
-      {/* GPS button */}
-      <button
+      <Button
+        label={loading ? 'Finding your location' : 'Use my current location'}
+        variant="primary"
+        width="100%"
+        isLoading={loading}
+        icon={<SanctuaryIcon glyph="pin" size={16} />}
         onClick={handleGPS}
-        disabled={loading}
-        className={`mb-6 flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border py-3.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-          dark
-            ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'
-            : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-        }`}
-      >
-        {loading
-          ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
-        {loading ? 'Detecting location…' : 'Use my current location'}
-      </button>
-
-      {error && (
-        <p className={`mb-4 text-center text-[12px] ${dark ? 'text-red-400' : 'text-red-500'}`}>{error}</p>
-      )}
-
-      {/* Search */}
-      <label className="relative mb-3 w-full max-w-sm">
-      <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${muted}`} aria-hidden="true" />
-      <input
-        type="text"
-        placeholder="Search city…"
-        aria-label="Search cities"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        className={`min-h-11 w-full rounded-xl border pl-10 pr-4 text-sm outline-none ${inp}`}
       />
-      </label>
 
-      {/* City list */}
-      <div className="w-full max-w-sm space-y-2">
-        {filtered.slice(0, 12).map(city => (
-          <button
-            key={`${city.city}-${city.country}`}
-            onClick={() => onLocation(city)}
-            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-all active:scale-[0.98] ${card} hover:border-emerald-400`}
-          >
-            <div>
-              <p className={`text-[13px] font-medium ${text}`}>{city.city}</p>
-              <p className={`text-[11px] ${muted}`}>{city.country}</p>
-            </div>
-            <ArrowRight className={`h-4 w-4 ${muted}`} aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-    </div>
+      {error && <Banner status="error" title={error} collapsible={false} />}
+
+      <Divider label="or choose a city" />
+
+      <VStack gap={3}>
+        <TextInput
+          label="Search cities"
+          isLabelHidden
+          placeholder="Search"
+          startIcon="search"
+          value={search}
+          onChange={setSearch}
+        />
+        <List hasDividers edge="flush">
+          {filtered.slice(0, 12).map((city) => (
+            <ListItem
+              key={`${city.city}-${city.country}`}
+              label={city.city}
+              description={city.country}
+              onClick={() => onLocation(city)}
+            />
+          ))}
+        </List>
+        {filtered.length === 0 && (
+          <Text color="secondary">No city matches. Use your current location instead.</Text>
+        )}
+      </VStack>
+    </VStack>
   );
 }

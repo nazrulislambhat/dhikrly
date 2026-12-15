@@ -1,6 +1,7 @@
 'use client';
 
 import { Skeleton as AstryxSkeleton } from '@astryxdesign/core/Skeleton';
+import { VStack } from '@astryxdesign/core/VStack';
 
 interface SkeletonProps {
   /** Size and shape with token-backed utilities, e.g. `h-10 w-28`. */
@@ -28,48 +29,19 @@ export function PageHeaderSkeleton() {
 }
 
 /**
- * Skeleton for Salah Prayer Cards & Countdown Banner.
+ * Ṣalāh placeholder: the dial panel, the tab strip and the five prayer cards.
  */
 export function PrayerCardSkeleton() {
   return (
-    <div className="space-y-4">
-      {/* Next prayer countdown banner skeleton */}
-      <div className="relative min-h-36 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-stone-100/60 p-6 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-between">
-          <div className="space-y-2.5">
-            <Skeleton className="h-3.5 w-24 rounded-full" />
-            <Skeleton className="h-7 w-44 rounded-xl" />
-            <Skeleton className="h-4 w-28 rounded-lg" />
-          </div>
-          <div className="space-y-2 text-right">
-            <Skeleton className="ml-auto h-9 w-20 rounded-xl" />
-            <Skeleton className="ml-auto h-3 w-16 rounded-full" />
-          </div>
-        </div>
-      </div>
-
-      {/* 5 Daily Prayers Skeleton List */}
-      <div className="space-y-2.5">
+    <VStack gap={6}>
+      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-10 w-72 rounded-lg" />
+      <VStack gap={3}>
         {[1, 2, 3, 4, 5].map((i) => (
-          <div
-            key={i}
-            className="flex items-center justify-between rounded-2xl border border-[var(--app-line)] bg-stone-50/70 p-4 dark:bg-white/[0.02]"
-          >
-            <div className="flex items-center gap-3.5">
-              <Skeleton className="h-6 w-6 rounded-lg" />
-              <div className="space-y-1.5">
-                <Skeleton className="h-4 w-20 rounded-md" />
-                <Skeleton className="h-3 w-12 rounded-sm" />
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-5 w-16 rounded-full" />
-              <Skeleton className="h-8 w-8 rounded-full" />
-            </div>
-          </div>
+          <Skeleton key={i} className="h-36 w-full rounded-2xl" />
         ))}
-      </div>
-    </div>
+      </VStack>
+    </VStack>
   );
 }
 

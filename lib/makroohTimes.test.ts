@@ -104,7 +104,7 @@ describe('Makrooh Times & Prayer Windows', () => {
     // Fajr: Fajr adhan to Sunrise
     expect(windows.fajr.start).toEqual(baseTimes.fajr);
     expect(windows.fajr.end).toEqual(baseTimes.sunrise);
-    expect(windows.fajr.endLabel).toBe('Sunrise');
+    expect(windows.fajr.endLabel).toBe('sunrise');
 
     // Dhuhr: Dhuhr adhan to Asr
     expect(windows.dhuhr.start).toEqual(baseTimes.dhuhr);
