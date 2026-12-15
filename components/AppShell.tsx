@@ -22,7 +22,7 @@ import { ClickableCard } from '@astryxdesign/core/ClickableCard';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
-import CommandPaletteModal from '@/components/CommandPaletteModal';
+import dynamic from 'next/dynamic';
 import OfflinePackPrompt from '@/components/OfflinePackPrompt';
 import SanctuaryIcon from '@/components/SanctuaryIcon';
 import BrandMark from '@/components/BrandMark';
@@ -39,6 +39,9 @@ import {
   isActiveItem,
   sectionLabel,
 } from '@/lib/navigation';
+
+/** Loaded on first use: search is opened, not shown on every page load. */
+const CommandPaletteModal = dynamic(() => import('@/components/CommandPaletteModal'), { ssr: false });
 
 export type AppSection =
   | 'today'
@@ -319,11 +322,13 @@ export default function AppShell({ active, dark, onToggleDark, children }: AppSh
 
   return (
     <>
-      <CommandPaletteModal
-        dark={dark}
-        isOpen={showCommandPalette}
-        onClose={() => setShowCommandPalette(false)}
-      />
+      {showCommandPalette ? (
+        <CommandPaletteModal
+          dark={dark}
+          isOpen={showCommandPalette}
+          onClose={() => setShowCommandPalette(false)}
+        />
+      ) : null}
       <AstryxAppShell
         height="auto"
         variant="section"
