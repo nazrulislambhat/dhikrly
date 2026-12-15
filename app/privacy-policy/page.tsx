@@ -13,7 +13,7 @@ export default function Privacy() {
       subtitle="How Dhikrly collects, uses, and protects your information"
       lastUpdated="March 2025"
     >
-      <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-amber-900 dark:text-amber-200 [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-amber-900 dark:[&_p]:text-amber-200">
+      <div className="mb-6 border-l-2 border-lapis bg-bg-panel px-5 py-4 text-ink [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-ink-muted">
         <p>
           <strong>Summary:</strong> Dhikrly stores your progress locally on your
           device by default. If you create an account, your data is synced to

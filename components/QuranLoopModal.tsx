@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Repeat2, X, Play, RotateCcw, BookOpen } from 'lucide-react';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 
 interface QuranLoopModalProps {
   dark: boolean;
@@ -30,7 +31,6 @@ const REPEAT_OPTIONS = [
 ];
 
 export default function QuranLoopModal({
-  dark,
   isOpen,
   onClose,
   surahNumber,
@@ -53,10 +53,6 @@ export default function QuranLoopModal({
 
   if (!isOpen) return null;
 
-  const overlay = 'bg-black/60 backdrop-blur-sm';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-  const card = 'border-border bg-surface-hover';
-
   const handleStartRange = () => {
     const s = Math.max(1, Math.min(startInput, totalVerses));
     const e = Math.max(s, Math.min(endInput, totalVerses));
@@ -66,19 +62,24 @@ export default function QuranLoopModal({
 
   return (
     <div
-      className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${overlay}`}
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-4"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-md rounded-3xl border p-6 ${panel} relative`}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Audio Looping & Repeat"
+        className="pk-frame pk-frame--raised relative w-full max-w-md bg-bg-raised p-6 text-ink shadow-overlay"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-[var(--app-line)]">
-          <div className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-              <Repeat2 className="h-4 w-4" />
-            </div>
+        <div className="flex items-center justify-between border-b border-line pb-4">
+          <div className="flex items-center gap-3">
+            <InlayFlower size={22} stroke="var(--lapis)" center="var(--jasper)" />
             <div>
-              <h2 className="text-base font-bold">Audio Looping & Repeat</h2>
-              <p className="text-xs text-[var(--app-muted)]">
+              <h2 className="font-display text-lg font-medium text-ink">
+                Audio Looping &amp; Repeat
+              </h2>
+              <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
                 {surahName} (Surah {surahNumber} · {totalVerses} Ayahs)
               </p>
             </div>
@@ -86,22 +87,22 @@ export default function QuranLoopModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-stone-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="grid h-11 w-11 shrink-0 place-items-center border border-line text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
             aria-label="Close"
           >
-            <X className="h-4 w-4" />
+            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Mode Selector Tabs */}
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-[var(--app-line)] p-1 bg-black/5 dark:bg-white/5">
+        <div className="mt-4 grid grid-cols-2 border border-line bg-bg">
           <button
             type="button"
             onClick={() => setActiveTab('single')}
-            className={`rounded-lg py-2 text-xs font-bold transition ${
+            className={`min-h-[44px] border-r border-line text-xs font-medium transition-colors ${
               activeTab === 'single'
-                ? 'bg-[var(--app-surface)] text-emerald-800 dark:text-emerald-200 shadow-sm'
-                : 'text-[var(--app-muted)]'
+                ? 'bg-carnelian-wash text-carnelian'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             Single Ayah Repeat
@@ -109,10 +110,10 @@ export default function QuranLoopModal({
           <button
             type="button"
             onClick={() => setActiveTab('range')}
-            className={`rounded-lg py-2 text-xs font-bold transition ${
+            className={`min-h-[44px] text-xs font-medium transition-colors ${
               activeTab === 'range'
-                ? 'bg-[var(--app-surface)] text-emerald-800 dark:text-emerald-200 shadow-sm'
-                : 'text-[var(--app-muted)]'
+                ? 'bg-carnelian-wash text-carnelian'
+                : 'text-ink-3 hover:text-ink'
             }`}
           >
             Verse Range Loop
@@ -122,8 +123,8 @@ export default function QuranLoopModal({
         {/* Tab 1: Single Ayah Repeat */}
         {activeTab === 'single' && (
           <div className="mt-4 space-y-4">
-            <p className="text-xs text-[var(--app-muted)]">
-              Repeats each verse a set number of times for deep listening and auditory memorization.
+            <p className="text-xs text-ink-3">
+              Repeats each verse a set number of times for deep listening and memorization.
             </p>
 
             <div className="grid grid-cols-5 gap-1.5">
@@ -137,10 +138,10 @@ export default function QuranLoopModal({
                       onSetRepeatCountTarget(opt.value);
                       if (rangeLoopActive) onStopRangeLoop();
                     }}
-                    className={`rounded-xl border py-3 text-xs font-bold transition-all text-center ${
+                    className={`min-h-[44px] border px-1 text-center font-mono text-xs transition-colors ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 shadow-sm ring-1 ring-emerald-500'
-                        : `${card} text-[var(--app-ink)] hover:border-emerald-500/40`
+                        ? 'border-lapis bg-lapis text-on-accent'
+                        : 'border-line bg-bg text-ink hover:border-line-strong'
                     }`}
                   >
                     {opt.label}
@@ -149,11 +150,9 @@ export default function QuranLoopModal({
               })}
             </div>
 
-            <div className={`rounded-2xl border p-4 ${card} text-xs text-[var(--app-muted)] flex items-start gap-2.5`}>
-              <BookOpen className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
-              <span>
-                Tip: Set to <strong>3×</strong> or <strong>5×</strong> while following the Arabic script to memorize new passages faster.
-              </span>
+            <div className="border border-line bg-bg p-3.5 text-xs text-ink-3">
+              Tip: Set to <strong className="font-medium text-ink">3×</strong> or{' '}
+              <strong className="font-medium text-ink">5×</strong> while following the Arabic script to memorize new passages.
             </div>
           </div>
         )}
@@ -161,14 +160,14 @@ export default function QuranLoopModal({
         {/* Tab 2: Verse Range Loop */}
         {activeTab === 'range' && (
           <div className="mt-4 space-y-4">
-            <p className="text-xs text-[var(--app-muted)]">
+            <p className="text-xs text-ink-3">
               Specify a verse interval (e.g. Ayah 1 to 5) and loop it continuously until memorized.
             </p>
 
             {/* Inputs */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--app-muted)] mb-1">
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   From Ayah
                 </label>
                 <input
@@ -177,12 +176,12 @@ export default function QuranLoopModal({
                   max={totalVerses}
                   value={startInput}
                   onChange={(e) => setStartInput(Math.max(1, Math.min(totalVerses, Number(e.target.value))))}
-                  className="w-full rounded-xl border border-[var(--app-line)] bg-transparent p-2.5 text-center text-sm font-bold tabular-nums outline-none focus:border-emerald-500"
+                  className="pk-field__input w-full text-center font-mono text-sm tabular-nums"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--app-muted)] mb-1">
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   To Ayah
                 </label>
                 <input
@@ -191,14 +190,14 @@ export default function QuranLoopModal({
                   max={totalVerses}
                   value={endInput}
                   onChange={(e) => setEndInput(Math.max(1, Math.min(totalVerses, Number(e.target.value))))}
-                  className="w-full rounded-xl border border-[var(--app-line)] bg-transparent p-2.5 text-center text-sm font-bold tabular-nums outline-none focus:border-emerald-500"
+                  className="pk-field__input w-full text-center font-mono text-sm tabular-nums"
                 />
               </div>
             </div>
 
             {/* Range repetition times */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--app-muted)] mb-2">
+              <label className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 Loop Repetitions
               </label>
               <div className="grid grid-cols-5 gap-1.5">
@@ -209,10 +208,10 @@ export default function QuranLoopModal({
                       key={opt.value}
                       type="button"
                       onClick={() => setSelectedRangeTarget(opt.value)}
-                      className={`rounded-xl border py-2.5 text-xs font-bold transition-all text-center ${
+                      className={`min-h-[44px] border px-1 text-center font-mono text-xs transition-colors ${
                         isSelected
-                          ? 'border-emerald-500 bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 shadow-sm ring-1 ring-emerald-500'
-                          : `${card} text-[var(--app-ink)] hover:border-emerald-500/40`
+                          ? 'border-lapis bg-lapis text-on-accent'
+                          : 'border-line bg-bg text-ink hover:border-line-strong'
                       }`}
                     >
                       {opt.label}
@@ -230,7 +229,7 @@ export default function QuranLoopModal({
                   setStartInput(1);
                   setEndInput(Math.min(5, totalVerses));
                 }}
-                className="rounded-lg border border-[var(--app-line)] px-2.5 py-1 text-[11px] font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                className="min-h-[36px] border border-line bg-bg px-3 text-[11px] font-medium text-ink-2 hover:border-line-strong hover:text-ink"
               >
                 Ayahs 1–{Math.min(5, totalVerses)}
               </button>
@@ -241,7 +240,7 @@ export default function QuranLoopModal({
                     setStartInput(1);
                     setEndInput(10);
                   }}
-                  className="rounded-lg border border-[var(--app-line)] px-2.5 py-1 text-[11px] font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                  className="min-h-[36px] border border-line bg-bg px-3 text-[11px] font-medium text-ink-2 hover:border-line-strong hover:text-ink"
                 >
                   Ayahs 1–10
                 </button>
@@ -253,7 +252,7 @@ export default function QuranLoopModal({
                     setStartInput(activeAyah);
                     setEndInput(Math.min(totalVerses, activeAyah + 4));
                   }}
-                  className="rounded-lg border border-[var(--app-line)] px-2.5 py-1 text-[11px] font-medium hover:bg-black/5 dark:hover:bg-white/5"
+                  className="min-h-[36px] border border-line bg-bg px-3 text-[11px] font-medium text-ink-2 hover:border-line-strong hover:text-ink"
                 >
                   Current + 4 Ayahs
                 </button>
@@ -261,13 +260,12 @@ export default function QuranLoopModal({
             </div>
 
             {/* Actions */}
-            <div className="pt-2 flex gap-2">
+            <div className="flex gap-2 pt-2">
               <button
                 type="button"
                 onClick={handleStartRange}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-800 px-4 py-3 text-xs font-bold text-white shadow-md hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 transition-all"
+                className="pk-btn pk-btn--primary min-h-[44px] flex-1 text-xs"
               >
-                <Play className="h-4 w-4" />
                 <span>Start Range Loop ({startInput} to {endInput})</span>
               </button>
 
@@ -278,10 +276,9 @@ export default function QuranLoopModal({
                     onStopRangeLoop();
                     onClose();
                   }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-bold text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-all"
+                  className="min-h-[44px] border border-carnelian bg-carnelian-wash px-4 text-xs font-medium text-carnelian"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>Stop Loop</span>
+                  Stop Loop
                 </button>
               )}
             </div>

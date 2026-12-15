@@ -1,14 +1,12 @@
 'use client';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import Link from 'next/link';
 import {
   Bell,
   BellRing,
   BookOpen,
   CalendarCheck,
   Check,
-  CheckCircle2,
   Clock3,
   Copy,
   HeartHandshake,
@@ -17,13 +15,13 @@ import {
   Play,
   RotateCcw,
   Search,
-  Sliders,
   Heart,
   Sun,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck, playComplete } from '@/lib/sounds';
 import {
@@ -84,12 +82,13 @@ export default function SunnahPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
   // Load completed sunnahs for today
   useEffect(() => {
     const raw = load<Record<string, boolean>>(`${SUNNAH_STORAGE_KEY}${todayKey}`, {});
-    setCompleted(raw);
+    queueMicrotask(() => setCompleted(raw));
   }, [todayKey]);
 
   // Connect Sunnah Audio Engine listener
@@ -286,22 +285,22 @@ export default function SunnahPage() {
   const completedCount = Object.values(completed).filter(Boolean).length;
   const progressPct = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-xs`;
+  const cardClass = 'pk-frame';
 
   return (
     <AppShell active="sunnah" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Heart className="h-3.5 w-3.5" />
-              <span>REVIVE THE PROPHETIC TRADITION · إِحْيَاءُ السُّنَّةِ</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              <InlayFlower tone="carnelian" size={14} />
+              <span>Revive the Prophetic Tradition · إِحْيَاءُ السُّنَّةِ</span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Daily Sunnah & Notification Player
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
+              Daily Sunnah &amp; Notification Player
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+            <p className="mt-1 text-sm text-ink-2 max-w-2xl">
               Track authentic daily Sunnahs, listen to continuous prophetic supplications with
               lockscreen background audio, and configure scheduled reminders for Duḥā, Rawātib,
               and Tahajjud.
@@ -312,9 +311,9 @@ export default function SunnahPage() {
             <button
               type="button"
               onClick={() => setShowNotifDrawer(!showNotifDrawer)}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-emerald-500/10 transition-colors"
+              className="pk-btn pk-btn--outline"
             >
-              <Bell className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Bell className="h-4 w-4 text-lapis" />
               <span>Notification Reminders</span>
             </button>
           </div>
@@ -322,14 +321,14 @@ export default function SunnahPage() {
 
         {/* ── NOTIFICATION DRAWER / SCHEDULER PANEL ── */}
         {showNotifDrawer && (
-          <section className={`${cardClass} mb-8 p-6 transition-all`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[var(--app-line)]">
+          <section className={`${cardClass} mb-6 p-6`}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
               <div>
-                <h2 className="text-base font-extrabold text-[var(--app-ink)] flex items-center gap-2">
-                  <BellRing className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
+                  <BellRing className="h-4 w-4 text-lapis" />
                   <span>Sunnah Notification Scheduler</span>
                 </h2>
-                <p className="text-xs text-[var(--app-muted)]">
+                <p className="text-xs text-ink-2">
                   Receive timed gentle alerts with authentic hadiths and instant audio playback.
                 </p>
               </div>
@@ -337,14 +336,12 @@ export default function SunnahPage() {
               <button
                 type="button"
                 onClick={handleTestNotification}
-                className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-bold transition-all shadow-xs ${
-                  notificationTestSent
-                    ? 'bg-emerald-600 text-white'
-                    : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200'
+                className={`pk-btn ${
+                  notificationTestSent ? 'border-malachite bg-malachite text-bg-raised' : 'pk-btn--outline'
                 }`}
               >
                 <BellRing className="h-3.5 w-3.5" />
-                <span>{notificationTestSent ? 'Notification Sent! ✓' : 'Test Live Notification'}</span>
+                <span>{notificationTestSent ? 'Notification Sent' : 'Test Live Notification'}</span>
               </button>
             </div>
 
@@ -393,29 +390,29 @@ export default function SunnahPage() {
                 return (
                   <div
                     key={notif.id}
-                    className={`flex items-start justify-between rounded-2xl border p-4 transition-all ${
+                    className={`flex items-start justify-between border p-4 transition-colors ${
                       isEnabled
-                        ? 'border-emerald-500/30 bg-emerald-500/5'
-                        : 'border-[var(--app-line)] bg-black/5 dark:bg-white/[0.02]'
+                        ? 'border-malachite bg-bg-sunken'
+                        : 'border-line bg-bg-raised'
                     }`}
                   >
                     <div>
-                      <span className="block text-xs font-bold text-[var(--app-ink)]">{notif.label}</span>
-                      <span className="block text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-0.5">
+                      <span className="block text-xs font-medium text-ink">{notif.label}</span>
+                      <span className="block font-mono text-[11px] text-lapis mt-0.5">
                         {notif.time}
                       </span>
-                      <span className="block text-[10px] text-[var(--app-muted)] mt-1">{notif.desc}</span>
+                      <span className="block text-[11px] text-ink-3 mt-1">{notif.desc}</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleSaveNotifSettings({ ...notifSettings, [key]: !isEnabled })}
-                      className={`relative h-6 w-11 rounded-full transition-colors shrink-0 mt-0.5 ${
-                        isEnabled ? 'bg-emerald-600' : 'bg-stone-300 dark:bg-stone-700'
+                      className={`relative h-6 w-11 rounded-full transition-colors shrink-0 mt-0.5 cursor-pointer ${
+                        isEnabled ? 'bg-malachite' : 'bg-bg-sunken border border-line-strong'
                       }`}
                     >
                       <span
-                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
+                        className={`absolute top-0.5 h-5 w-5 rounded-full bg-bg-raised border border-line transition-transform ${
                           isEnabled ? 'left-[22px]' : 'left-0.5'
                         }`}
                       />
@@ -428,13 +425,7 @@ export default function SunnahPage() {
         )}
 
         {/* ── SUNNAH NOTIFICATION PLAYER (MASTER BAR) ── */}
-        <section
-          className={`relative mb-8 overflow-hidden rounded-3xl border border-[var(--app-line)] p-6 sm:p-7 shadow-md ${
-            dark
-              ? 'bg-gradient-to-br from-[#12332a] via-[#14231f] to-[#0e1916]'
-              : 'bg-gradient-to-br from-[#e8f6ef] via-[#f2faf6] to-[#ffffff]'
-          }`}
-        >
+        <section className="relative mb-6 pk-frame pk-frame--raised p-6 sm:p-7">
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             {/* Track Info */}
             <div className="flex items-center gap-4">
@@ -442,24 +433,24 @@ export default function SunnahPage() {
                 type="button"
                 onClick={handleTogglePlayPause}
                 aria-label={isPlaying ? 'Pause Sunnah recitation' : 'Play Sunnah recitation'}
-                className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-800 text-white shadow-md hover:scale-105 active:scale-95 transition-all dark:bg-emerald-400 dark:text-emerald-950"
+                className="grid h-14 w-14 shrink-0 place-items-center bg-lapis text-bg-raised hover:bg-lapis/90 transition-colors cursor-pointer"
               >
-                {isPlaying ? <Pause className="h-7 w-7 fill-current" /> : <Play className="h-7 w-7 fill-current ml-0.5" />}
+                {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="h-6 w-6 fill-current ml-0.5" />}
               </button>
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    {isPlaying ? 'Now Playing in Background' : 'Prophetic Notification Player'}
+                  <span className="pk-badge pk-badge--lapis">
+                    <span className={`h-1.5 w-1.5 rounded-full ${isPlaying ? 'bg-carnelian' : 'bg-lapis'}`} />
+                    {isPlaying ? 'Now Playing' : 'Prophetic Player'}
                   </span>
-                  <span className="text-[11px] text-[var(--app-muted)]">{currentSunnah.reference}</span>
+                  <span className="font-mono text-[10px] text-ink-3">{currentSunnah.reference}</span>
                 </div>
 
-                <h2 className="mt-1 text-lg sm:text-xl font-extrabold text-[var(--app-ink)] truncate">
+                <h2 className="mt-1 font-display text-xl font-semibold text-ink truncate">
                   {currentSunnah.audioTitle || currentSunnah.title}
                 </h2>
-                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold font-arabic" dir="rtl" lang="ar">
+                <p className="text-sm text-lapis font-arabic" dir="rtl" lang="ar">
                   {currentSunnah.titleAr}
                 </p>
               </div>
@@ -471,18 +462,18 @@ export default function SunnahPage() {
                 ref={canvasRef}
                 width={360}
                 height={48}
-                className="w-full h-12 rounded-xl"
+                className="w-full h-12 border border-line bg-bg-sunken"
               />
             </div>
 
             {/* Playback Controls & Speed/Volume */}
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-1">
+              <div className="flex items-center gap-1 border border-line bg-bg-sunken p-1">
                 <button
                   type="button"
                   onClick={handlePrevTrack}
                   title="Previous Sunnah"
-                  className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-stone-600 dark:text-stone-300"
+                  className="min-h-9 min-w-9 grid place-items-center hover:bg-bg-raised text-ink-2 hover:text-ink cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
@@ -491,7 +482,7 @@ export default function SunnahPage() {
                   type="button"
                   onClick={handleNextTrack}
                   title="Next Sunnah"
-                  className="px-2.5 py-1 text-xs font-bold hover:bg-black/5 dark:hover:bg-white/10 rounded-xl text-stone-700 dark:text-stone-200"
+                  className="min-h-9 px-2.5 py-1 text-xs font-medium hover:bg-bg-raised text-ink cursor-pointer"
                 >
                   Skip Next
                 </button>
@@ -500,10 +491,10 @@ export default function SunnahPage() {
                   type="button"
                   onClick={handleLoopToggle}
                   title="Toggle Repeat Loop"
-                  className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all ${
+                  className={`min-h-9 px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                     isLooping
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-stone-500 hover:text-stone-900 dark:hover:text-stone-100'
+                      ? 'bg-lapis text-bg-raised'
+                      : 'text-ink-2 hover:text-ink'
                   }`}
                 >
                   Loop
@@ -511,16 +502,16 @@ export default function SunnahPage() {
               </div>
 
               {/* Speed Selector */}
-              <div className="flex items-center gap-1 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-1">
+              <div className="flex items-center gap-1 border border-line bg-bg-sunken p-1">
                 {[0.8, 1.0, 1.25].map((rate) => (
                   <button
                     key={rate}
                     type="button"
                     onClick={() => handleSpeedChange(rate)}
-                    className={`rounded-xl px-2 py-1 text-[11px] font-bold transition-all ${
+                    className={`min-h-9 px-2.5 py-1 font-mono text-[11px] font-medium transition-colors cursor-pointer ${
                       playbackRate === rate
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                        : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
+                        ? 'bg-lapis text-bg-raised'
+                        : 'text-ink-2 hover:text-ink'
                     }`}
                   >
                     {rate}×
@@ -529,11 +520,11 @@ export default function SunnahPage() {
               </div>
 
               {/* Volume Slider */}
-              <div className="flex items-center gap-2 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 px-3 py-1.5">
+              <div className="flex min-h-11 items-center gap-2 border border-line bg-bg-sunken px-3 py-1.5">
                 {volume === 0 ? (
-                  <VolumeX className="h-4 w-4 text-stone-400" />
+                  <VolumeX className="h-4 w-4 text-ink-3" />
                 ) : (
-                  <Volume2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  <Volume2 className="h-4 w-4 text-lapis" />
                 )}
                 <input
                   type="range"
@@ -542,36 +533,36 @@ export default function SunnahPage() {
                   step="0.05"
                   value={volume}
                   onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                  className="w-16 sm:w-20 accent-emerald-600 cursor-pointer"
+                  className="w-16 sm:w-20 accent-lapis cursor-pointer"
                 />
               </div>
             </div>
           </div>
 
           {/* Currently loaded Sunnah Hadith & Virtue excerpt */}
-          <div className="mt-4 pt-4 border-t border-[var(--app-line)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[var(--app-muted)]">
-            <span className="italic font-medium">
+          <div className="mt-4 pt-4 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink-2">
+            <span className="font-display italic text-sm">
               {currentSunnah.hadith}
             </span>
-            <span className="font-bold text-emerald-800 dark:text-emerald-300 shrink-0">
+            <span className="font-medium text-malachite shrink-0">
               Virtue: {currentSunnah.virtue}
             </span>
           </div>
         </section>
 
         {/* ── DAILY SUNNAH REVIVAL PROGRESS & CATEGORY TABS ── */}
-        <section className={`${cardClass} mb-8 p-6`}>
+        <section className={`${cardClass} mb-6 p-6`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h3 className="font-display text-lg font-semibold text-ink">
                   Today’s Sunnah Revival
                 </h3>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="pk-badge pk-badge--malachite">
                   {completedCount} of {totalCount} Revived ({progressPct}%)
                 </span>
               </div>
-              <p className="text-xs text-[var(--app-muted)] mt-0.5">
+              <p className="text-xs text-ink-2 mt-0.5">
                 “Whoever revives a Sunnah from my Sunnah which has died out after me will have a reward equal to those who act upon it.” (Tirmidhi)
               </p>
             </div>
@@ -582,23 +573,23 @@ export default function SunnahPage() {
                 setCompleted({});
                 save(`${SUNNAH_STORAGE_KEY}${todayKey}`, {});
               }}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 transition-colors self-start sm:self-auto"
+              className="pk-btn pk-btn--outline self-start sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Today</span>
             </button>
           </div>
 
-          <div className="h-2 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden mb-6">
+          <div className="h-2 w-full bg-bg-sunken border border-line overflow-hidden mb-6">
             <div
-              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+              className="h-full bg-malachite transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
 
           {/* Category Tabs */}
           <div className="overflow-x-auto pb-1">
-            <div className="flex items-center gap-2 min-w-max">
+            <div className="flex items-center gap-1.5 min-w-max">
               {SUNNAH_CATEGORIES.map((cat) => {
                 const isSelected = activeCategory === cat.key;
                 const CatIcon = CATEGORY_ICONS[cat.icon] || Heart;
@@ -612,15 +603,15 @@ export default function SunnahPage() {
                     key={cat.key}
                     type="button"
                     onClick={() => setActiveCategory(cat.key)}
-                    className={`flex items-center gap-2 rounded-2xl border px-4 py-2 text-xs font-bold transition-all ${
+                    className={`flex min-h-11 items-center gap-2 border px-4 py-2 text-xs font-medium transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-emerald-600 bg-emerald-800 text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950'
-                        : 'border-[var(--app-line)] bg-black/5 text-[var(--app-muted)] hover:text-[var(--app-ink)] dark:bg-white/5'
+                        ? 'border-carnelian bg-carnelian text-bg-raised'
+                        : 'border-line bg-bg-sunken text-ink-2 hover:text-ink hover:border-line-strong'
                     }`}
                   >
                     <CatIcon className="h-3.5 w-3.5" />
                     <span>{cat.label}</span>
-                    <span className="opacity-70 text-[10px]">({count})</span>
+                    <span className="font-mono text-[10px] opacity-75">({count})</span>
                   </button>
                 );
               })}
@@ -629,13 +620,13 @@ export default function SunnahPage() {
 
           {/* Search Bar */}
           <div className="mt-4 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Sunnahs by title, Arabic text, virtue, or Hadith reference…"
-              className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-2.5 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+              className="pk-field__input w-full pl-10 pr-4 text-xs text-ink"
             />
           </div>
         </section>
@@ -650,12 +641,8 @@ export default function SunnahPage() {
             return (
               <div
                 key={item.id}
-                className={`${cardClass} p-6 transition-all ${
-                  isDone
-                    ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : isSelectedTrack
-                      ? 'border-emerald-500/40'
-                      : ''
+                className={`${cardClass} p-6 transition-colors ${
+                  isDone ? 'border-malachite bg-bg-sunken' : isSelectedTrack ? 'border-lapis' : ''
                 }`}
               >
                 {/* Header: Title, Rakats & Actions */}
@@ -664,10 +651,10 @@ export default function SunnahPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleCompleted(item.id)}
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl border-2 transition-all mt-0.5 ${
+                      className={`grid h-7 w-7 shrink-0 place-items-center border transition-colors mt-0.5 cursor-pointer ${
                         isDone
-                          ? 'border-emerald-600 bg-emerald-600 text-white'
-                          : 'border-stone-300 dark:border-stone-700 hover:border-emerald-500'
+                          ? 'border-malachite bg-malachite text-bg-raised'
+                          : 'border-line-strong bg-bg-sunken hover:border-malachite'
                       }`}
                       aria-label={isDone ? `Mark ${item.title} as incomplete` : `Mark ${item.title} as completed`}
                     >
@@ -675,17 +662,17 @@ export default function SunnahPage() {
                     </button>
 
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h4 className="text-base font-extrabold text-[var(--app-ink)]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="font-display text-lg font-semibold text-ink">
                           {item.title}
                         </h4>
                         {item.rakats && (
-                          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
+                          <span className="pk-badge pk-badge--lapis">
                             {item.rakats} Rak‘ahs
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold font-arabic mt-0.5" dir="rtl" lang="ar">
+                      <p className="text-sm text-lapis font-arabic mt-0.5" dir="rtl" lang="ar">
                         {item.titleAr}
                       </p>
                     </div>
@@ -695,11 +682,7 @@ export default function SunnahPage() {
                     <button
                       type="button"
                       onClick={() => handlePlaySunnah(item)}
-                      className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition-all shadow-xs ${
-                        isSelectedTrack && isPlaying
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                          : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200'
-                      }`}
+                      className={`pk-btn ${isSelectedTrack && isPlaying ? 'pk-btn--primary' : 'pk-btn--outline'}`}
                     >
                       {isSelectedTrack && isPlaying ? (
                         <>
@@ -709,7 +692,7 @@ export default function SunnahPage() {
                       ) : (
                         <>
                           <Play className="h-3.5 w-3.5 fill-current" />
-                          <span>Listen & Play</span>
+                          <span>Listen &amp; Play</span>
                         </>
                       )}
                     </button>
@@ -717,31 +700,31 @@ export default function SunnahPage() {
                     <button
                       type="button"
                       onClick={() => handleCopy(item)}
-                      className="p-1.5 rounded-xl border border-[var(--app-line)] text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+                      className="min-h-11 min-w-11 grid place-items-center border border-line bg-bg-sunken text-ink-3 hover:text-ink transition-colors cursor-pointer"
                       title="Copy text"
                     >
-                      {isCopied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                      {isCopied ? <Check className="h-4 w-4 text-malachite" /> : <Copy className="h-4 w-4" />}
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-[var(--app-muted)] mb-3 leading-relaxed">
+                <p className="text-xs text-ink-2 mb-3 leading-relaxed">
                   {item.desc}
                 </p>
 
                 {/* Vocalized Arabic text if applicable */}
                 {item.arabicText && (
-                  <div className="my-4 rounded-2xl bg-black/5 dark:bg-white/5 p-4 text-right">
-                    <p className="font-arabic text-lg font-bold text-[var(--app-ink)] leading-loose select-text" dir="rtl" lang="ar">
+                  <div className="my-4 border border-line bg-bg-sunken p-4 space-y-2 text-right">
+                    <p className="font-arabic text-xl text-ink leading-loose select-text" dir="rtl" lang="ar">
                       {item.arabicText}
                     </p>
                     {item.transliteration && (
-                      <p className="mt-2 text-xs font-medium text-emerald-800 dark:text-emerald-200 italic text-left">
+                      <p className="text-xs font-medium text-lapis text-left">
                         {item.transliteration}
                       </p>
                     )}
                     {item.translation && (
-                      <p className="mt-1 text-xs text-[var(--app-ink)] text-left">
+                      <p className="font-display italic text-sm text-ink-2 text-left">
                         “{item.translation}”
                       </p>
                     )}
@@ -749,18 +732,18 @@ export default function SunnahPage() {
                 )}
 
                 {/* Hadith & Virtue Box */}
-                <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3.5 text-xs text-[var(--app-muted)] leading-relaxed">
+                <div className="border border-line bg-bg-sunken p-3.5 text-xs text-ink-2 leading-relaxed">
                   <div className="flex items-start gap-1.5 mb-1">
-                    <strong className="text-emerald-900 dark:text-emerald-200 font-bold block shrink-0">
+                    <strong className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink block shrink-0 mt-0.5">
                       Hadith:
                     </strong>
                     <span className="italic">{item.hadith}</span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--app-line)] text-[11px]">
-                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">
-                      ✨ Virtue: {item.virtue}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-line text-xs">
+                    <span className="font-medium text-malachite">
+                      Virtue: {item.virtue}
                     </span>
-                    <span className="opacity-80 font-medium">— {item.reference}</span>
+                    <span className="text-ink-3">— {item.reference}</span>
                   </div>
                 </div>
               </div>

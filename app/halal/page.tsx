@@ -1,14 +1,11 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
 import {
   AlertTriangle,
   Barcode,
   Camera,
-  CheckCircle,
   Flashlight,
-  HelpCircle,
   Play,
   RefreshCw,
   Search,
@@ -17,16 +14,15 @@ import {
   SwitchCamera,
   Upload,
   X,
-  XCircle,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import { HalalScannerSkeleton } from '@/components/Skeleton';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   COMMON_ADDITIVES,
   analyzeProductByBarcode,
   lookupAdditive,
-  type AdditiveInfo,
   type AnalyzedProduct,
 } from '@/lib/halalData';
 
@@ -56,6 +52,7 @@ export default function HalalScannerPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
   // Clean up camera stream and readers when component unmounts
@@ -409,34 +406,34 @@ export default function HalalScannerPage() {
       })
     : [];
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-sm`;
+  const cardClass = 'pk-frame p-6';
 
   return (
     <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-8">
-          <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#08A045]" />
-            <span>HALAL INGREDIENT & ADDITIVE SCANNER</span>
+        <header className="mb-8 pb-4 border-b border-line">
+          <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <InlayFlower tone="carnelian" size={14} />
+            <span>Halal Ingredient &amp; Additive Scanner</span>
           </div>
-          <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
             Halal Food Scanner
           </h1>
-          <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
+          <p className="mt-1 text-sm text-ink-2 max-w-2xl">
             Scan packaged food barcodes or search E-numbers to identify Halal, Mushbooh (doubtful),
             and Haram additives according to authentic Islamic dietary jurisprudence.
           </p>
         </header>
 
         {/* Scanner & Manual Barcode Input Card */}
-        <section className={`${cardClass} mb-8`}>
+        <section className={`${cardClass} mb-6`}>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+              <h2 className="font-display text-lg font-semibold text-ink">
                 Scan Product Barcode
               </h2>
-              <p className="text-xs text-[var(--app-muted)]">
+              <p className="text-xs text-ink-2">
                 Use your device camera or enter the 8–13 digit UPC/EAN code from any packaging.
               </p>
             </div>
@@ -444,9 +441,9 @@ export default function HalalScannerPage() {
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="barcode-file-upload"
-                className="inline-flex items-center gap-2 rounded-2xl border border-[var(--app-line)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer shadow-sm"
+                className="pk-btn pk-btn--outline cursor-pointer"
               >
-                <Upload className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Upload className="h-4 w-4 text-lapis" />
                 <span>Snap / Upload Photo</span>
                 <input
                   id="barcode-file-upload"
@@ -463,7 +460,7 @@ export default function HalalScannerPage() {
                   type="button"
                   onClick={() => startCameraScanner()}
                   disabled={cameraLoading}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300 disabled:opacity-50"
+                  className="pk-btn pk-btn--primary disabled:opacity-50"
                 >
                   {cameraLoading ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
@@ -476,7 +473,7 @@ export default function HalalScannerPage() {
                 <button
                   type="button"
                   onClick={stopCameraScanner}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-red-700 transition-all"
+                  className="pk-btn border border-carnelian bg-carnelian text-bg-raised"
                 >
                   <X className="h-4 w-4" />
                   <span>Close Camera</span>
@@ -487,7 +484,7 @@ export default function HalalScannerPage() {
 
           {/* Active Camera Viewport */}
           {isScanning && (
-            <div className="mb-6 relative w-full aspect-video max-h-96 rounded-3xl overflow-hidden border border-emerald-500/40 bg-neutral-950 mx-auto shadow-xl">
+            <div className="mb-6 relative w-full aspect-video max-h-96 overflow-hidden border border-lapis bg-black mx-auto">
               <video
                 ref={(node) => {
                   videoRef.current = node;
@@ -513,28 +510,28 @@ export default function HalalScannerPage() {
                         .catch(console.warn);
                     }
                   }}
-                  className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/75 backdrop-blur-xs text-white p-4 text-center cursor-pointer"
+                  className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 text-white p-4 text-center cursor-pointer"
                 >
-                  <div className="h-12 w-12 rounded-full bg-emerald-500/30 flex items-center justify-center mb-3 animate-pulse border border-emerald-400/40">
-                    <Play className="h-6 w-6 text-emerald-400 fill-emerald-400 ml-0.5" />
+                  <div className="h-12 w-12 bg-lapis/30 flex items-center justify-center mb-3 border border-lapis">
+                    <Play className="h-6 w-6 text-white fill-white ml-0.5" />
                   </div>
-                  <span className="text-sm font-bold text-white">Tap to start camera feed</span>
-                  <span className="text-xs text-white/70 mt-1">Browser requires direct touch to activate stream</span>
+                  <span className="text-sm font-medium text-white">Tap to start camera feed</span>
+                  <span className="text-xs text-white/75 mt-1">Browser requires direct touch to activate stream</span>
                 </button>
               )}
 
               {/* Camera Loading Overlay */}
               {cameraLoading && (
-                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/75 text-white">
-                  <RefreshCw className="h-7 w-7 animate-spin text-emerald-400 mb-2" />
-                  <span className="text-xs font-bold">Warming up camera…</span>
+                <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 text-white">
+                  <RefreshCw className="h-7 w-7 animate-spin text-lapis mb-2" />
+                  <span className="text-xs font-medium">Warming up camera…</span>
                 </div>
               )}
 
               {/* Top Controls Overlay */}
               <div className="absolute top-3 inset-x-3 z-10 flex items-center justify-between pointer-events-auto">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-emerald-300 border border-emerald-500/30">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="inline-flex items-center gap-1.5 bg-black/75 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white border border-malachite">
+                  <span className="h-2 w-2 rounded-full bg-malachite" />
                   Live Scanner
                 </span>
 
@@ -544,10 +541,10 @@ export default function HalalScannerPage() {
                       type="button"
                       onClick={toggleTorch}
                       title={torchOn ? 'Turn off flashlight' : 'Turn on flashlight'}
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold border transition-all ${
+                      className={`inline-flex min-h-9 items-center gap-1 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] border transition-colors cursor-pointer ${
                         torchOn
-                          ? 'bg-amber-400 text-amber-950 border-amber-300 shadow-md'
-                          : 'bg-black/60 backdrop-blur-md text-white border-white/20 hover:bg-black/80'
+                          ? 'bg-jasper text-white border-jasper'
+                          : 'bg-black/75 text-white border-white/30 hover:bg-black'
                       }`}
                     >
                       <Flashlight className="h-3.5 w-3.5" />
@@ -559,7 +556,7 @@ export default function HalalScannerPage() {
                     type="button"
                     onClick={toggleCameraFacing}
                     title="Flip between front and rear camera"
-                    className="inline-flex items-center gap-1 rounded-full bg-black/60 backdrop-blur-md px-3 py-1 text-[11px] font-bold text-white border border-white/20 hover:bg-black/80 transition-all"
+                    className="inline-flex min-h-9 items-center gap-1 bg-black/75 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white border border-white/30 hover:bg-black cursor-pointer"
                   >
                     <SwitchCamera className="h-3.5 w-3.5" />
                     <span>Flip ({facingMode === 'environment' ? 'Rear' : 'Front'})</span>
@@ -569,7 +566,7 @@ export default function HalalScannerPage() {
                     type="button"
                     onClick={stopCameraScanner}
                     title="Close camera"
-                    className="rounded-full bg-black/60 backdrop-blur-md p-1.5 text-white/80 hover:text-white hover:bg-black/90 transition-all"
+                    className="min-h-9 min-w-9 grid place-items-center bg-black/75 border border-white/30 text-white hover:bg-black cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -577,12 +574,12 @@ export default function HalalScannerPage() {
               </div>
 
               {/* Scanning Target Reticle */}
-              <div className="absolute inset-x-8 inset-y-10 sm:inset-x-16 sm:inset-y-12 border-2 border-emerald-400/90 rounded-2xl pointer-events-none flex flex-col items-center justify-between p-3 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
-                <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse" />
-                <span className="text-[11px] font-bold bg-black/75 px-3 py-1 rounded-full text-white shadow-sm border border-emerald-500/30">
+              <div className="absolute inset-x-8 inset-y-10 sm:inset-x-16 sm:inset-y-12 border-2 border-lapis pointer-events-none flex flex-col items-center justify-between p-3 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]">
+                <div className="w-full h-0.5 bg-lapis/80" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] bg-black/80 px-3 py-1 text-white border border-lapis">
                   Point at barcode on packaging
                 </span>
-                <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-pulse" />
+                <div className="w-full h-0.5 bg-lapis/80" />
               </div>
             </div>
           )}
@@ -590,36 +587,36 @@ export default function HalalScannerPage() {
           {/* Manual Input Bar */}
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Barcode className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
+              <Barcode className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
               <input
                 type="text"
                 placeholder="Enter product barcode (e.g. 5000159461122)..."
                 value={barcodeInput}
                 onChange={(e) => setBarcodeInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAnalyzeBarcode()}
-                className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-3 text-xs font-semibold outline-none transition-colors focus:border-emerald-500"
+                className="pk-field__input w-full pl-10 pr-4 text-xs text-ink"
               />
             </div>
             <button
               type="button"
               disabled={analyzing || !barcodeInput.trim()}
               onClick={() => handleAnalyzeBarcode()}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-800 px-6 py-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition-all disabled:opacity-50 dark:bg-emerald-400 dark:text-emerald-950"
+              className="pk-btn pk-btn--primary disabled:opacity-50"
             >
               {analyzing ? 'Checking Ingredients...' : 'Analyze Product'}
             </button>
           </div>
 
           {/* Sample Barcode Quick Clicks */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[var(--app-muted)]">
-            <span>Try sample barcodes:</span>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Try sample barcodes:</span>
             <button
               type="button"
               onClick={() => {
                 setBarcodeInput('5000159461122');
                 handleAnalyzeBarcode('5000159461122');
               }}
-              className="underline hover:text-emerald-700 dark:hover:text-emerald-300"
+              className="underline text-lapis hover:text-ink cursor-pointer"
             >
               Snickers Bar
             </button>
@@ -630,7 +627,7 @@ export default function HalalScannerPage() {
                 setBarcodeInput('4001686301264');
                 handleAnalyzeBarcode('4001686301264');
               }}
-              className="underline hover:text-emerald-700 dark:hover:text-emerald-300"
+              className="underline text-lapis hover:text-ink cursor-pointer"
             >
               Haribo Gummy (Gelatin test)
             </button>
@@ -641,14 +638,14 @@ export default function HalalScannerPage() {
                 setBarcodeInput('5449000000996');
                 handleAnalyzeBarcode('5449000000996');
               }}
-              className="underline hover:text-emerald-700 dark:hover:text-emerald-300"
+              className="underline text-lapis hover:text-ink cursor-pointer"
             >
               Coca-Cola Classic
             </button>
           </div>
 
           {errorMsg && (
-            <div className="mt-4 rounded-2xl border border-red-500/20 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-300 flex items-start gap-2">
+            <div className="mt-4 border border-carnelian bg-bg-sunken p-3.5 text-xs text-carnelian flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
@@ -657,104 +654,104 @@ export default function HalalScannerPage() {
 
         {/* Loading Skeleton during Barcode Analysis */}
         {analyzing && (
-          <div className="mb-8">
+          <div className="mb-6">
             <HalalScannerSkeleton />
           </div>
         )}
 
         {/* Product Scan Result */}
         {!analyzing && analyzedProduct && (
-          <section className={`${cardClass} mb-8`}>
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[var(--app-line)]">
+          <section className={`${cardClass} mb-6`}>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-line">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   Barcode: {analyzedProduct.barcode}
                 </span>
-                <h2 className="mt-1 text-2xl font-extrabold text-[var(--app-ink)]">
+                <h2 className="mt-1 font-display text-2xl font-semibold text-ink">
                   {analyzedProduct.name}
                 </h2>
                 {analyzedProduct.brand && (
-                  <p className="text-xs text-[var(--app-muted)]">Brand: {analyzedProduct.brand}</p>
+                  <p className="text-xs text-ink-2">Brand: {analyzedProduct.brand}</p>
                 )}
               </div>
 
               {/* Status Verdict Badge */}
               <div
-                className={`inline-flex items-center gap-2 rounded-2xl px-5 py-3 font-extrabold text-sm shadow-sm ${
+                className={`inline-flex items-center gap-2 border px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] ${
                   analyzedProduct.overallStatus === 'halal'
-                    ? 'border border-emerald-500/30 bg-emerald-500/20 text-emerald-800 dark:text-emerald-200'
+                    ? 'border-malachite bg-bg-sunken text-malachite'
                     : analyzedProduct.overallStatus === 'mushbooh'
-                      ? 'border border-amber-500/30 bg-amber-500/20 text-amber-800 dark:text-amber-200'
-                      : 'border border-red-500/30 bg-red-500/20 text-red-800 dark:text-red-200'
+                      ? 'border-jasper bg-bg-sunken text-jasper'
+                      : 'border-carnelian bg-bg-sunken text-carnelian'
                 }`}
               >
                 {analyzedProduct.overallStatus === 'halal' && (
                   <>
-                    <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                    <span>PERMISSIBLE (HALAL)</span>
+                    <ShieldCheck className="h-5 w-5" />
+                    <span>Permissible (Halal)</span>
                   </>
                 )}
                 {analyzedProduct.overallStatus === 'mushbooh' && (
                   <>
-                    <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                    <span>DOUBTFUL (MUSHBOOH)</span>
+                    <AlertTriangle className="h-5 w-5" />
+                    <span>Doubtful (Mushbooh)</span>
                   </>
                 )}
                 {analyzedProduct.overallStatus === 'haram' && (
                   <>
-                    <ShieldAlert className="h-5 w-5 text-red-600 dark:text-red-400" />
-                    <span>PROHIBITED (HARAM)</span>
+                    <ShieldAlert className="h-5 w-5" />
+                    <span>Prohibited (Haram)</span>
                   </>
                 )}
               </div>
             </div>
 
             {/* Verdict Explanation */}
-            <div className="my-4 p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--app-line)] text-xs leading-relaxed text-[var(--app-ink)]">
+            <div className="my-4 p-4 bg-bg-sunken border border-line text-xs leading-relaxed text-ink">
               <strong>Assessment:</strong> {analyzedProduct.statusSummary}
             </div>
 
             {/* Flagged Additives Breakdown */}
             {analyzedProduct.flaggedAdditives.length > 0 && (
               <div className="mt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--app-muted)] mb-3">
-                  Flagged Additives & Substances ({analyzedProduct.flaggedAdditives.length})
+                <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3 mb-3">
+                  Flagged Additives &amp; Substances ({analyzedProduct.flaggedAdditives.length})
                 </h3>
                 <div className="space-y-2.5">
                   {analyzedProduct.flaggedAdditives.map((item) => (
                     <div
                       key={item.code}
-                      className={`p-3.5 rounded-2xl border ${
+                      className={`p-3.5 border bg-bg-sunken ${
                         item.status === 'haram'
-                          ? 'border-red-500/30 bg-red-500/10'
+                          ? 'border-carnelian'
                           : item.status === 'mushbooh'
-                            ? 'border-amber-500/30 bg-amber-500/10'
-                            : 'border-emerald-500/30 bg-emerald-500/10'
+                            ? 'border-jasper'
+                            : 'border-malachite'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-xs text-[var(--app-ink)]">
+                          <span className="font-medium text-xs text-ink">
                             {item.code}: {item.name}
                           </span>
                           <span
-                            className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                            className={`pk-badge ${
                               item.status === 'haram'
-                                ? 'bg-red-500 text-white'
+                                ? 'pk-badge--carnelian'
                                 : item.status === 'mushbooh'
-                                  ? 'bg-amber-500 text-stone-950'
-                                  : 'bg-emerald-600 text-white'
+                                  ? 'border-jasper text-jasper'
+                                  : 'pk-badge--malachite'
                             }`}
                           >
                             {item.status}
                           </span>
                         </div>
-                        <span className="text-[10px] text-[var(--app-muted)]">{item.category}</span>
+                        <span className="font-mono text-[10px] text-ink-3">{item.category}</span>
                       </div>
-                      <p className="mt-1 text-xs text-[var(--app-muted)]">
+                      <p className="mt-1 text-xs text-ink-2">
                         <strong>Source:</strong> {item.source}
                       </p>
-                      <p className="mt-0.5 text-xs text-[var(--app-ink)] font-medium">
+                      <p className="mt-0.5 text-xs text-ink font-medium">
                         {item.reason}
                       </p>
                     </div>
@@ -765,11 +762,11 @@ export default function HalalScannerPage() {
 
             {/* Full Ingredients List */}
             {analyzedProduct.ingredientsText && (
-              <div className="mt-6 border-t border-[var(--app-line)] pt-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--app-muted)] mb-1">
+              <div className="mt-6 border-t border-line pt-4">
+                <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3 mb-1">
                   Ingredients List
                 </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed italic">
+                <p className="text-xs text-ink-2 leading-relaxed italic">
                   {analyzedProduct.ingredientsText}
                 </p>
               </div>
@@ -781,23 +778,23 @@ export default function HalalScannerPage() {
         <section className={cardClass}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h2 className="text-base font-extrabold text-[var(--app-ink)]">
-                Instant E-Number & Additive Search
+              <h2 className="font-display text-lg font-semibold text-ink">
+                Instant E-Number &amp; Additive Search
               </h2>
-              <p className="text-xs text-[var(--app-muted)]">
+              <p className="text-xs text-ink-2">
                 Look up any European food code or additive name (e.g., E120, E471, Gelatin, Carmine).
               </p>
             </div>
           </div>
 
           <div className="relative mb-6">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
             <input
               type="text"
               placeholder="Search code or ingredient (e.g. E120, E471, rennet, shellac)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-3 text-xs font-semibold outline-none transition-colors focus:border-emerald-500"
+              className="pk-field__input w-full pl-10 pr-4 text-xs text-ink"
             />
           </div>
 
@@ -807,37 +804,37 @@ export default function HalalScannerPage() {
                 searchResults.map((item) => (
                   <div
                     key={item.code}
-                    className="p-4 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+                    className="p-4 border border-line bg-bg-sunken flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <strong className="text-xs font-bold text-[var(--app-ink)]">
+                        <strong className="text-xs font-medium text-ink">
                           {item.code}: {item.name}
                         </strong>
                         <span
-                          className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                          className={`pk-badge ${
                             item.status === 'haram'
-                              ? 'bg-red-500/20 text-red-700 dark:text-red-300'
+                              ? 'pk-badge--carnelian'
                               : item.status === 'mushbooh'
-                                ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                                : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                ? 'border-jasper text-jasper'
+                                : 'pk-badge--malachite'
                           }`}
                         >
                           {item.status}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[var(--app-muted)] mt-1">
+                      <p className="text-[11px] text-ink-2 mt-1">
                         <strong>Category:</strong> {item.category} · <strong>Source:</strong>{' '}
                         {item.source}
                       </p>
-                      <p className="text-xs text-[var(--app-ink)] mt-1 leading-relaxed">
+                      <p className="text-xs text-ink mt-1 leading-relaxed">
                         {item.reason}
                       </p>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="p-8 text-center text-xs text-[var(--app-muted)] border border-dashed rounded-2xl">
+                <div className="p-8 text-center text-xs text-ink-2 border border-dashed border-line-strong bg-bg-sunken">
                   No additive matching “{searchQuery}” in the quick reference database.
                 </div>
               )}
@@ -850,28 +847,28 @@ export default function HalalScannerPage() {
                   <div
                     key={item.code}
                     onClick={() => setSearchQuery(item.code)}
-                    className="p-3.5 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 cursor-pointer hover:border-emerald-500/30 transition-all"
+                    className="p-3.5 border border-line bg-bg-sunken cursor-pointer hover:border-line-strong transition-colors"
                   >
                     <div className="flex items-center justify-between">
-                      <strong className="text-xs font-bold text-[var(--app-ink)]">
+                      <strong className="font-mono text-xs font-medium text-ink">
                         {item.code}
                       </strong>
                       <span
-                        className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+                        className={`pk-badge ${
                           item.status === 'haram'
-                            ? 'bg-red-500/20 text-red-700 dark:text-red-300'
+                            ? 'pk-badge--carnelian'
                             : item.status === 'mushbooh'
-                              ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300'
-                              : 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                              ? 'border-jasper text-jasper'
+                              : 'pk-badge--malachite'
                         }`}
                       >
                         {item.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[var(--app-ink)] font-medium truncate">
+                    <p className="mt-1 text-xs text-ink font-medium truncate">
                       {item.name}
                     </p>
-                    <p className="text-[10px] text-[var(--app-muted)] truncate">{item.category}</p>
+                    <p className="text-[11px] text-ink-3 truncate">{item.category}</p>
                   </div>
                 ))}
             </div>

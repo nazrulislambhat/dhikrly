@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { HardDrive, X } from 'lucide-react';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { isOfflineQuranEnabled, type QuranEdition } from '@/lib/quran';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 
@@ -64,7 +65,7 @@ export default function QuranOfflineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/65 sm:backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
@@ -74,21 +75,24 @@ export default function QuranOfflineModal({
         }
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface text-ink shadow-2xl overflow-hidden">
+      <div className="pk-frame pk-frame--raised relative flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden bg-bg-raised text-ink shadow-overlay sm:max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4 bg-canvas/60 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
-              <HardDrive className="h-5 w-5" aria-hidden="true" />
-            </span>
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-bg px-4 py-3.5 sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <InlayFlower
+              size={24}
+              stroke="var(--lapis)"
+              center="var(--jasper)"
+              className="shrink-0"
+            />
             <div className="min-w-0">
               <h2
                 id="offline-quran-modal-title"
-                className="text-base sm:text-lg font-bold font-display text-ink truncate"
+                className="truncate font-display text-lg font-medium text-ink sm:text-xl"
               >
                 Offline Qur’an &amp; Audio Packages
               </h2>
-              <p className="text-xs text-ink/70 truncate">
+              <p className="truncate text-xs text-ink-3">
                 Download Surahs, Juz, or the full Qur’an with resumable storage management.
               </p>
             </div>
@@ -97,10 +101,10 @@ export default function QuranOfflineModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-ink/75 hover:text-ink hover:bg-canvas transition cursor-pointer"
+            className="grid h-11 w-11 shrink-0 place-items-center border border-line bg-bg-raised text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
             aria-label="Close offline manager"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -121,12 +125,12 @@ export default function QuranOfflineModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-border px-4 py-3 sm:px-5 bg-canvas/40 flex items-center justify-between gap-3 text-xs text-ink/70 shrink-0">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-bg px-4 py-3 text-xs text-ink-3 sm:px-5">
           <span>Stored locally in IndexedDB &amp; CacheStorage for offline travel.</span>
           <button
             type="button"
             onClick={() => onCloseRef.current()}
-            className="min-h-11 px-5 font-semibold rounded-xl bg-surface border border-border text-ink hover:bg-canvas transition cursor-pointer"
+            className="pk-btn min-h-[44px] px-5 text-xs"
           >
             Done
           </button>

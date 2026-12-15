@@ -80,7 +80,7 @@ export default function PrayerCard({
 
   useEffect(() => {
     if (activeMasjidTab) {
-      setCardTab(activeMasjidTab);
+      queueMicrotask(() => setCardTab(activeMasjidTab));
     }
   }, [activeMasjidTab]);
 
@@ -105,15 +105,9 @@ export default function PrayerCard({
           ]
         : [];
 
-  const baseCard = dark
-    ? 'bg-white/[0.04] border-white/[0.07]'
-    : 'bg-white border-stone-200 shadow-sm';
-  const currentCard = dark
-    ? 'bg-emerald-400/[0.08] border-emerald-400/30'
-    : 'bg-emerald-50/80 border-emerald-300/60 shadow-sm';
-  const nextCard = dark
-    ? 'bg-white/[0.06] border-white/[0.12]'
-    : 'bg-white border-stone-300 shadow-sm';
+  const baseCard = 'border-line bg-bg-raised';
+  const currentCard = 'border-carnelian bg-carnelian-wash';
+  const nextCard = 'border-lapis bg-lapis-wash';
 
   const cardClass = isCurrent ? currentCard : isNext ? nextCard : baseCard;
 
@@ -127,7 +121,7 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`relative rounded-2xl border p-4 sm:p-5 hover-lift transition-all shadow-sm min-w-0 max-w-full overflow-hidden ${cardClass}`}>
+    <div className={`pk-frame relative max-w-full min-w-0 overflow-hidden p-4 transition-colors sm:p-5 ${cardClass}`}>
       <div className="flex items-center gap-4">
         {/* Prayer info */}
         <div className="min-w-0 flex-1">

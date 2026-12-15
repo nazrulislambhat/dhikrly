@@ -1,22 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import {
-  Star,
-  Check,
-  Volume2,
-  VolumeX,
-  Copy,
-  CheckCheck,
-  ChevronDown,
-  ChevronUp,
-  RotateCcw,
-  Type,
-  Maximize2,
-} from 'lucide-react';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { CheckOutlineIcon } from '@/components/parchinkari/Icons';
 
 interface DuaCardProps {
   dua: Dua;
@@ -50,13 +39,10 @@ export default function DuaCard({
         : 1;
   const [tapCount, setTapCount] = useState<number>(checked ? targetCount : 0);
 
-  // Sync tapCount if parent checked state changes
   useEffect(() => {
-    if (checked) {
-      setTapCount(targetCount);
-    } else {
-      setTapCount(0);
-    }
+    queueMicrotask(() => {
+      setTapCount(checked ? targetCount : 0);
+    });
   }, [checked, targetCount]);
 
   const handleAudio = (e: React.MouseEvent) => {
@@ -81,20 +67,20 @@ export default function DuaCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore clipboard fail
+      // Ignore clipboard failure
     }
   };
 
   const cycleFontSize = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setArabicFontSize((prev) => (prev === 'normal' ? 'large' : prev === 'large' ? 'huge' : 'normal'));
+    setArabicFontSize((prev) =>
+      prev === 'normal' ? 'large' : prev === 'large' ? 'huge' : 'normal',
+    );
   };
 
-  // Repetition Tap Bead Handler
   const handleBeadTap = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (checked) {
-      // If already checked, unchecking
       onToggle(dua.id, soundEnabled);
       setTapCount(0);
       return;
@@ -104,224 +90,154 @@ export default function DuaCard({
     if (nextCount >= targetCount) {
       setTapCount(targetCount);
       if (soundEnabled) playComplete();
-      onToggle(dua.id, false); // already played complete sound
+      onToggle(dua.id, false);
       if ('vibrate' in navigator) {
-        try { navigator.vibrate([30, 50, 30]); } catch {}
+        try {
+          navigator.vibrate([30, 50, 30]);
+        } catch {}
       }
     } else {
       setTapCount(nextCount);
       if (soundEnabled) playCheck();
       if ('vibrate' in navigator) {
-        try { navigator.vibrate(15); } catch {}
+        try {
+          navigator.vibrate(15);
+        } catch {}
       }
     }
   };
 
-  const arabicSizeClasses =
+  const arabicSizeClass =
     arabicFontSize === 'huge'
-      ? 'text-2xl sm:text-3xl leading-[2.8] sm:leading-[3.0]'
+      ? 'text-[34px] sm:text-[38px] leading-[1.95]'
       : arabicFontSize === 'large'
-        ? 'text-xl sm:text-2xl leading-[2.6] sm:leading-[2.8]'
-        : 'text-lg sm:text-xl leading-[2.4] sm:leading-[2.6]';
+        ? 'text-[30px] sm:text-[34px] leading-[1.95]'
+        : 'text-[26px] sm:text-[30px] leading-[1.95]';
 
   return (
     <article
-      className={`group relative rounded-2xl border hover-lift transition-all scroll-reveal shadow-sm ${
+      data-theme={dark ? 'onyx' : 'marble'}
+      className={`border-[1.5px] bg-bg-raised text-ink transition-colors ${
         checked
-          ? dark
-            ? 'border-primary/40 bg-gradient-to-b from-primary/15 to-surface shadow-xs'
-            : 'border-primary/30 bg-gradient-to-b from-primary-subtle to-white shadow-xs'
-          : dark
-            ? 'border-white/[0.08] bg-surface/90 hover:border-primary/40'
-            : 'border-border bg-white hover:border-primary/40 shadow-xs'
+          ? 'border-carnelian'
+          : dua.priority
+            ? 'border-frame'
+            : 'border-vein hover:border-frame'
       }`}
     >
-      {/* Decorative top accent highlight for priority or completed */}
-      {dua.priority && (
-        <div
-          className="absolute inset-x-8 top-0 h-0.5 rounded-full bg-gradient-to-r from-link via-primary to-link opacity-80"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Card Header: Category, Tags, Audio, Size, Copy, Actions */}
-      <div className="flex items-start justify-between gap-3 p-4 sm:p-5 pb-3">
-        {/* Left: Tags & Badges */}
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          {/* Category Pill */}
-          <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-primary-light text-primary border border-primary/20"
-          >
+      {/* Top Meta & Tool Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-vein px-[var(--space-5)] py-[var(--space-3)]">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <InlayFlower tone={checked ? 'carnelian' : 'lapis'} size={16} />
+          <span className="pk-badge pk-badge--later">
             {dua.category === 'quran'
-              ? "Qur'ān"
+              ? 'Qur’an'
               : dua.category === 'athkar'
-                ? 'Athkār'
-                : "Du'ā"}
+                ? 'Adhkār'
+                : 'Duʿā'}
           </span>
-
-          {/* Session Badges (Morning, Evening, etc.) */}
           {dua.session.map((s) => (
-            <span
-              key={s}
-              className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                dark
-                  ? 'bg-white/[0.06] text-muted'
-                  : 'bg-surface-hover text-muted'
-              }`}
-            >
+            <span key={s} className="text-[13px] text-ink-subtle">
               {s}
             </span>
           ))}
-
-          {/* Target Count Indicator */}
           {targetCount > 1 && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                checked
-                  ? 'bg-primary-light text-primary'
-                  : 'bg-link-light text-link'
+              className={`pk-badge ${
+                checked ? 'pk-badge--prayed' : 'pk-badge--next'
               }`}
             >
-              <span>{checked ? `${targetCount}× done` : `${tapCount}/${targetCount}×`}</span>
+              {checked ? `${targetCount}× read` : `${tapCount} of ${targetCount}`}
             </span>
           )}
-
-          {dua.custom && (
-            <span className="rounded-full bg-purple-500/15 px-2 py-0.5 text-[10px] font-extrabold text-purple-700 dark:text-purple-300 border border-purple-500/20">
-              Custom
-            </span>
-          )}
+          {dua.custom && <span className="pk-badge pk-badge--later">Custom</span>}
         </div>
 
-        {/* Right: Quick Tool Actions */}
         <div className="flex items-center gap-1 shrink-0">
-          {dua.priority && (
-            <span
-              title="Priority Remembrance"
-              className="grid h-7 w-7 place-items-center rounded-lg text-link"
-            >
-              <Star className="h-3.5 w-3.5 fill-current" />
-            </span>
-          )}
-
-          {/* Arabic Font Size Adjuster */}
           <button
             type="button"
             onClick={cycleFontSize}
-            title={`Adjust Arabic font size (current: ${arabicFontSize})`}
-            aria-label={`Adjust Arabic font size (current: ${arabicFontSize})`}
-            className="grid h-7 w-7 place-items-center rounded-full border border-border bg-surface text-muted hover:text-ink hover:border-primary/40 text-xs font-bold transition-all cursor-pointer btn-interactive"
+            title={`Adjust Arabic size (${arabicFontSize})`}
+            aria-label={`Adjust Arabic size (${arabicFontSize})`}
+            className="min-h-[var(--tap-min)] min-w-[var(--tap-min)] px-2 bg-transparent border border-transparent text-[13px] font-medium text-ink-muted hover:border-vein hover:text-ink cursor-pointer"
           >
-            <span className="text-[11px] font-serif">A±</span>
+            A±
           </button>
 
-          {/* Audio Recitation Player */}
           <button
             type="button"
             onClick={handleAudio}
-            title={isPlaying ? 'Stop recitation' : 'Listen to authentic recitation'}
-            aria-label={isPlaying ? 'Stop recitation' : 'Listen to authentic recitation'}
-            className={`flex h-7 items-center justify-center gap-1 rounded-full border px-2.5 transition-all cursor-pointer btn-interactive ${
+            title={isPlaying ? 'Stop recitation' : 'Listen'}
+            aria-label={isPlaying ? 'Stop recitation' : 'Listen'}
+            className={`min-h-[var(--tap-min)] px-2.5 bg-transparent border text-[13px] font-medium cursor-pointer ${
               isPlaying
-                ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                : 'border-border bg-surface text-muted hover:text-primary hover:border-primary/40'
+                ? 'border-lapis text-lapis font-semibold'
+                : 'border-transparent text-ink-muted hover:border-vein hover:text-ink'
             }`}
           >
-            {isPlaying ? (
-              <>
-                <VolumeX className="h-3.5 w-3.5" />
-                <span className="flex items-center gap-0.5">
-                  <span className="h-2 w-0.5 bg-current animate-soundwave-1" />
-                  <span className="h-3 w-0.5 bg-current animate-soundwave-2" />
-                  <span className="h-2 w-0.5 bg-current animate-soundwave-3" />
-                </span>
-              </>
-            ) : (
-              <Volume2 className="h-3.5 w-3.5" />
-            )}
+            {isPlaying ? 'Stop' : 'Listen'}
           </button>
 
-          {/* Copy Text */}
           <button
             type="button"
             onClick={handleCopy}
-            title={copied ? 'Copied to clipboard!' : 'Copy remembrance'}
-            aria-label={copied ? 'Copied to clipboard' : 'Copy remembrance'}
-            className={`grid h-7 w-7 place-items-center rounded-full border transition-all cursor-pointer btn-interactive ${
+            title={copied ? 'Copied' : 'Copy'}
+            aria-label={copied ? 'Copied' : 'Copy remembrance'}
+            className={`min-h-[var(--tap-min)] px-2.5 bg-transparent border text-[13px] font-medium cursor-pointer ${
               copied
-                ? 'border-primary bg-primary text-primary-fg'
-                : 'border-border bg-surface text-muted hover:text-ink hover:border-primary/40'
+                ? 'border-malachite text-malachite font-semibold'
+                : 'border-transparent text-ink-muted hover:border-vein hover:text-ink'
             }`}
           >
-            {copied ? (
-              <CheckCheck className="h-3.5 w-3.5" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
+            {copied ? 'Copied' : 'Copy'}
           </button>
 
-          {/* Full-Screen Khushū‘ Mode */}
           {onOpenFocus && (
             <button
               type="button"
               onClick={() => onOpenFocus(dua)}
-              title="Open in Khushū‘ Full-Screen Reciter"
-              aria-label="Open in Khushū‘ Full-Screen Reciter"
-              className="grid h-7 w-7 place-items-center rounded-full border border-border bg-surface text-muted hover:text-primary hover:border-primary/40 transition-all cursor-pointer btn-interactive"
+              title="Open in DhikrCard reader"
+              aria-label="Open in full card reader"
+              className="min-h-[var(--tap-min)] px-2.5 bg-transparent border border-transparent text-[13px] font-medium text-lapis hover:border-vein cursor-pointer"
             >
-              <Maximize2 className="h-3.5 w-3.5" />
+              Read card
             </button>
           )}
 
-          {/* Custom Dua Delete */}
           {dua.custom && onDelete && (
             <button
               type="button"
               onClick={() => onDelete(dua.id)}
               aria-label="Delete custom remembrance"
-              className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:text-red-500 transition-colors cursor-pointer"
+              className="min-h-[var(--tap-min)] min-w-[var(--tap-min)] px-2 bg-transparent border-0 text-[14px] text-carnelian cursor-pointer"
             >
-              ✕
+              Delete
             </button>
           )}
         </div>
       </div>
 
-      {/* Titles Block */}
-      <div className="px-4 sm:px-5">
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 border-b border-black/[0.04] dark:border-white/[0.05]">
-          <h3
-            className={`font-display text-base sm:text-lg font-bold tracking-tight transition-colors scroll-reveal-text ${
-              checked ? 'text-primary' : 'text-ink'
-            }`}
-          >
-            {dua.title}
-          </h3>
-          {dua.titleAr && (
-            <span
-              className="font-arabic text-sm text-muted"
-              dir="rtl"
-            >
-              {dua.titleAr}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Sacred Scripture Body */}
-      <div className="p-4 sm:p-5 space-y-3.5">
-        {/* Arabic Calligraphy Container */}
-        <div
-          className={`rounded-2xl p-4 sm:p-5 transition-colors ${
-            dark
-              ? 'bg-black/30 border border-white/[0.04]'
-              : 'bg-primary/5 border border-primary/10'
+      {/* Title Row */}
+      <div className="px-[var(--space-5)] pt-[var(--space-4)] flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+        <h3
+          className={`pk-display text-[22px] sm:text-[24px] font-bold leading-snug m-0 ${
+            checked ? 'text-carnelian' : 'text-ink'
           }`}
         >
+          {dua.title}
+        </h3>
+        {dua.titleAr && (
+          <span className="pk-ar text-[18px] text-ink-subtle" dir="rtl" lang="ar">
+            {dua.titleAr}
+          </span>
+        )}
+      </div>
+
+      {/* Arabic & Meaning Body */}
+      <div className="px-[var(--space-5)] py-[var(--space-4)] space-y-4">
+        <div className="border-y border-vein bg-bg-panel px-[var(--space-4)] py-[var(--space-5)]">
           <p
-            className={`font-quran text-right font-normal select-text ${arabicSizeClasses} ${
-              checked ? 'text-primary' : 'text-ink'
-            }`}
+            className={`pk-ar text-right select-text m-0 ${arabicSizeClass} text-ink`}
             dir="rtl"
             lang="ar"
             translate="no"
@@ -330,81 +246,62 @@ export default function DuaCard({
           </p>
         </div>
 
-        {/* Translation & Transliteration Details */}
         {expanded && (
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2">
             {dua.transliteration && (
-              <p className="font-serif text-xs sm:text-[13px] leading-relaxed italic text-primary/85">
+              <p className="text-[14px] leading-relaxed text-ink-muted m-0">
                 {dua.transliteration}
               </p>
             )}
-
             {dua.en && (
-              <p className="text-xs sm:text-[13px] leading-relaxed text-muted">
-                &ldquo;{dua.en}&rdquo;
+              <p className="font-display italic text-[20px] leading-[1.4] text-ink m-0">
+                {dua.en}
               </p>
             )}
           </div>
         )}
       </div>
 
-      {/* Bottom Completion & Interactive Repetition Bead Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pb-4 pt-1 border-t border-black/[0.03] dark:border-white/[0.04]">
-        {/* Expand/Collapse details toggle */}
+      {/* Footer Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-vein px-[var(--space-5)] py-[var(--space-3)]">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-ink transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="pk-btn pk-btn--quiet !min-h-[var(--tap-min)] !py-0 text-[13px]"
         >
-          <span>{expanded ? 'Less' : 'Details'}</span>
-          {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          {expanded ? 'Hide translation details' : 'Show translation details'}
         </button>
 
-        {/* Interactive Actions Group */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Interactive Repetition Bead Counter (if targetCount > 1) */}
+        <div className="flex flex-wrap items-center gap-[var(--space-2)]">
           {targetCount > 1 && !checked && (
             <button
               type="button"
               onClick={handleBeadTap}
-              title={`Tap to count (${tapCount}/${targetCount})`}
-              aria-label={`Tap to count (${tapCount} of ${targetCount})`}
-              className="tap-bounce inline-flex items-center gap-1.5 rounded-full border border-link/40 bg-link-light text-link hover:text-link-hover px-3 py-1.5 text-xs font-bold transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0"
+              title={`Count (${tapCount}/${targetCount})`}
+              aria-label={`Count (${tapCount} of ${targetCount})`}
+              className="pk-btn pk-btn--outline !py-2 !px-4 text-[14px] border-lapis text-lapis"
             >
-              <span className="grid h-4 w-4 place-items-center rounded-full bg-link/20 text-[10px] font-extrabold text-link">
-                {tapCount}
-              </span>
-              <span>Tap Bead ({targetCount - tapCount})</span>
+              Count {tapCount} of {targetCount}
             </button>
           )}
 
-          {/* Completion Action Button */}
           <button
             type="button"
             onClick={() => onToggle(dua.id, soundEnabled)}
-            aria-label={checked ? 'Completed. Click to undo.' : 'Mark complete'}
-            className={`tap-bounce inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${
+            aria-label={checked ? 'Read. Click to undo.' : 'Mark read'}
+            className={`pk-btn !py-2 !px-4 text-[14px] ${
               checked
-                ? dark
-                  ? 'bg-primary-light text-primary border border-primary/45 hover:bg-primary-light'
-                  : 'bg-primary text-white hover:bg-primary-hover'
-                : dark
-                  ? 'border border-primary/35 bg-primary-subtle text-primary hover:bg-primary-light'
-                  : 'border border-primary/25 bg-primary-subtle text-primary hover:bg-primary-light'
+                ? 'bg-carnelian text-white border-carnelian'
+                : 'pk-btn--outline'
             }`}
           >
             {checked ? (
               <>
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-                <span>Completed</span>
+                <CheckOutlineIcon className="h-4 w-4" />
+                <span>Read</span>
               </>
             ) : (
-              <>
-                <span className="grid h-3.5 w-3.5 place-items-center rounded-full border border-current">
-                  <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
-                </span>
-                <span>{targetCount > 1 ? 'Complete' : 'Done'}</span>
-              </>
+              <span>{targetCount > 1 ? 'Complete' : 'Done'}</span>
             )}
           </button>
         </div>

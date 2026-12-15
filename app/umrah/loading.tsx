@@ -6,31 +6,31 @@ export default function UmrahLoading() {
       <PageHeaderSkeleton />
 
       {/* Talbiyah Player Skeleton */}
-      <div className="mb-8 rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs">
+      <div className="mb-8 border border-frame bg-bg-raised p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
-            <Skeleton className="h-12 w-12 rounded-2xl" />
+            <Skeleton className="h-12 w-12" />
             <div className="space-y-1.5">
-              <Skeleton className="h-5 w-44 rounded-md" />
-              <Skeleton className="h-3.5 w-32 rounded-sm" />
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="h-3.5 w-32" />
             </div>
           </div>
-          <Skeleton className="h-10 w-36 rounded-2xl" />
+          <Skeleton className="h-10 w-36" />
         </div>
-        <Skeleton className="h-14 w-full rounded-2xl" />
+        <Skeleton className="h-14 w-full" />
       </div>
 
       {/* Counters Strip Skeleton (Tawaf 7 & Sai 7) */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs">
-          <Skeleton className="h-5 w-36 rounded-md mb-2" />
-          <Skeleton className="h-14 w-28 rounded-2xl mb-4" />
-          <Skeleton className="h-10 w-full rounded-2xl" />
+        <div className="border border-frame bg-bg-raised p-6">
+          <Skeleton className="h-5 w-36 mb-2" />
+          <Skeleton className="h-14 w-28 mb-4" />
+          <Skeleton className="h-10 w-full" />
         </div>
-        <div className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs">
-          <Skeleton className="h-5 w-36 rounded-md mb-2" />
-          <Skeleton className="h-14 w-28 rounded-2xl mb-4" />
-          <Skeleton className="h-10 w-full rounded-2xl" />
+        <div className="border border-frame bg-bg-raised p-6">
+          <Skeleton className="h-5 w-36 mb-2" />
+          <Skeleton className="h-14 w-28 mb-4" />
+          <Skeleton className="h-10 w-full" />
         </div>
       </div>
 
@@ -39,15 +39,15 @@ export default function UmrahLoading() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
+            className="border border-frame bg-bg-raised p-6"
           >
             <div className="flex items-center justify-between mb-3">
-              <Skeleton className="h-6 w-32 rounded-full" />
-              <Skeleton className="h-5 w-24 rounded-md" />
+              <Skeleton className="h-6 w-32" />
+              <Skeleton className="h-5 w-24" />
             </div>
-            <Skeleton className="h-6 w-3/5 rounded-md mb-3" />
-            <Skeleton className="h-4 w-full rounded-md mb-2" />
-            <Skeleton className="h-4 w-4/5 rounded-md" />
+            <Skeleton className="h-6 w-3/5 mb-3" />
+            <Skeleton className="h-4 w-full mb-2" />
+            <Skeleton className="h-4 w-4/5" />
           </div>
         ))}
       </div>

@@ -7,9 +7,9 @@ export default function SalahLoading() {
 
       {/* Tabs Row Skeleton */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1">
-        <Skeleton className="h-10 w-28 rounded-2xl shrink-0" />
-        <Skeleton className="h-10 w-28 rounded-2xl shrink-0" />
-        <Skeleton className="h-10 w-28 rounded-2xl shrink-0" />
+        <Skeleton className="h-10 w-28 shrink-0" />
+        <Skeleton className="h-10 w-28 shrink-0" />
+        <Skeleton className="h-10 w-28 shrink-0" />
       </div>
 
       {/* Prayer Schedule & Countdown Banner Skeleton */}

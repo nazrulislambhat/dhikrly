@@ -29,6 +29,7 @@ export default function LegalLayout({
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
       dark,
       sound: true,

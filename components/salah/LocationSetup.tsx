@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Landmark, LocateFixed, Search } from 'lucide-react';
+import { SearchOutlineIcon } from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import type { SalahLocation } from '@/types/salah';
 
 interface LocationSetupProps {
@@ -35,7 +36,7 @@ const CITIES: SalahLocation[] = [
   { lat: 41.0082, lng: 28.9784, city: 'Istanbul',  country: 'Turkey',       timezone: 'Europe/Istanbul' },
 ];
 
-export default function LocationSetup({ dark, onLocation }: LocationSetupProps) {
+export default function LocationSetup({ onLocation }: LocationSetupProps) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
@@ -119,69 +120,67 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
     );
   };
 
-  const card  = dark ? 'bg-white/[0.04] border-white/[0.08]' : 'bg-white border-[var(--app-line)] shadow-sm';
-  const text  = dark ? 'text-stone-200' : 'text-stone-800';
-  const muted = dark ? 'text-stone-400' : 'text-stone-500';
-  const inp   = dark ? 'bg-white/5 border-white/10 text-stone-200 placeholder-stone-600' : 'bg-white border-[var(--app-line)] text-stone-700 placeholder-stone-400';
-
   return (
-    <div className="flex w-full max-w-md mx-auto flex-col items-center justify-start px-4 py-8">
-      <span className={`mb-4 grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-emerald-400/10 text-emerald-200' : 'bg-emerald-50 text-emerald-800'}`}>
-        <Landmark className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className={`font-serif text-2xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
+    <div className="mx-auto flex w-full max-w-md flex-col items-center justify-start px-4 py-8 text-ink">
+      <InlayFlower
+        size={34}
+        stroke="var(--lapis)"
+        center="var(--jasper)"
+        className="mb-4"
+      />
+      <h1 className="font-display text-2xl font-medium text-ink">
         Set Your Location
       </h1>
-      <p className={`mt-2 mb-8 text-center text-sm ${muted}`}>
+      <p className="mb-8 mt-2 text-center text-sm text-ink-3">
         Needed for accurate prayer times
       </p>
 
       {/* GPS button */}
       <button
+        type="button"
         onClick={handleGPS}
         disabled={loading}
-        className={`mb-6 flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border py-3.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-          dark
-            ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'
-            : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-        }`}
+        className="pk-btn pk-btn--primary mb-6 min-h-[44px] w-full max-w-sm text-sm disabled:opacity-60"
       >
-        {loading
-          ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
         {loading ? 'Detecting location…' : 'Use my current location'}
       </button>
 
       {error && (
-        <p className={`mb-4 text-center text-[12px] ${dark ? 'text-red-400' : 'text-red-500'}`}>{error}</p>
+        <p className="mb-4 text-center text-xs text-carnelian">{error}</p>
       )}
 
       {/* Search */}
       <label className="relative mb-3 w-full max-w-sm">
-      <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${muted}`} aria-hidden="true" />
-      <input
-        type="text"
-        placeholder="Search city…"
-        aria-label="Search cities"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        className={`min-h-11 w-full rounded-xl border pl-10 pr-4 text-sm outline-none ${inp}`}
-      />
+        <SearchOutlineIcon
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
+          aria-hidden="true"
+        />
+        <input
+          type="text"
+          placeholder="Search city…"
+          aria-label="Search cities"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pk-field__input min-h-[44px] w-full pl-10 pr-4 text-sm"
+        />
       </label>
 
       {/* City list */}
       <div className="w-full max-w-sm space-y-2">
-        {filtered.slice(0, 12).map(city => (
+        {filtered.slice(0, 12).map((city) => (
           <button
             key={`${city.city}-${city.country}`}
+            type="button"
             onClick={() => onLocation(city)}
-            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-all active:scale-[0.98] ${card} hover:border-emerald-400`}
+            className="flex min-h-[52px] w-full items-center justify-between border border-line bg-bg-raised px-4 py-3 text-left transition-colors hover:border-line-strong"
           >
             <div>
-              <p className={`text-[13px] font-medium ${text}`}>{city.city}</p>
-              <p className={`text-[11px] ${muted}`}>{city.country}</p>
+              <p className="text-sm font-medium text-ink">{city.city}</p>
+              <p className="text-[11px] text-ink-3">{city.country}</p>
             </div>
-            <ArrowRight className={`h-4 w-4 ${muted}`} aria-hidden="true" />
+            <span className="font-mono text-xs text-lapis" aria-hidden="true">
+              Select
+            </span>
           </button>
         ))}
       </div>

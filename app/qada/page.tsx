@@ -5,22 +5,16 @@ import Link from 'next/link';
 import {
   Calendar,
   Check,
-  CheckCircle2,
   Clock,
-  Crown,
-  Flame,
-  Minus,
   MoonStar,
-  Plus,
-  RotateCcw,
   Moon,
   Sunrise,
   Sunset,
-  Target,
-  Trophy,
   Wand2,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   getQadaState,
@@ -34,17 +28,17 @@ interface PrayerMeta {
   name: string;
   arabicName: string;
   rakats: number;
-  icon: any;
+  icon: typeof Sunrise;
   color: string;
 }
 
 const PRAYER_LIST: PrayerMeta[] = [
-  { key: 'fajr', name: 'Fajr', arabicName: 'الفَجْر', rakats: 2, icon: Sunrise, color: 'text-[#DDB771]' },
-  { key: 'dhuhr', name: 'Dhuhr', arabicName: 'الظُّهْر', rakats: 4, icon: Clock, color: 'text-[#08A045]' },
-  { key: 'asr', name: '‘Asr', arabicName: 'العَصْر', rakats: 4, icon: Sunset, color: 'text-[#6BBF59]' },
-  { key: 'maghrib', name: 'Maghrib', arabicName: 'المَغْرِب', rakats: 3, icon: Sunset, color: 'text-[#DDB771]' },
-  { key: 'isha', name: '‘Ishā', arabicName: 'العِشَاء', rakats: 4, icon: MoonStar, color: 'text-[#0B6E4F]' },
-  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Moon, color: 'text-[#6BBF59]' },
+  { key: 'fajr', name: 'Fajr', arabicName: 'الفَجْر', rakats: 2, icon: Sunrise, color: 'text-jasper' },
+  { key: 'dhuhr', name: 'Dhuhr', arabicName: 'الظُّهْر', rakats: 4, icon: Clock, color: 'text-lapis' },
+  { key: 'asr', name: '‘Asr', arabicName: 'العَصْر', rakats: 4, icon: Sunset, color: 'text-malachite' },
+  { key: 'maghrib', name: 'Maghrib', arabicName: 'المَغْرِب', rakats: 3, icon: Sunset, color: 'text-carnelian' },
+  { key: 'isha', name: '‘Ishā', arabicName: 'العِشَاء', rakats: 4, icon: MoonStar, color: 'text-lapis' },
+  { key: 'witr', name: 'Witr Wājib', arabicName: 'الوِتْر', rakats: 3, icon: Moon, color: 'text-ink-2' },
 ];
 
 export default function QadaPage() {
@@ -58,6 +52,7 @@ export default function QadaPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
   useEffect(() => {
@@ -121,22 +116,22 @@ export default function QadaPage() {
     setShowWizard(false);
   };
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-sm`;
+  const cardClass = 'pk-frame p-6';
 
   return (
     <AppShell active="qada" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Calendar className="h-3.5 w-3.5" />
-              <span>SYSTEMATIC PRAYER REPAYMENT</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              <InlayFlower tone="carnelian" size={14} />
+              <span>Systematic Prayer Repayment</span>
             </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
               Missed Prayer (Qadā) Tracker
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
+            <p className="mt-1 text-sm text-ink-2 max-w-xl">
               Keep a faithful account of missed obligatory prayers, establish a daily repayment
               plan, and fulfill your obligations before Allah with peace of mind.
             </p>
@@ -146,14 +141,14 @@ export default function QadaPage() {
             <button
               type="button"
               onClick={() => setShowWizard(true)}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-4 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
+              className="pk-btn pk-btn--outline"
             >
-              <Wand2 className="h-4 w-4 text-emerald-600" />
+              <Wand2 className="h-4 w-4 text-lapis" />
               <span>Estimate Wizard</span>
             </button>
             <Link
               href="/salah"
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950"
+              className="pk-btn pk-btn--primary no-underline"
             >
               <Clock className="h-4 w-4" />
               <span>Today’s Ṣalāh</span>
@@ -164,24 +159,36 @@ export default function QadaPage() {
         {/* Wizard Modal */}
         {showWizard && (
           <div
-            className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60"
             onClick={(e) => e.target === e.currentTarget && setShowWizard(false)}
           >
-            <div className="w-full max-w-md rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
-              <div className="flex items-center gap-2 mb-2">
-                <Wand2 className="h-5 w-5 text-emerald-600" />
-                <h3 className="text-base font-extrabold text-[var(--app-ink)]">
-                  Estimate Missed Prayers Duration
-                </h3>
+            <div className="pk-frame pk-frame--raised shadow-overlay w-full max-w-md p-6">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Wand2 className="h-4 w-4 text-lapis" />
+                  <h3 className="font-display text-lg font-semibold text-ink">
+                    Estimate Missed Prayers
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowWizard(false)}
+                  className="min-h-11 min-w-11 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
+                  aria-label="Close"
+                >
+                  <CloseOutlineIcon className="h-4 w-4" />
+                </button>
               </div>
-              <p className="text-xs text-[var(--app-muted)] mb-4">
+              <p className="text-xs text-ink-2 mb-4">
                 Calculate approximate counts based on how much time you missed prayers before
                 becoming steadfast in your worship.
               </p>
 
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1.5">
                     Number of Years: {wizardYears} {wizardYears === 1 ? 'Year' : 'Years'}
                   </label>
                   <input
@@ -191,12 +198,12 @@ export default function QadaPage() {
                     step="1"
                     value={wizardYears}
                     onChange={(e) => setWizardYears(Number(e.target.value))}
-                    className="w-full accent-emerald-600"
+                    className="w-full accent-lapis cursor-pointer"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[var(--app-ink)] block mb-1">
+                  <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 block mb-1.5">
                     Additional Months: {wizardMonths} {wizardMonths === 1 ? 'Month' : 'Months'}
                   </label>
                   <input
@@ -206,11 +213,11 @@ export default function QadaPage() {
                     step="1"
                     value={wizardMonths}
                     onChange={(e) => setWizardMonths(Number(e.target.value))}
-                    className="w-full accent-emerald-600"
+                    className="w-full accent-lapis cursor-pointer"
                   />
                 </div>
 
-                <div className="p-3.5 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--app-line)] text-xs text-[var(--app-ink)]">
+                <div className="p-3.5 bg-bg-sunken border border-line text-xs text-ink">
                   Total Days: <strong>{wizardYears * 365 + wizardMonths * 30} days</strong>
                   <br />
                   Will initialize <strong>{wizardYears * 365 + wizardMonths * 30}</strong> of each of the 6 prayers.
@@ -220,14 +227,14 @@ export default function QadaPage() {
                   <button
                     type="button"
                     onClick={() => setShowWizard(false)}
-                    className="flex-1 rounded-2xl border border-[var(--app-line)] py-2.5 text-xs font-bold"
+                    className="pk-btn pk-btn--outline flex-1 justify-center"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={applyWizardEstimate}
-                    className="flex-1 rounded-2xl bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 py-2.5 text-xs font-bold"
+                    className="pk-btn pk-btn--primary flex-1 justify-center"
                   >
                     Apply Estimate
                   </button>
@@ -238,29 +245,29 @@ export default function QadaPage() {
         )}
 
         {/* Hero Progress Banner */}
-        <section className={`${cardClass} mb-8 relative overflow-hidden`}>
+        <section className={`${cardClass} mb-6`}>
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 Repayment Journey
               </span>
               <div className="mt-1 flex items-baseline gap-3">
-                <span className="text-4xl sm:text-5xl font-extrabold text-[var(--app-ink)]">
+                <span className="font-display text-4xl sm:text-5xl font-semibold text-ink">
                   {totalRemaining.toLocaleString()}
                 </span>
-                <span className="text-sm font-semibold text-[var(--app-muted)]">
+                <span className="text-sm font-medium text-ink-2">
                   Prayers Remaining
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[var(--app-muted)]">
+              <p className="mt-1 text-xs text-ink-2">
                 {totalCompleted.toLocaleString()} prayers completed ({progressPct}% progress towards zero).
               </p>
             </div>
 
             {/* Repayment Rate & Target Date Card */}
-            <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4 text-xs space-y-2 min-w-[260px]">
-              <div className="flex items-center justify-between">
-                <span className="text-[var(--app-muted)]">Daily Repayment Target:</span>
+            <div className="border border-line bg-bg-sunken p-4 text-xs space-y-2.5 min-w-[260px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-ink-2">Daily Target:</span>
                 <div className="flex items-center gap-1">
                   {[1, 5, 10].map((rate) => (
                     <button
@@ -271,10 +278,10 @@ export default function QadaPage() {
                         setState(updated);
                         saveQadaState(updated);
                       }}
-                      className={`px-2 py-0.5 rounded-lg font-bold text-[10px] ${
+                      className={`min-h-8 px-2.5 py-1 border font-mono text-[10px] font-medium cursor-pointer transition-colors ${
                         state.dailyTarget === rate
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                          : 'bg-black/5 dark:bg-white/10 text-[var(--app-muted)]'
+                          ? 'border-lapis bg-lapis text-bg-raised'
+                          : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong'
                       }`}
                     >
                       {rate}/d
@@ -283,13 +290,13 @@ export default function QadaPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1 border-t border-[var(--app-line)]">
-                <span className="text-[var(--app-muted)]">Target Completion:</span>
-                <strong suppressHydrationWarning className="text-emerald-700 dark:text-emerald-300">
+              <div className="flex items-center justify-between pt-2 border-t border-line">
+                <span className="text-ink-2">Target Completion:</span>
+                <strong suppressHydrationWarning className="text-malachite font-medium">
                   {projectedDateStr}
                 </strong>
               </div>
-              <p className="text-[10px] text-[var(--app-muted)] leading-tight">
+              <p className="text-[11px] text-ink-3 leading-snug">
                 {state.dailyTarget === 5
                   ? 'Tip: Pray 1 Qadā immediately before or after each of the 5 daily Farḍ prayers.'
                   : `At ${state.dailyTarget} prayers per day, you will finish in ~${projectedDays} days.`}
@@ -299,9 +306,9 @@ export default function QadaPage() {
 
           {/* Progress Bar */}
           <div className="mt-6">
-            <div className="h-2.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden shadow-inner">
+            <div className="h-2 w-full bg-bg-sunken border border-line overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-emerald-600 to-teal-400 rounded-full transition-all duration-700"
+                className="h-full bg-malachite transition-all duration-700"
                 style={{ width: `${Math.max(1, progressPct)}%` }}
               />
             </div>
@@ -317,53 +324,51 @@ export default function QadaPage() {
             return (
               <div
                 key={p.key}
-                className={`${cardClass} flex flex-col justify-between hover:border-emerald-500/30 transition-all`}
+                className={`${cardClass} flex flex-col justify-between hover:border-line-strong transition-colors`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className={`grid h-9 w-9 place-items-center rounded-xl bg-black/5 dark:bg-white/5 ${p.color}`}>
+                      <span className={`grid h-9 w-9 place-items-center border border-line bg-bg-sunken ${p.color}`}>
                         <Icon className="h-4 w-4" />
                       </span>
                       <div>
-                        <h2 className="text-xs font-bold text-[var(--app-ink)]">{p.name}</h2>
-                        <span className="font-arabic text-[11px] text-[var(--app-muted)]">
-                          {p.arabicName} · {p.rakats} Rak‘āt
+                        <h2 className="font-display text-base font-semibold text-ink">{p.name}</h2>
+                        <span className="text-xs text-ink-2">
+                          <span className="font-arabic" dir="rtl" lang="ar">{p.arabicName}</span> · {p.rakats} Rak‘āt
                         </span>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-2xl font-extrabold text-[var(--app-ink)]">
+                      <span className="font-display text-2xl font-semibold text-ink">
                         {count.toLocaleString()}
                       </span>
-                      <p className="text-[9px] uppercase tracking-wider text-[var(--app-muted)] font-bold">
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-ink-3">
                         Owed
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[var(--app-line)] flex items-center justify-between gap-2">
-                  {/* Decrement by 1 (Prayed 1) */}
+                <div className="mt-4 pt-3 border-t border-line flex items-center justify-between gap-2">
                   <button
                     type="button"
                     disabled={count === 0}
                     onClick={() => updateCount(p.key, -1)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-800 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-30 dark:bg-emerald-400 dark:text-emerald-950 transition-all active:scale-95"
+                    className="pk-btn pk-btn--primary flex-1 justify-center disabled:opacity-30"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Prayed 1</span>
                   </button>
 
-                  {/* Batch adjustment buttons */}
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       disabled={count === 0}
                       onClick={() => updateCount(p.key, -5)}
                       title="Made up 5"
-                      className="rounded-xl border border-[var(--app-line)] px-2 py-2 text-[10px] font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5 disabled:opacity-30"
+                      className="min-h-11 min-w-10 border border-line bg-bg-raised px-2 py-2 font-mono text-[10px] font-medium text-ink hover:border-line-strong disabled:opacity-30 cursor-pointer"
                     >
                       -5
                     </button>
@@ -371,7 +376,7 @@ export default function QadaPage() {
                       type="button"
                       onClick={() => updateCount(p.key, 1)}
                       title="Add 1 missed"
-                      className="rounded-xl border border-[var(--app-line)] px-2 py-2 text-[10px] font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+                      className="min-h-11 min-w-10 border border-line bg-bg-raised px-2 py-2 font-mono text-[10px] font-medium text-ink hover:border-line-strong cursor-pointer"
                     >
                       +1
                     </button>
@@ -379,7 +384,7 @@ export default function QadaPage() {
                       type="button"
                       onClick={() => updateCount(p.key, 5)}
                       title="Add 5 missed"
-                      className="rounded-xl border border-[var(--app-line)] px-2 py-2 text-[10px] font-bold text-[var(--app-ink)] hover:bg-black/5 dark:hover:bg-white/5"
+                      className="min-h-11 min-w-10 border border-line bg-bg-raised px-2 py-2 font-mono text-[10px] font-medium text-ink hover:border-line-strong cursor-pointer"
                     >
                       +5
                     </button>
@@ -391,9 +396,9 @@ export default function QadaPage() {
         </section>
 
         {/* Scholarly Guidance Box */}
-        <div className="mt-8 rounded-3xl border border-emerald-500/20 bg-emerald-500/10 p-5 text-xs text-[var(--app-muted)] leading-relaxed">
-          <strong className="text-[var(--app-ink)] block mb-1">
-            Scholarly Guidance on Making Up Missed Prayers (Qadā):
+        <div className="mt-6 pk-frame bg-bg-sunken p-5 text-xs text-ink-2 leading-relaxed">
+          <strong className="font-display text-sm text-ink block mb-1">
+            Scholarly Guidance on Making Up Missed Prayers (Qadā)
           </strong>
           “Whoever forgets a prayer or sleeps through it, the expiation for it is that he prays it
           when he remembers it.” (Sahih Muslim 684). Classical consensus holds that missed prayers

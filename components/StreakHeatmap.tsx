@@ -15,7 +15,7 @@ const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const [rangeMode, setRangeMode] = useState<'1y' | '16w'>('1y');
@@ -28,7 +28,6 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
     cnt: number;
   } | null>(null);
 
-  // Re-read storage whenever sync completes or check items change
   useEffect(() => {
     const onUpdate = () => setDataVersion((v) => v + 1);
     window.addEventListener('dhikrly:adhkar-updated', onUpdate);
@@ -37,7 +36,6 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
 
   const WEEKS = rangeMode === '1y' ? 52 : 16;
 
-  // Auto-scroll to latest (rightmost) weeks when in 1-year view
   useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollLeft = scrollContainerRef.current.scrollWidth;
@@ -51,7 +49,6 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
     const todayKey = getTodayKey();
     const todayDate = new Date();
 
-    // Start from (WEEKS*7 - 1) days ago
     const startDate = new Date(todayDate);
     startDate.setDate(startDate.getDate() - WEEKS * 7 + 1);
 
@@ -80,13 +77,11 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
       });
     }
 
-    // Group into weeks (columns)
     const weekGroups: HeatmapCell[][] = [];
     for (let w = 0; w < WEEKS; w++) {
       weekGroups.push(cells.slice(w * 7, w * 7 + 7));
     }
 
-    // Month label positions
     const labels: { label: string; col: number }[] = [];
     let lastMonth = -1;
     weekGroups.forEach((week, col) => {
@@ -109,90 +104,67 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
       totalActiveDays: activeDaysCount,
       yearCompletionRate: completionRate,
     };
-  }, [total, WEEKS, dataVersion]);
+  }, [mounted, total, WEEKS]);
 
   const getCellColor = (cell: HeatmapCell) => {
-    if (cell.isFuture) {
-      return dark ? 'bg-stone-800/40' : 'bg-stone-100/80';
-    }
-    if (cell.pct === 0) {
-      return dark ? 'bg-stone-800' : 'bg-stone-100';
-    }
-    if (cell.pct < 40) {
-      return dark ? 'bg-amber-900/60' : 'bg-amber-100';
-    }
-    if (cell.pct < 70) {
-      return dark ? 'bg-amber-600/50' : 'bg-amber-300';
-    }
-    if (cell.pct < 100) {
-      return dark ? 'bg-emerald-700/60' : 'bg-emerald-300';
-    }
-    return dark ? 'bg-emerald-500' : 'bg-emerald-500';
+    if (cell.isFuture) return 'bg-bg-panel opacity-40';
+    if (cell.pct === 0) return 'bg-vein';
+    if (cell.pct < 40) return 'bg-lapis-tint border border-lapis';
+    if (cell.pct < 80) return 'bg-lapis';
+    return 'bg-carnelian';
   };
 
-  const card = dark
-    ? 'bg-white/[0.04] border-white/[0.07]'
-    : 'bg-white border-black/[0.07] shadow-sm';
-
   return (
-    <div suppressHydrationWarning className={`rounded-2xl border p-4 ${card}`}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div
+      suppressHydrationWarning
+      data-theme={dark ? 'onyx' : 'marble'}
+      className="border-[1.5px] border-vein bg-bg-raised p-[var(--space-5)] text-ink"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-vein">
         <div>
-          <p
-            className={`text-[10px] uppercase tracking-widest ${
-              dark ? 'text-stone-400' : 'text-stone-500'
-            } font-bold`}
-          >
-            Completion Heatmap · {rangeMode === '1y' ? 'Past 52 Weeks (Full Year)' : 'Past 16 Weeks'}
+          <p className="pk-display text-[22px] font-bold text-ink m-0">
+            Practice record · {rangeMode === '1y' ? '52 weeks' : '16 weeks'}
           </p>
-          <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)] mt-0.5">
-            {mounted ? totalActiveDays : 0} active days recorded · avg {mounted ? yearCompletionRate : 0}% adherence
+          <p suppressHydrationWarning className="text-[13px] text-ink-subtle m-0 mt-0.5">
+            {mounted ? totalActiveDays : 0} active days logged · avg {mounted ? yearCompletionRate : 0}%
           </p>
         </div>
 
-        {/* Range Selector */}
-        <div
-          className={`inline-flex rounded-xl p-0.5 border text-xs font-semibold ${
-            dark ? 'border-white/10 bg-white/5' : 'border-stone-200 bg-stone-100'
-          }`}
-        >
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setRangeMode('16w')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
+            className={`min-h-[var(--tap-min)] border-[1.5px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
               rangeMode === '16w'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
+                : 'border-vein bg-bg-raised text-ink-muted hover:border-frame'
             }`}
           >
-            16 Wks
+            16 weeks
           </button>
           <button
             type="button"
             onClick={() => setRangeMode('1y')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
+            className={`min-h-[var(--tap-min)] border-[1.5px] px-3 py-1.5 text-[13px] font-medium cursor-pointer ${
               rangeMode === '1y'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
+                : 'border-vein bg-bg-raised text-ink-muted hover:border-frame'
             }`}
           >
-            Full Year (365d)
+            Full year
           </button>
         </div>
       </div>
 
       <div ref={scrollContainerRef} className="overflow-x-auto pb-1">
         <div className={rangeMode === '1y' ? 'min-w-[720px]' : 'min-w-[340px]'}>
-          {/* Month labels */}
           <div className="mb-1 flex pl-8">
             {weeks.map((_, col) => {
               const label = monthLabels.find((m) => m.col === col);
               return (
                 <div
                   key={col}
-                  className={`flex-1 text-[8px] font-medium truncate ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  }`}
+                  className="flex-1 text-[11px] font-medium text-ink-subtle truncate"
                 >
                   {label?.label ?? ''}
                 </div>
@@ -200,34 +172,27 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
             })}
           </div>
 
-          {/* Grid: 7 rows × WEEKS columns */}
           <div className="flex gap-0.5">
-            {/* Day labels */}
             <div className="mr-1.5 flex w-6 flex-col gap-0.5 shrink-0">
               {DAY_LABELS.map((d, i) => (
                 <div
                   key={d}
-                  className={`flex h-3 items-center justify-end text-[7px] font-medium ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
-                  } ${i % 2 === 0 ? 'opacity-0' : ''}`}
+                  className={`flex h-3 items-center justify-end text-[9px] text-ink-subtle ${
+                    i % 2 === 0 ? 'opacity-0' : ''
+                  }`}
                 >
                   {d}
                 </div>
               ))}
             </div>
 
-            {/* Columns */}
             {weeks.map((week, col) => (
               <div key={col} className="flex flex-1 flex-col gap-0.5 min-w-[9px]">
                 {week.map((cell) => (
                   <div
                     key={cell.key}
-                    className={`relative h-3 w-full cursor-pointer rounded-[2px] transition-all duration-150 hover:scale-125 hover:z-10 ${getCellColor(
-                      cell,
-                    )} ${
-                      cell.isToday
-                        ? 'ring-1 ring-amber-400 ring-offset-1 ring-offset-surface'
-                        : ''
+                    className={`relative h-3 w-full cursor-pointer ${getCellColor(cell)} ${
+                      cell.isToday ? 'outline outline-2 outline-frame' : ''
                     }`}
                     onMouseEnter={() =>
                       setTooltip({
@@ -243,37 +208,24 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
             ))}
           </div>
 
-          {/* Tooltip */}
           {tooltip && (
-            <div
-              className={`mt-2.5 rounded-lg border px-3 py-2 text-[11px] ${
-                dark
-                  ? 'border-white/10 bg-white/5 text-stone-200'
-                  : 'border-black/10 bg-stone-50 text-stone-700'
-              }`}
-            >
-              <span className="font-bold">{tooltip.key}</span>
+            <div className="mt-3 border border-vein bg-bg-panel px-3 py-2 text-[13px] text-ink">
+              <span className="font-semibold">{tooltip.key}</span>
               {' · '}
               {tooltip.pct === 0
-                ? 'No adhkār recorded'
-                : `${tooltip.cnt} / ${total} adhkār · ${tooltip.pct}% completed`}
+                ? 'No adhkār logged'
+                : `${tooltip.cnt} of ${total} readings`}
             </div>
           )}
 
-          {/* Legend */}
-          <div className="mt-3 flex items-center justify-between text-[10px] text-[var(--app-muted)]">
-            <span>Scroll horizontally to view past months</span>
+          <div className="mt-3 flex items-center justify-between text-[12px] text-ink-subtle">
+            <span>Scroll to inspect earlier months</span>
             <div className="flex items-center gap-1.5">
               <span>Less</span>
-              {[
-                dark ? 'bg-stone-800' : 'bg-stone-100',
-                dark ? 'bg-amber-900/60' : 'bg-amber-100',
-                dark ? 'bg-amber-600/50' : 'bg-amber-300',
-                dark ? 'bg-emerald-700/60' : 'bg-emerald-300',
-                dark ? 'bg-emerald-500' : 'bg-emerald-500',
-              ].map((cls, i) => (
-                <div key={i} className={`h-3 w-3 rounded-[2px] ${cls}`} />
-              ))}
+              <span className="h-3 w-3 bg-vein inline-block" />
+              <span className="h-3 w-3 bg-lapis-tint border border-lapis inline-block" />
+              <span className="h-3 w-3 bg-lapis inline-block" />
+              <span className="h-3 w-3 bg-carnelian inline-block" />
               <span>More</span>
             </div>
           </div>

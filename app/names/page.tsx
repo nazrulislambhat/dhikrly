@@ -3,13 +3,10 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import {
-  BookOpen,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Eye,
   Heart,
   Layers,
   Pause,
@@ -17,9 +14,11 @@ import {
   RotateCcw,
   Search,
   Volume2,
-  X,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
+import { VineDivider } from '@/components/parchinkari/VineDivider';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck, playComplete } from '@/lib/sounds';
 import {
@@ -63,11 +62,14 @@ export default function NamesPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
   useEffect(() => {
-    setMemorized(load<Record<number, boolean>>(NAMES_MEMORIZED_KEY, {}));
-    setFavorites(load<Record<number, boolean>>(NAMES_FAVORITES_KEY, {}));
+    queueMicrotask(() => {
+      setMemorized(load<Record<number, boolean>>(NAMES_MEMORIZED_KEY, {}));
+      setFavorites(load<Record<number, boolean>>(NAMES_FAVORITES_KEY, {}));
+    });
   }, []);
 
   const toggleMemorized = (num: number, e?: React.MouseEvent) => {
@@ -201,24 +203,24 @@ export default function NamesPage() {
   const memorizedCount = Object.values(memorized).filter(Boolean).length;
   const progressPct = Math.round((memorizedCount / 99) * 100);
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-xs`;
+  const cardClass = 'pk-frame';
 
   return (
     <AppShell active="names" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
           <div>
-            <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-              <Heart className="h-3.5 w-3.5 text-[#DDB771]" />
-              <span>THE 99 BEAUTIFUL NAMES · أَسْمَاءُ اللَّهِ الحُسْنَى</span>
+            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              <InlayFlower tone="carnelian" size={14} />
+              <span>The 99 Beautiful Names · أَسْمَاءُ اللَّهِ الحُسْنَى</span>
             </div>
-            <h1 className="scroll-reveal scroll-delay-1 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Asmā' Allāh al-Ḥusnā
+            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
+              Asmā&apos; Allāh al-Ḥusnā
             </h1>
-            <p className="scroll-reveal scroll-delay-2 mt-1 text-sm text-[var(--app-muted)] max-w-2xl">
-              Immerse your heart in the attributes of the Divine. Explore spiritual reflections,
-              listen to harmonic pronunciations, and track your Hifdh memorization of all 99 Names.
+            <p className="mt-1 text-sm text-ink-2 max-w-2xl">
+              Immerse your heart in the attributes of the Divine. Explore reflections, listen to pronunciation,
+              and track your memorization of all 99 Names.
             </p>
           </div>
 
@@ -232,11 +234,7 @@ export default function NamesPage() {
                   playNameAudio(DIVINE_NAMES[0], true);
                 }
               }}
-              className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold shadow-xs transition-all ${
-                isContinuousTour
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                  : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200'
-              }`}
+              className={`pk-btn ${isContinuousTour ? 'pk-btn--primary' : 'pk-btn--outline'}`}
             >
               {isContinuousTour ? (
                 <>
@@ -254,28 +252,28 @@ export default function NamesPage() {
             <button
               type="button"
               onClick={() => setViewMode(viewMode === 'grid' ? 'flashcard' : 'grid')}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3.5 py-2.5 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-emerald-500/10 transition-colors"
+              className="pk-btn pk-btn--outline"
             >
-              <Layers className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              <Layers className="h-4 w-4 text-lapis" />
               <span>{viewMode === 'grid' ? 'Flashcard Mode' : 'Grid View'}</span>
             </button>
           </div>
         </header>
 
         {/* ── MEMORIZATION PROGRESS CARD ── */}
-        <section className={`${cardClass} mb-8 p-6`}>
+        <section className={`${cardClass} mb-6 p-6`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+                <h2 className="font-display text-lg font-semibold text-ink">
                   Hifdh Memorization Tracker
                 </h2>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
+                <span className="pk-badge pk-badge--malachite">
                   {memorizedCount} of 99 ({progressPct}%)
                 </span>
               </div>
-              <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                “To Allah belong ninety-nine names; whoever memorizes/preserves them will enter Paradise.” (Sahih al-Bukhari 2736)
+              <p className="text-xs text-ink-2 mt-0.5">
+                “To Allah belong ninety-nine names; whoever preserves them will enter Paradise.” (Sahih al-Bukhari 2736)
               </p>
             </div>
 
@@ -285,16 +283,16 @@ export default function NamesPage() {
                 setMemorized({});
                 save(NAMES_MEMORIZED_KEY, {});
               }}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-bold text-stone-500 hover:text-stone-900 transition-colors self-start sm:self-auto"
+              className="pk-btn pk-btn--outline self-start sm:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Hifdh</span>
             </button>
           </div>
 
-          <div className="h-2.5 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
+          <div className="h-2 w-full bg-bg-sunken border border-line overflow-hidden">
             <div
-              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+              className="h-full bg-malachite transition-all duration-300"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -303,13 +301,13 @@ export default function NamesPage() {
         {/* ── SEARCH & ATTRIBUTE CATEGORIES ── */}
         <div className="mb-6 flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by number, Arabic, transliteration, or meaning (e.g. Ar-Rahman, 1, King)..."
-              className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-2.5 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+              className="pk-field__input w-full pl-10 pr-4 text-xs text-ink"
             />
           </div>
 
@@ -321,10 +319,10 @@ export default function NamesPage() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                    className={`min-h-11 border px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                       selectedCategory === cat
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'border border-[var(--app-line)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'border-carnelian bg-carnelian text-bg-raised'
+                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
                     {cat}
@@ -342,60 +340,62 @@ export default function NamesPage() {
               <div className="w-full max-w-md">
                 <div
                   onClick={() => setIsFlipped(!isFlipped)}
-                  className={`cursor-pointer min-h-[22rem] rounded-3xl border border-[var(--app-line)] p-8 text-center flex flex-col items-center justify-between shadow-lg transition-all duration-300 ${
-                    dark ? 'bg-[#152521]' : 'bg-white'
-                  }`}
+                  className="cursor-pointer min-h-[22rem] pk-frame pk-frame--raised p-8 text-center flex flex-col items-center justify-between transition-colors"
                 >
-                  <div className="w-full flex items-center justify-between text-xs text-[var(--app-muted)]">
-                    <span className="font-bold">
+                  <div className="w-full flex items-center justify-between text-xs text-ink-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em]">
                       Name #{filteredNames[flashcardIndex].number} of 99
                     </span>
-                    <span className="rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 text-emerald-800 dark:text-emerald-300 font-extrabold">
+                    <span className="pk-badge pk-badge--lapis">
                       {filteredNames[flashcardIndex].category}
                     </span>
                   </div>
 
                   {!isFlipped ? (
                     <div className="my-auto space-y-4">
+                      <div className="flex justify-center">
+                        <VineDivider variant="card" />
+                      </div>
                       <p
-                        className="font-arabic text-5xl sm:text-6xl font-bold text-emerald-700 dark:text-emerald-300"
+                        className="font-arabic text-5xl sm:text-6xl text-lapis"
                         dir="rtl"
                         lang="ar"
                       >
                         {filteredNames[flashcardIndex].nameAr}
                       </p>
-                      <h3 className="text-xl font-extrabold text-[var(--app-ink)]">
+                      <h3 className="font-display text-2xl font-semibold text-ink">
                         {filteredNames[flashcardIndex].transliteration}
                       </h3>
-                      <p className="text-xs text-[var(--app-muted)] italic">
-                        Tap anywhere on card to reveal meaning & contemplation
+                      <p className="text-xs text-ink-3 italic">
+                        Tap anywhere on card to reveal meaning &amp; contemplation
                       </p>
                     </div>
                   ) : (
                     <div className="my-auto space-y-3">
-                      <h4 className="text-xl font-extrabold text-[var(--app-ink)]">
+                      <h4 className="font-display text-2xl font-semibold text-ink">
                         “{filteredNames[flashcardIndex].meaning}”
                       </h4>
-                      <p className="text-xs text-[var(--app-muted)] leading-relaxed">
+                      <p className="text-xs text-ink-2 leading-relaxed">
                         {filteredNames[flashcardIndex].explanation}
                       </p>
-                      <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3 text-xs text-left">
-                        <strong className="block text-emerald-800 dark:text-emerald-300 font-bold mb-1">
-                          Tadabbur (Reflection):
+                      <div className="border border-line bg-bg-sunken p-3 text-xs text-left">
+                        <strong className="block font-mono text-[10px] uppercase tracking-[0.12em] text-lapis mb-1">
+                          Tadabbur (Reflection)
                         </strong>
-                        <span>{filteredNames[flashcardIndex].reflection}</span>
+                        <span className="text-ink-2">{filteredNames[flashcardIndex].reflection}</span>
                       </div>
                     </div>
                   )}
 
-                  <div className="w-full flex items-center justify-between pt-4 border-t border-[var(--app-line)]">
+                  <div className="w-full flex items-center justify-between pt-4 border-t border-line">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         playNameAudio(filteredNames[flashcardIndex]);
                       }}
-                      className="p-2 rounded-xl border border-[var(--app-line)] text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10"
+                      className="min-h-11 min-w-11 grid place-items-center border border-line bg-bg-sunken text-lapis hover:border-line-strong cursor-pointer"
+                      aria-label="Listen"
                     >
                       <Volume2 className="h-5 w-5" />
                     </button>
@@ -405,16 +405,16 @@ export default function NamesPage() {
                       onClick={(e) =>
                         toggleMemorized(filteredNames[flashcardIndex].number, e)
                       }
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
+                      className={`pk-btn ${
                         memorized[filteredNames[flashcardIndex].number]
-                          ? 'bg-emerald-600 text-white'
-                          : 'border border-[var(--app-line)] text-[var(--app-muted)]'
+                          ? 'border-malachite bg-malachite text-bg-raised'
+                          : 'pk-btn--outline'
                       }`}
                     >
                       <Check className="h-4 w-4" />
                       <span>
                         {memorized[filteredNames[flashcardIndex].number]
-                          ? 'Memorized ✓'
+                          ? 'Memorized'
                           : 'Mark Memorized'}
                       </span>
                     </button>
@@ -431,13 +431,13 @@ export default function NamesPage() {
                         prev > 0 ? prev - 1 : filteredNames.length - 1,
                       );
                     }}
-                    className="inline-flex items-center gap-1 rounded-2xl border border-[var(--app-line)] px-4 py-2 text-xs font-bold text-[var(--app-ink)]"
+                    className="pk-btn pk-btn--outline"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     <span>Previous</span>
                   </button>
 
-                  <span className="text-xs font-bold text-[var(--app-muted)]">
+                  <span className="font-mono text-xs text-ink-2">
                     {flashcardIndex + 1} / {filteredNames.length}
                   </span>
 
@@ -449,7 +449,7 @@ export default function NamesPage() {
                         prev < filteredNames.length - 1 ? prev + 1 : 0,
                       );
                     }}
-                    className="inline-flex items-center gap-1 rounded-2xl border border-[var(--app-line)] px-4 py-2 text-xs font-bold text-[var(--app-ink)]"
+                    className="pk-btn pk-btn--outline"
                   >
                     <span>Next</span>
                     <ChevronRight className="h-4 w-4" />
@@ -457,7 +457,7 @@ export default function NamesPage() {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[var(--app-muted)]">No divine names found.</p>
+              <p className="text-xs text-ink-2">No divine names found.</p>
             )}
           </div>
         )}
@@ -474,12 +474,12 @@ export default function NamesPage() {
                 <div
                   key={item.number}
                   onClick={() => setSelectedName(item)}
-                  className={`${cardClass} p-5 cursor-pointer transition-all hover:scale-[1.01] hover:border-emerald-500/40 ${
-                    isMemorized ? 'border-emerald-500/30 bg-emerald-500/5' : ''
+                  className={`${cardClass} p-5 cursor-pointer transition-colors hover:border-line-strong ${
+                    isMemorized ? 'border-malachite bg-bg-sunken' : ''
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-black/5 dark:bg-white/5 text-[11px] font-extrabold text-[var(--app-ink)]">
+                    <span className="flex h-7 w-7 items-center justify-center border border-line bg-bg-sunken font-mono text-[11px] font-medium text-ink">
                       {item.number}
                     </span>
 
@@ -487,12 +487,12 @@ export default function NamesPage() {
                       <button
                         type="button"
                         onClick={(e) => toggleFavorite(item.number, e)}
-                        className="p-1 text-stone-400 hover:text-red-500"
+                        className="min-h-9 min-w-9 grid place-items-center text-ink-3 hover:text-carnelian cursor-pointer"
                         title="Favorite"
                       >
                         <Heart
                           className={`h-4 w-4 ${
-                            isFav ? 'text-red-500 fill-red-500' : ''
+                            isFav ? 'text-carnelian fill-carnelian' : ''
                           }`}
                         />
                       </button>
@@ -500,10 +500,10 @@ export default function NamesPage() {
                       <button
                         type="button"
                         onClick={(e) => toggleMemorized(item.number, e)}
-                        className={`p-1 transition-colors ${
+                        className={`min-h-9 min-w-9 grid place-items-center transition-colors cursor-pointer ${
                           isMemorized
-                            ? 'text-emerald-600'
-                            : 'text-stone-300 dark:text-stone-700 hover:text-emerald-500'
+                            ? 'text-malachite'
+                            : 'text-ink-3 hover:text-malachite'
                         }`}
                         title={isMemorized ? 'Memorized' : 'Mark as memorized'}
                       >
@@ -514,22 +514,22 @@ export default function NamesPage() {
 
                   <div className="my-3 text-center">
                     <p
-                      className="font-arabic text-3xl font-extrabold text-emerald-800 dark:text-emerald-300"
+                      className="font-arabic text-3xl text-lapis"
                       dir="rtl"
                       lang="ar"
                     >
                       {item.nameAr}
                     </p>
-                    <h3 className="mt-1 text-sm font-extrabold text-[var(--app-ink)]">
+                    <h3 className="mt-1 font-display text-lg font-semibold text-ink">
                       {item.transliteration}
                     </h3>
-                    <p className="text-xs text-[var(--app-muted)] font-medium">
+                    <p className="font-display italic text-sm text-ink-2">
                       “{item.meaning}”
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[var(--app-line)] flex items-center justify-between text-xs">
-                    <span className="rounded-md bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[10px] font-bold text-[var(--app-muted)]">
+                  <div className="pt-3 border-t border-line flex items-center justify-between text-xs">
+                    <span className="pk-badge">
                       {item.category}
                     </span>
 
@@ -543,10 +543,10 @@ export default function NamesPage() {
                           playNameAudio(item);
                         }
                       }}
-                      className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`inline-flex min-h-9 items-center gap-1 px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                         isThisPlaying
-                          ? 'bg-emerald-600 text-white'
-                          : 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10'
+                          ? 'border-lapis bg-lapis text-bg-raised'
+                          : 'border-line bg-bg-sunken text-lapis hover:border-line-strong'
                       }`}
                     >
                       <Volume2 className="h-3.5 w-3.5" />
@@ -561,79 +561,83 @@ export default function NamesPage() {
 
         {/* ── DETAILS & CONTEMPLATION (TADABBUR) MODAL ── */}
         {selectedName && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
             <div className="fixed inset-0" onClick={() => setSelectedName(null)} />
-            <div className="relative z-10 w-full max-w-lg rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-2xl">
-              <div className="flex items-center justify-between pb-3 border-b border-[var(--app-line)]">
-                <span className="text-xs font-bold text-[var(--app-muted)]">
+            <div className="relative z-10 w-full max-w-lg pk-frame pk-frame--raised shadow-overlay p-6">
+              <div className="flex items-center justify-between pb-3 border-b border-line">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                   Name #{selectedName.number} of 99 · {selectedName.category}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedName(null)}
-                  className="p-1 rounded-full text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+                  className="min-h-11 min-w-11 grid place-items-center text-ink-3 hover:text-ink cursor-pointer"
+                  aria-label="Close"
                 >
-                  <X className="h-5 w-5" />
+                  <CloseOutlineIcon className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="my-5 text-center">
+                <div className="flex justify-center mb-3">
+                  <VineDivider variant="card" />
+                </div>
                 <p
-                  className="font-arabic text-5xl font-extrabold text-emerald-700 dark:text-emerald-300 mb-2"
+                  className="font-arabic text-5xl text-lapis mb-2"
                   dir="rtl"
                   lang="ar"
                 >
                   {selectedName.nameAr}
                 </p>
-                <h3 className="text-2xl font-extrabold text-[var(--app-ink)]">
+                <h3 className="font-display text-2xl font-semibold text-ink">
                   {selectedName.transliteration}
                 </h3>
-                <p className="text-sm font-semibold text-emerald-800 dark:text-emerald-200 mt-1">
+                <p className="font-display italic text-base text-ink-2 mt-1">
                   “{selectedName.meaning}”
                 </p>
               </div>
 
               <div className="space-y-3 text-xs leading-relaxed">
-                <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4">
-                  <strong className="block text-[var(--app-ink)] font-bold mb-1">
-                    Divine Meaning & Explanation:
+                <div className="border border-line bg-bg-sunken p-4">
+                  <strong className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 mb-1">
+                    Meaning &amp; Explanation
                   </strong>
-                  <p className="text-[var(--app-muted)]">{selectedName.explanation}</p>
+                  <p className="text-ink-2">{selectedName.explanation}</p>
                 </div>
 
-                <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-4">
-                  <strong className="block text-emerald-800 dark:text-emerald-300 font-bold mb-1">
-                    Spiritual Contemplation & Living by this Name:
+                <div className="border border-line bg-bg-sunken p-4">
+                  <strong className="block font-mono text-[10px] uppercase tracking-[0.12em] text-lapis mb-1">
+                    Contemplation &amp; Reflection
                   </strong>
-                  <p className="text-[var(--app-muted)]">{selectedName.reflection}</p>
-                  <span className="block mt-2 font-bold text-[11px] opacity-80">
-                    📖 Qur'anic Occurrence: {selectedName.quranicReference}
+                  <p className="text-ink-2">{selectedName.reflection}</p>
+                  <span className="block mt-2 font-mono text-[10px] text-ink-3">
+                    Qur&apos;anic Occurrence: {selectedName.quranicReference}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-5 pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
+              <div className="mt-5 pt-4 border-t border-line flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => playNameAudio(selectedName)}
-                  className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950"
+                  className="pk-btn pk-btn--primary"
                 >
                   <Volume2 className="h-4 w-4" />
-                  <span>Pronounce & Listen</span>
+                  <span>Pronounce &amp; Listen</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleMemorized(selectedName.number)}
-                  className={`inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-bold ${
+                  className={`pk-btn ${
                     memorized[selectedName.number]
-                      ? 'bg-emerald-600 text-white'
-                      : 'border border-[var(--app-line)] text-[var(--app-ink)]'
+                      ? 'border-malachite bg-malachite text-bg-raised'
+                      : 'pk-btn--outline'
                   }`}
                 >
                   <Check className="h-4 w-4" />
                   <span>
-                    {memorized[selectedName.number] ? 'Memorized ✓' : 'Mark Memorized'}
+                    {memorized[selectedName.number] ? 'Memorized' : 'Mark Memorized'}
                   </span>
                 </button>
               </div>

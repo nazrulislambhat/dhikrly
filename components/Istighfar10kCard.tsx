@@ -2,17 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Heart,
-  RotateCcw,
-  BookOpen,
-  ChevronDown,
-  ChevronUp,
-  Undo2,
-  Maximize2,
-  CheckCircle2,
-  CloudCheck,
-  Lock,
-} from 'lucide-react';
+  CheckOutlineIcon,
+  CloseOutlineIcon,
+} from '@/components/parchinkari/Icons';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { VineDivider } from '@/components/parchinkari/VineDivider';
 import {
   DEFAULT_ISTIGHFAR_10K_STATE,
   ISTIGHFAR_FORMULAS,
@@ -151,55 +145,56 @@ export default function Istighfar10kCard({
         id="istighfar-10k"
         data-testid="istighfar-10k-card"
         aria-label="10,000 Istighfār Sanctuary & Virtues"
-        className={`rounded-3xl border border-primary/20 bg-gradient-to-br ${
-          dark
-            ? 'dark from-[#073B3A]/60 via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-xl'
-            : 'from-white via-[#f4faf6] to-[#edf7f2] text-stone-900 shadow-md'
-        } p-5 sm:p-7 space-y-5 transition-all ${className}`}
+        className={`pk-frame pk-frame--raised space-y-5 bg-bg-raised p-5 text-ink sm:p-7 ${
+          dark ? 'dark' : ''
+        } ${className}`}
       >
-        {/* Card Header & Milestone Capsule */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/15 text-primary shrink-0 shadow-xs">
-              <Heart className="h-5 w-5 fill-primary/20" aria-hidden="true" />
-            </span>
+        {/* Card Header & Milestone Meta */}
+        <div className="flex flex-col justify-between gap-4 border-b border-line pb-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <InlayFlower
+              size={28}
+              stroke="var(--lapis)"
+              center="var(--jasper)"
+              className="mt-1 shrink-0"
+            />
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase text-primary">
-                  10,000 Goal
-                </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="pk-badge pk-badge--lapis">10,000 Goal</span>
                 {currentMilestone && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/15 px-2.5 py-0.5 text-[10px] font-bold text-ink">
-                    <CheckCircle2 className="h-3 w-3 text-[#08A045]" />
-                    <span>{currentMilestone.title}</span>
+                  <span className="pk-badge pk-badge--malachite">
+                    {currentMilestone.title}
                   </span>
                 )}
                 {state.completedRounds > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/15 px-2 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-300">
-                    🏆 {state.completedRounds}× Completed
+                  <span className="pk-badge pk-badge--carnelian">
+                    {state.completedRounds}× Completed
                   </span>
                 )}
               </div>
-              <h2 className="text-lg sm:text-xl font-extrabold tracking-tight mt-1 text-ink">
+              <h2 className="mt-1.5 font-display text-xl font-medium tracking-tight text-ink sm:text-2xl">
                 10,000 Istighfār Sanctuary
               </h2>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-auto">
             <button
               type="button"
               data-testid="start-hardened-lock-btn"
               onClick={() => {
-                if (lockStatus.isLocked || lockStatus.reason === 'completed' || lockStatus.reason === 'timeout') {
+                if (
+                  lockStatus.isLocked ||
+                  lockStatus.reason === 'completed' ||
+                  lockStatus.reason === 'timeout'
+                ) {
                   setModalOpen(true);
                 } else {
                   setWarningModalOpen(true);
                 }
               }}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+              className="pk-btn pk-btn--primary min-h-[44px] px-3.5 text-xs whitespace-nowrap"
             >
-              <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
               <span>
                 {lockStatus.isLocked
                   ? 'Resume 2h Lock'
@@ -212,9 +207,8 @@ export default function Istighfar10kCard({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary-light px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition-all cursor-pointer shadow-xs whitespace-nowrap"
+              className="pk-btn min-h-[44px] px-3.5 text-xs whitespace-nowrap"
             >
-              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Full Focus Mode</span>
             </button>
           </div>
@@ -225,45 +219,38 @@ export default function Istighfar10kCard({
           <div
             data-testid="card-hardened-lock-active-alert"
             onClick={() => setModalOpen(true)}
-            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
+            className="flex cursor-pointer items-center justify-between gap-3 border border-carnelian bg-bg p-3.5 text-xs transition-colors hover:border-line-strong"
           >
-            <div className="flex items-center gap-2.5 font-bold">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
-                <Lock className="h-4 w-4 text-[#DDB771]" />
-              </span>
-              <div>
-                <p className="font-extrabold text-sm text-[#DDB771]">
-                  2-Hour Hardened Lock Session Active
-                </p>
-                <p className="text-[11px] text-emerald-100/90 font-medium">
-                  Lock lifts on 10,000 completions or 2-hour timeout. Tap to open full screen.
-                </p>
-              </div>
+            <div>
+              <p className="font-medium text-carnelian">
+                2-Hour Hardened Lock Session Active
+              </p>
+              <p className="mt-0.5 text-[11px] text-ink-3">
+                Lock lifts on 10,000 completions or 2-hour timeout. Tap to open full screen.
+              </p>
             </div>
-            <span className="font-extrabold text-white underline text-xs ml-2 shrink-0">
-              Return to Sanctuary →
+            <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-lapis underline">
+              Return to Sanctuary
             </span>
           </div>
         )}
 
         {/* Milestone Celebration Message if recently crossed */}
         {recentMilestone && (
-          <div className="rounded-2xl border border-[#DDB771]/40 bg-[#DDB771]/15 p-3.5 flex items-center justify-between text-xs">
+          <div className="flex items-center justify-between gap-3 border border-malachite/50 bg-malachite-wash p-3.5 text-xs">
             <div className="flex items-center gap-2.5">
-              <span className="grid h-7 w-7 place-items-center rounded-xl bg-white/40 dark:bg-[#073B3A] text-ink dark:text-[#E8C88B] font-bold">
-                ✓
-              </span>
+              <CheckOutlineIcon className="h-4 w-4 shrink-0 text-malachite" aria-hidden="true" />
               <div>
-                <p className="font-bold text-ink">
+                <p className="font-medium text-ink">
                   {recentMilestone.title} ({recentMilestone.count.toLocaleString()} completed)
                 </p>
-                <p className="text-[11px] text-muted">{recentMilestone.reflection}</p>
+                <p className="text-[11px] text-ink-3">{recentMilestone.reflection}</p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setRecentMilestone(null)}
-              className="text-[11px] text-muted hover:text-ink font-semibold ml-2 cursor-pointer"
+              className="min-h-[36px] shrink-0 px-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 hover:text-ink"
             >
               Dismiss
             </button>
@@ -272,148 +259,119 @@ export default function Istighfar10kCard({
 
         {/* Live Progress Bar & Stats */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-bold">
-            <span className="text-muted">
-              Current Devotion Progress:
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              Current Devotion Progress
             </span>
-            <span suppressHydrationWarning className="font-mono text-sm text-primary font-black tabular-nums">
+            <span suppressHydrationWarning className="font-mono text-sm font-medium tabular-nums text-lapis">
               {state.count.toLocaleString()} / {state.target.toLocaleString()}{' '}
-              <span className="text-xs text-muted font-normal">({pct}%)</span>
+              <span className="text-xs font-normal text-ink-3">({pct}%)</span>
             </span>
           </div>
 
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+          <div className="relative h-1.5 w-full overflow-hidden border border-line bg-bg-sunken">
             <div
               suppressHydrationWarning
-              className="h-full rounded-full bg-gradient-to-r from-primary to-[#08A045] transition-all duration-500 ease-out"
+              className={`h-full transition-all duration-500 ease-out ${
+                pct === 100 ? 'bg-malachite' : 'bg-lapis'
+              }`}
               style={{ width: `${pct}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-mono text-muted pt-0.5">
+          <div className="flex items-center justify-between pt-0.5 font-mono text-[10px] text-ink-3">
             <span>0</span>
             <span>2.5k</span>
             <span>5k (Halfway)</span>
             <span>7.5k</span>
-            <span className={pct === 100 ? 'text-[#08A045] font-bold' : ''}>10,000 Done</span>
+            <span className={pct === 100 ? 'font-medium text-malachite' : ''}>10,000 Done</span>
           </div>
         </div>
 
         {/* Active Formula Vocalized Display */}
-        <div className="rounded-2xl border border-border/80 bg-surface/90 p-4 sm:p-5 space-y-2 text-center">
+        <div className="border border-line bg-bg p-5 text-center sm:p-6">
+          <VineDivider variant="card" className="mb-4" />
           <p
-            className="font-arabic text-2xl sm:text-3xl font-bold text-ink leading-relaxed select-text"
+            className="font-arabic text-2xl leading-[2.1] text-ink select-text sm:text-3xl"
             dir="rtl"
             lang="ar"
             translate="no"
           >
             {activeFormula.ar}
           </p>
-          <p className="text-xs italic text-muted font-medium">
+          <p className="mt-3 text-xs italic text-ink-3">
             “{activeFormula.transliteration}”
           </p>
-          <p className="text-xs text-muted max-w-lg mx-auto">
+          <p className="mx-auto mt-2 max-w-lg font-display text-base italic text-ink-2">
             {activeFormula.en}
           </p>
+          <VineDivider variant="card" className="mt-4" />
         </div>
 
-        {/* ── 10,000 Celestial Istighfār Portal Tap Disc ── */}
-        <div className="my-3 flex flex-col items-center justify-center space-y-3">
-          <div className="relative flex h-56 w-56 sm:h-64 sm:w-64 select-none items-center justify-center touch-manipulation">
-            {/* SVG Circular 10,000 Devotion Progress Perimeter with 10 Milestone Illuminations */}
-            <svg
-              className="absolute inset-0 h-full w-full pointer-events-none select-none overflow-visible"
-              viewBox="0 0 200 200"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="card-istighfar-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#08A045" />
-                  <stop offset="60%" stopColor="#0B6E4F" />
-                  <stop offset="100%" stopColor="#DDB771" />
-                </linearGradient>
-              </defs>
-
-              {/* Background Orbit Ring */}
-              <circle
-                cx="100"
-                cy="100"
-                r="82"
-                fill="none"
-                stroke="currentColor"
-                className="text-stone-300/40 dark:text-stone-800"
-                strokeWidth="3.5"
-              />
-
-              {/* Active 10,000 Progress Arc */}
-              <circle
-                cx="100"
-                cy="100"
-                r="82"
-                fill="none"
-                stroke="url(#card-istighfar-ring-gradient)"
-                strokeWidth="4.5"
-                strokeLinecap="round"
-                className="transition-all duration-300 -rotate-90 origin-center"
-                style={{
-                  strokeDasharray: '515.22',
-                  strokeDashoffset: `${515.22 - (515.22 * pct) / 100}`,
-                }}
-              />
-
-              {/* 10 Sacred Milestone Pips (1k, 2k, 3k ... 10k) */}
-              {milestonePips.map((pip) => (
-                <circle
-                  key={pip.mark}
-                  cx={pip.x}
-                  cy={pip.y}
-                  r={pip.isReached ? 4 : 2.5}
-                  className={`transition-all duration-300 ${
-                    pip.isReached
-                      ? 'fill-[#DDB771] stroke-white dark:stroke-stone-900 stroke-[1.5px]'
-                      : 'fill-stone-300/60 dark:fill-stone-700/60'
-                  }`}
-                />
-              ))}
-            </svg>
-
-            {/* Inner Tactile Tap Button */}
+        {/* 10,000 Tap Centerpiece */}
+        <div className="my-2 flex flex-col items-center justify-center space-y-4">
+          <div className="relative flex flex-col items-center justify-center">
             <button
               type="button"
               data-testid="card-istighfar-tasbeeh-btn"
               onClick={() => handleIncrement(step)}
               aria-label={`Tap button to seek forgiveness: ${state.count} of ${state.target}`}
-              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
+              className="pk-frame group relative flex min-h-[168px] min-w-[220px] select-none flex-col items-center justify-center border border-line-strong bg-bg px-6 py-5 text-ink transition-colors hover:border-lapis active:bg-bg-sunken touch-manipulation sm:min-w-[260px]"
             >
-              <span className="font-arabic text-xs sm:text-sm font-bold text-[#DDB771] drop-shadow-xs tracking-wide">
+              <span
+                className="font-arabic text-base text-lapis"
+                dir="rtl"
+                lang="ar"
+                translate="no"
+              >
                 أَسْتَغْفِرُ اللَّهَ
               </span>
-              <span suppressHydrationWarning className="font-mono text-3xl sm:text-4xl font-black tracking-tight tabular-nums drop-shadow-md my-0.5">
+              <span
+                suppressHydrationWarning
+                className="my-1 font-display text-4xl font-medium tracking-tight tabular-nums text-ink sm:text-5xl"
+              >
                 {state.count.toLocaleString()}
               </span>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-100/90">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                 of {state.target.toLocaleString()}
               </span>
-              <span className="mt-1 rounded-full border border-[#DDB771]/40 bg-[#DDB771]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-white tracking-wider uppercase shadow-xs">
+              <span className="mt-2.5 border border-lapis bg-lapis-wash px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
                 +{step} Tap
               </span>
             </button>
+
+            {/* 10 Milestone Markers row */}
+            <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
+              {milestonePips.map((pip) => (
+                <span
+                  key={pip.mark}
+                  title={`${pip.mark.toLocaleString()}`}
+                  className={`h-2 w-2 rounded-full transition-colors ${
+                    pip.isReached
+                      ? 'bg-carnelian'
+                      : 'border border-line-strong bg-bg'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
           {/* Tap Step Multiplier Selector */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-muted">Tap Step:</span>
-            <div className="inline-flex rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 p-1 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              Tap Step
+            </span>
+            <div className="inline-flex border border-line bg-bg">
               {[1, 10, 33, 100].map((s) => (
                 <button
                   key={s}
                   type="button"
                   data-testid={`istighfar-step-${s}`}
                   onClick={() => setStep(s)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[40px] border-r border-line px-3 font-mono text-xs last:border-r-0 transition-colors ${
                     step === s
-                      ? 'bg-[#0B6E4F] text-white shadow-xs font-black'
-                      : 'text-muted dark:text-[#A7D1C0] hover:text-ink dark:hover:text-[#F2F8EE]'
+                      ? 'bg-lapis text-on-accent'
+                      : 'text-ink-2 hover:bg-bg-sunken hover:text-ink'
                   }`}
                 >
                   +{s}
@@ -423,7 +381,7 @@ export default function Istighfar10kCard({
           </div>
         </div>
 
-        {/* Formula Selection Chips */}
+        {/* Formula Selection Tabs */}
         <div className="flex flex-wrap gap-1.5">
           {ISTIGHFAR_FORMULAS.map((formula) => {
             const isSelected = formula.id === state.selectedFormulaId;
@@ -433,10 +391,10 @@ export default function Istighfar10kCard({
                 type="button"
                 onClick={() => setIstighfar10kFormula(formula.id)}
                 aria-pressed={isSelected}
-                className={`tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] border px-3 text-xs font-medium transition-colors ${
                   isSelected
-                    ? 'border-primary bg-primary text-primary-fg shadow-xs'
-                    : 'border-border bg-canvas text-ink hover:border-primary/40'
+                    ? 'border-carnelian bg-carnelian-wash text-carnelian'
+                    : 'border-line bg-bg text-ink-2 hover:border-line-strong hover:text-ink'
                 }`}
               >
                 <span>{formula.name}</span>
@@ -447,8 +405,8 @@ export default function Istighfar10kCard({
 
         {/* Quick Increment Controls (Touch targets >= 44px) */}
         <div className="space-y-2">
-          <span className="text-[11px] font-semibold text-muted block">
-            Quick Invocations:
+          <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            Quick Invocations
           </span>
           <div className="grid grid-cols-5 gap-2">
             {[1, 10, 33, 100, 1000].map((delta) => (
@@ -458,7 +416,7 @@ export default function Istighfar10kCard({
                 data-testid={`card-istighfar-add-${delta}`}
                 onClick={() => handleIncrement(delta)}
                 style={{ minHeight: '44px' }}
-                className="tap-bounce inline-flex h-11 min-h-[44px] items-center justify-center rounded-xl border border-border dark:border-[#0B6E4F]/20 bg-surface dark:bg-[#073B3A]/60 text-xs font-extrabold text-ink dark:text-[#F2F8EE] hover:border-[#0B6E4F] hover:bg-[#0B6E4F]/10 hover:text-[#0B6E4F] dark:hover:bg-[#0B4E4D] dark:hover:border-[#0B6E4F]/40 transition-all cursor-pointer shadow-xs active:scale-95"
+                className="pk-btn min-h-[44px] font-mono text-xs"
               >
                 +{delta}
               </button>
@@ -467,17 +425,16 @@ export default function Istighfar10kCard({
         </div>
 
         {/* Action Row: Undo & Reset & Supabase Sync status */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-border/70">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col justify-between gap-3 border-t border-line pt-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               data-testid="card-istighfar-undo"
               onClick={handleUndo}
               disabled={state.history.length === 0}
               style={{ minHeight: '44px' }}
-              className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-xl border border-border bg-canvas px-3.5 text-xs font-semibold text-ink hover:border-primary/40 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer"
+              className="pk-btn min-h-[44px] px-3.5 text-xs disabled:pointer-events-none disabled:opacity-40"
             >
-              <Undo2 className="h-4 w-4" aria-hidden="true" />
               <span suppressHydrationWarning>
                 Undo ({state.history[state.history.length - 1] ? `-${state.history[state.history.length - 1]}` : 'None'})
               </span>
@@ -486,35 +443,33 @@ export default function Istighfar10kCard({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] hover:bg-[#FF3A20]/10 transition cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center border border-line bg-bg px-3.5 text-xs font-medium text-carnelian transition-colors hover:border-carnelian"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Reset</span>
+              Reset
             </button>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted">
-            <CloudCheck className="h-3.5 w-3.5 text-primary" />
+          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
+            <span className="h-1.5 w-1.5 rounded-full bg-malachite" aria-hidden="true" />
             <span suppressHydrationWarning>
-              {user ? 'Synced with Supabase Account' : 'Saved Locally (Offline First)'}
+              {user ? 'Synced with Account' : 'Saved Locally'}
             </span>
           </div>
         </div>
 
         {/* Expandable Virtues & Divine Promises Drawer */}
-        <div className="border-t border-border/70 pt-4">
+        <div className="border-t border-line pt-4">
           <button
             type="button"
             data-testid="toggle-istighfar-virtues"
             onClick={() => setShowVirtues((v) => !v)}
             aria-expanded={showVirtues}
-            className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-border bg-canvas px-4 text-xs font-bold text-ink hover:border-primary/40 transition-colors cursor-pointer"
+            className="flex min-h-[44px] w-full items-center justify-between border border-line bg-bg px-4 text-xs font-medium text-ink transition-colors hover:border-line-strong"
           >
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
-              <span>Virtues &amp; Prophetic Promises of Istighfār ({ISTIGHFAR_VIRTUES.length})</span>
-            </div>
-            {showVirtues ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            <span>Virtues &amp; Prophetic Promises of Istighfār ({ISTIGHFAR_VIRTUES.length})</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+              {showVirtues ? 'Hide' : 'Read'}
+            </span>
           </button>
 
           {showVirtues && (
@@ -522,18 +477,16 @@ export default function Istighfar10kCard({
               {ISTIGHFAR_VIRTUES.map((virtue) => (
                 <article
                   key={virtue.id}
-                  className="rounded-2xl border border-border bg-surface p-4 space-y-2 text-xs"
+                  className="space-y-2.5 border border-line bg-bg p-4 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-extrabold text-primary">{virtue.source}</span>
-                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-mono uppercase text-muted">
-                      {virtue.category}
-                    </span>
+                    <span className="font-medium text-lapis">{virtue.source}</span>
+                    <span className="pk-badge uppercase">{virtue.category}</span>
                   </div>
 
                   {virtue.arabic && (
                     <p
-                      className="font-arabic text-sm sm:text-base text-ink font-semibold leading-relaxed"
+                      className="font-arabic text-base leading-[1.9] text-ink sm:text-lg"
                       dir="rtl"
                       lang="ar"
                       translate="no"
@@ -542,10 +495,10 @@ export default function Istighfar10kCard({
                     </p>
                   )}
 
-                  <p className="text-ink leading-relaxed">{virtue.text}</p>
+                  <p className="leading-relaxed text-ink">{virtue.text}</p>
 
-                  <div className="rounded-xl border border-border/60 bg-canvas p-2.5 text-muted">
-                    <strong className="text-primary font-bold">Divine Benefit: </strong>
+                  <div className="border-t border-line pt-2.5 text-ink-3">
+                    <strong className="font-medium text-ink">Benefit: </strong>
                     {virtue.benefit}
                   </div>
                 </article>

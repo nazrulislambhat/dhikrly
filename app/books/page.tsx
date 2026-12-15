@@ -14,13 +14,14 @@ import {
   GraduationCap,
   Info,
   Layers,
-  Library,
   Search,
   Share2,
   ShoppingCart,
   Store,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { VineDivider } from '@/components/parchinkari/VineDivider';
 import {
   SUNNI_FIQH_BOOKS,
   type FiqhBook,
@@ -95,13 +96,22 @@ export default function FiqhBooksPage() {
 
   // Initialize from storage on client mount
   useEffect(() => {
-    setMounted(true);
     const settings = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-    setDark(settings.dark);
-
     const saved = load<string[]>(SAVED_BOOKS_STORAGE_KEY, []);
-    setSavedBookIds(Array.isArray(saved) ? saved : []);
+    document.documentElement.classList.toggle('dark', settings.dark);
+    document.documentElement.dataset.theme = settings.dark ? 'onyx' : 'marble';
+    queueMicrotask(() => {
+      setMounted(true);
+      setDark(settings.dark);
+      setSavedBookIds(Array.isArray(saved) ? saved : []);
+    });
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
+  }, [dark, mounted]);
 
   const toggleSaveBook = (bookId: string) => {
     setSavedBookIds((prev) => {
@@ -154,41 +164,44 @@ export default function FiqhBooksPage() {
     });
   }, [selectedMadhhab, selectedLevel, savedOnly, savedBookIds, searchQuery]);
 
-  const cardClass = 'rounded-3xl border border-border bg-surface p-5 sm:p-7 shadow-xs';
+  const cardClass = 'pk-frame p-5 sm:p-7';
 
   return (
     <div className="min-h-dvh text-ink">
       <AppShell active="books" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
+        <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8 space-y-6">
           {/* Header & Hadith Showcase */}
           <header className={`${cardClass} overflow-hidden relative`}>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                  <Library className="h-3.5 w-3.5" />
-                  <span>TAFAQQUH FID-DĪN · 4 SUNNI MADHHABS</span>
+                <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                  <InlayFlower tone="carnelian" size={14} />
+                  <span>Tafaqquh fid-Dīn · 4 Sunni Madhhabs</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl font-black text-ink tracking-tight">
-                  Sunni Fiqh Library & Books
+                <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight">
+                  Sunni Fiqh Library &amp; Books
                 </h1>
 
-                <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                   Curated classical and contemporary Islamic jurisprudence manuals across the Ḥanafī,
                   Shāfi‘ī, Mālikī, and Ḥanbalī schools of thought. Includes verified English
                   translations, pedagogical study levels, and trusted bookstores.
                 </p>
 
                 {/* Hadith Quote Banner */}
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 mt-2">
-                  <p className="font-arabic text-primary text-base sm:text-lg text-right leading-loose">
+                <div className="border border-line bg-bg-sunken p-4 mt-2 space-y-2">
+                  <div className="flex justify-center">
+                    <VineDivider variant="card" />
+                  </div>
+                  <p className="font-arabic text-lapis text-xl sm:text-2xl text-right leading-loose" dir="rtl" lang="ar">
                     «مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ»
                   </p>
-                  <p className="text-xs text-ink/80 mt-1 italic font-medium">
+                  <p className="font-display italic text-base text-ink">
                     “Whomsoever Allāh intends good for, He grants him deep comprehension of the Deen.”
                   </p>
-                  <span className="text-[10px] text-primary/80 font-bold block mt-0.5">
-                    — Ṣaḥīḥ al-Bukhārī (71) & Ṣaḥīḥ Muslim (1037)
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 block">
+                    — Ṣaḥīḥ al-Bukhārī (71) &amp; Ṣaḥīḥ Muslim (1037)
                   </span>
                 </div>
               </div>
@@ -198,11 +211,7 @@ export default function FiqhBooksPage() {
                 <button
                   type="button"
                   onClick={() => setSavedOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                    savedOnly
-                      ? 'bg-primary text-primary-fg shadow-xs ring-2 ring-primary/40'
-                      : 'border border-border bg-canvas text-ink hover:border-primary/40'
-                  }`}
+                  className={`pk-btn ${savedOnly ? 'pk-btn--primary' : 'pk-btn--outline'}`}
                 >
                   <Bookmark className="h-4 w-4" />
                   <span>
@@ -213,9 +222,9 @@ export default function FiqhBooksPage() {
                 <button
                   type="button"
                   onClick={() => setExpandedRoadmap((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink hover:text-primary transition-all cursor-pointer"
+                  className="pk-btn pk-btn--outline"
                 >
-                  <GraduationCap className="h-4 w-4 text-primary" />
+                  <GraduationCap className="h-4 w-4 text-lapis" />
                   <span>How to Study Sunni Fiqh</span>
                   {expandedRoadmap ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                 </button>
@@ -224,40 +233,40 @@ export default function FiqhBooksPage() {
 
             {/* Expandable How to Study Sunni Fiqh Roadmap */}
             {expandedRoadmap && (
-              <div className="mt-6 pt-6 border-t border-border space-y-4">
-                <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
+              <div className="mt-6 pt-6 border-t border-line space-y-4">
+                <h3 className="font-mono text-[11px] font-medium text-ink uppercase tracking-[0.12em] flex items-center gap-2">
+                  <BookOpen className="h-4 w-4 text-lapis" />
                   <span>The Traditional Four-Stage Sunni Curriculum Roadmap</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 1: Farḍ ‘Ayn</span>
-                    <strong className="text-xs font-bold text-ink block">Personal Essentials</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
+                  <div className="border border-line bg-bg-sunken p-4 space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lapis block">Stage 1: Farḍ ‘Ayn</span>
+                    <strong className="font-display text-sm font-semibold text-ink block">Personal Essentials</strong>
+                    <p className="text-[11px] text-ink-2 leading-relaxed">
                       Begin with a basic worship primer in your chosen Madhhab (e.g. <em>Nūr al-Īḍāḥ</em>, <em>Safīnat an-Najāh</em>, or <em>Ibn ‘Āshir</em>) covering valid purification, prayer, and fasting.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 2: Comprehensive Matn</span>
-                    <strong className="text-xs font-bold text-ink block">Full School Survey</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
+                  <div className="border border-line bg-bg-sunken p-4 space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lapis block">Stage 2: Comprehensive Matn</span>
+                    <strong className="font-display text-sm font-semibold text-ink block">Full School Survey</strong>
+                    <p className="text-[11px] text-ink-2 leading-relaxed">
                       Study an intermediate classical compendium (e.g. <em>Al-Qudūrī</em>, <em>Abū Shujā‘</em>, <em>Al-Risālah</em>, or <em>Zād al-Mustaqni‘</em>) introducing financial, marital, and judicial law.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 3: Legal Theory</span>
-                    <strong className="text-xs font-bold text-ink block">Uṣūl al-Fiqh</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
+                  <div className="border border-line bg-bg-sunken p-4 space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lapis block">Stage 3: Legal Theory</span>
+                    <strong className="font-display text-sm font-semibold text-ink block">Uṣūl al-Fiqh</strong>
+                    <p className="text-[11px] text-ink-2 leading-relaxed">
                       Learn how the Imāms deduced rulings from the Qur’an and Sunnah with an entry tract like <em>Al-Waraqāt</em>, grasping consensus, analogy, and textual interpretation.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 4: Comparative Fiqh</span>
-                    <strong className="text-xs font-bold text-ink block">Adab al-Ikhtilāf</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
+                  <div className="border border-line bg-bg-sunken p-4 space-y-1.5">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lapis block">Stage 4: Comparative Fiqh</span>
+                    <strong className="font-display text-sm font-semibold text-ink block">Adab al-Ikhtilāf</strong>
+                    <p className="text-[11px] text-ink-2 leading-relaxed">
                       Examine comparative proofs (e.g. <em>Bidāyat al-Mujtahid</em> or <em>Al-Hidāyah</em>), appreciating why the great jurists differed and honoring their scholarly consensus.
                     </p>
                   </div>
@@ -270,19 +279,19 @@ export default function FiqhBooksPage() {
           <div className="space-y-3">
             {/* Search Input Bar */}
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/50" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search books by title, author, Arabic name, translation, or topics (e.g. 'Nur al-Idah', 'Quduri', 'prayer', 'finance')…"
-                className="w-full min-h-12 rounded-2xl border border-border bg-surface pl-11 pr-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-xs"
+                className="pk-field__input w-full pl-11 pr-14 text-sm text-ink"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-ink/60 hover:text-ink cursor-pointer"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 hover:text-ink cursor-pointer"
                 >
                   Clear
                 </button>
@@ -290,7 +299,7 @@ export default function FiqhBooksPage() {
             </div>
 
             {/* Madhhab Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter by Madhhab">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter by Madhhab">
               {MADHHAB_TABS.map((tab) => {
                 const isSelected = selectedMadhhab === tab.key;
                 return (
@@ -298,14 +307,14 @@ export default function FiqhBooksPage() {
                     key={tab.key}
                     type="button"
                     onClick={() => setSelectedMadhhab(tab.key)}
-                    className={`flex flex-col items-start px-3.5 py-2 rounded-2xl border text-left shrink-0 transition-all cursor-pointer ${
+                    className={`min-h-11 flex flex-col items-start px-3.5 py-2 border text-left shrink-0 transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-primary bg-primary text-primary-fg shadow-xs ring-1 ring-primary'
-                        : 'border-border bg-surface text-ink hover:border-primary/40'
+                        ? 'border-carnelian bg-carnelian text-bg-raised'
+                        : 'border-line bg-bg-raised text-ink hover:border-line-strong'
                     }`}
                   >
-                    <span className="text-xs font-bold">{tab.label}</span>
-                    <span className={`text-[10px] ${isSelected ? 'text-primary-fg/80' : 'text-ink/60'}`}>
+                    <span className="text-xs font-medium">{tab.label}</span>
+                    <span className={`text-[10px] ${isSelected ? 'opacity-85' : 'text-ink-3'}`}>
                       {tab.sub}
                     </span>
                   </button>
@@ -315,9 +324,9 @@ export default function FiqhBooksPage() {
 
             {/* Level Filter Chips */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter by Level">
-              <span className="text-xs font-bold text-ink/60 px-1 shrink-0 flex items-center gap-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 px-1 shrink-0 flex items-center gap-1">
                 <Layers className="h-3 w-3" />
-                <span>Level:</span>
+                <span>Level</span>
               </span>
               {LEVEL_TABS.map((lvl) => {
                 const isSelected = selectedLevel === lvl.key;
@@ -326,10 +335,10 @@ export default function FiqhBooksPage() {
                     key={lvl.key}
                     type="button"
                     onClick={() => setSelectedLevel(lvl.key)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    className={`min-h-10 border px-3 py-1.5 text-xs font-medium transition-colors shrink-0 cursor-pointer ${
                       isSelected
-                        ? 'bg-primary/20 text-primary border border-primary/40'
-                        : 'border border-border bg-canvas text-ink/80 hover:text-ink'
+                        ? 'border-lapis bg-lapis text-bg-raised'
+                        : 'border-line bg-bg-sunken text-ink-2 hover:text-ink'
                     }`}
                   >
                     {lvl.label}
@@ -340,7 +349,7 @@ export default function FiqhBooksPage() {
           </div>
 
           {/* Results Count & Active Filter Indicator */}
-          <div className="flex items-center justify-between text-xs text-ink/75 px-1">
+          <div className="flex items-center justify-between text-xs text-ink-2 px-1">
             <span>
               Showing <strong>{filteredBooks.length}</strong> {filteredBooks.length === 1 ? 'book' : 'books'}
               {selectedMadhhab !== 'all' ? ` in ${MADHHAB_TABS.find((m) => m.key === selectedMadhhab)?.label}` : ''}
@@ -356,7 +365,7 @@ export default function FiqhBooksPage() {
                   setSearchQuery('');
                   setSavedOnly(false);
                 }}
-                className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                className="text-xs font-medium text-lapis hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
@@ -366,9 +375,9 @@ export default function FiqhBooksPage() {
           {/* Book Cards Grid */}
           {filteredBooks.length === 0 ? (
             <div className={`${cardClass} text-center py-12 space-y-3`}>
-              <BookOpen className="h-10 w-10 text-primary mx-auto opacity-50" />
-              <h3 className="text-base font-bold text-ink">No books matched your criteria</h3>
-              <p className="text-xs text-ink/70 max-w-md mx-auto">
+              <BookOpen className="h-10 w-10 text-lapis mx-auto opacity-60" />
+              <h3 className="font-display text-xl font-semibold text-ink">No books matched your criteria</h3>
+              <p className="text-xs text-ink-2 max-w-md mx-auto">
                 Try selecting &ldquo;All Traditions&rdquo;, clearing your search query, or unchecking &ldquo;My Saved Books&rdquo;.
               </p>
               <button
@@ -379,7 +388,7 @@ export default function FiqhBooksPage() {
                   setSearchQuery('');
                   setSavedOnly(false);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
+                className="pk-btn pk-btn--primary"
               >
                 Show All Books
               </button>
@@ -391,16 +400,16 @@ export default function FiqhBooksPage() {
                 return (
                   <article
                     key={book.id}
-                    className={`${cardClass} flex flex-col justify-between hover:border-primary/50 transition-all duration-200`}
+                    className={`${cardClass} flex flex-col justify-between hover:border-line-strong transition-colors`}
                   >
                     <div className="space-y-4">
                       {/* Top Badges & Actions */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                          <span className="pk-badge pk-badge--lapis">
                             {book.madhhab}
                           </span>
-                          <span className="inline-flex items-center rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink/80">
+                          <span className="pk-badge">
                             {book.level}
                           </span>
                         </div>
@@ -410,10 +419,10 @@ export default function FiqhBooksPage() {
                           <button
                             type="button"
                             onClick={() => toggleSaveBook(book.id)}
-                            className={`grid h-8 w-8 place-items-center rounded-xl border transition-all cursor-pointer ${
+                            className={`grid h-10 w-10 place-items-center border transition-colors cursor-pointer ${
                               isSaved
-                                ? 'border-primary bg-primary text-primary-fg'
-                                : 'border-border bg-canvas text-ink/70 hover:text-ink hover:border-primary/40'
+                                ? 'border-lapis bg-lapis text-bg-raised'
+                                : 'border-line bg-bg-sunken text-ink-3 hover:text-ink hover:border-line-strong'
                             }`}
                             title={isSaved ? 'Remove from reading list' : 'Save to my reading list'}
                           >
@@ -422,25 +431,25 @@ export default function FiqhBooksPage() {
                           <button
                             type="button"
                             onClick={() => handleCopyBook(book)}
-                            className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-canvas text-ink/70 hover:text-ink hover:border-primary/40 transition-all cursor-pointer"
+                            className="grid h-10 w-10 place-items-center border border-line bg-bg-sunken text-ink-3 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
                             title="Copy book details to clipboard"
                           >
-                            {copiedId === book.id ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
+                            {copiedId === book.id ? <Check className="h-4 w-4 text-malachite" /> : <Share2 className="h-4 w-4" />}
                           </button>
                         </div>
                       </div>
 
                       {/* Titles & Author */}
                       <div>
-                        <p className="font-arabic text-primary text-lg sm:text-xl font-bold leading-relaxed text-right">
+                        <p className="font-arabic text-lapis text-xl sm:text-2xl leading-relaxed text-right" dir="rtl" lang="ar">
                           {book.titleArabic}
                         </p>
-                        <h2 className="text-lg font-black text-ink mt-0.5">
+                        <h2 className="font-display text-xl font-semibold text-ink mt-1">
                           {book.titleEnglish}
                         </h2>
-                        <p className="text-xs text-ink/75 font-semibold mt-0.5">
+                        <p className="text-xs text-ink-2 mt-0.5">
                           Author: <strong className="text-ink">{book.author}</strong>{' '}
-                          <span className="text-ink/60 font-normal">
+                          <span className="text-ink-3">
                             (d. {book.deathYearAH} AH / {book.deathYearCE} CE)
                           </span>
                         </p>
@@ -451,7 +460,7 @@ export default function FiqhBooksPage() {
                         {book.topics.map((topic) => (
                           <span
                             key={topic}
-                            className="rounded-lg border border-border bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink/75"
+                            className="pk-badge"
                           >
                             {topic}
                           </span>
@@ -459,30 +468,30 @@ export default function FiqhBooksPage() {
                       </div>
 
                       {/* Description */}
-                      <p className="text-xs text-ink/80 leading-relaxed">
+                      <p className="text-xs text-ink-2 leading-relaxed">
                         {book.description}
                       </p>
 
                       {/* Why Essential Callout */}
-                      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+                      <div className="border border-line bg-bg-sunken p-3.5 space-y-1">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-lapis flex items-center gap-1">
                           <Info className="h-3 w-3" />
                           <span>Why This Book is Essential</span>
                         </span>
-                        <p className="text-[11px] text-ink/90 leading-relaxed">
+                        <p className="text-xs text-ink leading-relaxed">
                           {book.whyEssential}
                         </p>
                       </div>
 
                       {/* Key Features Bullet points */}
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-ink/60 uppercase tracking-wider block">
+                        <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.12em] block">
                           Key Highlights
                         </span>
-                        <ul className="space-y-1 text-[11px] text-ink/80 pl-1">
+                        <ul className="space-y-1 text-xs text-ink-2 pl-1">
                           {book.keyFeatures.map((feat, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-primary font-bold">·</span>
+                              <span className="text-lapis font-bold">·</span>
                               <span>{feat}</span>
                             </li>
                           ))}
@@ -491,20 +500,20 @@ export default function FiqhBooksPage() {
 
                       {/* English Translation Meta if available */}
                       {book.englishTranslation && (
-                        <div className="text-[11px] text-ink/75 pt-1 border-t border-border">
-                          <span className="font-semibold text-ink">English Edition:</span>{' '}
+                        <div className="text-xs text-ink-2 pt-2 border-t border-line">
+                          <span className="font-medium text-ink">English Edition:</span>{' '}
                           <span>{book.englishTranslation}</span>
                           {book.translator && (
-                            <span className="block text-ink/60">{book.translator}</span>
+                            <span className="block text-ink-3">{book.translator}</span>
                           )}
                         </div>
                       )}
                     </div>
 
                     {/* Where to Buy Links Section */}
-                    <div className="pt-5 mt-4 border-t border-border space-y-2">
-                      <span className="text-[11px] font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
-                        <ShoppingCart className="h-3.5 w-3.5 text-primary" />
+                    <div className="pt-4 mt-4 border-t border-line space-y-2">
+                      <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.12em] flex items-center gap-1.5">
+                        <ShoppingCart className="h-3.5 w-3.5 text-lapis" />
                         <span>Where to Buy Verified Copies</span>
                       </span>
 
@@ -515,15 +524,15 @@ export default function FiqhBooksPage() {
                             href={buy.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas hover:border-primary/50 hover:bg-surface px-3 py-1.5 text-xs font-bold text-ink transition-all cursor-pointer shadow-2xs"
+                            className="pk-btn pk-btn--outline text-xs no-underline"
                           >
                             <span>{buy.storeName}</span>
                             {buy.format && (
-                              <span className="text-[10px] font-normal text-ink/60">
+                              <span className="text-[10px] text-ink-3">
                                 ({buy.format})
                               </span>
                             )}
-                            <ExternalLink className="h-3 w-3 text-primary" />
+                            <ExternalLink className="h-3 w-3 text-lapis" />
                           </a>
                         ))}
                       </div>
@@ -536,15 +545,15 @@ export default function FiqhBooksPage() {
 
           {/* Authentic Bookstores Directory Section */}
           <section className={cardClass} aria-labelledby="bookstores-heading">
-            <div className="flex items-center gap-3 pb-4 border-b border-border">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex items-center gap-3 pb-4 border-b border-line">
+              <span className="grid h-10 w-10 shrink-0 place-items-center border border-line bg-bg-sunken text-lapis">
                 <Store className="h-5 w-5" />
               </span>
               <div>
-                <h2 id="bookstores-heading" className="text-base font-bold text-ink">
-                  Trusted Islamic Bookstores & Publishers
+                <h2 id="bookstores-heading" className="font-display text-lg font-semibold text-ink">
+                  Trusted Islamic Bookstores &amp; Publishers
                 </h2>
-                <p className="text-xs text-ink/75">
+                <p className="text-xs text-ink-2">
                   Verified traditional publishers producing high-quality printings, critical editions, and reliable translations.
                 </p>
               </div>
@@ -554,14 +563,14 @@ export default function FiqhBooksPage() {
               {RECOMMENDED_BOOKSTORES.map((store, i) => (
                 <div
                   key={i}
-                  className="rounded-2xl border border-border bg-canvas p-4 space-y-2 flex flex-col justify-between"
+                  className="border border-line bg-bg-sunken p-4 space-y-2 flex flex-col justify-between"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold text-ink">{store.name}</h3>
-                      <span className="text-[10px] text-primary font-semibold">{store.location}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-medium text-ink">{store.name}</h3>
+                      <span className="font-mono text-[10px] text-lapis">{store.location}</span>
                     </div>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
+                    <p className="text-xs text-ink-2 leading-relaxed">
                       {store.description}
                     </p>
                   </div>
@@ -569,7 +578,7 @@ export default function FiqhBooksPage() {
                     href={store.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-link hover:text-link-hover pt-1 cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-lapis hover:underline pt-1"
                   >
                     <span>Visit {store.name}</span>
                     <ExternalLink className="h-3 w-3" />
@@ -580,18 +589,18 @@ export default function FiqhBooksPage() {
           </section>
 
           {/* Quick Settings & Navigation Link */}
-          <div className="rounded-3xl border border-border bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="pk-frame p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <strong className="text-xs font-bold text-ink block">
+              <strong className="font-display text-base font-semibold text-ink block">
                 Align Your Practice in Settings
               </strong>
-              <span className="text-[11px] text-ink/75">
+              <span className="text-xs text-ink-2">
                 Configure your Madhhab (Ḥanafī, Shāfi‘ī, Mālikī, Ḥanbalī) to calibrate ‘Asr prayer shadows and daily worship targets.
               </span>
             </div>
             <Link
               href="/settings"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer shrink-0"
+              className="pk-btn pk-btn--primary shrink-0 no-underline"
             >
               <span>Calibrate Madhhab in Settings</span>
               <Compass className="h-3.5 w-3.5" />
