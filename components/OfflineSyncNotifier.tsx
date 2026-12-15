@@ -1,6 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { Card } from '@astryxdesign/core/Card';
+import { HStack } from '@astryxdesign/core/HStack';
+import { IconButton } from '@astryxdesign/core/IconButton';
+import { Spinner } from '@astryxdesign/core/Spinner';
+import { Text } from '@astryxdesign/core/Text';
 import SanctuaryIcon from '@/components/SanctuaryIcon';
 import { requestBackgroundSync } from '@/lib/offlinePack';
 import {
@@ -105,39 +110,38 @@ export default function OfflineSyncNotifier() {
   if (phase === 'hidden') return null;
 
   const content = {
-    offline: { glyph: 'offline' as const, title: 'Offline', detail: 'Saved on this device' },
-    syncing: { glyph: 'sync' as const, title: 'Back online', detail: 'Syncing…' },
-    synced: { glyph: 'check' as const, title: 'Back online', detail: 'All up to date' },
-    error: { glyph: 'sync' as const, title: 'Not synced yet', detail: 'Saved here · will retry' },
+    offline: { glyph: 'offline' as const, title: 'Offline', detail: 'Changes are saved on this device' },
+    syncing: { glyph: 'sync' as const, title: 'Back online', detail: 'Syncing' },
+    synced: { glyph: 'check' as const, title: 'Back online', detail: 'Everything is synced' },
+    error: { glyph: 'sync' as const, title: 'Not synced yet', detail: 'Saved on this device, will retry' },
   }[phase];
 
   return (
-    <aside
+    <Card
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] z-[60] md:top-3 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
+      padding={2}
+      elevation="med"
+      className="fixed left-1/2 top-[calc(max(0.5rem,env(safe-area-inset-top))+3.75rem)] z-[60] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 md:top-3"
     >
-      <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-deep-line bg-deep px-4 py-2 text-[13px] whitespace-nowrap text-deep-fg shadow-xl">
-        <SanctuaryIcon
-          glyph={content.glyph}
-          size={18}
-          className={`shrink-0 ${phase === 'synced' ? 'text-[#6FCF9F]' : 'text-gold'} ${
-            phase === 'syncing' ? 'motion-safe:animate-spin' : ''
-          }`}
-        />
-        <span className="font-bold">{content.title}</span>
-        <span className="text-deep-muted">{content.detail}</span>
+      <HStack gap={2} vAlign="center" className="ps-2">
+        {phase === 'syncing' ? (
+          <Spinner size="sm" aria-label="Syncing" />
+        ) : (
+          <SanctuaryIcon glyph={content.glyph} size={18} className="shrink-0 text-[var(--color-text-secondary)]" />
+        )}
+        <Text weight="semibold">{content.title}</Text>
+        <Text color="secondary">{content.detail}</Text>
         {phase === 'synced' || phase === 'error' ? (
-          <button
-            type="button"
+          <IconButton
+            label="Dismiss"
+            variant="ghost"
+            size="sm"
+            icon={<SanctuaryIcon glyph="close" size={14} />}
             onClick={() => setPhase('hidden')}
-            aria-label="Dismiss"
-            className="-mr-2 grid h-8 w-8 place-items-center rounded-full text-deep-muted hover:text-deep-fg"
-          >
-            <SanctuaryIcon glyph="close" size={14} />
-          </button>
+          />
         ) : null}
-      </div>
-    </aside>
+      </HStack>
+    </Card>
   );
 }
