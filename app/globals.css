@@ -1,16 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap');
-
 @import 'tailwindcss';
+@import '../design-system/tokens.css';
+@import '../design-system/tailwind-theme.css';
+@import '../design-system/components/bundle.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="onyx"], [data-theme="onyx"] *));
 
 @theme {
-  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-arabic: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  
-  /* ── Dedicated 5-Color Brand System ── */
+  /* ── Parchinkari Typography Aliases ── */
+  --font-serif: var(--font-display);
+  --font-arabic: "Amiri", "Noto Naskh Arabic", "Geeza Pro", serif;
+  --font-ui: var(--font-text);
+
+  /* ── Legacy Semantic Token Aliases Mapped to Parchinkari ── */
   --color-canvas: var(--app-bg);
   --color-surface: var(--app-surface);
   --color-surface-hover: var(--app-surface-hover);
@@ -30,7 +31,7 @@
   --color-link-subtle: var(--app-link-subtle);
   --color-link-fg: var(--app-link-fg);
 
-  /* Unified Aliases (High-contrast mappings guarantee existing components never break or lose contrast) */
+  /* ── Legacy Scale Aliases ── */
   --color-dhikr-50: var(--scale-green-50);
   --color-dhikr-100: var(--scale-green-100);
   --color-dhikr-200: var(--scale-green-200);
@@ -175,179 +176,172 @@
   --color-red-900: var(--scale-orange-900);
   --color-red-950: var(--scale-orange-950);
 
-  /* ── Sanctuary Organic Border Radii ── */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
-  --radius-4xl: 32px;
-  
-  --shadow-2xs: 0 1px 2px 0 rgba(7, 59, 58, 0.03);
-  --shadow-xs: 0 1px 3px 0 rgba(7, 59, 58, 0.04);
-  --shadow-sm: 0 2px 5px 0 rgba(7, 59, 58, 0.05);
-  --shadow-md: 0 6px 18px -2px rgba(7, 59, 58, 0.07), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 12px 30px -4px rgba(7, 59, 58, 0.09), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
-  --shadow-xl: 0 20px 42px -6px rgba(7, 59, 58, 0.12);
-  --shadow-glow: 0 0 24px -4px rgba(11, 110, 79, 0.22);
-  --shadow-glow-link: 0 0 24px -4px rgba(221, 183, 113, 0.22);
+  /* ── Parchinkari Square-Cut Radii (zero out rounded box tokens) ── */
+  --radius-xs: var(--radius-0);
+  --radius-sm: var(--radius-0);
+  --radius-md: var(--radius-0);
+  --radius-lg: var(--radius-0);
+  --radius-xl: var(--radius-0);
+  --radius-2xl: var(--radius-0);
+  --radius-3xl: var(--radius-0);
+  --radius-4xl: var(--radius-0);
+
+  /* ── Parchinkari Flat Surfaces (shadows only on --shadow-overlay) ── */
+  --shadow-2xs: var(--shadow-none);
+  --shadow-xs: var(--shadow-none);
+  --shadow-sm: var(--shadow-none);
+  --shadow-md: var(--shadow-none);
+  --shadow-lg: var(--shadow-none);
+  --shadow-xl: var(--shadow-none);
+  --shadow-2xl: var(--shadow-none);
+  --shadow-glow: var(--shadow-none);
+  --shadow-glow-link: var(--shadow-none);
 }
 
 @layer base {
-  :root {
-    /* ── Coolors 5-Color System: #073B3A · #0B6E4F · #08A045 · #6BBF59 · #DDB771 ── */
-    /* 1. Canvas Background (Calm luminous ivory with gentle sage undertone) */
-    --app-bg: #F8FAF6;
+  :root,
+  [data-theme="marble"] {
+    /* ── Legacy --app-* Tokens Mapped onto Parchinkari Marble ── */
+    --app-bg: var(--bg-page);
+    --app-surface: var(--bg-raised);
+    --app-surface-hover: var(--bg-panel);
+    --app-border: var(--vein);
 
-    /* 2. Surface & Panels (Softer organic borders & floating surfaces) */
-    --app-surface: #FFFFFF;
-    --app-surface-hover: #F2F7F0;
-    --app-border: #E0EDE0;
+    --app-ink: var(--ink);
+    --app-muted: var(--ink-muted);
 
-    /* 3. Text (Foreground) - Noble Deep Pine Teal Anchor (#073B3A) */
-    --app-ink: #073B3A;
-    --app-muted: #3D6B5E;
+    --app-primary: var(--lapis);
+    --app-primary-hover: var(--inverse-bg);
+    --app-primary-light: var(--lapis-tint);
+    --app-primary-subtle: var(--bg-panel);
+    --app-primary-fg: var(--on-lapis);
 
-    /* 4. Brand Core (Primary: #0B6E4F) */
-    --app-primary: #0B6E4F;
-    --app-primary-hover: #073B3A;
-    --app-primary-light: #E6F5EE;
-    --app-primary-subtle: #F1FAF5;
-    --app-primary-fg: #FFFFFF;
+    --app-link: var(--lapis);
+    --app-link-hover: var(--carnelian);
+    --app-link-light: var(--lapis-tint);
+    --app-link-subtle: var(--bg-panel);
+    --app-link-fg: var(--on-lapis);
 
-    /* 5. Gilded Antique Gold / Warm Ochre Brass (#DDB771) */
-    --app-link: #A67E33;
-    --app-link-hover: #846224;
-    --app-link-light: #FBF6EB;
-    --app-link-subtle: #FDFBF6;
-    --app-link-fg: #FFFFFF;
+    --app-accent: var(--carnelian);
 
-    /* 6. Active Sunnah Green Accent (#08A045) */
-    --app-accent: #08A045;
+    /* Parchinkari Marble neutral ramp */
+    --scale-neutral-50: #f4f4f1;
+    --scale-neutral-100: #fafaf8;
+    --scale-neutral-200: #d9d8d2;
+    --scale-neutral-300: #cfcdc6;
+    --scale-neutral-400: #a29e95;
+    --scale-neutral-500: #6e6b64;
+    --scale-neutral-600: #55534e;
+    --scale-neutral-700: #3d3b37;
+    --scale-neutral-800: #2b2a28;
+    --scale-neutral-900: #2b2a28;
+    --scale-neutral-950: #1d1c1a;
 
-    /* High-contrast scales (Light Mode) */
-    --scale-neutral-50: #F8FAF6;
-    --scale-neutral-100: #EEF4EC;
-    --scale-neutral-200: #DEE8DC;
-    --scale-neutral-300: #C3D5C0;
-    --scale-neutral-400: #8EAA8A;
-    --scale-neutral-500: #5F7E5C;
-    --scale-neutral-600: #476144;
-    --scale-neutral-700: #334731;
-    --scale-neutral-800: #223120;
-    --scale-neutral-900: #073B3A;
-    --scale-neutral-950: #041D1C;
+    /* Parchinkari Lapis & Malachite accent ramp (light-safe on marble + high-contrast on 600/700) */
+    --scale-green-50: #fafaf8;
+    --scale-green-100: #e6ecf7;
+    --scale-green-200: #cbd7ee;
+    --scale-green-300: #99b0de;
+    --scale-green-400: #2e7d5b;
+    --scale-green-500: #24438f;
+    --scale-green-600: #24438f;
+    --scale-green-700: #1c3573;
+    --scale-green-800: #162a5c;
+    --scale-green-900: #14213f;
+    --scale-green-950: #0d162b;
 
-    --scale-green-50: #F1FAF5;
-    --scale-green-100: #DCF2E6;
-    --scale-green-200: #BCE5D0;
-    --scale-green-300: #8ED3B1;
-    --scale-green-400: #6BBF59;
-    --scale-green-500: #08A045;
-    --scale-green-600: #0B6E4F;
-    --scale-green-700: #07513B;
-    --scale-green-800: #073B3A;
-    --scale-green-900: #042726;
-    --scale-green-950: #021414;
+    /* Parchinkari Carnelian & Jasper warm ramp */
+    --scale-orange-50: #faf6ef;
+    --scale-orange-100: #f5ecdc;
+    --scale-orange-200: #e9d7b8;
+    --scale-orange-300: #d9a53b;
+    --scale-orange-400: #d9a53b;
+    --scale-orange-500: #c2452d;
+    --scale-orange-600: #c2452d;
+    --scale-orange-700: #8e2e1c;
+    --scale-orange-800: #6b2214;
+    --scale-orange-900: #4a170d;
+    --scale-orange-950: #2b0d07;
 
-    --scale-orange-50: #FDFBF7;
-    --scale-orange-100: #F9F4EB;
-    --scale-orange-200: #F2E6D1;
-    --scale-orange-300: #E8D4B0;
-    --scale-orange-400: #DDB771;
-    --scale-orange-500: #C49A4B;
-    --scale-orange-600: #A67E33;
-    --scale-orange-700: #846224;
-    --scale-orange-800: #614618;
-    --scale-orange-900: #402D0E;
-    --scale-orange-950: #241805;
-
-    /* System Aliases */
-    --app-secondary: var(--app-primary-hover);
-    --app-line: var(--app-border);
-    --app-gold: #DDB771;
+    --app-secondary: var(--malachite);
+    --app-line: var(--vein);
+    --app-gold: var(--jasper);
+    color-scheme: light;
   }
 
-  html.dark {
-    /* ── Coolors 5-Color System (Dark Mode: Midnight Pine Sanctuary & Gilded Gold) ── */
-    /* 1. Canvas Background - Midnight Forest (#041D1C) */
-    --app-bg: #041D1C;
+  html.dark,
+  [data-theme="onyx"] {
+    /* ── Legacy --app-* Tokens Mapped onto Parchinkari Onyx Night ── */
+    --app-bg: var(--bg-page);
+    --app-surface: var(--bg-raised);
+    --app-surface-hover: var(--bg-panel);
+    --app-border: var(--vein);
 
-    /* 2. Surface & Panels - Deep Pine Sanctuary (#073B3A) */
-    --app-surface: #073B3A;
-    --app-surface-hover: #0B4E4D;
-    --app-border: rgba(107, 191, 89, 0.22);
+    --app-ink: var(--ink);
+    --app-muted: var(--ink-muted);
 
-    /* 3. Text (Foreground) - Moonlit Porcelain (#F2F8EE) */
-    --app-ink: #F2F8EE;
-    --app-muted: #8DBEA9;
+    --app-primary: var(--lapis);
+    --app-primary-hover: var(--inverse-bg);
+    --app-primary-light: var(--lapis-tint);
+    --app-primary-subtle: var(--bg-panel);
+    --app-primary-fg: var(--on-lapis);
 
-    /* 4. Brand Action - Forest Sanctuary (#0B6E4F) */
-    --app-primary: #0B6E4F;
-    --app-primary-hover: #073B3A;
-    --app-primary-light: rgba(11, 110, 79, 0.22);
-    --app-primary-subtle: rgba(11, 110, 79, 0.12);
-    --app-primary-fg: #FFFFFF;
+    --app-link: var(--lapis);
+    --app-link-hover: var(--carnelian);
+    --app-link-light: var(--lapis-tint);
+    --app-link-subtle: var(--bg-panel);
+    --app-link-fg: var(--on-lapis);
 
-    /* 5. Gilded Antique Gold Accent (#DDB771) */
-    --app-link: #DDB771;
-    --app-link-hover: #E8C88B;
-    --app-link-light: rgba(221, 183, 113, 0.18);
-    --app-link-subtle: rgba(221, 183, 113, 0.09);
-    --app-link-fg: #1F1604;
+    --app-accent: var(--carnelian);
 
-    /* 6. Active Sunnah Green Accent (#08A045) */
-    --app-accent: #08A045;
+    /* Parchinkari Onyx Night neutral ramp */
+    --scale-neutral-50: #1d1c1a;
+    --scale-neutral-100: #f2f0ea;
+    --scale-neutral-200: #d9d6cd;
+    --scale-neutral-300: #c4c0b7;
+    --scale-neutral-400: #a29e95;
+    --scale-neutral-500: #7f7b73;
+    --scale-neutral-600: #5e5b54;
+    --scale-neutral-700: #4a4742;
+    --scale-neutral-800: #3a3834;
+    --scale-neutral-900: #2f2d2a;
+    --scale-neutral-950: #1d1c1a;
 
-    /* High-contrast scales (Dark Mode) */
-    --scale-neutral-50: #041D1C;
-    --scale-neutral-100: #F2F8EE;
-    --scale-neutral-200: #E0EED9;
-    --scale-neutral-300: #6BBF59;
-    --scale-neutral-400: #8DBEA9;
-    --scale-neutral-500: #5F7E5C;
-    --scale-neutral-600: #3D6B5E;
-    --scale-neutral-700: #0B6E4F;
-    --scale-neutral-800: #0B4E4D;
-    --scale-neutral-900: #073B3A;
-    --scale-neutral-950: #041D1C;
+    /* Parchinkari Onyx Lapis & Malachite accent ramp */
+    --scale-green-50: #262522;
+    --scale-green-100: #273556;
+    --scale-green-200: #b8c7f0;
+    --scale-green-300: #8ea6e8;
+    --scale-green-400: #5db68c;
+    --scale-green-500: #8ea6e8;
+    --scale-green-600: #24438f;
+    --scale-green-700: #1c3573;
+    --scale-green-800: #273556;
+    --scale-green-900: #1d2740;
+    --scale-green-950: #14213f;
 
-    --scale-green-50: #021414;
-    --scale-green-100: #F1FAF5;
-    --scale-green-200: #DCF2E6;
-    --scale-green-300: #6BBF59;
-    --scale-green-400: #08A045;
-    --scale-green-500: #0B6E4F;
-    --scale-green-600: #07513B;
-    --scale-green-700: #073B3A;
-    --scale-green-800: #0B4E4D;
-    --scale-green-900: #073B3A;
-    --scale-green-950: #041D1C;
+    /* Parchinkari Onyx Carnelian & Jasper warm ramp */
+    --scale-orange-50: #262522;
+    --scale-orange-100: #f2f0ea;
+    --scale-orange-200: #f0b29f;
+    --scale-orange-300: #e3b95a;
+    --scale-orange-400: #e3b95a;
+    --scale-orange-500: #e2735a;
+    --scale-orange-600: #c2452d;
+    --scale-orange-700: #b04a33;
+    --scale-orange-800: #753020;
+    --scale-orange-900: #471c12;
+    --scale-orange-950: #240e09;
 
-    --scale-orange-50: #1A1203;
-    --scale-orange-100: #FAF4E9;
-    --scale-orange-200: #F2E3C6;
-    --scale-orange-300: #E6CA92;
-    --scale-orange-400: #DDB771;
-    --scale-orange-500: #C49A4B;
-    --scale-orange-600: #A67E33;
-    --scale-orange-700: #846224;
-    --scale-orange-800: #553E14;
-    --scale-orange-900: #33240A;
-    --scale-orange-950: #1A1203;
-
-    /* System Aliases */
-    --app-secondary: var(--app-primary-hover);
-    --app-line: var(--app-border);
-    --app-gold: #DDB771;
+    --app-secondary: var(--malachite);
+    --app-line: var(--vein);
+    --app-gold: var(--jasper);
     color-scheme: dark;
   }
 
   html {
     scroll-behavior: smooth;
-    background: var(--app-bg);
+    background: var(--bg-page);
     max-width: 100vw;
     overflow-x: clip;
   }
@@ -356,33 +350,22 @@
     min-height: 100dvh;
     max-width: 100vw;
     overflow-x: clip;
-    background: var(--app-bg);
-    color: var(--app-ink);
-    font-family: var(--font-ui);
+    background: var(--bg-page);
+    color: var(--ink);
+    font-family: var(--font-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(11 110 79 / 8%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 6%), transparent 38rem);
-    background-attachment: fixed;
-  }
-
-  html.dark body {
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(107 191 89 / 7%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 5%), transparent 38rem);
   }
 
   /* Unmarked prose links only - does not clobber buttons or explicit text- classes */
-  a:not([class*="text-"]):not([class*="bg-"]) {
-    color: var(--app-link);
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="pk-"]) {
+    color: var(--lapis);
     text-decoration-skip-ink: auto;
     transition: color 0.15s ease;
   }
 
-  a:not([class*="text-"]):not([class*="bg-"]):hover {
-    color: var(--app-link-hover);
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="pk-"]):hover {
+    color: var(--carnelian);
   }
 
   button,
@@ -393,7 +376,6 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* All clickable elements default to cursor: pointer */
   button,
   a,
   [role="button"],
@@ -420,116 +402,85 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--app-primary);
+    outline: var(--border-frame) solid var(--focus);
     outline-offset: 3px;
+    border-radius: var(--radius-2);
   }
 
-  /* Arabic typography baseline */
+  /* Arabic typography baseline (Parchinkari Amiri with generous diacritic clearance) */
   [lang='ar'],
   [dir='rtl'] {
     font-family: var(--font-arabic);
-    line-height: 2.4;
+    line-height: 2;
     text-rendering: optimizeLegibility;
   }
 }
 
-html:not(.dark) {
+html:not(.dark):not([data-theme="onyx"]) {
   color-scheme: light;
-}
-
-html.dark body {
-  background-image: 
-    radial-gradient(ellipse at 85% -10%, rgba(16, 185, 129, 0.05), transparent 44rem),
-    radial-gradient(ellipse at 15% 100%, rgba(251, 146, 60, 0.03), transparent 38rem);
-}
-
-/* ── Universal Clickable Cursor Rule ── */
-button,
-a,
-[role="button"],
-input[type="button"],
-input[type="submit"],
-input[type="reset"],
-input[type="checkbox"],
-input[type="radio"],
-summary,
-select,
-label[for] {
-  cursor: pointer;
-}
-
-button:disabled,
-[role="button"][aria-disabled="true"],
-input:disabled,
-select:disabled {
-  cursor: not-allowed;
 }
 
 /* ── Typography Utilities ── */
 .font-quran {
   font-family: var(--font-arabic);
-  line-height: 2.6;
+  line-height: 2;
   text-rendering: optimizeLegibility;
-  font-feature-settings: 'cv02', 'cv03';
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   letter-spacing: -0.01em;
 }
 
-/* ── Glassmorphism & Surface Tokens ── */
+/* ── Flat Inlay Surfaces (legacy helper aliases kept square & shadow-free) ── */
 .glass-sanctuary {
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--bg-panel);
+  border: var(--border-hair) solid var(--vein);
 }
 
-/* ── Apple iOS Liquid Glass & Tactile Tokens ── */
 .ios-glass {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: var(--bg-raised);
+  border: var(--border-rule) solid var(--frame);
 }
 
-.dark .ios-glass {
-  background: rgba(18, 24, 21, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+.dark .ios-glass,
+[data-theme="onyx"] .ios-glass {
+  background: var(--bg-raised);
+  border: var(--border-rule) solid var(--frame);
 }
 
 .ios-card {
-  border-radius: 1.5rem;
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  border-radius: var(--radius-0);
+  border: var(--border-hair) solid var(--vein);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-none);
+  transition: border-color 0.2s ease;
 }
 
-.dark .ios-card {
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+.dark .ios-card,
+[data-theme="onyx"] .ios-card {
+  box-shadow: var(--shadow-none);
 }
 
 .ios-press {
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .ios-press:active {
-  transform: scale(0.97);
+  transform: scale(0.985);
 }
 
 .ios-spring {
-  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 /* ── Micro-Interactions & Tap Effects ── */
 .tap-bounce {
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .tap-bounce:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 /* ── Soundwave animation for audio reciting ── */
@@ -604,41 +555,17 @@ select:disabled {
   animation: fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes shimmer {
-  0% {
-    transform: translateX(-100%);
+@keyframes pulse-flat {
+  0%, 100% {
+    opacity: 0.45;
   }
-  100% {
-    transform: translateX(100%);
+  50% {
+    opacity: 0.85;
   }
 }
 
 .animate-shimmer {
-  position: relative;
-  overflow: hidden;
-}
-
-.animate-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: shimmer 1.8s infinite ease-in-out;
-}
-
-.dark .animate-shimmer::after {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  animation: pulse-flat 1.8s infinite ease-in-out;
 }
 
 /* ── Scrollbar styling ── */
@@ -653,43 +580,30 @@ select:disabled {
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgba(120, 113, 108, 0.25);
-    border-radius: 99px;
+    background: var(--rule);
+    border-radius: var(--radius-0);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(120, 113, 108, 0.45);
-  }
-
-  .dark ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  .dark ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: var(--ink-subtle);
   }
 }
 
 /* ── Time input styling ── */
 input[type='time']::-webkit-calendar-picker-indicator {
-  opacity: 0.5;
+  opacity: 0.65;
   cursor: pointer;
-  filter: invert(0.5);
 }
 
-.dark input[type='time']::-webkit-calendar-picker-indicator {
-  filter: invert(0.8);
+.dark input[type='time']::-webkit-calendar-picker-indicator,
+[data-theme="onyx"] input[type='time']::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
 }
 
 /* ── Selection colour ── */
 ::selection {
-  background: rgb(28 94 69 / 24%);
-  color: inherit;
-}
-
-.dark ::selection {
-  background: rgb(92 174 139 / 30%);
-  color: inherit;
+  background: var(--lapis-tint);
+  color: var(--ink);
 }
 
 /* ── Radar Scanner Sweep ── */
@@ -726,17 +640,7 @@ input[type='time']::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ── macOS Desktop App & Hardware Acceleration Optimizations ── */
-.backdrop-blur-xl,
-.backdrop-blur-2xl,
-.backdrop-blur-md,
-.backdrop-blur-sm,
-.backdrop-blur {
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  will-change: transform;
-}
-
+/* ── macOS Desktop App & Drag Header ── */
 .desktop-app header.desktop-drag-header {
   -webkit-app-region: drag;
 }
@@ -750,191 +654,114 @@ input[type='time']::-webkit-calendar-picker-indicator {
   -webkit-app-region: no-drag;
 }
 
-/* ── Origin Brand (https://www.originbrand.io) Fluid Image Zoom Animation ── */
+/* ── Origin Zoom Utility (square-cut Parchinkari edge) ── */
 .origin-zoom-card {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-lg, 6px);
+  border-radius: var(--radius-0);
 }
 
 .origin-zoom-target {
-  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), filter 0.75s ease;
+  transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
 .origin-zoom-card:hover .origin-zoom-target,
 .group:hover .origin-zoom-target {
-  transform: scale(1.045);
+  transform: scale(1.03);
 }
 
-/* Architectural hairline and app container constraints */
+/* Hairline border and app container constraints */
 .hairline-border {
-  border: 1px solid var(--app-border);
+  border: var(--border-hair) solid var(--vein);
 }
 
-/* Standard Unified Responsive App Container (1152px max-width matching all pages) */
 .app-container-max,
 .app-container {
-  width: min(calc(100% - 2rem), 72rem);
+  width: min(calc(100% - 2rem), var(--content-max));
   margin-left: auto;
   margin-right: auto;
 }
 
-/* Action button utilities: never break text into awkward multi-line stacks */
 .btn-nowrap {
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-/* ── Modern Minimal UX Animation System (Subtle, purposeful motion) ── */
-
-/* Text Reveal Animation */
+/* ── Animation Utilities ── */
 @keyframes textReveal {
   from {
     opacity: 0;
     transform: translateY(10px);
-    filter: blur(3px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
 .animate-text-reveal {
   opacity: 0;
-  animation: textReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity, filter;
+  animation: textReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
 }
 
-/* Stagger Delays for Cascade Reveals */
-.reveal-delay-1 {
-  animation-delay: 70ms;
-}
-.reveal-delay-2 {
-  animation-delay: 140ms;
-}
-.reveal-delay-3 {
-  animation-delay: 210ms;
-}
-.reveal-delay-4 {
-  animation-delay: 290ms;
-}
-.reveal-delay-5 {
-  animation-delay: 370ms;
-}
+.reveal-delay-1 { animation-delay: 70ms; }
+.reveal-delay-2 { animation-delay: 140ms; }
+.reveal-delay-3 { animation-delay: 210ms; }
+.reveal-delay-4 { animation-delay: 290ms; }
+.reveal-delay-5 { animation-delay: 370ms; }
 
-/* Tactile Card & Panel Hover Lift */
 .hover-lift {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease;
-  will-change: transform;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px -4px rgba(10, 56, 44, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-  border-color: color-mix(in srgb, var(--app-primary) 35%, var(--app-border));
+  border-color: var(--frame);
+  box-shadow: var(--shadow-none);
 }
 
-html.dark .hover-lift:hover {
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 2px 8px -1px rgba(20, 184, 166, 0.12);
-  border-color: color-mix(in srgb, var(--app-primary) 40%, var(--app-border));
-}
-
-/* Tactile Interactive Button */
 .btn-interactive {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.18s ease,
-              background-color 0.18s ease,
-              border-color 0.18s ease,
-              color 0.18s ease;
-  will-change: transform;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.btn-interactive:hover {
-  transform: translateY(-1px);
-}
-
-.btn-interactive:active {
-  transform: translateY(0) scale(0.985);
-}
-
-/* Arrow & Icon Micro-Interactions */
 .group:hover .arrow-nudge {
   transform: translateX(3px);
 }
 .arrow-nudge {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
 .group:hover .icon-nudge {
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 .icon-nudge {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
-/* Smooth Tab / Filter Chip Hover */
 .chip-interactive {
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
-              background-color 0.18s ease,
-              border-color 0.18s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.chip-interactive:hover {
-  transform: translateY(-0.5px);
-}
-
-.chip-interactive:active {
-  transform: translateY(0) scale(0.97);
-}
-
-/* ── Text Animation on Scroll (Subtle, architectural, high-performance) ── */
-
-/* 1. Base scroll reveal element (translates, fades, and gently unblurs on scroll) */
-.scroll-reveal {
+/* ── Scroll Reveal ── */
+.scroll-reveal,
+.scroll-reveal-text {
   opacity: 0;
-  transform: translateY(20px);
-  filter: blur(4px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity, filter;
+  transform: translateY(12px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .scroll-reveal.is-visible,
 .in-view .scroll-reveal,
-.in-view.scroll-reveal {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-}
-
-/* 2. Text headline reveal with tracking contraction */
-.scroll-reveal-text {
-  opacity: 0;
-  transform: translateY(16px);
-  filter: blur(3px);
-  transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity, filter;
-}
-
+.in-view.scroll-reveal,
 .scroll-reveal-text.is-visible,
 .in-view .scroll-reveal-text,
 .in-view.scroll-reveal-text {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
-/* 3. Masked slide-up reveal (pure modern editorial style) */
 .scroll-reveal-mask {
   overflow: hidden;
   display: block;
@@ -943,8 +770,7 @@ html.dark .hover-lift:hover {
 .scroll-reveal-mask > * {
   display: block;
   transform: translateY(105%);
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .scroll-reveal-mask.is-visible > *,
@@ -953,46 +779,19 @@ html.dark .hover-lift:hover {
   transform: translateY(0);
 }
 
-/* Stagger Delays for Cascade Scroll Reveals */
 .scroll-delay-1 { transition-delay: 70ms; }
 .scroll-delay-2 { transition-delay: 140ms; }
 .scroll-delay-3 { transition-delay: 210ms; }
 .scroll-delay-4 { transition-delay: 290ms; }
 .scroll-delay-5 { transition-delay: 370ms; }
 
-/* 4. Native CSS Scroll-Driven Animations where supported */
-@supports (animation-timeline: view()) {
-  .scroll-driven-reveal {
-    animation: scrollFadeIn linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 30%;
-  }
-
-  @keyframes scrollFadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-      filter: blur(4px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
-  }
-}
-
-/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal,
   .scroll-reveal-text,
-  .scroll-reveal-mask > *,
-  .scroll-driven-reveal {
+  .scroll-reveal-mask > * {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
     animation: none !important;
   }
 }
-
