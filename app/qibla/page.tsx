@@ -17,20 +17,15 @@ import {
 import { playCheck } from '@/lib/sounds';
 
 export default function QiblaPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, setDark] = useState<boolean>(false);
+  const [darkHydrated, setDarkHydrated] = useState<boolean>(false);
 
-  const [location, setLocation] = useState<SalahLocation>(() => {
-    const saved = getSalahSettings().location;
-    if (saved) return saved;
-    return {
-      lat: 51.5074,
-      lng: -0.1278,
-      city: 'London',
-      country: 'UK',
-      timezone: 'Europe/London',
-    };
+  const [location, setLocation] = useState<SalahLocation>({
+    lat: 51.5074,
+    lng: -0.1278,
+    city: 'London',
+    country: 'UK',
+    timezone: 'Europe/London',
   });
 
   const [heading, setHeading] = useState<number>(0); // Current device direction (0-360)
@@ -49,11 +44,22 @@ export default function QiblaPage() {
   const needleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
+    const savedLoc = getSalahSettings().location;
+    queueMicrotask(() => {
+      setDark(savedDark);
+      if (savedLoc) setLocation(savedLoc);
+      setDarkHydrated(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!darkHydrated) return;
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
     const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
     save(SETTINGS_KEY, { ...existing, dark });
-  }, [dark]);
+  }, [dark, darkHydrated]);
 
   // Qibla bearing from user's current location to Kaaba
   const qiblaBearing = useMemo(() => {

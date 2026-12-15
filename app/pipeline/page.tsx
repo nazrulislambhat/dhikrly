@@ -253,7 +253,7 @@ export default function EngineeringPipelinePage() {
 
               {/* Status Badge Box */}
               <div className="w-full sm:w-auto sm:min-w-[240px] border border-frame bg-bg-panel p-4 sm:p-5 text-center sm:text-right space-y-2 shrink-0">
-                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-semibold text-jasper">
+                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-semibold text-ink-muted">
                   <Hammer className="h-4 w-4 shrink-0" />
                   <span>Architecture Status</span>
                 </div>
@@ -277,7 +277,7 @@ export default function EngineeringPipelinePage() {
                   Deep OS-level integration for iPhone, iPad, Apple Watch, Android, and Mac.
                 </p>
               </div>
-              <span className="shrink-0 border border-jasper bg-bg-panel px-3 py-1 text-xs font-semibold uppercase tracking-wider text-jasper">
+              <span className="shrink-0 border border-rule bg-bg-panel px-3 py-1 text-xs font-semibold uppercase tracking-wider text-ink">
                 2026 Target
               </span>
             </div>
@@ -327,7 +327,7 @@ export default function EngineeringPipelinePage() {
                   <span className="grid h-9 w-9 place-items-center border border-jasper bg-bg-panel text-jasper">
                     <Laptop className="h-5 w-5" />
                   </span>
-                  <span className="text-[11px] font-mono font-semibold text-jasper">macOS Agent</span>
+                  <span className="text-[11px] font-mono font-semibold text-ink-muted">macOS Agent</span>
                 </div>
                 <div>
                   <h3 className="font-semibold text-sm text-ink">Native macOS Desktop</h3>
@@ -398,7 +398,7 @@ export default function EngineeringPipelinePage() {
               </div>
 
               <div className="min-w-0 overflow-hidden border border-rule bg-bg-raised p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-jasper">
+                <div className="flex items-center gap-2 text-xs font-semibold text-carnelian">
                   <Mic className="h-4 w-4 shrink-0" />
                   <span>Whisper v3 GPU Speech Inference Cluster</span>
                 </div>
@@ -471,7 +471,7 @@ export default function EngineeringPipelinePage() {
                           <Icon className="h-6 w-6" />
                         </span>
                         <div className="text-right shrink-0">
-                          <span className="inline-flex items-center gap-1 border border-jasper bg-bg-panel px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-jasper">
+                          <span className="inline-flex items-center gap-1 border border-rule bg-bg-panel px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                             <Clock3 className="h-3 w-3" />
                             {item.status}
                           </span>
@@ -543,7 +543,7 @@ export default function EngineeringPipelinePage() {
                   }`}
                 >
                   <div className="space-y-2">
-                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-jasper">
+                    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-lapis">
                       {p.phase}
                     </span>
                     <h3 className="font-semibold text-sm text-ink">{p.title}</h3>

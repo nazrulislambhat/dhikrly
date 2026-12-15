@@ -36,7 +36,7 @@ const CATEGORIES: CategoryConfig[] = [
     desc: 'Corrections to Arabic tashkīl (vowels), translations, or ḥadīth reference attributions.',
     icon: BookOpen,
     subjectPrefix: '[Religious Content Correction]',
-    badgeColor: 'text-jasper',
+    badgeColor: 'text-carnelian',
   },
   {
     id: 'feature',

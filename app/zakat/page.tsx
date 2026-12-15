@@ -286,7 +286,7 @@ export default function ZakatPage() {
                     Zakāt is Fard (Obligatory) Upon You
                   </span>
                 ) : (
-                  <span className="text-jasper flex items-center gap-1.5">
+                  <span className="text-carnelian font-semibold flex items-center gap-1.5">
                     <AlertCircle className="h-4 w-4" />
                     Wealth Below Nisāb Threshold ({formatMoney(currentNisabThreshold)})
                   </span>

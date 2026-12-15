@@ -328,7 +328,7 @@ export default function TechStackPage() {
               </div>
 
               <div className="border border-frame bg-bg-raised p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-jasper">
+                <div className="flex items-center gap-2 text-xs font-semibold text-ink">
                   <Volume2 className="h-4 w-4" />
                   <span>Layer 2: Audio &amp; Media DSP</span>
                 </div>
@@ -461,7 +461,7 @@ export default function TechStackPage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="border border-rule bg-bg-raised p-4 space-y-2">
-                <h3 className="font-semibold text-xs uppercase tracking-wider text-jasper">
+                <h3 className="font-semibold text-xs uppercase tracking-wider text-ink">
                   1. High-Performance API Gateway
                 </h3>
                 <p className="text-xs text-ink-muted leading-relaxed">

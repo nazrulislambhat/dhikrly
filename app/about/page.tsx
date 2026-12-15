@@ -103,7 +103,7 @@ export default function AboutPage() {
               <blockquote className="text-sm sm:text-base font-display italic text-ink-muted max-w-2xl mx-auto leading-relaxed">
                 “Whoever recites Āyat al-Kursī after every obligatory prayer, nothing prevents him from entering Paradise except death.”
               </blockquote>
-              <cite className="block not-italic text-xs font-semibold uppercase tracking-wider text-jasper">
+              <cite className="block not-italic text-xs font-semibold uppercase tracking-wider text-lapis">
                 — Reported by al-Nasā’ī (al-Sunan al-Kubrā)
               </cite>
             </div>
@@ -145,7 +145,7 @@ export default function AboutPage() {
               {/* Pillar 2 */}
               <div className="scroll-reveal scroll-delay-2 border border-frame bg-bg-raised p-6 sm:p-7 space-y-4 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <span className="grid h-11 w-11 place-items-center border border-jasper bg-bg-panel text-jasper">
+                  <span className="grid h-11 w-11 place-items-center border border-carnelian bg-bg-panel text-carnelian">
                     <BookOpen className="h-5 w-5" />
                   </span>
                   <h3 className="font-semibold text-base text-ink">
@@ -155,7 +155,7 @@ export default function AboutPage() {
                     Every du‘ā, verse, and adhkār formula is rigorously checked against classical references including <em>Ḥiṣn al-Muslim</em> (Fortress of the Muslim) by Shaykh Sa‘īd ibn ‘Alī ibn Wahf al-Qaḥṭānī, Ṣaḥīḥ al-Bukhārī, and Ṣaḥīḥ Muslim, with complete tashkīl (vowelization) and verified translations.
                   </p>
                 </div>
-                <div className="pt-3 border-t border-vein text-[11px] font-semibold text-jasper">
+                <div className="pt-3 border-t border-vein text-[11px] font-semibold text-carnelian">
                   Verified Sanad &amp; Reference
                 </div>
               </div>

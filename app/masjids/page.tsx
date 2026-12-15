@@ -797,11 +797,11 @@ export default function MasjidsPage() {
                     onClick={() => setActiveFilter('favorites')}
                     className={`min-h-10 border px-3 py-1.5 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
                       activeFilter === 'favorites'
-                        ? 'border-jasper bg-jasper text-bg-raised'
+                        ? 'border-lapis bg-lapis text-on-lapis'
                         : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
                     }`}
                   >
-                    <Star className={`h-3.5 w-3.5 ${activeFilter === 'favorites' ? 'fill-current' : 'text-jasper'}`} />
+                    <Star className={`h-3.5 w-3.5 ${activeFilter === 'favorites' ? 'fill-current' : 'text-lapis'}`} />
                     <span>Starred ({favorites.length})</span>
                   </button>
                 </div>
@@ -865,7 +865,7 @@ export default function MasjidsPage() {
         </section>
 
         {error && (
-          <div className="mb-6 border border-jasper bg-bg-raised p-4 text-xs font-medium text-jasper">
+          <div className="mb-6 border border-carnelian bg-bg-raised p-4 text-xs font-semibold text-carnelian">
             {error}
           </div>
         )}
@@ -888,7 +888,7 @@ export default function MasjidsPage() {
                 <button
                   type="button"
                   onClick={detectExactLocation}
-                  className="pk-badge border-jasper text-jasper cursor-pointer"
+                  className="pk-badge pk-badge--lapis cursor-pointer"
                 >
                   <Compass className="h-3.5 w-3.5" />
                   <span>Approximate: <strong>{location.city}</strong> · Tap for Exact Live GPS</span>

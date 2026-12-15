@@ -231,7 +231,7 @@ export default function RamadanPage() {
               <div
                 className={`grid h-14 w-14 sm:h-16 sm:w-16 shrink-0 place-items-center border ${
                   isFastingHours
-                    ? 'border-jasper bg-bg-sunken text-jasper'
+                    ? 'border-jasper bg-bg-sunken text-ink'
                     : 'border-lapis bg-bg-sunken text-lapis'
                 }`}
               >
@@ -246,7 +246,7 @@ export default function RamadanPage() {
                 <div className="flex items-center gap-2">
                   <span
                     className={`pk-badge ${
-                      isFastingHours ? 'border-jasper text-jasper' : 'pk-badge--lapis'
+                      isFastingHours ? 'border-jasper bg-bg-sunken text-ink font-semibold' : 'pk-badge--lapis'
                     }`}
                   >
                     {isFastingHours ? 'Fasting Hours' : 'Iftar & Night Hours'}

@@ -677,11 +677,11 @@ export default function HalalScannerPage() {
 
               {/* Status Verdict Badge */}
               <div
-                className={`inline-flex items-center gap-2 border px-5 py-3 font-mono text-xs font-medium uppercase tracking-[0.1em] ${
+                className={`inline-flex items-center gap-2 border px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.1em] ${
                   analyzedProduct.overallStatus === 'halal'
                     ? 'border-malachite bg-bg-sunken text-malachite'
                     : analyzedProduct.overallStatus === 'mushbooh'
-                      ? 'border-jasper bg-bg-sunken text-jasper'
+                      ? 'border-jasper bg-bg-sunken text-ink'
                       : 'border-carnelian bg-bg-sunken text-carnelian'
                 }`}
               >
@@ -739,7 +739,7 @@ export default function HalalScannerPage() {
                               item.status === 'haram'
                                 ? 'pk-badge--carnelian'
                                 : item.status === 'mushbooh'
-                                  ? 'border-jasper text-jasper'
+                                  ? 'border-jasper bg-bg-sunken text-ink font-semibold'
                                   : 'pk-badge--malachite'
                             }`}
                           >
@@ -816,7 +816,7 @@ export default function HalalScannerPage() {
                             item.status === 'haram'
                               ? 'pk-badge--carnelian'
                               : item.status === 'mushbooh'
-                                ? 'border-jasper text-jasper'
+                                ? 'border-jasper bg-bg-sunken text-ink font-semibold'
                                 : 'pk-badge--malachite'
                           }`}
                         >
@@ -858,7 +858,7 @@ export default function HalalScannerPage() {
                           item.status === 'haram'
                             ? 'pk-badge--carnelian'
                             : item.status === 'mushbooh'
-                              ? 'border-jasper text-jasper'
+                              ? 'border-jasper bg-bg-sunken text-ink font-semibold'
                               : 'pk-badge--malachite'
                         }`}
                       >

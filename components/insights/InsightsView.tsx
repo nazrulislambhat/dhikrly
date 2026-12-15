@@ -645,8 +645,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               suppressHydrationWarning
               className={`font-mono text-[10px] px-2 py-0.5 ${
                 activeTab === 'milestones'
-                  ? 'bg-black/20 text-bg-raised'
-                  : 'bg-bg-sunken text-jasper border border-line'
+                  ? 'bg-bg-page text-ink border border-frame'
+                  : 'bg-bg-sunken text-ink-2 border border-line'
               }`}
             >
               {milestones.filter((m) => m.unlocked).length}/{milestones.length}
@@ -844,7 +844,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     Fajr Reliability
                   </span>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span suppressHydrationWarning className="font-display text-3xl sm:text-4xl font-semibold text-jasper">
+                    <span suppressHydrationWarning className="font-display text-3xl sm:text-4xl font-semibold text-ink">
                       {fajrOnTimeRate}%
                     </span>
                   </div>
@@ -1044,7 +1044,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
                     Surahs Remaining
                   </span>
-                  <div suppressHydrationWarning className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-jasper">
+                  <div suppressHydrationWarning className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-ink">
                     {114 - quranStats.completedSurahsCount}
                   </div>
                   <p className="text-[11px] text-ink-3">to complete Khatm</p>
@@ -1398,7 +1398,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                                   <p className="text-xs text-lapis font-medium">
                                     Jamā‘ah: {d.jamah}%
                                   </p>
-                                  <p className="text-xs text-jasper font-medium">
+                                  <p className="text-xs text-ink-2 font-medium">
                                     Delayed: {d.delayed}%
                                   </p>
                                   <p className="text-xs text-carnelian font-medium">
@@ -1575,7 +1575,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </span>
                   <div
                     suppressHydrationWarning
-                    className="mt-2 font-display text-2xl font-semibold text-jasper tabular-nums"
+                    className="mt-2 font-display text-2xl font-semibold text-lapis tabular-nums"
                   >
                     {istighfarState.completedRounds}
                     <span className="text-xs font-mono text-ink-3 ml-1">Khatms</span>

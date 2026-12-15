@@ -568,7 +568,7 @@ export default function UmrahPage() {
                   </div>
 
                   {step.ruleWarning && (
-                    <div className="flex items-start gap-1.5 border border-jasper bg-bg-sunken p-3 text-jasper font-medium">
+                    <div className="flex items-start gap-1.5 border border-carnelian bg-bg-sunken p-3 text-carnelian font-semibold">
                       <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                       <span>{step.ruleWarning}</span>
                     </div>

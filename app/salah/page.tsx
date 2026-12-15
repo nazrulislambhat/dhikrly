@@ -791,13 +791,9 @@ export default function SalahPage() {
 
             <button
               onClick={() => setShowHeatmap((v) => !v)}
-              className={`w-full rounded-[4px] border px-4 py-2 text-[11px] uppercase tracking-widest whitespace-nowrap transition-all cursor-pointer ${
-                dark
-                  ? 'border-white/[0.07] text-stone-600 hover:text-stone-400'
-                  : 'border-stone-200 text-stone-400 hover:text-stone-600'
-              }`}
+              className="w-full min-h-[44px] border border-frame bg-bg-raised px-4 py-2 text-xs font-medium uppercase tracking-widest text-ink-muted hover:border-lapis hover:text-ink whitespace-nowrap transition-colors cursor-pointer"
             >
-              {showHeatmap ? '▲ Hide Heatmap' : '▼ Prayer Heatmap'}
+              {showHeatmap ? 'Hide Heatmap' : 'Prayer Heatmap'}
             </button>
             {showHeatmap && <SalahHeatmap dark={dark} />}
           </div>
@@ -848,12 +844,8 @@ export default function SalahPage() {
         )}
 
         {/* ── Footer ── */}
-        <footer
-          className={`mt-8 border-t pt-4 text-center ${dark ? 'border-white/[0.06]' : 'border-black/[0.06]'}`}
-        >
-          <p
-            className={`text-[10px] uppercase tracking-widest ${dark ? 'text-stone-700' : 'text-stone-400'}`}
-          >
+        <footer className="mt-8 border-t border-vein pt-4 text-center">
+          <p className="text-xs uppercase tracking-widest text-ink-subtle">
             {user
               ? `${syncStatus === 'synced' ? 'All changes synced' : syncStatus === 'syncing' ? 'Syncing changes…' : syncStatus === 'offline' ? 'Waiting for connection' : 'Sync failed; retrying'} · ${user.email} · v2.4.6`
               : 'Progress saved locally · Sign in to sync · v2.4.6'}

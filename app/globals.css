@@ -5,6 +5,19 @@
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="onyx"], [data-theme="onyx"] *));
 
+@theme inline {
+  /* ── Extended Parchinkari Surface, Rule & Wash Utility Aliases ── */
+  --color-bg: var(--bg-page);
+  --color-bg-sunken: var(--bg-panel);
+  --color-line: var(--vein);
+  --color-line-strong: var(--rule);
+  --color-ink-2: var(--ink-muted);
+  --color-ink-3: var(--ink-subtle);
+  --color-lapis-wash: var(--lapis-tint);
+  --color-carnelian-wash: color-mix(in srgb, var(--carnelian) 10%, var(--bg-page));
+  --color-on-accent: var(--on-lapis);
+}
+
 @theme {
   /* ── Parchinkari Typography Aliases ── */
   --font-serif: var(--font-display);
@@ -401,12 +414,6 @@
     touch-action: manipulation;
   }
 
-  :focus-visible {
-    outline: var(--border-frame) solid var(--focus);
-    outline-offset: 3px;
-    border-radius: var(--radius-2);
-  }
-
   /* Arabic typography baseline (Parchinkari Amiri with generous diacritic clearance) */
   [lang='ar'],
   [dir='rtl'] {
@@ -430,6 +437,37 @@ html:not(.dark):not([data-theme="onyx"]) {
 .font-editorial {
   font-family: var(--font-display);
   letter-spacing: -0.01em;
+}
+
+@layer components {
+  .pk-badge--lapis {
+    color: var(--lapis);
+    border: var(--border-hair) solid var(--lapis);
+    background: var(--lapis-tint);
+  }
+  .pk-badge--carnelian {
+    color: var(--carnelian);
+    border: var(--border-hair) solid var(--carnelian);
+    font-weight: 600;
+  }
+  .pk-badge--malachite {
+    color: var(--malachite);
+    border: var(--border-hair) solid var(--malachite);
+    background: var(--bg-panel);
+    font-weight: 600;
+  }
+  .pk-field__input {
+    font: 400 16px/1.5 var(--font-text);
+    color: var(--ink);
+    background: var(--bg-raised);
+    border: var(--border-rule) solid var(--frame);
+    border-radius: var(--radius-0);
+    padding: 10px var(--space-4);
+    min-height: var(--tap-min);
+  }
+  .pk-field__input::placeholder {
+    color: var(--ink-subtle);
+  }
 }
 
 /* ── Flat Inlay Surfaces (legacy helper aliases kept square & shadow-free) ── */
@@ -794,4 +832,11 @@ input[type='time']::-webkit-calendar-picker-indicator {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ── Parchinkari Keyboard Focus Ring (never suppressed by focus:outline-none) ── */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: var(--border-frame) solid var(--focus) !important;
+  outline-offset: 3px;
+  border-radius: var(--radius-2);
 }

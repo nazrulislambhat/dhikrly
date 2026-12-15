@@ -39,20 +39,20 @@ interface PrayerCardProps {
 
 const STATUS_CONFIG: Record<
   NonNullable<PrayerStatus>,
-  { label: string; Icon: LucideIcon; darkBg: string; lightBg: string; darkText: string; lightText: string }
+  { label: string; Icon: LucideIcon; badgeClass: string }
 > = {
-  prayed:  { label: 'Prayed',      Icon: Check,   darkBg: 'bg-[#08A045]/20', lightBg: 'bg-[#08A045]/10',  darkText: 'text-[#08A045]', lightText: 'text-[#08A045]' },
-  jamah:   { label: "Jamā'ah",    Icon: Landmark, darkBg: 'bg-[#0B6E4F]/25', lightBg: 'bg-[#0B6E4F]/10',  darkText: 'text-[#0B6E4F]', lightText: 'text-[#0B6E4F]' },
-  delayed: { label: 'Delayed',     Icon: Clock3,  darkBg: 'bg-[#DDB771]/20', lightBg: 'bg-[#DDB771]/10',  darkText: 'text-[#DDB771]', lightText: 'text-[#073B3A]' },
-  missed:  { label: 'Missed',      Icon: X,       darkBg: 'bg-red-500/15',    lightBg: 'bg-red-50',       darkText: 'text-red-400',   lightText: 'text-red-600'    },
+  prayed:  { label: 'Prayed',   Icon: Check,    badgeClass: 'pk-badge pk-badge--prayed' },
+  jamah:   { label: 'Jamāʿah',  Icon: Landmark, badgeClass: 'pk-badge pk-badge--prayed font-semibold' },
+  delayed: { label: 'Delayed',  Icon: Clock3,   badgeClass: 'pk-badge border border-rule bg-bg-panel text-ink font-semibold' },
+  missed:  { label: 'Missed',   Icon: X,        badgeClass: 'pk-badge border border-carnelian bg-bg-panel text-carnelian font-semibold' },
 };
 
 const NEXT_OPTIONS: { status: PrayerStatus; label: string; Icon: LucideIcon }[] = [
   { status: 'prayed',  label: 'Prayed',   Icon: Check },
-  { status: 'jamah',   label: "Jamā'ah", Icon: Landmark },
-  { status: 'delayed', label: 'Delayed', Icon: Clock3 },
-  { status: 'missed',  label: 'Missed',  Icon: X },
-  { status: null,      label: 'Clear',   Icon: Circle },
+  { status: 'jamah',   label: 'Jamāʿah',  Icon: Landmark },
+  { status: 'delayed', label: 'Delayed',  Icon: Clock3 },
+  { status: 'missed',  label: 'Missed',   Icon: X },
+  { status: null,      label: 'Clear',    Icon: Circle },
 ];
 
 export default function PrayerCard({
@@ -105,11 +105,11 @@ export default function PrayerCard({
           ]
         : [];
 
-  const baseCard = 'border-line bg-bg-raised';
-  const currentCard = 'border-carnelian bg-carnelian-wash';
-  const nextCard = 'border-lapis bg-lapis-wash';
-
-  const cardClass = isCurrent ? currentCard : isNext ? nextCard : baseCard;
+  const cardClass = isCurrent
+    ? 'border-carnelian bg-bg-raised'
+    : isNext
+      ? 'border-lapis bg-lapis-tint'
+      : 'border-frame bg-bg-raised';
 
   // Filter which masjids to display based on active card tab
   const displayedMasjids =
@@ -121,32 +121,24 @@ export default function PrayerCard({
     displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
   return (
-    <div className={`pk-frame relative max-w-full min-w-0 overflow-hidden p-4 transition-colors sm:p-5 ${cardClass}`}>
+    <div className={`border-[1.5px] relative max-w-full min-w-0 overflow-hidden p-4 transition-colors sm:p-5 ${cardClass}`}>
       <div className="flex items-center gap-4">
         {/* Prayer info */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h3 className={`font-serif text-base sm:text-lg font-bold scroll-reveal-text ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
+            <h3 className="font-display text-base sm:text-lg font-bold text-ink">
               {label.en}
             </h3>
-            <span className={`font-arabic text-sm ${dark ? 'text-stone-400' : 'text-stone-500'}`} dir="rtl">
+            <span className="pk-ar text-sm text-ink-subtle" dir="rtl" lang="ar">
               {label.ar}
             </span>
             {isCurrent && (
-              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
-                dark
-                  ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-                  : 'bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs'
-              }`}>
-                ● Now
+              <span className="pk-badge pk-badge--prayed text-[11px]">
+                Now
               </span>
             )}
             {isNext && (
-              <span className={`rounded-full px-2.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
-                dark
-                  ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                  : 'bg-amber-100 text-amber-800 border border-amber-200 shadow-2xs'
-              }`}>
+              <span className="pk-badge pk-badge--next text-[11px]">
                 Next
               </span>
             )}
@@ -154,13 +146,13 @@ export default function PrayerCard({
 
           {/* Automatic calculation window */}
           <div suppressHydrationWarning className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <span suppressHydrationWarning className={`font-bold ${dark ? 'text-emerald-300' : 'text-emerald-800'}`}>
+            <span suppressHydrationWarning className="font-semibold text-lapis">
               Start: {time ? formatTime(time, timezone) : '—'}
             </span>
             {endTime && (
-              <span suppressHydrationWarning className={`font-medium ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+              <span suppressHydrationWarning className="font-medium text-ink-subtle">
                 End: {formatTime(endTime, timezone)}
-                {endLabel && <span className="opacity-75"> ({endLabel})</span>}
+                {endLabel && <span className="opacity-85"> ({endLabel})</span>}
               </span>
             )}
           </div>
@@ -170,21 +162,17 @@ export default function PrayerCard({
             <div className="mt-2.5 space-y-1.5">
               {/* Mini Tab Switcher when multiple mosques exist */}
               {effectiveMasjids.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1 pb-1">
-                  <span className={`text-[10px] font-bold uppercase tracking-wider mr-1 ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
+                <div className="flex flex-wrap items-center gap-1.5 pb-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider mr-1 text-ink-subtle">
                     Mosque:
                   </span>
                   <button
                     type="button"
                     onClick={() => handleTabClick('all')}
-                    className={`rounded-lg px-2 py-0.5 text-[10px] font-semibold transition ${
+                    className={`border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                       cardTab === 'all'
-                        ? dark
-                          ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-                          : 'bg-emerald-600 text-white shadow-xs'
-                        : dark
-                          ? 'bg-white/5 text-stone-400 hover:text-stone-200'
-                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                        ? 'border-lapis bg-lapis text-on-lapis'
+                        : 'border-rule bg-bg-panel text-ink-muted hover:text-ink'
                     }`}
                   >
                     All ({effectiveMasjids.length})
@@ -196,19 +184,15 @@ export default function PrayerCard({
                         key={m.id}
                         type="button"
                         onClick={() => handleTabClick(m.id)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-semibold transition ${
+                        className={`inline-flex items-center gap-1 border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           isTabActive
-                            ? dark
-                              ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-                              : 'bg-emerald-600 text-white shadow-xs'
-                            : dark
-                              ? 'bg-white/5 text-stone-400 hover:text-stone-200'
-                              : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                            ? 'border-lapis bg-lapis text-on-lapis'
+                            : 'border-rule bg-bg-panel text-ink-muted hover:text-ink'
                         }`}
                       >
-                        {m.isPrimary && <Star className="h-2.5 w-2.5 fill-current text-amber-400" />}
+                        {m.isPrimary && <Star className="h-2.5 w-2.5 fill-jasper text-jasper" />}
                         <span className="truncate max-w-[100px]">{m.name}</span>
-                        {m.label && <span className="opacity-75 text-[9px]">({m.label})</span>}
+                        {m.label && <span className="opacity-80 text-[10px]">({m.label})</span>}
                       </button>
                     );
                   })}
@@ -222,22 +206,14 @@ export default function PrayerCard({
                 return (
                   <div
                     key={m.id}
-                    className={`flex flex-wrap items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs border transition-all ${
-                      dark
-                        ? 'bg-white/[0.03] border-white/[0.08] text-stone-200'
-                        : 'bg-emerald-50/70 border-emerald-100 text-emerald-950'
-                    }`}
+                    className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 text-xs border border-rule bg-bg-panel text-ink transition-colors"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-semibold text-emerald-800 dark:text-emerald-300 min-w-0">
+                      <span className="inline-flex items-center gap-1 font-semibold text-lapis min-w-0">
                         <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span className="truncate max-w-[120px] sm:max-w-none">{m.name}:</span>
                         {m.label && (
-                          <span
-                            className={`rounded px-1.5 py-0.2 text-[9px] font-medium shrink-0 ${
-                              dark ? 'bg-white/10 text-stone-300' : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                          >
+                          <span className="border border-rule bg-bg-raised px-1.5 py-0.2 text-[10px] font-medium text-ink-muted shrink-0">
                             {m.label}
                           </span>
                         )}
@@ -246,15 +222,15 @@ export default function PrayerCard({
                       {hasTimes ? (
                         <>
                           {t?.azanTime && (
-                            <span className="inline-flex items-center gap-1">
-                              <span className="opacity-70">Azan</span>
-                              <strong className="font-semibold">{formatTimeString(t.azanTime)}</strong>
+                            <span className="inline-flex items-center gap-1 text-ink-muted">
+                              <span>Azān</span>
+                              <strong className="font-semibold text-ink">{formatTimeString(t.azanTime)}</strong>
                               {t.notifyAzan && (
                                 <span
                                   title={`Azan notification planned${
                                     t.notifyOffsetMinutes ? ` (${t.notifyOffsetMinutes}m before)` : ''
                                   }`}
-                                  className="inline-flex items-center text-amber-600 dark:text-amber-400"
+                                  className="inline-flex items-center text-lapis"
                                 >
                                   <Bell className="h-3 w-3" aria-hidden="true" />
                                 </span>
@@ -262,17 +238,17 @@ export default function PrayerCard({
                             </span>
                           )}
                           {t?.iqamahTime && (
-                            <span className="inline-flex items-center gap-1">
-                              <span className="opacity-40">·</span>
-                              <span className="opacity-70">Iqāmah</span>
-                              <strong className="font-semibold text-emerald-800 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-1 text-ink-muted">
+                              <span>·</span>
+                              <span>Iqāmah</span>
+                              <strong className="font-semibold text-lapis">
                                 {formatTimeString(t.iqamahTime)}
                               </strong>
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="text-[11px] opacity-60 italic">No timings configured</span>
+                        <span className="text-[11px] text-ink-subtle italic">No timings configured</span>
                       )}
                     </div>
 
@@ -281,11 +257,7 @@ export default function PrayerCard({
                         type="button"
                         onClick={() => onEditLocalTiming(m.id)}
                         title={`Update timings for ${m.name}`}
-                        className={`ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition ${
-                          dark
-                            ? 'text-stone-400 hover:text-stone-100 hover:bg-white/5'
-                            : 'text-stone-600 hover:text-stone-900 hover:bg-emerald-100/60'
-                        }`}
+                        className="ml-auto inline-flex items-center gap-1 border border-transparent hover:border-rule px-2 py-1 text-[11px] font-semibold text-ink-muted hover:text-ink transition-colors cursor-pointer"
                       >
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                         <span>{hasTimes ? 'Edit' : 'Set'}</span>
@@ -300,9 +272,7 @@ export default function PrayerCard({
               <button
                 type="button"
                 onClick={() => onEditLocalTiming()}
-                className={`inline-flex items-center gap-1 text-[11px] font-medium transition ${
-                  dark ? 'text-stone-500 hover:text-stone-300' : 'text-stone-400 hover:text-stone-700'
-                }`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink-subtle hover:text-lapis transition-colors cursor-pointer"
               >
                 <Plus className="h-3 w-3" aria-hidden="true" />
                 <span>Add local masjid time</span>
@@ -313,8 +283,8 @@ export default function PrayerCard({
 
         {/* Status badge */}
         {cfg && (
-          <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${dark ? `${cfg.darkBg} ${cfg.darkText}` : `${cfg.lightBg} ${cfg.lightText}`}`}>
-              <cfg.Icon className="h-3.5 w-3.5" aria-hidden="true" /> {cfg.label}
+          <span className={`shrink-0 text-[11px] ${cfg.badgeClass}`}>
+            <cfg.Icon className="h-3.5 w-3.5" aria-hidden="true" /> {cfg.label}
           </span>
         )}
       </div>
@@ -324,23 +294,20 @@ export default function PrayerCard({
         {NEXT_OPTIONS.map(opt => (
           <button
             key={String(opt.status)}
+            type="button"
             onClick={() => onStatusChange(opt.status)}
             aria-label={`${label.en}: ${opt.label}`}
             title={opt.label}
-            className={`flex-1 rounded-full py-2 text-[11px] font-semibold transition-all active:scale-95 cursor-pointer ${
+            className={`flex-1 min-h-[44px] border py-2 text-xs font-semibold transition-colors cursor-pointer ${
               status === opt.status
                 ? opt.status === null
-                  ? dark ? 'bg-white/10 text-stone-200 border border-white/20' : 'bg-stone-200 text-stone-800 border border-stone-300'
-                  : opt.status === 'prayed'
-                    ? 'bg-[#08A045] text-white shadow-xs'
-                    : opt.status === 'jamah'
-                      ? 'bg-[#0B6E4F] text-white shadow-xs'
-                      : opt.status === 'delayed'
-                        ? 'bg-[#DDB771] text-[#073B3A] shadow-xs'
-                        : 'bg-red-500 text-white shadow-xs'
-                : dark
-                  ? 'bg-white/[0.04] text-stone-400 hover:bg-white/[0.08] hover:text-stone-200 border border-white/[0.06]'
-                  : 'bg-stone-50 text-stone-600 hover:bg-stone-100 hover:text-stone-900 border border-stone-200/80 shadow-2xs'
+                  ? 'border-frame bg-bg-panel text-ink'
+                  : opt.status === 'prayed' || opt.status === 'jamah'
+                    ? 'border-carnelian bg-carnelian text-on-lapis'
+                    : opt.status === 'delayed'
+                      ? 'border-lapis bg-lapis text-on-lapis'
+                      : 'border-carnelian bg-bg-panel text-carnelian'
+                : 'border-rule bg-bg-panel text-ink-muted hover:border-frame hover:text-ink'
             }`}
           >
             <opt.Icon className="mx-auto h-3.5 w-3.5" aria-hidden="true" />
@@ -370,7 +337,7 @@ export default function PrayerCard({
               );
               if (selected) onStatusChange(selected.status);
             }}
-            className="min-h-10 w-full rounded-lg border border-border bg-surface text-ink px-3 text-xs"
+            className="min-h-[44px] w-full border-[1.5px] border-frame bg-bg-raised text-ink px-3 text-xs"
           >
             <option value="">More status options…</option>
             {NEXT_OPTIONS.filter((option) => option.status !== null).map((option) => (
