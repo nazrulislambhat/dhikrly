@@ -111,6 +111,17 @@ export default function DailyTodoWidget() {
   const [showAddInput, setShowAddInput] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'synced' | 'saving' | 'offline'>('synced');
 
+  useEffect(() => {
+    const handleTodosUpdated = (event: Event) => {
+      const custom = (event as CustomEvent<DailyTodoState>).detail;
+      if (custom && Array.isArray(custom.items)) {
+        setTodoState(custom);
+      }
+    };
+    window.addEventListener('dhikrly:todos-updated', handleTodosUpdated);
+    return () => window.removeEventListener('dhikrly:todos-updated', handleTodosUpdated);
+  }, []);
+
   // Push updates to cloud user_metadata asynchronously when signed in
   const syncToCloud = useCallback(
     async (stateToSync: DailyTodoState) => {

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, X } from 'lucide-react';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
 import type { Release } from '@/hooks/useAppUpdate';
+import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
 
 interface UpdateBannerProps {
   dark: boolean;
@@ -153,71 +154,59 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
 
   return (
     <>
-      {/* ── Pill notification ── */}
-      <div className="fixed left-1/2 top-4 z-[9990] -translate-x-1/2 w-[min(calc(100%-2rem),36rem)] animate-slide-down">
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-center gap-2.5 sm:gap-3 rounded-2xl border border-border/80 bg-surface/95 px-3.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 text-ink transition-all">
+      {/* ── Parchinkari Update Notice ── */}
+      <div
+        className="fixed left-1/2 top-4 z-[9990] -translate-x-1/2 w-[min(calc(100%-2rem),38rem)]"
+        data-theme={dark ? 'onyx' : 'marble'}
+      >
+        <div
+          className="relative flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 border-[1.5px] border-frame bg-bg-raised px-4 py-3 text-ink"
+          style={{ boxShadow: 'var(--shadow-overlay)' }}
+        >
           {isUpdating ? (
-            /* Mini in-pill progress view */
-            <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
-              <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-emerald-500" />
-              <div className="flex flex-col min-w-[170px] sm:min-w-[210px]">
-                <div className="flex items-center justify-between text-[11px] font-bold">
+            <div className="flex items-center gap-3 w-full justify-between">
+              <div className="flex flex-col flex-1 min-w-0">
+                <div className="flex items-center justify-between text-[13px] font-medium">
                   <span className="truncate">{updateStepText}</span>
-                  <span className="font-mono text-emerald-700 dark:text-emerald-300 ml-2">
+                  <span className="text-lapis font-semibold ml-2">
                     {updateProgress}%
                   </span>
                 </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
+                <div className="mt-1.5 h-1.5 w-full bg-vein">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400 transition-all duration-300 ease-out"
+                    className="h-full bg-lapis transition-all duration-300 ease-out"
                     style={{ width: `${updateProgress}%` }}
                   />
                 </div>
               </div>
             </div>
           ) : (
-            /* Normal Pill View */
             <>
-              {/* Left Side: Status & Version */}
-              <div className="flex items-center gap-2 min-w-0">
-                {/* Pulse dot */}
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
-                </span>
-
-                <span className={`text-[12px] font-medium truncate ${dark ? 'text-stone-200' : 'text-stone-700'}`}>
+              <div className="flex items-center gap-2.5 min-w-0 pr-8 sm:pr-0">
+                <span className="h-2.5 w-2.5 rounded-full bg-lapis shrink-0" aria-hidden="true" />
+                <span className="text-[14px] font-medium truncate text-ink">
                   Update available
                   {releases[0] && (
-                    <span className={`ml-1.5 font-mono text-[10px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
+                    <span className="ml-2 text-[13px] text-ink-subtle">
                       v{releases[0].version}
                     </span>
                   )}
                 </span>
               </div>
 
-              {/* Right Side: Action Controls */}
-              <div className="flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-2 shrink-0 pr-8">
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
-                  className={`rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-medium transition-all active:scale-95 cursor-pointer ${
-                    dark
-                      ? 'bg-white/10 text-stone-200 hover:bg-white/15'
-                      : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                  }`}
+                  className="pk-btn pk-btn--outline !py-2 !px-3.5 text-[13px]"
                 >
-                  What&apos;s new
+                  What’s new
                 </button>
 
                 <button
                   type="button"
                   onClick={handleStartUpdate}
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
-                    dark
-                      ? 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300'
-                      : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
-                  }`}
+                  className="pk-btn pk-btn--primary !py-2 !px-3.5 text-[13px]"
                 >
                   Update now
                 </button>
@@ -226,9 +215,9 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                   type="button"
                   onClick={dismissUpdate}
                   aria-label="Dismiss update"
-                  className="grid h-6 w-6 absolute top-2 right-2 place-items-center rounded-full text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors hover:text-red-500 cursor-pointer"
+                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] absolute top-1/2 -translate-y-1/2 right-1 place-items-center text-frame hover:text-lapis cursor-pointer"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <CloseOutlineIcon className="h-4 w-4" />
                 </button>
               </div>
             </>
@@ -236,129 +225,106 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
         </div>
       </div>
 
-      {/* ── Active Fullscreen / Centered Updating Modal ── */}
+      {/* ── Active Updating Modal ── */}
       {isUpdating && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="updating-dialog-title"
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[rgba(29,28,26,0.65)]"
+          data-theme={dark ? 'onyx' : 'marble'}
         >
           <div
-            className={`w-full max-w-sm rounded-3xl border p-6 text-center shadow-2xl transition-all ${
-              dark
-                ? 'bg-[#12221d] border-amber-500/30 text-stone-100 shadow-[0_0_60px_rgba(16,36,28,0.85)]'
-                : 'bg-white border-amber-400/40 text-stone-900 shadow-2xl'
-            }`}
+            className="pk-frame pk-frame--raised w-full max-w-sm text-center text-ink"
+            style={{ boxShadow: 'var(--shadow-overlay)' }}
           >
-            <div className="relative mx-auto mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-              <RefreshCw className="h-8 w-8 animate-spin" />
-              <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-amber-500 text-[10px] font-black text-stone-950 shadow-xs">
-                ↑
-              </span>
+            <div className="mx-auto mb-3 flex justify-center">
+              <InlayFlower tone="lapis" size={24} />
             </div>
 
-            <h2 id="updating-dialog-title" className="text-lg font-bold">
-              {updateProgress === 100 ? 'Restarting Dhikrly...' : 'Updating Dhikrly'}
+            <h2 id="updating-dialog-title" className="pk-display text-[28px] font-bold text-ink m-0">
+              {updateProgress === 100 ? 'Restarting Dhikrly' : 'Updating Dhikrly'}
             </h2>
-            <p className="mt-1 text-xs text-[var(--app-muted)]">
+            <p className="mt-1 text-[14px] text-ink-subtle">
               {updateStepText}
             </p>
 
-            {/* Randomized Progress Bar */}
             <div className="mt-5 space-y-2">
-              <div className="flex items-center justify-between text-xs font-bold">
-                <span className="text-[var(--app-muted)] text-[11px]">Download Progress</span>
-                <span className="font-mono tabular-nums text-emerald-700 dark:text-emerald-300">{updateProgress}%</span>
+              <div className="flex items-center justify-between text-[13px] font-medium">
+                <span className="text-ink-subtle">Progress</span>
+                <span className="text-lapis font-semibold">{updateProgress}%</span>
               </div>
-              <div className="h-3 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10 p-0.5">
+              <div className="h-2 w-full bg-vein">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-amber-400 transition-all duration-300 ease-out shadow-xs"
+                  className="h-full bg-lapis transition-all duration-300 ease-out"
                   style={{ width: `${updateProgress}%` }}
                 />
               </div>
             </div>
 
-            <p className="mt-4 text-[11px] text-[var(--app-muted)]">
-              Applying latest offline caches and feature updates. Please wait...
+            <p className="mt-4 text-[13px] text-ink-subtle">
+              Updating offline caches. Please wait.
             </p>
           </div>
         </div>
       )}
 
-      {/* ── Changelog modal ── */}
+      {/* ── Changelog Dialog ── */}
       {showModal && (
         <div
-          className={`fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center ${
-            dark ? 'bg-black/65 backdrop-blur-md' : 'bg-stone-900/40 backdrop-blur-md'
-          }`}
+          className="fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center bg-[rgba(29,28,26,0.56)]"
           onClick={(e) => e.target === e.currentTarget && setShowModal(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="What is new in Dhikrly"
+          data-theme={dark ? 'onyx' : 'marble'}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-border bg-surface text-ink shadow-2xl"
+            className="pk-frame pk-frame--raised w-full max-w-md p-0 text-ink"
+            style={{ boxShadow: 'var(--shadow-overlay)' }}
           >
-            {/* Modal header */}
-            <div
-              className={`flex items-center justify-between border-b px-6 py-4 ${
-                dark ? 'border-white/[0.07]' : 'border-stone-100'
-              }`}
-            >
+            <div className="flex items-center justify-between border-b border-vein px-[var(--space-6)] py-[var(--space-4)]">
               <div>
-                <h2 className={`font-serif text-lg font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
-                  What&apos;s New in Dhikrly
+                <h2 className="pk-display text-[26px] font-bold text-ink m-0">
+                  What’s new in Dhikrly
                 </h2>
-                <p className={`mt-0.5 text-[11px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
-                  {releases.length} update{releases.length !== 1 ? 's' : ''} available
+                <p className="mt-0.5 text-[13px] text-ink-subtle">
+                  {releases.length} {releases.length === 1 ? 'update' : 'updates'} available
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className={`rounded-full p-1.5 transition-colors ${
-                  dark ? 'text-stone-500 hover:text-stone-300' : 'text-stone-400 hover:text-stone-600'
-                }`}
+                aria-label="Close changelog"
+                className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-frame hover:text-lapis cursor-pointer"
               >
-                ✕
+                <CloseOutlineIcon />
               </button>
             </div>
 
-            {/* Releases list */}
-            <div className="max-h-[60vh] overflow-y-auto px-6 py-4">
+            <div className="max-h-[58vh] overflow-y-auto px-[var(--space-6)] py-[var(--space-4)]">
               {releases.map((release, i) => (
                 <ReleaseEntry key={release.version} release={release} dark={dark} isLatest={i === 0} />
               ))}
             </div>
 
-            {/* Actions */}
-            <div
-              className={`flex gap-3 border-t px-6 py-4 ${
-                dark ? 'border-white/[0.07]' : 'border-stone-100'
-              }`}
-            >
+            <div className="flex gap-[var(--space-3)] border-t border-vein px-[var(--space-6)] py-[var(--space-4)]">
               <button
                 type="button"
                 onClick={() => {
                   setShowModal(false);
                   dismissUpdate();
                 }}
-                className={`flex-1 rounded-xl border py-2.5 text-sm transition-all ${
-                  dark
-                    ? 'border-white/10 text-stone-500 hover:text-stone-300'
-                    : 'border-stone-200 text-stone-400 hover:text-stone-600'
-                }`}
+                className="pk-btn pk-btn--outline flex-1"
               >
                 Later
               </button>
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-                  dark
-                    ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                    : 'bg-amber-500 text-white hover:bg-amber-600'
-                }`}
+                className="pk-btn pk-btn--primary flex-1"
               >
-                ↑ Update Now
+                Update now
               </button>
             </div>
           </div>
@@ -378,59 +344,36 @@ export function ReleaseEntry({
   dark: boolean;
   isLatest: boolean;
 }) {
-  const sectionTitle = `text-[10px] uppercase tracking-widest font-semibold mb-2 mt-3`;
-  const item = `flex items-start gap-2 text-[13px] mb-1.5 leading-snug`;
+  const sectionTitle = 'text-[13px] font-semibold mb-2 mt-3';
+  const item = 'flex items-start gap-2 text-[14px] mb-1.5 leading-snug text-ink-muted';
 
   const added = release.added ?? [];
   const improved = release.improved ?? [];
   const removed = release.removed ?? [];
 
   return (
-    <div className={`mb-5 ${isLatest ? '' : 'opacity-70'}`}>
-      {/* Version header */}
-      <div className="mb-3 flex items-center gap-3">
-        <div className="flex items-center gap-2">
-          <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              isLatest
-                ? dark
-                  ? 'bg-amber-400/20 text-amber-300'
-                  : 'bg-amber-100 text-amber-700'
-                : dark
-                  ? 'bg-white/5 text-stone-500'
-                  : 'bg-stone-100 text-stone-500'
-            }`}
-          >
-            v{release.version}
-          </span>
-          {isLatest && (
-            <span
-              className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${
-                dark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
-              }`}
-            >
-              Latest
-            </span>
-          )}
-        </div>
-        <span className={`text-[11px] ${dark ? 'text-stone-600' : 'text-stone-400'}`}>
+    <div className={`mb-5 pb-4 border-b border-vein last:border-b-0 ${isLatest ? '' : 'opacity-75'}`} data-theme={dark ? 'onyx' : 'marble'}>
+      <div className="mb-2 flex items-center gap-2.5">
+        <span className={isLatest ? 'pk-badge pk-badge--count' : 'pk-badge pk-badge--later'}>
+          v{release.version}
+        </span>
+        {isLatest && <span className="pk-badge pk-badge--prayed">Latest</span>}
+        <span className="text-[13px] text-ink-subtle ml-auto">
           {release.date}
         </span>
       </div>
 
-      <p className={`mb-3 font-serif text-[15px] font-semibold ${dark ? 'text-stone-200' : 'text-stone-700'}`}>
+      <p className="mb-3 pk-display text-[20px] font-bold text-ink">
         {release.title}
       </p>
 
       {added.length > 0 && (
         <>
-          <p className={`${sectionTitle} ${dark ? 'text-emerald-500' : 'text-emerald-600'}`}>
-            ✦ Added
-          </p>
+          <p className={`${sectionTitle} text-malachite`}>Added</p>
           {added.map((line, i) => (
-            <p key={i} className={`${item} ${dark ? 'text-stone-300' : 'text-stone-600'}`}>
-              <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-emerald-500' : 'text-emerald-500'}`}>●</span>
-              {line}
+            <p key={i} className={item}>
+              <span className="pk-dot pk-dot--prayed mt-1.5 !w-2 !h-2 !border-malachite !bg-malachite" aria-hidden="true" />
+              <span>{line}</span>
             </p>
           ))}
         </>
@@ -438,13 +381,11 @@ export function ReleaseEntry({
 
       {improved.length > 0 && (
         <>
-          <p className={`${sectionTitle} ${dark ? 'text-amber-400' : 'text-amber-600'}`}>
-            ↑ Improved
-          </p>
+          <p className={`${sectionTitle} text-lapis`}>Improved</p>
           {improved.map((line, i) => (
-            <p key={i} className={`${item} ${dark ? 'text-stone-300' : 'text-stone-600'}`}>
-              <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-amber-400' : 'text-amber-500'}`}>●</span>
-              {line}
+            <p key={i} className={item}>
+              <span className="pk-dot pk-dot--next mt-1.5 !w-2 !h-2" aria-hidden="true" />
+              <span>{line}</span>
             </p>
           ))}
         </>
@@ -452,13 +393,11 @@ export function ReleaseEntry({
 
       {removed.length > 0 && (
         <>
-          <p className={`${sectionTitle} ${dark ? 'text-red-400' : 'text-red-500'}`}>
-            ✕ Removed
-          </p>
+          <p className={`${sectionTitle} text-carnelian`}>Removed</p>
           {removed.map((line, i) => (
-            <p key={i} className={`${item} ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
-              <span className={`mt-0.5 shrink-0 text-[10px] ${dark ? 'text-red-400' : 'text-red-400'}`}>●</span>
-              {line}
+            <p key={i} className={item}>
+              <span className="pk-dot mt-1.5 !w-2 !h-2 !border-carnelian" aria-hidden="true" />
+              <span>{line}</span>
             </p>
           ))}
         </>

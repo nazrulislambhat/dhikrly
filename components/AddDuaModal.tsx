@@ -1,8 +1,7 @@
-/* eslint-disable react-hooks/static-components */
 'use client';
 
 import { useState } from 'react';
-import { Star } from 'lucide-react';
+import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
 import type { Dua, Category } from '@/types';
 
 interface AddDuaModalProps {
@@ -13,9 +12,9 @@ interface AddDuaModalProps {
 
 const SESSIONS = ['Morning', 'Evening', 'After Ṣalāh', 'Anytime'];
 const CATEGORIES: { key: Category; label: string }[] = [
-  { key: 'quran', label: "Qur'ān" },
-  { key: 'athkar', label: 'Athkār' },
-  { key: 'dua', label: "Du'ā" },
+  { key: 'quran', label: 'Qur’an' },
+  { key: 'athkar', label: 'Adhkār' },
+  { key: 'dua', label: 'Duʿā' },
 ];
 
 interface FormState {
@@ -48,16 +47,14 @@ export default function AddDuaModal({
   onClose,
 }: AddDuaModalProps) {
   const [form, setForm] = useState<FormState>(EMPTY);
-  const [errors, setErrors] = useState<
-    Partial<Record<keyof FormState, string>>
-  >({});
+  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
 
   const validate = (): boolean => {
     const e: typeof errors = {};
-    if (!form.title.trim()) e.title = 'Required';
-    if (!form.ar.trim()) e.ar = 'Required';
-    if (!form.en.trim()) e.en = 'Required';
-    if (form.sessions.length === 0) e.sessions = 'Select at least one';
+    if (!form.title.trim()) e.title = 'Enter a short English title.';
+    if (!form.ar.trim()) e.ar = 'Enter the Arabic text.';
+    if (!form.en.trim()) e.en = 'Enter the English meaning.';
+    if (form.sessions.length === 0) e.sessions = 'Choose at least one session.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -90,227 +87,160 @@ export default function AddDuaModal({
     }));
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-  const inputBase =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary focus:ring-1 focus:ring-primary/20';
-  const label = 'text-muted';
-  const errCls = 'text-red-400 text-[10px] mt-0.5';
-
-  const Field = ({
-    id,
-    label: lbl,
-    placeholder,
-    multiline,
-    dir,
-  }: {
-    id: keyof FormState;
-    label: string;
-    placeholder: string;
-    multiline?: boolean;
-    dir?: string;
-  }) => (
-    <div className="mb-3">
-      <label
-        className={`mb-1 block text-[11px] uppercase tracking-wide ${label}`}
-      >
-        {lbl}
-      </label>
-      {multiline ? (
-        <textarea
-          rows={3}
-          value={form[id] as string}
-          onChange={(e) => setForm((p) => ({ ...p, [id]: e.target.value }))}
-          placeholder={placeholder}
-          dir={dir}
-          className={`w-full resize-none rounded-xl border px-3 py-2 text-sm outline-none transition-colors ${inputBase} ${
-            dir === 'rtl' ? 'font-arabic leading-loose' : ''
-          }`}
-        />
-      ) : (
-        <input
-          type="text"
-          value={form[id] as string}
-          onChange={(e) => setForm((p) => ({ ...p, [id]: e.target.value }))}
-          placeholder={placeholder}
-          dir={dir}
-          className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition-colors ${inputBase} ${
-            dir === 'rtl' ? 'font-arabic' : ''
-          }`}
-        />
-      )}
-      {errors[id] && <p className={errCls}>{errors[id]}</p>}
-    </div>
-  );
-
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(29,28,26,0.56)] p-4 overflow-y-auto"
       onClick={(e) => e.target === e.currentTarget && onClose()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="add-dua-modal-title"
+      data-theme={dark ? 'onyx' : 'marble'}
     >
       <div
-        className={`max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6 shadow-2xl ${panel}`}
+        className="pk-frame pk-frame--raised max-h-[90vh] w-full max-w-lg overflow-y-auto text-ink"
+        style={{ boxShadow: 'var(--shadow-overlay)' }}
       >
-        <div className="mb-5 flex items-center justify-between">
-          <h2
-            className={`font-serif text-lg font-semibold ${
-              dark ? 'text-stone-100' : 'text-stone-800'
-            }`}
-          >
-            Add Custom Du`ā
+        <div className="mb-[var(--space-5)] flex items-center justify-between pb-[var(--space-3)] border-b border-vein">
+          <h2 id="add-dua-modal-title" className="pk-display text-[30px] leading-[1.15] font-bold text-ink m-0">
+            Add custom duʿā
           </h2>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${
-              dark
-                ? 'text-stone-500 hover:bg-white/5 hover:text-stone-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600'
-            }`}
+            aria-label="Close dialog"
+            className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-frame hover:text-lapis cursor-pointer"
           >
-            ✕
+            <CloseOutlineIcon />
           </button>
         </div>
 
-        <Field
-          id="title"
-          label="English Title *"
-          placeholder="e.g. Dua before eating"
-        />
-        <Field
-          id="titleAr"
-          label="Arabic Title"
-          placeholder="بسم الله"
-          dir="rtl"
-        />
-        <Field
-          id="ar"
-          label="Arabic Text *"
-          placeholder="اللَّهُمَّ ..."
-          multiline
-          dir="rtl"
-        />
-        <Field
-          id="en"
-          label="English Translation *"
-          placeholder="O Allah..."
-          multiline
-        />
-        <Field
-          id="transliteration"
-          label="Transliteration"
-          placeholder="Allāhumma..."
-          multiline
-        />
-        <Field
-          id="count"
-          label="Count / Occasion"
-          placeholder="e.g. 3× after every meal"
-        />
+        {(
+          [
+            { id: 'title', label: 'English title', placeholder: 'Duʿā before eating', multiline: false },
+            { id: 'titleAr', label: 'Arabic title', placeholder: 'بِسْمِ اللَّهِ', multiline: false, dir: 'rtl' },
+            { id: 'ar', label: 'Arabic text', placeholder: 'اللَّهُمَّ ...', multiline: true, dir: 'rtl' },
+            { id: 'en', label: 'English meaning', placeholder: 'O Allah, bless us in what You have provided.', multiline: true },
+            { id: 'transliteration', label: 'Transliteration', placeholder: 'Allāhumma...', multiline: true },
+            { id: 'count', label: 'Count or time', placeholder: 'Once before eating', multiline: false },
+          ] as const
+        ).map((field) => (
+          <div key={field.id} className="pk-field mb-3">
+            <label htmlFor={`add-dua-${field.id}`}>{field.label}</label>
+            {field.multiline ? (
+              <textarea
+                id={`add-dua-${field.id}`}
+                rows={3}
+                value={form[field.id] as string}
+                onChange={(e) => setForm((p) => ({ ...p, [field.id]: e.target.value }))}
+                placeholder={field.placeholder}
+                dir={'dir' in field ? field.dir : undefined}
+                className={`w-full resize-none border-[1.5px] border-frame bg-bg-raised px-4 py-3 text-[16px] text-ink outline-none placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-focus ${
+                  'dir' in field && field.dir === 'rtl' ? 'pk-ar text-[22px] leading-[2]' : ''
+                }`}
+              />
+            ) : (
+              <input
+                id={`add-dua-${field.id}`}
+                type="text"
+                value={form[field.id] as string}
+                onChange={(e) => setForm((p) => ({ ...p, [field.id]: e.target.value }))}
+                placeholder={field.placeholder}
+                dir={'dir' in field ? field.dir : undefined}
+                className={'dir' in field && field.dir === 'rtl' ? 'pk-ar text-[20px]' : ''}
+              />
+            )}
+            {errors[field.id] && (
+              <p className="text-[13px] font-semibold text-carnelian m-0">{errors[field.id]}</p>
+            )}
+          </div>
+        ))}
 
         {/* Category */}
-        <div className="mb-3">
-          <label
-            className={`mb-1.5 block text-[11px] uppercase tracking-wide ${label}`}
-          >
+        <div className="mb-4">
+          <span className="mb-1.5 block text-[14px] font-medium text-ink">
             Category
-          </label>
-          <div className="flex gap-2">
-            {CATEGORIES.map(({ key, label: lbl }) => (
-              <button
-                key={key}
-                onClick={() => setForm((p) => ({ ...p, category: key }))}
-                className={`flex-1 rounded-xl border py-2 text-[12px] transition-all ${
-                  form.category === key
-                    ? dark
-                      ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                      : 'border-amber-400/50 bg-amber-50 text-amber-700'
-                    : dark
-                      ? 'border-white/[0.07] text-stone-500 hover:text-stone-300'
-                      : 'border-stone-200 text-stone-400 hover:text-stone-600'
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
+          </span>
+          <div className="grid grid-cols-3 gap-2">
+            {CATEGORIES.map(({ key, label: lbl }) => {
+              const active = form.category === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setForm((p) => ({ ...p, category: key }))}
+                  className={`min-h-[var(--tap-min)] border-[1.5px] px-3 py-2 text-[14px] font-medium cursor-pointer ${
+                    active
+                      ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
+                      : 'border-vein bg-bg-raised text-ink hover:border-frame'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Sessions */}
         <div className="mb-4">
-          <label
-            className={`mb-1.5 block text-[11px] uppercase tracking-wide ${label}`}
-          >
-            Session(s) *
-          </label>
+          <span className="mb-1.5 block text-[14px] font-medium text-ink">
+            Sessions
+          </span>
           <div className="flex flex-wrap gap-2">
-            {SESSIONS.map((s) => (
-              <button
-                key={s}
-                onClick={() => toggleSession(s)}
-                className={`rounded-full border px-3 py-1.5 text-[11px] transition-all ${
-                  form.sessions.includes(s)
-                    ? dark
-                      ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                      : 'border-amber-400/50 bg-amber-50 text-amber-700'
-                    : dark
-                      ? 'border-white/[0.07] text-stone-500 hover:text-stone-300'
-                      : 'border-stone-200 text-stone-400 hover:text-stone-600'
-                }`}
-              >
-                {s}
-              </button>
-            ))}
+            {SESSIONS.map((s) => {
+              const active = form.sessions.includes(s);
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => toggleSession(s)}
+                  className={`min-h-[var(--tap-min)] border-[1.5px] px-3.5 py-2 text-[14px] font-medium cursor-pointer ${
+                    active
+                      ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
+                      : 'border-vein bg-bg-raised text-ink hover:border-frame'
+                  }`}
+                >
+                  {s}
+                </button>
+              );
+            })}
           </div>
-          {errors.sessions && <p className={errCls}>{errors.sessions}</p>}
+          {errors.sessions && (
+            <p className="mt-1 text-[13px] font-semibold text-carnelian m-0">{errors.sessions}</p>
+          )}
         </div>
 
         {/* Priority toggle */}
         <div className="mb-6 flex items-center gap-3">
           <button
+            type="button"
+            role="switch"
+            aria-checked={form.priority}
             onClick={() => setForm((p) => ({ ...p, priority: !p.priority }))}
-            className={`relative h-6 w-11 rounded-full transition-colors ${
+            className={`min-h-[var(--tap-min)] border-[1.5px] px-4 py-2 text-[14px] font-medium cursor-pointer ${
               form.priority
-                ? dark
-                  ? 'bg-green-500'
-                  : 'bg-green-500'
-                : dark
-                  ? 'bg-stone-700'
-                  : 'bg-stone-200'
+                ? 'border-carnelian bg-bg-panel text-carnelian font-semibold'
+                : 'border-vein bg-bg-raised text-ink-muted hover:border-frame'
             }`}
           >
-            <span
-              className={`absolute left-0 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                form.priority ? 'translate-x-5' : 'translate-x-0.5'
-              }`}
-            />
+            {form.priority ? 'Marked as priority' : 'Mark as priority'}
           </button>
-          <span
-            className={`text-[12px] ${dark ? 'text-stone-400' : 'text-stone-500'}`}
-          >
-            Mark as priority <Star className="ml-1 inline h-3.5 w-3.5" aria-hidden="true" />
-          </span>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-[var(--space-3)]">
           <button
+            type="button"
             onClick={onClose}
-            className={`flex-1 rounded-xl py-2.5 text-sm transition-all ${
-              dark
-                ? 'border border-white/10 text-stone-400 hover:text-stone-200'
-                : 'border border-stone-200 text-stone-500 hover:text-stone-700'
-            }`}
+            className="pk-btn pk-btn--outline flex-1"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSubmit}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-              dark
-                ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                : 'bg-green-500 text-white hover:bg-amber-600'
-            }`}
+            className="pk-btn pk-btn--primary flex-1"
           >
-            Add Du`ā
+            Save duʿā
           </button>
         </div>
       </div>
