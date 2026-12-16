@@ -88,46 +88,56 @@ export function PublicShell({
             </nav>
 
             <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={onToggleDark}
-              aria-label={dark ? 'Switch to Glaze light theme' : 'Switch to Night dark theme'}
-              className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-ink cursor-pointer"
-            >
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
-            {user ? (
-              <Link
-                href="/settings"
-                aria-label="Account and sync settings"
-                className="hidden sm:inline-flex items-center gap-2 rounded-pill border border-hairline bg-page pl-1.5 pr-3 h-9 text-[12px] font-semibold text-ink hover:border-cobalt no-underline"
-              >
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-saffron font-display text-[11px] font-bold text-on-saffron">
-                  {userInitial}
-                </span>
-                <span>Account</span>
-              </Link>
-            ) : (
               <button
                 type="button"
-                onClick={() => setAuthView('signin')}
-                className="hidden sm:inline-flex z-pill z-pill-outline h-9 px-4 text-[13px] cursor-pointer"
+                onClick={onToggleDark}
+                aria-label={dark ? 'Switch to Glaze light theme' : 'Switch to Night dark theme'}
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-ink cursor-pointer"
               >
-                Sign in
+                {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
-            )}
 
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={menuOpen}
-              className="grid md:hidden h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink cursor-pointer"
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
+              <div className="hidden sm:flex items-center gap-2.5">
+                {user ? (
+                  <Link
+                    href="/settings"
+                    aria-label="Account and sync settings"
+                    className="inline-flex items-center gap-2 rounded-pill border border-hairline bg-page pl-1.5 pr-3 h-9 text-[12px] font-semibold text-ink hover:border-cobalt no-underline"
+                  >
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-saffron font-display text-[11px] font-bold text-on-saffron">
+                      {userInitial}
+                    </span>
+                    <span>Account</span>
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAuthView('signin')}
+                    className="z-pill z-pill-outline h-9 px-4 text-[13px] cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                )}
+
+                <Link
+                  href="/salah"
+                  className="z-pill z-pill-primary h-9 px-4 text-[13px] no-underline"
+                >
+                  <span>Start for free</span>
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={menuOpen}
+                className="grid md:hidden h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink cursor-pointer"
+              >
+                {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </div>
 

@@ -592,9 +592,9 @@ export default function LandingPage() {
             aria-hidden="true"
             className="hidden lg:block absolute inset-y-0 left-1/2 right-0 z-pattern-cobalt z-pattern-drift"
           />
-          <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 h-screen lg:grid-cols-2 place-items-center">
+          <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 lg:grid-cols-2 lg:min-h-[calc(100svh-4rem)] lg:items-center">
             {/* Left Cobalt Statement Panel */}
-            <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-[135px] lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
+            <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-20 lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
               <div className="max-w-xl">
                 <h1 className="z-hero-rise font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
                   Every prayer in its place.
@@ -623,10 +623,34 @@ export default function LandingPage() {
                       Install on your phone
                     </Link>
                   </div>
+                  <p className="text-[12px] font-medium text-on-cobalt/85">
+                    {user ? (
+                      <span>
+                        Signed in and syncing across your devices.{' '}
+                        <Link
+                          href="/settings"
+                          className="underline underline-offset-4 text-saffron hover:text-white"
+                        >
+                          Manage sync
+                        </Link>
+                      </span>
+                    ) : (
+                      <span>
+                        Full web app inside —{' '}
+                        <button
+                          type="button"
+                          onClick={() => openAuthPrompt('signup')}
+                          className="underline underline-offset-4 text-saffron hover:text-white bg-transparent border-0 p-0 cursor-pointer font-semibold"
+                        >
+                          create a free account to save your progress
+                        </button>
+                      </span>
+                    )}
+                  </p>
                 </div>
               </div>
 
-              <div className="z-hero-rise z-hero-delay-4 mt-6 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
+              <div className="z-hero-rise z-hero-delay-4 mt-8 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
                 <span>Free, no ads</span>
                 <span>Works offline</span>
                 <span>Arabic, English, Urdu</span>
@@ -634,11 +658,15 @@ export default function LandingPage() {
             </div>
 
             {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
-            <div className="z-pattern-cobalt z-pattern-drift lg:bg-none lg:animate-none px-4 sm:px-10 lg:pr-[135px] lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
+            <div className="relative px-4 sm:px-10 lg:pr-20 lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
+              <div
+                aria-hidden="true"
+                className="lg:hidden absolute inset-0 z-pattern-cobalt z-pattern-drift"
+              />
               <div
                 role="region"
                 aria-label="Live Ṣalāh times and daily prayer tracker"
-                className="z-hero-rise z-hero-delay-2 w-full max-w-[460px] rounded-[24px] sm:rounded-[26px] bg-cobalt-deep p-[7px] sm:p-[10px]"
+                className="relative z-10 z-hero-rise z-hero-delay-2 w-full max-w-[460px] rounded-[24px] sm:rounded-[26px] bg-cobalt-deep p-[7px] sm:p-[10px]"
               >
                 <div className="rounded-[18px] bg-page p-4 sm:p-6 text-ink space-y-4 sm:space-y-5">
                   {/* Top Meta Bar: Live GPS Location Button + Live Clock & Hijri Date */}
