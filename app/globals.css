@@ -125,6 +125,30 @@
   --color-indigo-900: var(--scale-green-900);
   --color-indigo-950: var(--scale-green-950);
 
+  --color-teal-50: var(--scale-green-50);
+  --color-teal-100: var(--scale-green-100);
+  --color-teal-200: var(--scale-green-200);
+  --color-teal-300: var(--scale-green-300);
+  --color-teal-400: var(--scale-green-400);
+  --color-teal-500: var(--scale-green-500);
+  --color-teal-600: var(--scale-green-600);
+  --color-teal-700: var(--scale-green-700);
+  --color-teal-800: var(--scale-green-800);
+  --color-teal-900: var(--scale-green-900);
+  --color-teal-950: var(--scale-green-950);
+
+  --color-green-50: var(--scale-green-50);
+  --color-green-100: var(--scale-green-100);
+  --color-green-200: var(--scale-green-200);
+  --color-green-300: var(--scale-green-300);
+  --color-green-400: var(--scale-green-400);
+  --color-green-500: var(--scale-green-500);
+  --color-green-600: var(--scale-green-600);
+  --color-green-700: var(--scale-green-700);
+  --color-green-800: var(--scale-green-800);
+  --color-green-900: var(--scale-green-900);
+  --color-green-950: var(--scale-green-950);
+
   --color-sakinah-50: var(--scale-neutral-50);
   --color-sakinah-100: var(--scale-neutral-100);
   --color-sakinah-200: var(--scale-neutral-200);

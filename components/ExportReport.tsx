@@ -62,7 +62,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
       const bars = dayRows
         .map(
           (r, i) =>
-            `<rect x="${i * barWidth + 2}" y="${80 - r.pct * 0.8}" width="${barWidth - 4}" height="${r.pct * 0.8}" fill="${r.pct === 100 ? '#0F766E' : r.pct > 0 ? '#D99A1E' : '#EAE2D0'}" rx="2"/>`
+            `<rect x="${i * barWidth + 2}" y="${80 - r.pct * 0.8}" width="${barWidth - 4}" height="${r.pct * 0.8}" fill="${r.pct === 100 ? '#1B3FA0' : r.pct > 0 ? '#F2B634' : '#DCE3F3'}" rx="2"/>`
         )
         .join('');
 
@@ -74,28 +74,28 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Naskh+Arabic&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Crimson Pro', Georgia, serif; color: #0F1C19; background: #FBF8F1; padding: 40px; max-width: 680px; margin: 0 auto; }
-  h1 { font-size: 28px; font-weight: 600; color: #0F766E; margin-bottom: 4px; }
-  .subtitle { font-size: 13px; color: #4B5F5B; margin-bottom: 32px; }
+  body { font-family: 'Crimson Pro', Georgia, serif; color: #0E1F4D; background: #EEF2FB; padding: 40px; max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 600; color: #1B3FA0; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #3C4A6E; margin-bottom: 32px; }
   .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 32px; }
-  .stat { background: #FFFFFF; border: 1px solid #EAE2D0; border-radius: 12px; padding: 14px 12px; text-align: center; }
-  .stat-val { font-size: 26px; font-weight: 300; color: #0F766E; line-height: 1; }
-  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #6B7B77; margin-top: 4px; }
-  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #6B7B77; margin-bottom: 10px; }
-  .chart-wrap { background: #FFFFFF; border: 1px solid #EAE2D0; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+  .stat { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 14px 12px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 300; color: #1B3FA0; line-height: 1; }
+  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #5A6787; margin-top: 4px; }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #5A6787; margin-bottom: 10px; }
+  .chart-wrap { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
   svg { display: block; width: 100%; height: 80px; }
-  table { width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #EAE2D0; margin-bottom: 24px; }
-  th { background: #ECF9F6; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #0F766E; font-weight: 600; }
-  td { padding: 9px 14px; font-size: 13px; border-bottom: 1px solid #EAE2D0; color: #0F1C19; }
+  table { width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #DCE3F3; margin-bottom: 24px; }
+  th { background: #DCE5FA; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #1B3FA0; font-weight: 600; }
+  td { padding: 9px 14px; font-size: 13px; border-bottom: 1px solid #DCE3F3; color: #0E1F4D; }
   tr:last-child td { border-bottom: none; }
   .badge { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 600; }
-  .badge-green { background: #ECF9F6; color: #0F766E; }
-  .badge-amber { background: #FFF8E1; color: #B27613; }
-  .badge-gray { background: #F7F2E8; color: #6B7B77; }
-  .bar-pct { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: #EAE2D0; vertical-align: middle; margin-right: 6px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 3px; background: #0F766E; }
-  .arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 15px; color: #0F766E; }
-  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #EAE2D0; font-size: 10px; color: #6B7B77; text-align: center; }
+  .badge-green { background: #DCE5FA; color: #1B3FA0; }
+  .badge-amber { background: #FCEFC9; color: #0E1F4D; }
+  .badge-gray { background: #E2E8F6; color: #5A6787; }
+  .bar-pct { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: #DCE3F3; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: #1B3FA0; }
+  .arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 15px; color: #1B3FA0; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #DCE3F3; font-size: 10px; color: #5A6787; text-align: center; }
   @media print { body { padding: 20px; } button { display: none; } }
 </style>
 </head>
@@ -125,7 +125,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
     <td>${r.label}</td>
     <td>${r.cnt} / ${total}</td>
     <td>
-      <span class="bar-pct"><span class="bar-fill" style="width:${r.pct}%;background:${r.pct === 100 ? '#0F766E' : '#D99A1E'}"></span></span>
+      <span class="bar-pct"><span class="bar-fill" style="width:${r.pct}%;background:${r.pct === 100 ? '#1B3FA0' : '#F2B634'}"></span></span>
       ${r.pct}%
     </td>
     <td>
@@ -150,7 +150,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
     <td class="arabic">${d.titleAr}</td>
     <td>${d.completedDays} / ${days}</td>
     <td>
-      <span class="bar-pct"><span class="bar-fill" style="width:${d.rate}%;background:${d.rate === 100 ? '#0F766E' : '#D99A1E'}"></span></span>
+      <span class="bar-pct"><span class="bar-fill" style="width:${d.rate}%;background:${d.rate === 100 ? '#1B3FA0' : '#F2B634'}"></span></span>
       ${d.rate}%
     </td>
   </tr>`
@@ -160,7 +160,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
 </table>
 
 <footer>
-  <p style="font-family:'Noto Naskh Arabic',serif;font-size:16px;color:#0F766E;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  <p style="font-family:'Noto Naskh Arabic',serif;font-size:16px;color:#1B3FA0;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
   <p style="margin-top:6px">Progress saved locally · Adhkār Tracker</p>
 </footer>
 

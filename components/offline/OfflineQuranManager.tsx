@@ -896,7 +896,7 @@ export default function OfflineQuranManager({
                 </span>
               </div>
               {storage?.isPersisted ? (
-                <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-[#08A045]/12 px-3 text-[11px] font-bold text-[#08A045] shrink-0 whitespace-nowrap">
+                <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-cobalt-soft px-3 text-[11px] font-bold text-cobalt shrink-0 whitespace-nowrap">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Protected storage
                 </span>
@@ -1484,10 +1484,10 @@ export default function OfflineQuranManager({
           role="status"
           className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             statusBanner.tone === 'error'
-              ? 'border-[#FF3A20]/40 bg-[#FF3A20]/10 text-[#FF3A20]'
+              ? 'border-garnet/40 bg-garnet-soft text-garnet'
               : statusBanner.tone === 'success'
-                ? 'border-[#08A045]/40 bg-[#08A045]/10 text-[#08A045]'
-                : 'border-border bg-canvas text-ink'
+                ? 'border-cobalt/40 bg-cobalt-soft text-cobalt'
+                : 'border-hairline bg-page text-ink'
           }`}
         >
           <span>{statusBanner.text}</span>

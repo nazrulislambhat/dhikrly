@@ -338,7 +338,7 @@ export default function QiblaPage() {
                 style={{ transform: `rotate(${qiblaRelativeAngle}deg)` }}
               >
                 <svg viewBox="0 0 40 200" className="h-full w-full" aria-hidden="true">
-                  <polygon points="20,24 11,100 29,100" fill={isAligned ? '#1DB082' : strokeColor} />
+                  <polygon points="20,24 11,100 29,100" fill={isAligned ? 'var(--mint)' : strokeColor} />
                   <circle cx="20" cy="100" r="9" fill="#F5B400" />
                 </svg>
               </div>

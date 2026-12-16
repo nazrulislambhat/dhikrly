@@ -64,14 +64,14 @@ export default function UserMenu({
           : 'Sync failed';
 
   const syncColor = !hasSupabaseConfig
-    ? 'bg-[#DDB771]'
+    ? 'bg-saffron'
     : syncStatus === 'synced'
-      ? 'bg-[#08A045]'
+      ? 'bg-cobalt'
       : syncStatus === 'error'
-        ? 'bg-red-500'
+        ? 'bg-garnet'
         : syncStatus === 'offline'
-          ? 'bg-stone-400'
-          : 'bg-[#DDB771] animate-pulse';
+          ? 'bg-ink-3'
+          : 'bg-saffron animate-pulse';
 
   const panel = 'border-border bg-surface text-ink shadow-2xl';
 
@@ -175,34 +175,24 @@ export default function UserMenu({
 
           {/* Sync status & Manual Sync Button */}
           {!hasSupabaseConfig ? (
-            <div
-              className={`mb-2 rounded-xl px-3 py-2 text-[10px] ${
-                dark ? 'bg-[#DDB771]/15 text-[#DDB771]' : 'bg-[#DDB771]/10 text-[#073B3A]'
-              }`}
-            >
+            <div className="mb-2 rounded-[12px] bg-saffron-soft px-3 py-2 text-[10px] text-on-saffron">
               <div className="flex items-center gap-1.5 font-medium mb-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#DDB771]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-on-saffron" />
                 Local Mode
               </div>
-              <p className={`text-[9px] ${dark ? 'text-[#DDB771]/80' : 'text-[#073B3A]/80'}`}>
+              <p className="text-[9px] text-on-saffron/80">
                 Cloud sync disabled (Supabase not configured in .env.local).
               </p>
             </div>
           ) : (
             <div className="mb-2 space-y-2">
               <div
-                className={`flex items-center justify-between rounded-xl px-3 py-2 ${
+                className={`flex items-center justify-between rounded-[12px] px-3 py-2 ${
                   isSynced
-                    ? dark
-                      ? 'bg-emerald-500/10'
-                      : 'bg-emerald-50'
+                    ? 'bg-cobalt-soft'
                     : syncStatus === 'error'
-                      ? dark
-                        ? 'bg-red-500/10'
-                        : 'bg-red-50'
-                      : dark
-                        ? 'bg-amber-400/10'
-                        : 'bg-amber-50'
+                      ? 'bg-garnet-soft'
+                      : 'bg-saffron-soft'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -210,16 +200,10 @@ export default function UserMenu({
                   <span
                     className={`text-[10px] font-medium ${
                       isSynced
-                        ? dark
-                          ? 'text-emerald-400'
-                          : 'text-emerald-700'
+                        ? 'text-cobalt'
                         : syncStatus === 'error'
-                          ? dark
-                            ? 'text-red-400'
-                            : 'text-red-700'
-                          : dark
-                            ? 'text-amber-400'
-                            : 'text-amber-700'
+                          ? 'text-garnet'
+                          : 'text-on-saffron'
                     }`}
                   >
                     {isSyncInProgress
@@ -244,15 +228,11 @@ export default function UserMenu({
                   type="button"
                   onClick={handleManualSyncClick}
                   disabled={isSyncInProgress}
-                  className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-[11px] font-bold transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
-                    dark
-                      ? 'bg-emerald-600/20 text-emerald-300 hover:bg-emerald-600/30 border border-emerald-500/30'
-                      : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
-                  }`}
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed bg-cobalt-soft text-cobalt hover:bg-cobalt hover:text-on-cobalt border border-cobalt/25"
                 >
                   <svg
                     className={`h-3.5 w-3.5 ${
-                      isSyncInProgress ? 'animate-spin text-amber-400' : 'text-emerald-600 dark:text-emerald-400'
+                      isSyncInProgress ? 'animate-spin text-saffron' : 'text-current'
                     }`}
                     viewBox="0 0 24 24"
                     fill="none"

@@ -1012,7 +1012,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
                     Daily Pace
                   </span>
-                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-teal-600 dark:text-teal-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-cobalt">
                     {avgAyahsPerDay}
                   </div>
                   <p className="text-[11px] text-[var(--app-muted)]">Ayahs / day in {daysCount}d</p>
@@ -1038,10 +1038,9 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </span>
                   <span>An-Nās (Surah 114)</span>
                 </div>
-                <div className="h-3 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden shadow-inner">
-                  <div
+                <div className="z-bar h-3">
+                  <span
                     suppressHydrationWarning
-                    className="h-full bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 rounded-full transition-all duration-700"
                     style={{ width: `${Math.max(1, quranStats.khatmProgressPct)}%` }}
                   />
                 </div>
@@ -1113,7 +1112,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       />
                       <Bar
                         dataKey="ayahs"
-                        fill={dark ? '#34d399' : '#059669'}
+                        fill={dark ? '#6f8ef0' : '#1b3fa0'}
                         radius={[4, 4, 0, 0]}
                       />
                     </BarChart>
