@@ -6,23 +6,27 @@ export const metadata: Metadata = {
   description: "Privacy Policy for Dhikrly — Daily Adhkār & Du'ā tracker.",
 };
 
+const SECTIONS = [
+  { id: 'who-we-are', label: 'Who we are' },
+  { id: 'collect', label: 'What we collect' },
+  { id: 'how-we-use', label: 'How we use it' },
+  { id: 'security', label: 'Sync & storage' },
+  { id: 'sharing', label: 'Data sharing' },
+  { id: 'retention', label: 'Retention' },
+  { id: 'rights', label: 'Your rights' },
+  { id: 'cookies', label: 'Cookies' },
+  { id: 'contact', label: 'Contact' },
+];
+
 export default function Privacy() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      subtitle="How Dhikrly collects, uses, and protects your information"
+      subtitle="Dhikrly works without an account. Your prayers, counts and notes stay on your device unless you turn on sync."
       lastUpdated="March 2025"
+      sections={SECTIONS}
     >
-      <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-4 text-amber-900 dark:text-amber-200 [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-amber-900 dark:[&_p]:text-amber-200">
-        <p>
-          <strong>Summary:</strong> Dhikrly stores your progress locally on your
-          device by default. If you create an account, your data is synced to
-          secure servers only to enable cross-device access. We do not sell,
-          share, or use your data for advertising.
-        </p>
-      </div>
-
-      <h2>1. Who We Are</h2>
+      <h2 id="who-we-are">1. Who We Are</h2>
       <p>
         Dhikrly is an Islamic adhkār and duā tracking application accessible at{' '}
         <a href="https://dhikrly.com">https://dhikrly.com</a>. We are an
@@ -31,7 +35,7 @@ export default function Privacy() {
         <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>.
       </p>
 
-      <h2>2. Information We Collect</h2>
+      <h2 id="collect">2. Information We Collect</h2>
 
       <h3>2a. Without an Account (Local-Only Mode)</h3>
       <p>
@@ -84,7 +88,7 @@ export default function Privacy() {
         and is not used for tracking or profiling.
       </p>
 
-      <h2>3. How We Use Your Information</h2>
+      <h2 id="how-we-use">3. How We Use Your Information</h2>
       <p>We use your information solely to:</p>
       <ul>
         <li>
@@ -100,7 +104,7 @@ export default function Privacy() {
         functionality.
       </p>
 
-      <h2>4. Data Storage and Security</h2>
+      <h2 id="security">4. Data Storage and Security</h2>
       <p>
         Your account data is stored on Supabase, a secure cloud database
         platform. Supabase uses industry-standard encryption in transit (TLS)
@@ -113,7 +117,7 @@ export default function Privacy() {
         transmission is 100% secure. We encourage you to use a strong password.
       </p>
 
-      <h2>5. Data Sharing</h2>
+      <h2 id="sharing">5. Data Sharing</h2>
       <p>
         We do not sell, rent, or share your personal information with third
         parties, except with the following service providers who help us operate
@@ -135,7 +139,7 @@ export default function Privacy() {
         practices.
       </p>
 
-      <h2>6. Data Retention</h2>
+      <h2 id="retention">6. Data Retention</h2>
       <p>
         Your data is retained for as long as your account is active. Progress
         data older than 90 days may be automatically pruned from our servers to
@@ -148,7 +152,7 @@ export default function Privacy() {
         <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>.
       </p>
 
-      <h2>7. Your Rights</h2>
+      <h2 id="rights">7. Your Rights</h2>
       <p>You have the right to:</p>
       <ul>
         <li>
@@ -175,7 +179,7 @@ export default function Privacy() {
         will respond within 30 days.
       </p>
 
-      <h2>8. Cookies</h2>
+      <h2 id="cookies">8. Cookies</h2>
       <p>
         Dhikrly does not use tracking cookies or advertising cookies. The only
         browser storage we use is <code>localStorage</code> for saving your
@@ -199,7 +203,7 @@ export default function Privacy() {
         acceptance of the updated policy.
       </p>
 
-      <h2>11. Contact</h2>
+      <h2 id="contact">11. Contact</h2>
       <p>
         For any privacy questions, data requests, or concerns, please contact us
         at: <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>

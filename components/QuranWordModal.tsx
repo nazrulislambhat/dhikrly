@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Volume2, X, BookOpen } from 'lucide-react';
+import { Volume2, X } from 'lucide-react';
 import { playWordAudio, type QuranWord } from '@/lib/quranWbw';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface QuranWordModalProps {
   dark: boolean;
@@ -13,7 +14,6 @@ interface QuranWordModalProps {
 }
 
 export default function QuranWordModal({
-  dark,
   word,
   surahNumber,
   ayahNumber,
@@ -40,73 +40,58 @@ export default function QuranWordModal({
     setTimeout(() => setIsPlaying(false), 1200);
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-sm';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Word analysis"
-      className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${overlay}`}
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/50"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-sm rounded-3xl border p-6 ${panel} relative text-center`}>
-        {/* Close Button */}
+      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog relative text-center">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close word details"
-          className="absolute top-4 right-4 rounded-full p-2 text-stone-400 hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>
 
-        {/* Ayah Location Chip */}
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:text-emerald-300 mb-4">
-          <BookOpen className="h-3 w-3" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-page px-3 py-1 text-xs font-medium text-ink-2 mb-4">
+          <KhatamStar state="next" size={14} />
           <span>
-            Surah {surahNumber}:{ayahNumber} · Word {word.position}
+            Sūrah {surahNumber}:{ayahNumber} · Word {word.position}
           </span>
         </div>
 
-        {/* Big Arabic Word Display */}
-        <div className="my-2 py-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--app-line)]">
-          <p className="font-arabic text-4xl sm:text-5xl font-bold leading-relaxed text-emerald-900 dark:text-emerald-200">
+        <div className="my-2 py-5 rounded-[18px] bg-page border border-hairline">
+          <p className="font-quran text-4xl sm:text-5xl leading-relaxed text-ink">
             {word.text}
           </p>
         </div>
 
-        {/* Transliteration */}
         {word.transliteration && (
-          <p className="mt-2 text-sm italic font-medium text-[var(--app-muted)]">
-            “{word.transliteration}”
+          <p className="mt-3 text-sm italic text-cobalt">
+            {word.transliteration}
           </p>
         )}
 
-        {/* English Translation */}
         <div className="mt-3">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
-            Word Translation
-          </span>
-          <p className="mt-0.5 text-lg font-extrabold text-[var(--app-ink)]">
+          <span className="text-xs text-ink-3">Meaning</span>
+          <p className="mt-0.5 font-display text-lg font-bold text-ink">
             {word.translation || '—'}
           </p>
         </div>
 
-        {/* Isolated Audio Pronunciation Button */}
         <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={handlePlay}
-            className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold transition-all shadow-md active:scale-95 ${
-              isPlaying
-                ? 'bg-emerald-600 text-white animate-pulse'
-                : 'bg-emerald-800 text-white hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300'
-            }`}
+            className="z-pill z-pill-primary h-10 px-5 text-xs"
           >
-            <Volume2 className="h-4 w-4" />
-            <span>Hear Pronunciation</span>
+            <Volume2 className={`h-4 w-4 ${isPlaying ? 'animate-pulse' : ''}`} aria-hidden="true" />
+            <span>{isPlaying ? 'Playing…' : 'Hear pronunciation'}</span>
           </button>
         </div>
       </div>

@@ -1,26 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import {
-  BookOpen,
-  Bookmark,
-  BookmarkCheck,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Compass,
-  ExternalLink,
-  GraduationCap,
-  Info,
-  Layers,
-  Library,
-  Search,
-  Share2,
-  ShoppingCart,
-  Store,
-} from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import {
   SUNNI_FIQH_BOOKS,
   type FiqhBook,
@@ -31,77 +13,68 @@ import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 const SAVED_BOOKS_STORAGE_KEY = 'dhikrly_bookmarked_books_v1';
 
-const MADHHAB_TABS: { key: MadhhabKey; label: string; sub: string }[] = [
-  { key: 'all', label: 'All Traditions', sub: 'The 4 Madhhabs & Usūl' },
-  { key: 'hanafi', label: 'Ḥanafī Fiqh', sub: 'Imām Abū Ḥanīfah' },
-  { key: 'shafii', label: 'Shāfi‘ī Fiqh', sub: 'Imām ash-Shāfi‘ī' },
-  { key: 'maliki', label: 'Mālikī Fiqh', sub: 'Imām Mālik' },
-  { key: 'hanbali', label: 'Ḥanbalī Fiqh', sub: 'Imām Aḥmad' },
-  { key: 'comparative', label: 'Usūl & Comparative', sub: 'Legal Methodology' },
+const MADHHAB_TABS: { key: MadhhabKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'hanafi', label: 'Ḥanafī' },
+  { key: 'shafii', label: 'Shāfi‘ī' },
+  { key: 'maliki', label: 'Mālikī' },
+  { key: 'hanbali', label: 'Ḥanbalī' },
+  { key: 'comparative', label: 'Usūl & Comparative' },
 ];
 
 const LEVEL_TABS: { key: StudyLevel; label: string }[] = [
-  { key: 'all', label: 'All Levels' },
-  { key: 'beginner', label: 'Beginner / Essentials' },
+  { key: 'all', label: 'All levels' },
+  { key: 'beginner', label: 'Essentials' },
   { key: 'intermediate', label: 'Intermediate' },
-  { key: 'advanced', label: 'Advanced Reference' },
+  { key: 'advanced', label: 'Advanced' },
 ];
 
-const RECOMMENDED_BOOKSTORES = [
-  {
-    name: 'Mecca Books',
-    description: 'Premier Islamic bookstore specializing in traditional Sunni classical translations and bilingual manuals.',
-    url: 'https://www.meccabooks.com',
-    location: 'USA / Worldwide Shipping',
-  },
-  {
-    name: 'White Thread Press',
-    description: 'Acclaimed publisher of exquisite, scholarly English translations of classical Ḥanafī jurisprudence and spirituality.',
-    url: 'https://www.whitethreadpress.com',
-    location: 'UK & USA',
-  },
-  {
-    name: 'Diwan Press',
-    description: 'Leading traditional publisher dedicated to the school of Madīnah, Mālikī jurisprudence, and classical texts.',
-    url: 'https://diwanpress.com',
-    location: 'UK / Europe',
-  },
-  {
-    name: 'Amana Publications',
-    description: 'Renowned publisher of monumental works including Reliance of the Traveller and English Qur’an commentaries.',
-    url: 'https://amana-publications.com',
-    location: 'USA / Worldwide',
-  },
-  {
-    name: 'Darussalam Books',
-    description: 'One of the world’s largest publishers of authentic Islamic literature and simplified fiqh compendiums.',
-    url: 'https://darussalam.com',
-    location: 'Global Branches',
-  },
+const COVER_PALETTES = [
+  { bg: 'bg-cobalt', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-mint', star: 'bg-white/25', metaCls: 'text-on-saffron/90', titleCls: 'text-white text-[20px]' },
+  { bg: 'bg-saffron', star: 'bg-black/10', metaCls: 'text-on-saffron/90', titleCls: 'text-on-saffron text-[17px]' },
+  { bg: 'bg-cobalt-deep', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-garnet', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-cobalt', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+];
+
+const BOOKSTORES = [
+  { name: 'Mecca Books', url: 'https://www.meccabooks.com', region: 'Global' },
+  { name: 'White Thread Press', url: 'https://www.whitethreadpress.com', region: 'UK / USA' },
+  { name: 'Diwan Press', url: 'https://diwanpress.com', region: 'UK / Europe' },
+  { name: 'Amana Publications', url: 'https://amana-publications.com', region: 'Global' },
+  { name: 'Darussalam Books', url: 'https://darussalam.com', region: 'Global' },
 ];
 
 export default function FiqhBooksPage() {
-  const [mounted, setMounted] = useState(false);
-  const [dark, setDark] = useState<boolean>(false);
+  const [dark, setDark] = useState<boolean>(
+    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
+  );
+  const [savedBookIds, setSavedBookIds] = useState<string[]>(() => {
+    const saved = load<string[]>(SAVED_BOOKS_STORAGE_KEY, []);
+    return Array.isArray(saved) ? saved : [];
+  });
 
   const [selectedMadhhab, setSelectedMadhhab] = useState<MadhhabKey>('all');
   const [selectedLevel, setSelectedLevel] = useState<StudyLevel>('all');
-  const [searchQuery, setSearchQuery] = useState('');
   const [savedOnly, setSavedOnly] = useState(false);
-  const [savedBookIds, setSavedBookIds] = useState<string[]>([]);
-
-  const [expandedRoadmap, setExpandedRoadmap] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeBook, setActiveBook] = useState<FiqhBook>(SUNNI_FIQH_BOOKS[0]);
+  const [detailBook, setDetailBook] = useState<FiqhBook | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Initialize from storage on client mount
   useEffect(() => {
-    setMounted(true);
-    const settings = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-    setDark(settings.dark);
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
+  }, [dark]);
 
-    const saved = load<string[]>(SAVED_BOOKS_STORAGE_KEY, []);
-    setSavedBookIds(Array.isArray(saved) ? saved : []);
-  }, []);
+  const handleToggleDark = () => {
+    setDark((prev) => {
+      const next = !prev;
+      save(SETTINGS_KEY, { ...load(SETTINGS_KEY, {}), dark: next });
+      return next;
+    });
+  };
 
   const toggleSaveBook = (bookId: string) => {
     setSavedBookIds((prev) => {
@@ -113,491 +86,299 @@ export default function FiqhBooksPage() {
   };
 
   const handleCopyBook = (book: FiqhBook) => {
-    const text = `${book.titleEnglish} (${book.titleArabic})\nBy: ${book.author}\nMadhhab: ${book.madhhab} | Level: ${book.level}\n${book.description}`;
-    if (navigator?.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedId(book.id);
-      setTimeout(() => setCopiedId(null), 2500);
-    }
+    navigator.clipboard.writeText(
+      `${book.titleEnglish} (${book.titleArabic})\nBy: ${book.author}\n${book.description}`,
+    );
+    setCopiedId(book.id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Filtered books
   const filteredBooks = useMemo(() => {
     return SUNNI_FIQH_BOOKS.filter((book) => {
-      // Madhhab filter
-      if (selectedMadhhab !== 'all' && book.madhhabKey !== selectedMadhhab) {
-        return false;
-      }
-      // Level filter
-      if (selectedLevel !== 'all' && book.levelKey !== selectedLevel) {
-        return false;
-      }
-      // Saved filter
-      if (savedOnly && !savedBookIds.includes(book.id)) {
-        return false;
-      }
-      // Search query
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const matchesTitle =
-          book.titleEnglish.toLowerCase().includes(query) ||
-          book.titleArabic.toLowerCase().includes(query);
-        const matchesAuthor = book.author.toLowerCase().includes(query);
-        const matchesTopics = book.topics.some((t) => t.toLowerCase().includes(query));
-        const matchesDesc = book.description.toLowerCase().includes(query);
-        const matchesTranslation = book.englishTranslation?.toLowerCase().includes(query);
-        if (!matchesTitle && !matchesAuthor && !matchesTopics && !matchesDesc && !matchesTranslation) {
-          return false;
-        }
-      }
-      return true;
+      if (selectedMadhhab !== 'all' && book.madhhabKey !== selectedMadhhab) return false;
+      if (selectedLevel !== 'all' && book.levelKey !== selectedLevel) return false;
+      if (savedOnly && !savedBookIds.includes(book.id)) return false;
+      if (!searchQuery.trim()) return true;
+      const q = searchQuery.toLowerCase().trim();
+      return (
+        book.titleEnglish.toLowerCase().includes(q) ||
+        book.titleArabic.toLowerCase().includes(q) ||
+        book.author.toLowerCase().includes(q) ||
+        book.topics.some((t) => t.toLowerCase().includes(q)) ||
+        book.description.toLowerCase().includes(q)
+      );
     });
   }, [selectedMadhhab, selectedLevel, savedOnly, savedBookIds, searchQuery]);
 
-  const cardClass = 'rounded-3xl border border-border bg-surface p-5 sm:p-7 shadow-xs';
-
   return (
-    <div className="min-h-dvh text-ink">
-      <AppShell active="books" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-6">
-          {/* Header & Hadith Showcase */}
-          <header className={`${cardClass} overflow-hidden relative`}>
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-2 max-w-3xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
-                  <Library className="h-3.5 w-3.5" />
-                  <span>TAFAQQUH FID-DĪN · 4 SUNNI MADHHABS</span>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl font-black text-ink tracking-tight">
-                  Sunni Fiqh Library & Books
-                </h1>
-
-                <p className="text-xs sm:text-sm text-ink/75 leading-relaxed">
-                  Curated classical and contemporary Islamic jurisprudence manuals across the Ḥanafī,
-                  Shāfi‘ī, Mālikī, and Ḥanbalī schools of thought. Includes verified English
-                  translations, pedagogical study levels, and trusted bookstores.
-                </p>
-
-                {/* Hadith Quote Banner */}
-                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 mt-2">
-                  <p className="font-arabic text-primary text-base sm:text-lg text-right leading-loose">
-                    «مَنْ يُرِدِ اللَّهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ»
-                  </p>
-                  <p className="text-xs text-ink/80 mt-1 italic font-medium">
-                    “Whomsoever Allāh intends good for, He grants him deep comprehension of the Deen.”
-                  </p>
-                  <span className="text-[10px] text-primary/80 font-bold block mt-0.5">
-                    — Ṣaḥīḥ al-Bukhārī (71) & Ṣaḥīḥ Muslim (1037)
-                  </span>
-                </div>
-              </div>
-
-              {/* Quick Actions / Reading List Counter */}
-              <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setSavedOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-bold transition-all cursor-pointer ${
-                    savedOnly
-                      ? 'bg-primary text-primary-fg shadow-xs ring-2 ring-primary/40'
-                      : 'border border-border bg-canvas text-ink hover:border-primary/40'
-                  }`}
-                >
-                  <Bookmark className="h-4 w-4" />
-                  <span>
-                    {savedOnly ? 'Show All Books' : `My Saved Books (${savedBookIds.length})`}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setExpandedRoadmap((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-2xl border border-border bg-canvas px-4 py-2.5 text-xs font-semibold text-ink hover:text-primary transition-all cursor-pointer"
-                >
-                  <GraduationCap className="h-4 w-4 text-primary" />
-                  <span>How to Study Sunni Fiqh</span>
-                  {expandedRoadmap ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                </button>
-              </div>
+    <div className="min-h-dvh bg-page text-ink">
+      <AppShell active="books" dark={dark} onToggleDark={handleToggleDark}>
+        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
+          <header className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+                Books
+              </h1>
+              <p className="mt-1.5 text-[14px] text-ink-2">
+                Classical Sunni fiqh collections in Arabic and English
+              </p>
             </div>
 
-            {/* Expandable How to Study Sunni Fiqh Roadmap */}
-            {expandedRoadmap && (
-              <div className="mt-6 pt-6 border-t border-border space-y-4">
-                <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  <span>The Traditional Four-Stage Sunni Curriculum Roadmap</span>
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 1: Farḍ ‘Ayn</span>
-                    <strong className="text-xs font-bold text-ink block">Personal Essentials</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
-                      Begin with a basic worship primer in your chosen Madhhab (e.g. <em>Nūr al-Īḍāḥ</em>, <em>Safīnat an-Najāh</em>, or <em>Ibn ‘Āshir</em>) covering valid purification, prayer, and fasting.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 2: Comprehensive Matn</span>
-                    <strong className="text-xs font-bold text-ink block">Full School Survey</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
-                      Study an intermediate classical compendium (e.g. <em>Al-Qudūrī</em>, <em>Abū Shujā‘</em>, <em>Al-Risālah</em>, or <em>Zād al-Mustaqni‘</em>) introducing financial, marital, and judicial law.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 3: Legal Theory</span>
-                    <strong className="text-xs font-bold text-ink block">Uṣūl al-Fiqh</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
-                      Learn how the Imāms deduced rulings from the Qur’an and Sunnah with an entry tract like <em>Al-Waraqāt</em>, grasping consensus, analogy, and textual interpretation.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-border bg-canvas p-4 space-y-1.5">
-                    <span className="text-xs font-bold text-primary block">Stage 4: Comparative Fiqh</span>
-                    <strong className="text-xs font-bold text-ink block">Adab al-Ikhtilāf</strong>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
-                      Examine comparative proofs (e.g. <em>Bidāyat al-Mujtahid</em> or <em>Al-Hidāyah</em>), appreciating why the great jurists differed and honoring their scholarly consensus.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search titles, authors, topics…"
+              aria-label="Search books"
+              className="w-full sm:w-[260px] rounded-full border border-hairline bg-tile px-4 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
+            />
           </header>
 
-          {/* Search & Filter Controls */}
-          <div className="space-y-3">
-            {/* Search Input Bar */}
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/50" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search books by title, author, Arabic name, translation, or topics (e.g. 'Nur al-Idah', 'Quduri', 'prayer', 'finance')…"
-                className="w-full min-h-12 rounded-2xl border border-border bg-surface pl-11 pr-4 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-xs"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-ink/60 hover:text-ink cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {/* Madhhab Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter by Madhhab">
+          {/* Filter Chips */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {MADHHAB_TABS.map((tab) => {
-                const isSelected = selectedMadhhab === tab.key;
+                const active = !savedOnly && selectedMadhhab === tab.key;
                 return (
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setSelectedMadhhab(tab.key)}
-                    className={`flex flex-col items-start px-3.5 py-2 rounded-2xl border text-left shrink-0 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'border-primary bg-primary text-primary-fg shadow-xs ring-1 ring-primary'
-                        : 'border-border bg-surface text-ink hover:border-primary/40'
+                    onClick={() => {
+                      setSavedOnly(false);
+                      setSelectedMadhhab(tab.key);
+                    }}
+                    className={`z-chip cursor-pointer ${
+                      active ? 'bg-cobalt text-white border-cobalt' : ''
                     }`}
                   >
-                    <span className="text-xs font-bold">{tab.label}</span>
-                    <span className={`text-[10px] ${isSelected ? 'text-primary-fg/80' : 'text-ink/60'}`}>
-                      {tab.sub}
-                    </span>
+                    {tab.label}
                   </button>
                 );
               })}
-            </div>
-
-            {/* Level Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" aria-label="Filter by Level">
-              <span className="text-xs font-bold text-ink/60 px-1 shrink-0 flex items-center gap-1">
-                <Layers className="h-3 w-3" />
-                <span>Level:</span>
-              </span>
-              {LEVEL_TABS.map((lvl) => {
-                const isSelected = selectedLevel === lvl.key;
-                return (
-                  <button
-                    key={lvl.key}
-                    type="button"
-                    onClick={() => setSelectedLevel(lvl.key)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                      isSelected
-                        ? 'bg-primary/20 text-primary border border-primary/40'
-                        : 'border border-border bg-canvas text-ink/80 hover:text-ink'
-                    }`}
-                  >
-                    {lvl.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Results Count & Active Filter Indicator */}
-          <div className="flex items-center justify-between text-xs text-ink/75 px-1">
-            <span>
-              Showing <strong>{filteredBooks.length}</strong> {filteredBooks.length === 1 ? 'book' : 'books'}
-              {selectedMadhhab !== 'all' ? ` in ${MADHHAB_TABS.find((m) => m.key === selectedMadhhab)?.label}` : ''}
-              {selectedLevel !== 'all' ? ` (${selectedLevel})` : ''}
-              {savedOnly ? ' · Saved items only' : ''}
-            </span>
-            {(selectedMadhhab !== 'all' || selectedLevel !== 'all' || searchQuery || savedOnly) && (
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedMadhhab('all');
-                  setSelectedLevel('all');
-                  setSearchQuery('');
-                  setSavedOnly(false);
-                }}
-                className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                onClick={() => setSavedOnly((v) => !v)}
+                className={`z-chip cursor-pointer ${
+                  savedOnly ? 'bg-cobalt text-white border-cobalt' : ''
+                }`}
               >
-                Reset filters
+                Saved ({savedBookIds.length})
               </button>
-            )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {LEVEL_TABS.map((lvl) => (
+                <button
+                  key={lvl.key}
+                  type="button"
+                  onClick={() => setSelectedLevel(lvl.key)}
+                  className={`z-chip cursor-pointer ${
+                    selectedLevel === lvl.key ? 'bg-cobalt-soft text-cobalt border-cobalt/40' : ''
+                  }`}
+                >
+                  {lvl.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Book Cards Grid */}
+          {/* Selected / Continue Reading Horizontal Strip (Mockup 19-books) */}
+          <section className="z-tile p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4 min-w-0">
+              <div
+                aria-hidden="true"
+                className="relative h-[64px] w-[52px] shrink-0 overflow-hidden rounded-[12px] bg-cobalt p-2 flex items-end"
+              >
+                <div className="absolute -right-4 top-2 h-9 w-9 rotate-45 rounded-[4px] bg-white/25" />
+                <span className="relative text-[9px] font-bold text-white leading-tight line-clamp-2">
+                  {activeBook.madhhab}
+                </span>
+              </div>
+              <div className="min-w-0">
+                <div className="text-[12px] text-ink-3 font-medium">Selected manual</div>
+                <h2 className="font-display text-[19px] font-bold text-ink truncate">
+                  {activeBook.titleEnglish}
+                </h2>
+                <p className="text-[13px] text-ink-2 truncate">
+                  {activeBook.author} · {activeBook.level}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setDetailBook(activeBook)}
+              className="rounded-full bg-cobalt px-5 py-2.5 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer shrink-0"
+            >
+              Read summary
+            </button>
+          </section>
+
+          {/* 6-column Flat Cover Tiles Grid */}
           {filteredBooks.length === 0 ? (
-            <div className={`${cardClass} text-center py-12 space-y-3`}>
-              <BookOpen className="h-10 w-10 text-primary mx-auto opacity-50" />
-              <h3 className="text-base font-bold text-ink">No books matched your criteria</h3>
-              <p className="text-xs text-ink/70 max-w-md mx-auto">
-                Try selecting &ldquo;All Traditions&rdquo;, clearing your search query, or unchecking &ldquo;My Saved Books&rdquo;.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedMadhhab('all');
-                  setSelectedLevel('all');
-                  setSearchQuery('');
-                  setSavedOnly(false);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer"
-              >
-                Show All Books
-              </button>
+            <div className="z-tile p-8 text-center space-y-2">
+              <KhatamStar state="later" size={24} className="mx-auto" />
+              <p className="font-display text-[17px] font-bold text-ink">No matching books</p>
+              <p className="text-[13px] text-ink-2">Clear the filter to see all manuals.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {filteredBooks.map((book) => {
+            <section
+              aria-label="Book covers"
+              className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4"
+            >
+              {filteredBooks.map((book, idx) => {
+                const palette = COVER_PALETTES[idx % COVER_PALETTES.length];
                 const isSaved = savedBookIds.includes(book.id);
                 return (
-                  <article
-                    key={book.id}
-                    className={`${cardClass} flex flex-col justify-between hover:border-primary/50 transition-all duration-200`}
-                  >
-                    <div className="space-y-4">
-                      {/* Top Badges & Actions */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                            {book.madhhab}
-                          </span>
-                          <span className="inline-flex items-center rounded-full border border-border bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-ink/80">
-                            {book.level}
-                          </span>
-                        </div>
-
-                        {/* Save & Share */}
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => toggleSaveBook(book.id)}
-                            className={`grid h-8 w-8 place-items-center rounded-xl border transition-all cursor-pointer ${
-                              isSaved
-                                ? 'border-primary bg-primary text-primary-fg'
-                                : 'border-border bg-canvas text-ink/70 hover:text-ink hover:border-primary/40'
-                            }`}
-                            title={isSaved ? 'Remove from reading list' : 'Save to my reading list'}
-                          >
-                            {isSaved ? <BookmarkCheck className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyBook(book)}
-                            className="grid h-8 w-8 place-items-center rounded-xl border border-border bg-canvas text-ink/70 hover:text-ink hover:border-primary/40 transition-all cursor-pointer"
-                            title="Copy book details to clipboard"
-                          >
-                            {copiedId === book.id ? <Check className="h-4 w-4 text-primary" /> : <Share2 className="h-4 w-4" />}
-                          </button>
-                        </div>
+                  <article key={book.id} className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveBook(book);
+                        setDetailBook(book);
+                      }}
+                      className={`group relative w-full aspect-[4/5] overflow-hidden rounded-[22px] ${palette.bg} p-4 text-left flex flex-col justify-between cursor-pointer`}
+                    >
+                      {/* Cut-in 8-point geometric star watermark */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-10 top-6 h-32 w-32 flex items-center justify-center"
+                      >
+                        <div className={`h-24 w-24 rounded-[14px] ${palette.star}`} />
+                        <div className={`absolute h-24 w-24 rotate-45 rounded-[14px] ${palette.star}`} />
                       </div>
 
-                      {/* Titles & Author */}
-                      <div>
-                        <p className="font-arabic text-primary text-lg sm:text-xl font-bold leading-relaxed text-right">
-                          {book.titleArabic}
-                        </p>
-                        <h2 className="text-lg font-black text-ink mt-0.5">
-                          {book.titleEnglish}
-                        </h2>
-                        <p className="text-xs text-ink/75 font-semibold mt-0.5">
-                          Author: <strong className="text-ink">{book.author}</strong>{' '}
-                          <span className="text-ink/60 font-normal">
-                            (d. {book.deathYearAH} AH / {book.deathYearCE} CE)
-                          </span>
-                        </p>
-                      </div>
-
-                      {/* Topics Chips */}
-                      <div className="flex flex-wrap gap-1">
-                        {book.topics.map((topic) => (
-                          <span
-                            key={topic}
-                            className="rounded-lg border border-border bg-canvas px-2 py-0.5 text-[10px] font-medium text-ink/75"
-                          >
-                            {topic}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Description */}
-                      <p className="text-xs text-ink/80 leading-relaxed">
-                        {book.description}
-                      </p>
-
-                      {/* Why Essential Callout */}
-                      <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3 space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
-                          <Info className="h-3 w-3" />
-                          <span>Why This Book is Essential</span>
+                      <div className="relative z-10 flex items-center justify-between">
+                        <span className={`text-[11px] font-bold ${palette.metaCls}`}>
+                          {book.deathYearAH} AH
                         </span>
-                        <p className="text-[11px] text-ink/90 leading-relaxed">
-                          {book.whyEssential}
-                        </p>
+                        {isSaved && <KhatamStar state="next" size={14} />}
                       </div>
 
-                      {/* Key Features Bullet points */}
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-ink/60 uppercase tracking-wider block">
-                          Key Highlights
+                      <div className="relative z-10">
+                        <span className={`font-display font-bold leading-snug block ${palette.titleCls}`}>
+                          {book.titleEnglish.split('(')[0].trim()}
                         </span>
-                        <ul className="space-y-1 text-[11px] text-ink/80 pl-1">
-                          {book.keyFeatures.map((feat, idx) => (
-                            <li key={idx} className="flex items-start gap-1.5">
-                              <span className="text-primary font-bold">·</span>
-                              <span>{feat}</span>
-                            </li>
-                          ))}
-                        </ul>
                       </div>
+                    </button>
 
-                      {/* English Translation Meta if available */}
-                      {book.englishTranslation && (
-                        <div className="text-[11px] text-ink/75 pt-1 border-t border-border">
-                          <span className="font-semibold text-ink">English Edition:</span>{' '}
-                          <span>{book.englishTranslation}</span>
-                          {book.translator && (
-                            <span className="block text-ink/60">{book.translator}</span>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Where to Buy Links Section */}
-                    <div className="pt-5 mt-4 border-t border-border space-y-2">
-                      <span className="text-[11px] font-bold text-ink uppercase tracking-wider flex items-center gap-1.5">
-                        <ShoppingCart className="h-3.5 w-3.5 text-primary" />
-                        <span>Where to Buy Verified Copies</span>
-                      </span>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        {book.buyLinks.map((buy, idx) => (
-                          <a
-                            key={idx}
-                            href={buy.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas hover:border-primary/50 hover:bg-surface px-3 py-1.5 text-xs font-bold text-ink transition-all cursor-pointer shadow-2xs"
-                          >
-                            <span>{buy.storeName}</span>
-                            {buy.format && (
-                              <span className="text-[10px] font-normal text-ink/60">
-                                ({buy.format})
-                              </span>
-                            )}
-                            <ExternalLink className="h-3 w-3 text-primary" />
-                          </a>
-                        ))}
+                    <div>
+                      <h3 className="font-display text-[14px] font-bold text-ink leading-snug">
+                        {book.titleEnglish.split('(')[0].trim()}
+                      </h3>
+                      <p className="text-[12px] text-ink-3 truncate">{book.author}</p>
+                      <div className="z-bar mt-2" aria-hidden="true">
+                        <span style={{ width: isSaved ? '100%' : '25%' }} />
                       </div>
                     </div>
                   </article>
                 );
               })}
-            </div>
+            </section>
           )}
 
-          {/* Authentic Bookstores Directory Section */}
-          <section className={cardClass} aria-labelledby="bookstores-heading">
-            <div className="flex items-center gap-3 pb-4 border-b border-border">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-                <Store className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 id="bookstores-heading" className="text-base font-bold text-ink">
-                  Trusted Islamic Bookstores & Publishers
-                </h2>
-                <p className="text-xs text-ink/75">
-                  Verified traditional publishers producing high-quality printings, critical editions, and reliable translations.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-5">
-              {RECOMMENDED_BOOKSTORES.map((store, i) => (
-                <div
-                  key={i}
-                  className="rounded-2xl border border-border bg-canvas p-4 space-y-2 flex flex-col justify-between"
+          {/* Trusted Publishers & Bookstores */}
+          <section className="z-tile p-5 space-y-3" aria-labelledby="publishers-heading">
+            <h2 id="publishers-heading" className="font-display text-[18px] font-bold text-ink">
+              Traditional publishers and bookstores
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {BOOKSTORES.map((store) => (
+                <a
+                  key={store.name}
+                  href={store.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-[14px] border border-hairline bg-tile-alt p-3.5 hover:bg-cobalt-soft no-underline block"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold text-ink">{store.name}</h3>
-                      <span className="text-[10px] text-primary font-semibold">{store.location}</span>
-                    </div>
-                    <p className="text-[11px] text-ink/75 leading-relaxed">
-                      {store.description}
-                    </p>
-                  </div>
-                  <a
-                    href={store.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-link hover:text-link-hover pt-1 cursor-pointer"
-                  >
-                    <span>Visit {store.name}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
+                  <div className="font-display text-[14px] font-bold text-ink">{store.name}</div>
+                  <div className="text-[12px] text-ink-3 mt-0.5">{store.region}</div>
+                </a>
               ))}
             </div>
           </section>
 
-          {/* Quick Settings & Navigation Link */}
-          <div className="rounded-3xl border border-border bg-surface p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <strong className="text-xs font-bold text-ink block">
-                Align Your Practice in Settings
-              </strong>
-              <span className="text-[11px] text-ink/75">
-                Configure your Madhhab (Ḥanafī, Shāfi‘ī, Mālikī, Ḥanbalī) to calibrate ‘Asr prayer shadows and daily worship targets.
-              </span>
+          {/* Book Summary Dialog */}
+          {detailBook && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+              <div className="fixed inset-0" onClick={() => setDetailBook(null)} />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="book-detail-heading"
+                className="relative z-10 w-full max-w-lg rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog space-y-4 max-h-[85dvh] overflow-y-auto"
+              >
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+                  <div>
+                    <span className="z-eyebrow text-cobalt">
+                      {detailBook.madhhab} · {detailBook.level}
+                    </span>
+                    <h2 id="book-detail-heading" className="font-display text-[20px] font-bold text-ink mt-1">
+                      {detailBook.titleEnglish}
+                    </h2>
+                    <p dir="rtl" lang="ar" className="font-quran text-[18px] text-ink-2 mt-0.5">
+                      {detailBook.titleArabic}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDetailBook(null)}
+                    className="rounded-full border border-hairline px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <p className="text-[13px] text-ink-2 leading-relaxed">{detailBook.description}</p>
+
+                <div className="rounded-[14px] bg-cobalt-soft p-3.5 text-[13px] text-ink">
+                  <strong>Why study this text:</strong> {detailBook.whyEssential}
+                </div>
+
+                {detailBook.buyLinks.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="text-[12px] font-bold uppercase tracking-wider text-ink-3">
+                      Editions & bookstores
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {detailBook.buyLinks.map((b) => (
+                        <a
+                          key={b.url}
+                          href={b.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-hairline bg-tile-alt px-3.5 py-1.5 text-[12px] font-semibold text-cobalt no-underline hover:bg-cobalt-soft"
+                        >
+                          {b.storeName} →
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline">
+                  <button
+                    type="button"
+                    onClick={() => handleCopyBook(detailBook)}
+                    className="rounded-full border border-hairline px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
+                  >
+                    {copiedId === detailBook.id ? 'Copied' : 'Copy citation'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleSaveBook(detailBook.id)}
+                    className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
+                      savedBookIds.includes(detailBook.id)
+                        ? 'bg-cobalt-soft text-cobalt'
+                        : 'bg-cobalt text-white'
+                    }`}
+                  >
+                    {savedBookIds.includes(detailBook.id) ? 'Saved to list' : 'Save to reading list'}
+                  </button>
+                </div>
+              </div>
             </div>
-            <Link
-              href="/settings"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition-all cursor-pointer shrink-0"
-            >
-              <span>Calibrate Madhhab in Settings</span>
-              <Compass className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
+          )}
+        </main>
       </AppShell>
     </div>
   );

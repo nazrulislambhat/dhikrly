@@ -2,25 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  Clock3,
-  Copy,
-  Moon,
-  RotateCcw,
-  Search,
-  Settings2,
-  ShieldCheck,
-  Heart,
-  Sun,
-  Sunrise,
-  Sunset,
-  Volume2,
-} from 'lucide-react';
+import { Copy, RotateCcw, Search, Settings2 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   ADHKAR_CATEGORIES,
   ALL_ADHKAR,
@@ -29,48 +14,37 @@ import {
 } from '@/lib/adhkarData';
 import { playCheck, playComplete } from '@/lib/sounds';
 
-const ICON_MAP = {
-  Sunrise,
-  Sunset,
-  Clock3,
-  Moon,
-  Sun,
-  ShieldCheck,
-  Heart,
-  Sparkles: Heart,
-  BookOpen,
-};
-
 const COMPLETED_ADHKAR_STORAGE_KEY = 'dhikrly_adhkar_completed_v1';
 
-export default function AdhkarPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
+export default function AdhkarLibraryPage() {
+  const [dark, setDark] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
+      : false,
   );
 
   const [activeCategory, setActiveCategory] = useState<AdhkarCategoryKey>('morning');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Per-item counts for session: { [id]: count }
-  const [itemCounts, setItemCounts] = useState<Record<string, number>>({});
+  const [itemCounts, setItemCounts] = useState<Record<string, number>>(() => {
+    if (typeof window === 'undefined') return {};
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = window.localStorage.getItem(`${COMPLETED_ADHKAR_STORAGE_KEY}_${today}`);
+      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    } catch {
+      return {};
+    }
+  });
 
-  // Display preferences
   const [fontSize, setFontSize] = useState<'normal' | 'large' | 'xlarge'>('large');
   const [showTransliteration, setShowTransliteration] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
   const [showPreferences, setShowPreferences] = useState(false);
-
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    try {
-      const today = new Date().toISOString().slice(0, 10);
-      const raw = window.localStorage.getItem(`${COMPLETED_ADHKAR_STORAGE_KEY}_${today}`);
-      if (raw) setItemCounts(JSON.parse(raw));
-    } catch {
-      // Ignore
-    }
   }, [dark]);
 
   const saveCounts = (updated: Record<string, number>) => {
@@ -78,15 +52,12 @@ export default function AdhkarPage() {
     try {
       const today = new Date().toISOString().slice(0, 10);
       window.localStorage.setItem(`${COMPLETED_ADHKAR_STORAGE_KEY}_${today}`, JSON.stringify(updated));
-    } catch {
-      // Ignore
-    }
+    } catch {}
   };
 
   const handleIncrement = (item: AdhkarItem) => {
     const current = itemCounts[item.id] ?? 0;
     if (current >= item.targetCount) {
-      // Reset this item
       const next = { ...itemCounts, [item.id]: 0 };
       saveCounts(next);
       return;
@@ -119,7 +90,6 @@ export default function AdhkarPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  // Filtered adhkar items
   const filteredItems = useMemo(() => {
     return ALL_ADHKAR.filter((item) => {
       if (item.category !== activeCategory) return false;
@@ -134,7 +104,6 @@ export default function AdhkarPage() {
     });
   }, [activeCategory, searchQuery]);
 
-  // Category completion progress
   const categoryTotal = ALL_ADHKAR.filter((i) => i.category === activeCategory).length;
   const categoryCompleted = ALL_ADHKAR.filter(
     (i) => i.category === activeCategory && (itemCounts[i.id] ?? 0) >= i.targetCount,
@@ -143,24 +112,20 @@ export default function AdhkarPage() {
 
   const currentMeta = ADHKAR_CATEGORIES.find((c) => c.key === activeCategory);
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-sm`;
-  const muted = dark ? 'text-stone-400' : 'text-stone-500';
-
   return (
-    <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-5 sm:py-6 lg:px-4">
+    <AppShell active="adhkar-library" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <Heart className="h-3.5 w-3.5" />
-              <span>FORTRESS OF THE MUSLIM · حِصْنُ الْمُسْلِمِ</span>
-            </div>
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl text-[var(--app-ink)]">
-              Authentic Adhkār Library
+            <Link href="/adhkar" className="text-xs font-medium text-cobalt hover:underline mb-2 inline-block">
+              ← Back to Adhkār
+            </Link>
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              Du‘ā’ library
             </h1>
-            <p className="mt-1 text-sm text-[var(--app-muted)] max-w-xl">
-              Authentic prophetic remembrance with complete vocalization, transliteration, English meanings, virtures, and interactive session repetition counters.
+            <p className="mt-1 text-sm text-ink-2">
+              {ALL_ADHKAR.length} authentic adhkār &amp; du‘ā’ with Arabic text, meanings, and sources
             </p>
           </div>
 
@@ -168,149 +133,132 @@ export default function AdhkarPage() {
             <button
               type="button"
               onClick={() => setShowPreferences(!showPreferences)}
-              className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3.5 py-2 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-emerald-500/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="z-pill z-pill-ghost h-10 text-xs"
             >
-              <Settings2 className="h-4 w-4 shrink-0" />
-              <span>Preferences</span>
+              <Settings2 className="h-4 w-4 text-cobalt" aria-hidden="true" />
+              <span>Display</span>
             </button>
           </div>
         </header>
 
-        {/* Preferences Drawer Panel */}
+        {/* Display Preferences */}
         {showPreferences && (
-          <div className={`${cardClass} mb-6 p-5 transition-all`}>
+          <div className="z-tile mb-6 p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-[var(--app-ink)]">Arabic Font Size:</span>
+                <span className="text-xs font-medium text-ink">Arabic text size</span>
                 <div className="mt-1.5 flex items-center gap-1.5">
                   {(['normal', 'large', 'xlarge'] as const).map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => setFontSize(s)}
-                      className={`rounded-xl px-3 py-1 text-xs font-bold capitalize transition-all ${
-                        fontSize === s
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                          : 'border border-[var(--app-line)] text-[var(--app-muted)]'
-                      }`}
+                      className={`z-chip capitalize ${fontSize === s ? 'is-active' : ''}`}
                     >
-                      {s === 'xlarge' ? 'Extra Large' : s}
+                      {s === 'xlarge' ? 'Extra large' : s}
                     </button>
                   ))}
                 </div>
               </div>
 
               <div className="flex items-center gap-6">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[var(--app-ink)]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink">
                   <input
                     type="checkbox"
                     checked={showTransliteration}
                     onChange={(e) => setShowTransliteration(e.target.checked)}
-                    className="h-4 w-4 accent-emerald-600 rounded"
+                    className="h-4 w-4 accent-cobalt rounded"
                   />
-                  <span>Show Transliteration</span>
+                  <span>Transliteration</span>
                 </label>
 
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-[var(--app-ink)]">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-ink">
                   <input
                     type="checkbox"
                     checked={showTranslation}
                     onChange={(e) => setShowTranslation(e.target.checked)}
-                    className="h-4 w-4 accent-emerald-600 rounded"
+                    className="h-4 w-4 accent-cobalt rounded"
                   />
-                  <span>Show Translation</span>
+                  <span>Meaning</span>
                 </label>
               </div>
             </div>
           </div>
         )}
 
-        {/* Category Tabs Row */}
-        <section className="mb-6 overflow-x-auto pb-2">
+        {/* Category Chips (matching 05-library mockup) */}
+        <section className="mb-6 overflow-x-auto pb-1">
           <div className="flex items-center gap-2 min-w-max">
             {ADHKAR_CATEGORIES.map((cat) => {
-              const CatIcon = ICON_MAP[cat.iconName as keyof typeof ICON_MAP] || Heart;
               const isSelected = activeCategory === cat.key;
               const count = ALL_ADHKAR.filter((i) => i.category === cat.key).length;
-
               return (
                 <button
                   key={cat.key}
                   type="button"
                   onClick={() => setActiveCategory(cat.key)}
-                  className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all ${
-                    isSelected
-                      ? 'border-emerald-600 bg-emerald-800 text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950'
-                      : 'border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-                  }`}
+                  className={`z-chip ${isSelected ? 'is-active' : ''}`}
                 >
-                  <CatIcon className="h-4 w-4" />
                   <span>{cat.label}</span>
-                  <span className="opacity-70 text-[11px] font-medium">({count})</span>
+                  <span className="opacity-70 text-[11px]">({count})</span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        {/* Active Category Progress & Search Bar */}
-        <section className={`${cardClass} mb-8 p-6`}>
+        {/* Active Category Summary & Search */}
+        <section className="z-tile mb-6 p-5 sm:p-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-extrabold text-[var(--app-ink)]">
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-display text-lg font-semibold text-ink">
                   {currentMeta?.label}
                 </h2>
-                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300 font-arabic" dir="rtl" lang="ar">
+                <span className="arabic-ui text-base text-cobalt" dir="rtl" lang="ar">
                   {currentMeta?.labelAr}
                 </span>
               </div>
-              <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                {currentMeta?.description}
-              </p>
+              <p className="text-xs text-ink-2 mt-0.5">{currentMeta?.description}</p>
             </div>
 
-            {/* Progress status */}
-            <div className="flex items-center gap-4 self-start md:self-auto">
+            <div className="flex items-center gap-3 self-start md:self-auto">
               <div className="text-right">
-                <span className="text-xs font-bold text-[var(--app-ink)]">
-                  {categoryCompleted} of {categoryTotal} completed
+                <span className="text-xs font-semibold text-ink tabular-nums">
+                  {categoryCompleted} of {categoryTotal} done
                 </span>
-                <span className="block text-[11px] text-[var(--app-muted)]">{progressPct}% of session</span>
+                <span className="block text-xs text-ink-3 tabular-nums">{progressPct}%</span>
               </div>
               <button
                 type="button"
                 onClick={handleResetCategory}
-                className="p-2 rounded-xl border border-[var(--app-line)] text-stone-500 hover:text-stone-900 transition-colors"
-                title="Reset session counter for this category"
+                className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page text-ink-2 hover:text-ink cursor-pointer"
+                title="Reset session count"
+                aria-label="Reset session count"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="mt-4 h-2 w-full rounded-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
-            <div
-              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
-            />
+          <div className="mt-4 z-bar h-2">
+            <span style={{ width: `${progressPct}%` }} />
           </div>
 
-          {/* Search input */}
           <div className="mt-4 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by keywords, transliteration, or translation…"
-              className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-2.5 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+              placeholder="Search by need or words…"
+              className="w-full rounded-[14px] border border-hairline bg-page pl-10 pr-4 py-2.5 text-xs sm:text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
             />
           </div>
         </section>
 
-        {/* Adhkar Cards List */}
-        <section className="space-y-4 mb-8">
+        {/* Adhkar Cards Grid */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
           {filteredItems.map((item) => {
             const currentCount = itemCounts[item.id] ?? 0;
             const isCompleted = currentCount >= item.targetCount;
@@ -318,98 +266,90 @@ export default function AdhkarPage() {
 
             const arabicSizeClass =
               fontSize === 'xlarge'
-                ? 'text-2xl sm:text-3xl leading-loose'
+                ? 'text-2xl sm:text-3xl leading-[2.3]'
                 : fontSize === 'large'
-                ? 'text-xl sm:text-2xl leading-relaxed'
-                : 'text-lg sm:text-xl leading-normal';
+                  ? 'text-xl sm:text-2xl leading-[2.2]'
+                  : 'text-lg sm:text-xl leading-[2.0]';
 
             return (
               <div
                 key={item.id}
-                className={`${cardClass} p-6 transition-all ${
-                  isCompleted ? 'border-emerald-500/40 bg-emerald-500/5' : ''
+                className={`z-tile p-5 sm:p-6 flex flex-col justify-between transition-colors ${
+                  isCompleted ? 'border-cobalt/45 bg-cobalt-soft/45' : ''
                 }`}
               >
-                {/* Card Header: Title & Action Buttons */}
-                <div className="flex items-start justify-between gap-4 mb-4">
-                  <div>
-                    <h3 className="text-sm font-extrabold text-[var(--app-ink)]">{item.title}</h3>
-                    <p className="text-xs text-emerald-700 dark:text-emerald-300 font-bold font-arabic mt-0.5" dir="rtl" lang="ar">
-                      {item.titleAr}
-                    </p>
-                  </div>
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="flex items-start gap-2.5">
+                      <KhatamStar
+                        state={isCompleted ? 'prayed' : 'later'}
+                        size={20}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <div>
+                        <h3 className="font-display text-base font-semibold text-ink">{item.title}</h3>
+                        <p className="arabic-ui text-xs text-ink-3 mt-0.5" dir="rtl" lang="ar">
+                          {item.titleAr}
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleCopyText(item)}
-                      className="p-1.5 rounded-xl border border-[var(--app-line)] text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
+                      className="grid h-8 w-8 place-items-center rounded-[10px] border border-hairline bg-page text-ink-2 hover:text-cobalt cursor-pointer shrink-0"
                       title="Copy text"
                       aria-label="Copy text"
                     >
-                      {isCopied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
+                      {isCopied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
+                  </div>
+
+                  {/* Amiri Arabic script */}
+                  <div className="mb-4 rounded-[18px] bg-page border border-hairline p-4 sm:p-5 text-right">
+                    <p
+                      className={`font-quran text-ink font-normal select-text ${arabicSizeClass}`}
+                      dir="rtl"
+                      lang="ar"
+                      translate="no"
+                    >
+                      {item.ar}
+                    </p>
+                  </div>
+
+                  {showTransliteration && (
+                    <p className="text-xs font-medium text-cobalt italic mb-2.5 leading-relaxed">
+                      {item.transliteration}
+                    </p>
+                  )}
+
+                  {showTranslation && (
+                    <p className="text-xs sm:text-sm text-ink leading-relaxed mb-3">
+                      {item.en}
+                    </p>
+                  )}
+
+                  <div className="rounded-[14px] border border-hairline bg-page p-3 text-xs text-ink-2 leading-relaxed mb-4">
+                    <strong className="text-ink font-semibold">Virtue: </strong>
+                    <span>{item.virtue}</span>
+                    <span className="block mt-1 text-ink-3">{item.source}</span>
                   </div>
                 </div>
 
-                {/* Arabic Vocalized Text */}
-                <div className="my-5 rounded-2xl bg-black/5 dark:bg-white/5 p-5 text-right">
-                  <p
-                    className={`font-arabic text-[var(--app-ink)] font-bold select-text ${arabicSizeClass}`}
-                    dir="rtl"
-                    lang="ar"
-                  >
-                    {item.ar}
-                  </p>
-                </div>
-
-                {/* Transliteration */}
-                {showTransliteration && (
-                  <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-200 italic mb-3 leading-relaxed">
-                    {item.transliteration}
-                  </p>
-                )}
-
-                {/* English Meaning */}
-                {showTranslation && (
-                  <p className="text-xs text-[var(--app-ink)] leading-relaxed mb-4">
-                    “{item.en}”
-                  </p>
-                )}
-
-                {/* Virtue & Hadith Reference */}
-                <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3.5 text-xs text-[var(--app-muted)] leading-relaxed mb-4">
-                  <strong className="text-emerald-900 dark:text-emerald-200 block mb-0.5 font-bold">
-                    Virtue & Benefit:
-                  </strong>
-                  <span>{item.virtue}</span>
-                  <span className="block mt-1 font-medium text-[11px] opacity-80">— {item.source}</span>
-                </div>
-
-                {/* Card Footer: Interactive Tap Counter */}
-                <div className="pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
-                  <span className="text-xs font-bold text-[var(--app-muted)]">
-                    Target: {item.countLabel}
-                  </span>
+                <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
+                  <span className="text-xs text-ink-3">{item.countLabel}</span>
 
                   <button
                     type="button"
                     onClick={() => handleIncrement(item)}
-                    className={`flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-extrabold transition-all active:scale-95 shadow-xs ${
-                      isCompleted
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                        : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200'
+                    className={`z-pill h-9 px-4 text-xs ${
+                      isCompleted ? 'bg-mint text-cobalt-deep font-semibold' : 'z-pill-primary'
                     }`}
                   >
                     {isCompleted ? (
-                      <>
-                        <CheckCircle2 className="h-4 w-4" />
-                        <span>Completed ({item.targetCount}×)</span>
-                      </>
+                      <span>Done ({item.targetCount}×)</span>
                     ) : (
-                      <>
-                        <span>Count: {currentCount} / {item.targetCount}</span>
-                      </>
+                      <span>Count {currentCount} / {item.targetCount}</span>
                     )}
                   </button>
                 </div>

@@ -2,8 +2,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Smartphone } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -12,7 +13,6 @@ interface BeforeInstallPromptEvent extends Event {
 
 export default function PWAProvider({
   children,
-  dark,
 }: {
   children?: React.ReactNode;
   dark: boolean;
@@ -61,64 +61,48 @@ export default function PWAProvider({
     <>
       {children}
       <div
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6 left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border bg-surface text-ink p-4 shadow-2xl"
+        role="dialog"
+        aria-label="Install Dhikrly web app"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6 left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-[22px] border border-hairline bg-tile text-ink p-4 shadow-dialog"
       >
-      <div className="flex items-start gap-3">
-        <div
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl bg-primary-light text-primary"
-        >
-          <Smartphone className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p
-            className={`text-[13px] font-semibold ${
-              dark ? 'text-stone-100' : 'text-stone-800'
-            }`}
+        <div className="flex items-start gap-3">
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+            <KhatamStar state="next" size={20} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[15px] font-bold text-ink leading-tight">
+              Install Dhikrly
+            </p>
+            <p className="mt-1 text-[12px] text-ink-2 leading-snug">
+              Add to your home screen for offline Qur’ān access and prayer reminders.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            aria-label="Dismiss install prompt"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-page text-ink-3 hover:text-ink cursor-pointer"
           >
-            Add to Home Screen
-          </p>
-          <p
-            className={`mt-0.5 text-[11px] ${
-              dark ? 'text-stone-500' : 'text-stone-400'
-            }`}
-          >
-            Install Adhkār Tracker for offline access & notifications
-          </p>
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </div>
-        <button
-          onClick={() => setDismissed(true)}
-          className={`shrink-0 rounded-full p-1 text-[12px] transition-colors ${
-            dark
-              ? 'text-stone-600 hover:text-stone-400'
-              : 'text-stone-300 hover:text-stone-500'
-          }`}
-        >
-          ✕
-        </button>
+        <div className="mt-3.5 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            className="z-pill z-pill-outline flex-1 h-9 justify-center text-[12px] cursor-pointer"
+          >
+            Not now
+          </button>
+          <button
+            type="button"
+            onClick={handleInstall}
+            className="z-pill z-pill-primary flex-1 h-9 justify-center text-[12px] cursor-pointer"
+          >
+            Install app
+          </button>
+        </div>
       </div>
-      <div className="mt-3 flex gap-2">
-        <button
-          onClick={() => setDismissed(true)}
-          className={`flex-1 rounded-xl border py-2 text-[12px] transition-all ${
-            dark
-              ? 'border-white/10 text-stone-500 hover:text-stone-300'
-              : 'border-stone-200 text-stone-400 hover:text-stone-600'
-          }`}
-        >
-          Not now
-        </button>
-        <button
-          onClick={handleInstall}
-          className={`flex-1 rounded-xl py-2 text-[12px] font-medium transition-all active:scale-95 ${
-            dark
-              ? 'bg-emerald-400/20 text-emerald-200 hover:bg-emerald-400/30'
-              : 'bg-emerald-800 text-white hover:bg-emerald-900'
-          }`}
-        >
-          Install
-        </button>
-      </div>
-    </div>
     </>
   );
 }

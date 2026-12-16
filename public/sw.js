@@ -3,7 +3,7 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.7';
+const CACHE_NAME = 'dhikrly-v2.8';
 const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
 const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);
@@ -13,8 +13,16 @@ const STATIC_ASSETS = [
   '/salah',
   '/quran',
   '/tasbeeh',
+  '/qibla',
   '/settings',
   '/manifest.json',
+  '/app-icons/pwa/icon-192.png',
+  '/app-icons/pwa/icon-512.png',
+  '/app-icons/pwa/icon-maskable-192.png',
+  '/app-icons/pwa/icon-maskable-512.png',
+  '/favicon/favicon.ico',
+  '/favicon/favicon.svg',
+  '/favicon/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
 ];
@@ -236,8 +244,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Dhikrly — Adhkār & Qur’an 🌙';
   const options = {
     body: data.body || "Begin your session with remembrance and du'ā for peace of heart.",
-    icon: data.icon || '/icon-192.png',
-    badge: data.badge || '/icon-192.png',
+    icon: data.icon || '/app-icons/pwa/icon-192.png',
+    badge: data.badge || '/app-icons/pwa/icon-192.png',
     image: data.image,
     tag: data.tag || 'dhikrly-reminder',
     renotify: true,

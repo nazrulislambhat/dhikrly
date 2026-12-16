@@ -44,7 +44,7 @@ describe('DhikrlyProModal (We Work on Donations & Out-of-Pocket Sustainability)'
       })
     );
 
-    expect(html).toContain('bg-[#12221d]');
+    expect(html).toContain('bg-tile');
     expect(html).toContain('We Work On Donations');
   });
 });

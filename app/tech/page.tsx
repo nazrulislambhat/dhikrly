@@ -1,47 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  AlertCircle,
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  Clock3,
-  Cloud,
-  Code,
-  Coffee,
-  Coins,
-  Compass,
-  Cpu,
-  Crown,
-  Database,
-  ExternalLink,
-  Flame,
-  Globe,
-  HardDrive,
-  Headphones,
-  HeartHandshake,
-  Key,
-  Laptop,
-  Layers,
-  LineChart,
-  Lock,
-  MapPin,
-  Mic,
-  Monitor,
-  Radio,
-  Scale,
-  Server,
-  ShieldCheck,
-  Smartphone,
-  Heart,
-  Terminal,
-  Volume2,
-  Wifi,
-  Zap,
-} from 'lucide-react';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
+import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface TechItem {
@@ -60,173 +23,135 @@ const TECH_STACK: TechItem[] = [
     category: 'core',
     role: 'Full-Stack Web Framework',
     description:
-      'High-performance React application framework with Turbopack, static site generation (SSG) across all 32+ routes, streaming SSR, and edge route handlers.',
-    specs: 'Next.js 16.1.7 · Turbopack engine · Zero-config route caching',
+      'React application framework with Turbopack, static site generation, and edge route handlers.',
+    specs: 'Next.js 16 · Turbopack · Static & dynamic routes',
     link: 'https://nextjs.org',
     badge: 'Core Runtime',
   },
   {
     name: 'React 19',
     category: 'core',
-    role: 'UI Library & Architecture',
+    role: 'UI Engine',
     description:
-      'Latest React engine featuring concurrent rendering, modern hooks, transition handling, and client/server component boundaries.',
-    specs: 'React 19.2.3 · React DOM · Optimized reconciliation',
+      'Concurrent rendering, modern hooks, and deterministic client state synchronization.',
+    specs: 'React 19 · Strict client/server boundaries',
     link: 'https://react.dev',
     badge: 'UI Engine',
   },
   {
     name: 'TypeScript 5',
     category: 'core',
-    role: 'Type Safety & Domain Models',
+    role: 'Type Safety',
     description:
-      '100% strict type safety across all spiritual data models, prayer calculations, storage abstractions, and external API responses.',
-    specs: 'TypeScript 5.x · Strict Mode · 0 untyped any variables',
+      'Strict typing across spiritual data models, prayer calculations, storage keys, and APIs.',
+    specs: 'TypeScript 5 · Strict mode',
     link: 'https://www.typescriptlang.org',
     badge: 'Language',
   },
   {
-    name: 'Tailwind CSS & Design Tokens',
+    name: 'Zellige Design System',
     category: 'core',
-    role: 'Styling & Design System',
+    role: 'Styling & Tokens',
     description:
-      'Custom bespoke design system using HSL color tokens, dark/light mode CSS custom properties, backdrop blur glassmorphism, and responsive breakpoints.',
-    specs: 'Tailwind 3.4 · HSL dynamic palette · Zero runtime CSS overhead',
-    link: 'https://tailwindcss.com',
-    badge: 'Styling',
+      'Flat glazed surfaces, Glaze and Night themes, Amiri Qur’anic typography, and khātam geometry.',
+    specs: 'Tailwind v4 · CSS tokens · Glaze & Night themes',
+    badge: 'Design System',
   },
   {
     name: 'Progressive Web App (PWA)',
     category: 'core',
-    role: 'Offline-First Application',
+    role: 'Offline-First Runtime',
     description:
-      'Native-like installable app with custom service worker, cache-first strategy for static assets, network-first for pages, and standalone display mode.',
-    specs: 'CacheStorage API · Web App Manifest · Self-healing offline cache',
-    badge: 'PWA',
+      'Installable app with service worker caching, IndexedDB Qur’an storage, and full-screen offline mode.',
+    specs: 'CacheStorage · IndexedDB · Web App Manifest',
+    badge: 'Offline',
   },
   {
     name: 'Web Audio API',
     category: 'audio',
-    role: 'Audio DSP & Soundscape Engine',
+    role: 'Audio & Soundscape Mixer',
     description:
-      'Multi-channel Web Audio DSP mixer providing independent gain nodes, zero-latency loop points, and binaural focus mixing for Haramayn ambient soundscapes.',
-    specs: 'AudioContext · GainNode buses · 320kbps lossless loop stems',
-    badge: 'Audio DSP',
+      'Multi-channel GainNode DSP mixer for ambient soundscapes, tasbīḥ acoustics, and Qur’an recitation.',
+    specs: 'AudioContext · GainNode buses · MediaSession',
+    badge: 'Audio',
   },
   {
     name: 'Quran.com API v4',
     category: 'api',
-    role: 'Holy Qur’an & Word-by-Word Engine',
+    role: 'Scripture & Word Analysis',
     description:
-      'Official REST endpoints providing authentic Uthmani scripture, Saheeh International translations, verse metadata, and isolated word-by-word pronunciations.',
-    specs: 'API v4 · Uthmani Hafs script · Audio timestamps & verse ranges',
+      'Authentic Uthmānī script, translations, verse metadata, and word-by-word morphology.',
+    specs: 'API v4 · Uthmānī Ḥafṣ · Word timestamps',
     link: 'https://api.quran.com',
-    badge: 'Holy Quran',
+    badge: 'Qur’an',
   },
   {
     name: 'EveryAyah Audio CDN',
     category: 'api',
-    role: 'Audio Recitation Delivery',
+    role: 'Recitation Streaming & Packs',
     description:
-      'High-bandwidth distributed audio CDN serving verse-by-verse recitations by Sheikh Mishary Rashid Alafasy, Sheikh Mahmoud Khalil Al-Husary, and Sheikh Abdul Basit.',
-    specs: 'MP3 128kbps/192kbps · Low-latency worldwide CDN streaming',
+      'Verse-by-verse audio recitations cached locally for offline playback during travel.',
+    specs: 'MP3 128kbps · Local pack download',
     link: 'https://everyayah.com',
-    badge: 'Recitations',
+    badge: 'Recitation',
   },
   {
-    name: 'Adhan.js (Astronomical Math)',
+    name: 'Adhan.js',
     category: 'api',
-    role: 'Prayer Times Solar Engine',
+    role: 'Astronomical Prayer Math',
     description:
-      'Astronomical solar positioning library calculating Fajr, Sunrise, Dhuhr, Asr, Maghrib, and Isha using trigonometric solar declination and equation of time.',
-    specs: '7 International Conventions (MWL, ISNA, Umm al-Qura, etc.) · Hanafi/Standard Asr',
+      'Client-side solar calculations for Fajr, Sunrise, Ẓuhr, ‘Aṣr, Maghrib, and ‘Ishāʾ with high-latitude rules.',
+    specs: 'ISNA, MWL, Umm al-Qura · Standard & Ḥanafī ‘Aṣr',
     link: 'https://github.com/batoulapps/adhan-js',
     badge: 'Astronomy',
   },
   {
-    name: 'OpenStreetMap Nominatim',
+    name: 'OpenStreetMap Nominatim & Overpass',
     category: 'api',
-    role: 'Reverse Geocoding',
+    role: 'Privacy-First Masjid Discovery',
     description:
-      'Open-source, privacy-preserving geocoding engine that translates latitude and longitude into city and country names without tracking users or requiring Google API keys.',
-    specs: 'Nominatim OpenStreetMap · HTTPS Reverse Geocoding · Zero profiling',
-    link: 'https://nominatim.openstreetmap.org',
-    badge: 'Geolocation',
-  },
-  {
-    name: 'OpenStreetMap Overpass API',
-    category: 'api',
-    role: 'Worldwide Masjid Discovery',
-    description:
-      'Spatial Overpass QL querying that dynamically discovers mosques and places of worship within a 15km radius of the user anywhere in the world.',
-    specs: 'Overpass QL · Node & Way spatial parsing · Direct navigation links',
+      'Finds nearby masjids and city coordinates without tracking cookies or third-party ad SDKs.',
+    specs: 'Nominatim · Overpass QL · Zero profiling',
     link: 'https://overpass-api.de',
-    badge: 'Masjid Finder',
+    badge: 'Maps',
   },
   {
-    name: 'Open Food Facts & EFSA',
+    name: 'Open Food Facts & EFSA Catalog',
     category: 'api',
-    role: 'Halal Food & Additives Database',
+    role: 'Halal E-Number Checker',
     description:
-      'Barcode lookup database combined with a localized European Food Safety Authority (EFSA) E-number catalog classifying over 350 food additives as Halal, Haram, or Mushbooh.',
-    specs: 'Barcode Scanner API · E-Number classification matrix · Offline lookup',
+      'Barcode lookup combined with an offline E-number catalog highlighting clear ratings and scholarly notes.',
+    specs: 'Open Food Facts · Local additive dictionary',
     link: 'https://world.openfoodfacts.org',
-    badge: 'Halal Scanner',
+    badge: 'Halal',
   },
   {
-    name: 'Web Push Protocol (RFC 8292)',
+    name: 'Supabase PostgreSQL',
     category: 'sync',
-    role: 'Background Push Notifications',
+    role: 'Optional Cloud Sync',
     description:
-      'Standardized VAPID push protocol delivering morning and evening adhkār notifications, Friday Al-Kahf reminders, and Adhan alerts even when the browser is closed.',
-    specs: 'VAPID Elliptic Curve P-256 · ServiceWorker PushManager · Custom vibration patterns',
-    badge: 'Web Push',
-  },
-  {
-    name: 'Supabase Cloud Infrastructure',
-    category: 'sync',
-    role: 'Database & Cloud Synchronization',
-    description:
-      'Managed PostgreSQL with Row Level Security (RLS), GoTrue identity authentication, and Realtime WebSocket replication for multi-device data synchronization.',
-    specs: 'PostgreSQL 15 · Row Level Security (RLS) · Supabase Realtime',
+      'Row-level security database synchronizing prayer logs, adhkār, tasbīḥ, and bookmarks across devices.',
+    specs: 'PostgreSQL · Row Level Security · Optional account',
     link: 'https://supabase.com',
     badge: 'Cloud Sync',
   },
   {
-    name: 'MediaSession API (W3C)',
-    category: 'audio',
-    role: 'Lock-Screen Media Integration',
-    description:
-      'Native operating system media controls on iOS, Android, and macOS allowing play, pause, seek, and artwork display on lock screens and watch complications.',
-    specs: 'W3C MediaSession standard · Artwork metadata · Background audio',
-    badge: 'OS Integration',
-  },
-  {
-    name: 'Planned: Dedicated Go / Rust Backend',
+    name: 'Planned: Dedicated Go / Rust Gateway',
     category: 'planned',
-    role: 'High-Concurrency API Gateway',
+    role: 'Native App Backend',
     description:
-      'High-throughput dedicated microservice backend powering native iOS, Android, and macOS apps with gRPC, HTTP/3, and sub-millisecond prayer caches.',
-    specs: 'Go / Rust · gRPC & OpenAPI 3.1 · TimescaleDB & Redis Cluster',
-    badge: 'In Planning',
-  },
-  {
-    name: 'Planned: Whisper v3 Speech Cluster',
-    category: 'planned',
-    role: 'AI Quran Memorization (Hifdh)',
-    description:
-      'GPU speech recognition worker nodes running ONNX-optimized Whisper models for real-time Arabic recitation evaluation with zero voice recording storage.',
-    specs: 'OpenAI Whisper v3 / Vosk · ONNX GPU runtime · Zero voice retention',
-    badge: 'AI Pipeline',
+      'High-throughput service backing native iOS, Android, watchOS, and Wear OS clients.',
+    specs: 'Go / Rust · HTTP/3 · Redis & TimescaleDB',
+    badge: 'Planned',
   },
   {
     name: 'Planned: Zero-Knowledge Encryption',
     category: 'security',
-    role: 'End-to-End Cryptography',
+    role: 'Client Cryptography',
     description:
-      'Client-side AES-256-GCM encryption with PBKDF2 key derivation. Your personal spiritual logs, duas, and notes are encrypted before leaving your device.',
-    specs: 'Web Crypto API · AES-256-GCM · PBKDF2 600,000 iterations',
-    badge: 'Cryptography',
+      'AES-256-GCM encryption on device before optional backup leaves your phone.',
+    specs: 'Web Crypto API · AES-256-GCM',
+    badge: 'Security',
   },
 ];
 
@@ -236,9 +161,9 @@ export default function TechStackPage() {
   );
   const [filter, setFilter] = useState<string>('all');
 
-  /* ── Dark mode persistence & HTML class toggle ── */
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
     const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
       dark: false,
       sound: true,
@@ -246,211 +171,125 @@ export default function TechStackPage() {
     save(SETTINGS_KEY, { ...existing, dark });
   }, [dark]);
 
-  const filteredItems = TECH_STACK.filter((item) => {
-    if (filter === 'all') return true;
-    return item.category === filter;
-  });
+  const filteredItems = TECH_STACK.filter((item) =>
+    filter === 'all' ? true : item.category === filter,
+  );
 
   return (
-    <div className="min-h-dvh text-[var(--app-ink)]">
-      <AppShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4 space-y-10">
-          {/* Header */}
-          <header className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 via-amber-500/5 to-transparent p-6 sm:p-10 text-center sm:text-left">
-            <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none" />
+    <PublicShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <HeroPanel
+        fullBleed
+        title="Under the hood"
+        subtitle="Every open-source library, astronomical formula, audio engine, and API powering Dhikrly."
+      />
+      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
-            <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  <Terminal className="h-4 w-4" />
-                  <span>ARCHITECTURE, TECH STACK & APIS</span>
-                </div>
-
-                <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-[var(--app-ink)] font-serif">
-                  Under the Hood <span className="text-emerald-700 dark:text-emerald-400 font-sans">of Dhikrly</span>
-                </h1>
-
-                <p className="text-sm sm:text-base text-[var(--app-muted)] leading-relaxed">
-                  A transparent technical guide to every open-source library, astronomical solar engine, audio DSP pipeline, and external API powering Dhikrly.
-                </p>
-
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
-                  <Link
-                    href="/pipeline"
-                    className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 px-5 py-3 text-xs font-black text-white shadow-lg shadow-emerald-900/15 hover:brightness-110 active:scale-95 transition-all no-underline"
-                  >
-                    <Layers className="h-4 w-4" />
-                    <span>View Engineering Pipeline</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-
-                  <a
-                    href="https://buymeacoffee.com/nazrulislambhat"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-[#FFDD00]/25 px-5 py-3 text-xs font-bold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200 hover:bg-[#FFDD00]/40 transition-colors shadow-xs no-underline"
-                  >
-                    <Coffee className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                    <span>Support Open-Source Khidmah</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Architecture Quick Facts */}
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-sm text-center sm:text-right shrink-0 min-w-[240px] space-y-2">
-                <div className="flex items-center justify-center sm:justify-end gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  <Cpu className="h-4 w-4" />
-                  <span>Technical Principles</span>
-                </div>
-                <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400">Zero Tracking</p>
-                <p className="text-xs text-[var(--app-muted)]">No analytics cookies · No ad SDKs</p>
-                <div className="pt-2 border-t border-[var(--app-line)] text-[11px] text-[var(--app-muted)]">
-                  Total Static Routes: <strong className="text-[var(--app-ink)]">33 Pages</strong>
-                </div>
-              </div>
+          {/* Privacy Manifesto */}
+          <section className="z-tile p-5 sm:p-6 bg-cobalt-soft border-cobalt/30 flex flex-col sm:flex-row items-start gap-4">
+            <KhatamStar state="qibla" size={28} className="shrink-0 mt-0.5" />
+            <div className="space-y-1.5">
+              <span className="z-eyebrow text-mint-ink">Privacy architecture</span>
+              <h2 className="font-display text-[19px] font-bold text-ink">
+                Zero trackers. Offline capable. Local-first data.
+              </h2>
+              <p className="text-[13px] text-ink-2 leading-relaxed">
+                Dhikrly contains zero ad networks, zero analytics trackers, and zero data brokers. Prayer math, tasbīḥ counts, and Qur’an audio packs run directly on your device.
+              </p>
             </div>
-          </header>
+          </section>
 
-          {/* Privacy & Security Manifesto */}
-          <section className="rounded-3xl border border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-7 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row items-start gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-md">
-                <ShieldCheck className="h-6 w-6" />
-              </span>
-              <div className="space-y-1.5 flex-1">
+          {/* 4 Architecture Layers */}
+          <section aria-label="Architecture layers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+            {[
+              {
+                title: 'Frontend & PWA',
+                state: 'prayed' as const,
+                desc: 'Next.js, React 19, TypeScript, Zellige CSS tokens, and service worker offline caching.',
+              },
+              {
+                title: 'Audio & Solar Engine',
+                state: 'next' as const,
+                desc: 'Web Audio API mixer, MediaSession lock-screen controls, and Adhan.js astronomy.',
+              },
+              {
+                title: 'External APIs',
+                state: 'qibla' as const,
+                desc: 'Quran.com v4, EveryAyah audio stems, OpenStreetMap Nominatim & Overpass.',
+              },
+              {
+                title: 'Optional Sync',
+                state: 'later' as const,
+                desc: 'Supabase PostgreSQL with Row Level Security and future native client sync.',
+              },
+            ].map((layer) => (
+              <div key={layer.title} className="z-tile p-5 space-y-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                    Our Privacy & Security Architecture
-                  </span>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
-                    Ethical Engineering
-                  </span>
+                  <KhatamStar state={layer.state} size={14} />
+                  <h2 className="font-display text-[15px] font-bold text-ink">{layer.title}</h2>
                 </div>
-                <h2 className="text-lg sm:text-xl font-bold text-[var(--app-ink)]">
-                  Zero Third-Party Trackers. 100% Offline Capable. Client-Side Cryptography.
-                </h2>
-                <p className="text-xs sm:text-sm text-[var(--app-muted)] leading-relaxed">
-                  Unlike commercial apps that sell your location data or inject telemetry trackers, Dhikrly contains zero Facebook Pixels, zero Google Analytics tags, and zero third-party advertising scripts. Prayer calculations, missed prayer tracking, and dhikr counts happen entirely on your local device.
-                </p>
+                <p className="text-[13px] text-ink-2 leading-relaxed">{layer.desc}</p>
               </div>
-            </div>
+            ))}
           </section>
 
-          {/* Architecture Layer Overview */}
-          <section className="space-y-4" aria-labelledby="architecture-layers-title">
-            <h2 id="architecture-layers-title" className="text-2xl font-black tracking-tight">
-              System Architecture Layers
-            </h2>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  <Monitor className="h-4 w-4" />
-                  <span>Layer 1: Frontend & PWA</span>
-                </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Next.js 16 + React 19 App Router with Turbopack, Tailwind CSS design system, and Service Worker offline caching.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-700 dark:text-amber-300">
-                  <Volume2 className="h-4 w-4" />
-                  <span>Layer 2: Audio & Media DSP</span>
-                </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Web Audio API multi-bus DSP mixer with gain nodes, lossless Haramayn ambient soundscapes, and W3C MediaSession controls.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#0B6E4F]">
-                  <Globe className="h-4 w-4" />
-                  <span>Layer 3: External APIs</span>
-                </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Quran.com API v4, EveryAyah CDN, Adhan.js astronomical math, OpenStreetMap Nominatim & Overpass QL spatial queries.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
-                  <Server className="h-4 w-4" />
-                  <span>Layer 4: Cloud & Sync</span>
-                </div>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Supabase PostgreSQL with Row Level Security (RLS), Web Push VAPID alerts, and planned dedicated Go/Rust microservices.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Tech Stack & APIs Catalog */}
-          <section className="space-y-6" aria-labelledby="catalog-title">
+          {/* Technologies Directory */}
+          <section className="z-tile p-5 sm:p-6 space-y-5" aria-labelledby="catalog-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 id="catalog-title" className="text-2xl font-black tracking-tight">
-                  Detailed Technologies & APIs Directory
+                <h2 id="catalog-title" className="font-display text-[20px] font-bold text-ink">
+                  Technologies and APIs
                 </h2>
-                <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                  Filter by category to inspect exact versions, roles, and technical specifications.
+                <p className="text-[13px] text-ink-2 mt-0.5">
+                  Filter by subsystem to inspect specifications and official references.
                 </p>
               </div>
 
-              {/* Filter Tabs */}
-              <div className="flex flex-wrap gap-1.5 p-1 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] text-xs font-bold">
+              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter technologies">
                 {[
-                  { id: 'all', label: 'All Technologies' },
-                  { id: 'core', label: 'Core Frontend' },
-                  { id: 'api', label: 'External APIs' },
-                  { id: 'audio', label: 'Audio & DSP' },
-                  { id: 'sync', label: 'Cloud & Sync' },
-                  { id: 'planned', label: 'Planned Backend' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setFilter(t.id)}
-                    className={`rounded-xl px-3 py-1.5 transition-colors ${
-                      filter === t.id
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
+                  { id: 'all', label: 'All' },
+                  { id: 'core', label: 'Frontend' },
+                  { id: 'api', label: 'APIs' },
+                  { id: 'audio', label: 'Audio' },
+                  { id: 'sync', label: 'Sync' },
+                  { id: 'planned', label: 'Planned' },
+                ].map((t) => {
+                  const active = filter === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(t.id)}
+                      className={`z-chip cursor-pointer ${active ? 'bg-cobalt text-white border-cobalt' : ''}`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredItems.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-xs hover:border-emerald-500/40 transition-all space-y-4"
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+              {filteredItems.map((item) => (
+                <article
+                  key={item.name}
+                  className="rounded-[16px] border border-hairline bg-tile-alt p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cobalt">
+                        <KhatamStar state="prayed" size={11} />
                         {item.badge}
                       </span>
-                      <span className="text-[10px] text-[var(--app-muted)] font-mono">
-                        {item.role}
-                      </span>
+                      <span className="font-mono text-[11px] text-ink-3 truncate">{item.role}</span>
                     </div>
-
-                    <h3 className="text-base font-bold text-[var(--app-ink)]">
-                      {item.name}
-                    </h3>
-
-                    <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                      {item.description}
-                    </p>
+                    <h3 className="font-display text-[16px] font-bold text-ink">{item.name}</h3>
+                    <p className="text-[13px] text-ink-2 leading-relaxed">{item.description}</p>
                   </div>
 
-                  <div className="pt-3 border-t border-[var(--app-line)] flex items-center justify-between text-[11px]">
-                    <span className="font-mono text-[10px] text-[var(--app-muted)] truncate max-w-[200px]">
+                  <div className="pt-2 border-t border-hairline flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-mono text-ink-3 truncate" title={item.specs}>
                       {item.specs}
                     </span>
                     {item.link && (
@@ -458,86 +297,40 @@ export default function TechStackPage() {
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0"
+                        className="font-bold text-cobalt hover:underline shrink-0"
                       >
-                        <span>Docs</span>
-                        <ExternalLink className="h-3 w-3" />
+                        Docs →
                       </a>
                     )}
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           </section>
 
-          {/* Planned Separate Backend Architecture Diagram Box */}
-          <section className="rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-emerald-950/20 to-transparent p-6 sm:p-8 space-y-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
-                <Server className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                  Planned Dedicated Backend Architecture (Go / Rust)
-                </h2>
-                <p className="text-xs text-[var(--app-muted)]">
-                  Technical specification for scaling Dhikrly across native mobile apps and heavy AI inference.
-                </p>
-              </div>
+          <div className="z-tile p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-[17px] font-bold text-ink">See what comes next</h2>
+              <p className="text-[13px] text-ink-2 mt-0.5">
+                View upcoming native apps, Whisper coaching, and community milestones.
+              </p>
             </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                  1. High-Performance API Gateway
-                </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Written in Go or Rust with gRPC and HTTP/3. Eliminates cold-start serverless overhead, manages connection pools, and routes requests to specialized workers.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                  2. Whisper AI GPU Speech Cluster
-                </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Dedicated inference pods running ONNX-optimized Whisper v3 models. Audio streams are analyzed in real-time for Quran memorization (Hifdh) and destroyed immediately without storage.
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 space-y-2">
-                <h3 className="font-bold text-xs uppercase tracking-wider text-[#0B6E4F]">
-                  3. Realtime WebSockets & Presence
-                </h3>
-                <p className="text-xs text-[var(--app-muted)] leading-relaxed">
-                  Lightweight WebSocket cluster for Family & Halāqah Khatmah circles, allowing real-time shared reading progress and communal Ramadan milestones.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Navigation Footer */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5">
-            <div className="flex items-center gap-3">
-              <Heart className="h-5 w-5 text-emerald-600" />
-              <div>
-                <p className="text-xs font-bold">Have an API suggestion or security feedback?</p>
-                <p className="text-[11px] text-[var(--app-muted)]">We welcome contributions and corrections from the community.</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap gap-2">
               <Link
                 href="/pipeline"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 dark:bg-emerald-400 dark:text-emerald-950 no-underline"
+                className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white no-underline hover:bg-cobalt-deep"
               >
-                <span>View Engineering Pipeline</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                Open roadmap board
+              </Link>
+              <Link
+                href="/about"
+                className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-cobalt-soft"
+              >
+                About Dhikrly
               </Link>
             </div>
           </div>
-        </div>
-      </AppShell>
-    </div>
+        </main>
+    </PublicShell>
   );
 }

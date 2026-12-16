@@ -114,6 +114,9 @@ export function getSalahSettings(): SalahSettings {
 
 export function saveSalahSettings(s: SalahSettings): void {
   saveSalah(SETTINGS_KEY, s);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('dhikrly:salah-settings-updated'));
+  }
 }
 
 /** Returns the list of up to 5 local masjids */

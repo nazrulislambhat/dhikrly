@@ -53,9 +53,9 @@ export default function QuranLoopModal({
 
   if (!isOpen) return null;
 
-  const overlay = 'bg-black/60 backdrop-blur-sm';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-  const card = 'border-border bg-surface-hover';
+  const overlay = 'bg-black/50';
+  const panel = 'border-hairline bg-tile text-ink shadow-dialog';
+  const card = 'border-hairline bg-page';
 
   const handleStartRange = () => {
     const s = Math.max(1, Math.min(startInput, totalVerses));
@@ -69,7 +69,7 @@ export default function QuranLoopModal({
       className={`fixed inset-0 z-[80] flex items-center justify-center p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-md rounded-3xl border p-6 ${panel} relative`}>
+      <div className={`w-full max-w-md rounded-[22px] border p-6 ${panel} relative`}>
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[var(--app-line)]">
           <div className="flex items-center gap-2">

@@ -19,7 +19,7 @@ export interface ProGateCardProps {
 
 export default function ProGateCard({
   title,
-  subtitle = 'Dhikrly Khidmah Sanctuary Feature',
+  subtitle = 'Dhikrly Support Feature',
   description,
   highlights = [
     'Unlimited cross-device cloud synchronization',
@@ -108,7 +108,7 @@ export default function ProGateCard({
           <button
             type="button"
             onClick={openProModal}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            className="w-full sm:w-auto z-pill z-pill-primary min-h-11 px-6 text-sm cursor-pointer"
           >
             <Zap className="h-4 w-4" />
             <span>Feature Unlocked · Enjoy Dhikrly</span>

@@ -2,7 +2,7 @@ import { Skeleton, PageHeaderSkeleton, AdhkarCardSkeleton } from '@/components/S
 
 export default function AdhkarLoading() {
   return (
-    <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+    <div className="z-content-wrap py-6 sm:py-8">
       <PageHeaderSkeleton />
 
       {/* Category Tabs Skeleton */}

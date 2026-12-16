@@ -1,23 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import Link from 'next/link';
-import {
-  BookOpen,
-  Check,
-  Compass,
-  Copy,
-  Heart,
-  HelpCircle,
-  Lightbulb,
-  Pause,
-  Play,
-  RotateCcw,
-  Search,
-  User,
-  Volume2,
-} from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Copy, Pause, Play, Search, Volume2 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -35,15 +21,15 @@ import {
 } from '@/lib/duaAudio';
 
 export default function TadabburPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
+  const [dark, setDark] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
+      : false,
   );
 
   const [selectedCategory, setSelectedCategory] = useState<EmotionCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  // Audio Playback State
   const [activeAudioId, setActiveAudioId] = useState<string | null>(null);
   const [voiceGender, setVoiceGenderState] = useState<VoiceGender>(() => getVoiceGender());
 
@@ -79,6 +65,11 @@ export default function TadabburPage() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const stopAudio = () => {
+    stopDuaAudioEngine();
+    setActiveAudioId(null);
+  };
+
   const playDuaAudio = (dua: SituationalDua) => {
     if (activeAudioId === dua.id) {
       stopAudio();
@@ -93,11 +84,6 @@ export default function TadabburPage() {
     }).catch(() => {
       setActiveAudioId(null);
     });
-  };
-
-  const stopAudio = () => {
-    stopDuaAudioEngine();
-    setActiveAudioId(null);
   };
 
   const filteredDuas = useMemo(() => {
@@ -116,147 +102,88 @@ export default function TadabburPage() {
     });
   }, [selectedCategory, searchQuery]);
 
-  const cardClass = `rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] shadow-xs`;
-
   return (
     <AppShell active="tadabbur" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 sm:px-4 lg:px-4 py-6 sm:py-8">
+      <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>DAILY TADABBUR & SITUATION-BASED DU‘Ā FINDER</span>
-            </div>
-            <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight text-[var(--app-ink)]">
-              What is your heart carrying today?
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              Tadabbur
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--app-muted)] max-w-2xl leading-relaxed">
-              Filter authentic prophetic supplications by your current emotional state or life moment.
-              Listen to authentic male-cadenced Arabic recitation (with male and female voice options).
+            <p className="mt-1 text-sm text-ink-2">
+              Du‘ā’ and verses for how you feel
             </p>
           </div>
 
-          {/* Voice Gender Switcher */}
-          <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1.5 shadow-xs self-start md:self-auto shrink-0">
-            <span className="text-[11px] text-[var(--app-muted)] px-2 font-bold flex items-center gap-1">
-              <Volume2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
-              <span>Voice:</span>
+          <div className="inline-flex items-center gap-1 rounded-[14px] border border-hairline bg-tile p-1 self-start md:self-auto shrink-0">
+            <span className="text-xs text-ink-3 px-2 font-medium flex items-center gap-1">
+              <Volume2 className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+              <span>Voice</span>
             </span>
             <button
               type="button"
               onClick={() => handleVoiceChange('male')}
-              className={`flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition-all ${
-                voiceGender === 'male'
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                  : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+              className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                voiceGender === 'male' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
               }`}
-              title="Authentic male reciter voice (default on mobile)"
             >
-              <span>♂ Male</span>
+              Male
             </button>
             <button
               type="button"
               onClick={() => handleVoiceChange('female')}
-              className={`flex items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold transition-all ${
-                voiceGender === 'female'
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                  : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+              className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                voiceGender === 'female' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
               }`}
-              title="Female voice option"
             >
-              <span>♀ Female</span>
+              Female
             </button>
           </div>
         </header>
 
-        {/* ── DAILY TADABBUR SPOTLIGHT BANNER ── */}
-        <section
-          className={`mb-8 overflow-hidden rounded-3xl border border-[var(--app-line)] p-6 sm:p-7 shadow-sm ${
-            dark
-              ? 'bg-gradient-to-br from-[#123329] via-[#142621] to-[#0d1815]'
-              : 'bg-gradient-to-br from-[#eafaf1] via-[#f4fbf7] to-[#ffffff]'
-          }`}
-        >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300">
-                <Lightbulb className="h-3.5 w-3.5" />
-                <span>Today’s Spiritual Contemplation (Tadabbur)</span>
-              </span>
-              <h2 className="mt-2 text-xl font-extrabold text-[var(--app-ink)]">
-                “When you ask, ask Allah; when you seek help, seek help from Allah.”
-              </h2>
-              <p className="mt-1 text-xs text-[var(--app-muted)] max-w-2xl leading-relaxed">
-                Remember that no sadness lasts forever, and no trial is placed upon you except that
-                the cure, ease, and divine compensation have already been authored.
-              </p>
-            </div>
+        {/* Patterned Feeling Picker Card (matching 07-tadabbur mockup) */}
+        <section className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 mb-6 text-center">
+          <div className="z-tile mx-auto max-w-3xl p-5 sm:p-6">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+              What is your heart carrying today?
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-ink-2">
+              Choose a feeling and we’ll show authentic du‘ā’ and verses with their sources.
+            </p>
 
-            <button
-              type="button"
-              onClick={() => {
-                const random =
-                  SITUATIONAL_DUAS[Math.floor(Math.random() * SITUATIONAL_DUAS.length)];
-                playDuaAudio(random);
-              }}
-              className="inline-flex items-center gap-2 rounded-2xl bg-emerald-800 px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:scale-105 active:scale-95 transition-all dark:bg-emerald-400 dark:text-emerald-950 shrink-0 self-start md:self-auto"
-            >
-              <Volume2 className="h-4 w-4" />
-              <span>Surprise Du‘ā Audio</span>
-            </button>
-          </div>
-        </section>
-
-        {/* ── MOOD & SITUATION CHIPS ── */}
-        <section className="mb-6">
-          <span className="text-xs font-bold text-[var(--app-ink)] block mb-2">
-            Select Your State or Situation:
-          </span>
-          <div className="overflow-x-auto pb-2">
-            <div className="flex items-center gap-2 min-w-max">
+            {/* Mood Chips */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
               {EMOTION_TAGS.map((tag) => {
                 const isSelected = selectedCategory === tag.key;
-                const count =
-                  tag.key === 'all'
-                    ? SITUATIONAL_DUAS.length
-                    : SITUATIONAL_DUAS.filter((d) => d.category === tag.key).length;
-
                 return (
                   <button
                     key={tag.key}
                     type="button"
                     onClick={() => setSelectedCategory(tag.key)}
-                    className={`flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-bold transition-all ${
-                      isSelected
-                        ? 'border-emerald-600 bg-emerald-800 text-white shadow-xs dark:bg-emerald-400 dark:text-emerald-950'
-                        : 'border-[var(--app-line)] bg-black/5 text-[var(--app-muted)] hover:text-[var(--app-ink)] dark:bg-white/5'
-                    }`}
+                    className={`z-chip ${isSelected ? 'is-active' : ''}`}
                   >
-                    <span>{tag.emoji}</span>
                     <span>{tag.label}</span>
-                    <span className="opacity-70 text-[10px]">({count})</span>
                   </button>
                 );
               })}
             </div>
+
+            <div className="mt-5 relative max-w-xl mx-auto">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by need or feeling…"
+                className="w-full rounded-[14px] border border-hairline bg-page pl-10 pr-4 py-2.5 text-xs sm:text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+              />
+            </div>
           </div>
         </section>
 
-        {/* ── SEARCH INPUT ── */}
-        <div className="mb-8 relative">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--app-muted)]" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by keywords, symptoms, or situation (e.g. debt, sadness, exam, headache, fear)…"
-            className="w-full rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 pl-10 pr-4 py-2.5 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
-          />
-        </div>
-
-        {/* ── SITUATIONAL DU‘A CARDS ── */}
-        <section className="space-y-4 mb-8">
+        {/* Results Grid */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
           {filteredDuas.map((dua) => {
             const isPlaying = activeAudioId === dua.id;
             const isCopied = copiedId === dua.id;
@@ -264,99 +191,84 @@ export default function TadabburPage() {
             return (
               <div
                 key={dua.id}
-                className={`${cardClass} p-6 transition-all ${
-                  isPlaying ? 'border-emerald-500/50 bg-emerald-500/5' : ''
+                className={`z-tile p-5 sm:p-6 flex flex-col justify-between transition-colors ${
+                  isPlaying ? 'border-cobalt' : ''
                 }`}
               >
-                {/* Top: Mood Badge & Action buttons */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                      <span>{dua.emotionEmoji}</span>
-                      <span>{dua.emotionLabel}</span>
-                    </span>
-                    <span className="text-xs text-[var(--app-muted)] font-medium">
-                      {dua.hadithReference}
-                    </span>
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 font-medium text-cobalt">
+                        {dua.emotionLabel}
+                      </span>
+                      <span className="text-ink-3">{dua.hadithReference}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => playDuaAudio(dua)}
+                        className={`z-pill h-8 px-3 text-xs ${
+                          isPlaying ? 'z-pill-primary' : 'z-pill-ghost'
+                        }`}
+                      >
+                        {isPlaying ? (
+                          <>
+                            <Pause className="h-3 w-3 fill-current" />
+                            <span>Stop</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-3 w-3 fill-current" />
+                            <span>Listen</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(dua)}
+                        className="grid h-8 w-8 place-items-center rounded-[10px] border border-hairline bg-page text-ink-2 hover:text-cobalt cursor-pointer"
+                        title="Copy du‘ā’"
+                        aria-label="Copy du‘ā’"
+                      >
+                        {isCopied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => playDuaAudio(dua)}
-                      className={`inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-xs font-bold transition-all shadow-xs ${
-                        isPlaying
-                          ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                          : 'border border-emerald-500/40 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-200'
-                      }`}
-                    >
-                      {isPlaying ? (
-                        <>
-                          <Pause className="h-3.5 w-3.5 fill-current" />
-                          <span>Pause Audio</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-3.5 w-3.5 fill-current" />
-                          <span>Listen & Recite</span>
-                        </>
-                      )}
-                    </button>
+                  <h3 className="font-display text-lg font-semibold text-ink">
+                    {dua.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-ink-3 italic">{dua.context}</p>
 
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(dua)}
-                      className="p-1.5 rounded-xl border border-[var(--app-line)] text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors"
-                      title="Copy du‘ā"
+                  {/* Amiri Script */}
+                  <div className="my-4 rounded-[16px] bg-page border border-hairline p-4 sm:p-5">
+                    <p
+                      className="font-quran text-2xl sm:text-[26px] text-ink leading-[2.2] text-right select-text"
+                      dir="rtl"
+                      lang="ar"
                     >
-                      {isCopied ? (
-                        <Check className="h-4 w-4 text-emerald-600" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </button>
+                      {dua.arabicText}
+                    </p>
                   </div>
-                </div>
 
-                <h3 className="text-base font-extrabold text-[var(--app-ink)] mb-2">
-                  {dua.title}
-                </h3>
-
-                <p className="text-xs text-[var(--app-muted)] italic mb-4 leading-relaxed">
-                  📜 Background Context: {dua.context}
-                </p>
-
-                {/* Arabic Text Block */}
-                <div className="my-4 rounded-2xl bg-black/5 dark:bg-white/5 p-4 text-right">
-                  <p
-                    className="font-arabic text-xl sm:text-2xl font-bold text-[var(--app-ink)] leading-loose select-text"
-                    dir="rtl"
-                    lang="ar"
-                  >
-                    {dua.arabicText}
-                  </p>
-                  <p className="mt-2 text-xs font-semibold text-emerald-800 dark:text-emerald-200 italic text-left leading-relaxed">
+                  <p className="text-xs italic text-cobalt leading-relaxed">
                     {dua.transliteration}
                   </p>
-                  <p className="mt-2 text-xs text-[var(--app-ink)] text-left leading-relaxed">
-                    “{dua.translation}”
+                  <p className="mt-2 text-sm text-ink leading-relaxed">
+                    {dua.translation}
                   </p>
                 </div>
 
-                {/* Virtue & Action Tip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-[var(--app-line)] text-xs">
-                  <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3">
-                    <strong className="block text-emerald-800 dark:text-emerald-300 font-bold mb-1">
-                      ✨ Promised Virtue:
-                    </strong>
-                    <span className="text-[var(--app-muted)]">{dua.virtue}</span>
+                <div className="mt-4 pt-3 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-[12px] bg-page border border-hairline p-3">
+                    <strong className="block font-semibold text-cobalt mb-0.5">Virtue</strong>
+                    <span className="text-ink-2 leading-relaxed">{dua.virtue}</span>
                   </div>
-
-                  <div className="rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-3">
-                    <strong className="block text-[var(--app-ink)] font-bold mb-1">
-                      💡 Sunnah Practical Tip:
-                    </strong>
-                    <span className="text-[var(--app-muted)]">{dua.actionTip}</span>
+                  <div className="rounded-[12px] bg-page border border-hairline p-3">
+                    <strong className="block font-semibold text-ink mb-0.5">Practice</strong>
+                    <span className="text-ink-2 leading-relaxed">{dua.actionTip}</span>
                   </div>
                 </div>
               </div>

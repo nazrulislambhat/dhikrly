@@ -2,6 +2,7 @@
 
 import type { DayLog, PrayerTimesResult } from '@/types/salah';
 import { formatTime } from '@/lib/prayerTimes';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface TahajjudPanelProps {
   tahajjud: DayLog['tahajjud'];
@@ -11,46 +12,34 @@ interface TahajjudPanelProps {
   onUpdate: (patch: Partial<DayLog['tahajjud']>) => void;
 }
 
-export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdate }: TahajjudPanelProps) {
-  const card = dark ? 'bg-white/[0.04] border-white/[0.07]' : 'bg-white border-stone-200 shadow-sm';
-  const input = dark
-    ? 'bg-white/5 border-white/10 text-stone-200 focus:border-amber-400/40'
-    : 'bg-stone-50 border-stone-200 text-stone-700 focus:border-amber-400';
-
+export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: TahajjudPanelProps) {
   return (
-    <div className={`rounded-2xl border p-4 ${card}`}>
-      <div className="mb-3 flex items-center justify-between">
+    <div className="z-tile p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className={`font-serif text-[15px] font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
-            Tahajjud
-          </h3>
+          <h3 className="font-display text-base font-semibold text-ink">Tahajjud</h3>
           {times && (
-            <p className={`mt-0.5 text-[11px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
-              Last third begins: {formatTime(times.lastThirdOfNight, timezone)}
+            <p className="mt-0.5 text-xs text-ink-3">
+              Last third begins {formatTime(times.lastThirdOfNight, timezone)}
             </p>
           )}
         </div>
         <button
+          type="button"
           onClick={() => onUpdate({ prayed: !tahajjud.prayed })}
-          className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all active:scale-90 ${
-            tahajjud.prayed
-              ? 'border-violet-500 bg-violet-500'
-              : dark ? 'border-white/20' : 'border-stone-300'
-          }`}
+          aria-pressed={tahajjud.prayed}
+          aria-label={tahajjud.prayed ? 'Tahajjud logged' : 'Log Tahajjud'}
+          className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page hover:bg-cobalt-soft transition-colors cursor-pointer"
         >
-          {tahajjud.prayed && (
-            <svg className="h-3.5 w-3.5 text-white" viewBox="0 0 14 14" fill="none">
-              <path d="M2 7l4 4 6-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
+          <KhatamStar state={tahajjud.prayed ? 'prayed' : 'later'} size={20} />
         </button>
       </div>
 
-      {tahajjud.prayed && (
-        <div className="mt-3 grid grid-cols-2 gap-3">
+      {tahajjud.prayed ? (
+        <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-hairline">
           <div>
-            <label className={`mb-1 block text-[10px] uppercase tracking-wide ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
-              Rakats
+            <label className="mb-1 block text-xs font-medium text-ink-3">
+              Rak‘āt
             </label>
             <input
               type="number"
@@ -58,14 +47,14 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
               max={20}
               step={2}
               value={tahajjud.rakats || ''}
-              onChange={e => onUpdate({ rakats: Number(e.target.value) })}
+              onChange={(e) => onUpdate({ rakats: Number(e.target.value) })}
               placeholder="e.g. 8"
-              className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition-colors ${input}`}
+              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
             />
           </div>
           <div>
-            <label className={`mb-1 block text-[10px] uppercase tracking-wide ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
-              Duration (min)
+            <label className="mb-1 block text-xs font-medium text-ink-3">
+              Minutes
             </label>
             <input
               type="number"
@@ -73,17 +62,15 @@ export default function TahajjudPanel({ tahajjud, times, timezone, dark, onUpdat
               max={180}
               step={5}
               value={tahajjud.durationMinutes || ''}
-              onChange={e => onUpdate({ durationMinutes: Number(e.target.value) })}
+              onChange={(e) => onUpdate({ durationMinutes: Number(e.target.value) })}
               placeholder="e.g. 30"
-              className={`w-full rounded-xl border px-3 py-2 text-sm outline-none transition-colors ${input}`}
+              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
             />
           </div>
         </div>
-      )}
-
-      {!tahajjud.prayed && (
-        <p className={`text-[12px] ${dark ? 'text-stone-600' : 'text-stone-400'}`}>
-          Tap the circle above to log Tahajjud for tonight
+      ) : (
+        <p className="mt-2 text-xs text-ink-3">
+          Tap the star to record Tahajjud for tonight.
         </p>
       )}
     </div>

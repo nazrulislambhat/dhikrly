@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, Landmark, LocateFixed, Search } from 'lucide-react';
+import { ArrowRight, LocateFixed, Search } from 'lucide-react';
 import type { SalahLocation } from '@/types/salah';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface LocationSetupProps {
   dark: boolean;
@@ -35,7 +36,7 @@ const CITIES: SalahLocation[] = [
   { lat: 41.0082, lng: 28.9784, city: 'Istanbul',  country: 'Turkey',       timezone: 'Europe/Istanbul' },
 ];
 
-export default function LocationSetup({ dark, onLocation }: LocationSetupProps) {
+export default function LocationSetup({ onLocation }: LocationSetupProps) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
@@ -60,11 +61,9 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
         try {
           const { latitude: lat, longitude: lng } = pos.coords;
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
           let city = 'My Location';
           let country = '';
 
-          // 1. Try BigDataCloud reverse geocode (fast, no rate limits, CORS friendly)
           try {
             const bdcRes = await fetch(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
@@ -75,7 +74,6 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
               country = bdcData.countryName || '';
             }
           } catch {
-            // 2. Fallback to OpenStreetMap
             try {
               const res = await fetch(
                 `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
@@ -90,8 +88,7 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
           }
 
           onLocation({ lat, lng, city, country, timezone });
-        } catch (e) {
-          console.warn('Location resolution fallback:', e);
+        } catch {
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           onLocation({
             lat: pos.coords.latitude,
@@ -106,84 +103,73 @@ export default function LocationSetup({ dark, onLocation }: LocationSetupProps) 
       },
       (err) => {
         setLoading(false);
-        console.warn('Geolocation error:', err);
         if (err.code === 1) {
-          setError('Location permission was denied. Please allow location access in macOS System Settings > Privacy & Security > Location Services, or select your city below.');
+          setError('Location permission was denied. Allow access in Settings, or pick your city below.');
         } else if (err.code === 3) {
-          setError('Location request timed out. Please try again or select your city below.');
+          setError('Location request timed out. Please try again or pick your city below.');
         } else {
-          setError('Could not fetch location. Please select your city below.');
+          setError('Could not fetch location. Please pick your city below.');
         }
       },
       { timeout: 15000, enableHighAccuracy: false, maximumAge: 300000 }
     );
   };
 
-  const card  = dark ? 'bg-white/[0.04] border-white/[0.08]' : 'bg-white border-[var(--app-line)] shadow-sm';
-  const text  = dark ? 'text-stone-200' : 'text-stone-800';
-  const muted = dark ? 'text-stone-400' : 'text-stone-500';
-  const inp   = dark ? 'bg-white/5 border-white/10 text-stone-200 placeholder-stone-600' : 'bg-white border-[var(--app-line)] text-stone-700 placeholder-stone-400';
-
   return (
-    <div className="flex w-full max-w-md mx-auto flex-col items-center justify-start px-4 py-8">
-      <span className={`mb-4 grid h-14 w-14 place-items-center rounded-2xl ${dark ? 'bg-emerald-400/10 text-emerald-200' : 'bg-emerald-50 text-emerald-800'}`}>
-        <Landmark className="h-7 w-7" aria-hidden="true" />
-      </span>
-      <h1 className={`font-serif text-2xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-900'}`}>
-        Set Your Location
+    <div className="z-content-wrap flex flex-col items-center justify-start py-10">
+      <div className="flex w-full max-w-md flex-col items-center">
+        <div className="mb-4">
+        <KhatamStar state="next" size={40} />
+      </div>
+      <h1 className="font-display text-2xl font-bold text-ink">
+        Set your location
       </h1>
-      <p className={`mt-2 mb-8 text-center text-sm ${muted}`}>
-        Needed for accurate prayer times
+      <p className="mt-1.5 mb-6 text-center text-sm text-ink-2">
+        Used only on your device to calculate prayer times and Qibla.
       </p>
 
-      {/* GPS button */}
       <button
+        type="button"
         onClick={handleGPS}
         disabled={loading}
-        className={`mb-6 flex w-full max-w-sm items-center justify-center gap-3 rounded-2xl border py-3.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-          dark
-            ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'
-            : 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-        }`}
+        className="z-pill z-pill-primary mb-5 w-full max-w-sm h-11 justify-center disabled:opacity-60"
       >
-        {loading
-          ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
-        {loading ? 'Detecting location…' : 'Use my current location'}
+        <LocateFixed className="h-4 w-4" aria-hidden="true" />
+        <span>{loading ? 'Detecting location…' : 'Use current location'}</span>
       </button>
 
       {error && (
-        <p className={`mb-4 text-center text-[12px] ${dark ? 'text-red-400' : 'text-red-500'}`}>{error}</p>
+        <p className="mb-4 text-center text-xs text-garnet">{error}</p>
       )}
 
-      {/* Search */}
       <label className="relative mb-3 w-full max-w-sm">
-      <Search className={`pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 ${muted}`} aria-hidden="true" />
-      <input
-        type="text"
-        placeholder="Search city…"
-        aria-label="Search cities"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-        className={`min-h-11 w-full rounded-xl border pl-10 pr-4 text-sm outline-none ${inp}`}
-      />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+        <input
+          type="text"
+          placeholder="Search city…"
+          aria-label="Search cities"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="min-h-11 w-full rounded-[14px] border border-hairline bg-tile pl-10 pr-4 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+        />
       </label>
 
-      {/* City list */}
       <div className="w-full max-w-sm space-y-2">
         {filtered.slice(0, 12).map(city => (
           <button
             key={`${city.city}-${city.country}`}
+            type="button"
             onClick={() => onLocation(city)}
-            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-all active:scale-[0.98] ${card} hover:border-emerald-400`}
+            className="z-tile flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:border-cobalt cursor-pointer"
           >
             <div>
-              <p className={`text-[13px] font-medium ${text}`}>{city.city}</p>
-              <p className={`text-[11px] ${muted}`}>{city.country}</p>
+              <p className="text-sm font-medium text-ink">{city.city}</p>
+              <p className="text-xs text-ink-3">{city.country}</p>
             </div>
-            <ArrowRight className={`h-4 w-4 ${muted}`} aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
           </button>
         ))}
+      </div>
       </div>
     </div>
   );

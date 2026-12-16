@@ -131,14 +131,14 @@ export default function JumuahBanner({
 
   if (!isJumuahActive) {
     return (
-      <div className="mb-6 flex justify-end">
+      <div className="mb-4 flex justify-end">
         <button
           type="button"
           onClick={() => setForcePreview(true)}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="z-chip cursor-pointer hover:border-cobalt"
         >
-          <Calendar className="h-3 w-3 text-amber-500 shrink-0" />
-          <span>Preview Jumu’ah Mode</span>
+          <Calendar className="h-3.5 w-3.5 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>Preview Jumu’ah</span>
         </button>
       </div>
     );
@@ -171,7 +171,7 @@ export default function JumuahBanner({
   return (
     <section
       aria-label="Jumu'ah Mode"
-      className="mb-8 rounded-3xl border border-amber-500/30 bg-gradient-to-br from-emerald-950 via-[#0d221c] to-[#122b22] text-white p-5 sm:p-7 shadow-xl relative overflow-hidden"
+      className="mb-8 rounded-[22px] border border-saffron/35 bg-cobalt-deep text-white p-5 sm:p-7 relative overflow-hidden"
     >
       {/* Background Islamic Pattern Accent */}
       <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
@@ -248,19 +248,19 @@ export default function JumuahBanner({
 
         {/* Salawat Counter Widget */}
         <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-bold text-emerald-300">
+          <div className="flex items-center justify-between text-xs font-bold text-saffron">
             <span className="flex items-center gap-1.5">
               <HeartHandshake className="h-3.5 w-3.5" />
               <span>Salawāt upon Prophet ﷺ</span>
             </span>
-            <span className="text-[11px] text-stone-300">{state.salawatCount} / 100</span>
+            <span className="text-[11px] text-white/75">{state.salawatCount} / 100</span>
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => incrementSalawat(1)}
-              className="flex-1 rounded-xl bg-emerald-500/30 hover:bg-emerald-500/40 text-emerald-100 py-1.5 px-3 text-xs font-bold transition-all active:scale-95"
+              className="flex-1 rounded-[12px] bg-saffron hover:opacity-90 text-on-saffron py-1.5 px-3 text-xs font-bold transition cursor-pointer"
             >
               +1 Allāhumma Salli
             </button>
@@ -301,7 +301,7 @@ export default function JumuahBanner({
 
         <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500"
+            className="h-full bg-saffron rounded-full transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>

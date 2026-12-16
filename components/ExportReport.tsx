@@ -13,7 +13,7 @@ interface ExportReportProps {
 
 type ReportRange = 'weekly' | 'monthly';
 
-export default function ExportReport({ dark, duas, onClose }: ExportReportProps) {
+export default function ExportReport({ dark: _dark, duas, onClose }: ExportReportProps) {
   const [range, setRange] = useState<ReportRange>('weekly');
   const [generating, setGenerating] = useState(false);
 
@@ -62,7 +62,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
       const bars = dayRows
         .map(
           (r, i) =>
-            `<rect x="${i * barWidth + 2}" y="${80 - r.pct * 0.8}" width="${barWidth - 4}" height="${r.pct * 0.8}" fill="${r.pct === 100 ? '#0F766E' : r.pct > 0 ? '#D99A1E' : '#EAE2D0'}" rx="2"/>`
+            `<rect x="${i * barWidth + 2}" y="${80 - r.pct * 0.8}" width="${barWidth - 4}" height="${r.pct * 0.8}" fill="${r.pct === 100 ? '#1B3FA0' : r.pct > 0 ? '#F2B634' : '#DCE3F3'}" rx="2"/>`
         )
         .join('');
 
@@ -74,28 +74,28 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Noto+Naskh+Arabic&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Crimson Pro', Georgia, serif; color: #0F1C19; background: #FBF8F1; padding: 40px; max-width: 680px; margin: 0 auto; }
-  h1 { font-size: 28px; font-weight: 600; color: #0F766E; margin-bottom: 4px; }
-  .subtitle { font-size: 13px; color: #4B5F5B; margin-bottom: 32px; }
+  body { font-family: 'Crimson Pro', Georgia, serif; color: #0E1F4D; background: #EEF2FB; padding: 40px; max-width: 680px; margin: 0 auto; }
+  h1 { font-size: 28px; font-weight: 600; color: #1B3FA0; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: #3C4A6E; margin-bottom: 32px; }
   .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 32px; }
-  .stat { background: #FFFFFF; border: 1px solid #EAE2D0; border-radius: 12px; padding: 14px 12px; text-align: center; }
-  .stat-val { font-size: 26px; font-weight: 300; color: #0F766E; line-height: 1; }
-  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #6B7B77; margin-top: 4px; }
-  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #6B7B77; margin-bottom: 10px; }
-  .chart-wrap { background: #FFFFFF; border: 1px solid #EAE2D0; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+  .stat { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 14px 12px; text-align: center; }
+  .stat-val { font-size: 26px; font-weight: 300; color: #1B3FA0; line-height: 1; }
+  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #5A6787; margin-top: 4px; }
+  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #5A6787; margin-bottom: 10px; }
+  .chart-wrap { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
   svg { display: block; width: 100%; height: 80px; }
-  table { width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #EAE2D0; margin-bottom: 24px; }
-  th { background: #ECF9F6; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #0F766E; font-weight: 600; }
-  td { padding: 9px 14px; font-size: 13px; border-bottom: 1px solid #EAE2D0; color: #0F1C19; }
+  table { width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #DCE3F3; margin-bottom: 24px; }
+  th { background: #DCE5FA; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #1B3FA0; font-weight: 600; }
+  td { padding: 9px 14px; font-size: 13px; border-bottom: 1px solid #DCE3F3; color: #0E1F4D; }
   tr:last-child td { border-bottom: none; }
   .badge { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 600; }
-  .badge-green { background: #ECF9F6; color: #0F766E; }
-  .badge-amber { background: #FFF8E1; color: #B27613; }
-  .badge-gray { background: #F7F2E8; color: #6B7B77; }
-  .bar-pct { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: #EAE2D0; vertical-align: middle; margin-right: 6px; overflow: hidden; }
-  .bar-fill { height: 100%; border-radius: 3px; background: #0F766E; }
-  .arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 15px; color: #0F766E; }
-  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #EAE2D0; font-size: 10px; color: #6B7B77; text-align: center; }
+  .badge-green { background: #DCE5FA; color: #1B3FA0; }
+  .badge-amber { background: #FCEFC9; color: #0E1F4D; }
+  .badge-gray { background: #E2E8F6; color: #5A6787; }
+  .bar-pct { display: inline-block; width: 48px; height: 6px; border-radius: 3px; background: #DCE3F3; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: #1B3FA0; }
+  .arabic { font-family: 'Noto Naskh Arabic', serif; direction: rtl; font-size: 15px; color: #1B3FA0; }
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #DCE3F3; font-size: 10px; color: #5A6787; text-align: center; }
   @media print { body { padding: 20px; } button { display: none; } }
 </style>
 </head>
@@ -125,7 +125,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
     <td>${r.label}</td>
     <td>${r.cnt} / ${total}</td>
     <td>
-      <span class="bar-pct"><span class="bar-fill" style="width:${r.pct}%;background:${r.pct === 100 ? '#0F766E' : '#D99A1E'}"></span></span>
+      <span class="bar-pct"><span class="bar-fill" style="width:${r.pct}%;background:${r.pct === 100 ? '#1B3FA0' : '#F2B634'}"></span></span>
       ${r.pct}%
     </td>
     <td>
@@ -150,7 +150,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
     <td class="arabic">${d.titleAr}</td>
     <td>${d.completedDays} / ${days}</td>
     <td>
-      <span class="bar-pct"><span class="bar-fill" style="width:${d.rate}%;background:${d.rate === 100 ? '#0F766E' : '#D99A1E'}"></span></span>
+      <span class="bar-pct"><span class="bar-fill" style="width:${d.rate}%;background:${d.rate === 100 ? '#1B3FA0' : '#F2B634'}"></span></span>
       ${d.rate}%
     </td>
   </tr>`
@@ -160,7 +160,7 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
 </table>
 
 <footer>
-  <p style="font-family:'Noto Naskh Arabic',serif;font-size:16px;color:#0F766E;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+  <p style="font-family:'Noto Naskh Arabic',serif;font-size:16px;color:#1B3FA0;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
   <p style="margin-top:6px">Progress saved locally · Adhkār Tracker</p>
 </footer>
 
@@ -178,100 +178,71 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
     }, 300);
   };
 
-  const overlay = dark
-    ? 'bg-[#0c1a2e]/80 backdrop-blur-sm'
-    : 'bg-stone-900/40 backdrop-blur-sm';
-  const panel = dark
-    ? 'bg-[#111f33] border-white/10'
-    : 'bg-white border-stone-200';
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${overlay}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Export Progress Report"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--cobalt-deep)]/45"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl ${panel}`}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2
-            className={`font-serif text-lg font-semibold ${
-              dark ? 'text-stone-100' : 'text-stone-800'
-            }`}
-          >
+      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-ink shadow-dialog">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold text-ink">
             Export Progress Report
           </h2>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${
-              dark
-                ? 'text-stone-500 hover:bg-white/5 hover:text-stone-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600'
-            }`}
+            aria-label="Close"
+            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        <p
-          className={`mb-4 text-[12px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}
-        >
+        <p className="mb-4 text-[13px] text-ink-2">
           Generate a printable PDF report with your completion stats, day-by-day
-          breakdown, and per-du'ā rates.
+          breakdown, and per-du‘ā’ rates.
         </p>
 
-        <div className="mb-6 grid grid-cols-2 gap-2">
+        <div className="mb-6 grid grid-cols-2 gap-2.5">
           {(['weekly', 'monthly'] as ReportRange[]).map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`rounded-xl border py-3 text-[13px] font-medium transition-all ${
+              className={`rounded-[16px] border py-3 px-3 text-[13px] font-semibold transition-colors cursor-pointer ${
                 range === r
-                  ? dark
-                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                    : 'border-amber-400/50 bg-amber-50 text-amber-700'
-                  : dark
-                    ? 'border-white/[0.07] text-stone-500 hover:text-stone-300'
-                    : 'border-stone-200 text-stone-400 hover:text-stone-600'
+                  ? 'border-cobalt bg-cobalt-soft text-cobalt'
+                  : 'border-hairline bg-page text-ink-2 hover:text-ink'
               }`}
             >
-              <div className="text-lg">{r === 'weekly' ? '📅' : '📆'}</div>
-              <div className="mt-1">
-                {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
-              </div>
+              {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
             </button>
           ))}
         </div>
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={onClose}
-            className={`flex-1 rounded-xl border py-2.5 text-sm transition-all ${
-              dark
-                ? 'border-white/10 text-stone-400 hover:text-stone-200'
-                : 'border-stone-200 text-stone-500 hover:text-stone-700'
-            }`}
+            className="flex-1 rounded-full border border-hairline bg-page py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={generateReport}
             disabled={generating}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-              generating
-                ? 'cursor-wait opacity-70 ' +
-                  (dark
-                    ? 'bg-amber-400/10 text-amber-400/50'
-                    : 'bg-amber-200 text-amber-600')
-                : dark
-                  ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                  : 'bg-amber-500 text-white hover:bg-amber-600'
-            }`}
+            className="flex-1 rounded-full bg-cobalt py-2.5 text-sm font-bold text-white hover:bg-cobalt-deep cursor-pointer disabled:opacity-60"
           >
-            {generating ? 'Generating…' : '↓ Export PDF'}
+            {generating ? 'Generating…' : 'Export PDF'}
           </button>
         </div>
 
-        <p className={`mt-3 text-[10px] ${dark ? 'text-stone-700' : 'text-stone-400'}`}>
-          Opens in a new tab. Use your browser's Save as PDF option.
+        <p className="mt-3 text-[11px] text-ink-3">
+          Opens in a new tab. Use your browser&apos;s Save as PDF option.
         </p>
       </div>
     </div>
