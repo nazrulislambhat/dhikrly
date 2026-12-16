@@ -13,7 +13,7 @@ interface ExportReportProps {
 
 type ReportRange = 'weekly' | 'monthly';
 
-export default function ExportReport({ dark, duas, onClose }: ExportReportProps) {
+export default function ExportReport({ dark: _dark, duas, onClose }: ExportReportProps) {
   const [range, setRange] = useState<ReportRange>('weekly');
   const [generating, setGenerating] = useState(false);
 
@@ -178,100 +178,71 @@ export default function ExportReport({ dark, duas, onClose }: ExportReportProps)
     }, 300);
   };
 
-  const overlay = dark
-    ? 'bg-[#0c1a2e]/80 backdrop-blur-sm'
-    : 'bg-stone-900/40 backdrop-blur-sm';
-  const panel = dark
-    ? 'bg-[#111f33] border-white/10'
-    : 'bg-white border-stone-200';
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${overlay}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Export Progress Report"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--cobalt-deep)]/45"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl ${panel}`}>
-        <div className="mb-5 flex items-center justify-between">
-          <h2
-            className={`font-serif text-lg font-semibold ${
-              dark ? 'text-stone-100' : 'text-stone-800'
-            }`}
-          >
+      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-ink shadow-dialog">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold text-ink">
             Export Progress Report
           </h2>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${
-              dark
-                ? 'text-stone-500 hover:bg-white/5 hover:text-stone-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600'
-            }`}
+            aria-label="Close"
+            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
           >
             ✕
           </button>
         </div>
 
-        <p
-          className={`mb-4 text-[12px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}
-        >
+        <p className="mb-4 text-[13px] text-ink-2">
           Generate a printable PDF report with your completion stats, day-by-day
-          breakdown, and per-du'ā rates.
+          breakdown, and per-du‘ā’ rates.
         </p>
 
-        <div className="mb-6 grid grid-cols-2 gap-2">
+        <div className="mb-6 grid grid-cols-2 gap-2.5">
           {(['weekly', 'monthly'] as ReportRange[]).map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`rounded-xl border py-3 text-[13px] font-medium transition-all ${
+              className={`rounded-[16px] border py-3 px-3 text-[13px] font-semibold transition-colors cursor-pointer ${
                 range === r
-                  ? dark
-                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-300'
-                    : 'border-amber-400/50 bg-amber-50 text-amber-700'
-                  : dark
-                    ? 'border-white/[0.07] text-stone-500 hover:text-stone-300'
-                    : 'border-stone-200 text-stone-400 hover:text-stone-600'
+                  ? 'border-cobalt bg-cobalt-soft text-cobalt'
+                  : 'border-hairline bg-page text-ink-2 hover:text-ink'
               }`}
             >
-              <div className="text-lg">{r === 'weekly' ? '📅' : '📆'}</div>
-              <div className="mt-1">
-                {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
-              </div>
+              {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
             </button>
           ))}
         </div>
 
         <div className="flex gap-3">
           <button
+            type="button"
             onClick={onClose}
-            className={`flex-1 rounded-xl border py-2.5 text-sm transition-all ${
-              dark
-                ? 'border-white/10 text-stone-400 hover:text-stone-200'
-                : 'border-stone-200 text-stone-500 hover:text-stone-700'
-            }`}
+            className="flex-1 rounded-full border border-hairline bg-page py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
           >
             Cancel
           </button>
           <button
+            type="button"
             onClick={generateReport}
             disabled={generating}
-            className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] ${
-              generating
-                ? 'cursor-wait opacity-70 ' +
-                  (dark
-                    ? 'bg-amber-400/10 text-amber-400/50'
-                    : 'bg-amber-200 text-amber-600')
-                : dark
-                  ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                  : 'bg-amber-500 text-white hover:bg-amber-600'
-            }`}
+            className="flex-1 rounded-full bg-cobalt py-2.5 text-sm font-bold text-white hover:bg-cobalt-deep cursor-pointer disabled:opacity-60"
           >
-            {generating ? 'Generating…' : '↓ Export PDF'}
+            {generating ? 'Generating…' : 'Export PDF'}
           </button>
         </div>
 
-        <p className={`mt-3 text-[10px] ${dark ? 'text-stone-700' : 'text-stone-400'}`}>
-          Opens in a new tab. Use your browser's Save as PDF option.
+        <p className="mt-3 text-[11px] text-ink-3">
+          Opens in a new tab. Use your browser&apos;s Save as PDF option.
         </p>
       </div>
     </div>

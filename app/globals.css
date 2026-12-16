@@ -11,6 +11,15 @@
   --font-ui: var(--font-text);
   --font-sans: var(--font-text);
 
+  /* ── Zellige Utility Aliases (bg-tile, bg-page, text-ink-2, border-hairline) ── */
+  --color-page: var(--bg-page);
+  --color-tile: var(--bg-tile);
+  --color-tile-alt: var(--bg-sunken);
+  --color-sunken: var(--bg-sunken);
+  --color-hairline: var(--line);
+  --color-ink-2: var(--ink-muted);
+  --color-ink-3: var(--ink-subtle);
+
   /* ── Legacy Compatibility Mappings onto Zellige Tokens ── */
   --color-canvas: var(--app-bg);
   --color-surface: var(--app-surface);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   BookOpen,
   Check,
@@ -29,9 +29,18 @@ interface QuranTrackerModalProps {
   initialTab?: 'log' | 'checklist';
 }
 
-export default function QuranTrackerModal({
+export default function QuranTrackerModal(props: QuranTrackerModalProps) {
+  if (!props.isOpen) return null;
+  return (
+    <QuranTrackerModalContent
+      key={`${props.initialTab ?? 'log'}-${props.initialSurahNumber ?? 1}`}
+      {...props}
+    />
+  );
+}
+
+function QuranTrackerModalContent({
   dark,
-  isOpen,
   onClose,
   onSaved,
   initialSurahNumber = 1,
@@ -51,19 +60,6 @@ export default function QuranTrackerModal({
   const [checklistSearch, setChecklistSearch] = useState<string>('');
 
   const [trackerData, setTrackerData] = useState(() => getQuranTrackerData());
-
-  useEffect(() => {
-    if (isOpen) {
-      setTrackerData(getQuranTrackerData());
-      if (initialTab) setActiveTab(initialTab);
-      if (initialSurahNumber) {
-        setSelectedSurahNum(initialSurahNumber);
-        const s = ALL_SURAHS.find((surah) => surah.number === initialSurahNumber);
-        setFromAyah(1);
-        setToAyah(s ? s.numberOfAyahs : 7);
-      }
-    }
-  }, [isOpen, initialTab, initialSurahNumber]);
 
   const selectedSurah = useMemo(
     () => ALL_SURAHS.find((s) => s.number === selectedSurahNum) || ALL_SURAHS[0],
@@ -92,8 +88,6 @@ export default function QuranTrackerModal({
         s.name.includes(q),
     );
   }, [checklistSearch]);
-
-  if (!isOpen) return null;
 
   const handleSurahChange = (num: number) => {
     setSelectedSurahNum(num);
@@ -140,15 +134,15 @@ export default function QuranTrackerModal({
     if (onSaved) onSaved();
   };
 
-  const modalBg = 'border-border bg-surface text-ink';
+  const modalBg = 'border-hairline bg-tile text-ink shadow-dialog';
 
   const inputBg =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-primary';
+    'border-hairline bg-page text-ink placeholder-ink-3 focus:border-cobalt';
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-4 bg-black/50">
       <div
-        className={`w-full max-w-xl max-h-[92vh] flex flex-col rounded-3xl border shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150 ${modalBg}`}
+        className={`w-full max-w-xl max-h-[92vh] flex flex-col rounded-[22px] border overflow-hidden ${modalBg}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-inherit px-5 py-4 shrink-0">

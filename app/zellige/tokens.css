@@ -46,7 +46,8 @@
   --garnet-soft: #f8dde2;
   --focus: var(--saffron);
 }
-[data-theme="night"] {
+[data-theme="night"],
+html.dark {
   --bg-page: #0b1633;
   --bg-tile: #13224a;
   --bg-sunken: #0f1c40;

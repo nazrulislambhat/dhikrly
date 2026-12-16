@@ -20,7 +20,7 @@ interface MissedDayRecoveryProps {
 }
 
 export default function MissedDayRecovery({
-  dark,
+  dark: _dark,
   total,
   duaIds,
   onClose,
@@ -35,9 +35,10 @@ export default function MissedDayRecovery({
       STORAGE_KEY,
       {}
     );
+    const baseMs = new Date(`${today}T12:00:00Z`).getTime();
     const missed: MissedDay[] = [];
     for (let i = 1; i <= 7; i++) {
-      const d = new Date(Date.now() - i * 86_400_000);
+      const d = new Date(baseMs - i * 86_400_000);
       const key = d.toISOString().slice(0, 10);
       const dayData = allData[key] ?? {};
       const cnt = Object.values(dayData).filter(Boolean).length;
@@ -70,45 +71,29 @@ export default function MissedDayRecovery({
 
   if (missedDays.length === 0) return null;
 
-  const overlay = dark
-    ? 'bg-[#0c1a2e]/80 backdrop-blur-sm'
-    : 'bg-stone-900/40 backdrop-blur-sm';
-  const panel = dark
-    ? 'bg-[#111f33] border-white/10'
-    : 'bg-white border-stone-200';
-
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center ${overlay}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Missed Days"
+      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center bg-[var(--cobalt-deep)]/45"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div
-        className={`w-full max-w-sm rounded-2xl border p-6 shadow-2xl ${panel}`}
-      >
-        <div className="mb-1 flex items-start justify-between">
+      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-ink shadow-dialog">
+        <div className="mb-1 flex items-start justify-between gap-2">
           <div>
-            <h2
-              className={`font-serif text-lg font-semibold ${
-                dark ? 'text-stone-100' : 'text-stone-800'
-              }`}
-            >
+            <h2 className="font-display text-lg font-bold text-ink">
               Missed Days
             </h2>
-            <p
-              className={`mt-0.5 text-[11px] ${
-                dark ? 'text-stone-500' : 'text-stone-400'
-              }`}
-            >
+            <p className="mt-0.5 text-[12px] text-ink-2">
               You can mark previous days as complete
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${
-              dark
-                ? 'text-stone-500 hover:bg-white/5 hover:text-stone-300'
-                : 'text-stone-400 hover:bg-stone-100 hover:text-stone-600'
-            }`}
+            aria-label="Close"
+            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
           >
             ✕
           </button>
@@ -122,52 +107,33 @@ export default function MissedDayRecovery({
             return (
               <div
                 key={day.key}
-                className={`flex items-center justify-between rounded-xl border px-4 py-3 transition-all ${
+                className={`flex items-center justify-between rounded-[16px] border px-4 py-3 transition-colors ${
                   isRecovered
-                    ? dark
-                      ? 'border-emerald-500/30 bg-emerald-500/10'
-                      : 'border-emerald-300/50 bg-emerald-50'
-                    : dark
-                      ? 'border-white/[0.07] bg-white/[0.03]'
-                      : 'border-stone-100 bg-stone-50'
+                    ? 'border-cobalt/35 bg-cobalt-soft'
+                    : 'border-hairline bg-page'
                 }`}
               >
                 <div>
-                  <p
-                    className={`text-[13px] font-medium ${
-                      dark ? 'text-stone-200' : 'text-stone-700'
-                    }`}
-                  >
+                  <p className="text-[13px] font-semibold text-ink">
                     {day.label}
                   </p>
-                  <p
-                    className={`text-[10px] ${
-                      dark ? 'text-stone-600' : 'text-stone-400'
-                    }`}
-                  >
+                  <p className="text-[11px] text-ink-2">
                     {isRecovered
-                      ? 'Marked complete ✓'
+                      ? 'Marked complete'
                       : day.pct === 0
-                        ? 'No duas recorded'
-                        : `${day.cnt} / ${total} duas · ${day.pct}%`}
+                        ? 'No du‘ā’s recorded'
+                        : `${day.cnt} / ${total} du‘ā’s · ${day.pct}%`}
                   </p>
                 </div>
 
                 {!isRecovered && (
                   <button
+                    type="button"
                     onClick={() => handleRecover(day.key)}
                     disabled={isRecovering}
-                    className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-all active:scale-95 ${
-                      isRecovering
-                        ? dark
-                          ? 'bg-stone-700 text-stone-500'
-                          : 'bg-stone-100 text-stone-400'
-                        : dark
-                          ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-                          : 'bg-amber-500 text-white hover:bg-amber-600'
-                    }`}
+                    className="rounded-full bg-cobalt px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-cobalt-deep cursor-pointer disabled:opacity-50"
                   >
-                    {isRecovering ? '...' : 'Mark Done'}
+                    {isRecovering ? 'Saving…' : 'Mark Done'}
                   </button>
                 )}
               </div>
@@ -175,21 +141,14 @@ export default function MissedDayRecovery({
           })}
         </div>
 
-        <p
-          className={`mt-4 text-[10px] ${
-            dark ? 'text-stone-700' : 'text-stone-400'
-          }`}
-        >
-          Marking a day complete will count it toward your streak history.
+        <p className="mt-4 text-[11px] text-ink-3">
+          Marking a day complete will count it toward your consistency record.
         </p>
 
         <button
+          type="button"
           onClick={onClose}
-          className={`mt-4 w-full rounded-xl py-2 text-sm transition-all ${
-            dark
-              ? 'border border-white/10 text-stone-500 hover:text-stone-300'
-              : 'border border-stone-200 text-stone-400 hover:text-stone-600'
-          }`}
+          className="mt-4 w-full rounded-full border border-hairline bg-page py-2 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
         >
           Dismiss
         </button>

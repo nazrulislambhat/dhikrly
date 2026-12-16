@@ -2,6 +2,7 @@
 
 import type { FormEvent } from 'react';
 import { useTasbihCounter, type TasbihTarget } from '@/hooks/useTasbihCounter';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 const TARGETS: TasbihTarget[] = [33, 99, 100, 1000];
 const MAX_CUSTOM_TARGET = 100_000;
@@ -28,7 +29,6 @@ export default function TasbihCounter() {
         ? 0
         : ((count - 1) % 33) + 1
       : Math.min(count, totalBeads);
-  const activeIndex = count > 0 ? (count - 1) % totalBeads : -1;
 
   const handleCustomTarget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -39,13 +39,13 @@ export default function TasbihCounter() {
   };
 
   return (
-    <div className="mx-auto flex w-full flex-col items-center gap-5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-5 shadow-sm">
+    <div className="mx-auto flex w-full flex-col items-center gap-5 z-tile p-5">
       <div className="flex w-full items-center justify-between">
-        <h2 className="text-sm font-bold text-[var(--app-ink)]">
-          Tasbih Counter
+        <h2 className="font-display text-base font-semibold text-ink">
+          Tasbīḥ
         </h2>
-        <span className="text-xs text-[var(--app-muted)]">
-          {rounds} {rounds === 1 ? 'round' : 'rounds'} completed
+        <span className="text-xs text-ink-3 tabular-nums">
+          {rounds} {rounds === 1 ? 'set' : 'sets'} finished
         </span>
       </div>
 
@@ -56,11 +56,7 @@ export default function TasbihCounter() {
             type="button"
             onClick={() => setTarget(t)}
             aria-pressed={target === t}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-              target === t
-                ? 'bg-primary text-white'
-                : 'border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-            }`}
+            className={`z-chip ${target === t ? 'is-active' : ''}`}
           >
             {t}×
           </button>
@@ -69,11 +65,7 @@ export default function TasbihCounter() {
           type="button"
           onClick={() => setTarget(null)}
           aria-pressed={target === null}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-            target === null
-              ? 'bg-primary text-white'
-              : 'border border-[var(--app-line)] bg-[var(--app-surface)] text-[var(--app-muted)] hover:text-[var(--app-ink)]'
-          }`}
+          className={`z-chip ${target === null ? 'is-active' : ''}`}
         >
           No target
         </button>
@@ -90,120 +82,75 @@ export default function TasbihCounter() {
           step={1}
           required
           placeholder="Custom target"
-          className="min-w-0 flex-1 rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-2 text-xs text-[var(--app-ink)] outline-none focus:border-emerald-500"
+          className="min-w-0 flex-1 rounded-[12px] border border-hairline bg-page px-3 py-2 text-xs text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
         />
-        <button
-          type="submit"
-          className="shrink-0 rounded-xl border border-primary/30 bg-primary-light px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/20"
-        >
+        <button type="submit" className="z-pill z-pill-ghost h-9 px-3.5 text-xs shrink-0">
           Set target
         </button>
       </form>
 
-      <button
-        type="button"
-        onClick={increment}
-        aria-label={`Count dhikr${target === null ? `, ${count}` : `, ${count} of ${target}`}`}
-        className="relative flex h-48 w-48 sm:h-52 sm:w-52 select-none items-center justify-center rounded-full bg-primary-subtle text-ink shadow-inner transition-transform active:scale-95"
-      >
-        <svg className="absolute inset-0 pointer-events-none" viewBox="0 0 200 200">
-          <circle
-            cx="100"
-            cy="100"
-            r={RADIUS}
-            fill="none"
-            strokeWidth="1.5"
-            strokeDasharray="3 3"
-            className="stroke-primary/25"
-          />
+      <div className="relative flex h-56 w-56 items-center justify-center">
+        {/* 33 Rotated Saffron/Muted Diamonds */}
+        <svg className="absolute inset-0 h-full w-full pointer-events-none" viewBox="0 0 200 200" aria-hidden="true">
           {Array.from({ length: totalBeads }, (_, i) => {
             const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalBeads;
             const x = 100 + RADIUS * Math.cos(angle);
             const y = 100 + RADIUS * Math.sin(angle);
             const isFilled = i < countInCycle;
-            const isActive = i === activeIndex;
-            const isDivider = totalBeads === 33 && (i === 10 || i === 21);
-
             return (
-              <g key={i}>
-                {isActive && (
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r="6.5"
-                    fill="none"
-                    stroke="var(--app-primary, #059669)"
-                    strokeWidth="1.5"
-                    className="animate-ping"
-                    opacity="0.6"
-                  />
-                )}
-                {isDivider && (
-                  <circle
-                    cx={x}
-                    cy={y}
-                    r="5.5"
-                    fill="none"
-                    stroke="#DDB771"
-                    strokeWidth="1.2"
-                  />
-                )}
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={isActive ? 5 : isFilled ? 4 : 3}
-                  className={`transition-all duration-150 ${
-                    isFilled
-                      ? 'fill-primary stroke-primary-hover'
-                      : 'fill-primary-subtle stroke-primary/30'
-                  }`}
-                  strokeWidth="1"
-                />
-              </g>
+              <rect
+                key={i}
+                x={x - 3}
+                y={y - 3}
+                width={6}
+                height={6}
+                transform={`rotate(45 ${x} ${y})`}
+                fill={isFilled || justCompleted ? 'var(--saffron)' : 'var(--cobalt-soft)'}
+              />
             );
           })}
         </svg>
 
-        <div className="flex flex-col items-center">
-          <span className="text-2xl font-bold tabular-nums">{count}</span>
-          <span className="mt-1 text-xs text-primary/80">
-            {target === null ? 'count' : `of ${target}`}
-          </span>
-        </div>
-      </button>
+        <button
+          type="button"
+          onClick={increment}
+          aria-label={`Count dhikr${target === null ? `, ${count}` : `, ${count} of ${target}`}`}
+          className="transition-transform active:scale-95 cursor-pointer rounded-full"
+        >
+          <KhatamStar state="prayed" size={142}>
+            <div className="flex flex-col items-center justify-center text-white select-none">
+              <span className="font-display text-3xl font-bold tabular-nums leading-none">
+                {count}
+              </span>
+              <span className="mt-1 text-[11px] font-medium text-white/80 tabular-nums">
+                {target ? `of ${target}` : 'counts'}
+              </span>
+            </div>
+          </KhatamStar>
+        </button>
+      </div>
 
-      <p
-        className={`-mt-2 text-xs font-semibold text-primary ${
-          justCompleted ? 'visible' : 'invisible'
-        }`}
-        aria-live="polite"
-      >
-        Target reached — masha&apos;Allah
-      </p>
+      {storageError && (
+        <p className="text-xs text-garnet">{storageError}</p>
+      )}
 
-      <div className="flex items-center gap-5">
+      <div className="flex w-full items-center justify-center gap-2.5">
         <button
           type="button"
           onClick={undo}
           disabled={!canUndo}
-          className="text-xs font-semibold text-[var(--app-muted)] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
+          className="z-pill z-pill-ghost h-9 px-4 text-xs disabled:opacity-35"
         >
-          Undo last
+          Undo
         </button>
         <button
           type="button"
           onClick={reset}
-          disabled={count === 0}
-          className="text-xs font-semibold text-[var(--app-muted)] underline-offset-2 hover:underline disabled:cursor-not-allowed disabled:opacity-40"
+          className="z-pill z-pill-ghost h-9 px-4 text-xs"
         >
-          Reset count
+          Reset
         </button>
       </div>
-      {storageError && (
-        <p role="alert" className="text-center text-xs text-red-700 dark:text-red-300">
-          {storageError}
-        </p>
-      )}
     </div>
   );
 }

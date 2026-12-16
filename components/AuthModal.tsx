@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 type AuthView = 'signin' | 'signup' | 'reset';
 
@@ -11,7 +13,7 @@ interface AuthModalProps {
   onClose: () => void;
 }
 
-export default function AuthModal({ dark, onClose }: AuthModalProps) {
+export default function AuthModal({ onClose }: AuthModalProps) {
   const { user, signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } =
     useAuth();
 
@@ -29,11 +31,20 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
     }
   }, [user, onClose]);
 
-  const clearMessages = () => { setError(''); setSuccess(''); };
+  const clearMessages = () => {
+    setError('');
+    setSuccess('');
+  };
 
   const handleSubmit = async () => {
-    if (!email.trim()) { setError('Email is required'); return; }
-    if (view !== 'reset' && !password.trim()) { setError('Password is required'); return; }
+    if (!email.trim()) {
+      setError('Email is required');
+      return;
+    }
+    if (view !== 'reset' && !password.trim()) {
+      setError('Password is required');
+      return;
+    }
     if (view === 'signup' && password.length < 8) {
       setError('Password must be at least 8 characters');
       return;
@@ -44,16 +55,25 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
 
     try {
       if (view === 'signin') {
-        const { error } = await signInWithEmail(email, password);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await signInWithEmail(email, password);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         onClose();
       } else if (view === 'signup') {
-        const { error } = await signUpWithEmail(email, password);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await signUpWithEmail(email, password);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         setSuccess('Check your email for a confirmation link.');
       } else if (view === 'reset') {
-        const { error } = await resetPassword(email);
-        if (error) { setError(error.message); return; }
+        const { error: err } = await resetPassword(email);
+        if (err) {
+          setError(err.message);
+          return;
+        }
         setSuccess('Password reset link sent. Check your email.');
       }
     } finally {
@@ -64,131 +84,110 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
   const handleGoogle = async () => {
     setGoogleLoading(true);
     clearMessages();
-    const { error } = await signInWithGoogle();
-    if (error) {
-      setError(error.message);
+    const { error: err } = await signInWithGoogle();
+    if (err) {
+      setError(err.message);
       setGoogleLoading(false);
     }
-    // On success the page redirects — no cleanup needed
   };
 
-  const overlay = 'bg-black/60 backdrop-blur-md';
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
-  const inputCls =
-    'border-border bg-surface-hover text-ink placeholder-muted focus:border-link focus:ring-1 focus:ring-link/20';
-  const mutedText = 'text-muted';
-  const divider = 'border-border';
-
   const TITLE: Record<AuthView, string> = {
-    signin: 'Welcome back',
+    signin: 'Sync your worship',
     signup: 'Create account',
     reset: 'Reset password',
   };
 
   const SUBTITLE: Record<AuthView, string> = {
-    signin: 'Sign in to sync your adhkār across devices',
-    signup: 'Your progress will be synced across all your devices',
-    reset: 'We\'ll send a reset link to your email',
+    signin: 'Optional. Syncs prayers and adhkār across your devices.',
+    signup: 'Save your progress across devices.',
+    reset: 'We’ll send a reset link to your email.',
   };
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={TITLE[view]}
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl border p-6 shadow-2xl ${panel}`}>
-
-        {/* Header */}
-        <div className="mb-6 flex items-start justify-between">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog">
+        <div className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <h2 className={`font-serif text-xl font-semibold ${dark ? 'text-stone-100' : 'text-stone-800'}`}>
-              {TITLE[view]}
-            </h2>
-            <p className={`mt-1 text-[11px] ${mutedText}`}>{SUBTITLE[view]}</p>
+            <KhatamStar state="next" size={26} className="mb-3" />
+            <h2 className="font-display text-2xl font-bold text-ink">{TITLE[view]}</h2>
+            <p className="mt-1 text-xs text-ink-2 leading-relaxed">{SUBTITLE[view]}</p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className={`rounded-full p-1.5 transition-colors ${dark ? 'text-stone-500 hover:text-stone-300' : 'text-stone-400 hover:text-stone-600'}`}
-          >✕</button>
+            aria-label="Close"
+            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer shrink-0"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {!hasSupabaseConfig && (
-          <div
-            className={`mb-4 rounded-xl border p-3 text-[11px] leading-relaxed ${
-              dark
-                ? 'border-amber-400/20 bg-amber-400/10 text-amber-300'
-                : 'border-amber-200 bg-amber-50 text-amber-800'
-            }`}
-          >
+          <div className="mb-4 rounded-[14px] border border-saffron/45 bg-saffron-soft p-3 text-xs text-ink leading-relaxed">
             <p className="font-semibold mb-0.5">Cloud sync setup required</p>
-            Supabase is not configured yet. Add your credentials to <code className="font-mono text-[10px] bg-black/10 dark:bg-white/10 px-1 py-0.5 rounded">.env.local</code> to enable cross-device sync.
+            Add Supabase credentials in <code className="font-mono">.env.local</code> to enable cloud sync.
           </div>
         )}
 
-        {/* Google button (not on reset view) */}
         {view !== 'reset' && (
           <>
             <button
+              type="button"
               onClick={handleGoogle}
               disabled={googleLoading}
-              className={`mb-4 flex w-full items-center justify-center gap-3 rounded-xl border py-2.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-                dark
-                  ? 'border-white/10 bg-white/5 text-stone-200 hover:bg-white/10'
-                  : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50 shadow-sm'
-              }`}
+              className="z-pill z-pill-ghost mb-4 w-full h-11 justify-center text-sm disabled:opacity-60"
             >
-              {googleLoading ? (
-                <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              ) : (
-                <GoogleIcon />
-              )}
-              {googleLoading ? 'Redirecting…' : 'Continue with Google'}
+              <GoogleIcon />
+              <span>{googleLoading ? 'Redirecting…' : 'Continue with Google'}</span>
             </button>
 
-            {/* Divider */}
-            <div className={`mb-4 flex items-center gap-3 ${mutedText}`}>
-              <div className={`flex-1 border-t ${divider}`} />
-              <span className="text-[10px] uppercase tracking-wider">or</span>
-              <div className={`flex-1 border-t ${divider}`} />
+            <div className="mb-4 flex items-center gap-3 text-ink-3">
+              <div className="flex-1 border-t border-hairline" />
+              <span className="text-[11px] uppercase tracking-wider">or</span>
+              <div className="flex-1 border-t border-hairline" />
             </div>
           </>
         )}
 
-        {/* Email */}
         <div className="mb-3">
-          <label className={`mb-1 block text-[11px] uppercase tracking-wide ${mutedText}`}>
-            Email
-          </label>
+          <label className="mb-1 block text-xs font-medium text-ink-2">Email address</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+            onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
             placeholder="you@example.com"
             autoComplete="email"
-            className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors ${inputCls}`}
+            className="w-full rounded-[12px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
           />
         </div>
 
-        {/* Password (not on reset view) */}
         {view !== 'reset' && (
           <div className="mb-4">
-            <label className={`mb-1 block text-[11px] uppercase tracking-wide ${mutedText}`}>
-              Password
-            </label>
+            <label className="mb-1 block text-xs font-medium text-ink-2">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+              onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
               placeholder={view === 'signup' ? 'Min. 8 characters' : '••••••••'}
               autoComplete={view === 'signup' ? 'new-password' : 'current-password'}
-              className={`w-full rounded-xl border px-3 py-2.5 text-sm outline-none transition-colors ${inputCls}`}
+              className="w-full rounded-[12px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
             />
             {view === 'signin' && (
               <button
-                onClick={() => { setView('reset'); clearMessages(); }}
-                className={`mt-1.5 text-[10px] transition-colors ${dark ? 'text-amber-400/60 hover:text-amber-400' : 'text-amber-600/70 hover:text-amber-700'}`}
+                type="button"
+                onClick={() => {
+                  setView('reset');
+                  clearMessages();
+                }}
+                className="mt-1.5 text-xs text-cobalt hover:underline cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -196,27 +195,22 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
           </div>
         )}
 
-        {/* Error / Success messages */}
         {error && (
-          <div className={`mb-3 rounded-xl border px-3 py-2 text-[12px] ${dark ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-red-200 bg-red-50 text-red-600'}`}>
+          <div className="mb-3 rounded-[12px] border border-garnet/35 bg-garnet-soft px-3 py-2 text-xs text-garnet">
             {error}
           </div>
         )}
         {success && (
-          <div className={`mb-3 rounded-xl border px-3 py-2 text-[12px] ${dark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>
+          <div className="mb-3 rounded-[12px] border border-mint/45 bg-cobalt-soft px-3 py-2 text-xs text-mint-ink">
             {success}
           </div>
         )}
 
-        {/* Submit */}
         <button
-          onClick={handleSubmit}
+          type="button"
+          onClick={() => void handleSubmit()}
           disabled={loading}
-          className={`w-full rounded-xl py-2.5 text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
-            dark
-              ? 'bg-amber-400/20 text-amber-300 hover:bg-amber-400/30'
-              : 'bg-amber-500 text-white hover:bg-amber-600'
-          }`}
+          className="z-pill z-pill-primary w-full h-11 justify-center text-sm disabled:opacity-60"
         >
           {loading
             ? 'Please wait…'
@@ -227,44 +221,49 @@ export default function AuthModal({ dark, onClose }: AuthModalProps) {
                 : 'Send reset link'}
         </button>
 
-        {/* View switcher */}
-        <div className={`mt-4 text-center text-[11px] ${mutedText}`}>
-          {view === 'signin' ? (
-            <>
-              Don&apos;t have an account?{' '}
+        <div className="mt-4 flex items-center justify-between text-xs text-ink-2">
+          <div>
+            {view === 'signin' ? (
               <button
-                onClick={() => { setView('signup'); clearMessages(); }}
-                className={dark ? 'text-amber-400 hover:underline' : 'text-amber-600 hover:underline'}
+                type="button"
+                onClick={() => {
+                  setView('signup');
+                  clearMessages();
+                }}
+                className="text-cobalt font-medium hover:underline cursor-pointer"
               >
-                Sign up
+                Create account
               </button>
-            </>
-          ) : (
-            <>
-              Already have an account?{' '}
+            ) : (
               <button
-                onClick={() => { setView('signin'); clearMessages(); }}
-                className={dark ? 'text-amber-400 hover:underline' : 'text-amber-600 hover:underline'}
+                type="button"
+                onClick={() => {
+                  setView('signin');
+                  clearMessages();
+                }}
+                className="text-cobalt font-medium hover:underline cursor-pointer"
               >
-                Sign in
+                Back to sign in
               </button>
-            </>
-          )}
-        </div>
+            )}
+          </div>
 
-        {/* Privacy note */}
-        <p className={`mt-4 text-center text-[9px] leading-relaxed ${dark ? 'text-stone-700' : 'text-stone-300'}`}>
-          Your data is stored securely. Progress syncs across devices when signed in.
-        </p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-ink-3 hover:text-ink font-medium cursor-pointer"
+          >
+            Not now
+          </button>
+        </div>
       </div>
     </div>
   );
 }
 
-/* ── Google SVG icon ── */
 function GoogleIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24">
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
       <path
         d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
         fill="#4285F4"

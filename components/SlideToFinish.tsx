@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface SlideToFinishProps {
   completed: boolean;
@@ -49,13 +50,9 @@ export default function SlideToFinish({
         type="button"
         onClick={onFinish}
         aria-label={`${completedLabel}. Tap to undo.`}
-        className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition active:scale-[0.99] ${
-          dark
-            ? 'border-emerald-300/20 bg-emerald-300/10 text-emerald-200'
-            : 'border-emerald-700/15 bg-emerald-50 text-emerald-800'
-        }`}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-hairline bg-cobalt-soft px-3 text-xs font-medium text-ink transition active:scale-[0.99] cursor-pointer"
       >
-        <Check className="h-4 w-4" aria-hidden="true" />
+        <KhatamStar state="prayed" size={16} />
         <span>{completedLabel} · Tap to undo</span>
       </button>
     );
@@ -106,29 +103,21 @@ export default function SlideToFinish({
           setProgress(0);
         }
       }}
-      className={`relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden rounded-xl border px-12 text-xs font-semibold outline-none transition active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-        dark
-          ? 'border-white/10 bg-white/[0.04] text-stone-300'
-          : 'border-stone-200 bg-stone-50 text-stone-600'
-      }`}
+      className="relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden rounded-[14px] border border-hairline bg-page px-12 text-xs font-medium text-ink-2 outline-none transition active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-saffron focus-visible:outline-offset-2"
     >
       <span className="pointer-events-none relative z-10 truncate max-w-full px-2">{label}</span>
       <span
         aria-hidden="true"
-        className={`absolute inset-y-0 left-0 rounded-xl transition-[width] ${
-          dark ? 'bg-emerald-300/10' : 'bg-emerald-700/[0.07]'
-        }`}
+        className="absolute inset-y-0 left-0 rounded-[14px] bg-cobalt-soft transition-[width]"
         style={{ width: `${Math.min(100, progress)}%` }}
       />
       <span
         aria-hidden="true"
-        className={`absolute top-1 grid h-[38px] w-[38px] place-items-center rounded-lg shadow-sm transition-colors ${
-          dark ? 'bg-emerald-300 text-emerald-950' : 'bg-emerald-800 text-white'
-        }`}
+        className="absolute top-1 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-cobalt text-white transition-colors"
         style={{ left: `${maxOffset * progress / 100 + 4}px` }}
       >
         {progress >= FINISH_THRESHOLD
-          ? <Check className="h-4 w-4" />
+          ? <KhatamStar state="brand" size={16} />
           : <ChevronRight className="h-4 w-4" />}
       </span>
     </div>

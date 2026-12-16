@@ -151,11 +151,7 @@ export default function Istighfar10kCard({
         id="istighfar-10k"
         data-testid="istighfar-10k-card"
         aria-label="10,000 Istighfār Sanctuary & Virtues"
-        className={`rounded-3xl border border-primary/20 bg-gradient-to-br ${
-          dark
-            ? 'dark from-[#073B3A]/60 via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-xl'
-            : 'from-white via-[#f4faf6] to-[#edf7f2] text-stone-900 shadow-md'
-        } p-5 sm:p-7 space-y-5 transition-all ${className}`}
+        className={`z-tile p-5 sm:p-7 space-y-5 transition-colors ${className}`}
       >
         {/* Card Header & Milestone Capsule */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -197,7 +193,7 @@ export default function Istighfar10kCard({
                   setWarningModalOpen(true);
                 }
               }}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#0B6E4F] dark:via-[#08A045] dark:to-[#0B6E4F] px-3.5 text-xs font-extrabold text-white hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition-all cursor-pointer shadow-xs whitespace-nowrap active:scale-95"
+              className="z-pill bg-cobalt-deep text-white h-11 px-4 text-xs font-semibold hover:opacity-90 transition cursor-pointer whitespace-nowrap"
             >
               <Lock className="h-3.5 w-3.5 text-[#DDB771]" aria-hidden="true" />
               <span>
@@ -225,7 +221,7 @@ export default function Istighfar10kCard({
           <div
             data-testid="card-hardened-lock-active-alert"
             onClick={() => setModalOpen(true)}
-            className="rounded-2xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] dark:from-[#052928] dark:via-[#073B3A] dark:to-[#052928] text-white p-3.5 flex items-center justify-between text-xs cursor-pointer shadow-lg hover:shadow-[0_0_20px_rgba(11,110,79,0.3)] transition"
+            className="rounded-[18px] border border-saffron/45 bg-cobalt-deep text-white p-4 flex items-center justify-between text-xs cursor-pointer transition"
           >
             <div className="flex items-center gap-2.5 font-bold">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-black/30 border border-[#DDB771]/40">
@@ -328,9 +324,9 @@ export default function Istighfar10kCard({
             >
               <defs>
                 <linearGradient id="card-istighfar-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#08A045" />
-                  <stop offset="60%" stopColor="#0B6E4F" />
-                  <stop offset="100%" stopColor="#DDB771" />
+                  <stop offset="0%" stopColor="#F5B400" />
+                  <stop offset="60%" stopColor="#204BB3" />
+                  <stop offset="100%" stopColor="#1DB082" />
                 </linearGradient>
               </defs>
 
@@ -383,7 +379,7 @@ export default function Istighfar10kCard({
               data-testid="card-istighfar-tasbeeh-btn"
               onClick={() => handleIncrement(step)}
               aria-label={`Tap button to seek forgiveness: ${state.count} of ${state.target}`}
-              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#073B3A] via-[#0B6E4F] to-[#042625] text-white shadow-2xl hover:shadow-[0_0_35px_rgba(11,110,79,0.35)] active:scale-95 transition-all cursor-pointer border-2 border-[#DDB771]/40 group select-none"
+              className="tap-bounce relative z-10 flex h-40 w-40 sm:h-46 sm:w-46 flex-col items-center justify-center rounded-full bg-cobalt-deep text-white border-4 border-saffron/70 active:scale-95 transition-transform cursor-pointer group select-none"
             >
               <span className="font-arabic text-xs sm:text-sm font-bold text-[#DDB771] drop-shadow-xs tracking-wide">
                 أَسْتَغْفِرُ اللَّهَ

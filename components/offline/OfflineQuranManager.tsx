@@ -55,47 +55,47 @@ function StateBadge({
   switch (state) {
     case 'downloaded':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#08A045]/30 bg-[#08A045]/12 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-[#08A045] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-mint/40 bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-semibold text-mint-ink shrink-0">
           <Check className="h-3 w-3 stroke-[2.75]" aria-hidden="true" />
           <span>Downloaded</span>
         </span>
       );
     case 'update_available':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-saffron/45 bg-saffron-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink shrink-0">
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           <span>Update available</span>
         </span>
       );
     case 'downloading':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-primary/30 bg-primary/10 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-primary shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-cobalt/35 bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cobalt shrink-0">
           <span>Downloading {percent}%</span>
         </span>
       );
     case 'paused':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 sm:px-2.5 py-0.5 text-[11px] font-mono font-bold text-amber-800 dark:text-[#DDB771] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-saffron/45 bg-saffron-soft px-2.5 py-0.5 text-[11px] font-mono font-semibold text-ink shrink-0">
           <Pause className="h-3 w-3" aria-hidden="true" />
           <span>Paused {percent}%</span>
         </span>
       );
     case 'queued':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-border bg-canvas px-2 sm:px-2.5 py-0.5 text-[11px] font-semibold text-ink/75 shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] font-semibold text-ink-2 shrink-0">
           <span>Queued</span>
         </span>
       );
     case 'error':
       return (
-        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-[#FF3A20]/30 bg-[#FF3A20]/10 px-2 sm:px-2.5 py-0.5 text-[11px] font-bold text-[#FF3A20] shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-garnet/35 bg-garnet-soft px-2.5 py-0.5 text-[11px] font-semibold text-garnet shrink-0">
           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
           <span>Error</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-border bg-canvas px-2 sm:px-2.5 py-0.5 text-[11px] font-medium text-ink/60 shrink-0">
+        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] font-medium text-ink-3 shrink-0">
           Not downloaded
         </span>
       );
@@ -1171,7 +1171,7 @@ export default function OfflineQuranManager({
       {/* Tab 1: Surahs List */}
       {subTab === 'surahs' && (
         <div className="space-y-3">
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-canvas px-3 py-1">
+          <div className="flex min-h-12 items-center gap-2 rounded-xl border border-border bg-canvas px-3 py-0.5">
             <Search className="h-4 w-4 text-ink/50 shrink-0" aria-hidden="true" />
             <label htmlFor="offline-surah-search" className="sr-only">
               Filter Surahs by name or number
@@ -1188,7 +1188,7 @@ export default function OfflineQuranManager({
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="inline-flex min-h-11 items-center px-2 text-xs font-medium text-ink/60 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
+                className="inline-flex min-h-10 items-center px-2 text-xs font-medium text-ink/60 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
               >
                 Clear
               </button>
@@ -1196,8 +1196,9 @@ export default function OfflineQuranManager({
           </div>
 
           <div
+            style={{ overflowAnchor: 'none' }}
             className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface overscroll-contain overflow-y-auto ${
-              mode === 'modal' ? 'max-h-[44svh] sm:max-h-[48vh]' : 'max-h-[34rem]'
+              mode === 'modal' ? 'h-[44svh] sm:h-[48vh]' : 'h-[34rem]'
             }`}
           >
             {filteredSurahs.map((surah) => {

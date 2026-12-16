@@ -64,7 +64,7 @@ export default function QuranOfflineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/65 sm:backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
@@ -74,11 +74,11 @@ export default function QuranOfflineModal({
         }
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-2xl border border-border bg-surface text-ink shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5 sm:py-4 bg-canvas/60 shrink-0">
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5 sm:py-4 bg-page shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
               <HardDrive className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -88,7 +88,7 @@ export default function QuranOfflineModal({
               >
                 Offline Qur’an &amp; Audio Packages
               </h2>
-              <p className="text-xs text-ink/70 truncate">
+              <p className="text-xs text-ink-2 truncate">
                 Download Surahs, Juz, or the full Qur’an with resumable storage management.
               </p>
             </div>
@@ -97,7 +97,7 @@ export default function QuranOfflineModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border bg-surface text-ink/75 hover:text-ink hover:bg-canvas transition cursor-pointer"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-hairline bg-tile text-ink-2 hover:text-ink transition cursor-pointer"
             aria-label="Close offline manager"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -121,12 +121,12 @@ export default function QuranOfflineModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-border px-4 py-3 sm:px-5 bg-canvas/40 flex items-center justify-between gap-3 text-xs text-ink/70 shrink-0">
+        <div className="border-t border-hairline px-4 py-3 sm:px-5 bg-page flex items-center justify-between gap-3 text-xs text-ink-2 shrink-0">
           <span>Stored locally in IndexedDB &amp; CacheStorage for offline travel.</span>
           <button
             type="button"
             onClick={() => onCloseRef.current()}
-            className="min-h-11 px-5 font-semibold rounded-xl bg-surface border border-border text-ink hover:bg-canvas transition cursor-pointer"
+            className="z-pill z-pill-primary h-10 px-5 text-xs"
           >
             Done
           </button>

@@ -138,11 +138,10 @@ export default function LocalMasjidModal({
   const currentEditingMasjid =
     masjids.find((m) => m.id === editingId) ?? masjids[0] ?? null;
 
-  const bgModal = dark ? 'bg-[#101c19] text-stone-100 border-white/10' : 'bg-white text-stone-900 border-stone-200';
-  const cardRow = dark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-stone-50 border-stone-200';
-  const inputBg = dark
-    ? 'bg-black/30 border-white/15 text-stone-100 focus:border-emerald-400 focus:ring-emerald-400/20'
-    : 'bg-white border-stone-300 text-stone-900 focus:border-emerald-600 focus:ring-emerald-500/20';
+  const bgModal = 'bg-tile text-ink border-hairline';
+  const cardRow = 'bg-tile-alt border-hairline';
+  const inputBg =
+    'bg-tile-alt border-hairline text-ink focus:border-cobalt focus:ring-cobalt/20';
 
   const updateCurrentMasjid = (updates: Partial<LocalMasjidItem>) => {
     if (!currentEditingMasjid) return;
@@ -355,27 +354,23 @@ export default function LocalMasjidModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="local-masjid-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/55"
     >
       <div
-        className={`relative flex max-h-[92vh] w-full max-w-2xl flex-col rounded-3xl border shadow-2xl overflow-hidden ${bgModal}`}
+        className={`relative flex max-h-[92vh] w-full max-w-2xl flex-col rounded-[22px] border shadow-dialog overflow-hidden ${bgModal}`}
       >
         {/* ── Modal Header ── */}
         <div className="flex items-start justify-between border-b px-5 py-4 sm:px-6 sm:py-5 border-inherit">
           <div className="flex items-center gap-3">
-            <span
-              className={`grid h-11 w-11 place-items-center rounded-2xl ${
-                dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-50 text-emerald-800'
-              }`}
-            >
+            <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
               <Landmark className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="local-masjid-title" className="font-serif text-lg font-bold sm:text-xl">
-                  Local Masjid Timings & Azaan Alerts
+                <h2 id="local-masjid-title" className="font-display text-lg font-bold sm:text-xl">
+                  Local Masjid Timings &amp; Azaan Alerts
                 </h2>
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[10px] font-bold text-cobalt">
                   Up to 5 Mosques
                 </span>
               </div>
@@ -794,10 +789,10 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-[4px] bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-cobalt px-4 py-2 text-xs font-bold text-white transition hover:bg-cobalt-deep whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Check className="h-4 w-4" />
-              <span>Save & Sync</span>
+              <span>Save &amp; Sync</span>
             </button>
           </div>
         </div>

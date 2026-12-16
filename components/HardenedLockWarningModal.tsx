@@ -59,11 +59,7 @@ export default function HardenedLockWarningModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
     >
       <div
-        className={`relative w-full max-w-lg max-h-[min(90dvh,42rem)] flex flex-col rounded-3xl border border-[#DDB771]/40 ${
-          isDarkMode
-            ? 'dark bg-gradient-to-b from-[#073B3A] via-[#052928] to-[#041D1C] text-[#F2F8EE] shadow-[0_25px_60px_rgba(0,0,0,0.7)]'
-            : 'bg-gradient-to-b from-white via-[#f8faf8] to-[#edf7f2] text-stone-900 shadow-2xl'
-        } overflow-hidden transition-all my-auto`}
+        className="relative w-full max-w-lg max-h-[min(90dvh,42rem)] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden my-auto"
       >
         {/* Header with Sanctuary Shield Emblem (Pinned, Never Scrolled Out or Cut Off) */}
         <div className="shrink-0 flex items-center justify-between gap-3 p-3.5 sm:p-5 border-b border-border/40 dark:border-white/10">
@@ -177,7 +173,7 @@ export default function HardenedLockWarningModal({
             data-testid="confirm-hardened-lock-btn"
             onClick={handleStart}
             disabled={!acknowledged}
-            className="w-full sm:w-auto inline-flex min-h-10 sm:min-h-11 items-center justify-center gap-2 rounded-xl border border-[#DDB771]/60 bg-gradient-to-r from-[#073B3A] via-[#0B6E4F] to-[#042625] px-5 sm:px-6 text-xs font-extrabold text-white shadow-lg hover:shadow-[0_0_25px_rgba(11,110,79,0.4)] disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer active:scale-95"
+            className="w-full sm:w-auto z-pill z-pill-primary min-h-11 px-6 text-xs justify-center disabled:opacity-40 disabled:pointer-events-none"
           >
             <Lock className="h-4 w-4 text-[#DDB771]" aria-hidden="true" />
             <span>Bismillāh · Lock Screen &amp; Begin</span>
