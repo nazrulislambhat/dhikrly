@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import Hero from '@/components/Hero';
+import PWAProvider from '@/components/PWAProvider';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 export default function TodayPage() {
@@ -30,6 +31,7 @@ export default function TodayPage() {
 
   return (
     <AppShell active="today" dark={dark} onToggleDark={toggleDark}>
+      <PWAProvider dark={dark} hasTabBar />
       <Hero />
     </AppShell>
   );

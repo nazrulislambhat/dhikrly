@@ -42,7 +42,6 @@ import AddDuaModal from '@/components/AddDuaModal';
 import AuthModal from '@/components/AuthModal';
 import DhikrFlowModal from '@/components/DhikrFlowModal';
 import UserMenu from '@/components/UserMenu';
-import PWAProvider from '@/components/PWAProvider';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
 import JumuahBanner from '@/components/JumuahBanner';
 import Istighfar10kCard from '@/components/Istighfar10kCard';
@@ -428,7 +427,6 @@ export default function DuasTracker() {
   return (
     <div className="min-h-dvh bg-page text-ink antialiased overflow-x-hidden">
       <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-        <PWAProvider dark={dark} />
 
         {toast !== null && (
           <div className="fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-cobalt bg-cobalt px-5 py-2.5 text-[14px] font-medium text-white shadow-dialog">

@@ -11,6 +11,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { PublicShell } from '@/components/zellige/PublicShell';
+import PWAProvider from '@/components/PWAProvider';
 import {
   KhatamStar,
   type StarStateVariant,
@@ -586,6 +587,7 @@ export default function LandingPage() {
       footerFlush
     >
       <div ref={pageRef}>
+        <PWAProvider dark={dark} />
         {/* ── 1. Hero Split Band matching Zellige 01-landing mockup (full-bleed backgrounds, 1920px content max) ── */}
         <section className="relative w-full border-b border-hairline bg-cobalt overflow-hidden">
           <div
@@ -601,7 +603,7 @@ export default function LandingPage() {
                 </h1>
                 <p className="z-hero-rise z-hero-delay-1 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
                   Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your
-                  day in order, the way a tiled wall keeps its pattern.
+                  day in order.
                 </p>
 
                 <div className="z-hero-rise z-hero-delay-2 mt-8 space-y-2.5">
