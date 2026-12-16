@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { SearchOutlineIcon } from '@/components/parchinkari/Icons';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { ArrowRight, LocateFixed, Search } from 'lucide-react';
 import type { SalahLocation } from '@/types/salah';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface LocationSetupProps {
   dark: boolean;
@@ -61,11 +61,9 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
         try {
           const { latitude: lat, longitude: lng } = pos.coords;
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
           let city = 'My Location';
           let country = '';
 
-          // 1. Try BigDataCloud reverse geocode (fast, no rate limits, CORS friendly)
           try {
             const bdcRes = await fetch(
               `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
@@ -76,7 +74,6 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
               country = bdcData.countryName || '';
             }
           } catch {
-            // 2. Fallback to OpenStreetMap
             try {
               const res = await fetch(
                 `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
@@ -91,8 +88,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
           }
 
           onLocation({ lat, lng, city, country, timezone });
-        } catch (e) {
-          console.warn('Location resolution fallback:', e);
+        } catch {
           const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
           onLocation({
             lat: pos.coords.latitude,
@@ -107,13 +103,12 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
       },
       (err) => {
         setLoading(false);
-        console.warn('Geolocation error:', err);
         if (err.code === 1) {
-          setError('Location permission was denied. Please allow location access in macOS System Settings > Privacy & Security > Location Services, or select your city below.');
+          setError('Location permission was denied. Allow access in Settings, or pick your city below.');
         } else if (err.code === 3) {
-          setError('Location request timed out. Please try again or select your city below.');
+          setError('Location request timed out. Please try again or pick your city below.');
         } else {
-          setError('Could not fetch location. Please select your city below.');
+          setError('Could not fetch location. Please pick your city below.');
         }
       },
       { timeout: 15000, enableHighAccuracy: false, maximumAge: 300000 }
@@ -121,68 +116,60 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-center justify-start px-4 py-8 text-ink">
-      <InlayFlower
-        size={34}
-        stroke="var(--lapis)"
-        center="var(--jasper)"
-        className="mb-4"
-      />
-      <h1 className="font-display text-2xl font-medium text-ink">
-        Set Your Location
+    <div className="z-content-wrap flex flex-col items-center justify-start py-10">
+      <div className="flex w-full max-w-md flex-col items-center">
+        <div className="mb-4">
+        <KhatamStar state="next" size={40} />
+      </div>
+      <h1 className="font-display text-2xl font-bold text-ink">
+        Set your location
       </h1>
-      <p className="mb-8 mt-2 text-center text-sm text-ink-3">
-        Needed for accurate prayer times
+      <p className="mt-1.5 mb-6 text-center text-sm text-ink-2">
+        Used only on your device to calculate prayer times and Qibla.
       </p>
 
-      {/* GPS button */}
       <button
         type="button"
         onClick={handleGPS}
         disabled={loading}
-        className="pk-btn pk-btn--primary mb-6 min-h-[44px] w-full max-w-sm text-sm disabled:opacity-60"
+        className="z-pill z-pill-primary mb-5 w-full max-w-sm h-11 justify-center disabled:opacity-60"
       >
-        {loading ? 'Detecting location…' : 'Use my current location'}
+        <LocateFixed className="h-4 w-4" aria-hidden="true" />
+        <span>{loading ? 'Detecting location…' : 'Use current location'}</span>
       </button>
 
       {error && (
-        <p className="mb-4 text-center text-xs text-carnelian">{error}</p>
+        <p className="mb-4 text-center text-xs text-garnet">{error}</p>
       )}
 
-      {/* Search */}
       <label className="relative mb-3 w-full max-w-sm">
-        <SearchOutlineIcon
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
-          aria-hidden="true"
-        />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
         <input
           type="text"
           placeholder="Search city…"
           aria-label="Search cities"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pk-field__input min-h-[44px] w-full pl-10 pr-4 text-sm"
+          onChange={e => setSearch(e.target.value)}
+          className="min-h-11 w-full rounded-[14px] border border-hairline bg-tile pl-10 pr-4 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
         />
       </label>
 
-      {/* City list */}
       <div className="w-full max-w-sm space-y-2">
-        {filtered.slice(0, 12).map((city) => (
+        {filtered.slice(0, 12).map(city => (
           <button
             key={`${city.city}-${city.country}`}
             type="button"
             onClick={() => onLocation(city)}
-            className="flex min-h-[52px] w-full items-center justify-between border border-line bg-bg-raised px-4 py-3 text-left transition-colors hover:border-line-strong"
+            className="z-tile flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:border-cobalt cursor-pointer"
           >
             <div>
               <p className="text-sm font-medium text-ink">{city.city}</p>
-              <p className="text-[11px] text-ink-3">{city.country}</p>
+              <p className="text-xs text-ink-3">{city.country}</p>
             </div>
-            <span className="font-mono text-xs text-lapis" aria-hidden="true">
-              Select
-            </span>
+            <ArrowRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
           </button>
         ))}
+      </div>
       </div>
     </div>
   );

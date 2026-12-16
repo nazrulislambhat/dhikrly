@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useSyncExternalStore } from 'react';
 import {
   Area,
   AreaChart,
@@ -13,20 +13,18 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { getRecentLogs, computeDayScore, isPrayed } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
 import type { WeekBar } from '@/types/salah';
+import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
 
 interface InsightsDashboardProps { dark: boolean; }
 
-export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
-  const [mounted, setMounted] = useState(false);
-  const [dataVersion, setDataVersion] = useState(0);
+const subscribeNoop = () => () => {};
 
-  useEffect(() => {
-    queueMicrotask(() => setMounted(true));
-  }, []);
+export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
+  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+  const [dataVersion, setDataVersion] = useState(0);
 
   useEffect(() => {
     const onUpdate = () => setDataVersion((v) => v + 1);
@@ -38,18 +36,13 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
     const logs30 = getRecentLogs(30);
     const logs7  = getRecentLogs(7);
 
-    // Week bars
     const weekBars: WeekBar[] = logs7.map((log) => {
       const prayers = Object.values(log.prayers ?? {});
       const fard = prayers.filter((p) => isPrayed(p)).length;
       const jamah = prayers.filter((p) => p === 'jamah').length;
       const sunnah = Object.values(log.sunnah ?? {}).filter(Boolean).length;
       const label = formatSafeDate(log.date, { weekday: 'short' }, log.date);
-      return {
-        label,
-        date: log.date,
-        fard, sunnah, jamah,
-      };
+      return { label, date: log.date, fard, sunnah, jamah };
     });
 
     const monthTrend = logs30.map((log) => ({
@@ -57,7 +50,6 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
       score: Math.round(computeDayScore(log) * 100),
     }));
 
-    // Stats
     const avg30 = logs30.reduce((s, l) => s + computeDayScore(l), 0) / 30;
     const avg7  = logs7.reduce((s, l) => s + computeDayScore(l), 0) / 7;
     const perfect30 = logs30.filter((l) => computeDayScore(l) === 1).length;
@@ -65,126 +57,114 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
     const fajrOnTime30 = logs30.filter((l) => l.prayers && isPrayed(l.prayers.fajr)).length;
     const tahajjudDays = logs30.filter((l) => l.tahajjud?.prayed).length;
 
-    // Fajr rate this vs last week
     const fajrThisWeek = logs7.filter((l) => l.prayers && isPrayed(l.prayers.fajr)).length;
     const prevWeek = getRecentLogs(14).slice(0, 7);
     const fajrLastWeek = prevWeek.filter((l) => l.prayers && isPrayed(l.prayers.fajr)).length;
 
-    const insights = [];
+    const list: { id: string; text: string; star: StarStateVariant }[] = [];
 
     if (fajrOnTime30 > 0) {
       const pct = Math.round((fajrOnTime30 / 30) * 100);
-      insights.push({
+      list.push({
         id: 'fajr',
-        text: `You prayed Fajr on time ${pct}% of the past 30 days`,
-        type: pct >= 70 ? 'positive' : pct >= 40 ? 'neutral' : 'tip',
+        star: pct >= 70 ? 'prayed' : pct >= 40 ? 'next' : 'later',
+        text: `You prayed Fajr on time ${pct}% of the past 30 days.`,
       });
     }
 
     if (fajrThisWeek > fajrLastWeek) {
-      insights.push({
+      list.push({
         id: 'fajr-trend',
-        text: `Fajr consistency improved this week (${fajrThisWeek}/7 vs ${fajrLastWeek}/7 last week)`,
-        type: 'positive',
+        star: 'qibla',
+        text: `Fajr improved this week (${fajrThisWeek}/7 vs ${fajrLastWeek}/7 last week).`,
       });
     }
 
     if (tahajjudDays > 0) {
-      insights.push({
+      list.push({
         id: 'tahajjud',
-        text: `You prayed Tahajjud ${tahajjudDays} night${tahajjudDays > 1 ? 's' : ''} this month`,
-        type: 'positive',
+        star: 'prayed',
+        text: `You prayed Tahajjud ${tahajjudDays} night${tahajjudDays > 1 ? 's' : ''} this month.`,
       });
     } else {
-      insights.push({
+      list.push({
         id: 'tahajjud-tip',
-        text: "Try Tahajjud tonight — it starts in the last third of the night",
-        type: 'tip',
+        star: 'next',
+        text: 'Try Tahajjud tonight — the last third begins before Fajr.',
       });
     }
 
     if (perfect30 > 0) {
-      insights.push({
+      list.push({
         id: 'perfect',
-        text: `${perfect30} perfect day${perfect30 > 1 ? 's' : ''} this month — all 5 prayers completed`,
-        type: 'positive',
+        star: 'qibla',
+        text: `${perfect30} full day${perfect30 > 1 ? 's' : ''} this month with all five prayers.`,
       });
     }
 
     return {
       weekBars,
       monthTrend,
-      insights,
+      insights: list,
       stats: { avg30, avg7, perfect30, fajrOnTime30 },
     };
   }, [dataVersion]);
 
-  const axisColor = dark ? '#b8b3aa' : '#5e5b54';
-  const gridColor = dark ? 'rgba(241, 239, 232, 0.12)' : 'rgba(24, 24, 22, 0.1)';
-  const tooltipBg = dark ? '#262522' : '#ffffff';
-  const tooltipBorder = dark ? 'rgba(241, 239, 232, 0.22)' : 'rgba(24, 24, 22, 0.22)';
-  const tooltipText = dark ? '#f1efe8' : '#181816';
-  const lineColor = dark ? '#4d9b73' : '#2d6f4e';
+  const axisColor = dark ? '#7E95CE' : '#7382A6';
+  const gridColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(14,31,77,0.08)';
+  const cobaltFill = dark ? '#84A4FF' : '#204BB3';
+  const saffronFill = dark ? '#FEC83D' : '#F5B400';
 
   return (
     <div className="space-y-4">
       {/* Stats row */}
-      <div suppressHydrationWarning className="grid grid-cols-3 border border-line bg-bg-raised">
+      <div suppressHydrationWarning className="grid grid-cols-3 gap-3">
         {[
-          { label: '30d avg', value: `${Math.round(stats.avg30 * 100)}%`, accent: 'text-lapis' },
-          { label: 'This week', value: `${Math.round(stats.avg7 * 100)}%`, accent: 'text-malachite' },
-          { label: 'Perfect days', value: stats.perfect30, accent: 'text-carnelian' },
-        ].map((s, idx) => (
-          <div
-            key={s.label}
-            suppressHydrationWarning
-            className={`px-3 py-4 text-center ${idx < 2 ? 'border-r border-line' : ''}`}
-          >
-            <div suppressHydrationWarning className={`font-display text-2xl font-medium leading-none tabular-nums ${s.accent}`}>
+          { label: '30d avg', value: `${Math.round(stats.avg30 * 100)}%` },
+          { label: 'This week', value: `${Math.round(stats.avg7 * 100)}%` },
+          { label: 'All-five days', value: stats.perfect30 },
+        ].map((s) => (
+          <div key={s.label} suppressHydrationWarning className="z-tile p-4 text-center">
+            <div suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-ink">
               {s.value}
             </div>
-            <div className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              {s.label}
-            </div>
+            <div className="mt-1 text-xs text-ink-3">{s.label}</div>
           </div>
         ))}
       </div>
 
       {/* Weekly bar chart */}
-      <div className="pk-frame bg-bg-raised p-4 sm:p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-lg font-medium text-ink">This week</h2>
-            <p className="mt-0.5 text-xs text-ink-3">Daily prayers completed</p>
-          </div>
-          <InlayFlower size={20} stroke="var(--lapis)" center="var(--jasper)" aria-hidden="true" />
+      <div className="z-tile p-5">
+        <div className="mb-4">
+          <h2 className="font-display text-base font-semibold text-ink">This week</h2>
+          <p className="mt-0.5 text-xs text-ink-3">Daily prayers recorded</p>
         </div>
         <div className="h-40 w-full">
           {mounted ? (
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={weekBars} barGap={2} barCategoryGap="20%">
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: axisColor }} axisLine={false} tickLine={false} />
+              <BarChart data={weekBars} barGap={2} barCategoryGap="22%">
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisColor }} axisLine={false} tickLine={false} />
                 <YAxis domain={[0, 5]} hide />
                 <Tooltip
                   contentStyle={{
-                    background: tooltipBg,
-                    border: `1px solid ${tooltipBorder}`,
-                    borderRadius: 0,
-                    fontSize: 11,
-                    color: tooltipText,
+                    background: dark ? '#112047' : '#FFFFFF',
+                    border: `1px solid ${dark ? 'rgba(255,255,255,0.12)' : 'rgba(14,31,77,0.12)'}`,
+                    borderRadius: 14,
+                    fontSize: 12,
+                    color: dark ? '#EDF2FF' : '#0E1F4D',
                   }}
-                  cursor={{ fill: dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)' }}
+                  cursor={{ fill: dark ? 'rgba(255,255,255,0.04)' : 'rgba(32,75,179,0.05)' }}
                 />
-                <Bar dataKey="fard" name="Fard" maxBarSize={24} radius={[0, 0, 0, 0]}>
+                <Bar dataKey="fard" name="Farḍ" maxBarSize={28} radius={[8, 8, 8, 8]}>
                   {weekBars.map((entry, i) => (
                     <Cell
                       key={i}
                       fill={
                         entry.fard === 5
-                          ? dark ? '#4d9b73' : '#2d6f4e'
+                          ? cobaltFill
                           : entry.fard >= 3
-                            ? dark ? '#5b88be' : '#2c4f7a'
-                            : dark ? '#36342f' : '#e0ddd4'
+                            ? saffronFill
+                            : dark ? '#203775' : '#D5E0FB'
                       }
                     />
                   ))}
@@ -192,77 +172,59 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full border border-line bg-bg-sunken" />
+            <div className="h-full w-full rounded-[14px] bg-page animate-pulse" />
           )}
         </div>
       </div>
 
-      <div className="pk-frame bg-bg-raised p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <div>
-            <h2 className="font-display text-lg font-medium text-ink">Prayer rhythm</h2>
-            <p className="mt-0.5 text-xs text-ink-3">Consistency across the last 30 days</p>
-          </div>
-          <InlayFlower size={20} stroke="var(--malachite)" center="var(--jasper)" aria-hidden="true" />
+      {/* 30-day area chart */}
+      <div className="z-tile p-5">
+        <div className="mb-3">
+          <h2 className="font-display text-base font-semibold text-ink">Prayer rhythm</h2>
+          <p className="mt-0.5 text-xs text-ink-3">Consistency across the last 30 days</p>
         </div>
         <div className="h-44 w-full">
           {mounted ? (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthTrend} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke={gridColor} strokeDasharray="4 5" />
-                <XAxis dataKey="label" tick={{ fontSize: 9, fill: axisColor }} axisLine={false} tickLine={false} interval={6} />
-                <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fontSize: 9, fill: axisColor }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: axisColor }} axisLine={false} tickLine={false} interval={6} />
+                <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fontSize: 10, fill: axisColor }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  formatter={(value) => [`${value}%`, 'Prayers completed']}
+                  formatter={(value) => [`${value}%`, 'Prayers kept']}
                   contentStyle={{
-                    background: tooltipBg,
-                    border: `1px solid ${tooltipBorder}`,
-                    borderRadius: 0,
-                    fontSize: 11,
-                    color: tooltipText,
+                    background: dark ? '#112047' : '#FFFFFF',
+                    border: `1px solid ${dark ? 'rgba(255,255,255,0.12)' : 'rgba(14,31,77,0.12)'}`,
+                    borderRadius: 14,
+                    fontSize: 12,
+                    color: dark ? '#EDF2FF' : '#0E1F4D',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="score"
-                  stroke={lineColor}
-                  strokeWidth={2}
-                  fill={lineColor}
+                  stroke={cobaltFill}
+                  strokeWidth={2.5}
+                  fill={cobaltFill}
                   fillOpacity={0.14}
-                  activeDot={{ r: 3.5 }}
+                  activeDot={{ r: 4, fill: saffronFill }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full border border-line bg-bg-sunken" />
+            <div className="h-full w-full rounded-[14px] bg-page animate-pulse" />
           )}
         </div>
       </div>
 
-      {/* Insights */}
-      <div className="pk-frame bg-bg-raised p-4">
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-          Insights
-        </p>
-        <div className="space-y-2.5">
+      {/* Insights list */}
+      <div className="z-tile p-5">
+        <h3 className="font-display text-base font-semibold text-ink mb-3">Notes</h3>
+        <div className="divide-y divide-hairline">
           {insights.map((ins) => (
-            <div
-              key={ins.id}
-              className={`flex items-start gap-3 border px-3.5 py-2.5 ${
-                ins.type === 'positive'
-                  ? 'border-malachite/50 bg-malachite-wash'
-                  : ins.type === 'tip'
-                    ? 'border-lapis/50 bg-lapis-wash'
-                    : 'border-line bg-bg'
-              }`}
-            >
-              <InlayFlower
-                size={16}
-                stroke={ins.type === 'positive' ? 'var(--malachite)' : 'var(--lapis)'}
-                center="var(--jasper)"
-                className="mt-0.5 shrink-0"
-              />
-              <p className="text-xs leading-relaxed text-ink">
+            <div key={ins.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+              <KhatamStar state={ins.star} size={18} className="mt-0.5 shrink-0" />
+              <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                 {ins.text}
               </p>
             </div>

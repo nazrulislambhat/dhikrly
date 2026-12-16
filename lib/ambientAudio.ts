@@ -44,7 +44,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'عصافير الفجر',
     description: 'Peaceful morning birdsong and awakening dawn aura',
     icon: 'Bird',
-    color: 'from-amber-500/20 to-emerald-500/10',
+    color: 'from-cobalt-soft to-saffron-soft',
     defaultVolume: 0.5,
   },
   {
@@ -53,7 +53,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'سكينة الليل',
     description: '432Hz deep harmonic meditative warmth for Tahajjud',
     icon: 'Moon',
-    color: 'from-[#073B3A]/25 to-[#DDB771]/15',
+    color: 'from-cobalt-deep/20 to-saffron/15',
     defaultVolume: 0.45,
   },
   {
@@ -62,7 +62,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'أنهار الجنة',
     description: 'Gentle babbling brook and pure cascading waters',
     icon: 'Waves',
-    color: 'from-teal-500/20 to-emerald-500/10',
+    color: 'from-cobalt-soft to-page',
     defaultVolume: 0.5,
   },
   {
@@ -80,7 +80,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'نسيم الصحراء',
     description: 'Calm, soothing breeze across the sand dunes',
     icon: 'Wind',
-    color: 'from-emerald-500/20 to-teal-500/10',
+    color: 'from-cobalt-soft to-cobalt/10',
     defaultVolume: 0.5,
   },
   {
@@ -89,7 +89,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'تركيز الحفظ',
     description: 'Smooth brown noise for deep Quran memorization',
     icon: 'Brain',
-    color: 'from-stone-500/20 to-emerald-500/10',
+    color: 'from-sunken to-cobalt-soft',
     defaultVolume: 0.4,
   },
 ];

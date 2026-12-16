@@ -2,10 +2,21 @@
 
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CheckOutlineIcon,
-  CloseOutlineIcon,
-  SearchOutlineIcon,
-} from '@/components/parchinkari/Icons';
+  AlertTriangle,
+  BookOpen,
+  Check,
+  Download,
+  HardDrive,
+  Layers,
+  Pause,
+  Play,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  Trash2,
+  WifiOff,
+  X,
+} from 'lucide-react';
 import surahsData from '@/data/surahs.json';
 import { DEFAULT_RECITERS, type QuranEdition } from '@/lib/quran';
 import {
@@ -44,44 +55,47 @@ function StateBadge({
   switch (state) {
     case 'downloaded':
       return (
-        <span className="pk-badge pk-badge--malachite whitespace-nowrap tabular-nums shrink-0">
-          <CheckOutlineIcon className="h-3 w-3" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-mint/40 bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-semibold text-mint-ink shrink-0">
+          <Check className="h-3 w-3 stroke-[2.75]" aria-hidden="true" />
           <span>Downloaded</span>
         </span>
       );
     case 'update_available':
       return (
-        <span className="pk-badge pk-badge--carnelian whitespace-nowrap tabular-nums shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-saffron/45 bg-saffron-soft px-2.5 py-0.5 text-[11px] font-semibold text-ink shrink-0">
+          <RefreshCw className="h-3 w-3" aria-hidden="true" />
           <span>Update available</span>
         </span>
       );
     case 'downloading':
       return (
-        <span className="pk-badge pk-badge--lapis whitespace-nowrap font-mono tabular-nums shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-cobalt/35 bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-mono font-semibold text-cobalt shrink-0">
           <span>Downloading {percent}%</span>
         </span>
       );
     case 'paused':
       return (
-        <span className="pk-badge pk-badge--carnelian whitespace-nowrap font-mono tabular-nums shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-saffron/45 bg-saffron-soft px-2.5 py-0.5 text-[11px] font-mono font-semibold text-ink shrink-0">
+          <Pause className="h-3 w-3" aria-hidden="true" />
           <span>Paused {percent}%</span>
         </span>
       );
     case 'queued':
       return (
-        <span className="pk-badge whitespace-nowrap tabular-nums shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] font-semibold text-ink-2 shrink-0">
           <span>Queued</span>
         </span>
       );
     case 'error':
       return (
-        <span className="pk-badge pk-badge--carnelian whitespace-nowrap tabular-nums shrink-0">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums rounded-full border border-garnet/35 bg-garnet-soft px-2.5 py-0.5 text-[11px] font-semibold text-garnet shrink-0">
+          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
           <span>Error</span>
         </span>
       );
     default:
       return (
-        <span className="pk-badge whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] font-medium text-ink-3 shrink-0">
           Not downloaded
         </span>
       );
@@ -274,25 +288,25 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
     <div
       data-testid={`offline-surah-row-${surahNumber}`}
       className={`min-h-[76px] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3 ${
-        isCurrent ? 'bg-lapis-wash/50' : ''
+        isCurrent ? 'bg-primary/5' : ''
       }`}
     >
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <span className="grid h-9 w-9 shrink-0 place-items-center border border-line bg-bg text-xs font-mono font-medium text-ink tabular-nums">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-ink tabular-nums">
           {surahNumber}
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center justify-between md:justify-start gap-2 min-w-0">
-            <span className="text-sm font-medium text-ink truncate">{surahEnglishName}</span>
+            <span className="text-sm font-bold text-ink truncate">{surahEnglishName}</span>
             <span
-              className="font-arabic text-base leading-snug text-lapis shrink-0 whitespace-nowrap"
+              className="font-arabic text-base leading-snug text-primary shrink-0 whitespace-nowrap"
               dir="rtl"
               lang="ar"
             >
               {surahName}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] text-ink-3 truncate tabular-nums">
+          <div className="flex items-center gap-1.5 text-[11px] text-ink/65 truncate tabular-nums">
             <span>{numberOfAyahs} Āyāt</span>
             <span>·</span>
             <span>{revelationType}</span>
@@ -315,15 +329,16 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 type="button"
                 onClick={() => onPauseJob(jobId)}
                 aria-label={`Pause download of ${surahEnglishName}`}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink hover:bg-surface transition-colors cursor-pointer shrink-0"
               >
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Pause</span>
               </button>
               <button
                 type="button"
                 onClick={() => onCancelJob(jobId)}
                 aria-label={`Cancel download of ${surahEnglishName}`}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
               >
                 Cancel
               </button>
@@ -336,15 +351,16 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 type="button"
                 onClick={() => onResumeJob(jobId)}
                 aria-label={`Resume download of ${surahEnglishName}`}
-                className="pk-btn pk-btn--primary min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
               >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
               </button>
               <button
                 type="button"
                 onClick={() => onCancelJob(jobId)}
                 aria-label={`Cancel download of ${surahEnglishName}`}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
               >
                 Cancel
               </button>
@@ -356,7 +372,7 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
               type="button"
               onClick={() => onCancelJob(jobId)}
               aria-label={`Cancel download of ${surahEnglishName}`}
-              className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
             >
               Cancel
             </button>
@@ -368,8 +384,9 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 <button
                   type="button"
                   onClick={() => onQueueSurah(surahNumber)}
-                  className="pk-btn min-h-[44px] whitespace-nowrap border-carnelian bg-carnelian-wash px-3 text-xs text-carnelian shrink-0"
+                  className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-[#DDB771]/50 bg-[#DDB771]/15 px-2.5 sm:px-3 text-xs font-bold text-amber-800 dark:text-[#DDB771] hover:opacity-90 transition-colors cursor-pointer shrink-0"
                 >
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Update</span>
                 </button>
               )}
@@ -377,8 +394,9 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 <button
                   type="button"
                   onClick={() => onSurahSelect(surahNumber)}
-                  className="pk-btn min-h-[44px] whitespace-nowrap border-lapis bg-lapis-wash px-3 text-xs text-lapis shrink-0"
+                  className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-primary/30 bg-primary/10 px-2.5 sm:px-3 text-xs font-bold text-primary hover:bg-primary/20 transition-colors cursor-pointer shrink-0"
                 >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Read</span>
                 </button>
               )}
@@ -387,9 +405,9 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 data-testid={`purge-surah-${surahNumber}`}
                 onClick={() => onRequestPurgeSurah(surahNumber, surahEnglishName)}
                 aria-label={`Purge offline package for ${surahEnglishName}`}
-                className="pk-btn min-h-[44px] px-3 text-xs text-carnelian shrink-0"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-canvas px-2.5 text-xs font-semibold text-ink/70 hover:border-[#FF3A20]/40 hover:text-[#FF3A20] transition-colors cursor-pointer shrink-0"
               >
-                <span>Delete</span>
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
             </>
           )}
@@ -400,8 +418,9 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
               data-testid={`download-surah-${surahNumber}`}
               onClick={() => onQueueSurah(surahNumber)}
               aria-label={`Download ${surahEnglishName} offline`}
-              className="pk-btn pk-btn--primary min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
             >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Download</span>
             </button>
           )}
@@ -450,23 +469,23 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
       className="min-h-[76px] px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col md:flex-row md:items-center justify-between gap-2 md:gap-3"
     >
       <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <span className="grid h-9 w-9 shrink-0 place-items-center border border-line bg-bg text-xs font-mono font-medium text-lapis tabular-nums">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-canvas text-xs font-mono font-bold text-primary tabular-nums">
           {juzNumber}
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex items-center justify-between md:justify-start gap-2 min-w-0">
-            <span className="text-sm font-medium text-ink truncate">
+            <span className="text-sm font-bold text-ink truncate">
               Juz {juzNumber} · {name}
             </span>
             <span
-              className="font-arabic text-base leading-snug text-lapis shrink-0 whitespace-nowrap"
+              className="font-arabic text-base leading-snug text-primary shrink-0 whitespace-nowrap"
               dir="rtl"
               lang="ar"
             >
               {arabicName}
             </span>
           </div>
-          <p className="font-mono text-[10px] text-ink-3 truncate tabular-nums">
+          <p className="text-[11px] text-ink/65 truncate tabular-nums">
             {rangeLabel} · {completedAyahs}/{totalAyahs} Āyāt cached · ~{formatBytes(estBytes)}
           </p>
         </div>
@@ -481,14 +500,15 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
               <button
                 type="button"
                 onClick={() => onPauseJob(jobId)}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-ink cursor-pointer shrink-0"
               >
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Pause</span>
               </button>
               <button
                 type="button"
                 onClick={() => onCancelJob(jobId)}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
               >
                 Cancel
               </button>
@@ -499,14 +519,15 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
               <button
                 type="button"
                 onClick={() => onResumeJob(jobId)}
-                className="pk-btn pk-btn--primary min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg cursor-pointer shrink-0"
               >
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
               </button>
               <button
                 type="button"
                 onClick={() => onCancelJob(jobId)}
-                className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-2.5 sm:px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
               >
                 Cancel
               </button>
@@ -516,7 +537,7 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
             <button
               type="button"
               onClick={() => onCancelJob(jobId)}
-              className="pk-btn min-h-[44px] whitespace-nowrap px-3 text-xs text-carnelian shrink-0"
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-border bg-canvas px-3 text-xs font-semibold text-[#FF3A20] cursor-pointer shrink-0"
             >
               Cancel
             </button>
@@ -530,8 +551,9 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
                 type="button"
                 data-testid={`download-juz-${juzNumber}`}
                 onClick={() => onQueueJuz(juzNumber)}
-                className="pk-btn pk-btn--primary min-h-[44px] whitespace-nowrap px-3 text-xs shrink-0"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg shadow-2xs hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
               >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{state === 'update_available' ? 'Update Juz' : 'Download Juz'}</span>
               </button>
             )}
@@ -832,8 +854,9 @@ export default function OfflineQuranManager({
       {network && !network.online && (
         <div
           role="alert"
-          className="border border-carnelian bg-carnelian-wash px-3.5 py-2.5 text-xs text-ink"
+          className="flex items-start gap-2.5 rounded-xl border border-[#DDB771]/50 bg-[#DDB771]/12 px-3.5 py-2.5 text-xs text-ink"
         >
+          <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-[#DDB771]" aria-hidden="true" />
           <span>
             <strong>Offline mode active.</strong> Downloaded Surahs and audio packs play from local device storage. New downloads pause automatically until connectivity returns.
           </span>
@@ -843,8 +866,9 @@ export default function OfflineQuranManager({
       {network && network.online && (network.isCellular || network.saveData) && (
         <div
           role="status"
-          className="border border-line-strong bg-bg-sunken px-3.5 py-2.5 text-xs text-ink"
+          className="flex items-start gap-2.5 rounded-xl border border-[#DDB771]/50 bg-[#DDB771]/12 px-3.5 py-2.5 text-xs text-ink"
         >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-[#DDB771]" aria-hidden="true" />
           <span>
             <strong>
               {network.saveData ? 'Data Saver is enabled' : 'Cellular / Slow Connection detected'}
@@ -858,28 +882,31 @@ export default function OfflineQuranManager({
       {/* Storage Quota & Persistence Summary Strip */}
       <section
         aria-label="Storage quota summary"
-        className="pk-frame min-h-[124px] space-y-3 bg-bg p-4"
+        className="min-h-[124px] rounded-2xl border border-border bg-canvas p-4 space-y-3"
       >
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1.5 min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <span className="font-mono text-xs font-medium text-ink tabular-nums" data-testid="storage-estimate-label">
+              <div className="flex items-center gap-2 min-w-0">
+                <HardDrive className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                <span className="text-xs font-bold text-ink tabular-nums" data-testid="storage-estimate-label">
                   {storage
                     ? `${formatBytes(storage.estimateUsageBytes)} used of ${formatBytes(storage.estimateQuotaBytes)} quota`
                     : 'Checking device storage…'}
                 </span>
               </div>
               {storage?.isPersisted ? (
-                <span className="pk-badge pk-badge--malachite min-h-[36px] shrink-0 whitespace-nowrap">
+                <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-cobalt-soft px-3 text-[11px] font-bold text-cobalt shrink-0 whitespace-nowrap">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Protected storage
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleRequestPersistence}
-                  className="pk-btn min-h-[44px] shrink-0 whitespace-nowrap px-3.5 text-xs"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 text-xs font-semibold text-ink/85 hover:border-primary/40 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition cursor-pointer shrink-0 whitespace-nowrap"
                 >
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   Protect from eviction
                 </button>
               )}
@@ -891,15 +918,15 @@ export default function OfflineQuranManager({
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(storage?.percentOfQuotaUsed ?? 0)}
-              className="h-1.5 w-full overflow-hidden border border-line bg-bg-sunken"
+              className="h-2 w-full rounded-full bg-border/60 overflow-hidden"
             >
               <div
-                className="h-full bg-lapis transition-[width] duration-300"
+                className="h-full rounded-full bg-primary transition-[width] duration-300"
                 style={{ width: `${Math.max(storage?.estimateUsageBytes ? 2 : 0, storage?.percentOfQuotaUsed ?? 0)}%` }}
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] text-ink-3 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink/70 tabular-nums">
               <span>
                 Offline Qur’an packs:{' '}
                 <strong className="text-ink tabular-nums" data-testid="offline-packs-bytes">
@@ -929,26 +956,27 @@ export default function OfflineQuranManager({
                 activeQueueJobs.length === 0)
             }
             data-testid="purge-all-btn"
-            className="pk-btn min-h-[44px] shrink-0 px-3.5 text-xs text-carnelian hover:border-carnelian disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-xs font-bold text-[#FF3A20] hover:border-[#FF3A20]/50 hover:bg-[#FF3A20]/10 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer shrink-0"
           >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>Purge All</span>
           </button>
         </div>
 
         {/* Controls Bar: Reciter + Presets + Download All */}
-        <div className="flex flex-col justify-between gap-2.5 border-t border-line pt-3 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-            <label htmlFor="offline-reciter-select" className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Reciter
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-t border-border/70 pt-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <label htmlFor="offline-reciter-select" className="text-xs font-semibold text-ink/80 shrink-0">
+              Reciter:
             </label>
             <select
               id="offline-reciter-select"
               value={selectedReciter}
               onChange={(e) => setSelectedReciter(e.target.value)}
-              className="pk-field__input min-h-[44px] w-full cursor-pointer text-xs font-medium sm:w-64"
+              className="min-h-11 w-full sm:w-64 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-ink outline-none focus:border-primary cursor-pointer"
             >
               {availableReciters.map((r) => (
-                <option className="bg-bg-raised text-ink" key={r.identifier} value={r.identifier}>
+                <option className="bg-surface text-ink" key={r.identifier} value={r.identifier}>
                   {r.englishName}
                 </option>
               ))}
@@ -959,8 +987,9 @@ export default function OfflineQuranManager({
             <button
               type="button"
               onClick={handleDownloadJumuahPack}
-              className="pk-btn min-h-[44px] border-lapis bg-lapis-wash px-3.5 text-xs text-lapis"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer"
             >
+              <Layers className="h-4 w-4" aria-hidden="true" />
               <span>Jumu‘ah Pack (~12 MB)</span>
             </button>
 
@@ -981,16 +1010,18 @@ export default function OfflineQuranManager({
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.pauseJob(activeAllJob.id)}
-                        className="pk-btn min-h-[44px] whitespace-nowrap border-lapis bg-lapis-wash px-3.5 font-mono text-xs text-lapis tabular-nums"
+                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl border border-primary/40 bg-primary/10 px-3.5 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer"
                       >
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Pause Full Qur’an ({activeAllJob.percent}%)</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.resumeJob(activeAllJob.id)}
-                        className="pk-btn pk-btn--primary min-h-[44px] whitespace-nowrap px-3.5 font-mono text-xs tabular-nums"
+                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg hover:bg-primary-hover transition cursor-pointer"
                       >
+                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Resume Full Qur’an ({activeAllJob.percent}%)</span>
                       </button>
                     )}
@@ -998,7 +1029,7 @@ export default function OfflineQuranManager({
                       type="button"
                       onClick={() => offlineDownloadManager.cancelJob(activeAllJob.id)}
                       aria-label="Cancel full Qur'an download"
-                      className="pk-btn min-h-[44px] px-3 text-xs text-carnelian"
+                      className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-[#FF3A20] hover:bg-[#FF3A20]/10 transition cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -1010,8 +1041,9 @@ export default function OfflineQuranManager({
                   type="button"
                   onClick={() => setConfirmDownloadAll(true)}
                   data-testid="download-all-trigger"
-                  className="pk-btn pk-btn--primary min-h-[44px] px-3.5 text-xs"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-fg shadow-xs hover:bg-primary-hover transition cursor-pointer"
                 >
+                  <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Download All ({formatBytes(estimatedFullQuranBytes, 0)})</span>
                 </button>
               );
@@ -1025,34 +1057,37 @@ export default function OfflineQuranManager({
         <div
           role="region"
           aria-label="Confirm full Qur'an download"
-          className="space-y-3 border border-lapis bg-lapis-wash p-4"
+          className="rounded-2xl border border-primary/40 bg-primary/8 p-4 space-y-3"
         >
-          <div className="space-y-1">
-            <h3 className="text-sm font-medium text-ink">
-              Download All 114 Surahs (~{formatBytes(estimatedFullQuranBytes)})
-            </h3>
-            <p className="text-xs leading-relaxed text-ink-2">
-              This queues all 6,236 Āyāt (Uthmani text, translation, transliteration, word-by-word meanings, and studio audio for{' '}
-              <strong>{availableReciters.find((r) => r.identifier === selectedReciter)?.englishName}</strong>). You can pause or resume anytime.
-            </p>
-            {insufficientSpaceForAll && (
-              <p className="text-xs font-medium text-carnelian">
-                Warning: Reported free space ({formatBytes(storage?.freeBytes ?? 0)}) may be less than the full package size.
+          <div className="flex items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-ink">
+                Download All 114 Surahs (~{formatBytes(estimatedFullQuranBytes)})
+              </h3>
+              <p className="text-xs text-ink/75 leading-relaxed">
+                This queues all 6,236 Āyāt (Uthmani text, translation, transliteration, word-by-word meanings, and studio audio for{' '}
+                <strong>{availableReciters.find((r) => r.identifier === selectedReciter)?.englishName}</strong>). You can pause or resume anytime.
               </p>
-            )}
+              {insufficientSpaceForAll && (
+                <p className="text-xs font-bold text-[#FF3A20]">
+                  Warning: Reported free space ({formatBytes(storage?.freeBytes ?? 0)}) may be less than the full package size.
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleConfirmDownloadAll}
-              className="pk-btn pk-btn--primary min-h-[44px] px-4 text-xs"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-primary-fg hover:bg-primary-hover transition cursor-pointer"
             >
+              <Check className="h-4 w-4" aria-hidden="true" />
               <span>Confirm &amp; Start Queue</span>
             </button>
             <button
               type="button"
               onClick={() => setConfirmDownloadAll(false)}
-              className="pk-btn min-h-[44px] px-4 text-xs"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-canvas transition cursor-pointer"
             >
               Cancel
             </button>
@@ -1065,17 +1100,17 @@ export default function OfflineQuranManager({
         <div
           role="alertdialog"
           aria-labelledby="confirm-purge-heading"
-          className="space-y-3 border border-carnelian bg-carnelian-wash p-4"
+          className="rounded-2xl border border-[#FF3A20]/40 bg-[#FF3A20]/10 p-4 space-y-3"
         >
           <div className="space-y-1">
-            <h3 id="confirm-purge-heading" className="text-sm font-medium text-carnelian">
+            <h3 id="confirm-purge-heading" className="text-sm font-bold text-[#FF3A20]">
               {confirmPurgeTarget.type === 'all'
                 ? 'Purge ALL Offline Qur’an Text & Audio?'
                 : confirmPurgeTarget.type === 'reciter'
                   ? `Purge all cached audio for ${confirmPurgeTarget.reciterName}?`
                   : `Remove offline text & audio for ${confirmPurgeTarget.surahName}?`}
             </h3>
-            <p className="text-xs text-ink-2">
+            <p className="text-xs text-ink/80">
               Cached audio blobs and offline metadata will be removed immediately to free storage. You can re-download anytime.
             </p>
           </div>
@@ -1084,14 +1119,15 @@ export default function OfflineQuranManager({
               type="button"
               data-testid="confirm-purge-btn"
               onClick={executeConfirmedPurge}
-              className="min-h-[44px] border border-carnelian bg-carnelian px-4 text-xs font-medium text-on-accent"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[#FF3A20] px-4 text-xs font-bold text-white hover:opacity-90 transition cursor-pointer"
             >
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>Confirm Purge</span>
             </button>
             <button
               type="button"
               onClick={() => setConfirmPurgeTarget(null)}
-              className="pk-btn min-h-[44px] px-4 text-xs"
+              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink hover:bg-canvas transition cursor-pointer"
             >
               Keep Files
             </button>
@@ -1103,7 +1139,7 @@ export default function OfflineQuranManager({
       <div
         role="tablist"
         aria-label="Offline Qur'an Views"
-        className="grid grid-cols-3 border border-line bg-bg"
+        className="grid grid-cols-3 gap-1.5 rounded-2xl border border-border bg-canvas p-1"
       >
         {(
           [
@@ -1111,7 +1147,7 @@ export default function OfflineQuranManager({
             { id: 'juz', label: 'Juz (30)' },
             { id: 'storage', label: 'Storage Inspector' },
           ] as const
-        ).map((tab, idx) => {
+        ).map((tab) => {
           const active = subTab === tab.id;
           return (
             <button
@@ -1120,12 +1156,10 @@ export default function OfflineQuranManager({
               aria-selected={active}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`min-h-[44px] px-3 text-xs font-medium transition-colors ${
-                idx < 2 ? 'border-r border-line' : ''
-              } ${
+              className={`min-h-11 rounded-xl px-3 text-xs font-bold transition cursor-pointer ${
                 active
-                  ? 'bg-carnelian-wash text-carnelian'
-                  : 'text-ink-3 hover:text-ink'
+                  ? 'bg-surface text-primary shadow-2xs border border-border/60'
+                  : 'text-ink/70 hover:text-ink'
               }`}
             >
               {tab.label}
@@ -1137,8 +1171,8 @@ export default function OfflineQuranManager({
       {/* Tab 1: Surahs List */}
       {subTab === 'surahs' && (
         <div className="space-y-3">
-          <div className="relative flex items-center">
-            <SearchOutlineIcon className="pointer-events-none absolute left-3.5 h-4 w-4 text-ink-3" aria-hidden="true" />
+          <div className="flex min-h-12 items-center gap-2 rounded-xl border border-border bg-canvas px-3 py-0.5">
+            <Search className="h-4 w-4 text-ink/50 shrink-0" aria-hidden="true" />
             <label htmlFor="offline-surah-search" className="sr-only">
               Filter Surahs by name or number
             </label>
@@ -1148,13 +1182,13 @@ export default function OfflineQuranManager({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search Surah by name or number (e.g. Kawthar, 108, Kahf)…"
-              className="pk-field__input min-h-[44px] w-full pl-10 pr-16 text-xs"
+              className="min-h-10 w-full bg-transparent text-xs text-ink placeholder:text-ink/45 outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 inline-flex min-h-[36px] items-center px-2 text-xs text-ink-3 hover:text-ink"
+                className="inline-flex min-h-10 items-center px-2 text-xs font-medium text-ink/60 hover:text-ink focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
               >
                 Clear
               </button>
@@ -1162,8 +1196,9 @@ export default function OfflineQuranManager({
           </div>
 
           <div
-            className={`divide-y divide-line overflow-y-auto overscroll-contain border border-line bg-bg-raised ${
-              mode === 'modal' ? 'max-h-[44svh] sm:max-h-[48vh]' : 'max-h-[34rem]'
+            style={{ overflowAnchor: 'none' }}
+            className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface overscroll-contain overflow-y-auto ${
+              mode === 'modal' ? 'h-[44svh] sm:h-[48vh]' : 'h-[34rem]'
             }`}
           >
             {filteredSurahs.map((surah) => {
@@ -1206,7 +1241,7 @@ export default function OfflineQuranManager({
       {/* Tab 2: Juz View (1-30) */}
       {subTab === 'juz' && (
         <div
-          className={`divide-y divide-line overflow-y-auto overscroll-contain border border-line bg-bg-raised ${
+          className={`divide-y divide-border/60 rounded-2xl border border-border bg-surface overscroll-contain overflow-y-auto ${
             mode === 'modal' ? 'max-h-[44svh] sm:max-h-[48vh]' : 'max-h-[36rem]'
           }`}
         >
@@ -1247,44 +1282,44 @@ export default function OfflineQuranManager({
       {/* Tab 3: Storage Inspector (Per-Reciter + Per-Surah Breakdown) */}
       {subTab === 'storage' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-3 tabular-nums sm:grid-cols-3">
-            <div className="border border-line bg-bg-raised p-3.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+            <div className="rounded-2xl border border-border bg-surface p-3.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Text &amp; WBW Metadata (IndexedDB)
               </span>
-              <p className="mt-1 font-display text-xl font-medium text-ink">
+              <p className="mt-1 text-lg font-extrabold text-ink">
                 {formatBytes(storage?.textBytes ?? 0)}
               </p>
-              <span className="font-mono text-[10px] text-ink-3">
+              <span className="text-[11px] text-ink/65">
                 {storage?.textPacksCount ?? 0} of 114 Surahs
               </span>
             </div>
-            <div className="border border-line bg-bg-raised p-3.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <div className="rounded-2xl border border-border bg-surface p-3.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Audio Packs (CacheStorage)
               </span>
-              <p className="mt-1 font-display text-xl font-medium text-ink">
+              <p className="mt-1 text-lg font-extrabold text-ink">
                 {formatBytes(storage?.audioBytes ?? 0)}
               </p>
-              <span className="font-mono text-[10px] text-ink-3">
+              <span className="text-[11px] text-ink/65">
                 {storage?.byReciter.length ?? 0} reciters cached
               </span>
             </div>
-            <div className="border border-line bg-bg-raised p-3.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <div className="rounded-2xl border border-border bg-surface p-3.5">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-ink/60">
                 Browser Quota Estimate
               </span>
-              <p className="mt-1 font-display text-xl font-medium text-lapis">
+              <p className="mt-1 text-lg font-extrabold text-primary">
                 {formatBytes(storage?.estimateUsageBytes ?? 0)}
               </p>
-              <span className="font-mono text-[10px] text-ink-3">
+              <span className="text-[11px] text-ink/65">
                 of {formatBytes(storage?.estimateQuotaBytes ?? 0)} ({storage?.percentOfQuotaUsed ?? 0}%)
               </span>
             </div>
           </div>
 
           {!storage || storage.byReciter.length === 0 ? (
-            <div className="border border-dashed border-line-strong bg-bg p-6 text-center text-xs text-ink-3">
+            <div className="rounded-2xl border border-dashed border-border bg-canvas/50 p-6 text-center text-xs text-ink/70">
               No offline Qur’an audio packs downloaded yet. Select a Surah or Juz to download for offline listening.
             </div>
           ) : (
@@ -1292,19 +1327,19 @@ export default function OfflineQuranManager({
               {storage.byReciter.map((bucket) => (
                 <section
                   key={bucket.reciterId}
-                  className="space-y-3 border border-line bg-bg-raised p-4"
+                  className="rounded-2xl border border-border bg-surface p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-medium text-ink">{bucket.reciterName}</h3>
+                        <h3 className="text-sm font-bold text-ink">{bucket.reciterName}</h3>
                         {bucket.unavailableUpstream && (
-                          <span className="pk-badge pk-badge--carnelian">
+                          <span className="rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-[#DDB771]">
                             Archived locally (unavailable upstream)
                           </span>
                         )}
                       </div>
-                      <p className="font-mono text-[10px] text-ink-3">
+                      <p className="text-[11px] text-ink/65">
                         {bucket.completeSurahCount} complete Surahs ({bucket.audioAyahCount} Āyāt) ·{' '}
                         <strong className="text-ink">{formatBytes(bucket.bytesUsed)}</strong>
                       </p>
@@ -1319,23 +1354,24 @@ export default function OfflineQuranManager({
                           reciterName: bucket.reciterName,
                         })
                       }
-                      className="pk-btn min-h-[44px] px-3 text-xs text-carnelian hover:border-carnelian"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 text-xs font-bold text-[#FF3A20] hover:border-[#FF3A20]/50 hover:bg-[#FF3A20]/10 transition cursor-pointer"
                     >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Purge Reciter</span>
                     </button>
                   </div>
 
-                  <div className="max-h-60 divide-y divide-line overflow-y-auto overscroll-contain border border-line bg-bg">
+                  <div className="divide-y divide-border/50 rounded-xl border border-border/70 bg-canvas/60 max-h-60 overflow-y-auto overscroll-contain">
                     {bucket.surahs.map((s) => (
                       <div
                         key={`${bucket.reciterId}-${s.surahNumber}`}
                         className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
                       >
                         <div className="min-w-0">
-                          <span className="font-medium text-ink">
+                          <span className="font-bold text-ink">
                             {s.surahNumber}. {s.surahEnglishName}
                           </span>
-                          <span className="ml-2 font-mono text-[10px] text-ink-3">
+                          <span className="ml-2 text-[11px] text-ink/65">
                             ({s.completedAyahs}/{s.totalAyahs} Āyāt · {formatBytes(s.bytesUsed)})
                           </span>
                         </div>
@@ -1350,9 +1386,9 @@ export default function OfflineQuranManager({
                             })
                           }
                           aria-label={`Delete ${s.surahEnglishName} for ${bucket.reciterName}`}
-                          className="inline-flex min-h-[40px] px-2.5 items-center justify-center text-xs text-carnelian hover:underline"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink/60 hover:text-[#FF3A20] hover:bg-[#FF3A20]/10 focus-visible:outline-2 focus-visible:outline-primary transition cursor-pointer"
                         >
-                          Remove
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))}
@@ -1366,15 +1402,15 @@ export default function OfflineQuranManager({
 
       {/* Active Queue Strip (docked below main list so async completion never shifts primary controls) */}
       {activeQueueJobs.length > 0 && (
-        <section aria-label="Active download queue" className="space-y-2.5 border border-lapis bg-bg-raised p-3.5">
+        <section aria-label="Active download queue" className="rounded-2xl border border-primary/30 bg-surface p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
               Download Queue ({activeQueueJobs.length})
             </span>
             <button
               type="button"
               onClick={() => offlineDownloadManager.pauseAll()}
-              className="inline-flex min-h-[36px] items-center px-2 text-xs text-ink-3 underline underline-offset-2 hover:text-ink"
+              className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-semibold text-ink/75 hover:text-ink underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
             >
               Pause All
             </button>
@@ -1384,35 +1420,36 @@ export default function OfflineQuranManager({
             {activeQueueJobs.map((job) => (
               <div
                 key={job.id}
-                className="flex flex-col justify-between gap-2.5 border border-line bg-bg p-3 sm:flex-row sm:items-center"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-border bg-canvas p-3"
               >
-                <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="truncate text-xs font-medium text-ink">{job.label}</span>
-                    <span className="text-[11px] text-ink-3">({job.reciterName})</span>
-                    <span className="font-mono text-[11px] text-lapis tabular-nums">
+                    <span className="text-xs font-bold text-ink truncate">{job.label}</span>
+                    <span className="text-[11px] text-ink/60">({job.reciterName})</span>
+                    <span className="font-mono text-[11px] font-bold text-primary tabular-nums">
                       {job.percent}% ({job.completedAyahs}/{job.totalAyahs})
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden border border-line bg-bg-sunken">
+                  <div className="h-1.5 w-full rounded-full bg-border/60 overflow-hidden">
                     <div
-                      className="h-full bg-lapis transition-[width] duration-200"
+                      className="h-full rounded-full bg-primary transition-[width] duration-200"
                       style={{ width: `${job.percent}%` }}
                     />
                   </div>
                   {job.error && (
-                    <p className="text-[11px] text-carnelian">{job.error}</p>
+                    <p className="text-[11px] font-medium text-[#FF3A20]">{job.error}</p>
                   )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {job.status === 'downloading' || job.status === 'queued' ? (
                     <button
                       type="button"
                       onClick={() => offlineDownloadManager.pauseJob(job.id)}
                       aria-label={`Pause ${job.label}`}
-                      className="pk-btn min-h-[44px] px-3 text-xs"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-ink hover:bg-canvas cursor-pointer"
                     >
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Pause</span>
                     </button>
                   ) : (
@@ -1420,8 +1457,9 @@ export default function OfflineQuranManager({
                       type="button"
                       onClick={() => offlineDownloadManager.resumeJob(job.id)}
                       aria-label={`Resume ${job.label}`}
-                      className="pk-btn pk-btn--primary min-h-[44px] px-3 text-xs"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-primary px-3 text-xs font-bold text-primary-fg hover:bg-primary-hover cursor-pointer"
                     >
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Resume</span>
                     </button>
                   )}
@@ -1429,9 +1467,9 @@ export default function OfflineQuranManager({
                     type="button"
                     onClick={() => offlineDownloadManager.cancelJob(job.id)}
                     aria-label={`Cancel ${job.label}`}
-                    className="grid h-11 w-11 place-items-center border border-line text-ink-3 hover:border-carnelian hover:text-carnelian"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold text-ink/75 hover:text-[#FF3A20] cursor-pointer"
                   >
-                    <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+                    <X className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -1440,16 +1478,16 @@ export default function OfflineQuranManager({
         </section>
       )}
 
-      {/* Status Feedback Banner */}
+      {/* Status Feedback Banner (docked below list so async status changes never cause layout shift) */}
       {statusBanner && (
         <div
           role="status"
-          className={`flex items-center justify-between gap-2 border px-3.5 py-2.5 text-xs ${
+          className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             statusBanner.tone === 'error'
-              ? 'border-carnelian bg-carnelian-wash text-carnelian'
+              ? 'border-garnet/40 bg-garnet-soft text-garnet'
               : statusBanner.tone === 'success'
-                ? 'border-malachite bg-malachite-wash text-ink'
-                : 'border-line bg-bg-raised text-ink'
+                ? 'border-cobalt/40 bg-cobalt-soft text-cobalt'
+                : 'border-hairline bg-page text-ink'
           }`}
         >
           <span>{statusBanner.text}</span>
@@ -1457,9 +1495,9 @@ export default function OfflineQuranManager({
             type="button"
             onClick={() => setStatusBanner(null)}
             aria-label="Dismiss status message"
-            className="grid h-11 w-11 shrink-0 place-items-center text-ink-3 hover:text-ink"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-primary cursor-pointer"
           >
-            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}

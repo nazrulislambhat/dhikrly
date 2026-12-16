@@ -2,8 +2,31 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { CloseOutlineIcon, SearchOutlineIcon } from '@/components/parchinkari/Icons';
+import {
+  BookOpen,
+  CalendarCheck,
+  CircleDot,
+  Clock3,
+  Coffee,
+  Compass,
+  Crown,
+  Headphones,
+  HeartHandshake,
+  Landmark,
+  Layers,
+  LineChart,
+  MoonStar,
+  Scale,
+  Search,
+  ShieldCheck,
+  Heart,
+  UserRound,
+  X,
+  ArrowRight,
+  Command,
+  Smartphone,
+  Download,
+} from 'lucide-react';
 
 interface CommandItem {
   id: string;
@@ -11,6 +34,7 @@ interface CommandItem {
   subtitle: string;
   category: 'Pillars' | 'Companions' | 'Heart' | 'Seasons' | 'Account';
   href: string;
+  Icon: React.ComponentType<{ className?: string }>;
   keywords?: string[];
 }
 
@@ -21,7 +45,8 @@ const COMMAND_ITEMS: CommandItem[] = [
     title: 'Daily Adhkār & Du‘ās',
     subtitle: 'Morning, evening and post-prayer remembrances',
     category: 'Pillars',
-    href: '/adhkar',
+    href: '/',
+    Icon: Heart,
     keywords: ['morning', 'evening', 'azkar', 'fortress', 'hisn', 'dua', 'supplication'],
   },
   {
@@ -30,6 +55,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Accurate times, azan alerts, sunnah & local masjids',
     category: 'Pillars',
     href: '/salah',
+    Icon: Clock3,
     keywords: ['namaz', 'prayer', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'azan', 'iqamah'],
   },
   {
@@ -38,14 +64,16 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Read, listen with reciters, word-by-word and khatmah tracker',
     category: 'Pillars',
     href: '/quran',
+    Icon: BookOpen,
     keywords: ['surah', 'ayah', 'recitation', 'mushaf', 'khatam', 'fatiha', 'kahf', 'yasin'],
   },
   {
     id: 'tasbeeh',
     title: 'Digital Tasbīḥ Counter',
-    subtitle: 'Tasbīḥ counter, Subḥān Allāh, Alḥamdulillāh, post-ṣalāh',
+    subtitle: 'Tactile counter, subhanallah, alhamdulillah, 100 post-salah',
     category: 'Pillars',
     href: '/tasbeeh',
+    Icon: CircleDot,
     keywords: ['subhah', 'misbaha', 'dhikr', 'counter', 'subhanallah', 'salawat', 'astaghfirullah'],
   },
 
@@ -56,22 +84,25 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Accurate Ka’bah direction from anywhere in the world',
     category: 'Companions',
     href: '/qibla',
+    Icon: Compass,
     keywords: ['direction', 'makkah', 'mecca', 'kaaba', 'compass'],
   },
   {
     id: 'masjids',
     title: 'Masjid Finder',
-    subtitle: 'Find nearby mosques & prayer congregations',
+    subtitle: 'Find verified nearby mosques & prayer congregations',
     category: 'Companions',
     href: '/masjids',
+    Icon: Landmark,
     keywords: ['mosque', 'masjid', 'jamaat', 'nearby', 'maps'],
   },
   {
     id: 'halal',
     title: 'Halal Food & E-Number Scanner',
-    subtitle: 'Barcode lookup & additive permissibility',
+    subtitle: 'Instant barcode lookup & additive permissibility',
     category: 'Companions',
     href: '/halal',
+    Icon: ShieldCheck,
     keywords: ['food', 'scanner', 'barcode', 'e-numbers', 'ingredients', 'haram'],
   },
   {
@@ -80,6 +111,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Calculate & systematically repay missed prayers',
     category: 'Companions',
     href: '/qada',
+    Icon: CalendarCheck,
     keywords: ['missed', 'repay', 'qadaa', 'salah history'],
   },
 
@@ -90,6 +122,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Arabic calligraphy, audio pronunciation & memorization tracker',
     category: 'Heart',
     href: '/names',
+    Icon: Compass,
     keywords: ['asma', 'husna', 'attributes', 'god', 'names', 'audio'],
   },
   {
@@ -98,14 +131,16 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Du‘ās for anxiety, grief, gratitude, travel, illness & exams',
     category: 'Heart',
     href: '/tadabbur',
+    Icon: BookOpen,
     keywords: ['emotions', 'anxiety', 'sadness', 'depression', 'stress', 'healing', 'ruqyah'],
   },
   {
     id: 'sunnah',
     title: 'Daily Prophetic Sunnah',
-    subtitle: 'Daily traditions of Prophet Muhammad ﷺ',
+    subtitle: 'Revive daily traditions of Prophet Muhammad ﷺ',
     category: 'Heart',
     href: '/sunnah',
+    Icon: HeartHandshake,
     keywords: ['hadith', 'prophet', 'lifestyle', 'habits', 'sunan'],
   },
   {
@@ -114,6 +149,7 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Recommended books across the 4 Madhhabs & where to buy',
     category: 'Heart',
     href: '/books',
+    Icon: BookOpen,
     keywords: ['books', 'fiqh', 'hanafi', 'shafii', 'maliki', 'hanbali', 'madhhab', 'jurisprudence', 'library', 'buy'],
   },
 
@@ -121,49 +157,55 @@ const COMMAND_ITEMS: CommandItem[] = [
   {
     id: 'ramadan',
     title: 'Ramaḍān Hub & Fasting Tracker',
-    subtitle: 'Suhoor/Iftar times, Tarāwīḥ & Khatmah progress',
+    subtitle: 'Suhoor/Iftar countdowns, Tarawih & Khatmah progress',
     category: 'Seasons',
     href: '/ramadan',
+    Icon: MoonStar,
     keywords: ['fasting', 'sawm', 'iftar', 'suhoor', 'tarawih', 'laylatul qadr'],
   },
   {
     id: 'zakat',
     title: 'Zakāt & Nisāb Calculator',
-    subtitle: 'Gold & silver rates with multi-asset wealth assessment',
+    subtitle: 'Real-time gold & silver rates with multi-asset wealth assessment',
     category: 'Seasons',
     href: '/zakat',
+    Icon: Scale,
     keywords: ['charity', 'nisab', 'gold', 'silver', 'wealth', 'tax', 'sadaqah'],
   },
   {
     id: 'umrah',
     title: 'Ḥajj & ‘Umrah Companion',
-    subtitle: 'Ṭawāf & Sa‘ī round counters with Talbiyah player',
+    subtitle: 'Live Ṭawāf & Sa‘ī round counters with authentic Talbiyah player',
     category: 'Seasons',
     href: '/umrah',
+    Icon: Compass,
     keywords: ['pilgrimage', 'tawaf', 'sai', 'safaa', 'marwah', 'talbiyah', 'ihram'],
   },
   {
     id: 'ambient',
     title: 'Ambient Focus & Dhikr Breath',
-    subtitle: 'Calm rain, Makkah ambience & mindful dhikr pacing',
+    subtitle: 'Sacred rain, Makkah ambience & mindful dhikr pacing',
     category: 'Heart',
     href: '/ambient',
+    Icon: Headphones,
     keywords: ['sounds', 'meditation', 'breathing', 'relax', 'audio', 'soundscape'],
   },
   {
     id: 'insights',
     title: 'Spiritual Insights & Consistency',
-    subtitle: 'Long-term prayer trends & practice records',
+    subtitle: 'Long-term prayer trends, streak heatmaps & spiritual balance',
     category: 'Account',
     href: '/insights',
+    Icon: LineChart,
     keywords: ['stats', 'analytics', 'charts', 'consistency', 'habits'],
   },
   {
     id: 'pro',
     title: 'Support Dhikrly & Community Waqf',
-    subtitle: 'Community-supported to keep every feature free',
+    subtitle: 'We work on donations to keep every feature 100% free forever',
     category: 'Account',
     href: '/pro',
+    Icon: HeartHandshake,
     keywords: ['support', 'donation', 'waqf', 'khidmah', 'coffee', 'contribute'],
   },
   {
@@ -172,26 +214,27 @@ const COMMAND_ITEMS: CommandItem[] = [
     subtitle: 'Calculation methods, notification sounds & account management',
     category: 'Account',
     href: '/settings',
+    Icon: UserRound,
     keywords: ['profile', 'login', 'sync', 'notifications', 'athan', 'method'],
   },
   {
     id: 'download',
     title: 'Download App & Install PWA',
-    subtitle: 'Instant PWA and offline device install',
+    subtitle: 'iOS, Android & macOS coming soon · Instant PWA live now',
     category: 'Account',
     href: '/download',
+    Icon: Smartphone,
     keywords: ['download', 'install', 'ios', 'android', 'mac', 'macos', 'pwa', 'iphone', 'playstore', 'appstore'],
   },
 ];
 
 interface CommandPaletteModalProps {
-  dark: boolean;
+  dark?: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function CommandPaletteModal({
-  dark,
   isOpen,
   onClose,
 }: CommandPaletteModalProps) {
@@ -203,12 +246,9 @@ export default function CommandPaletteModal({
   // Focus input when opened
   useEffect(() => {
     if (isOpen) {
-      const timer = setTimeout(() => {
-        setQuery('');
-        setSelectedIndex(0);
-        inputRef.current?.focus();
-      }, 20);
-      return () => clearTimeout(timer);
+      setQuery('');
+      setSelectedIndex(0);
+      setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
 
@@ -255,21 +295,20 @@ export default function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-14 sm:pt-20 bg-[rgba(29,28,26,0.56)]"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--cobalt-deep)]/40"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Quick Launcher"
+      aria-label="Quick Command Search"
     >
       <div
-        className="pk-frame pk-frame--raised relative w-full max-w-2xl p-0 text-ink"
-        style={{ boxShadow: 'var(--shadow-overlay)' }}
+        className="relative w-full max-w-2xl overflow-hidden rounded-[22px] border border-line bg-bg-tile text-ink"
+        style={{ boxShadow: 'var(--shadow-dialog)' }}
         onClick={(e) => e.stopPropagation()}
-        data-theme={dark ? 'onyx' : 'marble'}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 border-b border-vein px-[var(--space-6)] py-[var(--space-4)]">
-          <SearchOutlineIcon className="text-frame shrink-0" />
+        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+          <Search className="h-5 w-5 text-cobalt shrink-0" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
@@ -278,39 +317,35 @@ export default function CommandPaletteModal({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Find a screen, prayer, surah, or tool"
-            className="w-full min-h-[var(--tap-min)] bg-transparent text-[16px] text-ink outline-none placeholder:text-ink-subtle"
-            aria-label="Search Dhikrly launcher"
+            placeholder="Search Dhikrly tools, surahs, prayers, or adhkār..."
+            className="w-full bg-transparent text-[15px] font-normal text-ink px-2 outline-none placeholder:text-ink-subtle rounded-full"
+            aria-label="Search Dhikrly command palette"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-ink-subtle hover:text-ink cursor-pointer"
+              className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-ink-subtle hover:text-ink border-0 bg-transparent cursor-pointer"
             >
-              <CloseOutlineIcon />
+              <X className="h-4 w-4" strokeWidth={2} />
             </button>
           )}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close launcher"
-            className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-frame hover:text-lapis cursor-pointer"
-          >
-            <CloseOutlineIcon />
-          </button>
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-bg-sunken px-2.5 py-1 text-[12px] font-medium text-ink-subtle ">
+            ESC
+          </span>
         </div>
 
         {/* Results List */}
-        <div className="max-h-[58vh] overflow-y-auto px-[var(--space-6)]">
+        <div className="max-h-[60vh] overflow-y-auto px-4 py-2">
           {filteredItems.length === 0 ? (
-            <div className="py-[var(--space-10)] text-center">
-              <p className="pk-display text-[24px] font-bold text-ink m-0">
-                Nothing found
+            <div className="py-12 text-center">
+              <Search className="mx-auto h-7 w-7 text-ink-subtle" strokeWidth={2} />
+              <p className="mt-2 font-display text-[20px] font-semibold text-ink">
+                No matching tools found
               </p>
-              <p className="mt-2 text-[14px] text-ink-subtle">
-                Try “Morning adhkār”, “Qur’an”, “Ṣalāh”, or “Qibla”.
+              <p className="mt-1 text-[14px] text-ink-subtle">
+                Try searching for &quot;Morning adhkar&quot;, &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;
               </p>
             </div>
           ) : (
@@ -325,34 +360,42 @@ export default function CommandPaletteModal({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`pk-row w-full text-left cursor-pointer px-2 ${
+                  className={`flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left cursor-pointer border-0 transition-colors ${
                     isSelected
-                      ? 'bg-lapis-tint text-lapis font-bold'
-                      : 'text-ink hover:bg-bg-panel'
+                      ? 'bg-cobalt-soft text-ink'
+                      : 'bg-transparent text-ink hover:bg-bg-sunken'
                   }`}
                 >
-                  <InlayFlower tone={idx % 2 === 0 ? 'lapis' : 'carnelian'} />
+                  <span
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] ${
+                      isSelected
+                        ? 'bg-cobalt text-on-cobalt'
+                        : 'bg-bg-sunken text-cobalt'
+                    }`}
+                  >
+                    <item.Icon className="h-5 w-5" />
+                  </span>
 
                   <div className="min-w-0 flex-1">
-                    <div className="text-[16px] leading-[1.4] truncate">
-                      {item.title}
+                    <div className="flex items-center gap-2">
+                      <span className="text-[15px] font-medium text-ink truncate">
+                        {item.title}
+                      </span>
+                      <span className="rounded-pill bg-bg-sunken px-2.5 py-0.5 text-[11px] font-medium text-ink-subtle">
+                        {item.category}
+                      </span>
                     </div>
-                    <p
-                      className={`text-[13px] truncate mt-0.5 m-0 ${
-                        isSelected ? 'text-lapis font-normal' : 'text-ink-subtle'
-                      }`}
-                    >
+                    <p className="text-[13px] text-ink-subtle truncate mt-0.5 m-0">
                       {item.subtitle}
                     </p>
                   </div>
 
-                  <span
-                    className={`pk-row__meta shrink-0 ${
-                      isSelected ? '!text-lapis' : ''
+                  <ArrowRight
+                    className={`h-4 w-4 shrink-0 ${
+                      isSelected ? 'text-cobalt' : 'opacity-0'
                     }`}
-                  >
-                    {item.category}
-                  </span>
+                    strokeWidth={2}
+                  />
                 </button>
               );
             })
@@ -360,9 +403,15 @@ export default function CommandPaletteModal({
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-vein px-[var(--space-6)] py-[var(--space-3)] text-[13px] text-ink-subtle">
-          <span>Arrows to move, Enter to open, Esc to close</span>
-          <span>Launcher</span>
+        <div className="flex items-center justify-between border-t border-line bg-bg-sunken px-5 py-3 text-[12px] text-ink-subtle">
+          <div className="flex items-center gap-2">
+            <span>Navigate with</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↑</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↓</span>
+            <span>and</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-2 py-0.5 text-[11px]">↵ Enter</span>
+          </div>
+          <span>Search Dhikrly</span>
         </div>
       </div>
     </div>

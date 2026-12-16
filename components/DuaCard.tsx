@@ -1,11 +1,18 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import {
+  Volume2,
+  VolumeX,
+  Copy,
+  ChevronDown,
+  ChevronUp,
+  Maximize2,
+} from 'lucide-react';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { CheckOutlineIcon } from '@/components/parchinkari/Icons';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface DuaCardProps {
   dua: Dua;
@@ -23,7 +30,6 @@ export default function DuaCard({
   onToggle,
   onDelete,
   onOpenFocus,
-  dark,
   soundEnabled = true,
 }: DuaCardProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -37,13 +43,8 @@ export default function DuaCard({
       : typeof dua.count === 'number'
         ? dua.count
         : 1;
-  const [tapCount, setTapCount] = useState<number>(checked ? targetCount : 0);
-
-  useEffect(() => {
-    queueMicrotask(() => {
-      setTapCount(checked ? targetCount : 0);
-    });
-  }, [checked, targetCount]);
+  const [localTapCount, setLocalTapCount] = useState<number>(checked ? targetCount : 0);
+  const tapCount = checked ? targetCount : Math.min(localTapCount, targetCount - 1);
 
   const handleAudio = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -66,100 +67,94 @@ export default function DuaCard({
       await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failure
-    }
+    } catch {}
   };
 
   const cycleFontSize = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setArabicFontSize((prev) =>
-      prev === 'normal' ? 'large' : prev === 'large' ? 'huge' : 'normal',
-    );
+    setArabicFontSize((prev) => (prev === 'normal' ? 'large' : prev === 'large' ? 'huge' : 'normal'));
   };
 
   const handleBeadTap = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (checked) {
       onToggle(dua.id, soundEnabled);
-      setTapCount(0);
+      setLocalTapCount(0);
       return;
     }
 
     const nextCount = tapCount + 1;
     if (nextCount >= targetCount) {
-      setTapCount(targetCount);
+      setLocalTapCount(targetCount);
       if (soundEnabled) playComplete();
       onToggle(dua.id, false);
       if ('vibrate' in navigator) {
-        try {
-          navigator.vibrate([30, 50, 30]);
-        } catch {}
+        try { navigator.vibrate([30, 50, 30]); } catch {}
       }
     } else {
-      setTapCount(nextCount);
+      setLocalTapCount(nextCount);
       if (soundEnabled) playCheck();
       if ('vibrate' in navigator) {
-        try {
-          navigator.vibrate(15);
-        } catch {}
+        try { navigator.vibrate(15); } catch {}
       }
     }
   };
 
-  const arabicSizeClass =
+  const arabicSizeClasses =
     arabicFontSize === 'huge'
-      ? 'text-[34px] sm:text-[38px] leading-[1.95]'
+      ? 'text-2xl sm:text-3xl leading-[2.4] sm:leading-[2.6]'
       : arabicFontSize === 'large'
-        ? 'text-[30px] sm:text-[34px] leading-[1.95]'
-        : 'text-[26px] sm:text-[30px] leading-[1.95]';
+        ? 'text-xl sm:text-2xl leading-[2.2] sm:leading-[2.4]'
+        : 'text-lg sm:text-xl leading-[2.1] sm:leading-[2.3]';
 
   return (
     <article
-      data-theme={dark ? 'onyx' : 'marble'}
-      className={`border-[1.5px] bg-bg-raised text-ink transition-colors ${
-        checked
-          ? 'border-carnelian'
-          : dua.priority
-            ? 'border-frame'
-            : 'border-vein hover:border-frame'
+      className={`z-tile relative transition-colors ${
+        checked ? 'border-cobalt/45 bg-cobalt-soft/45' : ''
       }`}
     >
-      {/* Top Meta & Tool Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-vein px-[var(--space-5)] py-[var(--space-3)]">
+      {/* Card Header: Star, Tags, Audio, Size, Copy, Actions */}
+      <div className="flex items-start justify-between gap-3 p-4 sm:p-5 pb-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <InlayFlower tone={checked ? 'carnelian' : 'lapis'} size={16} />
-          <span className="pk-badge pk-badge--later">
-            {dua.category === 'quran'
-              ? 'Qur’an'
-              : dua.category === 'athkar'
-                ? 'Adhkār'
-                : 'Duʿā'}
+          <KhatamStar
+            state={checked ? 'prayed' : dua.priority ? 'next' : 'later'}
+            size={20}
+            className="shrink-0"
+          />
+
+          <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-medium text-cobalt">
+            {dua.category === 'quran' ? "Qur'ān" : dua.category === 'athkar' ? 'Adhkār' : "Du'ā’"}
           </span>
+
           {dua.session.map((s) => (
-            <span key={s} className="text-[13px] text-ink-subtle">
+            <span
+              key={s}
+              className="rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] text-ink-2"
+            >
               {s}
             </span>
           ))}
+
           {targetCount > 1 && (
-            <span
-              className={`pk-badge ${
-                checked ? 'pk-badge--prayed' : 'pk-badge--next'
-              }`}
-            >
-              {checked ? `${targetCount}× read` : `${tapCount} of ${targetCount}`}
+            <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-[11px] font-medium text-ink tabular-nums">
+              {checked ? `${targetCount}× done` : `${tapCount} of ${targetCount}`}
             </span>
           )}
-          {dua.custom && <span className="pk-badge pk-badge--later">Custom</span>}
+
+          {dua.custom && (
+            <span className="rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] text-ink-2">
+              Custom
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={cycleFontSize}
-            title={`Adjust Arabic size (${arabicFontSize})`}
-            aria-label={`Adjust Arabic size (${arabicFontSize})`}
-            className="min-h-[var(--tap-min)] min-w-[var(--tap-min)] px-2 bg-transparent border border-transparent text-[13px] font-medium text-ink-muted hover:border-vein hover:text-ink cursor-pointer"
+            title={`Adjust Arabic font size (${arabicFontSize})`}
+            aria-label={`Adjust Arabic font size (${arabicFontSize})`}
+            className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt text-xs font-medium transition-colors cursor-pointer"
           >
             A±
           </button>
@@ -167,40 +162,40 @@ export default function DuaCard({
           <button
             type="button"
             onClick={handleAudio}
-            title={isPlaying ? 'Stop recitation' : 'Listen'}
-            aria-label={isPlaying ? 'Stop recitation' : 'Listen'}
-            className={`min-h-[var(--tap-min)] px-2.5 bg-transparent border text-[13px] font-medium cursor-pointer ${
+            title={isPlaying ? 'Stop recitation' : 'Listen to recitation'}
+            aria-label={isPlaying ? 'Stop recitation' : 'Listen to recitation'}
+            className={`flex h-8 items-center justify-center gap-1 rounded-full border px-2.5 transition-colors cursor-pointer ${
               isPlaying
-                ? 'border-lapis text-lapis font-semibold'
-                : 'border-transparent text-ink-muted hover:border-vein hover:text-ink'
+                ? 'border-cobalt bg-cobalt text-white'
+                : 'border-hairline bg-page text-ink-2 hover:text-cobalt'
             }`}
           >
-            {isPlaying ? 'Stop' : 'Listen'}
+            {isPlaying ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
 
           <button
             type="button"
             onClick={handleCopy}
-            title={copied ? 'Copied' : 'Copy'}
-            aria-label={copied ? 'Copied' : 'Copy remembrance'}
-            className={`min-h-[var(--tap-min)] px-2.5 bg-transparent border text-[13px] font-medium cursor-pointer ${
+            title={copied ? 'Copied' : 'Copy text'}
+            aria-label={copied ? 'Copied' : 'Copy text'}
+            className={`grid h-8 w-8 place-items-center rounded-full border transition-colors cursor-pointer ${
               copied
-                ? 'border-malachite text-malachite font-semibold'
-                : 'border-transparent text-ink-muted hover:border-vein hover:text-ink'
+                ? 'border-mint bg-mint text-cobalt-deep'
+                : 'border-hairline bg-page text-ink-2 hover:text-cobalt'
             }`}
           >
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
           </button>
 
           {onOpenFocus && (
             <button
               type="button"
               onClick={() => onOpenFocus(dua)}
-              title="Open in DhikrCard reader"
-              aria-label="Open in full card reader"
-              className="min-h-[var(--tap-min)] px-2.5 bg-transparent border border-transparent text-[13px] font-medium text-lapis hover:border-vein cursor-pointer"
+              title="Open in full reader"
+              aria-label="Open in full reader"
+              className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt transition-colors cursor-pointer"
             >
-              Read card
+              <Maximize2 className="h-3.5 w-3.5" />
             </button>
           )}
 
@@ -208,36 +203,34 @@ export default function DuaCard({
             <button
               type="button"
               onClick={() => onDelete(dua.id)}
-              aria-label="Delete custom remembrance"
-              className="min-h-[var(--tap-min)] min-w-[var(--tap-min)] px-2 bg-transparent border-0 text-[14px] text-carnelian cursor-pointer"
+              aria-label="Delete custom du'ā"
+              className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-3 hover:text-garnet transition-colors cursor-pointer"
             >
-              Delete
+              ✕
             </button>
           )}
         </div>
       </div>
 
-      {/* Title Row */}
-      <div className="px-[var(--space-5)] pt-[var(--space-4)] flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
-        <h3
-          className={`pk-display text-[22px] sm:text-[24px] font-bold leading-snug m-0 ${
-            checked ? 'text-carnelian' : 'text-ink'
-          }`}
-        >
-          {dua.title}
-        </h3>
-        {dua.titleAr && (
-          <span className="pk-ar text-[18px] text-ink-subtle" dir="rtl" lang="ar">
-            {dua.titleAr}
-          </span>
-        )}
+      {/* Titles */}
+      <div className="px-4 sm:px-5">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 border-b border-hairline">
+          <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-ink">
+            {dua.title}
+          </h3>
+          {dua.titleAr && (
+            <span className="arabic-ui text-sm text-ink-3" dir="rtl" lang="ar">
+              {dua.titleAr}
+            </span>
+          )}
+        </div>
       </div>
 
-      {/* Arabic & Meaning Body */}
-      <div className="px-[var(--space-5)] py-[var(--space-4)] space-y-4">
-        <div className="border-y border-vein bg-bg-panel px-[var(--space-4)] py-[var(--space-5)]">
+      {/* Sacred Scripture Body in Amiri */}
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="rounded-[18px] bg-page border border-hairline p-4 sm:p-5">
           <p
-            className={`pk-ar text-right select-text m-0 ${arabicSizeClass} text-ink`}
+            className={`font-quran text-right font-normal select-text text-ink ${arabicSizeClasses}`}
             dir="rtl"
             lang="ar"
             translate="no"
@@ -247,14 +240,15 @@ export default function DuaCard({
         </div>
 
         {expanded && (
-          <div className="space-y-2">
+          <div className="space-y-2 pt-1">
             {dua.transliteration && (
-              <p className="text-[14px] leading-relaxed text-ink-muted m-0">
+              <p className="text-xs sm:text-sm leading-relaxed italic text-cobalt">
                 {dua.transliteration}
               </p>
             )}
+
             {dua.en && (
-              <p className="font-display italic text-[20px] leading-[1.4] text-ink m-0">
+              <p className="text-xs sm:text-sm leading-relaxed text-ink-2">
                 {dua.en}
               </p>
             )}
@@ -263,46 +257,39 @@ export default function DuaCard({
       </div>
 
       {/* Footer Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-vein px-[var(--space-5)] py-[var(--space-3)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pb-4 pt-2 border-t border-hairline">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="pk-btn pk-btn--quiet !min-h-[var(--tap-min)] !py-0 text-[13px]"
+          className="inline-flex items-center gap-1 text-xs font-medium text-ink-2 hover:text-ink cursor-pointer"
         >
-          {expanded ? 'Hide translation details' : 'Show translation details'}
+          <span>{expanded ? 'Hide details' : 'Show details'}</span>
+          {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
 
-        <div className="flex flex-wrap items-center gap-[var(--space-2)]">
+        <div className="flex items-center gap-2 shrink-0">
           {targetCount > 1 && !checked && (
             <button
               type="button"
               onClick={handleBeadTap}
-              title={`Count (${tapCount}/${targetCount})`}
-              aria-label={`Count (${tapCount} of ${targetCount})`}
-              className="pk-btn pk-btn--outline !py-2 !px-4 text-[14px] border-lapis text-lapis"
+              title={`Tap to count (${tapCount}/${targetCount})`}
+              aria-label={`Tap to count (${tapCount} of ${targetCount})`}
+              className="z-pill bg-saffron text-on-saffron h-9 px-3.5 text-xs font-semibold tabular-nums"
             >
-              Count {tapCount} of {targetCount}
+              Tap ({tapCount} / {targetCount})
             </button>
           )}
 
           <button
             type="button"
             onClick={() => onToggle(dua.id, soundEnabled)}
-            aria-label={checked ? 'Read. Click to undo.' : 'Mark read'}
-            className={`pk-btn !py-2 !px-4 text-[14px] ${
-              checked
-                ? 'bg-carnelian text-white border-carnelian'
-                : 'pk-btn--outline'
+            aria-label={checked ? 'Completed. Click to undo.' : 'Mark done'}
+            className={`z-pill h-9 px-3.5 text-xs ${
+              checked ? 'z-pill-ghost border-cobalt/40 text-cobalt' : 'z-pill-primary'
             }`}
           >
-            {checked ? (
-              <>
-                <CheckOutlineIcon className="h-4 w-4" />
-                <span>Read</span>
-              </>
-            ) : (
-              <span>{targetCount > 1 ? 'Complete' : 'Done'}</span>
-            )}
+            <KhatamStar state={checked ? 'prayed' : 'brand'} size={14} />
+            <span>{checked ? 'Done' : targetCount > 1 ? 'Mark done' : 'Done'}</span>
           </button>
         </div>
       </div>

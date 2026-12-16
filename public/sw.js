@@ -13,13 +13,18 @@ const STATIC_ASSETS = [
   '/salah',
   '/quran',
   '/tasbeeh',
+  '/qibla',
   '/settings',
   '/manifest.json',
-  '/assets/app-icons/pwa/icon-192.png',
-  '/assets/app-icons/pwa/icon-512.png',
-  '/assets/favicon/favicon.svg',
-  '/assets/symbol/dhikrly-parchinkari-mark-light.svg',
-  '/assets/symbol/dhikrly-parchinkari-mark-dark.svg',
+  '/app-icons/pwa/icon-192.png',
+  '/app-icons/pwa/icon-512.png',
+  '/app-icons/pwa/icon-maskable-192.png',
+  '/app-icons/pwa/icon-maskable-512.png',
+  '/favicon/favicon.ico',
+  '/favicon/favicon.svg',
+  '/favicon/apple-touch-icon.png',
+  '/icon-192.png',
+  '/icon-512.png',
 ];
 
 function isQuranAudioRequest(url) {
@@ -239,8 +244,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Dhikrly — Adhkār & Qur’an 🌙';
   const options = {
     body: data.body || "Begin your session with remembrance and du'ā for peace of heart.",
-    icon: data.icon || '/assets/app-icons/pwa/icon-192.png',
-    badge: data.badge || '/assets/app-icons/pwa/icon-192.png',
+    icon: data.icon || '/app-icons/pwa/icon-192.png',
+    badge: data.badge || '/app-icons/pwa/icon-192.png',
     image: data.image,
     tag: data.tag || 'dhikrly-reminder',
     renotify: true,

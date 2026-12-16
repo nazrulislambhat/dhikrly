@@ -2,9 +2,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -13,7 +13,6 @@ interface BeforeInstallPromptEvent extends Event {
 
 export default function PWAProvider({
   children,
-  dark,
 }: {
   children?: React.ReactNode;
   dark: boolean;
@@ -26,6 +25,7 @@ export default function PWAProvider({
   const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
+    // Detect if already installed as PWA
     const mq = window.matchMedia('(display-mode: standalone)');
     if (mq.matches) {
       setInstalled(true);
@@ -61,43 +61,43 @@ export default function PWAProvider({
     <>
       {children}
       <div
-        className="pk-frame pk-frame--raised fixed bottom-[calc(var(--tabbar-height)+var(--space-3)+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 p-[var(--space-5)] text-ink"
-        style={{ boxShadow: 'var(--shadow-overlay)' }}
-        data-theme={dark ? 'onyx' : 'marble'}
-        role="region"
-        aria-label="Install Dhikrly"
+        role="dialog"
+        aria-label="Install Dhikrly web app"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6 left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-[22px] border border-hairline bg-tile text-ink p-4 shadow-dialog"
       >
         <div className="flex items-start gap-3">
-          <InlayFlower tone="lapis" className="mt-1" />
+          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+            <KhatamStar state="next" size={20} />
+          </div>
           <div className="min-w-0 flex-1">
-            <p className="m-0 pk-display text-[20px] font-bold leading-tight text-ink">
+            <p className="font-display text-[15px] font-bold text-ink leading-tight">
               Install Dhikrly
             </p>
-            <p className="m-0 mt-1 text-[13px] text-ink-subtle">
-              Keep prayers and adhkār ready offline on your home screen.
+            <p className="mt-1 text-[12px] text-ink-2 leading-snug">
+              Add to your home screen for offline Qur’ān access and prayer reminders.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss install prompt"
-            className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] -mt-2 -mr-2 place-items-center text-frame cursor-pointer"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-page text-ink-3 hover:text-ink cursor-pointer"
           >
-            <CloseOutlineIcon />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-        <div className="mt-[var(--space-4)] flex gap-[var(--space-3)]">
+        <div className="mt-3.5 flex gap-2">
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            className="pk-btn pk-btn--outline flex-1 !py-2.5 text-[14px]"
+            className="z-pill z-pill-outline flex-1 h-9 justify-center text-[12px] cursor-pointer"
           >
             Not now
           </button>
           <button
             type="button"
             onClick={handleInstall}
-            className="pk-btn pk-btn--primary flex-1 !py-2.5 text-[14px]"
+            className="z-pill z-pill-primary flex-1 h-9 justify-center text-[12px] cursor-pointer"
           >
             Install app
           </button>

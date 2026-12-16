@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Disc,
+  Layers,
   Maximize2,
   Minimize2,
   RotateCcw,
@@ -11,12 +13,11 @@ import {
   VolumeX,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { VineDivider } from '@/components/parchinkari/VineDivider';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import PhysicalBeadStrand, {
   BEAD_MATERIALS,
 } from '@/components/tasbeeh/PhysicalBeadStrand';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, SETTINGS_KEY } from '@/lib/storage';
 import { BeadMaterial, playBeadClick, playComplete, preloadBeadSounds } from '@/lib/sounds';
 
 interface DhikrPreset {
@@ -33,23 +34,23 @@ const DHIKR_PRESETS: DhikrPreset[] = [
     id: 'subhanallah',
     name: 'Subḥān Allāh',
     nameAr: 'سُبْحَانَ اللَّهِ',
-    transliteration: 'Subḥānallāh',
+    transliteration: 'Subḥān Allāh',
     meaning: 'Glory be to Allah',
     defaultTarget: 33,
   },
   {
     id: 'alhamdulillah',
-    name: 'Al-ḥamdu Lillāh',
+    name: 'Al-ḥamdu lillāh',
     nameAr: 'الْحَمْدُ لِلَّهِ',
     transliteration: 'Al-ḥamdu lillāh',
-    meaning: 'All praise is due to Allah',
+    meaning: 'Praise be to Allah',
     defaultTarget: 33,
   },
   {
     id: 'allahuakbar',
-    name: 'Allāhu Akbar',
+    name: 'Allāhu akbar',
     nameAr: 'اللَّهُ أَكْبَرُ',
-    transliteration: 'Allāhu Akbar',
+    transliteration: 'Allāhu akbar',
     meaning: 'Allah is the Greatest',
     defaultTarget: 34,
   },
@@ -63,10 +64,10 @@ const DHIKR_PRESETS: DhikrPreset[] = [
   },
   {
     id: 'lailahaillallah',
-    name: 'Lā Ilāha Illallāh',
+    name: 'Lā ilāha illallāh',
     nameAr: 'لَا إِلَهَ إِلَّا اللَّهُ',
     transliteration: 'Lā ilāha illallāh',
-    meaning: 'There is no deity but Allah',
+    meaning: 'There is no god except Allah',
     defaultTarget: 100,
   },
   {
@@ -79,18 +80,18 @@ const DHIKR_PRESETS: DhikrPreset[] = [
   },
   {
     id: 'subhanallahi-wabihamdihi',
-    name: 'Subḥānallāhi wa Bi-ḥamdihi',
+    name: 'Subḥānallāhi wa bi-ḥamdihi',
     nameAr: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
-    transliteration: 'Subḥānallāhi wa bi-ḥamdih',
-    meaning: 'Glory be to Allah and His is the praise',
+    transliteration: 'Subḥānallāhi wa bi-ḥamdihi',
+    meaning: 'Glory be to Allah and praise Him',
     defaultTarget: 100,
   },
   {
     id: 'free',
-    name: 'Open Counter (No Target)',
+    name: 'Open counter',
     nameAr: 'ذِكْرٌ مُطْلَقٌ',
     transliteration: 'Dhikr Muṭlaq',
-    meaning: 'Free counting without target limit',
+    meaning: 'Counting without a set limit',
     defaultTarget: 0,
   },
 ];
@@ -100,7 +101,11 @@ const MATERIAL_STORAGE_KEY = 'dhikrly_tasbeeh_material_v1';
 const VIEW_MODE_STORAGE_KEY = 'dhikrly_tasbeeh_view_mode_v1';
 
 export default function TasbeehPage() {
-  const [dark, setDark] = useState<boolean>(false);
+  const [dark, setDark] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
+      : false,
+  );
 
   const [activePreset, setActivePreset] = useState<DhikrPreset>(DHIKR_PRESETS[0]);
   const [count, setCount] = useState<number>(0);
@@ -113,39 +118,40 @@ export default function TasbeehPage() {
   const [completedCelebration, setCompletedCelebration] = useState<boolean>(false);
   const [beadMode, setBeadMode] = useState<'33' | 'full'>('33');
 
-  // Artisan bead material state
-  const [material, setMaterial] = useState<BeadMaterial>('olive-wood');
-  // Visual presentation mode: physical strand (Daana style) vs classic circular ring
-  const [viewMode, setViewMode] = useState<'strand' | 'ring'>('strand');
+  const [material, setMaterial] = useState<BeadMaterial>(() => {
+    if (typeof window === 'undefined') return 'olive-wood';
+    try {
+      const storedMat = window.localStorage.getItem(MATERIAL_STORAGE_KEY) as BeadMaterial;
+      if (storedMat && BEAD_MATERIALS[storedMat]) return storedMat;
+    } catch {}
+    return 'olive-wood';
+  });
 
-  // Auto-cycle routine: SubhanAllah 33 -> Alhamdulillah 33 -> Allahu Akbar 34
+  const [viewMode, setViewMode] = useState<'strand' | 'ring'>(() => {
+    if (typeof window === 'undefined') return 'ring';
+    try {
+      const storedView = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
+      if (storedView === 'strand' || storedView === 'ring') return storedView;
+    } catch {}
+    return 'ring';
+  });
+
   const [sequenceMode, setSequenceMode] = useState<boolean>(false);
   const [sequenceStep, setSequenceStep] = useState<number>(0);
 
-  // Lifetime counts
-  const [lifetimeTotal, setLifetimeTotal] = useState<number>(0);
+  const [lifetimeTotal, setLifetimeTotal] = useState<number>(() => {
+    if (typeof window === 'undefined') return 0;
+    try {
+      const stored = window.localStorage.getItem(LIFETIME_STATS_KEY);
+      return stored ? parseInt(stored, 10) || 0 : 0;
+    } catch {
+      return 0;
+    }
+  });
 
   useEffect(() => {
-    queueMicrotask(() => {
-      const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
-      setDark(savedDark);
-      try {
-        const storedLifetime = window.localStorage.getItem(LIFETIME_STATS_KEY);
-        if (storedLifetime) setLifetimeTotal(parseInt(storedLifetime, 10) || 0);
-
-        const storedMat = window.localStorage.getItem(MATERIAL_STORAGE_KEY) as BeadMaterial;
-        if (storedMat && BEAD_MATERIALS[storedMat]) {
-          setMaterial(storedMat);
-          preloadBeadSounds(storedMat).catch(() => {});
-        } else {
-          preloadBeadSounds('olive-wood').catch(() => {});
-        }
-
-        const storedView = window.localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-        if (storedView === 'strand' || storedView === 'ring') setViewMode(storedView);
-      } catch {}
-    });
-  }, []);
+    preloadBeadSounds(material).catch(() => {});
+  }, [material]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -157,11 +163,7 @@ export default function TasbeehPage() {
     }
 
     if (vibrateEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      try {
-        navigator.vibrate(15);
-      } catch {
-        // Ignore
-      }
+      try { navigator.vibrate(15); } catch {}
     }
 
     setHistory((prev) => [...prev.slice(-30), count]);
@@ -172,40 +174,29 @@ export default function TasbeehPage() {
     setLifetimeTotal(newLifetime);
     try {
       window.localStorage.setItem(LIFETIME_STATS_KEY, String(newLifetime));
-    } catch {
-      // Ignore
-    }
+    } catch {}
 
-    // Target completion check
     if (target > 0 && nextCount >= target) {
       playComplete();
       if (vibrateEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        try {
-          navigator.vibrate([40, 50, 40, 50, 80]);
-        } catch {
-          // Ignore
-        }
+        try { navigator.vibrate([40, 50, 40, 50, 80]); } catch {}
       }
       setRounds((r) => r + 1);
       setCompletedCelebration(true);
-      setTimeout(() => setCompletedCelebration(false), 2500);
+      setTimeout(() => setCompletedCelebration(false), 2200);
 
       if (sequenceMode) {
-        // Step forward in post-salah routine
         if (sequenceStep === 0) {
-          // Move from SubhanAllah -> Alhamdulillah
           setSequenceStep(1);
           setActivePreset(DHIKR_PRESETS[1]);
           setTarget(33);
           setCount(0);
         } else if (sequenceStep === 1) {
-          // Move from Alhamdulillah -> Allahu Akbar
           setSequenceStep(2);
           setActivePreset(DHIKR_PRESETS[2]);
           setTarget(34);
           setCount(0);
         } else {
-          // Completed full 100!
           setSequenceStep(0);
           setActivePreset(DHIKR_PRESETS[0]);
           setTarget(33);
@@ -256,9 +247,7 @@ export default function TasbeehPage() {
   const changeMaterial = (mId: BeadMaterial) => {
     setMaterial(mId);
     preloadBeadSounds(mId).catch(() => {});
-    if (soundEnabled) {
-      playBeadClick(mId, 'count');
-    }
+    if (soundEnabled) playBeadClick(mId, 'count');
     try {
       window.localStorage.setItem(MATERIAL_STORAGE_KEY, mId);
     } catch {}
@@ -271,7 +260,6 @@ export default function TasbeehPage() {
     } catch {}
   };
 
-  // Keyboard navigation: Spacebar / Enter / Down Arrow to count, Up Arrow / U to undo, R to reset
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -290,150 +278,88 @@ export default function TasbeehPage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleIncrement, handleUndo, handleReset]);
 
-  // Circular Tasbeeh Bead Ring calculations (capped at 99 beads to ensure smooth mobile 60fps rendering)
-  const totalBeads = useMemo(() => {
+  const totalDiamonds = useMemo(() => {
     if (target > 0 && target <= 34) return target;
-    if (target > 34) return beadMode === 'full' ? Math.min(target, 99) : 33;
-    return 33; // Default 33-bead traditional subha for free count
+    if (target > 34) return beadMode === 'full' ? Math.min(target, 66) : 33;
+    return 33;
   }, [target, beadMode]);
 
-  // Sub-rounds when using 33-bead traditional subha for large targets (e.g. 99, 100)
   const isMultiCycle = target > 34 && beadMode === '33';
-  const totalSubRounds = isMultiCycle ? Math.ceil(target / 33) : 1;
-  const currentSubRound = isMultiCycle
-    ? Math.min(Math.floor((count > 0 ? count - 1 : 0) / 33), totalSubRounds - 1)
-    : 0;
   const countInCycle = isMultiCycle
-    ? count === 0
-      ? 0
-      : ((count - 1) % 33) + 1
+    ? count === 0 ? 0 : ((count - 1) % 33) + 1
     : count;
-  const activeBeadIndex = isMultiCycle
-    ? count === 0
-      ? -1
-      : (count - 1) % 33
-    : count === 0
-    ? -1
-    : (count - 1) % totalBeads;
 
-  // Generate bead coordinates around the orbit (radius 120, center 140, 140)
-  const BEAD_ORBIT_RADIUS = 120;
-  const SVG_CENTER = 140;
-  const isLargeCount = totalBeads > 34;
-  const normalBeadRadius = isLargeCount ? 2.4 : 5.5;
-  const activeBeadRadius = isLargeCount ? 4.0 : 7.8;
-  const emptyBeadRadius = isLargeCount ? 2.0 : 4.8;
-
-  const beads = useMemo(() => {
-    return Array.from({ length: totalBeads }, (_, i) => {
-      const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalBeads;
-      const x = SVG_CENTER + BEAD_ORBIT_RADIUS * Math.cos(angle);
-      const y = SVG_CENTER + BEAD_ORBIT_RADIUS * Math.sin(angle);
-
-      let isFilled = false;
-      if (completedCelebration) {
-        isFilled = true;
-      } else if (isMultiCycle) {
-        isFilled = i < countInCycle;
-      } else if (target > 0 && count >= target) {
-        isFilled = true;
-      } else {
-        isFilled = i < count;
-      }
-
-      const isActive = i === activeBeadIndex && count > 0 && !completedCelebration;
-
-      const isDivider =
-        totalBeads === 33
-          ? i === 10 || i === 21
-          : totalBeads === 99 || totalBeads === 100
-          ? i === 32 || i === 65
-          : false;
-
-      return {
-        index: i,
-        x,
-        y,
-        isFilled,
-        isActive,
-        isDivider,
-      };
+  const diamonds = useMemo(() => {
+    const RADIUS = 122;
+    const CENTER = 140;
+    return Array.from({ length: totalDiamonds }, (_, i) => {
+      const angle = -Math.PI / 2 + (2 * Math.PI * i) / totalDiamonds;
+      const x = CENTER + RADIUS * Math.cos(angle);
+      const y = CENTER + RADIUS * Math.sin(angle);
+      const filled = completedCelebration || (target > 0 ? i < countInCycle : i < (count % totalDiamonds));
+      return { index: i, x, y, filled };
     });
-  }, [totalBeads, count, countInCycle, activeBeadIndex, completedCelebration, isMultiCycle, target]);
+  }, [totalDiamonds, count, countInCycle, completedCelebration, target]);
 
-  const cardClass = 'pk-frame bg-bg-raised';
   const matConfig = BEAD_MATERIALS[material] || BEAD_MATERIALS['olive-wood'];
 
   return (
     <AppShell active="tasbeeh" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className={`mx-auto w-[min(calc(100%-2rem),1200px)] px-2 py-5 sm:py-7 lg:px-4 ${isFullScreen ? 'max-w-screen' : ''}`}>
-        {/* Header (hidden in full-screen mode) */}
+      <div className={`py-5 sm:py-6 ${isFullScreen ? 'z-shell-wrap' : 'z-content-wrap'}`}>
         {!isFullScreen && (
-          <header className="mb-6 flex flex-col justify-between gap-4 border-b border-line pb-5 md:flex-row md:items-end">
+          <header className="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2.5">
-                <InlayFlower size={20} stroke="var(--lapis)" center="var(--jasper)" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
-                  Tactile 6-Bead Loop &amp; Remembrance
-                </span>
-              </div>
-              <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-ink sm:text-4xl">
-                Tasbīḥ Counter
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                Tasbīḥ
               </h1>
-              <p className="mt-1.5 max-w-xl text-sm text-ink-3">
-                A tactile digital sanctuary with a continuous 6-bead loop, material-tuned acoustic clacks, and post-ṣalāh guidance.
+              <p className="mt-1 text-sm text-ink-2">
+                {sequenceMode
+                  ? `After-prayer sequence · set ${sequenceStep + 1} of 3`
+                  : target > 0
+                    ? `${activePreset.name}, ${count} of ${target}`
+                    : `${activePreset.name}, open count`}
               </p>
             </div>
 
-            {/* Quick Action Controls */}
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
               <button
                 type="button"
                 onClick={startPostSalahSequence}
-                className={`pk-btn min-h-[44px] shrink-0 whitespace-nowrap px-3.5 text-xs ${
-                  sequenceMode
-                    ? 'border-carnelian bg-carnelian-wash text-carnelian'
-                    : ''
-                }`}
+                className={`z-chip ${sequenceMode ? 'is-active' : ''}`}
               >
-                <span>Post-Ṣalāh Dhikr</span>
+                After-prayer sequence
               </button>
 
-              {/* View Style Switcher (Physical Loop vs Circular Orbit) */}
-              <div className="inline-flex border border-line bg-bg text-xs">
-                <button
-                  type="button"
-                  onClick={() => toggleViewMode('strand')}
-                  className={`min-h-[44px] border-r border-line px-3.5 font-medium transition-colors ${
-                    viewMode === 'strand'
-                      ? 'bg-carnelian-wash text-carnelian'
-                      : 'text-ink-3 hover:text-ink'
-                  }`}
-                  title="Tactile 6-Bead Loop"
-                >
-                  Loop
-                </button>
+              <div className="inline-flex rounded-[14px] border border-hairline bg-tile p-1 text-xs">
                 <button
                   type="button"
                   onClick={() => toggleViewMode('ring')}
-                  className={`min-h-[44px] px-3.5 font-medium transition-colors ${
-                    viewMode === 'ring'
-                      ? 'bg-carnelian-wash text-carnelian'
-                      : 'text-ink-3 hover:text-ink'
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] font-medium transition-colors cursor-pointer ${
+                    viewMode === 'ring' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
                   }`}
-                  title="Circular Misbaḥah Orbit"
                 >
-                  Orbit
+                  <Disc className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Star</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleViewMode('strand')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] font-medium transition-colors cursor-pointer ${
+                    viewMode === 'strand' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
+                  }`}
+                >
+                  <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Bead loop</span>
                 </button>
               </div>
             </div>
           </header>
         )}
 
-        {/* Preset Selector Bar */}
+        {/* Preset Strip */}
         {!isFullScreen && (
-          <section className="mb-5 overflow-x-auto pb-1.5">
-            <div className="flex min-w-max items-center gap-1.5">
+          <section className="mb-5 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 min-w-max">
               {DHIKR_PRESETS.map((p) => {
                 const isSelected = activePreset.id === p.id && !sequenceMode;
                 return (
@@ -441,15 +367,11 @@ export default function TasbeehPage() {
                     key={p.id}
                     type="button"
                     onClick={() => selectPreset(p)}
-                    className={`flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border px-3.5 text-xs font-medium transition-colors ${
-                      isSelected
-                        ? 'border-lapis bg-lapis text-on-accent'
-                        : 'border-line bg-bg-raised text-ink-2 hover:border-line-strong hover:text-ink'
-                    }`}
+                    className={`z-chip ${isSelected ? 'is-active' : ''}`}
                   >
                     <span>{p.name}</span>
                     {p.defaultTarget > 0 && (
-                      <span className="font-mono text-[10px] opacity-80">({p.defaultTarget}×)</span>
+                      <span className="opacity-70 text-[11px]">({p.defaultTarget})</span>
                     )}
                   </button>
                 );
@@ -458,224 +380,172 @@ export default function TasbeehPage() {
           </section>
         )}
 
-        {/* Sequence Mode Banner */}
-        {sequenceMode && (
-          <div className="mb-5 flex items-center justify-between border border-lapis bg-lapis-wash p-4">
-            <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 place-items-center border border-lapis bg-bg-raised font-mono text-xs font-medium text-lapis">
-                {sequenceStep + 1}/3
-              </span>
-              <div>
-                <p className="text-xs font-medium text-ink">
-                  Post-Ṣalāh Sequence: Step {sequenceStep + 1}
+        {/* Main 2-column layout matching 08-tasbeeh mockup */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-6">
+          {/* Primary Counter Stage */}
+          <section
+            className={`${isFullScreen ? 'lg:col-span-12' : 'lg:col-span-7'} rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 flex flex-col justify-between min-h-[30rem]`}
+          >
+            {/* Top Toolbar */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setSoundEnabled(!soundEnabled)}
+                  className={`grid h-9 w-9 place-items-center rounded-[12px] border cursor-pointer transition-colors ${
+                    soundEnabled ? 'border-cobalt bg-tile text-cobalt' : 'border-hairline bg-tile text-ink-3'
+                  }`}
+                  title={soundEnabled ? 'Mute click' : 'Enable click sound'}
+                  aria-label="Toggle sound"
+                >
+                  {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVibrateEnabled(!vibrateEnabled)}
+                  className={`grid h-9 w-9 place-items-center rounded-[12px] border cursor-pointer transition-colors ${
+                    vibrateEnabled ? 'border-cobalt bg-tile text-cobalt' : 'border-hairline bg-tile text-ink-3'
+                  }`}
+                  title={vibrateEnabled ? 'Disable vibrate' : 'Enable vibrate'}
+                  aria-label="Toggle vibrate"
+                >
+                  <Vibrate className="h-4 w-4" />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsFullScreen(!isFullScreen)}
+                className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-tile text-ink-2 hover:text-ink cursor-pointer"
+                title={isFullScreen ? 'Exit focus view' : 'Expand focus view'}
+                aria-label="Toggle full screen"
+              >
+                {isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              </button>
+            </div>
+
+            {viewMode === 'ring' ? (
+              <div className="my-4 flex flex-col items-center text-center">
+                <h2 className="arabic-ui text-3xl sm:text-4xl font-bold text-cobalt" dir="rtl" lang="ar">
+                  {activePreset.nameAr}
+                </h2>
+                <p className="mt-1.5 font-display text-lg font-semibold text-ink">
+                  {activePreset.transliteration}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-3">
-                  {sequenceStep === 0 && '33× Subḥān Allāh (Glory be to Allah)'}
-                  {sequenceStep === 1 && '33× Al-ḥamdu Lillāh (All praise to Allah)'}
-                  {sequenceStep === 2 && '34× Allāhu Akbar (Allah is the Greatest)'}
+                <p className="text-xs text-ink-2 mt-0.5">{activePreset.meaning}</p>
+
+                {/* Clickable Cobalt Star + 33 Saffron Diamonds */}
+                <div className="relative my-6 flex h-72 w-72 items-center justify-center">
+                  <svg className="absolute inset-0 h-full w-full pointer-events-none" viewBox="0 0 280 280" aria-hidden="true">
+                    {diamonds.map((d) => (
+                      <rect
+                        key={d.index}
+                        x={d.x - 4}
+                        y={d.y - 4}
+                        width={8}
+                        height={8}
+                        transform={`rotate(45 ${d.x} ${d.y})`}
+                        fill={d.filled ? 'var(--saffron)' : 'var(--cobalt-soft)'}
+                      />
+                    ))}
+                  </svg>
+
+                  <button
+                    type="button"
+                    onClick={handleIncrement}
+                    className="transition-transform active:scale-95 cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-saffron"
+                    aria-label={`Tap to count dhikr: ${count} of ${target > 0 ? target : 'unlimited'}`}
+                  >
+                    <KhatamStar state="prayed" size={196}>
+                      <div className="flex flex-col items-center justify-center text-white select-none">
+                        <span className="font-display text-5xl font-bold tabular-nums leading-none">
+                          {count}
+                        </span>
+                        <span className="mt-1.5 text-xs font-medium text-white/80 tabular-nums">
+                          {target > 0 ? `of ${target}` : 'counts'}
+                        </span>
+                      </div>
+                    </KhatamStar>
+                  </button>
+                </div>
+
+                {target > 34 && (
+                  <div className="mb-3 inline-flex rounded-[12px] border border-hairline bg-tile p-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setBeadMode('33')}
+                      className={`px-3 py-1 rounded-[8px] font-medium cursor-pointer ${
+                        beadMode === '33' ? 'bg-cobalt text-white' : 'text-ink-2'
+                      }`}
+                    >
+                      33 ring
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setBeadMode('full')}
+                      className={`px-3 py-1 rounded-[8px] font-medium cursor-pointer ${
+                        beadMode === 'full' ? 'bg-cobalt text-white' : 'text-ink-2'
+                      }`}
+                    >
+                      Full ({target})
+                    </button>
+                  </div>
+                )}
+
+                <p className="text-xs text-ink-3">
+                  Tap the star, press Space, or use Down arrow
                 </p>
               </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setSequenceMode(false)}
-              className="min-h-[36px] shrink-0 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-ink-3 underline hover:text-ink"
-            >
-              Exit Routine
-            </button>
-          </div>
-        )}
-
-        {/* Main Interactive Sanctuary Stage */}
-        <section className="pk-frame pk-frame--raised relative mb-6 overflow-hidden bg-bg-raised p-4 sm:p-6 lg:p-8">
-          {/* Top Control Bar */}
-          <div className="mb-4 flex w-full items-center justify-between border-b border-line pb-3">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                className={`grid h-11 w-11 place-items-center border transition-colors ${
-                  soundEnabled
-                    ? 'border-lapis bg-lapis-wash text-lapis'
-                    : 'border-line bg-bg text-ink-3'
-                }`}
-                title={soundEnabled ? 'Mute click sound' : 'Enable click sound'}
-                aria-label={soundEnabled ? 'Mute click sound' : 'Enable click sound'}
-              >
-                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setVibrateEnabled(!vibrateEnabled)}
-                className={`grid h-11 w-11 place-items-center border transition-colors ${
-                  vibrateEnabled
-                    ? 'border-lapis bg-lapis-wash text-lapis'
-                    : 'border-line bg-bg text-ink-3'
-                }`}
-                title={vibrateEnabled ? 'Disable haptics' : 'Enable haptics'}
-                aria-label={vibrateEnabled ? 'Disable haptics' : 'Enable haptics'}
-              >
-                <Vibrate className="h-4 w-4" />
-              </button>
-            </div>
-
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-3">
-              {rounds} {rounds === 1 ? 'round' : 'rounds'} completed
-            </span>
-
-            <button
-              type="button"
-              onClick={() => setIsFullScreen(!isFullScreen)}
-              className="grid h-11 w-11 place-items-center border border-line bg-bg text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
-              title="Toggle full screen immersion"
-              aria-label="Toggle full screen"
-            >
-              {isFullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
-          </div>
-
-          {/* ════ VIEW MODE 1: PHYSICAL STRAND (3D VERTICAL LOOP) ════ */}
-          {viewMode === 'strand' && (
-            <div className="relative">
-              <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-                {/* Left Side: Sacred Readout & Controls */}
-                <div className="flex flex-col justify-center lg:col-span-7">
-                  {/* Sacred Arabic Text */}
-                  <div className="mb-3">
-                    <h2
-                      className="font-arabic text-3xl leading-[1.9] tracking-wide text-ink lg:text-4xl"
-                      dir="rtl"
-                      lang="ar"
-                    >
+            ) : (
+              <div className="my-4 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="md:col-span-6 space-y-4">
+                  <div>
+                    <h2 className="arabic-ui text-3xl font-bold text-ink" dir="rtl" lang="ar">
                       {activePreset.nameAr}
                     </h2>
-                    <p className="mt-1 text-sm font-medium text-lapis">
+                    <p className="mt-1 font-display text-lg font-semibold text-cobalt">
                       {activePreset.transliteration}
                     </p>
-                    <p className="mt-0.5 max-w-md font-display text-base italic text-ink-3">
-                      “{activePreset.meaning}”
-                    </p>
+                    <p className="text-xs text-ink-2">{activePreset.meaning}</p>
                   </div>
 
-                  {/* Classical Numeral Counter */}
-                  <div className="my-2 sm:my-4">
-                    <div className="flex items-baseline gap-3">
-                      <span
-                        className={`select-none font-display text-7xl font-normal leading-none tracking-tight tabular-nums sm:text-8xl lg:text-9xl ${
-                          completedCelebration ? 'text-malachite' : 'text-ink'
-                        }`}
-                      >
-                        {count}
-                      </span>
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-ink-3">
-                          {target > 0 ? `OF ${target}` : 'UNLIMITED'}
-                        </span>
-                        {target > 0 && (
-                          <span className="mt-0.5 font-mono text-[11px] text-lapis">
-                            {Math.round((count / target) * 100)}% complete
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Diamond Marks for rounds completed */}
-                    <div className="mt-3 flex items-center gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-                        ROUNDS:
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {Array.from({ length: Math.max(5, rounds + 1) }).map((_, idx) => {
-                          const isFilled = idx < rounds;
-                          const isCurrent = idx === rounds && count > 0;
-                          return (
-                            <div
-                              key={idx}
-                              className={`h-2.5 w-2.5 rotate-45 border transition-colors ${
-                                isFilled
-                                  ? 'border-carnelian bg-carnelian'
-                                  : isCurrent
-                                    ? 'border-lapis bg-lapis-wash'
-                                    : 'border-line-strong bg-transparent'
-                              }`}
-                              title={`Round ${idx + 1}`}
-                            />
-                          );
-                        })}
-                      </div>
-                      {rounds > 0 && (
-                        <span className="ml-1 font-mono text-xs text-carnelian">
-                          ({rounds})
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Subtle Progress Track */}
+                  <div>
+                    <span className="font-display text-6xl font-bold tabular-nums text-ink">
+                      {count}
+                    </span>
+                    <span className="ml-2 text-sm text-ink-3">
+                      {target > 0 ? `of ${target}` : 'open'}
+                    </span>
                     {target > 0 && (
-                      <div className="mt-3.5 h-1.5 w-full max-w-md overflow-hidden border border-line bg-bg-sunken">
-                        <div
-                          className="h-full bg-lapis transition-all duration-200"
-                          style={{
-                            width: `${Math.min(100, (count / target) * 100)}%`,
-                          }}
-                        />
+                      <div className="mt-3 z-bar h-2 max-w-xs">
+                        <span style={{ width: `${Math.min(100, (count / target) * 100)}%` }} />
                       </div>
                     )}
                   </div>
 
-                  {/* Artisan Bead Material Selector */}
-                  <div className="mt-3 border-t border-line pt-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-                        Bead Material
-                      </span>
-                      <span className="text-xs font-medium text-ink">
-                        {matConfig.name} · <span className="font-arabic">{matConfig.nameAr}</span>
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <div>
+                    <span className="text-xs font-medium text-ink-3 block mb-2">
+                      Bead material: <strong className="text-ink">{matConfig.name}</strong>
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
                       {(Object.keys(BEAD_MATERIALS) as BeadMaterial[]).map((mId) => {
                         const m = BEAD_MATERIALS[mId];
-                        const isSelected = material === mId;
                         return (
                           <button
                             key={mId}
                             type="button"
                             onClick={() => changeMaterial(mId)}
-                            className={`flex min-h-[40px] items-center gap-2 border px-3 text-xs font-medium transition-colors ${
-                              isSelected
-                                ? 'border-lapis bg-lapis-wash text-lapis'
-                                : 'border-line bg-bg text-ink-2 hover:border-line-strong hover:text-ink'
-                            }`}
+                            className={`z-chip text-xs ${material === mId ? 'is-active' : ''}`}
                           >
-                            <span
-                              className="h-3 w-3 shrink-0 rounded-full border border-line-strong"
-                              style={{ backgroundColor: m.cordColor }}
-                            />
-                            <span>{m.name}</span>
+                            {m.name}
                           </button>
                         );
                       })}
                     </div>
                   </div>
-
-                  {/* Keyboard Shortcuts Hint */}
-                  <div className="mt-4 hidden items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 sm:flex">
-                    <span>Keyboard:</span>
-                    <kbd className="border border-line bg-bg px-1.5 py-0.5 text-ink">Space</kbd>
-                    <span>/</span>
-                    <kbd className="border border-line bg-bg px-1.5 py-0.5 text-ink">↓</kbd>
-                    <span>pull ·</span>
-                    <kbd className="border border-line bg-bg px-1.5 py-0.5 text-ink">U</kbd>
-                    <span>undo ·</span>
-                    <kbd className="border border-line bg-bg px-1.5 py-0.5 text-ink">R</kbd>
-                    <span>reset</span>
-                  </div>
                 </div>
 
-                {/* Right Side: Physical Bead Strand (3D Loop Preserved) */}
-                <div className="flex flex-col items-center justify-center pt-2 lg:col-span-5 lg:pt-0">
+                <div className="md:col-span-6 flex justify-center">
                   <PhysicalBeadStrand
                     count={count}
                     target={target}
@@ -687,262 +557,154 @@ export default function TasbeehPage() {
                   />
                 </div>
               </div>
+            )}
+
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={history.length === 0 && count === 0}
+                className="z-pill z-pill-ghost h-9 px-4 text-xs disabled:opacity-35"
+              >
+                <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Undo</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="z-pill z-pill-ghost h-9 px-4 text-xs"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Reset</span>
+              </button>
             </div>
-          )}
+          </section>
 
-          {/* ════ VIEW MODE 2: CLASSIC CIRCULAR ORBIT ════ */}
-          {viewMode === 'ring' && (
-            <div className="flex flex-col items-center justify-center">
-              {/* Active Dhikr Title & Meaning */}
-              <div className="mb-6 text-center">
-                <VineDivider variant="card" className="mb-4" />
-                <h2
-                  className="font-arabic text-2xl leading-[1.9] text-ink sm:text-3xl"
-                  dir="rtl"
-                  lang="ar"
-                >
-                  {activePreset.nameAr}
-                </h2>
-                <p className="mt-1 text-sm font-medium text-lapis">
-                  {activePreset.transliteration}
-                </p>
-                <p className="mt-0.5 font-display text-base italic text-ink-3">
-                  “{activePreset.meaning}”
-                </p>
-              </div>
+          {/* Right Sidebar Tiles matching 08-tasbeeh mockup */}
+          {!isFullScreen && (
+            <aside className="lg:col-span-5 space-y-4">
+              {/* After-prayer Tasbīḥ Progress Rows */}
+              <div className="z-tile p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="font-display text-base font-semibold text-ink">
+                    After-prayer tasbīḥ
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={startPostSalahSequence}
+                    className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+                  >
+                    Start set
+                  </button>
+                </div>
 
-              {/* Tactile Tap Circle with Mineral Inlay Bead Orbit */}
-              <div className="relative mx-auto my-6 flex h-72 w-72 select-none touch-manipulation items-center justify-center sm:h-80 sm:w-80">
-                <svg
-                  className="pointer-events-none absolute inset-0 h-full w-full select-none overflow-visible"
-                  viewBox="0 0 280 280"
-                  aria-hidden="true"
-                >
-                  {/* Thread Orbit */}
-                  <circle
-                    cx={SVG_CENTER}
-                    cy={SVG_CENTER}
-                    r={BEAD_ORBIT_RADIUS}
-                    fill="none"
-                    stroke="var(--line-strong)"
-                    strokeWidth={isLargeCount ? '1' : '1.5'}
-                    strokeDasharray={isLargeCount ? '2 2' : '3 3'}
-                  />
-
-                  {/* Top Finial Marker */}
-                  <circle
-                    cx={SVG_CENTER}
-                    cy={SVG_CENTER - BEAD_ORBIT_RADIUS - 8}
-                    r={isLargeCount ? '2.5' : '3.5'}
-                    fill={completedCelebration ? 'var(--malachite)' : 'var(--jasper)'}
-                    stroke="var(--carnelian)"
-                    strokeWidth="1"
-                  />
-
-                  {/* Individual Beads */}
-                  {beads.map((bead) => {
-                    const beadR = bead.isActive
-                      ? activeBeadRadius
-                      : bead.isFilled
-                        ? normalBeadRadius
-                        : emptyBeadRadius;
-
-                    const beadFill = completedCelebration
-                      ? 'var(--malachite)'
-                      : bead.isActive
-                        ? 'var(--lapis)'
-                        : bead.isFilled
-                          ? 'var(--carnelian)'
-                          : 'var(--bg-sunken)';
-
-                    const beadStroke = completedCelebration
-                      ? 'var(--malachite)'
-                      : bead.isActive
-                        ? 'var(--lapis)'
-                        : bead.isFilled
-                          ? 'var(--carnelian)'
-                          : 'var(--line-strong)';
-
+                <div className="divide-y divide-hairline">
+                  {DHIKR_PRESETS.slice(0, 3).map((item, idx) => {
+                    const isCurrent = activePreset.id === item.id;
+                    const isDone = sequenceMode && sequenceStep > idx;
+                    const displayCount = isDone
+                      ? item.defaultTarget
+                      : isCurrent
+                        ? count
+                        : 0;
                     return (
-                      <circle
-                        key={bead.index}
-                        cx={bead.x}
-                        cy={bead.y}
-                        r={beadR}
-                        fill={beadFill}
-                        stroke={beadStroke}
-                        strokeWidth={bead.isActive ? '1.8' : '1.1'}
-                      />
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => selectPreset(item)}
+                        className="z-row w-full text-left cursor-pointer hover:opacity-80 transition-opacity"
+                      >
+                        <KhatamStar state={isDone || isCurrent ? 'prayed' : 'later'} size={18} />
+                        <span className="z-row-title font-medium text-ink">{item.name}</span>
+                        <span className="z-row-meta tabular-nums">
+                          {displayCount} / {item.defaultTarget}
+                        </span>
+                      </button>
                     );
                   })}
-                </svg>
-
-                {/* Inner Tap Dial */}
-                <button
-                  type="button"
-                  onClick={handleIncrement}
-                  className={`pk-frame absolute flex h-[13.5rem] w-[13.5rem] cursor-pointer flex-col items-center justify-center rounded-full border-2 transition-colors sm:h-[15.5rem] sm:w-[15.5rem] ${
-                    completedCelebration
-                      ? 'border-malachite bg-malachite text-on-accent'
-                      : 'border-line-strong bg-bg text-ink hover:border-lapis active:bg-bg-sunken'
-                  }`}
-                  aria-label={`Tap to count dhikr: ${count} of ${target > 0 ? target : 'unlimited'}`}
-                >
-                  <span className="font-display text-5xl font-normal tracking-tight tabular-nums sm:text-6xl">
-                    {count}
-                  </span>
-                  <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-lapis">
-                    {target > 0 ? `of ${target}` : 'Free Count'}
-                  </span>
-                  <span className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-3">
-                    Tap or Space
-                  </span>
-                </button>
+                </div>
               </div>
 
-              {/* Sub-Round Indicators for large targets */}
-              {isMultiCycle && (
-                <div className="mb-2 mt-1 flex items-center justify-center gap-2">
-                  <span className="font-mono text-[11px] text-ink-3">
-                    Round {currentSubRound + 1} of {totalSubRounds} ({countInCycle}/33)
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {Array.from({ length: totalSubRounds }).map((_, idx) => (
-                      <span
-                        key={idx}
-                        className={`h-2 w-2 rounded-full ${
-                          idx < currentSubRound
-                            ? 'bg-carnelian'
-                            : idx === currentSubRound
-                              ? 'bg-lapis'
-                              : 'border border-line-strong bg-bg'
-                        }`}
-                      />
+              {/* Today Stat Tile */}
+              <div className="z-tile p-5">
+                <h2 className="font-display text-base font-semibold text-ink mb-3">Today</h2>
+                <div className="flex items-baseline gap-8">
+                  <div>
+                    <div suppressHydrationWarning className="font-display text-3xl font-bold tabular-nums text-ink">
+                      {lifetimeTotal.toLocaleString()}
+                    </div>
+                    <div className="text-xs text-ink-3">total counts</div>
+                  </div>
+                  <div>
+                    <div className="font-display text-3xl font-bold tabular-nums text-ink">
+                      {rounds}
+                    </div>
+                    <div className="text-xs text-ink-3">sets finished</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Options & Target Picker Tile */}
+              <div className="z-tile p-5 space-y-4">
+                <div className="divide-y divide-hairline">
+                  <div className="flex items-center justify-between py-2 first:pt-0">
+                    <span className="text-sm text-ink-2">Vibrate at 33</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={vibrateEnabled}
+                      onClick={() => setVibrateEnabled((v) => !v)}
+                      className="z-tog cursor-pointer"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between py-2 last:pb-0">
+                    <span className="text-sm text-ink-2">Sound on each count</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={soundEnabled}
+                      onClick={() => setSoundEnabled((s) => !s)}
+                      className="z-tog cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-hairline">
+                  <span className="text-xs text-ink-3 block mb-2">Target count</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[33, 99, 100, 1000, 0].map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTarget(t)}
+                        className={`z-chip text-xs ${target === t ? 'is-active' : ''}`}
+                      >
+                        {t === 0 ? 'Open' : `${t}×`}
+                      </button>
                     ))}
                   </div>
                 </div>
-              )}
 
-              {/* Bead Style Toggle when target > 34 */}
-              {target > 34 && (
-                <div className="mb-2 flex items-center justify-center gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Bead Style
-                  </span>
-                  <div className="inline-flex border border-line bg-bg text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setBeadMode('33')}
-                      className={`min-h-[36px] border-r border-line px-3 text-[11px] font-medium ${
-                        beadMode === '33'
-                          ? 'bg-lapis text-on-accent'
-                          : 'text-ink-3 hover:text-ink'
-                      }`}
-                    >
-                      33 Classic Subḥah
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBeadMode('full')}
-                      className={`min-h-[36px] px-3 text-[11px] font-medium ${
-                        beadMode === 'full'
-                          ? 'bg-lapis text-on-accent'
-                          : 'text-ink-3 hover:text-ink'
-                      }`}
-                    >
-                      Full String ({target})
-                    </button>
-                  </div>
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="z-pill z-pill-ghost flex-1 h-10 text-xs justify-center"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startPostSalahSequence}
+                    className="z-pill z-pill-primary flex-1 h-10 text-xs justify-center"
+                  >
+                    After-prayer set
+                  </button>
                 </div>
-              )}
-
-              {/* Bottom Actions: Undo & Reset */}
-              <div className="mt-6 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleUndo}
-                  disabled={history.length === 0 && count === 0}
-                  className="pk-btn min-h-[44px] gap-1.5 px-4 text-xs disabled:opacity-40"
-                >
-                  <Undo2 className="h-3.5 w-3.5" /> Undo tap
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="pk-btn min-h-[44px] gap-1.5 px-4 text-xs text-carnelian hover:border-carnelian"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset count
-                </button>
               </div>
-            </div>
+            </aside>
           )}
-        </section>
-
-        {/* Target Presets & Lifetime Stats */}
-        <section className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {/* Target Changer */}
-          <div className={`${cardClass} p-5`}>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Change Target Limit
-            </span>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {[33, 99, 100, 1000].map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTarget(t)}
-                  className={`min-h-[40px] border px-3 font-mono text-xs transition-colors ${
-                    target === t
-                      ? 'border-lapis bg-lapis text-on-accent'
-                      : 'border-line bg-bg text-ink-2 hover:border-line-strong hover:text-ink'
-                  }`}
-                >
-                  {t}×
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setTarget(0)}
-                className={`min-h-[40px] border px-3 text-xs font-medium transition-colors ${
-                  target === 0
-                    ? 'border-lapis bg-lapis text-on-accent'
-                    : 'border-line bg-bg text-ink-2 hover:border-line-strong hover:text-ink'
-                }`}
-              >
-                No limit
-              </button>
-            </div>
-          </div>
-
-          {/* Lifetime Counter */}
-          <div className={`${cardClass} p-5`}>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              All-Time Dhikr Counted
-            </span>
-            <div suppressHydrationWarning className="mt-2 font-display text-4xl font-medium tabular-nums text-lapis">
-              {lifetimeTotal.toLocaleString()}
-            </div>
-            <p className="mt-1.5 text-xs text-ink-3">
-              Saved locally on your device across all sessions
-            </p>
-          </div>
-
-          {/* Virtues of Remembrance */}
-          <div className={`${cardClass} flex flex-col justify-between p-5`}>
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
-                Virtue of Dhikr
-              </span>
-              <p className="mt-2 font-display text-base italic leading-relaxed text-ink">
-                “The comparison of the one who remembers Allah and the one who does not is like that of the living and the dead.”
-              </p>
-            </div>
-            <span className="mt-2 font-mono text-[10px] text-ink-3">
-              — Sahih al-Bukhari (6407)
-            </span>
-          </div>
-        </section>
+        </div>
       </div>
     </AppShell>
   );

@@ -14,16 +14,14 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   icons: {
     icon: [
-      { url: '/assets/favicon/favicon.svg', type: 'image/svg+xml' },
-      { url: '/assets/favicon/favicon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/assets/favicon/favicon-16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/assets/favicon/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/assets/favicon/favicon.ico', sizes: 'any' },
+      { url: '/favicon/favicon.ico', sizes: '48x48' },
+      { url: '/favicon/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon/favicon-16.png', sizes: '16x16', type: 'image/png' },
     ],
     apple: [
-      { url: '/assets/favicon/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      { url: '/favicon/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
-    shortcut: ['/assets/favicon/favicon.ico'],
   },
   appleWebApp: {
     capable: true,
@@ -38,10 +36,10 @@ export const metadata: Metadata = {
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
     images: [
       {
-        url: '/assets/social/dhikrly-parchinkari-link-preview-og-1200x630.png',
+        url: '/social/dhikrly-zellige-link-preview-og-1200x630.png',
         width: 1200,
         height: 630,
-        alt: 'Dhikrly — Set each prayer like a stone in marble',
+        alt: 'Dhikrly — Prayer times, Adhkār, and Qur’an',
       },
     ],
   },
@@ -50,14 +48,14 @@ export const metadata: Metadata = {
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
-    images: ['/assets/social/dhikrly-parchinkari-link-preview-og-1200x630.png'],
+    images: ['/social/dhikrly-zellige-link-preview-og-1200x630.png'],
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f4f1' },
-    { media: '(prefers-color-scheme: dark)', color: '#1d1c1a' },
+    { media: '(prefers-color-scheme: light)', color: '#eef2fb' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1633' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -69,21 +67,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="marble" suppressHydrationWarning>
+    <html lang="en" data-theme="glaze" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/assets/favicon/favicon.ico" sizes="any" />
-        <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png" />
-        <link rel="mask-icon" href="/assets/favicon/safari-pinned-tab.svg" color="#2b2a28" />
-        <meta name="msapplication-TileColor" content="#2b2a28" />
-        <meta name="msapplication-config" content="/assets/favicon/browserconfig.xml" />
+        <link rel="icon" href="/favicon/favicon.ico" sizes="48x48" />
+        <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon/favicon-32.png" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/favicon/favicon-16.png" type="image/png" sizes="16x16" />
+        <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
+        <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#1B3FA0" />
+        <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
 
         {/* Chrome & Android browser address bar & status bar theme color */}
-        <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#1d1c1a" media="(prefers-color-scheme: dark)" />
-        <meta name="theme-color" content="#f4f4f1" />
+        <meta name="theme-color" content="#eef2fb" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0b1633" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#eef2fb" />
         <meta name="color-scheme" content="light dark" />
 
         <meta name="mobile-web-app-capable" content="yes" />
@@ -95,7 +92,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Dhikrly" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'onyx':'marble';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#1d1c1a':'#f4f4f1');});}catch(e){}})();`,
+            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0b1633':'#eef2fb');});}catch(e){}})();`,
           }}
         />
       </head>

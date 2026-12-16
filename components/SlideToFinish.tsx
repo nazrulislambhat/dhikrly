@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { CheckOutlineIcon } from '@/components/parchinkari/Icons';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface SlideToFinishProps {
   completed: boolean;
@@ -50,9 +50,9 @@ export default function SlideToFinish({
         type="button"
         onClick={onFinish}
         aria-label={`${completedLabel}. Tap to undo.`}
-        className="flex min-h-[44px] w-full items-center justify-center gap-2 border border-carnelian bg-carnelian-wash px-3 text-xs font-medium text-carnelian"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-hairline bg-cobalt-soft px-3 text-xs font-medium text-ink transition active:scale-[0.99] cursor-pointer"
       >
-        <CheckOutlineIcon className="h-4 w-4" aria-hidden="true" />
+        <KhatamStar state="prayed" size={16} />
         <span>{completedLabel} · Tap to undo</span>
       </button>
     );
@@ -103,22 +103,22 @@ export default function SlideToFinish({
           setProgress(0);
         }
       }}
-      className="relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden border border-line-strong bg-bg px-12 text-xs font-medium text-ink-2 outline-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-lapis"
+      className="relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden rounded-[14px] border border-hairline bg-page px-12 text-xs font-medium text-ink-2 outline-none transition active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-saffron focus-visible:outline-offset-2"
     >
-      <span className="pointer-events-none relative z-10 max-w-full truncate px-2">{label}</span>
+      <span className="pointer-events-none relative z-10 truncate max-w-full px-2">{label}</span>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 bg-lapis-wash transition-[width]"
+        className="absolute inset-y-0 left-0 rounded-[14px] bg-cobalt-soft transition-[width]"
         style={{ width: `${Math.min(100, progress)}%` }}
       />
       <span
         aria-hidden="true"
-        className="absolute top-1 grid h-[38px] w-[38px] place-items-center bg-lapis text-on-accent transition-colors"
-        style={{ left: `${(maxOffset * progress) / 100 + 4}px` }}
+        className="absolute top-1 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-cobalt text-white transition-colors"
+        style={{ left: `${maxOffset * progress / 100 + 4}px` }}
       >
         {progress >= FINISH_THRESHOLD
-          ? <CheckOutlineIcon className="h-4 w-4" aria-hidden="true" />
-          : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
+          ? <KhatamStar state="brand" size={16} />
+          : <ChevronRight className="h-4 w-4" />}
       </span>
     </div>
   );

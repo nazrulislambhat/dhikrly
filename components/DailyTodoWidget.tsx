@@ -2,23 +2,11 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import {
-  Check,
-  CheckCircle2,
-  Circle,
-  Clock3,
-  Flame,
-  Heart,
-  Plus,
-  RotateCcw,
-  ShieldCheck,
-  Trash2,
-  BookOpen,
-  CalendarCheck,
-} from 'lucide-react';
+import { Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { load, save } from '@/lib/storage';
+import { KhatamStar, ZelligeDiamond } from '@/components/zellige/KhatamStar';
 
 export interface DailyTodoItem {
   id: string;
@@ -109,18 +97,6 @@ export default function DailyTodoWidget() {
 
   const [newCustomTitle, setNewCustomTitle] = useState('');
   const [showAddInput, setShowAddInput] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<'synced' | 'saving' | 'offline'>('synced');
-
-  useEffect(() => {
-    const handleTodosUpdated = (event: Event) => {
-      const custom = (event as CustomEvent<DailyTodoState>).detail;
-      if (custom && Array.isArray(custom.items)) {
-        setTodoState(custom);
-      }
-    };
-    window.addEventListener('dhikrly:todos-updated', handleTodosUpdated);
-    return () => window.removeEventListener('dhikrly:todos-updated', handleTodosUpdated);
-  }, []);
 
   // Push updates to cloud user_metadata asynchronously when signed in
   const syncToCloud = useCallback(
@@ -129,21 +105,35 @@ export default function DailyTodoWidget() {
       if (!user) return;
 
       try {
-        setSyncStatus('saving');
         await supabase.auth.updateUser({
           data: {
             daily_todos: stateToSync,
             daily_todos_updated_at: new Date().toISOString(),
           },
         });
-        setSyncStatus('synced');
       } catch (err) {
         console.warn('Could not sync daily todos to account:', err);
-        setSyncStatus('offline');
       }
     },
     [user],
   );
+
+  // Sync when updated from QuickAddDialog or another tab
+  useEffect(() => {
+    const handleTodosUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<DailyTodoState>).detail;
+      if (detail && Array.isArray(detail.items)) {
+        setTodoState(detail);
+        return;
+      }
+      const raw = load<DailyTodoState | null>(DAILY_TODOS_STORAGE_KEY, null);
+      if (raw && Array.isArray(raw.items)) {
+        setTodoState(raw);
+      }
+    };
+    window.addEventListener('dhikrly:todos-updated', handleTodosUpdated);
+    return () => window.removeEventListener('dhikrly:todos-updated', handleTodosUpdated);
+  }, []);
 
   // Sync on initial sign-in / user change
   useEffect(() => {
@@ -151,32 +141,30 @@ export default function DailyTodoWidget() {
     const remote = user.user_metadata.daily_todos as DailyTodoState;
 
     if (remote && Array.isArray(remote.items)) {
-      queueMicrotask(() => {
-        setTodoState((prev) => {
-          // If remote is today, merge completions and custom items
-          if (remote.date === today) {
-            const itemMap = new Map<string, DailyTodoItem>();
-            for (const it of prev.items) itemMap.set(it.id, it);
-            for (const rIt of remote.items) {
-              const local = itemMap.get(rIt.id);
-              if (local) {
-                itemMap.set(rIt.id, {
-                  ...local,
-                  completed: local.completed || rIt.completed,
-                });
-              } else {
-                itemMap.set(rIt.id, rIt);
-              }
+      setTodoState((prev) => {
+        // If remote is today, merge completions and custom items
+        if (remote.date === today) {
+          const itemMap = new Map<string, DailyTodoItem>();
+          for (const it of prev.items) itemMap.set(it.id, it);
+          for (const rIt of remote.items) {
+            const local = itemMap.get(rIt.id);
+            if (local) {
+              itemMap.set(rIt.id, {
+                ...local,
+                completed: local.completed || rIt.completed,
+              });
+            } else {
+              itemMap.set(rIt.id, rIt);
             }
-            const mergedState: DailyTodoState = {
-              date: today,
-              items: Array.from(itemMap.values()),
-            };
-            save(DAILY_TODOS_STORAGE_KEY, mergedState);
-            return mergedState;
           }
-          return prev;
-        });
+          const mergedState: DailyTodoState = {
+            date: today,
+            items: Array.from(itemMap.values()),
+          };
+          save(DAILY_TODOS_STORAGE_KEY, mergedState);
+          return mergedState;
+        }
+        return prev;
       });
     }
   }, [user, today]);
@@ -244,19 +232,17 @@ export default function DailyTodoWidget() {
   const allCompleted = totalCount > 0 && completedCount === totalCount;
 
   return (
-    <div className="pk-frame p-4">
+    <div className="z-tile">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center border border-line bg-bg-sunken text-lapis">
-            <CalendarCheck className="h-4 w-4" />
-          </span>
+        <div className="flex items-center gap-3">
+          <KhatamStar state={allCompleted ? 'qibla' : 'next'} size={24} />
           <div>
-            <h2 className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-2">
-              Daily Checklist
+            <h2 className="font-display text-[20px] leading-[1.25] font-semibold text-ink m-0">
+              Reminders &amp; goals
             </h2>
-            <div className="flex items-center gap-1.5 text-[11px] text-ink-3">
-              <span suppressHydrationWarning>{user ? 'Synced with Account' : 'Saved Locally'}</span>
+            <div className="flex items-center gap-1.5 text-[13px] text-ink-subtle">
+              <span suppressHydrationWarning>{user ? 'Synced with account' : 'Saved on device'}</span>
               <span>·</span>
               <span suppressHydrationWarning>{today}</span>
             </div>
@@ -267,68 +253,57 @@ export default function DailyTodoWidget() {
           type="button"
           onClick={resetAllToday}
           title="Reset today's checks"
-          className="grid h-10 w-10 place-items-center border border-line bg-bg-sunken text-ink-3 hover:text-ink hover:border-line-strong transition-colors cursor-pointer"
+          aria-label="Reset today's checks"
+          className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] border border-line text-ink-subtle hover:text-ink hover:border-line-strong bg-transparent cursor-pointer"
         >
-          <RotateCcw className="h-3.5 w-3.5" />
+          <RotateCcw className="h-4 w-4" strokeWidth={2} />
         </button>
       </div>
 
       {/* Progress Bar */}
-      <div className="my-3 space-y-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-            Today&apos;s Progress
+      <div className="my-4 space-y-1.5">
+        <div className="flex items-center justify-between text-[13px]">
+          <span className="font-medium text-ink-subtle">
+            Today&apos;s progress
           </span>
-          <span suppressHydrationWarning className="font-mono font-medium text-lapis">
-            {completedCount} / {totalCount} ({progressPct}%)
+          <span suppressHydrationWarning className="font-display font-semibold text-cobalt z-num">
+            {completedCount} of {totalCount} ({progressPct}%)
           </span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden bg-bg-sunken border border-line">
-          <div
-            suppressHydrationWarning
-            className={`h-full transition-all duration-300 ease-out ${
-              allCompleted ? 'bg-malachite' : 'bg-lapis'
-            }`}
-            style={{ width: `${progressPct}%` }}
-          />
+        <div className="z-bar">
+          <i suppressHydrationWarning style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
-      {/* All Done Celebration Badge */}
+      {/* All Done Calm Notice */}
       {allCompleted && (
-        <div className="mb-3 flex items-center gap-2 border border-malachite bg-bg-sunken p-2.5 text-xs font-medium text-malachite">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div className="mb-3 flex items-center gap-2.5 rounded-[14px] bg-bg-sunken px-3.5 py-2.5 text-[14px] font-medium text-[var(--mint-ink)]">
+          <KhatamStar state="qibla" size={18} />
           <span>All daily goals completed today.</span>
         </div>
       )}
 
       {/* Checklist Items */}
-      <ul className="divide-y divide-line text-xs">
+      <ul className="m-0 p-0 list-none">
         {todoState.items.map((item) => {
           return (
-            <li
-              key={item.id}
-              className={`group flex items-center justify-between gap-2.5 px-2 py-2.5 transition-colors ${
-                item.completed ? 'bg-bg-sunken text-malachite' : 'hover:bg-bg-sunken/60 text-ink'
-              }`}
-            >
+            <li key={item.id} className="z-row group">
               <button
                 type="button"
                 onClick={() => toggleItem(item.id)}
-                className="flex min-h-9 items-center gap-2.5 flex-1 text-left min-w-0 cursor-pointer"
+                aria-pressed={item.completed}
+                className="flex items-center gap-3 flex-1 text-left min-w-0 border-0 bg-transparent p-0 cursor-pointer"
               >
+                {item.completed ? (
+                  <KhatamStar state="prayed" size={18} />
+                ) : (
+                  <ZelligeDiamond size={10} tone="saffron" />
+                )}
                 <span
-                  className={`grid h-4 w-4 shrink-0 place-items-center border transition-colors ${
+                  className={`truncate text-[15px] ${
                     item.completed
-                      ? 'border-malachite bg-malachite text-bg-raised'
-                      : 'border-line-strong bg-bg-raised'
-                  }`}
-                >
-                  {item.completed && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
-                <span
-                  className={`truncate leading-snug ${
-                    item.completed ? 'line-through text-ink-3' : 'text-ink'
+                      ? 'line-through text-ink-subtle'
+                      : 'text-ink'
                   }`}
                 >
                   {item.title}
@@ -339,9 +314,9 @@ export default function DailyTodoWidget() {
                 {item.linkHref && !item.completed && (
                   <Link
                     href={item.linkHref}
-                    className="font-mono text-[10px] uppercase tracking-[0.1em] text-lapis hover:underline"
+                    className="text-[13px] text-cobalt font-medium hover:underline no-underline"
                   >
-                    Open →
+                    Open
                   </Link>
                 )}
 
@@ -350,9 +325,9 @@ export default function DailyTodoWidget() {
                     type="button"
                     onClick={() => deleteCustomItem(item.id)}
                     aria-label="Delete custom task"
-                    className="opacity-0 group-hover:opacity-100 p-1.5 text-ink-3 hover:text-carnelian transition-opacity cursor-pointer"
+                    className="p-1.5 text-ink-subtle hover:text-garnet border-0 bg-transparent cursor-pointer"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                   </button>
                 )}
               </div>
@@ -371,12 +346,9 @@ export default function DailyTodoWidget() {
               value={newCustomTitle}
               onChange={(e) => setNewCustomTitle(e.target.value)}
               placeholder="e.g. 2 Rakahs Tahajjud, Surah Al-Mulk"
-              className="pk-field__input flex-1 text-xs"
+              className="flex-1 h-11 rounded-[10px] border border-line-strong bg-bg-tile px-3 text-[14px] text-ink outline-none"
             />
-            <button
-              type="submit"
-              className="pk-btn pk-btn--primary"
-            >
+            <button type="submit" className="z-btn z-btn--primary !min-h-[44px] !px-4">
               Add
             </button>
             <button
@@ -385,8 +357,7 @@ export default function DailyTodoWidget() {
                 setShowAddInput(false);
                 setNewCustomTitle('');
               }}
-              className="pk-btn pk-btn--outline"
-              aria-label="Cancel adding task"
+              className="z-btn z-btn--ghost !min-h-[44px] !px-3"
             >
               ✕
             </button>
@@ -395,7 +366,7 @@ export default function DailyTodoWidget() {
           <button
             type="button"
             onClick={() => setShowAddInput(true)}
-            className="pk-btn pk-btn--outline w-full justify-center text-xs"
+            className="flex items-center gap-1.5 w-full justify-center rounded-xl py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Custom Daily Goal</span>

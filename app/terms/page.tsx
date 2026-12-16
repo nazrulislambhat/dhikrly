@@ -6,22 +6,27 @@ export const metadata: Metadata = {
     "Terms and Conditions for using Dhikrly — Daily Adhkār & Du'ā tracker.",
 };
 
+const SECTIONS = [
+  { id: 'acceptance', label: 'Acceptance' },
+  { id: 'service', label: 'The service' },
+  { id: 'accounts', label: 'Accounts' },
+  { id: 'acceptable-use', label: 'Acceptable use' },
+  { id: 'ip', label: 'Content & rights' },
+  { id: 'warranty', label: 'Warranties' },
+  { id: 'liability', label: 'Liability' },
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'contact', label: 'Contact' },
+];
+
 export default function TermsPage() {
   return (
     <LegalLayout
       title="Terms & Conditions"
-      subtitle="Please read these terms carefully before using Dhikrly"
+      subtitle="Dhikrly is a free tool for daily prayers, adhkār, and Qur’ān reading. You own your data and can export or delete it at any time."
       lastUpdated="March 2025"
+      sections={SECTIONS}
     >
-      <div className="mb-6 border-l-2 border-lapis bg-bg-panel px-5 py-4 text-ink [&_p]:mb-0 [&_p]:text-[13px] [&_p]:text-ink-muted">
-        <p>
-          <strong>Summary:</strong> Dhikrly is a free tool to help you track
-          your daily adhkār. Use it respectfully. We provide it as-is and are
-          not liable for any issues. You own your data.
-        </p>
-      </div>
-
-      <h2>1. Acceptance of Terms</h2>
+      <h2 id="acceptance">1. Acceptance of Terms</h2>
       <p>
         By accessing or using Dhikrly at{' '}
         <a href="https://dhikrly.com">https://dhikrly.com</a> (&ldquo;the App&rdquo;), you
@@ -29,7 +34,7 @@ export default function TermsPage() {
         please do not use the App.
       </p>
 
-      <h2>2. Description of Service</h2>
+      <h2 id="service">2. Description of Service</h2>
       <p>
         Dhikrly is a Progressive Web Application (PWA) that helps Muslims track
         their daily adhkār (remembrances) and du`ā (supplications). The App
@@ -47,7 +52,7 @@ export default function TermsPage() {
         <li>The ability to add custom duas</li>
       </ul>
 
-      <h2>3. User Accounts</h2>
+      <h2 id="accounts">3. User Accounts</h2>
       <p>
         You may use the App without creating an account. If you choose to create
         an account:
@@ -65,7 +70,7 @@ export default function TermsPage() {
         <li>You must be at least 13 years of age to create an account</li>
       </ul>
 
-      <h2>4. Acceptable Use</h2>
+      <h2 id="acceptable-use">4. Acceptable Use</h2>
       <p>
         You agree to use Dhikrly only for its intended purpose. You must not:
       </p>
@@ -86,7 +91,7 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>5. Intellectual Property</h2>
+      <h2 id="ip">5. Intellectual Property</h2>
 
       <h3>Our Content</h3>
       <p>
@@ -110,7 +115,7 @@ export default function TermsPage() {
         content across your devices as part of the service.
       </p>
 
-      <h2>6. Disclaimer of Warranties</h2>
+      <h2 id="warranty">6. Disclaimer of Warranties</h2>
       <p>
         Dhikrly is provided <strong>`as is`</strong> and{' '}
         <strong>`as available`</strong> without any warranties of any kind,
@@ -128,7 +133,7 @@ export default function TermsPage() {
         content.
       </p>
 
-      <h2>7. Limitation of Liability</h2>
+      <h2 id="liability">7. Limitation of Liability</h2>
       <p>
         To the fullest extent permitted by applicable law, Dhikrly and its
         developers shall not be liable for any indirect, incidental, special,
@@ -183,7 +188,7 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>10. Privacy</h2>
+      <h2 id="privacy">10. Privacy</h2>
       <p>
         Your use of Dhikrly is also governed by our{' '}
         <a href="/privacy-policy">Privacy Policy</a>, which is incorporated into
@@ -215,7 +220,7 @@ export default function TermsPage() {
         proceedings.
       </p>
 
-      <h2>14. Contact</h2>
+      <h2 id="contact">14. Contact</h2>
       <p>
         If you have any questions about these Terms, please contact us at:{' '}
         <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>

@@ -1,9 +1,30 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
+import {
+  Bell,
+  Calendar,
+  ChartColumnIncreasing,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Cloud,
+  Landmark,
+  LocateFixed,
+  MapPinned,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Save,
+} from 'lucide-react';
 import { getHijriDate, getTodayKey, formatSafeDate } from '@/lib/dates';
 import {
-  DEFAULT_SALAH_SETTINGS,
   getSalahSettings,
   saveSalahSettings,
   saveDayLog,
@@ -11,13 +32,19 @@ import {
   getActiveLocalMasjid,
   saveLocalMasjidsList,
   saveLocalMasjidSettings,
-  isPrayed,
 } from '@/lib/salahStorage';
 import { markLocalEdit } from '@/lib/localEdits';
-import { getCurrentAndNextPrayer, formatTime } from '@/lib/prayerTimes';
+import {
+  getCurrentAndNextPrayer,
+  formatTimeString,
+  formatTime,
+} from '@/lib/prayerTimes';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { startAzanNotificationScheduler } from '@/lib/azanNotificationService';
-import { pullLocalMasjidsFromSupabase, pushLocalMasjidsToSupabase } from '@/lib/masjidSync';
+import {
+  pullLocalMasjidsFromSupabase,
+  pushLocalMasjidsToSupabase,
+} from '@/lib/masjidSync';
 import { hasSupabaseConfig } from '@/lib/supabase';
 
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -26,7 +53,7 @@ import { useSalahSync } from '@/hooks/useSalahSync';
 import { useAuth } from '@/hooks/useAuth';
 
 import LocationSetup from '@/components/salah/LocationSetup';
-import type { MasjidPrayerItem } from '@/components/salah/PrayerCard';
+import PrayerCard, { MasjidPrayerItem } from '@/components/salah/PrayerCard';
 import LocalMasjidModal from '@/components/salah/LocalMasjidModal';
 import SunnahPanel from '@/components/salah/SunnahPanel';
 import TahajjudPanel from '@/components/salah/TahajjudPanel';
@@ -37,14 +64,12 @@ import MasjidFinder from '@/components/salah/MasjidFinder';
 import UserMenu from '@/components/UserMenu';
 import AuthModal from '@/components/AuthModal';
 import { PrayerCardSkeleton } from '@/components/Skeleton';
-import { PrayerFlower, type PrayerFlowerItem } from '@/components/parchinkari/PrayerFlower';
-import { PrayerList } from '@/components/parchinkari/PrayerList';
-import { StatRow } from '@/components/parchinkari/StatRow';
-import { VineDivider } from '@/components/parchinkari/VineDivider';
-import { AdhkarListPanel } from '@/components/parchinkari/AdhkarListPanel';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { WeekStarGridTile } from '@/components/zellige/WeekStarGridTile';
 
 import type {
   PrayerName,
+  PrayerStatus,
   SalahLocation,
   SalahSettings,
   DayLog,
@@ -55,34 +80,42 @@ import { PRAYERS, PRAYER_LABELS, MAX_LOCAL_MASJIDS } from '@/types/salah';
 import AppShell from '@/components/AppShell';
 import JumuahBanner from '@/components/JumuahBanner';
 import MakroohTimesCard from '@/components/salah/MakroohTimesCard';
-import { checkMakroohStatus } from '@/lib/makroohTimes';
+import { getPrayerWindows, checkMakroohStatus } from '@/lib/makroohTimes';
 
 type Tab = 'today' | 'insights' | 'masjid';
 
+const emptySubscribe = () => () => {};
+
 export default function SalahPage() {
-  const [mounted, setMounted] = useState(false);
-  const [dark, setDark] = useState<boolean>(false);
-  const [settings, setSettings] = useState<SalahSettings>(DEFAULT_SALAH_SETTINGS);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const [dark, setDark] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
+      : false,
+  );
+  const [settings, setSettings] = useState<SalahSettings>(() =>
+    getSalahSettings(),
+  );
   const [activeTab, setActiveTab] = useState<Tab>('today');
   const [showHeatmap, setShowHeatmap] = useState(false);
-  const [now, setNow] = useState(new Date());
+  const [now, setNow] = useState(() => new Date());
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showLocalMasjidModal, setShowLocalMasjidModal] = useState(false);
-  const [prayerFocusForModal, setPrayerFocusForModal] = useState<PrayerName | undefined>(undefined);
-  const [editingMasjidIdForModal, setEditingMasjidIdForModal] = useState<string | undefined>(undefined);
+  const [prayerFocusForModal, setPrayerFocusForModal] = useState<
+    PrayerName | undefined
+  >(undefined);
+  const [editingMasjidIdForModal, setEditingMasjidIdForModal] = useState<
+    string | undefined
+  >(undefined);
   const [selectedMasjidTab, setSelectedMasjidTab] = useState<string>('all');
-  const [showExtraDevotions, setShowExtraDevotions] = useState(false);
 
   const today = getTodayKey();
   const [selectedDate, setSelectedDate] = useState<string>(today);
   const isToday = selectedDate === today;
-
-  useEffect(() => {
-    setMounted(true);
-    setSettings(getSalahSettings());
-    const savedDark = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark;
-    setDark(savedDark);
-  }, []);
 
   const yesterdayStr = useMemo(
     () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10),
@@ -90,9 +123,10 @@ export default function SalahPage() {
   );
   const isYesterday = selectedDate === yesterdayStr;
 
-  const selectedDateObj = useMemo(() => {
-    return new Date(`${selectedDate}T12:00:00`);
-  }, [selectedDate]);
+  const selectedDateObj = useMemo(
+    () => new Date(`${selectedDate}T12:00:00`),
+    [selectedDate],
+  );
 
   const {
     log,
@@ -111,7 +145,6 @@ export default function SalahPage() {
     selectedDateObj,
   );
 
-  // Date navigation handlers
   const goToPreviousDay = useCallback(() => {
     setSelectedDate((curr) => {
       const d = new Date(`${curr}T12:00:00`);
@@ -134,7 +167,6 @@ export default function SalahPage() {
     setSelectedDate(today);
   }, [today]);
 
-  // Sync callbacks
   const handlePullComplete = useCallback(
     (logs: DayLog[]) => {
       const activeLog = logs.find((l) => l.date === selectedDate);
@@ -168,35 +200,37 @@ export default function SalahPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  // Dedicated Save & Sync handler for Nimaz page
   const handleSaveAndSync = useCallback(async () => {
     if (isSaving) return;
     setIsSaving(true);
     setSaveSuccess(false);
 
     try {
-      // 1. Commit current day's log to localStorage
       saveDayLog(log);
 
-      // 2. Mark local edits for prayers and sunnahs for zero-data-loss sync
       for (const p of PRAYERS) {
         if (log.prayers[p] !== null) {
           markLocalEdit('salah', selectedDate, `prayer:${p}`);
         }
       }
-      const sunnahKeys = ['fajrPre', 'dhuhrPre', 'dhuhrPost', 'asrPre', 'maghribPost', 'ishaPost'] as const;
+      const sunnahKeys = [
+        'fajrPre',
+        'dhuhrPre',
+        'dhuhrPost',
+        'asrPre',
+        'maghribPost',
+        'ishaPost',
+      ] as const;
       for (const s of sunnahKeys) {
         if (log.sunnah?.[s]) {
           markLocalEdit('salah', selectedDate, `sunnah:${s}`);
         }
       }
 
-      // 3. Trigger cloud sync if authenticated and online
       if (user && hasSupabaseConfig && navigator.onLine) {
         await manualSync();
       }
 
-      // 4. Dispatch events to immediately refresh all graphs, heatmaps & insights across Dhikrly
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('dhikrly:salah-logs-updated'));
         window.dispatchEvent(new Event('dhikrly:salah-synced'));
@@ -216,56 +250,64 @@ export default function SalahPage() {
     }
   }, [isSaving, log, selectedDate, user, manualSync]);
 
-  const renderSaveButton = (size: 'sm' | 'md' | 'lg' = 'md', className = '') => {
+  const renderSaveButton = (
+    size: 'sm' | 'md' | 'lg' = 'md',
+    className = '',
+  ) => {
     const isSm = size === 'sm';
-    const isLg = size === 'lg';
-
     return (
       <button
         type="button"
         onClick={handleSaveAndSync}
         disabled={isSaving}
-        className={`pk-btn ${
-          saveSuccess ? 'pk-btn--outline text-malachite border-malachite' : 'pk-btn--solid'
-        } ${
-          isSm
-            ? '!min-h-[var(--tap-min)] !py-2 !px-4 text-[14px]'
-            : isLg
-              ? 'pk-btn--block'
-              : '!min-h-[var(--tap-min)] !py-2.5 !px-5 text-[14px]'
-        } ${className}`}
+        className={`z-pill ${saveSuccess ? 'bg-mint text-cobalt-deep' : 'z-pill-primary'} ${
+          isSm ? 'h-9 px-3.5 text-xs' : 'h-10 px-4 text-xs'
+        } disabled:opacity-60 ${className}`}
         aria-label="Save and sync Nimaz log"
-        title="Save prayer log and sync"
+        title="Save log and update insights across Dhikrly"
       >
-        {isSaving
-          ? 'Saving…'
-          : saveSuccess
-            ? 'Saved and synced'
-            : 'Save and sync'}
+        {isSaving ? (
+          <>
+            <RefreshCw
+              className="h-3.5 w-3.5 animate-spin shrink-0"
+              aria-hidden="true"
+            />
+            <span>Saving…</span>
+          </>
+        ) : saveSuccess ? (
+          <>
+            <KhatamStar state="qibla" size={14} />
+            <span>Saved</span>
+          </>
+        ) : (
+          <>
+            <Cloud className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>Save &amp; Sync</span>
+          </>
+        )}
       </button>
     );
   };
 
-  // Tick every minute for live next-prayer countdown
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(t);
   }, []);
 
-  // Sync dark mode from main app settings
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    const currentSettings = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, { dark, sound: true });
+    const currentSettings = load<{ dark: boolean; sound?: boolean }>(
+      SETTINGS_KEY,
+      { dark, sound: true },
+    );
     save(SETTINGS_KEY, { ...currentSettings, dark });
   }, [dark]);
 
-  // Recurring scheduler for planned Azan notifications
   useEffect(() => {
     const cleanup = startAzanNotificationScheduler(() => settings.localMasjid);
     return cleanup;
   }, [settings.localMasjid]);
 
-  // Pull remote masjids when user is signed in (Zero Data Loss non-destructive merge)
   useEffect(() => {
     if (!user || !hasSupabaseConfig) return;
     let cancelled = false;
@@ -287,16 +329,22 @@ export default function SalahPage() {
   const masjidsList = getLocalMasjidsList(settings);
   const activeMasjid = getActiveLocalMasjid(settings);
 
-  const handleSaveLocalMasjid = (updatedLocalMasjid: LocalMasjidSettings | null) => {
+  const handleSaveLocalMasjid = (
+    updatedLocalMasjid: LocalMasjidSettings | null,
+  ) => {
     saveLocalMasjidSettings(updatedLocalMasjid);
     const updated = getSalahSettings();
     setSettings(updated);
 
-    // Push to Supabase with zero data loss
     if (user?.id && hasSupabaseConfig) {
       const list = getLocalMasjidsList(updated);
       const active = getActiveLocalMasjid(updated);
-      void pushLocalMasjidsToSupabase(user.id, list, active?.id ?? null, updated.deletedMasjidIds);
+      void pushLocalMasjidsToSupabase(
+        user.id,
+        list,
+        active?.id ?? null,
+        updated.deletedMasjidIds,
+      );
     }
   };
 
@@ -306,30 +354,38 @@ export default function SalahPage() {
     const updated = getSalahSettings();
     setSettings(updated);
 
-    // Sync active selection to Supabase
     if (user?.id && hasSupabaseConfig) {
       void pushLocalMasjidsToSupabase(user.id, list, masjidId);
     }
   };
 
-  const { current, next, minutesUntilNext } = times && isToday
-    ? getCurrentAndNextPrayer(times, now)
-    : { current: null, next: 'fajr' as const, minutesUntilNext: 0 };
+  const { current, next, minutesUntilNext } =
+    times && isToday
+      ? getCurrentAndNextPrayer(times, now)
+      : { current: null, next: 'fajr' as const, minutesUntilNext: 0 };
 
   const makroohStatus =
     times && isToday
       ? checkMakroohStatus(times, now, settings.asrMethod)
       : { isMakrooh: false, activeInterval: null, minutesRemaining: 0 };
 
-  // Show skeleton during SSR and before mount so server HTML matches client initial render
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-bg-page text-ink">
-        <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-          <div className="mx-auto max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] py-[var(--space-6)]">
-            <h1 className="pk-display text-[40px] md:text-[54px] font-semibold leading-none text-ink mb-6">
-              Today
-            </h1>
+      <div className="min-h-screen bg-page text-ink">
+        <AppShell
+          active="salah"
+          dark={dark}
+          onToggleDark={() => setDark((value) => !value)}
+        >
+          <div className="z-content-wrap pt-5 pb-10 sm:pt-6">
+            <header className="mb-6">
+              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                Ṣalāh
+              </h1>
+              <p className="mt-1 text-sm text-ink-2">
+                Loading prayer schedule…
+              </p>
+            </header>
             <PrayerCardSkeleton />
           </div>
         </AppShell>
@@ -337,11 +393,14 @@ export default function SalahPage() {
     );
   }
 
-  // Show location setup if no location
   if (!settings.location) {
     return (
-      <div className="min-h-screen bg-bg-page text-ink">
-        <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
+      <div className="min-h-screen bg-page text-ink">
+        <AppShell
+          active="salah"
+          dark={dark}
+          onToggleDark={() => setDark((value) => !value)}
+        >
           <LocationSetup dark={dark} onLocation={handleLocation} />
         </AppShell>
       </div>
@@ -356,50 +415,20 @@ export default function SalahPage() {
     isha: times?.isha ?? null,
   };
 
-  const fardDone = PRAYERS.filter((p) => isPrayed(log.prayers[p])).length;
-
-  const flowerItems: PrayerFlowerItem[] = PRAYERS.map((prayer) => {
-    const status = log.prayers[prayer];
-    const prayed = isPrayed(status);
-    const isNextPrayer = isToday && !prayed && next === prayer;
-    const t = prayerTimeMap[prayer];
-    return {
-      name: prayer,
-      label: PRAYER_LABELS[prayer].en,
-      timeLabel: t ? formatTime(t, settings.location!.timezone) : '—',
-      state: prayed ? 'prayed' : isNextPrayer ? 'next' : 'later',
-      status,
-    };
-  });
-
-  const headlineText = !isToday
-    ? isYesterday
-      ? 'Yesterday’s prayers'
-      : formatSafeDate(selectedDate, { weekday: 'long', month: 'short', day: 'numeric' }, selectedDate)
-    : times
-      ? minutesUntilNext <= 0
-        ? `${PRAYER_LABELS[next].en} now`
-        : minutesUntilNext < 60
-          ? `${PRAYER_LABELS[next].en} in ${minutesUntilNext} minutes`
-          : `${PRAYER_LABELS[next].en} in ${Math.floor(minutesUntilNext / 60)} hr ${minutesUntilNext % 60} min`
-      : 'Today’s prayers';
-
-  const prayerMasjids: MasjidPrayerItem[] = masjidsList.map((m) => ({
-    id: m.id,
-    name: m.name,
-    label: m.label,
-    timing: m.timings?.[next] ?? null,
-    isPrimary: Boolean(activeMasjid && m.id === activeMasjid.id),
-  }));
+  const fardDone = PRAYERS.filter(
+    (p) =>
+      log.prayers[p] === 'prayed' ||
+      log.prayers[p] === 'jamah' ||
+      log.prayers[p] === 'delayed',
+  ).length;
+  const fardPct = Math.round((fardDone / 5) * 100);
 
   return (
-    <div className="min-h-screen bg-bg-page text-ink">
-      {/* Auth modal */}
+    <div className="min-h-screen bg-page text-ink">
       {showAuthModal && (
         <AuthModal dark={dark} onClose={() => setShowAuthModal(false)} />
       )}
 
-      {/* Local Masjid & Azan Timings Modal */}
       <LocalMasjidModal
         isOpen={showLocalMasjidModal}
         onClose={() => setShowLocalMasjidModal(false)}
@@ -414,279 +443,487 @@ export default function SalahPage() {
         onSave={handleSaveLocalMasjid}
       />
 
-      <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-      <div className="mx-auto max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] py-[var(--space-6)] md:py-[var(--space-8)] min-w-0">
-        {/* ── Sub-navigation tabs & account bar ── */}
-        <div className="mb-[var(--space-6)] flex flex-wrap items-center justify-between gap-4 border-b border-vein pb-3">
-          <nav className="flex items-center gap-[var(--space-6)]" aria-label="Prayer views">
-            {(
-              [
-                { id: 'today', label: 'Today' },
-                { id: 'insights', label: 'Insights' },
-                { id: 'masjid', label: 'Masjids' },
-              ] as { id: Tab; label: string }[]
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                aria-current={activeTab === tab.id ? 'page' : undefined}
-                className="pk-tab min-h-[var(--tap-min)] bg-transparent border-x-0 border-t-0 cursor-pointer"
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {authLoading ? (
-              <span className="text-[13px] text-ink-subtle">Loading…</span>
-            ) : user ? (
-              <UserMenu
-                user={user}
-                dark={dark}
-                syncStatus={syncStatus}
-                onManualSync={manualSync}
-                lastSyncedAt={lastSyncedAt}
-                onSignOut={async () => {
-                  await signOut();
-                }}
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
-                className="pk-btn pk-btn--quiet !min-h-[var(--tap-min)] text-[14px]"
-              >
-                Sign in to sync
-              </button>
-            )}
-            {renderSaveButton('sm')}
-          </div>
-        </div>
-
-        {/* ── Today tab (Parchinkari Signature Layout) ── */}
-        {activeTab === 'today' && (
-          <div className="lg:border-2 lg:border-frame lg:outline lg:outline-1 lg:outline-frame lg:-outline-offset-[7px] lg:bg-bg-page">
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_var(--panel-width)] items-stretch">
-              {/* Main Column */}
-              <div className="lg:p-[var(--space-10)] min-w-0">
-                {/* Top Meta & Date Switcher */}
-                <div className="flex flex-wrap items-center justify-between gap-3 text-[14px] text-ink-subtle">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span suppressHydrationWarning>{getHijriDate()}</span>
-                    <span aria-hidden="true">·</span>
-                    <span suppressHydrationWarning>
-                      {settings.location.city}, {settings.location.country}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = { ...settings, location: null };
-                        setSettings(updated);
-                        saveSalahSettings(updated);
-                      }}
-                      className="pk-btn pk-btn--quiet !py-0 !min-h-[var(--tap-min)] text-[14px]"
-                    >
-                      Change city
-                    </button>
-                  </div>
-
-                  {/* Date Navigation */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={goToPreviousDay}
-                      aria-label="Previous day"
-                      className="pk-btn pk-btn--outline !py-1.5 !px-3 text-[13px]"
-                    >
-                      Previous
-                    </button>
-
-                    <label className="relative inline-flex min-h-[var(--tap-min)] items-center border-[1.5px] border-vein bg-bg-raised px-3 text-[13px] font-medium text-ink cursor-pointer hover:border-frame">
-                      <span suppressHydrationWarning>
-                        {isToday
-                          ? `Today, ${formatSafeDate(today, { month: 'short', day: 'numeric' }, today)}`
-                          : formatSafeDate(selectedDate, { month: 'short', day: 'numeric', year: 'numeric' }, selectedDate)}
-                      </span>
-                      <input
-                        type="date"
-                        value={selectedDate}
-                        max={today}
-                        onChange={(e) => {
-                          if (e.target.value) {
-                            setSelectedDate(e.target.value > today ? today : e.target.value);
-                          }
-                        }}
-                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                        aria-label="Select prayer date"
-                      />
-                    </label>
-
-                    <button
-                      type="button"
-                      onClick={goToNextDay}
-                      disabled={isToday}
-                      aria-label="Next day"
-                      className="pk-btn pk-btn--outline !py-1.5 !px-3 text-[13px]"
-                    >
-                      Next
-                    </button>
-
-                    {!isToday && (
-                      <button
-                        type="button"
-                        onClick={jumpToToday}
-                        className="pk-btn pk-btn--quiet !min-h-[var(--tap-min)] text-[13px]"
-                      >
-                        Back to today
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* Screen Headline */}
-                <h1
-                  suppressHydrationWarning
-                  className="pk-display text-[40px] md:text-[54px] font-semibold leading-[1.05] md:leading-[1] text-ink mt-[var(--space-4)] m-0"
-                >
-                  {headlineText}
+      <AppShell
+        active="salah"
+        dark={dark}
+        onToggleDark={() => setDark((value) => !value)}
+      >
+        <div className="z-content-wrap pt-5 pb-12 sm:pt-6 min-w-0 overflow-x-clip">
+          {/* Header */}
+          <header className="mb-6 min-w-0 max-w-full">
+            <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+                  Ṣalāh
                 </h1>
-                <p suppressHydrationWarning className="mt-[var(--space-2)] text-[15px] text-ink-muted">
-                  {isToday && times
-                    ? `${fardDone} of 5 prayers kept · ${
-                        current ? `${PRAYER_LABELS[current].en} window` : 'Before Fajr'
-                      }`
-                    : `${fardDone} of 5 prayers recorded`}
-                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-2 min-w-0">
+                  <span suppressHydrationWarning>
+                    Prayer times for {settings.location.city},{' '}
+                    {formatSafeDate(
+                      selectedDate,
+                      { weekday: 'short', month: 'short', day: 'numeric' },
+                      selectedDate,
+                    )}
+                  </span>
+                </div>
+              </div>
 
-                {/* Jumu'ah & Makrūh Alerts */}
-                <div className="mt-[var(--space-5)] space-y-3">
-                  <JumuahBanner
-                    dark={dark}
-                    dhuhrTime={times?.dhuhr}
-                    asrTime={times?.asr}
-                    maghribTime={times?.maghrib}
-                  />
+              {/* Auth + location */}
+              {/* Location */}
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="z-chip text-xs">
+                  {settings.location?.city || 'Set location'}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Change prayer location"
+                  title="Change location"
+                  onClick={() => {
+                    const updated = { ...settings, location: null };
+                    setSettings(updated);
+                    saveSalahSettings(updated);
+                  }}
+                  className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-tile text-ink-2 hover:text-cobalt transition-colors cursor-pointer"
+                >
+                  <LocateFixed className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
 
-                  {isToday && times && makroohStatus.isMakrooh && makroohStatus.activeInterval && (
-                    <div
-                      role="alert"
-                      aria-live="assertive"
-                      className="border-[1.5px] border-carnelian bg-bg-raised p-[var(--space-4)]"
-                    >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-[14px] font-semibold text-carnelian">
-                          Prohibited nafl prayer window · {makroohStatus.minutesRemaining} min left
-                        </span>
-                        <span className="text-[13px] text-ink-subtle">
-                          {formatTime(makroohStatus.activeInterval.start, settings.location?.timezone)} —{' '}
-                          {formatTime(makroohStatus.activeInterval.end, settings.location?.timezone)}
-                        </span>
+            {/* Jumu'ah Mode */}
+            <div className="mt-4 min-w-0 max-w-full">
+              <JumuahBanner
+                dark={dark}
+                dhuhrTime={times?.dhuhr}
+                asrTime={times?.asr}
+                maghribTime={times?.maghrib}
+              />
+            </div>
+
+            {/* Active Makrooh Window Alert */}
+            {isToday &&
+              times &&
+              makroohStatus.isMakrooh &&
+              makroohStatus.activeInterval && (
+                <div
+                  role="alert"
+                  aria-live="assertive"
+                  className="mt-4 rounded-[22px] border border-garnet bg-garnet-soft p-4 sm:p-5 text-ink min-w-0 max-w-full"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 min-w-0">
+                    <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+                      <KhatamStar
+                        state="missed"
+                        size={26}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="font-semibold text-garnet">
+                            Forbidden prayer window
+                          </span>
+                          <span className="font-semibold text-ink">
+                            · {makroohStatus.minutesRemaining} min remaining
+                          </span>
+                          <span className="text-ink-3">· Ṣaḥīḥ Muslim 831</span>
+                        </div>
+                        <h3 className="mt-1 font-display text-base sm:text-lg font-semibold text-ink truncate">
+                          {makroohStatus.activeInterval.name}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-ink-2">
+                          {makroohStatus.activeInterval.rule}
+                        </p>
                       </div>
-                      <p className="mt-1 text-[14px] text-ink-muted m-0">
-                        {makroohStatus.activeInterval.name}: {makroohStatus.activeInterval.rule}
-                      </p>
                     </div>
+
+                    <div className="self-start sm:self-auto rounded-[14px] border border-garnet/35 bg-tile px-3.5 py-2 text-left sm:text-right shrink-0">
+                      <span className="block text-xs font-semibold tabular-nums text-garnet">
+                        {formatTime(
+                          makroohStatus.activeInterval.start,
+                          settings.location?.timezone,
+                        )}{' '}
+                        —{' '}
+                        {formatTime(
+                          makroohStatus.activeInterval.end,
+                          settings.location?.timezone,
+                        )}
+                      </span>
+                      <span className="text-[11px] text-ink-3">
+                        Voluntary prayers paused
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+            {/* Next prayer banner OR Historical banner */}
+            {!isToday ? (
+              <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-[22px] border border-saffron/40 bg-saffron-soft px-5 py-4">
+                <div>
+                  <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-2">
+                    <KhatamStar state="next" size={14} />
+                    <span>Historical prayer record</span>
+                  </div>
+                  <p className="mt-1 font-display text-xl font-semibold text-ink">
+                    {formatSafeDate(
+                      selectedDate,
+                      {
+                        weekday: 'long',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      },
+                      selectedDate,
+                    )}
+                  </p>
+                  <p className="text-xs text-ink-2 mt-0.5">
+                    Viewing a past day. Updates save automatically.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={jumpToToday}
+                  className="z-pill z-pill-primary h-10 text-xs self-start sm:self-auto shrink-0"
+                >
+                  Jump to Today
+                </button>
+              </div>
+            ) : (
+              times && (
+                <div className="mt-4 rounded-[22px] z-pattern-glaze border border-hairline p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-2">
+                      <KhatamStar state="next" size={16} />
+                      <span>
+                        {current
+                          ? `Now · ${current.charAt(0).toUpperCase() + current.slice(1)}`
+                          : 'Before Fajr'}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-display text-2xl sm:text-3xl font-bold text-ink truncate">
+                      {next.charAt(0).toUpperCase() + next.slice(1)} is next
+                    </p>
+                    <p
+                      suppressHydrationWarning
+                      className="mt-0.5 text-sm text-ink-2 tabular-nums"
+                    >
+                      {times[next].toLocaleTimeString('en', {
+                        hour: 'numeric',
+                        minute: '2-digit',
+                        timeZone: settings.location.timezone,
+                      })}
+                    </p>
+                  </div>
+
+                  <div className="rounded-[18px] bg-tile border border-hairline px-5 py-3 text-right shrink-0">
+                    <p
+                      suppressHydrationWarning
+                      className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-cobalt"
+                    >
+                      {minutesUntilNext < 60
+                        ? `${minutesUntilNext}m`
+                        : `${Math.floor(minutesUntilNext / 60)}h ${minutesUntilNext % 60}m`}
+                    </p>
+                    <p className="text-xs text-ink-3">until {next}</p>
+                  </div>
+                </div>
+              )
+            )}
+
+            {timesLoading && (
+              <div className="z-tile mt-4 flex items-center gap-2 px-4 py-3 text-xs text-ink-3">
+                Calculating prayer times…
+              </div>
+            )}
+
+            {/* Daily progress bar */}
+            <div className="mt-3">
+              <div className="z-bar h-2">
+                <span style={{ width: `${fardPct}%` }} />
+              </div>
+              <div
+                suppressHydrationWarning
+                className="mt-1.5 flex justify-between text-xs text-ink-2 tabular-nums"
+              >
+                <span>{fardDone} of 5 prayers kept</span>
+                <span>{fardPct}%</span>
+              </div>
+            </div>
+          </header>
+
+          {/* Tab strip */}
+          <div className="mb-5 grid grid-cols-3 rounded-[14px] border border-hairline bg-tile p-1">
+            {(['today', 'insights', 'masjid'] as Tab[]).map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`flex min-h-10 items-center justify-center gap-2 rounded-[10px] py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-cobalt text-white'
+                      : 'text-ink-2 hover:text-ink'
+                  }`}
+                >
+                  {tab === 'today' ? (
+                    <>
+                      <Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />{' '}
+                      <span>Today</span>
+                    </>
+                  ) : tab === 'insights' ? (
+                    <>
+                      <ChartColumnIncreasing
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />{' '}
+                      <span>Insights</span>
+                    </>
+                  ) : (
+                    <>
+                      <MapPinned
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />{' '}
+                      <span>Masjids</span>
+                    </>
                   )}
-                </div>
+                </button>
+              );
+            })}
+          </div>
 
-                {/* Vine 1 (Section Divider above PrayerFlower) */}
-                <div className="my-[var(--space-8)] lg:my-[var(--space-12)] flex justify-center">
-                  <VineDivider />
-                </div>
+          {/* Today tab */}
+          {activeTab === 'today' && (
+            <div className="space-y-4">
+              {/* Date Navigation & Quick Segmented Strip */}
+              <div className="z-tile flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 sm:px-5 sm:py-3.5 min-w-0 max-w-full">
+                <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={goToPreviousDay}
+                    className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page text-ink hover:border-cobalt/40 transition-colors shrink-0 cursor-pointer"
+                    aria-label="Previous day"
+                    title="Previous day"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
 
-                {/* Signature Prayer Flower */}
-                {timesLoading ? (
-                  <PrayerCardSkeleton />
-                ) : (
-                  <div className="py-[var(--space-2)]">
-                    <PrayerFlower
-                      prayers={flowerItems}
-                      onTogglePrayer={(prayer) =>
-                        updatePrayer(prayer, isPrayed(log.prayers[prayer]) ? null : 'prayed')
-                      }
+                  <div className="relative flex-1 sm:flex-initial min-w-0">
+                    <div
+                      className={`flex items-center justify-center sm:justify-start gap-2 rounded-[12px] border px-3.5 py-2 min-w-0 ${
+                        !isToday
+                          ? 'border-saffron/50 bg-saffron-soft text-ink font-semibold'
+                          : 'border-hairline bg-page text-ink'
+                      }`}
+                    >
+                      <Calendar
+                        className="h-4 w-4 shrink-0 text-cobalt"
+                        aria-hidden="true"
+                      />
+                      <span
+                        suppressHydrationWarning
+                        className="text-xs sm:text-sm font-medium truncate"
+                      >
+                        {isToday
+                          ? `Today · ${formatSafeDate(today, { weekday: 'short', month: 'short', day: 'numeric' }, today)}`
+                          : isYesterday
+                            ? `Yesterday · ${formatSafeDate(yesterdayStr, { weekday: 'short', month: 'short', day: 'numeric' }, yesterdayStr)}`
+                            : formatSafeDate(
+                                selectedDate,
+                                {
+                                  weekday: 'short',
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                },
+                                selectedDate,
+                              )}
+                      </span>
+                      <Pencil
+                        className="h-3 w-3 text-ink-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      max={today}
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          setSelectedDate(
+                            e.target.value > today ? today : e.target.value,
+                          );
+                        }
+                      }}
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      aria-label="Select prayer date"
+                      title="Choose a date"
                     />
                   </div>
-                )}
 
-                {/* Five-Prayer List + Sunrise */}
-                <div className="mt-[var(--space-8)]">
-                  <PrayerList
-                    times={times}
-                    log={log.prayers}
-                    timezone={settings.location!.timezone}
-                    current={current}
-                    next={next}
-                    minutesUntilNext={minutesUntilNext}
-                    isToday={isToday}
-                    masjids={prayerMasjids}
-                    onStatusChange={(p, s) => updatePrayer(p, s)}
-                    onEditLocalTiming={(prayer, masjidId) => {
-                      setPrayerFocusForModal(prayer);
-                      setEditingMasjidIdForModal(masjidId || activeMasjid?.id);
-                      setShowLocalMasjidModal(true);
-                    }}
-                  />
+                  <button
+                    type="button"
+                    onClick={goToNextDay}
+                    disabled={isToday}
+                    className={`grid h-9 w-9 place-items-center rounded-[12px] border transition-colors shrink-0 ${
+                      isToday
+                        ? 'cursor-not-allowed opacity-35 border-transparent bg-page'
+                        : 'border-hairline bg-page text-ink hover:border-cobalt/40 cursor-pointer'
+                    }`}
+                    aria-label="Next day"
+                    title={isToday ? 'Today is the latest date' : 'Next day'}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
 
-                {/* Vine 2 (Section Divider above StatRow) */}
-                <div className="my-[var(--space-8)] lg:my-[var(--space-12)] flex justify-center">
-                  <VineDivider />
-                </div>
-
-                {/* Stat Row */}
-                <StatRow />
-
-                {/* Extra Devotions & Local Mosques (Preserved & Collapsible) */}
-                <div className="mt-[var(--space-8)] pt-[var(--space-5)] border-t border-vein space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center justify-end gap-2 text-xs w-full sm:w-auto shrink-0">
+                  {!isToday && (
                     <button
                       type="button"
-                      onClick={() => setShowExtraDevotions((v) => !v)}
-                      aria-expanded={showExtraDevotions}
-                      className="pk-btn pk-btn--quiet !min-h-[var(--tap-min)] text-[14px]"
+                      onClick={jumpToToday}
+                      className="z-pill z-pill-ghost h-9 px-3 text-xs"
                     >
-                      {showExtraDevotions
-                        ? 'Hide Sunnah, Tahajjud & local mosques'
-                        : 'Sunnah, Tahajjud, Nafl & local mosques'}
+                      Today
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPrayerFocusForModal(undefined);
-                        setEditingMasjidIdForModal(activeMasjid?.id);
-                        setShowLocalMasjidModal(true);
-                      }}
-                      className="pk-btn pk-btn--outline !py-2 !px-4 text-[13px]"
-                    >
-                      {masjidsList.length > 0
-                        ? `Local mosques (${masjidsList.length}/${MAX_LOCAL_MASJIDS})`
-                        : 'Add local mosque'}
-                    </button>
+                  )}
+                  <div className="flex-1 sm:flex-initial text-right">
+                    {renderSaveButton('sm', 'w-full sm:w-auto')}
                   </div>
+                </div>
+              </div>
 
-                  {showExtraDevotions && (
-                    <div className="space-y-4 pt-2">
-                      {masjidsList.length > 0 && activeMasjid && (
-                        <div className="border-[1.5px] border-vein bg-bg-panel p-[var(--space-4)] space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="pk-display text-[20px] font-bold text-ink">
-                              Local mosques
-                            </span>
-                            <div className="flex flex-wrap gap-2">
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.28fr)_minmax(18rem,0.72fr)] min-w-0 max-w-full">
+                <section
+                  className="space-y-3 sm:space-y-4 min-w-0 max-w-full"
+                  aria-label="Prayer times and log"
+                >
+                  {/* Local Masjid Multi-Mosque Card */}
+                  {masjidsList.length > 0 && activeMasjid ? (
+                    <div className="z-tile p-4 sm:p-5">
+                      {(() => {
+                        const currentTabMasjid =
+                          selectedMasjidTab === 'all'
+                            ? null
+                            : (masjidsList.find(
+                                (m) => m.id === selectedMasjidTab,
+                              ) ?? activeMasjid);
+                        const tabTimings = currentTabMasjid?.timings;
+                        const tabTimingsCount = tabTimings
+                          ? Object.values(tabTimings).filter(
+                              (t) => t?.azanTime || t?.iqamahTime,
+                            ).length
+                          : 0;
+                        const tabPlannedAzanCount = tabTimings
+                          ? Object.values(tabTimings).filter(
+                              (t) => t?.notifyAzan && t?.azanTime,
+                            ).length
+                          : 0;
+
+                        return (
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+                                  <Landmark
+                                    className="h-5 w-5"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                                <div>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <h2 className="font-display text-base font-semibold text-ink">
+                                      {selectedMasjidTab === 'all'
+                                        ? 'Local masjid times'
+                                        : currentTabMasjid?.name ||
+                                          'Local masjid times'}
+                                    </h2>
+                                    {currentTabMasjid?.label && (
+                                      <span className="z-chip text-[11px] py-0.5 px-2">
+                                        {currentTabMasjid.label}
+                                      </span>
+                                    )}
+                                    <span className="text-xs text-ink-3 tabular-nums">
+                                      {masjidsList.length} of{' '}
+                                      {MAX_LOCAL_MASJIDS}
+                                    </span>
+                                  </div>
+                                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-ink-3">
+                                    {selectedMasjidTab === 'all' ? (
+                                      <span>
+                                        Showing all {masjidsList.length} masjids
+                                        across 5 daily prayers
+                                      </span>
+                                    ) : (
+                                      <>
+                                        <span>
+                                          {tabTimingsCount} timings active
+                                        </span>
+                                        {tabPlannedAzanCount > 0 ? (
+                                          <span className="inline-flex items-center gap-1 font-medium text-cobalt">
+                                            <Bell className="h-3 w-3" />
+                                            <span>
+                                              {tabPlannedAzanCount} adhān alerts
+                                            </span>
+                                          </span>
+                                        ) : (
+                                          <span>· No adhān alerts</span>
+                                        )}
+                                      </>
+                                    )}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                {currentTabMasjid &&
+                                  currentTabMasjid.id !== activeMasjid.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleSwitchActiveMasjid(
+                                          currentTabMasjid.id,
+                                        )
+                                      }
+                                      className="z-pill z-pill-ghost h-9 px-3 text-xs"
+                                    >
+                                      Set as primary
+                                    </button>
+                                  )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPrayerFocusForModal(undefined);
+                                    setEditingMasjidIdForModal(
+                                      currentTabMasjid?.id || activeMasjid.id,
+                                    );
+                                    setShowLocalMasjidModal(true);
+                                  }}
+                                  className="z-pill z-pill-ghost h-9 px-3 text-xs"
+                                >
+                                  <Pencil
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Manage</span>
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-3 border-t border-hairline">
                               <button
                                 type="button"
                                 onClick={() => setSelectedMasjidTab('all')}
-                                className={`min-h-[var(--tap-min)] border px-3 py-1 text-[13px] cursor-pointer ${
+                                className={`rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                   selectedMasjidTab === 'all'
-                                    ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
-                                    : 'border-vein bg-bg-raised text-ink-muted'
+                                    ? 'bg-cobalt text-white'
+                                    : 'bg-page text-ink-2 hover:text-ink'
                                 }`}
                               >
                                 All ({masjidsList.length})
                               </button>
+
                               {masjidsList.map((m) => (
                                 <button
                                   key={m.id}
@@ -695,163 +932,519 @@ export default function SalahPage() {
                                     setSelectedMasjidTab(m.id);
                                     handleSwitchActiveMasjid(m.id);
                                   }}
-                                  className={`min-h-[var(--tap-min)] border px-3 py-1 text-[13px] cursor-pointer ${
+                                  className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                     selectedMasjidTab === m.id
-                                      ? 'border-lapis bg-lapis-tint text-lapis font-semibold'
-                                      : 'border-vein bg-bg-raised text-ink-muted'
+                                      ? 'bg-cobalt text-white'
+                                      : 'bg-page text-ink-2 hover:text-ink'
                                   }`}
                                 >
-                                  {m.name}
+                                  <span className="truncate max-w-[120px]">
+                                    {m.name}
+                                  </span>
                                 </button>
                               ))}
+
+                              {masjidsList.length < MAX_LOCAL_MASJIDS && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setPrayerFocusForModal(undefined);
+                                    setEditingMasjidIdForModal(undefined);
+                                    setShowLocalMasjidModal(true);
+                                  }}
+                                  className="inline-flex items-center gap-1 rounded-[12px] border border-hairline px-2.5 py-1 text-xs font-medium text-cobalt hover:bg-cobalt-soft transition-colors cursor-pointer"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                  <span>Add</span>
+                                </button>
+                              )}
                             </div>
-                          </div>
-                        </div>
-                      )}
 
-                      {times && (
-                        <MakroohTimesCard
-                          times={times}
+                            {selectedMasjidTab === 'all' ? (
+                              <div className="mt-3 space-y-2 border-t border-hairline pt-3">
+                                {masjidsList.map((m) => (
+                                  <div
+                                    key={m.id}
+                                    className="rounded-[14px] p-3 border border-hairline bg-page"
+                                  >
+                                    <div className="flex items-center justify-between gap-2 mb-2">
+                                      <div className="flex items-center gap-2">
+                                        <span className="text-xs font-semibold text-ink">
+                                          {m.name}
+                                        </span>
+                                        {m.label && (
+                                          <span className="rounded-[8px] bg-cobalt-soft px-1.5 py-0.2 text-[10px] font-medium text-cobalt">
+                                            {m.label}
+                                          </span>
+                                        )}
+                                        {m.id === activeMasjid.id && (
+                                          <span className="text-[11px] font-medium text-mint-ink">
+                                            Primary
+                                          </span>
+                                        )}
+                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setPrayerFocusForModal(undefined);
+                                          setEditingMasjidIdForModal(m.id);
+                                          setShowLocalMasjidModal(true);
+                                        }}
+                                        className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+                                      >
+                                        Edit
+                                      </button>
+                                    </div>
+
+                                    <div className="grid grid-cols-5 gap-1.5 text-center">
+                                      {PRAYERS.map((p) => {
+                                        const t = m.timings?.[p];
+                                        return (
+                                          <div
+                                            key={p}
+                                            className="rounded-[10px] bg-tile border border-hairline p-1.5 text-[11px]"
+                                          >
+                                            <div className="font-semibold text-ink">
+                                              {PRAYER_LABELS[p].en.slice(0, 3)}
+                                            </div>
+                                            <div className="text-ink-3 text-[10px] tabular-nums mt-0.5 truncate">
+                                              {t?.azanTime
+                                                ? formatTimeString(t.azanTime)
+                                                : '—'}
+                                            </div>
+                                            <div className="font-semibold text-mint-ink text-[10px] tabular-nums truncate">
+                                              {t?.iqamahTime
+                                                ? formatTimeString(t.iqamahTime)
+                                                : '—'}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="mt-3 grid grid-cols-5 gap-1.5 border-t border-hairline pt-3 text-center">
+                                {PRAYERS.map((p) => {
+                                  const t = currentTabMasjid?.timings?.[p];
+                                  return (
+                                    <div
+                                      key={p}
+                                      className="rounded-[12px] bg-page border border-hairline p-2"
+                                    >
+                                      <div className="text-xs font-semibold text-ink">
+                                        {PRAYER_LABELS[p].en.slice(0, 3)}
+                                      </div>
+                                      <div className="mt-1 text-[10px] text-ink-3">
+                                        Adhān
+                                      </div>
+                                      <div className="text-xs font-medium tabular-nums text-ink truncate">
+                                        {t?.azanTime
+                                          ? formatTimeString(t.azanTime)
+                                          : '—'}
+                                      </div>
+                                      <div className="mt-0.5 text-[10px] text-ink-3">
+                                        Jamā‘ah
+                                      </div>
+                                      <div className="text-xs font-semibold tabular-nums text-mint-ink truncate">
+                                        {t?.iqamahTime
+                                          ? formatTimeString(t.iqamahTime)
+                                          : '—'}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  ) : null}
+
+                  {/* Makrooh Times Summary */}
+                  {times && (
+                    <MakroohTimesCard
+                      times={times}
+                      timezone={settings.location.timezone}
+                      dark={dark}
+                      now={now}
+                      asrMethod={settings.asrMethod}
+                    />
+                  )}
+
+                  {/* Daily 5 Prayers */}
+                  {timesLoading ? (
+                    <div className="space-y-3">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <div key={i} className="z-tile h-24 animate-pulse" />
+                      ))}
+                    </div>
+                  ) : (
+                    PRAYERS.map((prayer) => {
+                      const prayerWindow = times
+                        ? getPrayerWindows(times)[prayer]
+                        : null;
+                      const prayerMasjids: MasjidPrayerItem[] = masjidsList.map(
+                        (m) => ({
+                          id: m.id,
+                          name: m.name,
+                          label: m.label,
+                          timing: m.timings?.[prayer] ?? null,
+                          isPrimary: Boolean(
+                            activeMasjid && m.id === activeMasjid.id,
+                          ),
+                        }),
+                      );
+
+                      return (
+                        <PrayerCard
+                          key={prayer}
+                          prayer={prayer}
+                          status={log.prayers[prayer]}
+                          time={prayerWindow?.start ?? prayerTimeMap[prayer]}
+                          endTime={prayerWindow?.end}
+                          endLabel={prayerWindow?.endLabel}
                           timezone={settings.location!.timezone}
+                          isCurrent={isToday && current === prayer}
+                          isNext={
+                            isToday && next === prayer && current !== prayer
+                          }
                           dark={dark}
-                          now={now}
-                          asrMethod={settings.asrMethod}
+                          allMasjids={prayerMasjids}
+                          activeMasjidTab={selectedMasjidTab}
+                          onSelectMasjidTab={(tabId) =>
+                            setSelectedMasjidTab(tabId)
+                          }
+                          onEditLocalTiming={(targetMasjidId) => {
+                            setPrayerFocusForModal(prayer);
+                            setEditingMasjidIdForModal(
+                              targetMasjidId || activeMasjid?.id,
+                            );
+                            setShowLocalMasjidModal(true);
+                          }}
+                          onStatusChange={(s: PrayerStatus) =>
+                            updatePrayer(prayer, s)
+                          }
                         />
-                      )}
+                      );
+                    })
+                  )}
 
-                      {settings.trackSunnah && (
-                        <SunnahPanel
-                          sunnah={log.sunnah}
-                          dark={dark}
-                          onToggle={toggleSunnah}
-                        />
-                      )}
-
-                      {settings.trackTahajjud && (
-                        <TahajjudPanel
-                          tahajjud={log.tahajjud}
-                          times={times}
-                          timezone={settings.location!.timezone}
-                          dark={dark}
-                          onUpdate={updateTahajjud}
-                        />
-                      )}
-
-                      {settings.trackNafl && (
-                        <NaflPanel nafl={log.nafl} dark={dark} onToggle={toggleNafl} />
-                      )}
-
-                      <div className="border-t border-vein pt-3 flex flex-wrap gap-4">
-                        {[
-                          { key: 'trackSunnah' as const, label: 'Track Sunnah' },
-                          { key: 'trackTahajjud' as const, label: 'Track Tahajjud' },
-                          { key: 'trackNafl' as const, label: 'Track Nafl' },
-                        ].map((opt) => (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            onClick={() => {
-                              const updated = {
-                                ...settings,
-                                [opt.key]: !settings[opt.key],
-                              };
-                              setSettings(updated);
-                              saveSalahSettings(updated);
-                            }}
-                            className={`min-h-[var(--tap-min)] border px-3 py-1.5 text-[13px] cursor-pointer ${
-                              settings[opt.key]
-                                ? 'border-carnelian text-carnelian font-semibold bg-bg-raised'
-                                : 'border-vein text-ink-muted bg-bg-raised'
-                            }`}
+                  {/* Night & Sunrise Solar Stats (matching 03-salah mockup) */}
+                  {times && (
+                    <div className="z-tile p-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {[
+                        {
+                          label: 'Sunrise',
+                          value: formatTime(
+                            times.sunrise,
+                            settings.location.timezone,
+                          ),
+                        },
+                        {
+                          label: 'Zawāl',
+                          value: formatTime(
+                            new Date(times.dhuhr.getTime() - 10 * 60_000),
+                            settings.location.timezone,
+                          ),
+                        },
+                        {
+                          label: 'Midnight',
+                          value: times.midnight
+                            ? formatTime(
+                                times.midnight,
+                                settings.location.timezone,
+                              )
+                            : '—',
+                        },
+                        {
+                          label: 'Last third',
+                          value: formatTime(
+                            times.lastThirdOfNight,
+                            settings.location.timezone,
+                          ),
+                        },
+                      ].map((item) => (
+                        <div
+                          key={item.label}
+                          className="rounded-[14px] bg-page border border-hairline px-3.5 py-2.5"
+                        >
+                          <p className="text-xs text-ink-3">{item.label}</p>
+                          <p
+                            suppressHydrationWarning
+                            className="mt-0.5 font-display text-sm sm:text-base font-bold tabular-nums text-ink"
                           >
-                            {opt.label}: {settings[opt.key] ? 'On' : 'Off'}
-                          </button>
-                        ))}
-                      </div>
+                            {item.value}
+                          </p>
+                        </div>
+                      ))}
                     </div>
                   )}
-                </div>
-              </div>
 
-              {/* Right Adhkār Panel (400px desktop) */}
-              <AdhkarListPanel
-                now={now}
-                asrTime={times?.asr}
-                fajrTime={times?.fajr}
-                timezone={settings.location!.timezone}
+                  {/* Save & Sync Footer */}
+                  <div className="z-tile flex flex-col sm:flex-row items-center justify-between gap-3.5 p-4 sm:p-5">
+                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+                        <Save className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-semibold text-ink">
+                          Done logging today?
+                        </h3>
+                        <p className="text-xs text-ink-3">
+                          Save locally and sync updates to your insights.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="w-full sm:w-auto shrink-0">
+                      {renderSaveButton('md', 'w-full sm:w-auto')}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Right Sidebar Rail */}
+                <aside className="space-y-3 sm:space-y-4 min-w-0 max-w-full">
+                  <WeekStarGridTile currentNextPrayer={next} />
+
+                  {/* Your Masjid Deep Cobalt Tile */}
+                  <section className="rounded-[22px] bg-cobalt-deep text-white p-5">
+                    <p className="text-xs text-white/70">Your masjid</p>
+                    <h2 className="mt-1 font-display text-xl font-semibold text-white truncate">
+                      {activeMasjid ? activeMasjid.name : 'No masjid set'}
+                    </h2>
+                    <p className="mt-1 text-xs text-white/80 leading-relaxed">
+                      {activeMasjid
+                        ? `${masjidsList.length} of ${MAX_LOCAL_MASJIDS} masjids saved · Custom jamā‘ah times & adhān alerts.`
+                        : 'Add your local masjid jamā‘ah times and custom adhān alerts.'}
+                    </p>
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPrayerFocusForModal(undefined);
+                          setEditingMasjidIdForModal(activeMasjid?.id);
+                          setShowLocalMasjidModal(true);
+                        }}
+                        className="z-pill bg-saffron text-on-saffron h-10 px-4 text-xs font-semibold"
+                      >
+                        {activeMasjid ? 'Change masjid' : 'Add local masjid'}
+                      </button>
+                    </div>
+                  </section>
+
+                  {/* Daily Star Strip Summary */}
+                  <section
+                    className="z-tile p-5"
+                    aria-label="Daily prayer summary"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h2 className="font-display text-base font-semibold text-ink">
+                          Today’s stars
+                        </h2>
+                        <p className="mt-0.5 text-xs text-ink-3">
+                          Five daily prayers
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('insights')}
+                        className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+                      >
+                        Insights
+                      </button>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2">
+                      {PRAYERS.map((prayer) => {
+                        const st = log.prayers[prayer];
+                        const completed =
+                          st === 'prayed' || st === 'jamah' || st === 'delayed';
+                        const missed = st === 'missed';
+                        const starState = completed
+                          ? 'prayed'
+                          : missed
+                            ? 'missed'
+                            : isToday && (current === prayer || next === prayer)
+                              ? 'next'
+                              : 'later';
+                        return (
+                          <div
+                            key={prayer}
+                            className="grid justify-items-center gap-1.5"
+                          >
+                            <KhatamStar state={starState} size={24} />
+                            <span className="text-[11px] font-medium text-ink-2">
+                              {PRAYER_LABELS[prayer].en.slice(0, 3)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  {settings.trackSunnah && (
+                    <SunnahPanel
+                      sunnah={log.sunnah}
+                      dark={dark}
+                      onToggle={toggleSunnah}
+                    />
+                  )}
+
+                  {settings.trackTahajjud && (
+                    <TahajjudPanel
+                      tahajjud={log.tahajjud}
+                      times={times}
+                      timezone={settings.location.timezone}
+                      dark={dark}
+                      onUpdate={updateTahajjud}
+                    />
+                  )}
+
+                  {settings.trackNafl && (
+                    <NaflPanel
+                      nafl={log.nafl}
+                      dark={dark}
+                      onToggle={toggleNafl}
+                    />
+                  )}
+
+                  {/* Options Toggles */}
+                  <div className="z-tile p-5">
+                    <h3 className="font-display text-base font-semibold text-ink mb-3">
+                      Options
+                    </h3>
+                    <div className="divide-y divide-hairline">
+                      {[
+                        {
+                          key: 'trackSunnah' as const,
+                          label: 'Track Sunnah prayers',
+                        },
+                        {
+                          key: 'trackTahajjud' as const,
+                          label: 'Track Tahajjud',
+                        },
+                        {
+                          key: 'trackNafl' as const,
+                          label: 'Track Nafl prayers',
+                        },
+                      ].map((opt) => {
+                        const checked = Boolean(settings[opt.key]);
+                        return (
+                          <div
+                            key={opt.key}
+                            className="flex items-center justify-between py-2.5 first:pt-0"
+                          >
+                            <span className="text-sm text-ink-2">
+                              {opt.label}
+                            </span>
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={checked}
+                              aria-label={opt.label}
+                              onClick={() => {
+                                const updated = {
+                                  ...settings,
+                                  [opt.key]: !settings[opt.key],
+                                };
+                                setSettings(updated);
+                                saveSalahSettings(updated);
+                              }}
+                              className="z-tog cursor-pointer"
+                            >
+                              <span />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          )}
+
+          {/* Insights tab */}
+          {activeTab === 'insights' && (
+            <div className="space-y-4 min-w-0 max-w-full overflow-hidden">
+              <InsightsDashboard dark={dark} />
+
+              <button
+                type="button"
+                onClick={() => setShowHeatmap((v) => !v)}
+                className="z-pill z-pill-ghost w-full h-10 text-xs justify-center"
+              >
+                {showHeatmap
+                  ? 'Hide 52-week prayer grid'
+                  : 'Show 52-week prayer grid'}
+              </button>
+              {showHeatmap && <SalahHeatmap dark={dark} />}
+            </div>
+          )}
+
+          {/* Masjid tab */}
+          {activeTab === 'masjid' && (
+            <div className="min-w-0 max-w-full overflow-hidden">
+              <MasjidFinder
+                location={settings.location}
+                dark={dark}
+                onSelectLocalMasjid={(name) => {
+                  const currentList = getLocalMasjidsList(settings);
+                  const existingIdx = currentList.findIndex(
+                    (m) => m.name.toLowerCase() === name.toLowerCase(),
+                  );
+                  let updatedList = [...currentList];
+                  let activeId: string;
+                  if (existingIdx >= 0) {
+                    activeId = updatedList[existingIdx].id;
+                  } else {
+                    const newId = `masjid_${Date.now()}`;
+                    const newItem: LocalMasjidItem = {
+                      id: newId,
+                      name,
+                      label: currentList.length === 0 ? 'Home' : 'Local',
+                      timings: {},
+                      updatedAt: new Date().toISOString(),
+                    };
+                    if (updatedList.length >= MAX_LOCAL_MASJIDS) {
+                      updatedList = [
+                        ...updatedList.slice(0, MAX_LOCAL_MASJIDS - 1),
+                        newItem,
+                      ];
+                    } else {
+                      updatedList.push(newItem);
+                    }
+                    activeId = newId;
+                  }
+                  saveLocalMasjidsList(updatedList, activeId);
+                  const updated = getSalahSettings();
+                  setSettings(updated);
+                  if (user?.id && hasSupabaseConfig) {
+                    void pushLocalMasjidsToSupabase(
+                      user.id,
+                      updatedList,
+                      activeId,
+                    );
+                  }
+                  setEditingMasjidIdForModal(activeId);
+                  setShowLocalMasjidModal(true);
+                }}
               />
             </div>
-          </div>
-        )}
+          )}
 
-        {/* ── Insights tab ── */}
-        {activeTab === 'insights' && (
-          <div className="space-y-4 min-w-0 max-w-full overflow-hidden">
-            <InsightsDashboard dark={dark} />
-
-            <button
-              onClick={() => setShowHeatmap((v) => !v)}
-              className="w-full min-h-[44px] border border-frame bg-bg-raised px-4 py-2 text-xs font-medium uppercase tracking-widest text-ink-muted hover:border-lapis hover:text-ink whitespace-nowrap transition-colors cursor-pointer"
-            >
-              {showHeatmap ? 'Hide Heatmap' : 'Prayer Heatmap'}
-            </button>
-            {showHeatmap && <SalahHeatmap dark={dark} />}
-          </div>
-        )}
-
-        {/* ── Masjid tab ── */}
-        {activeTab === 'masjid' && (
-          <div className="min-w-0 max-w-full overflow-hidden">
-            <MasjidFinder
-              location={settings.location}
-              dark={dark}
-              onSelectLocalMasjid={(name) => {
-                const currentList = getLocalMasjidsList(settings);
-                const existingIdx = currentList.findIndex(
-                  (m) => m.name.toLowerCase() === name.toLowerCase(),
-                );
-                let updatedList = [...currentList];
-                let activeId: string;
-                if (existingIdx >= 0) {
-                  activeId = updatedList[existingIdx].id;
-                } else {
-                  const newId = `masjid_${Date.now()}`;
-                  const newItem: LocalMasjidItem = {
-                    id: newId,
-                    name,
-                    label: currentList.length === 0 ? 'Home' : 'Local',
-                    timings: {},
-                    updatedAt: new Date().toISOString(),
-                  };
-                  if (updatedList.length >= MAX_LOCAL_MASJIDS) {
-                    updatedList = [...updatedList.slice(0, MAX_LOCAL_MASJIDS - 1), newItem];
-                  } else {
-                    updatedList.push(newItem);
-                  }
-                  activeId = newId;
-                }
-                saveLocalMasjidsList(updatedList, activeId);
-                const updated = getSalahSettings();
-                setSettings(updated);
-                if (user?.id && hasSupabaseConfig) {
-                  void pushLocalMasjidsToSupabase(user.id, updatedList, activeId);
-                }
-                setEditingMasjidIdForModal(activeId);
-                setShowLocalMasjidModal(true);
-              }}
-            />
-          </div>
-        )}
-
-        {/* ── Footer ── */}
-        <footer className="mt-8 border-t border-vein pt-4 text-center">
-          <p className="text-xs uppercase tracking-widest text-ink-subtle">
-            {user
-              ? `${syncStatus === 'synced' ? 'All changes synced' : syncStatus === 'syncing' ? 'Syncing changes…' : syncStatus === 'offline' ? 'Waiting for connection' : 'Sync failed; retrying'} · ${user.email} · v2.4.6`
-              : 'Progress saved locally · Sign in to sync · v2.4.6'}
-          </p>
-        </footer>
-      </div>
+          {/* Footer */}
+          <footer className="mt-8 border-t border-hairline pt-4 text-center">
+            <p className="text-xs text-ink-3">
+              {user
+                ? `${syncStatus === 'synced' ? 'Synced' : syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'offline' ? 'Offline' : 'Retry pending'} · ${user.email}`
+                : 'Saved on this device'}
+            </p>
+          </footer>
+        </div>
       </AppShell>
     </div>
   );

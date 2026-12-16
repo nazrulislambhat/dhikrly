@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import type { PrayerTimesResult } from '@/types/salah';
 import { getMakroohIntervals, checkMakroohStatus } from '@/lib/makroohTimes';
 import { formatTime } from '@/lib/prayerTimes';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface MakroohTimesCardProps {
   times: PrayerTimesResult;
@@ -25,78 +26,67 @@ export default function MakroohTimesCard({
   const intervals = getMakroohIntervals(times, asrMethod);
 
   return (
-    <div className="pk-frame min-w-0 max-w-full overflow-hidden bg-bg-raised p-4 text-ink sm:p-5">
+    <div className={`z-tile p-4 sm:p-5 ${isMakrooh ? 'border-garnet/50 bg-garnet-soft' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Status indicator */}
-        <div className="flex min-w-0 items-center gap-3">
-          <InlayFlower
-            size={24}
-            stroke={isMakrooh ? 'var(--carnelian)' : 'var(--malachite)'}
-            center="var(--jasper)"
-            className="shrink-0"
-          />
+        <div className="flex items-center gap-3 min-w-0">
+          <KhatamStar state={isMakrooh ? 'missed' : 'qibla'} size={22} />
 
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`font-mono text-[10px] uppercase tracking-[0.14em] ${
-                  isMakrooh ? 'text-carnelian' : 'text-malachite'
-                }`}
-              >
-                {isMakrooh ? 'Makrooh Window Active' : 'Permissible Time to Pray'}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className={`font-semibold ${isMakrooh ? 'text-garnet' : 'text-mint-ink'}`}>
+                {isMakrooh ? 'Forbidden window' : 'Permissible to pray'}
               </span>
-              <span className="font-mono text-[10px] text-ink-3">· Sahih Muslim 831</span>
+              <span className="text-ink-3">· Ṣaḥīḥ Muslim 831</span>
               {asrMethod === 'Hanafi' && (
-                <span className="pk-badge pk-badge--malachite">Ḥanafī</span>
+                <span className="z-chip text-[11px] py-0.5 px-2">Ḥanafī</span>
               )}
             </div>
-            <p className="mt-0.5 truncate font-display text-base font-medium text-ink">
+            <p className="mt-0.5 font-display text-sm sm:text-base font-semibold text-ink truncate">
               {isMakrooh && activeInterval
-                ? `${activeInterval.name} (${minutesRemaining}m remaining)`
-                : 'All voluntary & nafl prayers permissible right now'}
+                ? `${activeInterval.name} (${minutesRemaining} min remaining)`
+                : 'Voluntary prayers are permissible right now'}
             </p>
           </div>
         </div>
 
-        {/* Toggle details button */}
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="pk-btn min-h-[40px] shrink-0 whitespace-nowrap px-3.5 text-xs"
+          className="z-pill z-pill-ghost h-9 text-xs shrink-0"
           aria-expanded={expanded}
         >
-          <span>{expanded ? 'Hide Times' : '3 Makrooh Times'}</span>
+          <span>{expanded ? 'Hide windows' : '3 forbidden times'}</span>
+          {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
       </div>
 
-      {/* Expanded list of the 3 Makrooh intervals */}
       {expanded && (
-        <div className="mt-4 space-y-3 border-t border-line pt-3">
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+        <div className="mt-4 space-y-3 pt-3 border-t border-hairline">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {intervals.map((int) => {
               const isActive = activeInterval?.id === int.id;
               return (
                 <div
                   key={int.id}
-                  className={`border p-3 transition-colors ${
+                  className={`rounded-[14px] border p-3.5 ${
                     isActive
-                      ? 'border-carnelian bg-carnelian-wash'
-                      : 'border-line bg-bg'
+                      ? 'border-garnet bg-garnet-soft'
+                      : 'border-hairline bg-page'
                   }`}
                 >
-                  <div className="mb-1 flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium text-ink">{int.name}</span>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-xs font-semibold text-ink">{int.name}</span>
                     {isActive && (
-                      <span className="pk-badge pk-badge--carnelian">ACTIVE NOW</span>
+                      <span className="text-[11px] font-semibold text-garnet">Now</span>
                     )}
                   </div>
-                  <p className="mb-1.5 font-arabic text-xs text-ink-3" dir="rtl" lang="ar">
+                  <p className="arabic-ui text-xs text-ink-3 mb-1" dir="rtl" lang="ar">
                     {int.nameAr}
                   </p>
-                  <p className="font-mono text-xs font-medium tabular-nums text-carnelian">
+                  <p className="text-xs font-semibold tabular-nums text-garnet">
                     {formatTime(int.start, timezone)} — {formatTime(int.end, timezone)}
                   </p>
-                  <p className="mt-1 text-[11px] leading-tight text-ink-3">
+                  <p className="mt-1 text-xs text-ink-2 leading-snug">
                     {int.description}
                   </p>
                 </div>
@@ -104,9 +94,11 @@ export default function MakroohTimesCard({
             })}
           </div>
 
-          <div className="border border-line bg-bg p-3 text-[11px] leading-relaxed text-ink-3">
-            <strong className="font-medium text-ink">Fiqh Rule: </strong>
-            The Prophet ﷺ forbade praying voluntary (nafl) prayers during these three times: while the sun is rising until it rises, at midday when the sun is at its zenith until it moves past the meridian, and while the sun is setting until it has set (Sahih Muslim 831). In the Ḥanafī school, the sunset prohibited duration begins ~10 minutes prior to Maghrib, whereas in standard calculation it is ~20 minutes.
+          <div className="flex items-start gap-2.5 rounded-[14px] bg-saffron-soft border border-saffron/30 p-3 text-xs text-ink">
+            <Info className="h-4 w-4 shrink-0 text-ink mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              The Prophet ﷺ forbade voluntary prayers during three windows: while the sun is rising, at solar zenith before noon, and while the sun sets (Ṣaḥīḥ Muslim 831).
+            </p>
           </div>
         </div>
       )}

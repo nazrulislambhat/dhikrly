@@ -1,30 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import {
-  Bird,
-  BookOpen,
-  Brain,
-  Check,
-  CloudRain,
-  Headphones,
-  Landmark,
-  Moon,
-  MoonStar,
-  Pause,
-  Play,
-  RotateCcw,
-  Heart,
-  Timer,
-  Trees,
-  Volume2,
-  VolumeX,
-  Waves,
-  Wind,
-} from 'lucide-react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { SETTINGS_KEY, load } from '@/lib/storage';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   updateMediaMetadata,
   setMediaPlaybackState,
@@ -38,32 +18,19 @@ import {
   type AmbientTrackId,
 } from '@/lib/ambientAudio';
 
-const ICON_MAP = {
-  CloudRain,
-  Bird,
-  Moon,
-  Waves,
-  Heart,
-  Sparkles: Heart,
-  Wind,
-  Brain,
-  Landmark,
-  MoonStar,
-  BookOpen,
-  Trees,
-};
-
 const TIMER_PRESETS = [
   { label: '5m', seconds: 5 * 60 },
   { label: '15m', seconds: 15 * 60 },
-  { label: '25m (Focus)', seconds: 25 * 60 },
+  { label: '25m', seconds: 25 * 60 },
   { label: '45m', seconds: 45 * 60 },
   { label: '60m', seconds: 60 * 60 },
 ];
 
 export default function AmbientPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
+  const [dark, setDark] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
+      : false,
   );
 
   const [isPlaying, setIsPlaying] = useState(false);
@@ -77,27 +44,20 @@ export default function AmbientPage() {
   });
 
   const [activePreset, setActivePreset] = useState<string | null>(null);
-
-  // Focus timer state
   const [timerRemaining, setTimerRemaining] = useState<number | null>(null);
-  const [timerTotal, setTimerTotal] = useState<number | null>(null);
   const timerIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Breathing & Dhikr Pacing guide
   const [breathingActive, setBreathingActive] = useState(true);
   const [breathPhase, setBreathPhase] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
   const [breathCount, setBreathCount] = useState(0);
 
-  // Canvas visualizer
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.dataset.theme = dark ? 'onyx' : 'marble';
   }, [dark]);
 
-  // Audio visualizer animation loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -108,7 +68,6 @@ export default function AmbientPage() {
       const analyser = ambientEngine.getAnalyser();
       const width = canvas.width;
       const height = canvas.height;
-
       ctx.clearRect(0, 0, width, height);
 
       if (isPlaying && analyser) {
@@ -125,20 +84,13 @@ export default function AmbientPage() {
           const barHeight = Math.max(3, val * height * 0.9);
           const x = i * (barWidth + gap) + gap / 2;
           const y = (height - barHeight) / 2;
-
-          // Gradient color: emerald to gold
-          const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
-          grad.addColorStop(0, dark ? '#5EEAD4' : '#0F766E');
-          grad.addColorStop(1, dark ? '#3AB5A5' : '#0B3B33');
-
-          ctx.fillStyle = grad;
+          ctx.fillStyle = dark ? '#84A4FF' : '#204BB3';
           ctx.beginPath();
           ctx.roundRect(x, y, barWidth, barHeight, 4);
           ctx.fill();
         }
       } else {
-        // Idle gentle waveform
-        ctx.strokeStyle = dark ? 'rgba(94, 234, 212, 0.2)' : 'rgba(15, 118, 110, 0.25)';
+        ctx.strokeStyle = dark ? 'rgba(132, 164, 255, 0.25)' : 'rgba(32, 75, 179, 0.25)';
         ctx.lineWidth = 2;
         ctx.beginPath();
         const midY = height / 2;
@@ -151,381 +103,353 @@ export default function AmbientPage() {
     };
 
     render();
-
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
   }, [isPlaying, dark]);
 
-  // Handle Focus Timer countdown
   useEffect(() => {
-    if (timerRemaining === null) return;
-
-    if (timerRemaining <= 0) {
-      // Completed timer!
-      ambientEngine.playGong();
-      ambientEngine.stopAll();
-      setMediaPlaybackState('paused');
-      queueMicrotask(() => {
-        setIsPlaying(false);
-        setTimerRemaining(null);
-        setTimerTotal(null);
-      });
+    if (timerRemaining === null) {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       return;
     }
 
     timerIntervalRef.current = setInterval(() => {
-      setTimerRemaining((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+      setTimerRemaining((prev) => {
+        if (prev === null || prev <= 1) {
+          if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+          ambientEngine.stopAll();
+          setIsPlaying(false);
+          setMediaPlaybackState('none');
+          ambientEngine.playGong();
+          return null;
+        }
+        return prev - 1;
+      });
     }, 1000);
 
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [timerRemaining]);
+  }, [timerRemaining !== null]);
 
-  // Breathing guide cycle: 4s inhale, 2s hold, 4s exhale
   useEffect(() => {
     if (!breathingActive) return;
 
-    let step = 0;
-    const interval = setInterval(() => {
-      step = (step + 1) % 10;
-      if (step < 4) {
-        setBreathPhase('inhale');
-      } else if (step < 6) {
+    const cycle = () => {
+      setBreathPhase('inhale');
+      setTimeout(() => {
+        if (!breathingActive) return;
         setBreathPhase('hold');
-      } else {
+      }, 4000);
+      setTimeout(() => {
+        if (!breathingActive) return;
         setBreathPhase('exhale');
-        if (step === 9) setBreathCount((c) => c + 1);
-      }
-    }, 1000);
+      }, 8000);
+      setTimeout(() => {
+        if (!breathingActive) return;
+        setBreathCount((c) => c + 1);
+      }, 12000);
+    };
 
+    cycle();
+    const interval = setInterval(cycle, 12000);
     return () => clearInterval(interval);
   }, [breathingActive]);
 
-  const handleStartAudio = async () => {
-    await ambientEngine.resume();
-    ambientEngine.setMasterVolume(masterVolume);
-
-    // If no tracks have volume, load first preset
-    const activeCount = Object.values(volumes).filter((v) => v > 0).length;
-    if (activeCount === 0) {
-      applyPreset(AMBIENT_PRESETS[0]);
-    } else {
-      Object.entries(volumes).forEach(([id, vol]) => {
-        ambientEngine.setTrackVolume(id as AmbientTrackId, vol);
-      });
-    }
-    setIsPlaying(true);
-
-    const presetName = activePreset
-      ? AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name
-      : 'Islamic Soundscape';
-
-    updateMediaMetadata({
-      title: presetName || 'Ambient Focus',
-      artist: 'Dhikrly Islamic Soundscapes',
-      album: 'Meditation & Focus · 100% Offline',
-      artwork: [
-        { src: '/assets/app-icons/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/assets/app-icons/pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
-      ],
-    });
-    setMediaPlaybackState('playing');
-
-    registerMediaActionHandlers({
-      onPlay: () => handleStartAudio(),
-      onPause: () => handlePause(),
-      onStop: () => handlePause(),
-    });
-  };
-
-  const handlePause = () => {
-    ambientEngine.stopAll();
-    setIsPlaying(false);
-    setMediaPlaybackState('paused');
-  };
-
-  const togglePlay = () => {
-    if (isPlaying) {
-      handlePause();
-    } else {
-      handleStartAudio();
-    }
-  };
-
-  const handleMasterVolumeChange = (newVol: number) => {
-    setMasterVolume(newVol);
-    ambientEngine.setMasterVolume(newVol);
-  };
-
-  const handleTrackVolumeChange = async (id: AmbientTrackId, newVol: number) => {
-    setVolumes((prev) => ({ ...prev, [id]: newVol }));
-    setActivePreset(null);
-
-    if (!isPlaying && newVol > 0) {
+  const startMixer = useCallback(
+    async (vols: Record<AmbientTrackId, number>, master: number) => {
+      ambientEngine.init();
       await ambientEngine.resume();
-      ambientEngine.setMasterVolume(masterVolume);
-      setIsPlaying(true);
-    }
+      ambientEngine.setMasterVolume(master);
+      AMBIENT_TRACKS.forEach((t) => {
+        ambientEngine.setTrackVolume(t.id, vols[t.id] ?? 0);
+      });
+    },
+    [],
+  );
 
-    ambientEngine.setTrackVolume(id, newVol);
+  const togglePlay = useCallback(async () => {
+    if (isPlaying) {
+      ambientEngine.stopAll();
+      setIsPlaying(false);
+      setMediaPlaybackState('paused');
+    } else {
+      const anyActive = Object.values(volumes).some((v) => v > 0);
+      if (!anyActive) {
+        const defaultPreset = AMBIENT_PRESETS[0];
+        const nextVols = { ...volumes };
+        Object.entries(defaultPreset.tracks).forEach(([k, v]) => {
+          nextVols[k as AmbientTrackId] = v as number;
+        });
+        setVolumes(nextVols);
+        setActivePreset(defaultPreset.id);
+        await startMixer(nextVols, masterVolume);
+      } else {
+        await startMixer(volumes, masterVolume);
+      }
+      setIsPlaying(true);
+      updateMediaMetadata({
+        title: activePreset
+          ? AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Dhikrly Ambient'
+          : 'Peaceful Atmosphere',
+        artist: 'Dhikrly Soundscape',
+        album: 'Tranquility & Presence',
+      });
+      setMediaPlaybackState('playing');
+    }
+  }, [isPlaying, volumes, masterVolume, activePreset, startMixer]);
+
+  useEffect(() => {
+    registerMediaActionHandlers({
+      onPlay: () => { if (!isPlaying) void togglePlay(); },
+      onPause: () => { if (isPlaying) void togglePlay(); },
+    });
+  }, [isPlaying, togglePlay]);
+
+  useEffect(() => {
+    return () => {
+      ambientEngine.stopAll();
+      setMediaPlaybackState('none');
+    };
+  }, []);
+
+  const handleTrackVolumeChange = async (trackId: AmbientTrackId, value: number) => {
+    setActivePreset(null);
+    const updated = { ...volumes, [trackId]: value };
+    setVolumes(updated);
+
+    if (!isPlaying && value > 0) {
+      await startMixer(updated, masterVolume);
+      setIsPlaying(true);
+    } else {
+      ambientEngine.setTrackVolume(trackId, value);
+    }
+  };
+
+  const handleMasterVolumeChange = (val: number) => {
+    setMasterVolume(val);
+    ambientEngine.setMasterVolume(val);
   };
 
   const applyPreset = async (preset: AmbientPreset) => {
-    setActivePreset(preset.id);
-    await ambientEngine.resume();
-    ambientEngine.setMasterVolume(masterVolume);
-
-    const nextVolumes: Record<AmbientTrackId, number> = { ...volumes };
+    const newVols: Record<string, number> = {};
     AMBIENT_TRACKS.forEach((t) => {
-      const vol = preset.tracks[t.id] ?? 0;
-      nextVolumes[t.id] = vol;
-      ambientEngine.setTrackVolume(t.id, vol);
+      newVols[t.id] = (preset.tracks[t.id] as number) ?? 0;
     });
-
-    setVolumes(nextVolumes);
+    const typed = newVols as Record<AmbientTrackId, number>;
+    setVolumes(typed);
+    setActivePreset(preset.id);
+    await startMixer(typed, masterVolume);
     setIsPlaying(true);
+    updateMediaMetadata({
+      title: preset.name,
+      artist: 'Dhikrly Soundscape',
+      album: 'Tranquil Atmosphere',
+    });
+    setMediaPlaybackState('playing');
   };
 
-  const startTimer = (seconds: number) => {
-    setTimerRemaining(seconds);
-    setTimerTotal(seconds);
-    if (!isPlaying) handleStartAudio();
+  const adjustTimer = (deltaSeconds: number) => {
+    setTimerRemaining((prev) => {
+      const base = prev ?? 25 * 60;
+      const next = base + deltaSeconds;
+      return next <= 0 ? null : next;
+    });
   };
 
-  const cancelTimer = () => {
-    setTimerRemaining(null);
-    setTimerTotal(null);
+  const formatTimer = (sec: number) => {
+    const mins = Math.floor(sec / 60);
+    const rem = sec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
   };
 
-  const formatTimer = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
-
-  const cardClass = 'pk-frame';
+  const currentPresetName =
+    AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Rain & quiet courtyard';
 
   return (
     <AppShell active="ambient" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-2rem),68rem)] py-6 sm:py-8">
+      <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-line">
-          <div>
-            <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              <InlayFlower tone="carnelian" size={14} />
-              <span>Islamic Ambient Soundscapes</span>
-            </div>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl text-ink">
-              Ambient &amp; Dhikr Focus
-            </h1>
-            <p className="mt-1 text-sm text-ink-2 max-w-xl">
-              Calming acoustic soundscapes synthesized in real-time. Designed for deep Khushū‘, Qur’an recitation, Tahajjud, and tranquil contemplation.
-            </p>
-          </div>
-
-          {/* Arabic Ayah */}
-          <div className="border border-line bg-bg-raised p-4 text-right shrink-0">
-            <p className="font-arabic text-xl text-lapis" dir="rtl" lang="ar">
-              أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
-            </p>
-            <p className="font-display italic text-xs text-ink-2 mt-0.5">
-              “Unquestionably, by the remembrance of Allah hearts are assured.” (13:28)
-            </p>
-          </div>
+        <header className="mb-6">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            Ambient
+          </h1>
+          <p className="mt-1 text-sm text-ink-2">
+            Calm sound for Qur’ān, tahajjud, and quiet focus
+          </p>
         </header>
 
-        {/* Master Audio Control & Visualizer Hero */}
-        <section className={`${cardClass} mb-8 p-6 relative overflow-hidden`}>
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            {/* Visualizer & Status */}
-            <div className="flex-1 w-full flex flex-col items-center md:items-start gap-3">
-              <div className="flex items-center gap-3">
-                <span
-                  className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                    isPlaying ? 'bg-malachite' : 'bg-ink-3'
-                  }`}
-                />
-                <span className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink">
-                  {isPlaying ? 'Soundscape Active' : 'Soundscape Inactive'}
-                </span>
-                {activePreset && (
-                  <span className="pk-badge pk-badge--lapis">
-                    Preset: {AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name}
-                  </span>
-                )}
-              </div>
-
-              {/* Live Canvas Visualizer */}
-              <div className="w-full h-16 border border-line bg-bg-sunken overflow-hidden flex items-center justify-center p-2">
-                <canvas ref={canvasRef} width={480} height={54} className="w-full h-full" />
-              </div>
+        {/* Hero Patterned Star Player + Presets List (matching 20-ambient mockup) */}
+        <section className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-4 mb-6">
+          {/* Zellige Pattern Star Console */}
+          <div className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 flex flex-col items-center justify-between text-center min-h-[26rem]">
+            <div className="w-full h-10 rounded-[12px] bg-tile/70 border border-hairline overflow-hidden flex items-center px-3">
+              <canvas ref={canvasRef} width={480} height={36} className="w-full h-full" />
             </div>
 
-            {/* Main Action Buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-4 shrink-0">
+            <div className="my-5 flex flex-col items-center">
               <button
                 type="button"
                 onClick={togglePlay}
-                className={`flex h-14 min-w-44 items-center justify-center gap-3 border font-medium transition-colors cursor-pointer ${
-                  isPlaying
-                    ? 'border-carnelian bg-carnelian text-bg-raised'
-                    : 'border-lapis bg-lapis text-bg-raised hover:bg-lapis/90'
-                }`}
+                className="transition-transform active:scale-95 cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-saffron"
+                aria-label={isPlaying ? 'Pause soundscape' : 'Start soundscape'}
               >
-                {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
-                <span className="text-sm">{isPlaying ? 'Pause All' : 'Start Focus'}</span>
+                <KhatamStar state="prayed" size={184}>
+                  <div className="flex flex-col items-center justify-center text-white px-2 select-none">
+                    <span className="text-[11px] font-medium text-white/80 truncate max-w-[120px]">
+                      {currentPresetName}
+                    </span>
+                    <span className="mt-1 font-display text-3xl font-bold tabular-nums leading-none">
+                      {timerRemaining !== null ? formatTimer(timerRemaining) : isPlaying ? 'On' : 'Ready'}
+                    </span>
+                    <span className="mt-1 text-[11px] text-white/75">
+                      {timerRemaining !== null ? 'left' : isPlaying ? 'playing' : 'tap to start'}
+                    </span>
+                  </div>
+                </KhatamStar>
               </button>
+            </div>
 
-              {/* Master Volume */}
-              <div className="flex items-center gap-3 border border-line bg-bg-sunken px-4 py-3">
-                {masterVolume === 0 ? (
-                  <VolumeX className="h-4 w-4 text-ink-3" />
-                ) : (
-                  <Volume2 className="h-4 w-4 text-lapis" />
-                )}
-                <div className="flex flex-col gap-1">
-                  <span className="font-mono text-[10px] text-ink-3 uppercase tracking-[0.1em]">
-                    Master Volume ({Math.round(masterVolume * 100)}%)
-                  </span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.02"
-                    value={masterVolume}
-                    onChange={(e) => handleMasterVolumeChange(parseFloat(e.target.value))}
-                    className="h-1.5 w-28 accent-lapis cursor-pointer"
-                    aria-label="Master volume"
-                  />
-                </div>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => adjustTimer(-5 * 60)}
+                className="z-pill z-pill-ghost h-10 px-4 text-xs"
+              >
+                − 5 min
+              </button>
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="z-pill bg-saffron text-on-saffron h-10 px-6 text-xs font-semibold"
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                <span>{isPlaying ? 'Pause' : 'Play'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => adjustTimer(5 * 60)}
+                className="z-pill z-pill-ghost h-10 px-4 text-xs"
+              >
+                + 5 min
+              </button>
+            </div>
+          </div>
+
+          {/* Right Presets & Master Volume Tile */}
+          <div className="z-tile p-5 flex flex-col justify-between gap-4">
+            <div>
+              <h2 className="font-display text-base font-semibold text-ink mb-3">
+                Soundscapes
+              </h2>
+              <div className="divide-y divide-hairline">
+                {AMBIENT_PRESETS.map((preset) => {
+                  const isSelected = activePreset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset)}
+                      className="z-row w-full text-left cursor-pointer hover:opacity-80 transition-opacity"
+                    >
+                      <KhatamStar state={isSelected ? 'next' : 'later'} size={18} />
+                      <div className="min-w-0 flex-1">
+                        <span className="block font-medium text-ink truncate">{preset.name}</span>
+                        <span className="block text-xs text-ink-3 truncate">{preset.description}</span>
+                      </div>
+                      <span className="arabic-ui text-xs text-cobalt shrink-0" dir="rtl" lang="ar">
+                        {preset.nameAr}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
+
+            <div className="pt-3 border-t border-hairline flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs text-ink-2">
+                {masterVolume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-cobalt" />}
+                <span>Volume ({Math.round(masterVolume * 100)}%)</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.02"
+                value={masterVolume}
+                onChange={(e) => handleMasterVolumeChange(parseFloat(e.target.value))}
+                className="h-1.5 w-32 accent-cobalt cursor-pointer"
+                aria-label="Master volume"
+              />
             </div>
           </div>
         </section>
 
-        {/* Atmosphere Presets */}
-        <section className="mb-8">
+        {/* Individual Sound Mixers */}
+        <section className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Curated Atmosphere Presets
-            </h2>
-            <span className="text-xs text-ink-3">Instant multi-track balance</span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {AMBIENT_PRESETS.map((preset) => {
-              const PresetIcon = ICON_MAP[preset.icon as keyof typeof ICON_MAP] || Heart;
-              const isSelected = activePreset === preset.id;
-
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyPreset(preset)}
-                  className={`flex flex-col items-start text-left p-4 border transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-lapis bg-bg-sunken'
-                      : 'border-line bg-bg-raised hover:border-line-strong'
-                  }`}
-                >
-                  <div className="flex items-center justify-between w-full mb-2">
-                    <span className="grid h-8 w-8 place-items-center border border-line bg-bg-sunken text-lapis">
-                      <PresetIcon className="h-4 w-4" />
-                    </span>
-                    {isSelected && <Check className="h-4 w-4 text-lapis" />}
-                  </div>
-                  <strong className="font-display text-base font-semibold text-ink">{preset.name}</strong>
-                  <span className="text-xs text-lapis font-arabic" dir="rtl" lang="ar">
-                    {preset.nameAr}
-                  </span>
-                  <p className="mt-1 text-[11px] text-ink-2 line-clamp-2 leading-relaxed">
-                    {preset.description}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Multi-track Soundboard */}
-        <section className="mb-8">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Individual Sound Generators
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Mix layers
             </h2>
             <button
               type="button"
               onClick={() => {
-                const mutedVolumes: Record<string, number> = {};
+                const muted: Record<string, number> = {};
                 AMBIENT_TRACKS.forEach((t) => {
-                  mutedVolumes[t.id] = 0;
+                  muted[t.id] = 0;
                   ambientEngine.setTrackVolume(t.id, 0);
                 });
-                setVolumes(mutedVolumes as Record<AmbientTrackId, number>);
+                setVolumes(muted as Record<AmbientTrackId, number>);
                 setActivePreset(null);
               }}
-              className="text-xs font-medium text-ink-2 hover:text-ink flex items-center gap-1 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-cobalt hover:underline cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Mute all tracks
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Mute all</span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {AMBIENT_TRACKS.map((track) => {
-              const TrackIcon = ICON_MAP[track.icon as keyof typeof ICON_MAP] || Heart;
               const volume = volumes[track.id] ?? 0;
               const isActive = volume > 0;
-
               return (
                 <div
                   key={track.id}
-                  className={`${cardClass} p-5 flex flex-col justify-between ${
-                    isActive ? 'border-lapis bg-bg-sunken' : ''
+                  className={`z-tile p-5 flex flex-col justify-between ${
+                    isActive ? 'border-cobalt/45' : ''
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3 mb-4">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className={`grid h-10 w-10 place-items-center border transition-colors ${
-                          isActive
-                            ? 'border-lapis bg-lapis text-bg-raised'
-                            : 'border-line bg-bg-sunken text-ink-3'
-                        }`}
-                      >
-                        <TrackIcon className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-medium text-ink">{track.name}</h3>
-                        <p className="text-xs text-lapis font-arabic" dir="rtl" lang="ar">
-                          {track.nameAr}
-                        </p>
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <KhatamStar state={isActive ? 'prayed' : 'later'} size={18} />
+                        <div>
+                          <h3 className="font-display text-sm font-semibold text-ink">{track.name}</h3>
+                          <p className="arabic-ui text-xs text-cobalt" dir="rtl" lang="ar">
+                            {track.nameAr}
+                          </p>
+                        </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleTrackVolumeChange(track.id, isActive ? 0 : track.defaultVolume)}
+                        className={`z-chip text-xs py-0.5 px-2.5 ${isActive ? 'is-active' : ''}`}
+                      >
+                        {isActive ? `${Math.round(volume * 100)}%` : 'Off'}
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => handleTrackVolumeChange(track.id, isActive ? 0 : track.defaultVolume)}
-                      className={`min-h-8 font-mono text-[10px] px-2.5 py-1 border transition-colors cursor-pointer ${
-                        isActive
-                          ? 'border-malachite bg-malachite text-bg-raised'
-                          : 'border-line bg-bg-raised text-ink-2 hover:text-ink'
-                      }`}
-                    >
-                      {isActive ? `${Math.round(volume * 100)}%` : 'Off'}
-                    </button>
+                    <p className="text-xs text-ink-2 mb-4 leading-relaxed">
+                      {track.description}
+                    </p>
                   </div>
 
-                  <p className="text-xs text-ink-2 mb-4 leading-relaxed">
-                    {track.description}
-                  </p>
-
-                  <div className="flex items-center gap-3 pt-2 border-t border-line">
+                  <div className="flex items-center gap-3 pt-3 border-t border-hairline">
                     <VolumeX
-                      className={`h-3.5 w-3.5 cursor-pointer ${
-                        volume === 0 ? 'text-ink' : 'text-ink-3'
-                      }`}
+                      className="h-3.5 w-3.5 text-ink-3 cursor-pointer"
                       onClick={() => handleTrackVolumeChange(track.id, 0)}
                     />
                     <input
@@ -535,13 +459,11 @@ export default function AmbientPage() {
                       step="0.02"
                       value={volume}
                       onChange={(e) => handleTrackVolumeChange(track.id, parseFloat(e.target.value))}
-                      className="h-1.5 flex-1 accent-lapis cursor-pointer"
+                      className="h-1.5 flex-1 accent-cobalt cursor-pointer"
                       aria-label={`${track.name} volume`}
                     />
                     <Volume2
-                      className={`h-3.5 w-3.5 cursor-pointer ${
-                        volume > 0 ? 'text-lapis' : 'text-ink-3'
-                      }`}
+                      className="h-3.5 w-3.5 text-cobalt cursor-pointer"
                       onClick={() => handleTrackVolumeChange(track.id, track.defaultVolume)}
                     />
                   </div>
@@ -551,102 +473,89 @@ export default function AmbientPage() {
           </div>
         </section>
 
-        {/* Breathing / Dhikr Pacer & Focus Timer Dual Column */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-          {/* Guided Dhikr Pacing Orb */}
-          <section className={`${cardClass} p-6 flex flex-col items-center justify-between`}>
+        {/* Breathing Pacer & Sleep Timer */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <section className="z-tile p-6 flex flex-col items-center justify-between">
             <div className="w-full flex items-center justify-between mb-4">
               <div>
-                <h2 className="font-display text-lg font-semibold text-ink">Dhikr Breathing Pacer</h2>
-                <p className="text-xs text-ink-2">Rhythmic breath for heart presence (Hudūr)</p>
+                <h2 className="font-display text-base font-semibold text-ink">Dhikr breathing pacer</h2>
+                <p className="text-xs text-ink-3">Steady rhythm for calm presence</p>
               </div>
               <button
                 type="button"
                 onClick={() => setBreathingActive(!breathingActive)}
-                className={`pk-btn ${breathingActive ? 'pk-btn--primary' : 'pk-btn--outline'}`}
+                className={`z-chip text-xs ${breathingActive ? 'is-active' : ''}`}
               >
                 {breathingActive ? 'Active' : 'Paused'}
               </button>
             </div>
 
-            {/* Orb Animation */}
-            <div className="relative my-6 grid place-items-center h-48 w-48">
+            <div className="my-5 flex items-center justify-center">
               <div
-                className={`absolute inset-0 rounded-full border border-lapis/30 bg-bg-sunken transition-all duration-1000 ${
+                className={`transition-transform duration-1000 ${
                   breathPhase === 'inhale'
-                    ? 'scale-110 opacity-90'
+                    ? 'scale-110'
                     : breathPhase === 'hold'
-                    ? 'scale-105 opacity-100'
-                    : 'scale-75 opacity-60'
-                }`}
-              />
-              <div
-                className={`grid h-36 w-36 place-items-center rounded-full border-2 border-lapis bg-bg-raised text-ink transition-all duration-1000 ${
-                  breathPhase === 'inhale'
-                    ? 'scale-105 border-lapis'
-                    : breathPhase === 'hold'
-                    ? 'scale-100 border-malachite'
-                    : 'scale-90 border-line-strong'
+                      ? 'scale-105'
+                      : 'scale-95'
                 }`}
               >
-                <div className="text-center">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-                    {breathPhase === 'inhale' && 'Inhale'}
-                    {breathPhase === 'hold' && 'Hold'}
-                    {breathPhase === 'exhale' && 'Exhale'}
-                  </span>
-                  <span className="block font-arabic text-lg text-lapis mt-1" dir="rtl" lang="ar">
-                    {breathPhase === 'inhale' && 'سُبْحَانَ اللَّهِ'}
-                    {breathPhase === 'hold' && 'الْحَمْدُ لِلَّهِ'}
-                    {breathPhase === 'exhale' && 'اللَّهُ أَكْبَرُ'}
-                  </span>
-                </div>
+                <KhatamStar state="prayed" size={148}>
+                  <div className="text-center text-white px-2">
+                    <span className="block text-[11px] uppercase tracking-wider text-white/75">
+                      {breathPhase === 'inhale' && 'Inhale'}
+                      {breathPhase === 'hold' && 'Hold'}
+                      {breathPhase === 'exhale' && 'Exhale'}
+                    </span>
+                    <span className="arabic-ui block text-base font-bold mt-0.5">
+                      {breathPhase === 'inhale' && 'سُبْحَانَ اللَّهِ'}
+                      {breathPhase === 'hold' && 'الْحَمْدُ لِلَّهِ'}
+                      {breathPhase === 'exhale' && 'اللَّهُ أَكْبَرُ'}
+                    </span>
+                  </div>
+                </KhatamStar>
               </div>
             </div>
 
-            <div className="text-center">
-              <span className="text-xs text-ink-2">
-                {breathCount} completed cycles · Inhale SubḥānAllāh, hold Alḥamdulillāh, exhale Allāhu Akbar
-              </span>
-            </div>
+            <p className="text-xs text-ink-3 text-center">
+              {breathCount} cycles · Inhale Subḥān Allāh, hold Al-ḥamdu lillāh, exhale Allāhu akbar
+            </p>
           </section>
 
-          {/* Focus & Sleep Timer */}
-          <section className={`${cardClass} p-6 flex flex-col justify-between`}>
+          <section className="z-tile p-6 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Timer className="h-4 w-4 text-lapis" />
-                <h2 className="font-display text-lg font-semibold text-ink">Focus &amp; Sleep Timer</h2>
+              <div className="flex items-center gap-2 mb-1.5">
+                <Timer className="h-4 w-4 text-cobalt" aria-hidden="true" />
+                <h2 className="font-display text-base font-semibold text-ink">Sleep &amp; focus timer</h2>
               </div>
-              <p className="text-xs text-ink-2 leading-relaxed">
-                Set a duration for your reading or meditation session. A soft singing bowl chime will sound when time expires.
+              <p className="text-xs text-ink-2">
+                Set a gentle chime when your session finishes.
               </p>
 
-              {/* Active countdown display */}
               {timerRemaining !== null ? (
-                <div className="my-6 border border-malachite bg-bg-sunken p-5 text-center">
-                  <span className="font-display text-4xl font-semibold tracking-tight text-malachite">
+                <div className="my-6 rounded-[18px] bg-page border border-hairline p-5 text-center">
+                  <span className="font-display text-3xl font-bold tabular-nums text-cobalt">
                     {formatTimer(timerRemaining)}
                   </span>
-                  <span className="block text-xs text-ink-2 mt-1">
-                    Remaining before peaceful stop
+                  <span className="block text-xs text-ink-3 mt-1">
+                    Remaining
                   </span>
                   <button
                     type="button"
-                    onClick={cancelTimer}
-                    className="mt-4 pk-btn pk-btn--outline"
+                    onClick={() => setTimerRemaining(null)}
+                    className="z-pill z-pill-ghost mt-3 h-9 px-4 text-xs"
                   >
-                    Cancel Timer
+                    Cancel timer
                   </button>
                 </div>
               ) : (
-                <div className="my-6 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="my-6 grid grid-cols-3 sm:grid-cols-5 gap-2">
                   {TIMER_PRESETS.map((p) => (
                     <button
                       key={p.label}
                       type="button"
-                      onClick={() => startTimer(p.seconds)}
-                      className="min-h-11 border border-line bg-bg-sunken py-3 text-xs font-medium text-ink transition-colors hover:border-lapis hover:text-lapis cursor-pointer"
+                      onClick={() => setTimerRemaining(p.seconds)}
+                      className="rounded-[12px] border border-hairline bg-page py-2.5 text-xs font-medium text-ink hover:border-cobalt transition-colors cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -655,8 +564,8 @@ export default function AmbientPage() {
               )}
             </div>
 
-            <div className="border border-line bg-bg-sunken p-3.5 text-xs text-ink-2 leading-relaxed">
-              <strong className="text-ink font-medium">Local Synthesis:</strong> The sound generator runs entirely in your browser using procedural Web Audio synthesis — zero external downloads or data consumption.
+            <div className="rounded-[14px] border border-hairline bg-page p-3 text-xs text-ink-2 leading-relaxed">
+              Generated locally with Web Audio synthesis — works completely offline with zero audio downloads.
             </div>
           </section>
         </div>

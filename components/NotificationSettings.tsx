@@ -2,10 +2,15 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import {
-  CloseOutlineIcon,
-  CheckOutlineIcon,
-} from '@/components/parchinkari/Icons';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+  BellRing,
+  Check,
+  Copy,
+  Moon,
+  Zap,
+  Sun,
+  X,
+  AlertCircle,
+} from 'lucide-react';
 import { load, save, NOTIFICATION_KEY } from '@/lib/storage';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import type { NotifSettings } from '@/types';
@@ -112,8 +117,8 @@ export async function checkAndFireInApp(settings: NotifSettings) {
             label === 'Morning'
               ? 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ · Time for your morning adhkār & duʿā'
               : 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ · Time for your evening adhkār & duʿā',
-          icon: '/assets/app-icons/pwa/icon-192.png',
-          badge: '/assets/app-icons/pwa/icon-192.png',
+          icon: '/app-icons/pwa/icon-192.png',
+          badge: '/app-icons/pwa/icon-192.png',
           tag: `dhikrly-${prop}`,
           data: { url: label === 'Morning' ? '/?session=morning' : '/?session=evening' },
           vibrate: [120, 80, 120, 80, 240],
@@ -147,30 +152,21 @@ export function scheduleNotifications(settings?: NotifSettings): void {
 function Toggle({
   enabled,
   onToggle,
+  label,
 }: {
   enabled: boolean;
   onToggle: () => void;
-  color?: 'amber' | 'violet';
-  dark: boolean;
+  label: string;
 }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={enabled}
+      aria-label={label}
       onClick={onToggle}
-      className={`relative h-7 w-12 shrink-0 border transition-colors ${
-        enabled
-          ? 'border-lapis bg-lapis'
-          : 'border-line-strong bg-bg-sunken'
-      }`}
-    >
-      <span
-        className={`absolute top-1 h-4.5 w-4.5 transition-all ${
-          enabled ? 'right-1 bg-on-accent' : 'left-1 bg-ink-3'
-        }`}
-      />
-    </button>
+      className="z-tog"
+    />
   );
 }
 
@@ -184,14 +180,16 @@ interface NotificationSettingsProps {
 }
 
 export default function NotificationSettings({
-  dark,
+  dark: _dark,
   userId,
   onClose,
 }: NotificationSettingsProps) {
   const [settings, setSettings] = useState<NotifSettings>(
     () => load<NotifSettings>(NOTIFICATION_KEY, DEFAULT_SETTINGS),
   );
-  const [permission, setPermission] = useState<NotificationPermission>('default');
+  const [permission, setPermission] = useState<NotificationPermission>(() =>
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default',
+  );
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [showSqlHelp, setShowSqlHelp] = useState(false);
@@ -200,10 +198,12 @@ export default function NotificationSettings({
   const { isSubscribed, isLoading, subscribe, unsubscribe } = usePushSubscription();
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      queueMicrotask(() => setPermission(Notification.permission));
-    }
-  }, []);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const requestPermission = async () => {
     if (!('Notification' in window)) return;
@@ -217,8 +217,8 @@ export default function NotificationSettings({
     }
     const sent = await fireNotification('Dhikrly — Daily Remembrance 🌙', {
       body: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ · Bismillah! Your Dhikrly notifications are active, branded, and working smoothly.',
-      icon: '/assets/app-icons/pwa/icon-192.png',
-      badge: '/assets/app-icons/pwa/icon-192.png',
+      icon: '/app-icons/pwa/icon-192.png',
+      badge: '/app-icons/pwa/icon-192.png',
       tag: 'dhikrly-test',
       data: { url: '/' },
       vibrate: [120, 80, 120, 80, 240],
@@ -296,29 +296,33 @@ export default function NotificationSettings({
     setTimeout(() => setStatus('idle'), 2500);
   }, [settings, permission, userId, subscribe, unsubscribe]);
 
+  const overlay = 'bg-[var(--cobalt-deep)]/45';
+  const panel = 'bg-tile border-hairline text-ink shadow-dialog';
+  const input =
+    'bg-page border-hairline text-ink focus:border-cobalt';
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Notification Reminders"
+      className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="notif-settings-title"
-        className="pk-frame pk-frame--raised max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto bg-bg-raised p-6 text-ink shadow-overlay"
+        className={`max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-[22px] border p-6 ${panel}`}
       >
         {/* Header */}
-        <div className="mb-5 flex items-start justify-between gap-4 border-b border-line pb-4">
+        <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <InlayFlower size={26} stroke="var(--lapis)" center="var(--jasper)" />
+            <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-cobalt text-white">
+              <BellRing className="h-5 w-5" />
+            </span>
             <div>
-              <h2
-                id="notif-settings-title"
-                className="font-display text-lg font-medium text-ink"
-              >
+              <h2 className="font-display text-lg font-bold text-ink">
                 Notification Reminders
               </h2>
-              <p className="mt-0.5 text-[12px] text-ink-3">
+              <p className="text-[11px] text-ink-2">
                 {isSubscribed
                   ? 'Background Web Push active — works when closed'
                   : 'Receive reminders even when Dhikrly is closed'}
@@ -329,32 +333,30 @@ export default function NotificationSettings({
             type="button"
             aria-label="Close notification settings"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center border border-line text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
+            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
           >
-            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Browser Permission banner */}
         <div
-          className={`mb-5 border px-4 py-3 text-xs ${
+          className={`mb-4 rounded-[14px] border px-4 py-3 text-xs ${
             permission === 'granted'
-              ? 'border-malachite/40 bg-malachite-wash text-ink'
+              ? 'border-mint/40 bg-mint-soft text-ink'
               : permission === 'denied'
-                ? 'border-carnelian/50 bg-bg-sunken text-carnelian'
-                : 'border-line-strong bg-bg-sunken text-ink-2'
+                ? 'border-garnet/40 bg-garnet-soft text-garnet'
+                : 'border-saffron/45 bg-saffron-soft text-ink'
           }`}
         >
           {permission === 'granted' && (
             <span className="inline-flex items-center gap-2 font-medium">
-              <CheckOutlineIcon className="h-4 w-4 text-malachite" aria-hidden="true" />
-              Browser notification permission granted
+              <Check className="h-4 w-4 text-mint" aria-hidden="true" /> Browser notification permission granted
             </span>
           )}
           {permission === 'denied' && (
             <span className="inline-flex items-center gap-2 font-medium">
-              <CloseOutlineIcon className="h-4 w-4 text-carnelian" aria-hidden="true" />
-              Notifications blocked — enable in browser or OS settings
+              <X className="h-4 w-4" aria-hidden="true" /> Notifications blocked — enable in browser/OS settings
             </span>
           )}
           {permission === 'default' && (
@@ -363,7 +365,7 @@ export default function NotificationSettings({
               <button
                 type="button"
                 onClick={requestPermission}
-                className="pk-btn pk-btn--primary min-h-[44px] px-3.5 text-xs"
+                className="rounded-full bg-cobalt px-3.5 py-1.5 text-xs font-bold text-white hover:bg-cobalt-deep cursor-pointer"
               >
                 Allow
               </button>
@@ -372,66 +374,74 @@ export default function NotificationSettings({
         </div>
 
         {/* Morning */}
-        <div className="mb-4 border border-line bg-bg p-4">
+        <div className="mb-3 rounded-[16px] border border-hairline bg-page p-4">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-ink">Morning Reminder</p>
-              <p className="mt-0.5 text-[11px] text-ink-3">
-                Morning Adhkār & Du’ā at dawn
-              </p>
+            <div className="flex items-center gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-saffron-soft text-on-saffron">
+                <Sun className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-ink">Morning Reminder</p>
+                <p className="text-[11px] text-ink-2">
+                  Morning Adhkār &amp; Du‘ā’ at dawn
+                </p>
+              </div>
             </div>
             <Toggle
               enabled={settings.morningEnabled}
+              label="Toggle morning reminder"
               onToggle={() =>
                 setSettings((s) => ({ ...s, morningEnabled: !s.morningEnabled }))
               }
-              color="amber"
-              dark={dark}
             />
           </div>
           {settings.morningEnabled && (
-            <div className="mt-3 border-t border-line pt-3">
-              <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <div className="mt-3 pt-3 border-t border-hairline">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-2 block mb-1">
                 Scheduled Time
               </label>
               <input
                 type="time"
                 value={settings.morningTime}
                 onChange={(e) => setSettings((s) => ({ ...s, morningTime: e.target.value }))}
-                className="pk-field__input w-full text-sm font-medium"
+                className={`w-full rounded-[12px] border px-3 py-2 text-xs font-semibold outline-none ${input}`}
               />
             </div>
           )}
         </div>
 
         {/* Evening */}
-        <div className="mb-5 border border-line bg-bg p-4">
+        <div className="mb-5 rounded-[16px] border border-hairline bg-page p-4">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-medium text-ink">Evening Reminder</p>
-              <p className="mt-0.5 text-[11px] text-ink-3">
-                Evening Adhkār & gratitude before night
-              </p>
+            <div className="flex items-center gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-cobalt-soft text-cobalt">
+                <Moon className="h-4 w-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-ink">Evening Reminder</p>
+                <p className="text-[11px] text-ink-2">
+                  Evening Adhkār &amp; gratitude before night
+                </p>
+              </div>
             </div>
             <Toggle
               enabled={settings.eveningEnabled}
+              label="Toggle evening reminder"
               onToggle={() =>
                 setSettings((s) => ({ ...s, eveningEnabled: !s.eveningEnabled }))
               }
-              color="violet"
-              dark={dark}
             />
           </div>
           {settings.eveningEnabled && (
-            <div className="mt-3 border-t border-line pt-3">
-              <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+            <div className="mt-3 pt-3 border-t border-hairline">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-2 block mb-1">
                 Scheduled Time
               </label>
               <input
                 type="time"
                 value={settings.eveningTime}
                 onChange={(e) => setSettings((s) => ({ ...s, eveningTime: e.target.value }))}
-                className="pk-field__input w-full text-sm font-medium"
+                className={`w-full rounded-[12px] border px-3 py-2 text-xs font-semibold outline-none ${input}`}
               />
             </div>
           )}
@@ -440,35 +450,42 @@ export default function NotificationSettings({
         {/* Notice/Warning/Error */}
         {errorMsg && (
           <div
-            className={`mb-4 border px-3.5 py-3 text-xs leading-relaxed ${
+            className={`mb-4 rounded-[14px] border px-3.5 py-3 text-xs leading-relaxed ${
               status === 'error'
-                ? 'border-carnelian/50 bg-bg-sunken text-carnelian'
-                : 'border-line-strong bg-bg-sunken text-ink-2'
+                ? 'border-garnet/40 bg-garnet-soft text-garnet'
+                : 'border-saffron/45 bg-saffron-soft text-ink'
             }`}
           >
-            <span>{errorMsg}</span>
+            <div className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-cobalt" />
+              <span>{errorMsg}</span>
+            </div>
           </div>
         )}
 
         {/* Supabase SQL Migration Helper Box */}
         {showSqlHelp && (
-          <div className="mb-5 border border-line-strong bg-bg p-4 text-xs">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <strong className="text-ink">How to enable Background Push:</strong>
+          <div className="mb-5 rounded-[16px] border border-cobalt/30 bg-cobalt-soft p-4 text-xs">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-cobalt" />
+                <strong className="text-ink">How to enable Background Push:</strong>
+              </div>
               <button
                 type="button"
                 onClick={copySqlToClipboard}
-                className="pk-btn pk-btn--primary min-h-[36px] px-3 text-[11px]"
+                className="inline-flex items-center gap-1 rounded-full bg-cobalt px-3 py-1 text-[11px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
               >
-                {copiedSql ? 'Copied SQL' : 'Copy SQL'}
+                {copiedSql ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                <span>{copiedSql ? 'Copied SQL!' : 'Copy SQL'}</span>
               </button>
             </div>
 
-            <ol className="list-inside list-decimal space-y-1 text-[11px] text-ink-3">
+            <ol className="list-decimal list-inside space-y-1 text-[11px] text-ink-2">
               <li>Open your Supabase Project Dashboard</li>
               <li>Click <strong>SQL Editor</strong> in the left sidebar</li>
               <li>Paste the SQL (or copy from button above) and click <strong>Run</strong></li>
-              <li>Come back here and click <strong>Save & Schedule</strong></li>
+              <li>Come back here and click <strong>Save &amp; Schedule</strong></li>
             </ol>
           </div>
         )}
@@ -479,21 +496,23 @@ export default function NotificationSettings({
             type="button"
             onClick={handleTestNotification}
             disabled={status === 'saving'}
-            className={`pk-btn flex-1 min-h-[44px] ${
-              testSent ? 'border-malachite text-malachite bg-malachite-wash' : ''
+            className={`flex-1 rounded-full py-2.5 text-xs font-bold border transition-colors cursor-pointer ${
+              testSent
+                ? 'border-mint/50 bg-mint-soft text-ink'
+                : 'border-hairline bg-page text-ink hover:bg-cobalt-soft'
             }`}
           >
-            {testSent ? 'Sent Test' : 'Send Test'}
+            {testSent ? 'Sent Test!' : 'Send Test'}
           </button>
 
           <button
             type="button"
             onClick={handleSave}
             disabled={permission === 'denied' || status === 'saving' || isLoading}
-            className={`pk-btn flex-[2] min-h-[44px] disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`flex-[2] rounded-full py-2.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               status === 'saved'
-                ? 'border-malachite bg-malachite-wash text-ink'
-                : 'pk-btn--primary'
+                ? 'bg-cobalt-soft text-cobalt border border-cobalt/35'
+                : 'bg-cobalt text-white hover:bg-cobalt-deep'
             }`}
           >
             {status === 'saving' || isLoading

@@ -359,7 +359,7 @@ export async function tryStartBackgroundFetch(
     const urls = audioEntries.map((e) => toFetchableAudioUrl(e.canonicalUrl));
     const reg = await registration.backgroundFetch.fetch(id, urls, {
       title,
-      icons: [{ src: '/assets/app-icons/pwa/icon-192.png', sizes: '192x192', type: 'image/png' }],
+      icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
       downloadTotal: estimatedTotalBytes,
     });
     return { started: true, bgFetchId: reg.id };

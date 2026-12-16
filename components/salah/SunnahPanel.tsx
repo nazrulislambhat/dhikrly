@@ -2,7 +2,7 @@
 
 import type { DayLog } from '@/types/salah';
 import { SUNNAH_DEF } from '@/types/salah';
-import { CheckOutlineIcon } from '@/components/parchinkari/Icons';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface SunnahPanelProps {
   sunnah: DayLog['sunnah'];
@@ -15,47 +15,38 @@ export default function SunnahPanel({ sunnah, onToggle }: SunnahPanelProps) {
   const total = SUNNAH_DEF.length;
 
   return (
-    <div className="pk-frame bg-bg-raised p-4">
+    <div className="z-tile p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-display text-base font-medium text-ink">
-          Sunnah Prayers
+        <h3 className="font-display text-base font-semibold text-ink">
+          Sunnah prayers
         </h3>
-        <span className={`pk-badge font-mono ${done === total ? 'pk-badge--malachite' : ''}`}>
-          {done}/{total}
+        <span className={`text-xs font-medium tabular-nums ${done === total ? 'text-mint-ink' : 'text-ink-3'}`}>
+          {done} of {total}
         </span>
       </div>
 
-      <div className="space-y-2">
-        {SUNNAH_DEF.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            onClick={() => onToggle(s.key)}
-            className={`flex min-h-[44px] w-full items-center gap-3 border px-3 py-2.5 text-left transition-colors ${
-              sunnah[s.key]
-                ? 'border-carnelian bg-carnelian-wash'
-                : 'border-line bg-bg hover:border-line-strong'
-            }`}
-          >
-            <span
-              className={`grid h-5 w-5 shrink-0 place-items-center border transition-colors ${
-                sunnah[s.key]
-                  ? 'border-carnelian bg-carnelian text-on-accent'
-                  : 'border-line-strong bg-bg-raised'
+      <div className="divide-y divide-hairline">
+        {SUNNAH_DEF.map((s) => {
+          const checked = Boolean(sunnah[s.key]);
+          return (
+            <button
+              key={s.key}
+              type="button"
+              onClick={() => onToggle(s.key)}
+              className={`flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors cursor-pointer first:pt-1 last:pb-1 ${
+                checked ? 'bg-cobalt-soft/60 rounded-[10px]' : 'hover:bg-page/60 rounded-[10px]'
               }`}
             >
-              {sunnah[s.key] && <CheckOutlineIcon className="h-3 w-3" aria-hidden="true" />}
-            </span>
-
-            <span className={`flex-1 text-[13px] ${sunnah[s.key] ? 'font-medium text-carnelian' : 'text-ink-2'}`}>
-              {s.label}
-            </span>
-
-            <span className="shrink-0 font-mono text-[10px] text-ink-3">
-              {s.rakats}r
-            </span>
-          </button>
-        ))}
+              <KhatamStar state={checked ? 'prayed' : 'later'} size={18} />
+              <span className={`flex-1 text-sm ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>
+                {s.label}
+              </span>
+              <span className="shrink-0 text-xs tabular-nums text-ink-3">
+                {s.rakats}r
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,76 +1,70 @@
 {
   "name": "Dhikrly — Qur’an, Adhkār & Ṣalāh",
   "short_name": "Dhikrly",
-  "description": "Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.",
-  "start_url": "/",
+  "description": "Prayer times, authentic adhkār, the Holy Qur’ān, and tasbīḥ — offline-first and ad-free.",
+  "id": "/",
+  "start_url": "/salah",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F4F4F1",
-  "theme_color": "#2B2A28",
+  "background_color": "#EEF2FB",
+  "theme_color": "#1B3FA0",
   "lang": "en",
   "categories": ["lifestyle", "productivity"],
   "icons": [
     {
-      "src": "/assets/app-icons/pwa/icon-192.png",
+      "src": "/app-icons/pwa/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app-icons/pwa/icon-512.png",
+      "src": "/app-icons/pwa/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/app-icons/pwa/icon-maskable-192.png",
+      "src": "/app-icons/pwa/icon-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/assets/app-icons/pwa/icon-maskable-512.png",
+      "src": "/app-icons/pwa/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "screenshots": [
-    {
-      "src": "/screenshots/desktop-salah-hub.png",
-      "sizes": "2560x1280",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Dhikrly Desktop Ṣalāh Hub"
-    },
-    {
-      "src": "/screenshots/mobile-salah-prayers.png",
-      "sizes": "780x1180",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Dhikrly Mobile Prayer Tracker"
-    }
-  ],
+  "screenshots": [],
   "shortcuts": [
     {
-      "name": "Morning Adhkār",
-      "short_name": "Morning",
-      "description": "Open morning session",
-      "url": "/adhkar?session=morning",
-      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "name": "Prayer Times",
+      "short_name": "Ṣalāh",
+      "description": "Open today’s prayer schedule",
+      "url": "/salah",
+      "icons": [{ "src": "/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Evening Adhkār",
-      "short_name": "Evening",
-      "description": "Open evening session",
-      "url": "/adhkar?session=evening",
-      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "name": "Daily Adhkār",
+      "short_name": "Adhkār",
+      "description": "Open morning and evening remembrances",
+      "url": "/adhkar",
+      "icons": [{ "src": "/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
-      "name": "Read Quran",
-      "short_name": "Quran",
-      "description": "Open the Quran reader",
+      "name": "Read Qur’an",
+      "short_name": "Qur’an",
+      "description": "Open the Qur’an reader",
       "url": "/quran",
-      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Tasbīḥ",
+      "short_name": "Tasbīḥ",
+      "description": "Open the tasbīḥ counter",
+      "url": "/tasbeeh",
+      "icons": [{ "src": "/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

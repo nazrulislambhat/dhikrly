@@ -2,81 +2,58 @@
 
 import { useEffect } from 'react';
 
-const MARBLE_COLOR = '#f4f4f1';
-const ONYX_COLOR = '#1d1c1a';
-
-function syncThemeColorMeta(isOnyx: boolean) {
-  const color = isOnyx ? ONYX_COLOR : MARBLE_COLOR;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
-    el.setAttribute('content', color);
-  });
-}
-
-function stripLegacyInlineAccentOverrides(root: HTMLElement) {
-  // Parchinkari binds action & state colours to semantic stone tokens (--lapis, --carnelian, --malachite).
-  const props = [
-    '--app-primary',
-    '--app-primary-hover',
-    '--app-primary-light',
-    '--app-primary-subtle',
-    '--app-primary-fg',
-    '--app-accent',
-  ];
-  for (const prop of props) {
-    if (root.style.getPropertyValue(prop)) {
-      root.style.removeProperty(prop);
-    }
-  }
-}
-
+/**
+ * Keeps `data-theme="glaze" | "night"`, `.dark`, `color-scheme`, and
+ * `<meta name="theme-color">` synchronized whenever any theme toggle mutates
+ * `document.documentElement.classList` or `dataset.theme`.
+ */
 export default function ThemeSync() {
   useEffect(() => {
     const root = document.documentElement;
+    let syncing = false;
 
-    const applyInitial = () => {
-      const hasDarkClass = root.classList.contains('dark');
-      const hasOnyxAttr = root.dataset.theme === 'onyx';
-      const isOnyx = hasDarkClass || hasOnyxAttr;
-      const targetTheme = isOnyx ? 'onyx' : 'marble';
-      if (root.dataset.theme !== targetTheme) {
-        root.dataset.theme = targetTheme;
+    const applyThemeAttrs = (isDark: boolean) => {
+      syncing = true;
+      try {
+        const targetTheme = isDark ? 'night' : 'glaze';
+        if (root.dataset.theme !== targetTheme) {
+          root.dataset.theme = targetTheme;
+        }
+        if (root.classList.contains('dark') !== isDark) {
+          root.classList.toggle('dark', isDark);
+        }
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+
+        const themeColor = isDark ? '#0b1633' : '#eef2fb';
+        document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
+          el.setAttribute('content', themeColor);
+        });
+      } finally {
+        syncing = false;
       }
-      if (root.classList.contains('dark') !== isOnyx) {
-        root.classList.toggle('dark', isOnyx);
-      }
-      root.style.colorScheme = isOnyx ? 'dark' : 'light';
-      stripLegacyInlineAccentOverrides(root);
-      syncThemeColorMeta(isOnyx);
     };
 
-    applyInitial();
+    const initialDark =
+      root.dataset.theme === 'night' || root.classList.contains('dark');
+    applyThemeAttrs(initialDark);
 
     const observer = new MutationObserver((mutations) => {
+      if (syncing) return;
       for (const m of mutations) {
+        if (m.attributeName === 'data-theme') {
+          applyThemeAttrs(root.dataset.theme === 'night');
+          break;
+        }
         if (m.attributeName === 'class') {
-          const isOnyx = root.classList.contains('dark');
-          const targetTheme = isOnyx ? 'onyx' : 'marble';
-          if (root.dataset.theme !== targetTheme) {
-            root.dataset.theme = targetTheme;
-          }
-          root.style.colorScheme = isOnyx ? 'dark' : 'light';
-          syncThemeColorMeta(isOnyx);
-        } else if (m.attributeName === 'data-theme') {
-          const isOnyx = root.dataset.theme === 'onyx';
-          if (root.classList.contains('dark') !== isOnyx) {
-            root.classList.toggle('dark', isOnyx);
-          }
-          root.style.colorScheme = isOnyx ? 'dark' : 'light';
-          syncThemeColorMeta(isOnyx);
-        } else if (m.attributeName === 'style') {
-          stripLegacyInlineAccentOverrides(root);
+          applyThemeAttrs(root.classList.contains('dark'));
+          break;
         }
       }
     });
 
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ['class', 'data-theme', 'style'],
+      attributeFilter: ['class', 'data-theme'],
     });
 
     return () => observer.disconnect();

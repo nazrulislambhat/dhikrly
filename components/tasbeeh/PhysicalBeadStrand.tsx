@@ -379,9 +379,14 @@ export default function PhysicalBeadStrand({
           setRotationOffset(baseRotationRef.current);
         }}
         onClick={handleLoopClick}
-        className={`relative w-full h-[350px] sm:h-[370px] overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center p-2 transition-colors ${
-          dark ? 'bg-bg-panel hover:bg-bg-raised' : 'bg-bg-panel hover:bg-bg-raised'
-        } border border-frame`}
+        className={`relative w-full h-[350px] sm:h-[370px] rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center p-2 transition-colors ${
+          dark ? 'bg-black/40 hover:bg-black/50' : 'bg-stone-500/[0.05] hover:bg-stone-500/[0.08]'
+        } border border-border/50 backdrop-blur-xs`}
+        style={{
+          boxShadow: dark
+            ? 'inset 0 1px 1px rgba(255,255,255,0.08), 0 16px 36px -8px rgba(0,0,0,0.65)'
+            : 'inset 0 1px 2px rgba(255,255,255,0.9), 0 16px 32px -8px rgba(7,59,58,0.08)',
+        }}
         aria-label="Interactive slender 6-bead vertical tasbeeh loop. Pull right strand bead downward to count."
       >
         <svg
@@ -647,19 +652,19 @@ export default function PhysicalBeadStrand({
           </g>
         </svg>
 
-        {/* Pull hint on right vertical pull track */}
+        {/* Pulse hint on right vertical pull track */}
         {!hasInteracted && count === 0 && (
-          <div className="pointer-events-none absolute right-5 top-1/2 flex -translate-y-1/2 flex-col items-center gap-1">
-            <span className="font-mono text-[8px] uppercase tracking-widest text-ink-3">Pull</span>
-            <div className="relative h-6 w-1 overflow-hidden border border-line bg-bg-sunken">
-              <div className="h-1/2 w-full bg-lapis" />
+          <div className="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 pointer-events-none animate-pulse">
+            <span className="text-[8px] font-extrabold uppercase tracking-widest text-muted">Pull</span>
+            <div className="w-1 h-6 rounded-full bg-primary/40 relative overflow-hidden">
+              <div className="w-full h-1/2 bg-primary rounded-full animate-bounce" />
             </div>
           </div>
         )}
       </div>
 
       {/* Action Buttons: Take Back (Undo) & Reset strictly beneath vertical loop */}
-      <div className="mt-2.5 flex w-full items-center justify-between gap-2 px-0.5">
+      <div className="w-full flex items-center justify-between gap-2 mt-2.5 px-0.5">
         <button
           type="button"
           onClick={(e) => {
@@ -667,7 +672,7 @@ export default function PhysicalBeadStrand({
             if (onTakeBack && count > 0) onTakeBack();
           }}
           disabled={count === 0}
-          className="pk-btn min-h-[44px] flex-1 gap-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-35"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-border bg-surface text-ink hover:bg-surface-hover disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
           title="Take one bead back (Undo)"
         >
           <Undo2 className="h-3.5 w-3.5" />
@@ -681,7 +686,7 @@ export default function PhysicalBeadStrand({
             if (onReset) onReset();
           }}
           disabled={count === 0}
-          className="pk-btn min-h-[44px] gap-1.5 px-3 text-xs text-carnelian hover:border-carnelian disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-border bg-surface text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
           title="Reset counter"
         >
           <RotateCcw className="h-3.5 w-3.5" />

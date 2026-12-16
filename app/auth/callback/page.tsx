@@ -61,17 +61,17 @@ function CallbackHandler() {
 
   if (error) {
     return (
-      <div className="pk-frame pk-frame--raised flex flex-col items-center gap-4 text-center max-w-sm p-6">
-        <div className="h-12 w-12 border border-carnelian bg-carnelian-tint text-carnelian grid place-items-center text-xl font-semibold">
+      <div className="flex flex-col items-center gap-4 text-center max-w-sm p-6 bg-surface border border-border rounded-3xl shadow-xl">
+        <div className="h-12 w-12 rounded-2xl bg-rose-500/10 text-rose-500 grid place-items-center text-xl font-bold">
           !
         </div>
         <div>
-          <h2 className="pk-display text-lg font-semibold text-ink">Sign in failed</h2>
-          <p className="text-xs text-ink-muted mt-1 leading-relaxed">{error}</p>
+          <h2 className="text-base font-extrabold text-ink">Sign in failed</h2>
+          <p className="text-xs text-muted mt-1 leading-relaxed">{error}</p>
         </div>
         <button
           onClick={() => router.replace('/')}
-          className="pk-btn pk-btn--primary pk-btn--block mt-2 !py-2.5 text-xs"
+          className="mt-2 w-full py-2.5 px-4 rounded-xl bg-primary text-primary-fg text-xs font-bold hover:bg-primary-hover transition-colors"
         >
           Return Home
         </button>
@@ -81,7 +81,7 @@ function CallbackHandler() {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="h-9 w-9 animate-spin rounded-full border-2 border-lapis border-t-transparent" />
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       <p className="text-sm font-semibold text-ink">Completing sign in…</p>
     </div>
   );
@@ -89,11 +89,11 @@ function CallbackHandler() {
 
 export default function AuthCallbackPage() {
   return (
-    <div className="min-h-screen grid place-items-center bg-bg-page text-ink p-4">
+    <div className="min-h-screen grid place-items-center bg-canvas text-ink p-4">
       <Suspense
         fallback={
           <div className="flex flex-col items-center gap-3">
-            <div className="h-9 w-9 animate-spin rounded-full border-2 border-lapis border-t-transparent" />
+            <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
             <p className="text-sm font-semibold text-ink">Loading…</p>
           </div>
         }

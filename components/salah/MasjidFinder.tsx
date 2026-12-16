@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import type { SalahLocation } from '@/types/salah';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { Compass, Landmark, LocateFixed, Navigation } from 'lucide-react';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface Masjid {
   name: string;
   vicinity: string;
   lat: number;
   lng: number;
-  distance: number; // km
+  distance: number;
   placeId: string;
 }
 
@@ -17,14 +18,6 @@ interface MasjidFinderProps {
   location: SalahLocation | null;
   dark: boolean;
   onSelectLocalMasjid?: (masjidName: string) => void;
-}
-
-function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLng = ((lng2 - lng1) * Math.PI) / 180;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFinderProps) {
@@ -66,9 +59,9 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
         .slice(0, 10);
 
       setMasjids(results);
-      if (results.length === 0) setError('No masjids found within 3km. Try expanding your search area.');
+      if (results.length === 0) setError('No masjids found within 3 km.');
     } catch {
-      setError('Could not search for masjids. Please check your connection.');
+      setError('Could not search for masjids. Check your connection.');
     } finally {
       setLoading(false);
     }
@@ -84,25 +77,25 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
   };
 
   return (
-    <div className="pk-frame min-w-0 max-w-full overflow-hidden bg-bg-raised p-4 text-ink sm:p-6">
+    <div className="z-tile p-4 sm:p-6 min-w-0 max-w-full overflow-hidden">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <InlayFlower size={24} stroke="var(--lapis)" center="var(--jasper)" className="shrink-0" />
-          <div>
-            <h3 className="font-display text-lg font-medium text-ink">
-              Masjids near you
-            </h3>
-            <p className="mt-0.5 text-xs text-ink-3">Find a place to pray in congregation</p>
-          </div>
+        <div>
+          <h3 className="font-display text-lg font-semibold text-ink">
+            Masjids near you
+          </h3>
+          <p className="mt-0.5 text-xs text-ink-3">
+            Find a masjid within 3 km and add it to your schedule
+          </p>
         </div>
         {location && (
           <button
             type="button"
             onClick={searchMasjids}
             disabled={loading}
-            className="pk-btn pk-btn--primary min-h-[44px] px-4 text-xs disabled:opacity-60"
+            className="z-pill z-pill-primary h-10 text-xs disabled:opacity-60"
           >
-            {loading ? 'Searching…' : searched ? 'Refresh map' : 'Find masjids'}
+            {loading ? <Compass className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LocateFixed className="h-4 w-4" aria-hidden="true" />}
+            <span>{loading ? 'Searching…' : searched ? 'Refresh map' : 'Find masjids'}</span>
           </button>
         )}
       </div>
@@ -112,92 +105,103 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
       )}
 
       {error && (
-        <p role="status" className="mb-3 border border-carnelian bg-carnelian-wash px-3 py-2 text-xs text-carnelian">
+        <p role="status" className="mb-4 rounded-[14px] border border-garnet/30 bg-garnet-soft px-3.5 py-2.5 text-xs text-garnet">
           {error}
         </p>
       )}
 
+      {/* Flat tile map matching Zellige 13-masjids mockup */}
       <div
-        className="relative mb-4 h-64 overflow-hidden border border-line bg-bg-sunken sm:h-80"
+        className="relative mb-4 h-64 sm:h-80 overflow-hidden rounded-[22px] border border-hairline bg-cobalt-soft"
         role="img"
         aria-label={masjids.length ? `Map showing your location and ${masjids.length} nearby masjids` : 'Map preview for nearby masjids'}
       >
-        <svg className="h-full w-full" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
-          <path d="M-20 86 180 138 354 82 630 142M-25 263 166 215 355 273 630 214M120 -20 196 90 156 190 258 380M425 -20 363 92 432 187 394 380" stroke="var(--line-strong)" strokeWidth="28" strokeLinejoin="round" />
-          <path d="M-20 86 180 138 354 82 630 142M-25 263 166 215 355 273 630 214M120 -20 196 90 156 190 258 380M425 -20 363 92 432 187 394 380" stroke="var(--bg)" strokeWidth="20" strokeLinejoin="round" />
-          <path d="M0 175h600M300 0v360" stroke="var(--line)" strokeWidth="1.5" strokeDasharray="5 8" />
-        </svg>
-
-        <div
-          className="absolute left-1/2 top-1/2 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center border border-on-accent bg-lapis text-on-accent"
-          aria-label="Your location"
-        >
-          <span className="h-2.5 w-2.5 rounded-full bg-on-accent" />
+        <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-3 p-4 opacity-80" aria-hidden="true">
+          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-tile col-span-2" />
+          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-tile row-span-2" />
+          <div className="rounded-[14px] bg-tile col-span-2" />
+          <div className="rounded-[14px] bg-tile" />
         </div>
 
+        {/* User star pin */}
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center"
+          aria-label="Your location"
+        >
+          <KhatamStar state="next" size={34}>
+            You
+          </KhatamStar>
+        </div>
+
+        {/* Numbered masjid star pins */}
         {masjids.slice(0, 8).map((masjid, idx) => {
           const point = mapPoint(masjid);
           return (
             <span
               key={masjid.placeId}
-              className="absolute grid h-7 w-7 -translate-x-1/2 -translate-y-1/2 place-items-center border border-line-strong bg-bg-raised font-mono text-[10px] font-medium text-carnelian"
+              className="absolute -translate-x-1/2 -translate-y-1/2 grid place-items-center"
               style={{ left: `${point.x}%`, top: `${point.y}%` }}
               title={`${masjid.name} · ${masjid.distance.toFixed(1)} km`}
-              aria-label={`${masjid.name}, ${masjid.distance.toFixed(1)} kilometers away`}
+              aria-label={`${idx + 1}. ${masjid.name}, ${masjid.distance.toFixed(1)} km`}
             >
-              {idx + 1}
+              <KhatamStar state="prayed" size={28}>
+                {idx + 1}
+              </KhatamStar>
             </span>
           );
         })}
 
-        <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 border border-line bg-bg-raised px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink">
-          <span className="h-1.5 w-1.5 rounded-full bg-lapis" />
-          {masjids.length ? `${masjids.length} places · within 3 km` : location ? 'Your area · 3 km radius' : 'Set your location to explore'}
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-hairline bg-tile px-3 py-1.5 text-xs font-medium text-ink">
+          <KhatamStar state="qibla" size={14} />
+          <span>{masjids.length ? `${masjids.length} masjids within 3 km` : 'Area within 3 km'}</span>
         </div>
       </div>
 
       {loading && (
-        <div className="py-3 font-mono text-xs text-ink-3">
-          Finding nearby masjids…
-        </div>
+        <div className="py-3 text-xs text-ink-3">Finding nearby masjids…</div>
       )}
 
       {!loading && masjids.length > 0 && (
-        <div className="space-y-2">
+        <div className="divide-y divide-hairline">
           {masjids.map((m, idx) => (
             <div
               key={m.placeId}
-              className="flex max-w-full min-w-0 flex-wrap items-center gap-3 border border-line bg-bg p-3 sm:flex-nowrap"
+              className="flex flex-wrap sm:flex-nowrap items-center gap-3 py-3 min-w-0 max-w-full"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center border border-line bg-bg-raised font-mono text-xs text-lapis">
+              <KhatamStar state="prayed" size={24}>
                 {idx + 1}
-              </span>
+              </KhatamStar>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-ink">
-                  {m.name}
-                </p>
-                <p className="font-mono text-[10px] text-ink-3">
+                <p className="truncate text-sm font-medium text-ink">{m.name}</p>
+                <p className="text-xs text-ink-3 tabular-nums">
                   {m.distance < 1
-                    ? `${Math.round(m.distance * 1000)}m away`
-                    : `${m.distance.toFixed(1)}km away`}
+                    ? `${Math.round(m.distance * 1000)} m away`
+                    : `${m.distance.toFixed(1)} km away`}
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5">
+              <div className="flex items-center gap-2 shrink-0">
                 {onSelectLocalMasjid && (
                   <button
                     type="button"
                     onClick={() => onSelectLocalMasjid(m.name)}
-                    className="min-h-[40px] border border-lapis bg-lapis-wash px-3 text-xs font-medium text-lapis"
+                    className="z-pill z-pill-primary h-9 px-3 text-xs"
                   >
-                    Set as Local
+                    <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Use masjid</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={() => openInMaps(m)}
-                  className="pk-btn min-h-[40px] px-3 text-xs"
+                  className="z-pill z-pill-ghost h-9 px-3 text-xs"
                 >
-                  Maps
+                  <span>Directions</span>
+                  <Navigation className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
             </div>

@@ -143,8 +143,8 @@ export async function checkAndFireAzanNotifications(
 
       const shown = await fireNotification(title, {
         body,
-        icon: '/assets/app-icons/pwa/icon-192.png',
-        badge: '/assets/app-icons/pwa/icon-192.png',
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
         tag: `dhikrly-azan-${p}`,
         data: { url: '/salah' },
         vibrate: [120, 80, 120, 80, 240],
@@ -193,8 +193,8 @@ export async function testAzanNotification(
     body: `Allāhu Akbar, Allāhu Akbar · Notifications are working properly for ${
       masjidName || 'your local masjid'
     }!`,
-    icon: '/assets/app-icons/pwa/icon-192.png',
-    badge: '/assets/app-icons/pwa/icon-192.png',
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
     tag: 'dhikrly-azan-test',
     data: { url: '/salah' },
     vibrate: [120, 80, 120, 80, 240],

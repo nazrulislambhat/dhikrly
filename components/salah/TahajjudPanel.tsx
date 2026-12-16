@@ -2,7 +2,7 @@
 
 import type { DayLog, PrayerTimesResult } from '@/types/salah';
 import { formatTime } from '@/lib/prayerTimes';
-import { CheckOutlineIcon } from '@/components/parchinkari/Icons';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface TahajjudPanelProps {
   tahajjud: DayLog['tahajjud'];
@@ -14,38 +14,32 @@ interface TahajjudPanelProps {
 
 export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: TahajjudPanelProps) {
   return (
-    <div className="pk-frame bg-bg-raised p-4">
-      <div className="mb-3 flex items-center justify-between gap-3">
+    <div className="z-tile p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-base font-medium text-ink">
-            Tahajjud
-          </h3>
+          <h3 className="font-display text-base font-semibold text-ink">Tahajjud</h3>
           {times && (
-            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-              Last third begins: {formatTime(times.lastThirdOfNight, timezone)}
+            <p className="mt-0.5 text-xs text-ink-3">
+              Last third begins {formatTime(times.lastThirdOfNight, timezone)}
             </p>
           )}
         </div>
         <button
           type="button"
-          aria-pressed={tahajjud.prayed}
-          aria-label="Toggle Tahajjud prayed"
           onClick={() => onUpdate({ prayed: !tahajjud.prayed })}
-          className={`grid h-10 w-10 place-items-center border transition-colors ${
-            tahajjud.prayed
-              ? 'border-carnelian bg-carnelian text-on-accent'
-              : 'border-line-strong bg-bg text-ink-3 hover:border-line-strong'
-          }`}
+          aria-pressed={tahajjud.prayed}
+          aria-label={tahajjud.prayed ? 'Tahajjud logged' : 'Log Tahajjud'}
+          className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page hover:bg-cobalt-soft transition-colors cursor-pointer"
         >
-          {tahajjud.prayed && <CheckOutlineIcon className="h-4 w-4" aria-hidden="true" />}
+          <KhatamStar state={tahajjud.prayed ? 'prayed' : 'later'} size={20} />
         </button>
       </div>
 
       {tahajjud.prayed ? (
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-hairline">
           <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Rakats
+            <label className="mb-1 block text-xs font-medium text-ink-3">
+              Rak‘āt
             </label>
             <input
               type="number"
@@ -55,12 +49,12 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
               value={tahajjud.rakats || ''}
               onChange={(e) => onUpdate({ rakats: Number(e.target.value) })}
               placeholder="e.g. 8"
-              className="pk-field__input w-full font-mono text-sm"
+              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
             />
           </div>
           <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-              Duration (min)
+            <label className="mb-1 block text-xs font-medium text-ink-3">
+              Minutes
             </label>
             <input
               type="number"
@@ -70,13 +64,13 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
               value={tahajjud.durationMinutes || ''}
               onChange={(e) => onUpdate({ durationMinutes: Number(e.target.value) })}
               placeholder="e.g. 30"
-              className="pk-field__input w-full font-mono text-sm"
+              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
             />
           </div>
         </div>
       ) : (
-        <p className="text-xs text-ink-3">
-          Tap the box above to log Tahajjud for tonight
+        <p className="mt-2 text-xs text-ink-3">
+          Tap the star to record Tahajjud for tonight.
         </p>
       )}
     </div>

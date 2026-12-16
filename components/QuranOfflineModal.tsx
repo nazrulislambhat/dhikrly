@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { HardDrive, X } from 'lucide-react';
 import { isOfflineQuranEnabled, type QuranEdition } from '@/lib/quran';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 
@@ -65,7 +64,7 @@ export default function QuranOfflineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-2.5 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/50"
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
@@ -75,24 +74,21 @@ export default function QuranOfflineModal({
         }
       }}
     >
-      <div className="pk-frame pk-frame--raised relative flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden bg-bg-raised text-ink shadow-overlay sm:max-h-[90vh]">
+      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden">
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-bg px-4 py-3.5 sm:px-5 sm:py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <InlayFlower
-              size={24}
-              stroke="var(--lapis)"
-              center="var(--jasper)"
-              className="shrink-0"
-            />
+        <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5 sm:py-4 bg-page shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+              <HardDrive className="h-5 w-5" aria-hidden="true" />
+            </span>
             <div className="min-w-0">
               <h2
                 id="offline-quran-modal-title"
-                className="truncate font-display text-lg font-medium text-ink sm:text-xl"
+                className="text-base sm:text-lg font-bold font-display text-ink truncate"
               >
                 Offline Qur’an &amp; Audio Packages
               </h2>
-              <p className="truncate text-xs text-ink-3">
+              <p className="text-xs text-ink-2 truncate">
                 Download Surahs, Juz, or the full Qur’an with resumable storage management.
               </p>
             </div>
@@ -101,10 +97,10 @@ export default function QuranOfflineModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center border border-line bg-bg-raised text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-hairline bg-tile text-ink-2 hover:text-ink transition cursor-pointer"
             aria-label="Close offline manager"
           >
-            <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -125,12 +121,12 @@ export default function QuranOfflineModal({
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-bg px-4 py-3 text-xs text-ink-3 sm:px-5">
+        <div className="border-t border-hairline px-4 py-3 sm:px-5 bg-page flex items-center justify-between gap-3 text-xs text-ink-2 shrink-0">
           <span>Stored locally in IndexedDB &amp; CacheStorage for offline travel.</span>
           <button
             type="button"
             onClick={() => onCloseRef.current()}
-            className="pk-btn min-h-[44px] px-5 text-xs"
+            className="z-pill z-pill-primary h-10 px-5 text-xs"
           >
             Done
           </button>

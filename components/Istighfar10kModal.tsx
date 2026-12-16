@@ -2,11 +2,15 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  CloseOutlineIcon,
-  CheckOutlineIcon,
-} from '@/components/parchinkari/Icons';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
-import { VineDivider } from '@/components/parchinkari/VineDivider';
+  X,
+  RotateCcw,
+  Undo2,
+  Lock,
+  Clock,
+  ShieldCheck,
+  Maximize2,
+} from 'lucide-react';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import {
   HARDENED_LOCK_MIN_DURATION_MS,
   ISTIGHFAR_FORMULAS,
@@ -64,14 +68,11 @@ export default function Istighfar10kModal({
   const [stepDelta, setStepDelta] = useState<number>(1);
   const [activeMilestoneNotification, setActiveMilestoneNotification] = useState<IstighfarMilestone | null>(null);
 
-  // Dynamic Dark Mode Observer (syncs with .dark and data-theme="onyx")
+  // Dynamic Dark Mode Observer
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     if (typeof dark === 'boolean') return dark;
     if (typeof document !== 'undefined') {
-      return (
-        document.documentElement.classList.contains('dark') ||
-        document.documentElement.getAttribute('data-theme') === 'onyx'
-      );
+      return document.documentElement.classList.contains('dark');
     }
     return false;
   });
@@ -82,16 +83,12 @@ export default function Istighfar10kModal({
       setIsDarkMode(
         typeof dark === 'boolean'
           ? dark
-          : document.documentElement.classList.contains('dark') ||
-              document.documentElement.getAttribute('data-theme') === 'onyx',
+          : document.documentElement.classList.contains('dark'),
       );
     };
     checkDark();
     const observer = new MutationObserver(checkDark);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'data-theme'],
-    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
   }, [dark]);
 
@@ -361,27 +358,34 @@ export default function Istighfar10kModal({
         role="dialog"
         aria-modal="true"
         aria-label="10,000 Istighfār Sanctuary"
-        data-theme={isDarkMode ? 'onyx' : 'marble'}
-        className={`fixed inset-0 z-50 flex h-[100dvh] w-full flex-col overflow-hidden bg-bg text-ink ${
+        data-theme={isDarkMode ? 'night' : 'glaze'}
+        className={`fixed inset-0 z-50 flex flex-col w-full h-[100dvh] overflow-hidden bg-page text-ink ${
           isDarkMode ? 'dark' : ''
         }`}
       >
         {/* Top Header Bar */}
-        <header className="flex w-full shrink-0 items-center justify-between border-b border-line bg-bg-raised px-3.5 py-2.5 sm:px-8 sm:py-3.5">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-            <InlayFlower
-              size={26}
-              stroke={lockStatus.isLocked ? 'var(--carnelian)' : 'var(--lapis)'}
-              center="var(--jasper)"
-              className="shrink-0"
-            />
+        <header className="w-full flex items-center justify-between px-3.5 sm:px-8 py-2.5 sm:py-3.5 border-b border-hairline bg-tile shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <span
+              className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-[12px] shrink-0 ${
+                lockStatus.isLocked
+                  ? 'bg-saffron-soft text-on-saffron border border-saffron/45'
+                  : 'bg-cobalt-soft text-cobalt'
+              }`}
+            >
+              {lockStatus.isLocked ? (
+                <Lock className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+              ) : (
+                <KhatamStar state="brand" size={18} />
+              )}
+            </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="truncate font-display text-base font-medium tracking-tight text-ink sm:text-xl">
+                <h2 className="font-display text-sm sm:text-lg font-bold tracking-tight text-ink truncate">
                   10k Istighfār
                 </h2>
               </div>
-              <p className="hidden truncate text-xs text-ink-3 sm:block">
+              <p className="text-xs text-ink-2 font-medium hidden sm:block truncate">
                 {lockStatus.isLocked
                   ? 'Fixed 2-Hour Sanctuary · No In-App Exit Until Complete or 2h Timeout'
                   : 'Full Focus Mode · Prophetic Remembrance & Cleansing of the Heart'}
@@ -389,17 +393,17 @@ export default function Istighfar10kModal({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {/* View Switcher Tabs */}
-            <div className="flex border border-line bg-bg text-xs">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            {/* View Switcher Pills */}
+            <div className="flex rounded-[14px] border border-hairline bg-page p-0.5 sm:p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setActiveTab('counter')}
                 aria-pressed={activeTab === 'counter'}
-                className={`min-h-[40px] border-r border-line px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'counter'
-                    ? 'bg-carnelian-wash text-carnelian'
-                    : 'text-ink-3 hover:text-ink'
+                    ? 'bg-cobalt text-on-cobalt font-bold'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 Counter
@@ -408,10 +412,10 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={() => setActiveTab('virtues')}
                 aria-pressed={activeTab === 'virtues'}
-                className={`min-h-[40px] px-3 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
                   activeTab === 'virtues'
-                    ? 'bg-carnelian-wash text-carnelian'
-                    : 'text-ink-3 hover:text-ink'
+                    ? 'bg-cobalt text-on-cobalt font-bold'
+                    : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 Virtues &amp; Proofs
@@ -422,8 +426,9 @@ export default function Istighfar10kModal({
             {lockStatus.isLocked ? (
               <div
                 data-testid="hardened-locked-indicator"
-                className="inline-flex min-h-[40px] shrink-0 select-none items-center border border-carnelian bg-carnelian-wash px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-carnelian"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-[12px] border border-saffron/55 bg-saffron-soft px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-on-saffron select-none shrink-0"
               >
+                <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Locked (No Exit)</span>
               </div>
             ) : (
@@ -431,9 +436,9 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Full Focus Sanctuary"
-                className="grid h-10 w-10 place-items-center border border-line bg-bg text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
+                className="grid h-8 w-8 sm:h-10 sm:w-10 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-ink hover:border-cobalt transition-colors cursor-pointer"
               >
-                <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4 sm:h-5 sm:w-5" />
               </button>
             )}
           </div>
@@ -443,24 +448,25 @@ export default function Istighfar10kModal({
         {lockStatus.isLocked && (
           <div
             data-testid="hardened-lock-active-banner"
-            className="flex w-full shrink-0 items-center justify-between gap-2 border-b border-carnelian bg-bg-sunken px-3.5 py-2 text-xs sm:px-8"
+            className="w-full bg-cobalt-deep border-y border-saffron/30 text-white px-3.5 sm:px-8 py-1.5 sm:py-2 flex items-center justify-between gap-2 text-xs shrink-0"
           >
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="font-mono text-xs font-medium tracking-wider text-carnelian sm:text-sm">
+              <span className="flex items-center gap-1.5 font-mono font-bold text-xs sm:text-sm tracking-wider text-saffron">
+                <Clock className="h-3.5 w-3.5 text-saffron" />
                 {formatCountdown(lockStatus.remainingMs)} remaining
               </span>
-              <span className="hidden text-ink-4 sm:inline">|</span>
-              <span className="hidden font-mono text-[11px] text-ink-3 md:inline">
+              <span className="text-white/40 hidden sm:inline">|</span>
+              <span className="text-white/80 font-medium text-[11px] sm:text-xs hidden md:inline">
                 Elapsed: {formatDuration(lockStatus.elapsedMs)} (2h max)
               </span>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <span
-                className={`border px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
+                className={`rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wide uppercase ${
                   lockStatus.isPastMinDuration
-                    ? 'border-malachite bg-malachite-wash text-malachite'
-                    : 'border-line-strong bg-bg text-ink-2'
+                    ? 'bg-cobalt text-on-cobalt border border-white/25'
+                    : 'bg-saffron/20 text-saffron border border-saffron/40'
                 }`}
               >
                 {lockStatus.isPastMinDuration
@@ -475,10 +481,10 @@ export default function Istighfar10kModal({
                 <button
                   type="button"
                   onClick={requestFullscreen}
-                  className="font-mono text-[10px] uppercase tracking-[0.12em] text-lapis underline hover:text-ink"
+                  className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-saffron underline cursor-pointer hover:text-white"
                 >
+                  <Maximize2 className="h-3 w-3" />
                   <span className="hidden xs:inline">Restore Full Screen</span>
-                  <span className="xs:hidden">Full Screen</span>
                 </button>
               )}
             </div>
@@ -487,24 +493,20 @@ export default function Istighfar10kModal({
 
         {/* Milestone Alert Banner if active */}
         {activeMilestoneNotification && (
-          <div className="flex shrink-0 items-center justify-between border-b border-malachite/40 bg-malachite-wash px-4 py-2 text-xs sm:px-6">
-            <div className="flex min-w-0 items-center gap-2 text-ink">
-              <CheckOutlineIcon className="h-4 w-4 shrink-0 text-malachite" aria-hidden="true" />
-              <span className="truncate font-medium">
+          <div className="bg-saffron-soft border-b border-saffron/40 px-4 sm:px-6 py-2 flex items-center justify-between text-xs shrink-0">
+            <div className="flex items-center gap-2 font-bold text-on-saffron min-w-0">
+              <KhatamStar state="prayed" size={16} />
+              <span className="truncate">
                 {activeMilestoneNotification.title} ({activeMilestoneNotification.count.toLocaleString()} completed)
               </span>
-              <span
-                className="hidden shrink-0 font-arabic text-sm text-ink-2 sm:inline"
-                dir="rtl"
-                lang="ar"
-              >
+              <span className="font-quran font-normal text-on-saffron/85 hidden sm:inline shrink-0" dir="rtl">
                 {activeMilestoneNotification.titleAr}
               </span>
             </div>
             <button
               type="button"
               onClick={() => setActiveMilestoneNotification(null)}
-              className="ml-3 shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3 hover:text-ink"
+              className="text-[11px] font-semibold text-on-saffron/80 hover:text-on-saffron cursor-pointer ml-3 shrink-0"
             >
               Dismiss
             </button>
@@ -512,84 +514,60 @@ export default function Istighfar10kModal({
         )}
 
         {/* Main Sanctuary Body */}
-        <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 overflow-y-auto overscroll-contain px-3.5 py-4 sm:space-y-6 sm:px-8 sm:py-6">
+        <div className="flex-1 overflow-y-auto overscroll-contain w-full max-w-3xl mx-auto px-3 sm:px-8 py-3 sm:py-6 space-y-3.5 sm:space-y-5">
           {/* ── Case 1: Completion Exit Screen ── */}
           {lockStatus.reason === 'completed' ? (
             <div
               data-testid="hardened-completion-screen"
-              className="pk-frame pk-frame--raised space-y-6 bg-bg-raised p-6 text-center sm:p-10"
+              className="z-tile border border-saffron/55 p-6 sm:p-10 text-center space-y-6"
             >
-              <div className="mx-auto grid h-14 w-14 place-items-center border border-malachite bg-malachite-wash text-malachite">
-                <CheckOutlineIcon className="h-7 w-7" aria-hidden="true" />
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-cobalt-soft border border-cobalt/35">
+                <KhatamStar state="prayed" size={32} />
               </div>
 
               <div className="space-y-2">
-                <span className="pk-badge pk-badge--malachite">
+                <span className="inline-flex items-center gap-1 rounded-full bg-saffron px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-saffron">
                   Māshā’Allāh · 10,000 Completed
                 </span>
-                <h3 className="font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                   10,000 Astaghfār Accomplished
                 </h3>
-                <p
-                  className="pt-2 font-arabic text-2xl leading-[2] text-lapis"
-                  dir="rtl"
-                  lang="ar"
-                  translate="no"
-                >
+                <p className="font-quran text-xl sm:text-2xl text-cobalt pt-2" dir="rtl" lang="ar">
                   أَلْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ
                 </p>
-                <p className="font-display text-sm italic text-ink-3">
+                <p className="text-xs italic text-ink-2">
                   “All praise is due to Allah, by Whose grace all good deeds are completed.”
                 </p>
               </div>
 
-              <VineDivider variant="card" />
-
               {/* Authentic Prophetic Du'a of Forgiveness */}
-              <div className="mx-auto max-w-xl space-y-2.5 border border-line bg-bg p-5 text-center">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
+              <div className="rounded-[18px] border border-hairline bg-page p-5 space-y-2 text-center max-w-xl mx-auto">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-cobalt block">
                   Prophetic Du’ā of Pardon &amp; Acceptance
                 </span>
-                <p
-                  className="font-arabic text-2xl leading-[2.1] text-ink"
-                  dir="rtl"
-                  lang="ar"
-                  translate="no"
-                >
+                <p className="font-quran text-2xl text-ink leading-relaxed" dir="rtl" lang="ar" translate="no">
                   اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي
                 </p>
-                <p className="text-xs italic text-ink-3">
+                <p className="text-xs font-semibold text-ink-2 italic">
                   “Allāhumma innaka ‘Afuwwun tuḥibbul-‘afwa fa‘fu ‘annī”
                 </p>
-                <p className="font-display text-base italic text-ink-2">
+                <p className="text-xs text-ink-3">
                   “O Allah, You are Most Forgiving, and You love forgiveness; so forgive me.” (Jami` at-Tirmidhi 3513)
                 </p>
               </div>
 
-              <div className="mx-auto grid max-w-lg grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-                <div className="border border-line bg-bg p-3">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Total Recitations
-                  </span>
-                  <span className="mt-1 block font-display text-xl font-medium tabular-nums text-ink">
-                    10,000
-                  </span>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-lg mx-auto text-xs">
+                <div className="rounded-[14px] border border-hairline bg-page p-3">
+                  <span className="text-ink-3 block text-[11px]">Total Recitations</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">10,000</span>
                 </div>
-                <div className="border border-line bg-bg p-3">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Session Duration
-                  </span>
-                  <span className="mt-1 block font-display text-xl font-medium tabular-nums text-ink">
-                    {formatDuration(lockStatus.elapsedMs)}
-                  </span>
+                <div className="rounded-[14px] border border-hairline bg-page p-3">
+                  <span className="text-ink-3 block text-[11px]">Session Duration</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">{formatDuration(lockStatus.elapsedMs)}</span>
                 </div>
-                <div className="col-span-2 border border-line bg-bg p-3 sm:col-span-1">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Lock Status
-                  </span>
-                  <span className="mt-1 block text-sm font-medium text-malachite">
-                    Lifted &amp; Accepted
-                  </span>
+                <div className="rounded-[14px] border border-hairline bg-page p-3 col-span-2 sm:col-span-1">
+                  <span className="text-ink-3 block text-[11px]">Lock Status</span>
+                  <span className="font-bold text-cobalt">Lifted &amp; Accepted</span>
                 </div>
               </div>
 
@@ -598,8 +576,9 @@ export default function Istighfar10kModal({
                   type="button"
                   data-testid="hardened-exit-complete-btn"
                   onClick={handleDismissExit}
-                  className="pk-btn pk-btn--primary min-h-[44px] px-8 text-sm"
+                  className="z-pill z-pill-primary min-h-11 px-8 text-sm cursor-pointer"
                 >
+                  <KhatamStar state="brand" size={16} />
                   <span>Alḥamdulillāh · Exit Sanctuary</span>
                 </button>
               </div>
@@ -608,63 +587,47 @@ export default function Istighfar10kModal({
             /* ── Case 2: Time Concluded (Incomplete after 2 Hours) Screen ── */
             <div
               data-testid="hardened-timeout-screen"
-              className="pk-frame pk-frame--raised space-y-6 bg-bg-raised p-6 text-center sm:p-10"
+              className="z-tile border border-saffron/45 p-6 sm:p-10 text-center space-y-6"
             >
-              <InlayFlower
-                size={34}
-                stroke="var(--carnelian)"
-                center="var(--jasper)"
-                className="mx-auto"
-              />
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-saffron-soft text-on-saffron border border-saffron/45">
+                <Clock className="h-9 w-9" aria-hidden="true" />
+              </div>
 
               <div className="space-y-2">
-                <span className="pk-badge pk-badge--carnelian">
+                <span className="inline-flex items-center gap-1 rounded-full bg-saffron px-3 py-1 text-xs font-bold uppercase tracking-wider text-on-saffron">
                   2-Hour Sanctuary Window Concluded
                 </span>
-                <h3 className="font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                   The Devotion Window Has Concluded
                 </h3>
-                <p className="mx-auto max-w-lg text-xs leading-relaxed text-ink-3 sm:text-sm">
+                <p className="text-xs sm:text-sm text-ink-2 max-w-lg mx-auto">
                   Your fixed 2-hour locked sanctuary has come to an end. While the goal of 10,000 was not reached during this sitting, not a single breath of your Istighfār was in vain.
                 </p>
               </div>
 
-              <VineDivider variant="card" />
-
               {/* Gentle Qur'anic Solace & Motivational Reminder */}
-              <div className="mx-auto max-w-xl space-y-3 border border-line bg-bg p-5 text-center">
-                <p
-                  className="font-arabic text-2xl leading-[2.1] text-ink"
-                  dir="rtl"
-                  lang="ar"
-                  translate="no"
-                >
+              <div className="rounded-[18px] border border-hairline bg-page p-5 space-y-3 text-center max-w-xl mx-auto">
+                <p className="font-quran text-2xl text-ink leading-relaxed" dir="rtl" lang="ar" translate="no">
                   فَمَن يَعْمَلْ مِثْقَالَ ذَرَّةٍ خَيْرًا يَرَهُ
                 </p>
-                <p className="font-display text-base italic text-ink-2">
+                <p className="text-xs font-semibold text-ink-2 italic">
                   “So whoever does an atom’s weight of good will see it.” (Surah Az-Zalzalah 99:7)
                 </p>
-                <p className="pt-1 text-xs leading-relaxed text-ink-3">
-                  In the sight of Allah, every sincere plea sheds spiritual heaviness from the chest and weighs heavy on the scales of eternity. Rest your tongue, renew your intention, and take joy that your <strong className="font-medium text-ink">{state.count.toLocaleString()} invocations</strong> are preserved in your book of deeds.
+                <p className="text-xs text-ink-2 leading-relaxed pt-1">
+                  In the sight of Allah, every sincere plea sheds spiritual heaviness from the chest and weighs heavy on the scales of eternity. Rest your tongue, renew your intention, and take joy that your <strong className="text-ink font-bold">{state.count.toLocaleString()} invocations</strong> are preserved in your book of deeds.
                 </p>
               </div>
 
-              <div className="mx-auto grid max-w-md grid-cols-2 gap-3 text-xs">
-                <div className="border border-line bg-bg p-3">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Completed Invocations
-                  </span>
-                  <span className="mt-1 block font-display text-lg font-medium tabular-nums text-ink">
+              <div className="grid grid-cols-2 gap-3 max-w-md mx-auto text-xs">
+                <div className="rounded-[14px] border border-hairline bg-page p-3">
+                  <span className="text-ink-3 block text-[11px]">Completed Invocations</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">
                     {state.count.toLocaleString()} / 10,000 ({pct}%)
                   </span>
                 </div>
-                <div className="border border-line bg-bg p-3">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-                    Time Devoted
-                  </span>
-                  <span className="mt-1 block font-display text-lg font-medium tabular-nums text-ink">
-                    2 Hours (120m)
-                  </span>
+                <div className="rounded-[14px] border border-hairline bg-page p-3">
+                  <span className="text-ink-3 block text-[11px]">Time Devoted</span>
+                  <span className="font-mono text-base font-bold text-ink tabular-nums">2 Hours (120m)</span>
                 </div>
               </div>
 
@@ -673,8 +636,9 @@ export default function Istighfar10kModal({
                   type="button"
                   data-testid="hardened-exit-timeout-btn"
                   onClick={handleDismissExit}
-                  className="pk-btn pk-btn--primary min-h-[44px] px-8 text-sm"
+                  className="z-pill z-pill-primary min-h-11 px-8 text-sm cursor-pointer"
                 >
+                  <KhatamStar state="brand" size={16} />
                   <span>Accept &amp; Return with Bismillāh</span>
                 </button>
               </div>
@@ -682,13 +646,13 @@ export default function Istighfar10kModal({
           ) : activeTab === 'counter' ? (
             /* ── Case 3: Active Counter View (Locked OR Unlocked) ── */
             <>
-              {/* Formula Switcher Pills */}
+              {/* Formula Switcher Pills (Horizontal on mobile, Grid on desktop) */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-ink-2">
                   <span>Select Istighfār Formula</span>
-                  <span className="sm:hidden">Swipe</span>
+                  <span className="text-[10px] text-ink-3 sm:hidden">Swipe ↔</span>
                 </div>
-                <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:grid sm:grid-cols-3 sm:gap-2">
                   {ISTIGHFAR_FORMULAS.map((formula) => {
                     const isSelected = formula.id === state.selectedFormulaId;
                     return (
@@ -697,16 +661,18 @@ export default function Istighfar10kModal({
                         type="button"
                         onClick={() => setIstighfar10kFormula(formula.id)}
                         aria-pressed={isSelected}
-                        className={`min-h-[44px] shrink-0 whitespace-nowrap border px-3 py-2 text-left transition-colors sm:shrink sm:whitespace-normal ${
+                        className={`shrink-0 sm:shrink min-h-9 sm:min-h-11 rounded-[14px] border px-3 py-1.5 sm:p-2.5 text-left transition-colors cursor-pointer whitespace-nowrap sm:whitespace-normal ${
                           isSelected
-                            ? 'border-carnelian bg-carnelian-wash text-carnelian'
-                            : 'border-line bg-bg-raised text-ink hover:border-line-strong'
+                            ? 'border-cobalt bg-cobalt-soft text-ink'
+                            : 'border-hairline bg-tile text-ink hover:border-cobalt/50'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-medium">{formula.name}</span>
+                          <span className={`text-[11px] sm:text-xs font-bold ${isSelected ? 'text-cobalt' : 'text-ink'}`}>
+                            {formula.name}
+                          </span>
                           <span
-                            className="hidden shrink-0 font-arabic text-sm text-ink-2 sm:inline"
+                            className="hidden sm:inline font-quran text-sm text-ink-2 shrink-0"
                             dir="rtl"
                             lang="ar"
                           >
@@ -719,11 +685,10 @@ export default function Istighfar10kModal({
                 </div>
               </div>
 
-              {/* Central Recitation & Focus Display */}
-              <div className="pk-frame bg-bg-raised p-4 text-center sm:p-6">
-                <VineDivider variant="card" className="mb-3" />
+              {/* Central Recitation & Focus Display (Compact on mobile) */}
+              <div className="z-tile p-3 sm:p-5 text-center space-y-1.5 sm:space-y-2.5">
                 <p
-                  className="font-arabic text-xl leading-[2.1] text-ink select-text sm:text-3xl"
+                  className="font-quran text-2xl sm:text-3xl leading-relaxed text-ink select-text"
                   dir="rtl"
                   lang="ar"
                   translate="no"
@@ -731,68 +696,86 @@ export default function Istighfar10kModal({
                   {activeFormula.ar}
                 </p>
 
-                <p className="mt-2 text-xs italic text-ink-3 sm:text-sm">
+                <p className="text-[11px] sm:text-sm font-medium italic text-ink-2">
                   “{activeFormula.transliteration}”
                 </p>
 
-                <p className="mx-auto mt-1.5 max-w-lg font-display text-sm italic text-ink-2 sm:text-base">
+                <p className="text-[11px] sm:text-xs text-ink-2 max-w-lg mx-auto leading-relaxed">
                   {activeFormula.en}
                 </p>
-                <p className="mt-2 hidden font-mono text-[10px] uppercase tracking-[0.12em] text-lapis xs:block">
+                <p className="text-[10px] sm:text-xs text-cobalt font-medium hidden xs:block">
                   {activeFormula.hadithNote}
                 </p>
-                <VineDivider variant="card" className="mt-3" />
               </div>
 
-              {/* Tactile Tap Zone */}
-              <div className="flex shrink-0 flex-col items-center justify-center py-1 sm:py-2">
+              {/* Giant Tactile Tap Zone */}
+              <div className="flex flex-col items-center justify-center py-1 sm:py-3 shrink-0">
                 <button
                   type="button"
                   data-testid="istighfar-tap-zone"
                   onClick={() => handleIncrement(stepDelta)}
                   aria-label={`Increment by ${stepDelta}. Current count ${state.count.toLocaleString()} of ${state.target.toLocaleString()}`}
-                  className="pk-frame pk-frame--raised group relative flex min-h-[156px] w-full max-w-sm select-none flex-col items-center justify-center border border-line-strong bg-bg-raised px-6 py-5 transition-colors hover:border-lapis active:bg-bg-sunken sm:min-h-[188px]"
+                  className="group relative flex flex-col items-center justify-center h-40 w-40 sm:h-52 sm:w-52 rounded-full border-2 border-hairline bg-tile hover:border-cobalt active:scale-95 transition-transform cursor-pointer select-none"
                 >
-                  <span className="font-display text-4xl font-medium tracking-tight tabular-nums text-ink sm:text-5xl">
+                  <span className="font-mono text-2xl sm:text-4xl font-bold text-ink tracking-tight tabular-nums">
                     {state.count.toLocaleString()}
                   </span>
-                  <span className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-lapis">
+                  <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-cobalt mt-0.5 tabular-nums">
                     of {state.target.toLocaleString()}
                   </span>
-                  <span className="mt-2.5 border border-lapis bg-lapis-wash px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
+                  <span className="text-[10px] sm:text-xs text-ink-2 mt-1 group-hover:text-ink font-semibold">
                     Tap or Space ({stepDelta > 1 ? `+${stepDelta}` : '+1'})
                   </span>
+
+                  {/* Circular Progress Arc Indicator */}
+                  <svg
+                    className="absolute inset-0 h-full w-full -rotate-90 pointer-events-none"
+                    viewBox="0 0 100 100"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      className="fill-none stroke-hairline stroke-[3px]"
+                      cx="50"
+                      cy="50"
+                      r="46"
+                    />
+                    <circle
+                      className="fill-none stroke-cobalt stroke-[4px] [stroke-linecap:round] transition-all duration-300"
+                      cx="50"
+                      cy="50"
+                      r="46"
+                      style={{
+                        strokeDasharray: '289',
+                        strokeDashoffset: `${289 - (289 * pct) / 100}`,
+                      }}
+                    />
+                  </svg>
                 </button>
               </div>
 
-              {/* Step Multiplier & Progress Track */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
-                  <span className="text-ink-3">Tap Multiplier</span>
-                  <span className="text-lapis">{pct}% Complete</span>
+              {/* Step Multiplier & Increments */}
+              <div className="space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs">
+                  <span className="font-semibold text-ink-2">Tap Multiplier</span>
+                  <span className="font-mono font-bold text-cobalt tabular-nums">{pct}% Complete</span>
                 </div>
 
-                {/* Progress Track */}
-                <div className="h-1.5 w-full overflow-hidden border border-line bg-bg-sunken">
-                  <div
-                    className={`h-full transition-all duration-300 ${
-                      pct === 100 ? 'bg-malachite' : 'bg-lapis'
-                    }`}
-                    style={{ width: `${pct}%` }}
-                  />
+                {/* Zellige Progress Track */}
+                <div className="z-bar">
+                  <span style={{ width: `${pct}%` }} />
                 </div>
 
-                <div className="grid grid-cols-5 gap-1.5 pt-1 sm:gap-2">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 pt-0.5">
                   {[1, 10, 33, 100, 1000].map((step) => (
                     <button
                       key={step}
                       type="button"
                       data-testid={`istighfar-step-${step}`}
                       onClick={() => setStepDelta(step)}
-                      className={`min-h-[44px] border font-mono text-xs transition-colors sm:text-sm ${
+                      className={`min-h-9 sm:min-h-10 rounded-[12px] border text-xs sm:text-sm font-bold transition-colors cursor-pointer tabular-nums ${
                         stepDelta === step
-                          ? 'border-lapis bg-lapis text-on-accent'
-                          : 'border-line bg-bg-raised text-ink hover:border-line-strong'
+                          ? 'border-cobalt bg-cobalt text-on-cobalt'
+                          : 'border-hairline bg-tile text-ink hover:border-cobalt/50'
                       }`}
                     >
                       +{step}
@@ -808,8 +791,9 @@ export default function Istighfar10kModal({
                   data-testid="istighfar-undo-btn"
                   onClick={handleUndo}
                   disabled={state.history.length === 0}
-                  className="pk-btn min-h-[44px] px-4 text-xs disabled:pointer-events-none disabled:opacity-40"
+                  className="z-pill z-pill-ghost min-h-9 sm:min-h-10 px-3 sm:px-4 text-xs disabled:opacity-40 disabled:pointer-events-none"
                 >
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     Undo ({state.history[state.history.length - 1] ? `-${state.history[state.history.length - 1]}` : '0'})
                   </span>
@@ -822,22 +806,25 @@ export default function Istighfar10kModal({
                       type="button"
                       data-testid="modal-trigger-hardened-lock-btn"
                       onClick={() => setWarningOpen(true)}
-                      className="pk-btn pk-btn--primary min-h-[44px] px-4 text-xs"
+                      className="z-pill bg-cobalt-deep border border-saffron/45 text-white min-h-9 sm:min-h-11 px-3.5 sm:px-4 text-xs font-semibold hover:opacity-90 cursor-pointer"
                     >
+                      <Lock className="h-3.5 w-3.5 text-saffron" aria-hidden="true" />
                       <span>Lock 2h Mode</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="min-h-[44px] border border-line bg-bg-raised px-3.5 text-xs font-medium text-carnelian transition-colors hover:border-carnelian"
+                      className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 rounded-full border border-garnet/35 bg-tile px-3 sm:px-4 text-xs font-semibold text-garnet hover:bg-garnet-soft transition-colors cursor-pointer"
                     >
-                      Reset
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="hidden sm:inline">Reset</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-malachite">
-                    Locked · Counter protected
+                  <div className="flex items-center gap-1.5 text-xs text-ink-2 font-medium">
+                    <ShieldCheck className="h-4 w-4 text-cobalt" />
+                    <span className="text-[11px] sm:text-xs">Locked · Counter protected</span>
                   </div>
                 )}
               </div>
@@ -845,11 +832,11 @@ export default function Istighfar10kModal({
           ) : (
             /* ── Case 4: Virtues & Scriptural Proofs View ── */
             <div className="space-y-4">
-              <div className="border border-line bg-bg-raised p-5 text-xs">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
+              <div className="rounded-[18px] border border-cobalt/25 bg-cobalt-soft p-5 space-y-1 text-xs">
+                <span className="font-bold text-cobalt uppercase tracking-wider block text-xs">
                   Prophetic Secrets &amp; Spiritual Benefits
                 </span>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+                <p className="text-ink-2 leading-relaxed">
                   Istighfār is not only for the forgiveness of sins; in the Qur’an and prophetic Sunnah, it is the master key for unburdening hearts, drawing abundant sustenance, and removing grief.
                 </p>
               </div>
@@ -858,18 +845,20 @@ export default function Istighfar10kModal({
                 {ISTIGHFAR_VIRTUES.map((virtue) => (
                   <article
                     key={virtue.id}
-                    className="space-y-3 border border-line bg-bg-raised p-5"
+                    className="z-tile p-5 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-medium text-lapis">
+                      <span className="text-xs font-bold text-cobalt">
                         {virtue.source}
                       </span>
-                      <span className="pk-badge uppercase">{virtue.category}</span>
+                      <span className="rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[10px] font-mono uppercase text-ink-3">
+                        {virtue.category}
+                      </span>
                     </div>
 
                     {virtue.arabic && (
                       <p
-                        className="font-arabic text-base leading-[1.9] text-ink sm:text-lg"
+                        className="font-quran text-lg sm:text-xl text-ink leading-relaxed"
                         dir="rtl"
                         lang="ar"
                         translate="no"
@@ -878,12 +867,12 @@ export default function Istighfar10kModal({
                       </p>
                     )}
 
-                    <p className="text-xs leading-relaxed text-ink sm:text-sm">
+                    <p className="text-xs sm:text-sm text-ink leading-relaxed">
                       {virtue.text}
                     </p>
 
-                    <div className="border-t border-line pt-3 text-xs text-ink-3">
-                      <strong className="font-medium text-ink">Blessing: </strong>
+                    <div className="rounded-[14px] border border-hairline bg-page p-3.5 text-xs text-ink-2">
+                      <strong className="text-cobalt font-bold">Blessing: </strong>
                       {virtue.benefit}
                     </div>
                   </article>
@@ -894,33 +883,15 @@ export default function Istighfar10kModal({
         </div>
 
         {/* Footer Navigation Hints */}
-        <footer className="flex w-full shrink-0 items-center justify-between border-t border-line bg-bg-raised px-3.5 py-2.5 text-[11px] text-ink-3 sm:px-6">
+        <footer className="w-full px-3.5 sm:px-6 py-2.5 sm:py-3 border-t border-hairline bg-tile flex items-center justify-between text-[11px] text-ink-2 shrink-0">
           <span className="hidden sm:inline">
-            Shortcuts:{' '}
-            <kbd className="border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-ink">
-              Space
-            </kbd>{' '}
-            increment,{' '}
-            <kbd className="border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-ink">
-              U
-            </kbd>{' '}
-            undo
-            {!lockStatus.isLocked && (
-              <>
-                ,{' '}
-                <kbd className="border border-line bg-bg px-1.5 py-0.5 font-mono text-[10px] text-ink">
-                  Esc
-                </kbd>{' '}
-                exit full screen
-              </>
-            )}
+            Shortcuts: <kbd className="rounded border border-hairline bg-page text-ink px-1.5 py-0.5 font-mono">Space</kbd> increment, <kbd className="rounded border border-hairline bg-page text-ink px-1.5 py-0.5 font-mono">U</kbd> undo
+            {!lockStatus.isLocked && <>, <kbd className="rounded border border-hairline bg-page text-ink px-1.5 py-0.5 font-mono">Esc</kbd> exit full screen</>}
           </span>
-          <span className="truncate font-mono text-[10px] uppercase tracking-[0.12em] sm:hidden">
-            Tap zone to count
+          <span className="sm:hidden text-[10px] text-ink-3 truncate">
+            Tap zone to count · Multipliers below
           </span>
-          <span className="ml-2 shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-3">
-            Offline First · Local Sanctuary
-          </span>
+          <span className="font-semibold text-cobalt text-[10px] sm:text-[11px] shrink-0 ml-2">Dhikrly Halal Khidmah · Offline First</span>
         </footer>
       </div>
 

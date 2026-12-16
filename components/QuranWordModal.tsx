@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CloseOutlineIcon } from '@/components/parchinkari/Icons';
-import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import { Volume2, X } from 'lucide-react';
 import { playWordAudio, type QuranWord } from '@/lib/quranWbw';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface QuranWordModalProps {
   dark: boolean;
@@ -45,69 +45,53 @@ export default function QuranWordModal({
       role="dialog"
       aria-modal="true"
       aria-label="Word analysis"
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/50"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="pk-frame pk-frame--raised relative w-full max-w-sm bg-bg-raised p-6 text-center text-ink shadow-overlay">
-        {/* Close Button */}
+      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog relative text-center">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close word details"
-          className="absolute right-3 top-3 grid h-11 w-11 place-items-center border border-line text-ink-3 transition-colors hover:border-line-strong hover:text-ink"
+          className="absolute top-4 right-4 grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink transition-colors cursor-pointer"
         >
-          <CloseOutlineIcon className="h-4 w-4" aria-hidden="true" />
+          <X className="h-4 w-4" />
         </button>
 
-        {/* Ayah Location Badge */}
-        <div className="mb-4 inline-flex items-center gap-2 border border-line bg-bg px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-lapis">
-          <InlayFlower size={14} stroke="var(--lapis)" center="var(--jasper)" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-page px-3 py-1 text-xs font-medium text-ink-2 mb-4">
+          <KhatamStar state="next" size={14} />
           <span>
-            Surah {surahNumber}:{ayahNumber} · Word {word.position}
+            Sūrah {surahNumber}:{ayahNumber} · Word {word.position}
           </span>
         </div>
 
-        {/* Big Arabic Word Display */}
-        <div className="my-2 border border-line bg-bg py-5">
-          <p
-            className="font-arabic text-4xl leading-[1.8] text-lapis sm:text-5xl"
-            dir="rtl"
-            lang="ar"
-            translate="no"
-          >
+        <div className="my-2 py-5 rounded-[18px] bg-page border border-hairline">
+          <p className="font-quran text-4xl sm:text-5xl leading-relaxed text-ink">
             {word.text}
           </p>
         </div>
 
-        {/* Transliteration */}
         {word.transliteration && (
-          <p className="mt-3 text-sm italic text-ink-3">
-            “{word.transliteration}”
+          <p className="mt-3 text-sm italic text-cobalt">
+            {word.transliteration}
           </p>
         )}
 
-        {/* English Translation */}
         <div className="mt-3">
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-3">
-            Word Translation
-          </span>
-          <p className="mt-1 font-display text-xl font-medium text-ink">
+          <span className="text-xs text-ink-3">Meaning</span>
+          <p className="mt-0.5 font-display text-lg font-bold text-ink">
             {word.translation || '—'}
           </p>
         </div>
 
-        {/* Isolated Audio Pronunciation Button */}
         <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={handlePlay}
-            className={`pk-btn min-h-[44px] px-5 text-xs ${
-              isPlaying
-                ? 'border-malachite bg-malachite text-on-accent'
-                : 'pk-btn--primary'
-            }`}
+            className="z-pill z-pill-primary h-10 px-5 text-xs"
           >
-            <span>{isPlaying ? 'Playing…' : 'Hear Pronunciation'}</span>
+            <Volume2 className={`h-4 w-4 ${isPlaying ? 'animate-pulse' : ''}`} aria-hidden="true" />
+            <span>{isPlaying ? 'Playing…' : 'Hear pronunciation'}</span>
           </button>
         </div>
       </div>
