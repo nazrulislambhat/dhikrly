@@ -655,8 +655,8 @@ export default function LandingPage() {
                 <Image
                   src="/screenshots/desktop-salah-hub.png"
                   alt="Dhikrly Desktop Daily Ṣalāh Hub"
-                  width={1024}
-                  height={511}
+                  width={2560}
+                  height={1280}
                   unoptimized
                   priority
                   className="w-full h-auto block object-cover object-top"
@@ -685,8 +685,8 @@ export default function LandingPage() {
                   <Image
                     src="/screenshots/mobile-adhkar-flow.jpg"
                     alt="Dhikrly Mobile Adhkār Flow"
-                    width={677}
-                    height={1024}
+                    width={780}
+                    height={1180}
                     unoptimized
                     className="w-full h-auto block object-cover object-top"
                   />
@@ -714,8 +714,8 @@ export default function LandingPage() {
                 <Image
                   src="/screenshots/desktop-halal-scanner.jpg"
                   alt="Dhikrly Halal Food Scanner"
-                  width={1024}
-                  height={511}
+                  width={2560}
+                  height={1280}
                   unoptimized
                   className="w-full h-auto block object-cover object-top"
                 />
@@ -742,8 +742,8 @@ export default function LandingPage() {
                 <Image
                   src="/screenshots/desktop-settings-theme.jpg"
                   alt="Dhikrly Theme and Data Preferences"
-                  width={1024}
-                  height={511}
+                  width={2560}
+                  height={1280}
                   unoptimized
                   className="w-full h-auto block object-cover object-top"
                 />
@@ -771,8 +771,8 @@ export default function LandingPage() {
                   <Image
                     src="/screenshots/mobile-salah-prayers.png"
                     alt="Dhikrly Mobile Prayer Tracking"
-                    width={677}
-                    height={1024}
+                    width={780}
+                    height={1180}
                     unoptimized
                     className="w-full h-auto block object-cover object-top"
                   />
@@ -800,8 +800,8 @@ export default function LandingPage() {
                 <Image
                   src="/screenshots/desktop-hero-sanctuary.png"
                   alt="Dhikrly Desktop Sanctuary Workspace"
-                  width={1024}
-                  height={511}
+                  width={2560}
+                  height={1280}
                   unoptimized
                   className="w-full h-auto block object-cover object-top"
                 />

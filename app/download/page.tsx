@@ -288,8 +288,9 @@ export default function DownloadPage() {
                   <Image
                     src="/screenshots/desktop-hero-sanctuary.png"
                     alt="Carry Dhikrly on your mobile device with real-time sync across iPhone and Android"
-                    width={1024}
-                    height={511}
+                    width={2560}
+                    height={1280}
+                    unoptimized
                     priority
                     className="w-full h-auto object-cover"
                   />
