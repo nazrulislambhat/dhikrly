@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Clock3, Heart, Mail } from 'lucide-react';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -28,14 +28,14 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-page text-ink antialiased">
-      <AppShell active="about" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-6 sm:py-8 space-y-6">
-          {/* HeroPanel matching 24-about mockup */}
-          <HeroPanel
-            title="Why we made Dhikrly"
-            subtitle="Accurate, private, and quiet — built for daily prayer, authentic adhkār, and the Holy Qur’ān without clutter."
-          />
+    <PublicShell active="about" dark={dark} onToggleDark={handleToggleDark}>
+      {/* HeroPanel matching 24-about mockup */}
+      <HeroPanel
+        fullBleed
+        title="Why we made Dhikrly"
+        subtitle="Accurate, private, and quiet — built for daily prayer, authentic adhkār, and the Holy Qur’ān without clutter."
+      />
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
 
           {/* Narrative + 3 Value Star Tiles (matching 24-about mockup) */}
           <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-5 items-start">
@@ -131,7 +131,6 @@ export default function AboutPage() {
             </div>
           </section>
         </main>
-      </AppShell>
-    </div>
+    </PublicShell>
   );
 }

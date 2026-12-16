@@ -11,7 +11,7 @@ import {
   Scale,
   Users,
 } from 'lucide-react';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
@@ -168,78 +168,78 @@ export default function DhikrlyProPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-page text-ink overflow-x-hidden">
-      <AppShell active="pro" dark={dark} onToggleDark={handleToggleDark}>
-        <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-6 sm:py-8 space-y-6">
-          {/* HeroPanel matching 23-pro mockup */}
-          <HeroPanel
-            title="Dhikrly Khidmah"
-            subtitle="The core of Dhikrly is free and stays free. Community support pays for sync servers, offline audio delivery, and maintenance."
-          />
+    <PublicShell active="pro" dark={dark} onToggleDark={handleToggleDark}>
+      {/* HeroPanel matching 23-pro mockup */}
+      <HeroPanel
+        fullBleed
+        title="Dhikrly Pro"
+        subtitle="The core of Dhikrly is free and stays free. Community support pays for sync servers, offline audio delivery, and new features."
+      />
 
-          {/* Two Comparison Tiles + Support Info (matching 23-pro mockup) */}
-          <section className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.9fr] gap-4 items-stretch">
-            {/* Free Tile */}
-            <div className="z-tile p-6 flex flex-col justify-between gap-6">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-ink">Free</h2>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="font-display text-4xl font-bold text-ink">$0</span>
-                  <span className="text-xs text-ink-3">forever</span>
-                </div>
-                <ul className="mt-5 space-y-3 text-sm text-ink-2">
-                  {[
-                    'Prayer times and adhān',
-                    'Adhkār and du‘ā’ library',
-                    'Qur’ān with offline audio',
-                    'Tasbīḥ, qibla, and qadā’',
-                    'Works completely offline',
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2.5">
-                      <KhatamStar state="prayed" size={16} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
+        {/* Two Comparison Tiles + Support Info (matching 23-pro mockup) */}
+        <section className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.9fr] gap-4 items-stretch">
+          {/* Free Tile */}
+          <div className="z-tile p-6 flex flex-col justify-between gap-6">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-ink">Free</h2>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="font-display text-4xl font-bold text-ink">$0</span>
+                <span className="text-xs text-ink-3">forever</span>
               </div>
-
-              <Link href="/salah" className="z-pill z-pill-ghost h-11 justify-center text-xs">
-                Keep using Free
-              </Link>
+              <ul className="mt-5 space-y-3 text-sm text-ink-2">
+                {[
+                  'Prayer times and adhān',
+                  'Adhkār and du‘ā’ library',
+                  'Qur’ān with offline audio',
+                  'Tasbīḥ, qibla, and qadā’',
+                  'Works completely offline',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <KhatamStar state="prayed" size={16} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Cobalt Support Tile */}
-            <div className="rounded-[22px] bg-cobalt text-white p-6 flex flex-col justify-between gap-6">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-white">Waqf Supporter</h2>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="font-display text-4xl font-bold text-white">Any gift</span>
-                  <span className="text-xs text-white/80">100% voluntary</span>
-                </div>
-                <ul className="mt-5 space-y-3 text-sm text-white/90">
-                  {[
-                    'Everything stays free for all',
-                    'Funds encrypted cloud sync',
-                    'Covers Qur’ān audio CDN & mirrors',
-                    'Sustains zero ads forever',
-                    'Supports ongoing native apps',
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-2.5">
-                      <KhatamStar state="next" size={16} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <Link href="/salah" className="z-pill z-pill-outline h-11 justify-center text-xs">
+              Keep using Free
+            </Link>
+          </div>
 
-              <button
-                type="button"
-                onClick={() => setShowModal(true)}
-                className="z-pill bg-saffron text-on-saffron h-11 justify-center text-xs font-semibold"
-              >
-                Support Dhikrly
-              </button>
+          {/* Cobalt Support Tile */}
+          <div className="rounded-[22px] bg-cobalt text-white p-6 flex flex-col justify-between gap-6">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-white">Waqf Supporter</h2>
+              <div className="mt-2 flex items-baseline gap-1.5">
+                <span className="font-display text-4xl font-bold text-white">Any gift</span>
+                <span className="text-xs text-white/80">100% voluntary</span>
+              </div>
+              <ul className="mt-5 space-y-3 text-sm text-white/90">
+                {[
+                  'Everything stays free for all',
+                  'Funds encrypted cloud sync',
+                  'Covers Qur’ān audio CDN & mirrors',
+                  'Sustains zero ads forever',
+                  'Supports ongoing native apps',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <KhatamStar state="next" size={16} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="z-pill z-pill-saffron h-11 justify-center text-xs font-semibold"
+            >
+              Support Dhikrly
+            </button>
+          </div>
 
             {/* Side Info Tiles */}
             <div className="flex flex-col gap-4">
@@ -348,10 +348,8 @@ export default function DhikrlyProPage() {
               </Link>
             </div>
           </section>
-        </div>
-      </AppShell>
-
+        </main>
       {showModal && <DhikrlyProModal dark={dark} onClose={() => setShowModal(false)} />}
-    </div>
+    </PublicShell>
   );
 }

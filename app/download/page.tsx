@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -267,28 +267,27 @@ export default function DownloadPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
-      <AppShell active="download" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
-          {mounted && isStandalone && (
-            <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] font-semibold text-ink">
-              <div className="flex items-center gap-2.5">
-                <KhatamStar state="qibla" size={16} />
-                <span>You are running the installed Dhikrly app, offline-ready and synced.</span>
-              </div>
-              <Link
-                href="/"
-                className="rounded-full bg-cobalt px-3.5 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-cobalt-deep"
-              >
-                Open Today
-              </Link>
+    <PublicShell active="download" dark={dark} onToggleDark={handleToggleDark}>
+      <HeroPanel
+        fullBleed
+        title="Get Dhikrly"
+        subtitle="One app for every device. Install it once and it keeps working without internet."
+      />
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
+        {mounted && isStandalone && (
+          <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] font-semibold text-ink">
+            <div className="flex items-center gap-2.5">
+              <KhatamStar state="qibla" size={16} />
+              <span>You are running the installed Dhikrly app, offline-ready and synced.</span>
             </div>
-          )}
-
-          <HeroPanel
-            title="Get Dhikrly"
-            subtitle="One app for every device. Install it once and it keeps working without internet."
-          />
+            <Link
+              href="/"
+              className="rounded-full bg-cobalt px-3.5 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-cobalt-deep"
+            >
+              Open Today
+            </Link>
+          </div>
+        )}
 
           {/* 4-column Platform Row (Mockup 26-download) */}
           <section aria-label="Install by device" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
@@ -576,7 +575,6 @@ export default function DownloadPage() {
             </div>
           </section>
         </main>
-      </AppShell>
-    </div>
+    </PublicShell>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Copy, Send } from 'lucide-react';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -89,14 +89,14 @@ export default function ContactPage() {
     'w-full rounded-[14px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt';
 
   return (
-    <div className="min-h-screen bg-page text-ink antialiased">
-      <AppShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-6 sm:py-8 space-y-6">
-          {/* HeroPanel matching 25-contact mockup */}
-          <HeroPanel
-            title="Contact us"
-            subtitle="We read every message. Corrections to Arabic text or sources are checked carefully before anything changes."
-          />
+    <PublicShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
+      {/* HeroPanel matching 25-contact mockup */}
+      <HeroPanel
+        fullBleed
+        title="Contact us"
+        subtitle="We read every message. Corrections to Arabic text or sources are checked carefully before anything changes."
+      />
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
 
           {/* Composer + Side Info Column (matching 25-contact mockup) */}
           <section className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-4 items-start">
@@ -217,7 +217,6 @@ export default function ContactPage() {
             </aside>
           </section>
         </main>
-      </AppShell>
-    </div>
+    </PublicShell>
   );
 }

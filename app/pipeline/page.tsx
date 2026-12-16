@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -176,13 +176,13 @@ export default function EngineeringPipelinePage() {
   );
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
-      <AppShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
-          <HeroPanel
-            title="What we're building"
-            subtitle="Our roadmap and the technology behind Dhikrly, in the open."
-          />
+    <PublicShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <HeroPanel
+        fullBleed
+        title="What we're building"
+        subtitle="Our roadmap and the technology behind Dhikrly, in the open."
+      />
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
 
           {/* 4-column Roadmap Board (Mockup 28-roadmap) */}
           <section aria-label="Roadmap board" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
@@ -304,7 +304,6 @@ export default function EngineeringPipelinePage() {
             </div>
           </div>
         </main>
-      </AppShell>
-    </div>
+    </PublicShell>
   );
 }

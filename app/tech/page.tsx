@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import AppShell from '@/components/AppShell';
+import { PublicShell } from '@/components/zellige/PublicShell';
 import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -176,13 +176,13 @@ export default function TechStackPage() {
   );
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
-      <AppShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
-          <HeroPanel
-            title="Under the hood"
-            subtitle="Every open-source library, astronomical formula, audio engine, and API powering Dhikrly."
-          />
+    <PublicShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <HeroPanel
+        fullBleed
+        title="Under the hood"
+        subtitle="Every open-source library, astronomical formula, audio engine, and API powering Dhikrly."
+      />
+      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
 
           {/* Privacy Manifesto */}
           <section className="z-tile p-5 sm:p-6 bg-cobalt-soft border-cobalt/30 flex flex-col sm:flex-row items-start gap-4">
@@ -331,7 +331,6 @@ export default function TechStackPage() {
             </div>
           </div>
         </main>
-      </AppShell>
-    </div>
+    </PublicShell>
   );
 }

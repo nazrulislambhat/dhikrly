@@ -254,7 +254,7 @@ export default function ZakatPage() {
 
             {/* Right summary column */}
             <aside className="lg:col-span-5 space-y-4">
-              <section className="rounded-[22px] z-pattern-cobalt p-6 text-white space-y-1.5">
+              <section className="rounded-[22px] z-pattern-soft p-6 text-white space-y-1.5">
                 <div className="text-[13px] font-semibold text-white/85">
                   Zakāt due, {yearType === 'lunar' ? '2.5%' : '2.577%'}
                 </div>
