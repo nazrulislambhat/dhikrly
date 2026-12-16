@@ -131,14 +131,14 @@ export default function JumuahBanner({
 
   if (!isJumuahActive) {
     return (
-      <div className="mb-6 flex justify-end">
+      <div className="mb-4 flex justify-end">
         <button
           type="button"
           onClick={() => setForcePreview(true)}
-          className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--app-line)] bg-[var(--app-surface)] px-3 py-1 text-[11px] font-medium text-[var(--app-muted)] hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="z-chip cursor-pointer hover:border-cobalt"
         >
-          <Calendar className="h-3 w-3 text-amber-500 shrink-0" />
-          <span>Preview Jumu’ah Mode</span>
+          <Calendar className="h-3.5 w-3.5 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>Preview Jumu’ah</span>
         </button>
       </div>
     );

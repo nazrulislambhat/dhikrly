@@ -4,12 +4,10 @@ import Link from 'next/link';
 import {
   Bell,
   BookOpen,
-  CheckCircle2,
   CircleDot,
   Clock3,
   Coffee,
   Compass,
-  Flame,
   HeartHandshake,
   Headphones,
   Landmark,
@@ -19,7 +17,6 @@ import {
   RotateCcw,
   Search,
   Heart,
-  Sun,
   Play,
   Star,
   Volume2,
@@ -27,6 +24,7 @@ import {
   X,
   ArrowRight,
 } from 'lucide-react';
+import { KhatamStar } from '@/components/zellige/KhatamStar';
 import {
   useState,
   useEffect,
@@ -456,7 +454,10 @@ export default function DuasTracker() {
 
         {/* Toast */}
         {toast !== null && (
-          <div className="animate-fade-in fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-full border border-emerald-400/40 bg-emerald-700/95 px-6 py-2.5 text-xs font-bold text-white shadow-2xl backdrop-blur-md">
+          <div
+            className="animate-fade-in fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-cobalt bg-cobalt px-5 py-2.5 text-[14px] font-medium text-on-cobalt"
+            style={{ boxShadow: 'var(--shadow-dialog)' }}
+          >
             {toast}
           </div>
         )}
@@ -492,44 +493,33 @@ export default function DuasTracker() {
           soundEnabled={soundEnabled}
         />
 
-        <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-4 sm:py-6 lg:px-4">
+        <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] py-[var(--space-5)] md:py-[var(--space-6)]">
           {/* Jumu'ah Mode Banner (Active on Fridays or preview) */}
           <JumuahBanner dark={dark} />
 
           {/* ── Top Context Bar ── */}
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-            {/* Left: Date & Prayer Capsule */}
+          <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <div
-                suppressHydrationWarning
-                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold backdrop-blur-md whitespace-nowrap ${
-                  dark
-                    ? 'border-white/[0.08] bg-white/[0.04] text-stone-300'
-                    : 'border-stone-200/90 bg-white/90 text-stone-700 shadow-xs'
-                }`}
-              >
-                <span className="text-amber-500 dark:text-amber-400">🌙</span>
+              <div suppressHydrationWarning className="z-chip">
+                <KhatamStar state="next" size={14} />
                 <span suppressHydrationWarning>{getHijriDate()}</span>
-                <span className="opacity-40">•</span>
-                <span suppressHydrationWarning className="text-[11px] font-medium opacity-80">{getGregorianDate()}</span>
+                <span aria-hidden="true">·</span>
+                <span suppressHydrationWarning>{getGregorianDate()}</span>
               </div>
 
               {nextPrayerInfo && (
                 <Link
                   href="/salah"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold no-underline transition-all hover:scale-105 whitespace-nowrap shrink-0 ${
-                    dark
-                      ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300'
-                      : 'border-emerald-600/20 bg-emerald-50 text-emerald-800'
-                  }`}
+                  className="z-chip no-underline hover:border-cobalt"
                 >
-                  <Clock3 className="h-3 w-3" />
-                  <span>Next: {nextPrayerInfo.name} at {nextPrayerInfo.timeStr}</span>
+                  <Clock3 className="h-3.5 w-3.5 text-cobalt" strokeWidth={2} aria-hidden="true" />
+                  <span>
+                    {nextPrayerInfo.name} at {nextPrayerInfo.timeStr}
+                  </span>
                 </Link>
               )}
             </div>
 
-            {/* Right: Quick Controls (Sound, Reminders, Auth/Sync) */}
             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
               <button
                 type="button"
@@ -540,19 +530,16 @@ export default function DuasTracker() {
                     return nextVal;
                   });
                 }}
+                aria-pressed={soundEnabled}
                 title={soundEnabled ? 'Sound Enabled' : 'Sound Muted'}
                 aria-label={soundEnabled ? 'Sound Enabled' : 'Sound Muted'}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
-                  soundEnabled
-                    ? dark
-                      ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-300'
-                      : 'border-emerald-600/30 bg-emerald-50 text-emerald-800'
-                    : dark
-                      ? 'border-white/10 bg-white/5 text-stone-400'
-                      : 'border-stone-200 bg-white text-stone-500'
-                }`}
+                className="z-chip cursor-pointer"
               >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                {soundEnabled ? (
+                  <Volume2 className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                )}
                 <span className="hidden sm:inline">{soundEnabled ? 'Sound' : 'Muted'}</span>
               </button>
 
@@ -561,18 +548,14 @@ export default function DuasTracker() {
                 onClick={() => setActiveModal('notifications')}
                 title="Notification Reminders"
                 aria-label="Notification Reminders"
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-2.5 text-xs font-semibold transition-all hover:scale-105 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer ${
-                  dark
-                    ? 'border-white/10 bg-white/5 text-stone-300 hover:text-white'
-                    : 'border-stone-200 bg-white text-stone-600 hover:text-stone-900 shadow-xs'
-                }`}
+                className="z-chip cursor-pointer"
               >
-                <Bell className="h-3.5 w-3.5" />
+                <Bell className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
                 <span className="hidden sm:inline">Reminders</span>
               </button>
 
               {authLoading ? (
-                <div className="h-8 w-24 animate-pulse rounded-[4px] bg-black/10 dark:bg-white/10 shrink-0" />
+                <div className="h-9 w-24 animate-pulse rounded-[14px] bg-bg-sunken shrink-0" />
               ) : user ? (
                 <UserMenu
                   user={user}
@@ -589,60 +572,33 @@ export default function DuasTracker() {
                 <button
                   type="button"
                   onClick={() => setActiveModal('auth')}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-primary/30 bg-primary px-3 text-xs font-bold text-white transition-all hover:bg-primary-hover shadow-xs active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+                  className="z-btn z-btn--primary !min-h-[38px] !px-4 text-[13px] shrink-0"
                 >
-                  <span>Sync / Login</span>
+                  Sync / Login
                 </button>
               )}
             </div>
           </div>
 
-          {/* ── Hero Sanctuary Dashboard ── */}
-          <div className="mb-8">
+          {/* ── Zellige Adhkār Today Hero Tile ── */}
+          <div className="mb-6">
             <section
-              className={`relative overflow-hidden rounded-3xl border p-6 sm:p-9 text-white shadow-2xl transition-all ${
-                dark
-                  ? `border-emerald-500/25 bg-gradient-to-br ${timeGreeting.gradient}`
-                  : `border-emerald-800 bg-gradient-to-br ${timeGreeting.gradient}`
-              }`}
+              className="z-pattern-soft rounded-[22px] md:rounded-[28px] p-[var(--space-6)] md:p-[var(--space-8)] text-white"
               aria-label="Daily Remembrance Sanctuary"
             >
-              {/* Subtle Ambient Islamic Geometric Motif */}
-              <div
-                className="pointer-events-none absolute -bottom-10 right-8 hidden lg:block opacity-10 select-none"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 200 200" className="h-56 w-56" fill="none">
-                  {/* Islamic 8-Point Rosette & Arch */}
-                  <circle cx="100" cy="100" r="90" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
-                  <path
-                    d="M100 10 L125 75 L190 100 L125 125 L100 190 L75 125 L10 100 L75 75 Z"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  />
-                  <path
-                    d="M36 36 L164 36 L164 164 L36 164 Z"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                    transform="rotate(45 100 100)"
-                  />
-                </svg>
-              </div>
-
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                {/* Left: Inspiring Headline & Context */}
-                <div>
-                  <div className="scroll-reveal inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
-                    <Sun className="h-3 w-3 text-amber-300" />
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-3 max-w-2xl">
+                  <div className="inline-flex items-center gap-2 rounded-pill bg-white/15 px-3 py-1 text-[13px] font-medium text-white">
+                    <KhatamStar state="brand" size={14} />
                     <span>{timeGreeting.title}</span>
                   </div>
 
-                  <h1 className="scroll-reveal scroll-delay-1 mt-3 font-editorial text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+                  <h1 className="font-display text-[32px] sm:text-[40px] leading-[1.1] font-semibold tracking-tight text-white m-0">
                     Make room for what matters.
                   </h1>
 
                   <p
-                    className="scroll-reveal scroll-delay-2 mt-1 font-quran text-xl sm:text-2xl text-emerald-200/90 font-normal"
+                    className="arabic-dhikr text-white/95 m-0 !text-[24px] sm:!text-[28px]"
                     dir="rtl"
                     lang="ar"
                     translate="no"
@@ -650,28 +606,25 @@ export default function DuasTracker() {
                     أَذْكَار يَوْمِيَّة · {timeGreeting.arabic}
                   </p>
 
-                  <p className="scroll-reveal scroll-delay-3 mt-2 text-xs sm:text-sm text-emerald-100/80 leading-relaxed max-w-md">
+                  <p className="body text-white/85 max-w-xl m-0">
                     {done === total && total > 0
-                      ? 'Alḥamdulillāh! All daily remembrances completed today. May Allah accept your devotion and bless your time.'
+                      ? 'All daily remembrances completed today. Take each sacred moment with presence.'
                       : done > 0
-                        ? `${done} of ${total} remembrances completed. Steadiness over speed — take each sacred moment with presence.`
+                        ? `${done} of ${total} remembrances completed today.`
                         : timeGreeting.desc}
                   </p>
 
-                  {/* Highlights Bar: Streak + Quick Action CTA */}
-                  <div className="animate-text-reveal reveal-delay-4 mt-5 flex flex-wrap items-center gap-2.5">
-                    {/* Primary Khushū‘ Flow Recitation Button */}
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => handleStartFocusFlow()}
-                      className="tap-bounce btn-interactive group inline-flex items-center gap-2 rounded-[4px] bg-white px-3.5 py-2 text-xs font-extrabold text-stone-900 shadow-md hover:bg-white/90 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="z-btn z-btn--saffron"
                       title="Enter full-screen focused recitation sanctuary"
                     >
-                      <Play className="h-4 w-4 text-emerald-700 shrink-0 fill-current" />
+                      <Play className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                       <span>Start Khushū‘ Flow</span>
                     </button>
 
-                    {/* Guided Category Filter CTA Button */}
                     <button
                       type="button"
                       onClick={() => {
@@ -681,70 +634,36 @@ export default function DuasTracker() {
                         const el = document.getElementById('daily-adhkar');
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="tap-bounce btn-interactive group inline-flex items-center gap-1.5 rounded-[4px] border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20 transition-all cursor-pointer whitespace-nowrap shrink-0"
+                      className="z-btn bg-white/15 text-white hover:bg-white/25"
                     >
                       <span>
-                        {done === total && total > 0
-                          ? 'Review Adhkār'
-                          : timeGreeting.cta}
+                        {done === total && total > 0 ? 'Review Adhkār' : timeGreeting.cta}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 arrow-nudge" />
+                      <ArrowRight className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     </button>
-
-                    <div className="inline-flex items-center gap-1.5 rounded-[4px] border border-link/30 bg-link-light px-2.5 py-2 text-xs font-bold text-link whitespace-nowrap shrink-0">
-                      <Flame className="h-4 w-4 text-link fill-link/30 shrink-0" />
-                      <span>{streak.current}d Streak</span>
-                      <span className="opacity-60 font-normal text-[10px]">• Best: {streak.best}d</span>
-                    </div>
-
-                    <div className="inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-emerald-100">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
-                      <span>{done} / {total} Done</span>
-                    </div>
                   </div>
-
-                  
                 </div>
 
-                {/* Right: Circular Radial Progress Dial */}
-                <div className="flex items-center gap-5 shrink-0 self-center md:self-auto">
-                  <div
-                    className="relative grid h-32 w-32 place-items-center sm:h-36 sm:w-36"
-                    role="img"
-                    aria-label={`${pct}% complete`}
-                    suppressHydrationWarning
-                  >
-                    <svg className="absolute inset-0 -rotate-90 h-full w-full" viewBox="0 0 100 100" aria-hidden="true">
-                      <circle
-                        className="fill-none stroke-white/15 stroke-[7px]"
-                        cx="50"
-                        cy="50"
-                        r="42"
-                      />
-                      <circle
-                        suppressHydrationWarning
-                        className={`fill-none stroke-[7px] [stroke-linecap:round] transition-all duration-700 ease-out ${
-                          pct === 100
-                            ? 'stroke-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.6)]'
-                            : 'stroke-emerald-300'
-                        }`}
-                        cx="50"
-                        cy="50"
-                        r="42"
-                        style={{
-                          strokeDasharray: '264',
-                          strokeDashoffset: `${264 - (264 * pct) / 100}`,
-                        }}
-                      />
-                    </svg>
-                    <div className="grid justify-items-center text-center">
-                      <strong suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
-                        {pct}%
-                      </strong>
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100/75">
-                        {pct === 100 ? 'Completed' : 'Today'}
-                      </span>
-                    </div>
+                {/* Calm Progress Tile inside Hero */}
+                <div className="z-tile bg-bg-tile text-ink shrink-0 md:w-64 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="z-label">Today&apos;s readings</span>
+                    <KhatamStar state={pct === 100 ? 'qibla' : 'next'} size={20} />
+                  </div>
+                  <div suppressHydrationWarning className="font-display text-[36px] leading-none font-semibold text-ink z-num">
+                    {done} of {total}
+                  </div>
+                  <div className="z-bar">
+                    <i
+                      suppressHydrationWarning
+                      style={{
+                        width: `${pct}%`,
+                        background: pct === 100 ? 'var(--mint)' : 'var(--cobalt)',
+                      }}
+                    />
+                  </div>
+                  <div className="text-[13px] text-ink-subtle z-num" suppressHydrationWarning>
+                    {pct}% completed · {streak.current} day steady
                   </div>
                 </div>
               </div>
@@ -752,79 +671,77 @@ export default function DuasTracker() {
           </div>
 
           {/* ── Daily Spiritual Pillars Hub ── */}
-          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 scroll-reveal">
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {[
               {
                 id: 'daily',
                 href: '#daily-adhkar',
-                Icon: Heart,
+                star: 'prayed' as const,
                 title: 'Daily Adhkār',
                 desc: `${done} of ${total} finished`,
-                badge: pct === 100 ? '100% Done' : `${pending} left`,
                 active: activePillarTab === 'daily',
                 onClick: () => setActivePillarTab('daily'),
               },
               {
                 id: 'istighfar',
                 href: '#istighfar-10k',
-                Icon: Heart,
+                star: 'next' as const,
                 title: '10k Istighfār',
                 desc: 'Repentance & Rizq',
-                badge: '10,000 Goal',
                 active: activePillarTab === 'istighfar',
                 onClick: () => setActivePillarTab('istighfar'),
               },
               {
                 id: 'salah',
                 href: '/salah',
-                Icon: Clock3,
+                star: 'qibla' as const,
                 title: 'Ṣalāh Times',
-                desc: nextPrayerInfo ? `Next: ${nextPrayerInfo.name} ${nextPrayerInfo.timeStr}` : 'Prayer schedule',
-                badge: 'Azan alerts',
+                desc: nextPrayerInfo ? `${nextPrayerInfo.name} at ${nextPrayerInfo.timeStr}` : 'Prayer schedule',
                 active: false,
               },
               {
                 id: 'quran',
                 href: '/quran',
-                Icon: BookOpen,
+                star: 'later' as const,
                 title: 'Noble Qur’an',
                 desc: 'Read & listen',
-                badge: '114 Surahs',
                 active: false,
               },
               {
                 id: 'tasbeeh',
                 href: '/tasbeeh',
-                Icon: CircleDot,
+                star: 'prayed' as const,
                 title: 'Tasbīḥ Counter',
-                desc: 'Digital subḥah',
-                badge: 'Post-Salah',
+                desc: 'Count on the star',
                 active: false,
               },
             ].map((pillar) => {
               const isHash = pillar.href.startsWith('#');
-              const cardClass = `group flex items-center gap-3 rounded-2xl border p-3.5 no-underline transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg text-left w-full cursor-pointer ${
+              const cardClass = `z-tile !p-[var(--space-4)] flex items-center gap-3 no-underline text-left w-full cursor-pointer transition-colors ${
                 pillar.active
-                  ? 'border-primary/40 bg-primary-light text-primary shadow-xs'
-                  : dark
-                    ? 'border-white/[0.08] bg-surface/90 hover:border-primary/30 text-ink'
-                    : 'border-border bg-white hover:border-primary/30 text-ink shadow-xs'
+                  ? 'z-tile--cobalt'
+                  : 'hover:border-line-strong'
               }`;
 
               const content = (
                 <>
-                  <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform group-hover:scale-105 ${
-                      pillar.active
-                        ? 'bg-primary text-white shadow-xs'
-                        : 'bg-primary-subtle text-primary'
-                    }`}
-                  >
-                    <pillar.Icon className="h-5 w-5" />
-                  </span>
+                  <KhatamStar
+                    state={pillar.active ? 'next' : pillar.star}
+                    size={26}
+                  />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-xs font-extrabold leading-tight">{pillar.title}</div>
-                    <div className="truncate text-[10px] text-muted mt-0.5">
+                    <div
+                      className={`truncate font-display text-[17px] leading-[1.2] font-semibold ${
+                        pillar.active ? 'text-[var(--on-cobalt)]' : 'text-ink'
+                      }`}
+                    >
+                      {pillar.title}
+                    </div>
+                    <div
+                      className={`truncate text-[13px] mt-0.5 ${
+                        pillar.active ? 'text-[var(--on-cobalt)]/85' : 'text-ink-subtle'
+                      }`}
+                    >
                       {pillar.desc}
                     </div>
                   </div>
