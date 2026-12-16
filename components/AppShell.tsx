@@ -20,7 +20,10 @@ import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import AuthModal from '@/components/AuthModal';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
-import { SidebarToolIcon, type SidebarIconName } from '@/components/zellige/SidebarIcons';
+import {
+  SidebarToolIcon,
+  type SidebarIconName,
+} from '@/components/zellige/SidebarIcons';
 
 export type AppSection =
   | 'home'
@@ -138,45 +141,140 @@ const ALL_19_TOOL_GROUPS: {
   {
     title: 'Pray',
     items: [
-      { href: '/today', label: 'Today', desc: 'Daily schedule and prayer overview', section: 'today' },
-      { href: '/salah', label: 'Ṣalāh times', desc: 'Prayer schedule and jamāʿah', section: 'salah' },
-      { href: '/qada', label: 'Qaḍāʾ', desc: 'Make-up prayer counter', section: 'qada' },
-      { href: '/qibla', label: 'Qibla', desc: 'Compass bearing toward Makkah', section: 'qibla' },
-      { href: '/masjids', label: 'Masjids', desc: 'Nearby mosques and timings', section: 'masjids' },
-      { href: '/sunnah', label: 'Sunnah fasts', desc: 'Prophetic habits and fasts', section: 'sunnah' },
+      {
+        href: '/today',
+        label: 'Today',
+        desc: 'Daily schedule and prayer overview',
+        section: 'today',
+      },
+      {
+        href: '/salah',
+        label: 'Ṣalāh times',
+        desc: 'Prayer schedule and jamāʿah',
+        section: 'salah',
+      },
+      {
+        href: '/qada',
+        label: 'Qaḍāʾ',
+        desc: 'Make-up prayer counter',
+        section: 'qada',
+      },
+      {
+        href: '/qibla',
+        label: 'Qibla',
+        desc: 'Compass bearing toward Makkah',
+        section: 'qibla',
+      },
+      {
+        href: '/masjids',
+        label: 'Masjids',
+        desc: 'Nearby mosques and timings',
+        section: 'masjids',
+      },
+      {
+        href: '/sunnah',
+        label: 'Sunnah fasts',
+        desc: 'Prophetic habits and fasts',
+        section: 'sunnah',
+      },
     ],
   },
   {
     title: 'Remember',
     items: [
-      { href: '/adhkar', label: 'Adhkār', desc: 'Morning and evening checklist', section: 'adhkar' },
-      { href: '/adhkar/library', label: 'Duʿāʾ library', desc: 'Categorized Ḥiṣn al-Muslim', section: 'adhkar-library' },
-      { href: '/tasbeeh', label: 'Tasbīḥ', desc: 'Beads and sequence counter', section: 'tasbeeh' },
-      { href: '/names', label: '99 Names', desc: 'Asmāʾ al-Ḥusnā study and audio', section: 'names' },
+      {
+        href: '/adhkar',
+        label: 'Adhkār',
+        desc: 'Morning and evening checklist',
+        section: 'adhkar',
+      },
+      {
+        href: '/adhkar/library',
+        label: 'Duʿāʾ library',
+        desc: 'Categorized Ḥiṣn al-Muslim',
+        section: 'adhkar-library',
+      },
+      {
+        href: '/tasbeeh',
+        label: 'Tasbīḥ',
+        desc: 'Beads and sequence counter',
+        section: 'tasbeeh',
+      },
+      {
+        href: '/names',
+        label: '99 Names',
+        desc: 'Asmāʾ al-Ḥusnā study and audio',
+        section: 'names',
+      },
     ],
   },
   {
     title: 'Read',
     items: [
-      { href: '/quran', label: 'Qur’an', desc: 'Uthmani reader and offline audio', section: 'quran' },
-      { href: '/tadabbur', label: 'Tadabbur', desc: 'Situational duʿāʾ and reflections', section: 'tadabbur' },
-      { href: '/books', label: 'Books', desc: 'Classical manuals across madhhabs', section: 'books' },
+      {
+        href: '/quran',
+        label: 'Qur’an',
+        desc: 'Uthmani reader and offline audio',
+        section: 'quran',
+      },
+      {
+        href: '/tadabbur',
+        label: 'Tadabbur',
+        desc: 'Situational duʿāʾ and reflections',
+        section: 'tadabbur',
+      },
+      {
+        href: '/books',
+        label: 'Books',
+        desc: 'Classical manuals across madhhabs',
+        section: 'books',
+      },
     ],
   },
   {
     title: 'Seasons',
     items: [
-      { href: '/ramadan', label: 'Ramaḍān', desc: 'Suḥūr, Ifṭār, and khatmah plan', section: 'ramadan' },
-      { href: '/umrah', label: 'Ḥajj and ʿUmrah', desc: 'Ṭawāf, Saʿī, and Talbiyah', section: 'umrah' },
-      { href: '/zakat', label: 'Zakāt', desc: 'Gold, silver, and savings estimates', section: 'zakat' },
+      {
+        href: '/ramadan',
+        label: 'Ramaḍān',
+        desc: 'Suḥūr, Ifṭār, and khatmah plan',
+        section: 'ramadan',
+      },
+      {
+        href: '/umrah',
+        label: 'Ḥajj and ʿUmrah',
+        desc: 'Ṭawāf, Saʿī, and Talbiyah',
+        section: 'umrah',
+      },
+      {
+        href: '/zakat',
+        label: 'Zakāt',
+        desc: 'Gold, silver, and savings estimates',
+        section: 'zakat',
+      },
     ],
   },
   {
     title: 'Everyday',
     items: [
-      { href: '/halal', label: 'Halal scanner', desc: 'Barcode lookup and E-numbers', section: 'halal' },
-      { href: '/insights', label: 'Insights', desc: 'Monthly consistency records', section: 'insights' },
-      { href: '/ambient', label: 'Ambient', desc: 'Soundscapes and focus breathing', section: 'ambient' },
+      {
+        href: '/halal',
+        label: 'Halal scanner',
+        desc: 'Barcode lookup and E-numbers',
+        section: 'halal',
+      },
+      {
+        href: '/insights',
+        label: 'Insights',
+        desc: 'Monthly consistency records',
+        section: 'insights',
+      },
+      {
+        href: '/ambient',
+        label: 'Ambient',
+        desc: 'Soundscapes and focus breathing',
+        section: 'ambient',
+      },
     ],
   },
 ];
@@ -196,7 +294,8 @@ function isSectionMatch(active: AppSection, section: string): boolean {
     return active === 'home' || active === 'today';
   }
   if (section === 'adhkar') return active === 'adhkar' || active === 'adhkaar';
-  if (section === 'ramadan') return active === 'ramadan' || active === 'ramadhan';
+  if (section === 'ramadan')
+    return active === 'ramadan' || active === 'ramadhan';
   return active === section;
 }
 
@@ -246,7 +345,8 @@ export default function AppShell({
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
+    return () =>
+      document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
   useEffect(() => {
@@ -344,7 +444,11 @@ export default function AppShell({
                   className="mt-0.5 grid h-7 w-7 place-items-center rounded-[8px] border-0 bg-transparent cursor-pointer opacity-80 hover:opacity-100"
                   style={{ color: 'var(--period-muted)' }}
                 >
-                  <PanelLeftOpen className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                  <PanelLeftOpen
+                    className="h-3.5 w-3.5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 </button>
               </div>
 
@@ -362,14 +466,23 @@ export default function AppShell({
                       aria-current={isCurrent ? 'page' : undefined}
                       title={item.label}
                       className={`grid h-10 w-10 place-items-center rounded-[12px] no-underline transition-opacity ${
-                        isCurrent ? 'font-semibold opacity-100' : 'opacity-80 hover:opacity-100'
+                        isCurrent
+                          ? 'font-semibold opacity-100'
+                          : 'opacity-80 hover:opacity-100'
                       }`}
                       style={{
-                        color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
-                        boxShadow: isCurrent ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
+                        color: isCurrent
+                          ? 'var(--period-text)'
+                          : 'var(--period-muted)',
+                        boxShadow: isCurrent
+                          ? 'inset 0 0 0 1.5px var(--period-star)'
+                          : undefined,
                       }}
                     >
-                      <SidebarToolIcon name={item.section as SidebarIconName} size={18} />
+                      <SidebarToolIcon
+                        name={item.section as SidebarIconName}
+                        size={18}
+                      />
                     </Link>
                   );
                 })}
@@ -402,8 +515,14 @@ export default function AppShell({
                   title="Settings"
                   className="grid h-10 w-10 place-items-center rounded-[12px] no-underline opacity-85 hover:opacity-100"
                   style={{
-                    color: active === 'settings' ? 'var(--period-text)' : 'var(--period-muted)',
-                    boxShadow: active === 'settings' ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
+                    color:
+                      active === 'settings'
+                        ? 'var(--period-text)'
+                        : 'var(--period-muted)',
+                    boxShadow:
+                      active === 'settings'
+                        ? 'inset 0 0 0 1.5px var(--period-star)'
+                        : undefined,
                   }}
                 >
                   <SidebarToolIcon name="settings" size={18} />
@@ -418,7 +537,10 @@ export default function AppShell({
                   <span className="text-[11px] font-bold truncate max-w-full">
                     {dayPeriod.nextLabel}
                   </span>
-                  <span suppressHydrationWarning className="mt-0.5 text-[11px] font-semibold tabular-nums">
+                  <span
+                    suppressHydrationWarning
+                    className="mt-0.5 text-[11px] font-semibold tabular-nums"
+                  >
                     {dayPeriod.nextTimeFormatted}
                   </span>
                 </Link>
@@ -430,13 +552,13 @@ export default function AppShell({
               <div className="period-header-block px-5 pt-6 pb-4">
                 <div className="flex items-center justify-between gap-2">
                   <Link
-                    href="/today"
+                    href="/"
                     className="inline-flex items-center gap-2.5 no-underline"
                     style={{ color: 'var(--period-text)' }}
                   >
                     <KhatamStar size={24} fill="var(--period-star)" />
                     <span className="font-display text-[20px] font-bold leading-none">
-                      Dhikrly
+                      DHIKRLY
                     </span>
                   </Link>
                   <button
@@ -447,26 +569,13 @@ export default function AppShell({
                     className="grid h-7 w-7 place-items-center rounded-[8px] border-0 bg-transparent cursor-pointer opacity-75 hover:opacity-100"
                     style={{ color: 'var(--period-muted)' }}
                   >
-                    <PanelLeftClose className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                    <PanelLeftClose
+                      className="h-4 w-4"
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
-
-                <div
-                  className={`mt-4 font-display font-bold leading-none tracking-tight ${
-                    toolsView === 'all' ? 'text-[30px]' : 'text-[44px]'
-                  }`}
-                  style={{ color: 'var(--period-text)' }}
-                >
-                  {dayPeriod.heading}
-                </div>
-
-                <p
-                  suppressHydrationWarning
-                  className="mt-2 text-[14px] leading-snug m-0"
-                  style={{ color: 'var(--period-muted)' }}
-                >
-                  {dayPeriod.untilText}
-                </p>
               </div>
 
               <nav
@@ -486,7 +595,9 @@ export default function AppShell({
                             isCurrent ? 'font-semibold' : 'font-normal'
                           }`}
                           style={{
-                            color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
+                            color: isCurrent
+                              ? 'var(--period-text)'
+                              : 'var(--period-muted)',
                           }}
                         >
                           {isCurrent && (
@@ -494,7 +605,10 @@ export default function AppShell({
                               <KhatamStar size={9} fill="var(--period-star)" />
                             </span>
                           )}
-                          <SidebarToolIcon name={item.section as SidebarIconName} size={17} />
+                          <SidebarToolIcon
+                            name={item.section as SidebarIconName}
+                            size={17}
+                          />
                           <span>{item.label}</span>
                         </Link>
                       );
@@ -507,7 +621,11 @@ export default function AppShell({
                         className="period-menu-toggle text-[14px] font-semibold text-left"
                       >
                         <span>All 19 tools</span>
-                        <SidebarToolIcon name="all-tools" size={15} className="opacity-85 shrink-0" />
+                        <SidebarToolIcon
+                          name="all-tools"
+                          size={15}
+                          className="opacity-85 shrink-0"
+                        />
                       </button>
                     </div>
                   </div>
@@ -522,7 +640,10 @@ export default function AppShell({
                           {group.title}
                         </div>
                         {group.items.map((item) => {
-                          const isCurrent = isSectionMatch(active, item.section);
+                          const isCurrent = isSectionMatch(
+                            active,
+                            item.section,
+                          );
                           return (
                             <Link
                               key={item.href}
@@ -532,15 +653,23 @@ export default function AppShell({
                                 isCurrent ? 'font-semibold' : 'font-normal'
                               }`}
                               style={{
-                                color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
+                                color: isCurrent
+                                  ? 'var(--period-text)'
+                                  : 'var(--period-muted)',
                               }}
                             >
                               {isCurrent && (
                                 <span className="absolute left-[7px] flex items-center">
-                                  <KhatamStar size={9} fill="var(--period-star)" />
+                                  <KhatamStar
+                                    size={9}
+                                    fill="var(--period-star)"
+                                  />
                                 </span>
                               )}
-                              <SidebarToolIcon name={item.section as SidebarIconName} size={16} />
+                              <SidebarToolIcon
+                                name={item.section as SidebarIconName}
+                                size={16}
+                              />
                               <span>{item.label}</span>
                             </Link>
                           );
@@ -570,7 +699,10 @@ export default function AppShell({
                       active === 'settings' ? 'font-semibold' : 'font-normal'
                     }`}
                     style={{
-                      color: active === 'settings' ? 'var(--period-text)' : 'var(--period-muted)',
+                      color:
+                        active === 'settings'
+                          ? 'var(--period-text)'
+                          : 'var(--period-muted)',
                     }}
                   >
                     {active === 'settings' && (
@@ -612,7 +744,11 @@ export default function AppShell({
                 aria-label="Search Dhikrly"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Search className="h-4 w-4 text-ink-subtle shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <Search
+                    className="h-4 w-4 text-ink-subtle shrink-0"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                   <span>Search Dhikrly</span>
                 </span>
                 <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
@@ -626,7 +762,11 @@ export default function AppShell({
                 title="Install Dhikrly PWA & Apps"
                 className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink-muted hover:text-cobalt hover:border-cobalt no-underline"
               >
-                <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <Smartphone
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 <span>Apps</span>
               </Link>
 
@@ -634,21 +774,31 @@ export default function AppShell({
                 href="/pro"
                 className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink-muted hover:text-cobalt hover:border-cobalt no-underline"
               >
-                <Coffee className="h-3.5 w-3.5 shrink-0 text-saffron" strokeWidth={2} aria-hidden="true" />
+                <Coffee
+                  className="h-3.5 w-3.5 shrink-0 text-saffron"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 <span>Support</span>
               </Link>
 
               <button
                 type="button"
                 onClick={onToggleDark}
-                aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
+                aria-label={
+                  dark ? 'Switch to Glaze theme' : 'Switch to Night theme'
+                }
                 title={dark ? 'Glaze theme' : 'Night theme'}
                 className="grid h-9 w-9 place-items-center rounded-pill border border-line bg-bg-tile text-ink-muted hover:text-cobalt hover:border-cobalt cursor-pointer"
               >
                 {dark ? (
                   <Sun className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <Moon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  <Moon
+                    className="h-4 w-4"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 )}
               </button>
 
@@ -656,7 +806,11 @@ export default function AppShell({
                 <Link
                   href="/settings"
                   aria-label="Account and Settings"
-                  title={user.email ? `Synced as ${user.email}` : 'Account & Settings'}
+                  title={
+                    user.email
+                      ? `Synced as ${user.email}`
+                      : 'Account & Settings'
+                  }
                   className="grid h-9 w-9 place-items-center rounded-pill bg-saffron font-display text-[15px] font-bold text-on-saffron no-underline"
                 >
                   {userInitial}
@@ -678,7 +832,9 @@ export default function AppShell({
             data-period={periodDataAttr}
             data-period-sidebar={periodOffAttr}
             className={`period-sidebar sticky top-0 z-30 pt-[env(safe-area-inset-top)] md:hidden ${
-              isTodayScreen ? 'border-b-0' : 'border-b border-black/10 dark:border-white/10'
+              isTodayScreen
+                ? 'border-b-0'
+                : 'border-b border-black/10 dark:border-white/10'
             }`}
           >
             <div className="z-content-wrap flex min-h-[56px] items-center justify-between">
@@ -712,21 +868,35 @@ export default function AppShell({
                   className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
                   style={{ color: 'var(--period-text)' }}
                 >
-                  <Search className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                  <Search
+                    className="h-5 w-5"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 </button>
 
                 <button
                   type="button"
                   onClick={onToggleDark}
-                  aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
+                  aria-label={
+                    dark ? 'Switch to Glaze theme' : 'Switch to Night theme'
+                  }
                   title={dark ? 'Glaze theme' : 'Night theme'}
                   className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
                   style={{ color: 'var(--period-text)' }}
                 >
                   {dark ? (
-                    <Sun className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                    <Sun
+                      className="h-5 w-5"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <Moon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                    <Moon
+                      className="h-5 w-5"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
                   )}
                 </button>
 
@@ -736,7 +906,10 @@ export default function AppShell({
                   title="Settings"
                   className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] no-underline opacity-85 hover:opacity-100"
                   style={{
-                    color: active === 'settings' ? 'var(--period-star)' : 'var(--period-text)',
+                    color:
+                      active === 'settings'
+                        ? 'var(--period-star)'
+                        : 'var(--period-text)',
                   }}
                 >
                   <SidebarToolIcon name="settings" size={19} />
@@ -765,7 +938,10 @@ export default function AppShell({
                 href={item.href}
                 aria-current={isCurrent ? 'page' : undefined}
               >
-                <KhatamStar state={isCurrent ? 'next' : 'nav-outlined'} size={22} />
+                <KhatamStar
+                  state={isCurrent ? 'next' : 'nav-outlined'}
+                  size={22}
+                />
                 <span>{item.label}</span>
               </Link>
             );
@@ -781,7 +957,10 @@ export default function AppShell({
               isPhoneMoreActive ? 'text-white' : 'text-white/65'
             }`}
           >
-            <KhatamStar state={isPhoneMoreActive ? 'next' : 'nav-outlined'} size={22} />
+            <KhatamStar
+              state={isPhoneMoreActive ? 'next' : 'nav-outlined'}
+              size={22}
+            />
             <span>More</span>
           </button>
         </nav>
@@ -843,7 +1022,11 @@ export default function AppShell({
                 }}
                 className="z-pill z-pill-ghost flex-1 h-9 text-[12px] justify-center"
               >
-                <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <Search
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 <span>Search ⌘K</span>
               </button>
             </div>
@@ -901,7 +1084,11 @@ export default function AppShell({
                 rel="noopener noreferrer"
                 className="z-pill z-pill-outline h-9 px-3.5 text-[12px]"
               >
-                <Coffee className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <Coffee
+                  className="h-3.5 w-3.5 shrink-0"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 <span>Support Dhikrly</span>
               </a>
 
