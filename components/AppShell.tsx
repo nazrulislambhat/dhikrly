@@ -3,20 +3,30 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  ChevronDown,
+  BookMarked,
+  BookOpen,
+  CalendarCheck2,
+  Clock,
   Coffee,
+  Compass,
+  Layers,
+  LayoutGrid,
+  Library,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  ScrollText,
   Search,
   Settings,
   Smartphone,
   Sun,
+  Sunrise,
   X,
 } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { useAuth } from '@/hooks/useAuth';
+import { useDayPeriod } from '@/hooks/useDayPeriod';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
@@ -28,17 +38,25 @@ export type AppSection =
   | 'home'
   | 'today'
   | 'adhkar'
+  | 'adhkar-library'
   | 'salah'
   | 'quran'
   | 'tasbeeh'
   | 'qibla'
-  | 'ramadan'
+  | 'qada'
   | 'masjids'
-  | 'ambient'
+  | 'sunnah'
+  | 'names'
+  | 'tadabbur'
+  | 'books'
+  | 'ramadan'
+  | 'umrah'
+  | 'zakat'
+  | 'halal'
   | 'insights'
+  | 'ambient'
   | 'settings'
   | 'download'
-  | 'books'
   | (string & {});
 
 interface AppShellProps {
@@ -50,162 +68,172 @@ interface AppShellProps {
 
 const SIDEBAR_COLLAPSED_KEY = 'dhikrly_sidebar_collapsed_v1';
 
-const primaryNavItems = [
-  { href: '/', label: 'Today', section: 'home' },
-  { href: '/salah', label: 'Ṣalāh', section: 'salah' },
-  { href: '/adhkar', label: 'Adhkār', section: 'adhkar' },
-  { href: '/quran', label: 'Qur’an', section: 'quran' },
-  { href: '/tasbeeh', label: 'Tasbīḥ', section: 'tasbeeh' },
-  { href: '/qibla', label: 'Qibla', section: 'qibla' },
-];
-
-const phoneTabItems = [
-  { href: '/', label: 'Today', section: 'home' },
-  { href: '/salah', label: 'Ṣalāh', section: 'salah' },
-  { href: '/adhkar', label: 'Adhkār', section: 'adhkar' },
-  { href: '/quran', label: 'Qur’an', section: 'quran' },
-];
-
-export interface HubCategory {
-  title: string;
-  items: {
-    href: string;
-    label: string;
-    desc: string;
-    section: string;
-  }[];
+interface SidebarToolItem {
+  href: string;
+  label: string;
+  desc: string;
+  section: string;
+  iconName:
+    | 'today'
+    | 'salah'
+    | 'adhkar'
+    | 'quran'
+    | 'tasbeeh'
+    | 'qibla'
+    | 'qada'
+    | 'library';
 }
 
-const HUB_CATEGORIES: HubCategory[] = [
+const PINNED_TOOLS: SidebarToolItem[] = [
   {
-    title: 'Daily worship & tadabbur',
+    href: '/today',
+    label: 'Today',
+    desc: 'Daily schedule and prayer overview',
+    section: 'today',
+    iconName: 'today',
+  },
+  {
+    href: '/salah',
+    label: 'Ṣalāh times',
+    desc: 'Daily prayer times and masjid schedule',
+    section: 'salah',
+    iconName: 'salah',
+  },
+  {
+    href: '/adhkar',
+    label: 'Adhkār',
+    desc: 'Morning, evening, and daily remembrances',
+    section: 'adhkar',
+    iconName: 'adhkar',
+  },
+  {
+    href: '/quran',
+    label: 'Qur’an',
+    desc: 'Read, listen, and download offline sūrahs',
+    section: 'quran',
+    iconName: 'quran',
+  },
+  {
+    href: '/tasbeeh',
+    label: 'Tasbīḥ',
+    desc: 'Interactive counter and after-prayer sets',
+    section: 'tasbeeh',
+    iconName: 'tasbeeh',
+  },
+  {
+    href: '/qibla',
+    label: 'Qibla',
+    desc: 'Compass bearing toward the Kaʿbah',
+    section: 'qibla',
+    iconName: 'qibla',
+  },
+  {
+    href: '/qada',
+    label: 'Qaḍāʾ',
+    desc: 'Keep count of missed prayers and make them up',
+    section: 'qada',
+    iconName: 'qada',
+  },
+  {
+    href: '/adhkar/library',
+    label: 'Duʿāʾ library',
+    desc: 'Categorized Ḥiṣn al-Muslim supplications',
+    section: 'adhkar-library',
+    iconName: 'library',
+  },
+];
+
+const ALL_19_TOOL_GROUPS: {
+  title: string;
+  items: { href: string; label: string; desc: string; section: string }[];
+}[] = [
+  {
+    title: 'Pray',
     items: [
-      {
-        href: '/adhkar',
-        label: 'Daily Adhkār',
-        desc: 'Checklist, remembrances, and quiet rhythm',
-        section: 'adhkar',
-      },
-      {
-        href: '/names',
-        label: '99 Names of Allāh',
-        desc: 'Asmāʾ al-Ḥusnā, audio, and study',
-        section: 'names',
-      },
-      {
-        href: '/tadabbur',
-        label: 'Situational Duʿāʾ',
-        desc: 'Supplications for relief, gratitude, and travel',
-        section: 'tadabbur',
-      },
-      {
-        href: '/sunnah',
-        label: 'Daily Sunnah',
-        desc: 'Prophetic daily habits and fasts',
-        section: 'sunnah',
-      },
-      {
-        href: '/adhkar/library',
-        label: 'Ḥiṣn al-Muslim Library',
-        desc: 'Categorized adhkār collection',
-        section: 'adhkar-library',
-      },
-      {
-        href: '/books',
-        label: 'Sunni Fiqh Books',
-        desc: 'Classical manuals across four madhhabs',
-        section: 'books',
-      },
+      { href: '/today', label: 'Today', desc: 'Daily schedule and prayer overview', section: 'today' },
+      { href: '/salah', label: 'Ṣalāh times', desc: 'Prayer schedule and jamāʿah', section: 'salah' },
+      { href: '/qada', label: 'Qaḍāʾ', desc: 'Make-up prayer counter', section: 'qada' },
+      { href: '/qibla', label: 'Qibla', desc: 'Compass bearing toward Makkah', section: 'qibla' },
+      { href: '/masjids', label: 'Masjids', desc: 'Nearby mosques and timings', section: 'masjids' },
+      { href: '/sunnah', label: 'Sunnah fasts', desc: 'Prophetic habits and fasts', section: 'sunnah' },
     ],
   },
   {
-    title: 'Tools & seasons',
+    title: 'Remember',
     items: [
-      {
-        href: '/masjids',
-        label: 'Masjids',
-        desc: 'Nearby mosques and jamāʿah schedules',
-        section: 'masjids',
-      },
-      {
-        href: '/qada',
-        label: 'Qaḍāʾ Tracker',
-        desc: 'Keep count of missed prayers and repay them',
-        section: 'qada',
-      },
-      {
-        href: '/ramadan',
-        label: 'Ramaḍān Hub',
-        desc: 'Suḥūr and Ifṭār times with khatmah plan',
-        section: 'ramadan',
-      },
-      {
-        href: '/zakat',
-        label: 'Zakāt Calculator',
-        desc: 'Estimates from gold, silver, and savings',
-        section: 'zakat',
-      },
-      {
-        href: '/umrah',
-        label: 'Ḥajj & ʿUmrah',
-        desc: 'Ṭawāf circuits, Saʿī, and Talbiyah',
-        section: 'umrah',
-      },
-      {
-        href: '/halal',
-        label: 'Halal Scanner',
-        desc: 'Barcode lookup and E-number additives',
-        section: 'halal',
-      },
+      { href: '/adhkar', label: 'Adhkār', desc: 'Morning and evening checklist', section: 'adhkar' },
+      { href: '/adhkar/library', label: 'Duʿāʾ library', desc: 'Categorized Ḥiṣn al-Muslim', section: 'adhkar-library' },
+      { href: '/tasbeeh', label: 'Tasbīḥ', desc: 'Beads and sequence counter', section: 'tasbeeh' },
+      { href: '/names', label: '99 Names', desc: 'Asmāʾ al-Ḥusnā study and audio', section: 'names' },
     ],
   },
   {
-    title: 'Presence & preferences',
+    title: 'Read',
     items: [
-      {
-        href: '/ambient',
-        label: 'Ambient Focus',
-        desc: 'Quiet rain and remembrance breathing',
-        section: 'ambient',
-      },
-      {
-        href: '/insights',
-        label: 'Insights',
-        desc: 'Calm consistency and weekly records',
-        section: 'insights',
-      },
-      {
-        href: '/download',
-        label: 'Apps & Offline PWA',
-        desc: 'iOS, Android, macOS, and offline access',
-        section: 'download',
-      },
-      {
-        href: '/settings',
-        label: 'Settings & Sync',
-        desc: 'Calculation methods, theme, and backup',
-        section: 'settings',
-      },
+      { href: '/quran', label: 'Qur’an', desc: 'Uthmani reader and offline audio', section: 'quran' },
+      { href: '/tadabbur', label: 'Tadabbur', desc: 'Situational duʿāʾ and reflections', section: 'tadabbur' },
+      { href: '/books', label: 'Books', desc: 'Classical manuals across madhhabs', section: 'books' },
+    ],
+  },
+  {
+    title: 'Seasons',
+    items: [
+      { href: '/ramadan', label: 'Ramaḍān', desc: 'Suḥūr, Ifṭār, and khatmah plan', section: 'ramadan' },
+      { href: '/umrah', label: 'Ḥajj and ʿUmrah', desc: 'Ṭawāf, Saʿī, and Talbiyah', section: 'umrah' },
+      { href: '/zakat', label: 'Zakāt', desc: 'Gold, silver, and savings estimates', section: 'zakat' },
+    ],
+  },
+  {
+    title: 'Everyday',
+    items: [
+      { href: '/halal', label: 'Halal scanner', desc: 'Barcode lookup and E-numbers', section: 'halal' },
+      { href: '/insights', label: 'Insights', desc: 'Monthly consistency records', section: 'insights' },
+      { href: '/ambient', label: 'Ambient', desc: 'Soundscapes and focus breathing', section: 'ambient' },
     ],
   },
 ];
 
-// Secondary links rendered inside the sidebar accordion (excludes items already in primaryNavItems or docked Settings footer)
-const secondaryGroups = HUB_CATEGORIES.map((cat) => ({
-  title: cat.title,
-  items: cat.items.filter(
-    (item) => item.section !== 'adhkar' && item.section !== 'settings',
-  ),
-})).filter((g) => g.items.length > 0);
+const PINNED_SECTION_SET = new Set(PINNED_TOOLS.map((i) => i.section));
 
-const desktopPrimarySections = new Set(primaryNavItems.map((i) => i.section));
+const phoneTabItems = [
+  { href: '/today', label: 'Today', section: 'today' },
+  { href: '/salah', label: 'Ṣalāh', section: 'salah' },
+  { href: '/adhkar', label: 'Adhkār', section: 'adhkar' },
+  { href: '/quran', label: 'Qur’an', section: 'quran' },
+];
 const phonePrimarySections = new Set(phoneTabItems.map((i) => i.section));
 
 function isSectionMatch(active: AppSection, section: string): boolean {
-  if (section === 'home') return active === 'home' || active === 'today';
+  if (section === 'today' || section === 'home') {
+    return active === 'home' || active === 'today';
+  }
   if (section === 'adhkar') return active === 'adhkar' || active === 'adhkaar';
   if (section === 'ramadan') return active === 'ramadan' || active === 'ramadhan';
   return active === section;
+}
+
+function renderPinnedIcon(iconName: SidebarToolItem['iconName']) {
+  const cls = 'h-[18px] w-[18px] shrink-0';
+  switch (iconName) {
+    case 'today':
+      return <Sunrise className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'salah':
+      return <Clock className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'adhkar':
+      return <ScrollText className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'quran':
+      return <BookOpen className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'tasbeeh':
+      return <Layers className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'qibla':
+      return <Compass className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'qada':
+      return <CalendarCheck2 className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    case 'library':
+      return <Library className={cls} strokeWidth={1.8} aria-hidden="true" />;
+    default:
+      return <BookMarked className={cls} strokeWidth={1.8} aria-hidden="true" />;
+  }
 }
 
 export default function AppShell({
@@ -216,7 +244,13 @@ export default function AppShell({
 }: AppShellProps) {
   useServiceWorker();
   const { user } = useAuth();
-  const userInitial = (user?.user_metadata?.full_name?.[0] || user?.email?.[0] || 'U').toUpperCase();
+  const dayPeriod = useDayPeriod();
+  const userInitial = (
+    user?.user_metadata?.full_name?.[0] ||
+    user?.email?.[0] ||
+    'U'
+  ).toUpperCase();
+
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [showMoreDrawer, setShowMoreDrawer] = useState(false);
@@ -224,17 +258,22 @@ export default function AppShell({
   const [collapsed, setCollapsed] = useState(false);
 
   const normalizedActive =
-    active === 'today'
-      ? 'home'
+    active === 'today' || active === 'home'
+      ? 'today'
       : active === 'adhkaar'
         ? 'adhkar'
         : active === 'ramadhan'
           ? 'ramadan'
           : active;
 
-  const isSecondaryRoute =
-    !desktopPrimarySections.has(normalizedActive) && normalizedActive !== 'settings';
-  const [toolsExpanded, setToolsExpanded] = useState<boolean>(isSecondaryRoute);
+  const isInAllOnlyTool =
+    !PINNED_SECTION_SET.has(normalizedActive) &&
+    normalizedActive !== 'settings' &&
+    normalizedActive !== 'download';
+
+  const [toolsView, setToolsView] = useState<'pinned' | 'all'>(() =>
+    isInAllOnlyTool ? 'all' : 'pinned',
+  );
 
   useEffect(() => {
     scheduleNotifications();
@@ -247,7 +286,6 @@ export default function AppShell({
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  // Load persisted sidebar collapse preference safely after mount to avoid hydration mismatch
   useEffect(() => {
     queueMicrotask(() => {
       try {
@@ -272,7 +310,6 @@ export default function AppShell({
     });
   };
 
-  // Global Cmd+K / Ctrl+K shortcut & Escape close
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
@@ -289,8 +326,10 @@ export default function AppShell({
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  const isDesktopMoreActive = isSecondaryRoute;
   const isPhoneMoreActive = !phonePrimarySections.has(normalizedActive);
+  const periodDataAttr = dayPeriod.period;
+  const periodOffAttr = dayPeriod.sidebarFollowsTime ? undefined : 'off';
+  const isTodayScreen = normalizedActive === 'today';
 
   return (
     <div className="min-h-dvh flex flex-col bg-bg-page text-ink">
@@ -316,191 +355,209 @@ export default function AppShell({
       )}
 
       <div className="flex flex-1 min-w-0">
-        {/* ── Desktop Zellige Sidebar (Expandable 252px ↔ Compact 92px Rail) ── */}
+        {/* ── Desktop Period Sidebar (240px expanded / 76px collapsed) ── */}
         <aside
           aria-label="Primary sidebar navigation"
-          className={`hidden md:flex flex-col shrink-0 h-dvh sticky top-0 z-40 bg-cobalt-deep text-white border-r border-white/10 transition-[width] duration-200 [.desktop-app_&]:pt-8 ${
-            collapsed ? 'w-[var(--rail-width)]' : 'w-[252px]'
+          data-period={periodDataAttr}
+          data-period-sidebar={periodOffAttr}
+          className={`period-sidebar hidden md:flex flex-col shrink-0 h-dvh sticky top-0 z-40 border-r border-black/10 dark:border-white/10 transition-[width,background-color,color] duration-[600ms] ease-out motion-reduce:transition-none [.desktop-app_&]:pt-8 ${
+            collapsed ? 'w-[76px]' : 'w-[240px]'
           }`}
         >
-          {/* Sidebar Brand Header with subtle Zellige deep pattern crest */}
-          <div
-            className={`z-pattern-deep border-b border-white/10 px-3.5 py-3.5 ${
-              collapsed ? 'flex flex-col items-center gap-2.5' : 'flex items-center justify-between gap-2'
-            }`}
-          >
-            <Link
-              href="/"
-              aria-label="Dhikrly home"
-              className={`flex items-center gap-2.5 text-white no-underline min-w-0 ${
-                collapsed ? 'justify-center' : ''
-              }`}
-            >
-              <KhatamStar state="brand" size={collapsed ? 34 : 30} className="shrink-0" />
-              {!collapsed && (
-                <div className="min-w-0">
-                  <span className="block font-display text-[19px] font-bold leading-none tracking-tight text-white">
-                    Dhikrly
+          {collapsed ? (
+            /* ── Collapsed 76px Period Rail (Picture 04) ── */
+            <>
+              <div className="pt-4 pb-3 px-2 flex flex-col items-center gap-1.5">
+                <Link
+                  href="/today"
+                  aria-label="Dhikrly Today"
+                  className="flex flex-col items-center gap-1.5 no-underline"
+                >
+                  <KhatamStar size={32} fill="var(--period-star)" />
+                  <span
+                    className="font-display text-[13px] font-bold leading-tight text-center"
+                    style={{ color: 'var(--period-text)' }}
+                  >
+                    {dayPeriod.heading}
                   </span>
-                  <span className="mt-0.5 block text-[11px] font-medium text-white/65 truncate">
-                    Prayer &amp; remembrance
-                  </span>
-                </div>
-              )}
-            </Link>
+                </Link>
+                <button
+                  type="button"
+                  onClick={toggleCollapsed}
+                  aria-label="Expand sidebar"
+                  title="Expand sidebar"
+                  className="mt-0.5 grid h-7 w-7 place-items-center rounded-[8px] border-0 bg-transparent cursor-pointer opacity-80 hover:opacity-100"
+                  style={{ color: 'var(--period-muted)' }}
+                >
+                  <PanelLeftOpen className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
 
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="grid h-8 w-8 place-items-center rounded-[10px] border border-white/15 bg-white/8 text-white/80 hover:bg-white/16 hover:text-white cursor-pointer shrink-0 transition-colors"
-            >
-              {collapsed ? (
-                <PanelLeftOpen className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {/* Quick Search & Quick Add Strip (Expanded) */}
-          {!collapsed && (
-            <div className="px-3 pt-3 pb-2 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setShowCommandPalette(true)}
-                aria-label="Search Dhikrly"
-                className="flex-1 min-w-0 h-9 flex items-center justify-between gap-2 rounded-[12px] border border-white/15 bg-white/8 px-3 text-[13px] text-white/80 hover:bg-white/14 hover:text-white cursor-pointer transition-colors"
+              <nav
+                aria-label="Pinned tools"
+                className="flex-1 overflow-y-auto px-2 py-2 flex flex-col items-center gap-1"
               >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Search className="h-3.5 w-3.5 shrink-0 text-white/70" strokeWidth={2} aria-hidden="true" />
-                  <span className="truncate">Search</span>
-                </span>
-                <kbd className="rounded-[5px] bg-white/12 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white/80 shrink-0">
-                  ⌘K
-                </kbd>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowQuickAdd(true)}
-                aria-label="Quick add reminder"
-                title="Quick add reminder"
-                className="h-9 px-3 inline-flex items-center justify-center gap-1 rounded-[12px] bg-saffron text-on-saffron text-[12px] font-bold hover:brightness-105 cursor-pointer shrink-0"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
-                <span>Add</span>
-              </button>
-            </div>
-          )}
-
-          {/* Scrollable Navigation Sections */}
-          <nav
-            aria-label="Main navigation"
-            className={`flex-1 overflow-y-auto px-2.5 py-3 ${
-              collapsed ? 'flex flex-col items-center gap-2' : 'space-y-4'
-            }`}
-          >
-            {/* Primary Worship Section */}
-            <div className={collapsed ? 'flex flex-col items-center gap-1.5 w-full' : 'space-y-1'}>
-              {!collapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">
-                  Daily worship
-                </div>
-              )}
-
-              {primaryNavItems.map((item) => {
-                const isCurrent = isSectionMatch(active, item.section);
-                if (collapsed) {
+                {PINNED_TOOLS.map((item) => {
+                  const isCurrent = isSectionMatch(active, item.section);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
+                      aria-label={item.label}
                       aria-current={isCurrent ? 'page' : undefined}
                       title={item.label}
-                      className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium no-underline transition-colors ${
-                        isCurrent
-                          ? 'bg-cobalt text-on-cobalt font-semibold'
-                          : 'text-white/70 hover:bg-white/10 hover:text-white'
+                      className={`grid h-10 w-10 place-items-center rounded-[12px] no-underline transition-opacity ${
+                        isCurrent ? 'font-semibold opacity-100' : 'opacity-80 hover:opacity-100'
                       }`}
+                      style={{
+                        color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
+                        boxShadow: isCurrent ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
+                      }}
                     >
-                      <KhatamStar state={isCurrent ? 'qibla' : 'nav-outlined'} size={22} />
-                      <span>{item.label}</span>
+                      {renderPinnedIcon(item.iconName)}
                     </Link>
                   );
-                }
+                })}
 
-                return (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollapsed(false);
+                    try {
+                      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, '0');
+                    } catch {
+                      // ignore
+                    }
+                    setToolsView('all');
+                  }}
+                  aria-label="All 19 tools"
+                  title="All 19 tools"
+                  className="mt-1 grid h-10 w-10 place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
+                  style={{ color: 'var(--period-text)' }}
+                >
+                  <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </nav>
+
+              <div className="pt-2 flex flex-col items-center gap-2">
+                <Link
+                  href="/settings"
+                  aria-label="Settings"
+                  aria-current={active === 'settings' ? 'page' : undefined}
+                  title="Settings"
+                  className="grid h-10 w-10 place-items-center rounded-[12px] no-underline opacity-85 hover:opacity-100"
+                  style={{
+                    color: active === 'settings' ? 'var(--period-text)' : 'var(--period-muted)',
+                    boxShadow: active === 'settings' ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
+                  }}
+                >
+                  <Settings className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                </Link>
+
+                <Link
+                  href="/salah"
+                  data-next-period={dayPeriod.nextPeriod}
+                  aria-label={`${dayPeriod.bandText}, opens Ṣalāh times`}
+                  className="period-band w-full py-2.5 px-1 flex flex-col items-center justify-center text-center leading-tight no-underline hover:brightness-95"
+                >
+                  <span className="text-[11px] font-bold truncate max-w-full">
+                    {dayPeriod.nextLabel}
+                  </span>
+                  <span suppressHydrationWarning className="mt-0.5 text-[11px] font-semibold tabular-nums">
+                    {dayPeriod.nextTimeFormatted}
+                  </span>
+                </Link>
+              </div>
+            </>
+          ) : (
+            /* ── Expanded 240px Period Sidebar (Pictures 01, 02, 03) ── */
+            <>
+              <div className="px-6 pt-6 pb-4">
+                <div className="flex items-center justify-between gap-2">
                   <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[14px] no-underline transition-colors ${
-                      isCurrent
-                        ? 'bg-cobalt text-on-cobalt font-semibold'
-                        : 'text-white/80 font-medium hover:bg-white/10 hover:text-white'
-                    }`}
+                    href="/today"
+                    className="font-display text-[20px] font-bold leading-none no-underline"
+                    style={{ color: 'var(--period-text)' }}
                   >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <KhatamStar
-                        state={isCurrent ? 'qibla' : 'nav-outlined'}
-                        size={18}
-                        className="shrink-0"
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    {isCurrent && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-saffron shrink-0" aria-hidden="true" />
-                    )}
+                    Dhikrly
                   </Link>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={toggleCollapsed}
+                    aria-label="Collapse sidebar"
+                    title="Collapse sidebar"
+                    className="grid h-7 w-7 place-items-center rounded-[8px] border-0 bg-transparent cursor-pointer opacity-75 hover:opacity-100"
+                    style={{ color: 'var(--period-muted)' }}
+                  >
+                    <PanelLeftClose className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                </div>
 
-              {/* Compact Rail "More" button opening Left Slide-Over Drawer */}
-              {collapsed && (
-                <button
-                  type="button"
-                  onClick={() => setShowMoreDrawer(true)}
-                  aria-expanded={showMoreDrawer}
-                  aria-current={isDesktopMoreActive ? 'page' : undefined}
-                  aria-label="More Dhikrly tools"
-                  title="More tools"
-                  className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 border-0 text-[11px] font-medium cursor-pointer transition-colors ${
-                    isDesktopMoreActive
-                      ? 'bg-cobalt text-on-cobalt font-semibold'
-                      : 'bg-transparent text-white/70 hover:bg-white/10 hover:text-white'
+                <div
+                  className={`mt-5 font-display font-bold leading-none tracking-tight ${
+                    toolsView === 'all' ? 'text-[30px]' : 'text-[44px]'
                   }`}
+                  style={{ color: 'var(--period-text)' }}
                 >
-                  <KhatamStar state={isDesktopMoreActive ? 'qibla' : 'nav-outlined'} size={22} />
-                  <span>More</span>
-                </button>
-              )}
-            </div>
+                  {dayPeriod.heading}
+                </div>
 
-            {/* Expanded Inline Secondary Tools Groups */}
-            {!collapsed && (
-              <div className="pt-2 border-t border-white/10 space-y-2">
-                <button
-                  type="button"
-                  onClick={() => setToolsExpanded((v) => !v)}
-                  aria-expanded={toolsExpanded}
-                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 hover:text-white hover:bg-white/8 border-0 bg-transparent cursor-pointer"
+                <p
+                  suppressHydrationWarning
+                  className="mt-2 text-[14px] leading-snug m-0"
+                  style={{ color: 'var(--period-muted)' }}
                 >
-                  <span>All tools &amp; seasons</span>
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                      toolsExpanded ? 'rotate-180' : ''
-                    }`}
-                    aria-hidden="true"
-                  />
-                </button>
+                  {dayPeriod.untilText}
+                </p>
+              </div>
 
-                {toolsExpanded ? (
-                  <div className="space-y-3">
-                    {secondaryGroups.map((group) => (
+              <nav
+                aria-label="Main navigation"
+                className="flex-1 overflow-y-auto px-6 py-2"
+              >
+                {toolsView === 'pinned' ? (
+                  <div className="space-y-1.5">
+                    {PINNED_TOOLS.map((item) => {
+                      const isCurrent = isSectionMatch(active, item.section);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={isCurrent ? 'page' : undefined}
+                          className={`relative flex items-center pl-[18px] py-[5px] text-[15px] leading-snug no-underline transition-opacity ${
+                            isCurrent ? 'font-semibold' : 'font-normal hover:opacity-100 opacity-95'
+                          }`}
+                          style={{
+                            color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
+                          }}
+                        >
+                          {isCurrent && (
+                            <span className="absolute left-0 flex items-center">
+                              <KhatamStar size={9} fill="var(--period-star)" />
+                            </span>
+                          )}
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+
+                    <button
+                      type="button"
+                      onClick={() => setToolsView('all')}
+                      className="mt-2.5 flex items-center pl-[18px] py-[5px] text-[15px] font-semibold bg-transparent border-0 cursor-pointer text-left hover:opacity-85"
+                      style={{ color: 'var(--period-text)' }}
+                    >
+                      All 19 tools
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3 pb-3">
+                    {ALL_19_TOOL_GROUPS.map((group) => (
                       <div key={group.title} className="space-y-0.5">
-                        <div className="px-3 pt-1 pb-0.5 text-[10px] font-medium text-white/40">
+                        <div
+                          className="pl-[18px] text-[11px] font-medium opacity-80 pb-0.5"
+                          style={{ color: 'var(--period-muted)' }}
+                        >
                           {group.title}
                         </div>
                         {group.items.map((item) => {
@@ -510,131 +567,73 @@ export default function AppShell({
                               key={item.href}
                               href={item.href}
                               aria-current={isCurrent ? 'page' : undefined}
-                              className={`flex items-center gap-2.5 rounded-[11px] px-3 py-1.5 text-[13px] no-underline transition-colors ${
-                                isCurrent
-                                  ? 'bg-cobalt text-on-cobalt font-semibold'
-                                  : 'text-white/75 font-medium hover:bg-white/10 hover:text-white'
+                              className={`relative flex items-center pl-[18px] py-[3px] text-[14px] leading-snug no-underline transition-opacity ${
+                                isCurrent ? 'font-semibold' : 'font-normal hover:opacity-100 opacity-95'
                               }`}
+                              style={{
+                                color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
+                              }}
                             >
-                              <KhatamStar
-                                state={isCurrent ? 'qibla' : 'nav-outlined'}
-                                size={14}
-                                className="shrink-0"
-                              />
-                              <span className="truncate">{item.label}</span>
+                              {isCurrent && (
+                                <span className="absolute left-0 flex items-center">
+                                  <KhatamStar size={9} fill="var(--period-star)" />
+                                </span>
+                              )}
+                              <span>{item.label}</span>
                             </Link>
                           );
                         })}
                       </div>
                     ))}
-                  </div>
-                ) : (
-                  <div className="px-1">
+
                     <button
                       type="button"
-                      onClick={() => setShowMoreDrawer(true)}
-                      className="w-full flex items-center justify-between gap-2 rounded-[12px] border border-white/12 bg-white/6 px-3 py-2 text-[12px] font-medium text-white/80 hover:bg-white/12 hover:text-white cursor-pointer transition-colors"
+                      onClick={() => setToolsView('pinned')}
+                      className="pt-1 flex items-center pl-[18px] py-[5px] text-[14px] font-semibold bg-transparent border-0 cursor-pointer text-left hover:opacity-85"
+                      style={{ color: 'var(--period-text)' }}
                     >
-                      <span className="flex items-center gap-2.5">
-                        <KhatamStar state="later" size={14} className="shrink-0" />
-                        <span>Browse all 16 tools</span>
-                      </span>
+                      Show my 8 only
                     </button>
                   </div>
                 )}
-              </div>
-            )}
-          </nav>
+              </nav>
 
-          {/* Docked Sidebar Footer: Theme + Settings + Pro */}
-          <div className="border-t border-white/10 p-2.5 space-y-1.5 bg-cobalt-deep">
-            {collapsed ? (
-              <>
-                <button
-                  type="button"
-                  onClick={onToggleDark}
-                  aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
-                  title={dark ? 'Glaze theme' : 'Night theme'}
-                  className="mx-auto grid h-10 w-[74px] place-items-center rounded-[12px] border border-white/12 bg-white/6 text-white/80 hover:bg-white/14 hover:text-white cursor-pointer"
-                >
-                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                </button>
-                <Link
-                  href="/settings"
-                  aria-label="Settings & Sync"
-                  title="Settings & Sync"
-                  aria-current={active === 'settings' ? 'page' : undefined}
-                  className={`mx-auto grid h-10 w-[74px] place-items-center rounded-[12px] no-underline transition-colors ${
-                    active === 'settings'
-                      ? 'bg-cobalt text-on-cobalt'
-                      : 'text-white/75 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <Settings className="h-4 w-4" />
-                </Link>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={onToggleDark}
-                  aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
-                  className="w-full flex items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white border-0 bg-transparent cursor-pointer transition-colors"
-                >
-                  <span className="flex items-center gap-2.5">
-                    {dark ? (
-                      <Sun className="h-4 w-4 text-saffron shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Moon className="h-4 w-4 text-saffron shrink-0" aria-hidden="true" />
-                    )}
-                    <span>{dark ? 'Glaze theme' : 'Night theme'}</span>
-                  </span>
-                  <span className="rounded-pill bg-white/12 px-2 py-0.5 text-[10px] font-semibold text-white/85">
-                    {dark ? 'Dark' : 'Light'}
-                  </span>
-                </button>
-
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAuthModal(true)}
-                    className="w-full rounded-[12px] border border-white/15 bg-white/8 px-3 py-2.5 text-left hover:bg-white/14 transition-colors cursor-pointer"
+              <div className="pt-2">
+                <div className="px-6 pb-3.5">
+                  <Link
+                    href="/settings"
+                    aria-current={active === 'settings' ? 'page' : undefined}
+                    className={`relative flex items-center pl-[18px] py-[4px] text-[14px] no-underline transition-opacity ${
+                      active === 'settings' ? 'font-semibold' : 'font-normal hover:opacity-100'
+                    }`}
+                    style={{
+                      color: active === 'settings' ? 'var(--period-text)' : 'var(--period-muted)',
+                    }}
                   >
-                    <span className="block text-[12px] font-bold text-saffron leading-snug">
-                      Save your progress
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-white/75 leading-snug">
-                      Sign in to sync across devices
-                    </span>
-                  </button>
-                )}
-
-                <Link
-                  href="/settings"
-                  aria-current={active === 'settings' ? 'page' : undefined}
-                  className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[13px] no-underline transition-colors ${
-                    active === 'settings'
-                      ? 'bg-cobalt text-on-cobalt font-semibold'
-                      : 'text-white/85 font-medium hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    {user ? (
-                      <span className="grid h-6 w-6 place-items-center rounded-pill bg-saffron font-display text-[12px] font-bold text-on-saffron shrink-0">
-                        {userInitial}
-                      </span>
-                    ) : (
-                      <span className="grid h-6 w-6 place-items-center rounded-pill bg-white/12 text-white shrink-0">
-                        <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                    {active === 'settings' && (
+                      <span className="absolute left-0 flex items-center">
+                        <KhatamStar size={9} fill="var(--period-star)" />
                       </span>
                     )}
-                    <span className="truncate">{user ? 'Account & Settings' : 'Settings & Sync'}</span>
+                    <span>Settings</span>
+                  </Link>
+                </div>
+
+                {/* Full-width Next Period Band (button link to Ṣalāh times) */}
+                <Link
+                  href="/salah"
+                  data-next-period={dayPeriod.nextPeriod}
+                  aria-label={`${dayPeriod.bandText}, opens Ṣalāh times`}
+                  className="period-band w-full h-[46px] px-6 flex items-center gap-2.5 text-[14px] font-semibold no-underline hover:brightness-95"
+                >
+                  <KhatamStar size={14} fill="var(--next-star)" />
+                  <span suppressHydrationWarning className="truncate">
+                    {dayPeriod.bandText}
                   </span>
-                  <Settings className="h-3.5 w-3.5 text-white/60 shrink-0" aria-hidden="true" />
                 </Link>
-              </>
-            )}
-          </div>
+              </div>
+            </>
+          )}
         </aside>
 
         {/* ── Main Content Column ── */}
@@ -642,35 +641,31 @@ export default function AppShell({
           {/* Desktop Top Utility Bar */}
           <header className="desktop-drag-header hidden md:block w-full">
             <div className="z-content-wrap flex items-center justify-end gap-2.5 pt-[var(--space-4)] pb-1">
-              {collapsed && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setShowCommandPalette(true)}
-                    className="flex h-10 min-w-[200px] items-center justify-between gap-3 rounded-[12px] border border-line bg-bg-tile px-3.5 text-[13px] text-ink-subtle hover:border-line-strong cursor-pointer"
-                    aria-label="Search Dhikrly"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <Search className="h-4 w-4 text-ink-subtle shrink-0" strokeWidth={2} aria-hidden="true" />
-                      <span>Search Dhikrly</span>
-                    </span>
-                    <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
-                      ⌘K
-                    </kbd>
-                  </button>
+              <button
+                type="button"
+                onClick={() => setShowCommandPalette(true)}
+                className="flex h-9 min-w-[200px] items-center justify-between gap-3 rounded-[12px] border border-line bg-bg-tile px-3.5 text-[13px] text-ink-subtle hover:border-line-strong cursor-pointer"
+                aria-label="Search Dhikrly"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Search className="h-4 w-4 text-ink-subtle shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span>Search Dhikrly</span>
+                </span>
+                <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
+                  ⌘K
+                </kbd>
+              </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setShowQuickAdd(true)}
-                    aria-label="Quick add reminder"
-                    title="Quick add"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-line bg-bg-tile px-3.5 text-[13px] font-medium text-ink hover:border-cobalt cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
-                    <span>Add</span>
-                  </button>
-                </>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowQuickAdd(true)}
+                aria-label="Quick add reminder"
+                title="Quick add"
+                className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink hover:border-cobalt cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Add</span>
+              </button>
 
               <Link
                 href="/download"
@@ -725,15 +720,22 @@ export default function AppShell({
             </div>
           </header>
 
-          {/* Phone Top Header (< 768px) */}
-          <div className="sticky top-0 z-30 border-b border-line bg-bg-page pt-[env(safe-area-inset-top)] md:hidden">
-            <div className="z-content-wrap flex min-h-[60px] items-center justify-between">
+          {/* Phone Period Top Header (< 768px) */}
+          <div
+            data-period={periodDataAttr}
+            data-period-sidebar={periodOffAttr}
+            className={`period-sidebar sticky top-0 z-30 pt-[env(safe-area-inset-top)] md:hidden ${
+              isTodayScreen ? 'border-b-0' : 'border-b border-black/10 dark:border-white/10'
+            }`}
+          >
+            <div className="z-content-wrap flex min-h-[56px] items-center justify-between">
               <Link
-                href="/"
-                className="inline-flex items-center gap-2.5 font-display text-[22px] font-semibold text-ink no-underline"
-                aria-label="Dhikrly home"
+                href="/today"
+                className="inline-flex items-center gap-2 font-display text-[20px] font-bold no-underline"
+                style={{ color: 'var(--period-text)' }}
+                aria-label="Dhikrly Today"
               >
-                <KhatamStar state="brand" size={24} />
+                <KhatamStar size={20} fill="var(--period-star)" />
                 <span>Dhikrly</span>
               </Link>
 
@@ -742,7 +744,8 @@ export default function AppShell({
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}
-                    className="inline-flex h-8 items-center rounded-pill border border-cobalt/35 bg-cobalt-soft px-2.5 text-[11px] font-semibold text-cobalt hover:bg-cobalt hover:text-on-cobalt cursor-pointer mr-0.5"
+                    className="inline-flex h-8 items-center rounded-pill px-2.5 text-[11px] font-semibold cursor-pointer mr-0.5 border border-current/25 bg-transparent"
+                    style={{ color: 'var(--period-text)' }}
                   >
                     Sign in
                   </button>
@@ -753,7 +756,8 @@ export default function AppShell({
                   onClick={() => setShowQuickAdd(true)}
                   aria-label="Quick add reminder"
                   title="Quick add"
-                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] text-ink-muted hover:text-ink border-0 bg-transparent cursor-pointer"
+                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
+                  style={{ color: 'var(--period-text)' }}
                 >
                   <Plus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -763,7 +767,8 @@ export default function AppShell({
                   onClick={() => setShowCommandPalette(true)}
                   aria-label="Open search command palette"
                   title="Search"
-                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] text-ink-muted hover:text-ink border-0 bg-transparent cursor-pointer"
+                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
+                  style={{ color: 'var(--period-text)' }}
                 >
                   <Search className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -773,7 +778,8 @@ export default function AppShell({
                   onClick={onToggleDark}
                   aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
                   title={dark ? 'Glaze theme' : 'Night theme'}
-                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] text-ink-muted hover:text-ink border-0 bg-transparent cursor-pointer"
+                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
+                  style={{ color: 'var(--period-text)' }}
                 >
                   {dark ? (
                     <Sun className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
@@ -786,9 +792,10 @@ export default function AppShell({
                   href="/settings"
                   aria-label="Settings and Profile"
                   title="Settings"
-                  className={`grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] no-underline ${
-                    active === 'settings' ? 'text-cobalt' : 'text-ink-muted hover:text-ink'
-                  }`}
+                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] no-underline opacity-85 hover:opacity-100"
+                  style={{
+                    color: active === 'settings' ? 'var(--period-star)' : 'var(--period-text)',
+                  }}
                 >
                   <Settings className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
                 </Link>
@@ -802,7 +809,7 @@ export default function AppShell({
         </div>
       </div>
 
-      {/* ── Phone Bottom TabBar (Zellige cobalt-deep) ── */}
+      {/* ── Phone Bottom TabBar (Unchanged Zellige cobalt-deep) ── */}
       <div className="fixed bottom-0 inset-x-0 z-40 md:hidden">
         <nav
           className="z-tabbar pb-[env(safe-area-inset-bottom)] h-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))]"
@@ -838,7 +845,7 @@ export default function AppShell({
         </nav>
       </div>
 
-      {/* ── Tool Drawer (Desktop Left Slide-Out anchored beside rail / Phone Bottom Sheet) ── */}
+      {/* ── Tool Drawer (Phone More Bottom Sheet / Mobile All 19 Tools) ── */}
       {showMoreDrawer && (
         <div
           className="fixed inset-0 z-50 flex flex-col justify-end md:flex-row md:justify-start bg-[var(--cobalt-deep)]/45"
@@ -849,7 +856,7 @@ export default function AppShell({
         >
           <div
             className={`relative z-10 w-full max-h-[85dvh] md:max-h-dvh md:h-dvh md:w-[440px] overflow-y-auto rounded-t-[28px] md:rounded-none md:rounded-r-[22px] border-t md:border-t-0 md:border-r border-line bg-bg-page p-5 sm:p-6 text-ink ${
-              collapsed ? 'md:ml-[var(--rail-width)]' : 'md:ml-[252px]'
+              collapsed ? 'md:ml-[76px]' : 'md:ml-[240px]'
             }`}
             style={{ boxShadow: 'var(--shadow-dialog)' }}
             onClick={(e) => e.stopPropagation()}
@@ -867,7 +874,7 @@ export default function AppShell({
                     id="launcher-heading"
                     className="font-display text-[20px] leading-[1.2] font-bold text-ink m-0 truncate"
                   >
-                    All Dhikrly tools
+                    All 19 tools
                   </h2>
                   <p className="text-[12px] text-ink-subtle m-0">
                     Open any companion or add a reminder
@@ -911,13 +918,13 @@ export default function AppShell({
             </div>
 
             <div className="space-y-4">
-              {HUB_CATEGORIES.map((cat) => (
+              {ALL_19_TOOL_GROUPS.map((cat) => (
                 <section
                   key={cat.title}
                   className="z-tile !p-4"
                   aria-label={cat.title}
                 >
-                  <h3 className="z-label uppercase tracking-wider text-ink-subtle pb-2 mb-1 border-b border-line">
+                  <h3 className="text-[12px] font-semibold text-ink-subtle pb-2 mb-1 border-b border-line">
                     {cat.title}
                   </h3>
                   <div>
@@ -972,7 +979,7 @@ export default function AppShell({
                 onClick={() => setShowMoreDrawer(false)}
                 className="z-pill z-pill-primary h-9 px-4 text-[12px]"
               >
-                Settings &amp; Profile
+                Settings
               </Link>
             </div>
           </div>

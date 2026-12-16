@@ -4,13 +4,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AlarmClock, ArrowRight, ChevronDown, Download } from 'lucide-react';
 import { playCheck } from '@/lib/sounds';
-import type { DayLog, PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
-import { PRAYER_LABELS } from '@/types/salah';
+import type { DayLog, PrayerName, PrayerTimesResult } from '@/types/salah';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import { checkMakroohStatus } from '@/lib/makroohTimes';
 import { getDayLog, getSalahSettings, isPrayed, saveDayLog } from '@/lib/salahStorage';
 import { getHijriDate, getTodayKey } from '@/lib/dates';
-import { getEffectiveLocation } from '@/lib/dailySanctuary';
+import { useDayPeriod } from '@/hooks/useDayPeriod';
 import { PrayerTileRow } from '@/components/zellige/PrayerTileRow';
 import { TasbihStarCard } from '@/components/zellige/TasbihStarCard';
 import { AfterPrayerPanel } from '@/components/zellige/AfterPrayerPanel';
@@ -79,12 +78,9 @@ const FREQUENT_ADHKAR: DhikrOption[] = [
 ];
 
 export default function Hero() {
+  const dayPeriod = useDayPeriod();
+  const { location, todayTimes: periodTodayTimes } = dayPeriod;
   const [now, setNow] = useState<Date>(() => new Date());
-  const [location] = useState<SalahLocation>(() =>
-    typeof window !== 'undefined'
-      ? getEffectiveLocation()
-      : { lat: 21.4225, lng: 39.8262, city: 'Makkah', country: 'Saudi Arabia', timezone: 'Asia/Riyadh' },
-  );
   const [times, setTimes] = useState<PrayerTimesResult | null>(null);
   const [dayLog, setDayLog] = useState<DayLog>(() =>
     typeof window !== 'undefined'
@@ -103,13 +99,19 @@ export default function Hero() {
   const [maxCount, setMaxCount] = useState<number>(33);
 
   useEffect(() => {
+    if (periodTodayTimes) {
+      queueMicrotask(() => setTimes(periodTodayTimes));
+      return;
+    }
     const settings = getSalahSettings();
     const today = new Date();
 
     calculatePrayerTimes(location, today, settings.calcMethod, settings.asrMethod)
       .then((res) => setTimes(res))
       .catch(() => {});
+  }, [location, periodTodayTimes]);
 
+  useEffect(() => {
     const refreshLog = () => {
       setDayLog(getDayLog(getTodayKey()));
     };
@@ -123,15 +125,14 @@ export default function Hero() {
       clearInterval(ticker);
       window.removeEventListener('dhikrly:salah-logs-updated', refreshLog);
     };
-  }, [location]);
+  }, []);
 
-  const { current, next, nextTime, minutesUntilNext } = times
+  const { current, next, nextTime } = times
     ? getCurrentAndNextPrayer(times, now)
     : {
         current: null,
         next: 'fajr' as PrayerName,
         nextTime: new Date(now.getTime() + 1_800_000),
-        minutesUntilNext: 30,
       };
 
   const makrooh = times
@@ -194,34 +195,128 @@ export default function Hero() {
 
   const handleReset = () => setCount(0);
 
+  const phoneClockStr = formatTime(now, location.timezone);
+  const fullDateLabel = now.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: location.timezone,
+  });
+
+  const phonePrayerOrder: { key: PrayerName; shortLabel: string }[] = [
+    { key: 'fajr', shortLabel: 'Fajr' },
+    { key: 'dhuhr', shortLabel: dayPeriod.isFriday ? 'Jumuʿah' : 'Dhuhr' },
+    { key: 'asr', shortLabel: 'Asr' },
+    { key: 'maghrib', shortLabel: 'Magh.' },
+    { key: 'isha', shortLabel: 'Isha' },
+  ];
+
   return (
     <section className="bg-bg-page border-b border-line pb-[var(--space-10)]">
-      {/* Phone Today Pattern Header (< md) */}
-      <div className="md:hidden z-pattern-soft rounded-b-[28px] px-4 sm:px-10 py-[var(--space-6)] text-white">
-        <div className="text-[13px] font-medium text-white/80">Next prayer</div>
-        <div suppressHydrationWarning className="font-display text-[38px] leading-[1.08] font-semibold mt-1">
-          {PRAYER_LABELS[next].en} at {nextTimeStr}
+      {/* Phone Today Period Header (< md) matching Picture 04 */}
+      <div
+        data-testid="phone-today-period-header"
+        className="md:hidden period-sidebar"
+        data-period={dayPeriod.period}
+        data-period-sidebar={dayPeriod.sidebarFollowsTime ? undefined : 'off'}
+      >
+        <div className="px-4 pt-3 pb-5">
+          <div
+            suppressHydrationWarning
+            className="text-[13px] font-medium"
+            style={{ color: 'var(--period-muted)' }}
+          >
+            {phoneClockStr}, {location.city}
+          </div>
+
+          <h1
+            className="font-display text-[52px] leading-[1.02] font-bold tracking-tight mt-1 m-0"
+            style={{ color: 'var(--period-text)' }}
+          >
+            {dayPeriod.heading}
+          </h1>
+
+          <p
+            suppressHydrationWarning
+            className="mt-1.5 text-[15px] leading-snug m-0"
+            style={{ color: 'var(--period-muted)' }}
+          >
+            {dayPeriod.untilText}
+          </p>
+
+          {/* Five Prayer Stars Row */}
+          <div className="mt-5 grid grid-cols-5 gap-2" role="group" aria-label="Today's five prayers">
+            {phonePrayerOrder.map(({ key, shortLabel }, idx) => {
+              const logged = isPrayed(dayLog.prayers[key]);
+              const isExplicitMissed = dayLog.prayers[key] === 'missed';
+              const nextIdx = phonePrayerOrder.findIndex((p) => p.key === next);
+              const isCurrentOrNext =
+                key === current || key === next || (key === 'dhuhr' && dayPeriod.period === 'dhuhr');
+              const isPastUnlogged =
+                times && (now.getTime() > times[key].getTime()) && !logged && key !== current && (nextIdx === -1 || idx < nextIdx);
+              const showFilled = logged || (!isExplicitMissed && !isPastUnlogged && isCurrentOrNext && key === dayPeriod.period);
+              const isMissed = isExplicitMissed || isPastUnlogged;
+
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleTogglePrayer(key)}
+                  aria-pressed={logged}
+                  aria-label={`${shortLabel}${logged ? ', prayed' : isMissed ? ', missed' : ''}`}
+                  className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-1 cursor-pointer"
+                >
+                  <KhatamStar
+                    size={22}
+                    fill={showFilled ? 'var(--period-star)' : 'none'}
+                    stroke={
+                      showFilled
+                        ? 'none'
+                        : isMissed
+                          ? (dayPeriod.period === 'asr' ? '#9C1C33' : '#FFCCD4')
+                          : 'var(--period-muted)'
+                    }
+                    strokeWidth={showFilled ? 0 : 1.75}
+                  />
+                  <span
+                    className="text-[11px] font-medium truncate max-w-full"
+                    style={{
+                      color: showFilled ? 'var(--period-text)' : 'var(--period-muted)',
+                    }}
+                  >
+                    {shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <div suppressHydrationWarning className="text-[14px] text-white/85 mt-1">
-          in {minutesUntilNext} min · {location.city}
-        </div>
+
+        {/* Next-period Band directly underneath the Phone Today header */}
+        <Link
+          href="/salah"
+          data-next-period={dayPeriod.nextPeriod}
+          aria-label={`${dayPeriod.bandText}, opens Ṣalāh times`}
+          className="period-band w-full px-4 py-3 flex items-center gap-2.5 text-[14px] font-semibold no-underline"
+        >
+          <KhatamStar size={14} fill="var(--next-star)" />
+          <span suppressHydrationWarning>{dayPeriod.bandText}</span>
+        </Link>
       </div>
 
       <div className="z-content-wrap pt-[var(--space-6)] md:pt-[var(--space-8)] space-y-5 md:space-y-6">
         {/* Desktop Cover Header + CTAs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2 max-w-2xl">
-            <div suppressHydrationWarning className="flex items-center gap-2 text-[14px] text-ink-subtle">
-              <KhatamStar state="next" size={16} />
-              <span>{getHijriDate()}</span>
-              <span>·</span>
-              <span>{location.city}, {location.country}</span>
-            </div>
-            <h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] leading-[1.05] font-semibold tracking-tight text-ink m-0">
-              Every prayer in its place.
+          <div className="space-y-1.5 max-w-2xl">
+            <h1 className="hidden md:block font-display text-[38px] lg:text-[44px] leading-[1.05] font-bold tracking-tight text-ink m-0">
+              Today
             </h1>
-            <p className="body-lg text-ink-muted m-0">
-              Prayer times, adhkār, the Qur’an, and tasbīḥ that keep your day in order — offline-first and free of noise.
+            <div suppressHydrationWarning className="text-[14px] text-ink-subtle">
+              {fullDateLabel}, {getHijriDate()} in {location.city}
+            </div>
+            <p className="body-lg text-ink-muted m-0 md:sr-only">
+              Prayer times, adhkār, the Qur’an, and tasbīḥ in order for your day.
             </p>
           </div>
 

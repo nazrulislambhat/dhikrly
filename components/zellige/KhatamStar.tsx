@@ -97,7 +97,7 @@ export function KhatamStar({
           strokeLinejoin="round"
         />
       </svg>
-      <span>{children}</span>
+      {children != null && <span>{children}</span>}
     </span>
   );
 }

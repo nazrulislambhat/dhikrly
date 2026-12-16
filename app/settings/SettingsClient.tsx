@@ -28,6 +28,10 @@ import {
   saveSalahSettings,
 } from '@/lib/salahStorage';
 import {
+  getSidebarFollowsTime,
+  setSidebarFollowsTime as persistSidebarFollowsTime,
+} from '@/lib/dayPeriod';
+import {
   load,
   NOTIFICATION_KEY,
   save,
@@ -225,6 +229,9 @@ export default function SettingsClient({
   const [sound, setSound] = useState<boolean>(
     () =>
       load<{ sound?: boolean }>(SETTINGS_KEY, { sound: true }).sound ?? true,
+  );
+  const [sidebarFollowsTime, setSidebarFollowsTime] = useState<boolean>(() =>
+    getSidebarFollowsTime(),
   );
   const [salahSettings, setSalahSettings] = useState<SalahSettings>(() =>
     getSalahSettings(),
@@ -1293,6 +1300,29 @@ export default function SettingsClient({
                             !(effectiveProfile.hapticEnabled ?? true),
                           )
                         }
+                        className="z-tog cursor-pointer"
+                      />
+                    </div>
+
+                    <div className="z-row py-3">
+                      <div>
+                        <div className="text-[14px] text-ink">
+                          Sidebar follows the time
+                        </div>
+                        <div className="text-[11px] text-ink-3">
+                          Desktop sidebar and phone header match the part of the day
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label="Sidebar follows the time"
+                        aria-checked={mounted ? sidebarFollowsTime : true}
+                        onClick={() => {
+                          const next = !sidebarFollowsTime;
+                          setSidebarFollowsTime(next);
+                          persistSidebarFollowsTime(next);
+                        }}
                         className="z-tog cursor-pointer"
                       />
                     </div>

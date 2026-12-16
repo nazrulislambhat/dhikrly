@@ -19,3 +19,10 @@ Rules that are easy to get wrong:
 - Qur'an, adhkār and duʿāʾ use Amiri (`font-quran`), never Reem Kufi. Arabic always comes with its meaning and a source.
 - Support both themes via `data-theme="glaze"` and `data-theme="night"`.
 - Figures in the mockups (times, counts, prices) are examples; use real data.
+
+Also read before any UI or copy work:
+
+- `.agents/rules/design-rules.md`: the 30 design and copy rules for Dhikrly (no arrows on every button, no interpuncts, no sparkles, no made-up numbers, sacred text only from named sources, and more).
+- `.agents/rules/sidebar-keeps-the-time.md`: the app sidebar, which changes colour with the part of the day. Pictures in `docs/design/sidebar-keeps-the-time/`, colours in `design-system/period-tokens.css`.
+
+Commits and PR descriptions must not include "Co-Authored-By: Claude", Claude-Session lines or "Generated with Claude Code".

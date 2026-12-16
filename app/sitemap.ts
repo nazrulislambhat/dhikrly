@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const publicRoutes: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency'] }[] = [
     { path: '', priority: 1.0, changeFrequency: 'daily' },
+    { path: '/today', priority: 0.9, changeFrequency: 'daily' },
     { path: '/salah', priority: 0.9, changeFrequency: 'daily' },
     { path: '/quran', priority: 0.9, changeFrequency: 'daily' },
     { path: '/adhkar', priority: 0.9, changeFrequency: 'weekly' },

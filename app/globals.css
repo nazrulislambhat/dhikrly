@@ -2,6 +2,7 @@
 @import './zellige/tokens.css';
 @import './zellige/tailwind-theme.css';
 @import './zellige/bundle.css';
+@import './zellige/period-tokens.css';
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="night"], [data-theme="night"] *));
 
@@ -1207,5 +1208,30 @@ html.dark .hover-lift:hover,
   .z-reveal-d4 { transition-delay: 240ms; }
   .z-reveal-d5 { transition-delay: 300ms; }
   .z-reveal-d6 { transition-delay: 360ms; }
+}
+
+/* Period sidebar & next-period band transitions + high-contrast focus outlines */
+.period-band {
+  background: var(--next-bg);
+  color: var(--next-text);
+  transition: background-color 600ms ease, color 600ms ease;
+}
+
+.period-sidebar a:focus-visible,
+.period-sidebar button:focus-visible,
+.period-band:focus-visible {
+  outline: 2px solid var(--period-star, #F2B634);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.period-band:focus-visible {
+  outline-color: var(--next-star, #F2B634);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .period-band {
+    transition: none;
+  }
 }
 

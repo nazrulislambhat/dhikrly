@@ -79,8 +79,8 @@ export function updateMediaMetadata(info: MediaTrackInfo): void {
 
   try {
     const defaultArtwork = [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/app-icons/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/app-icons/pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
     ];
 
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -98,7 +98,11 @@ export function updateMediaMetadata(info: MediaTrackInfo): void {
  * Updates the playback state for the OS media center ('playing' | 'paused' | 'none').
  */
 export function setMediaPlaybackState(state: 'playing' | 'paused' | 'none'): void {
-  if (typeof window === 'undefined' || !('mediaSession' in navigator)) return;
+  if (typeof window === 'undefined') return;
+  (window as unknown as { __dhikrlyAudioPlaying?: boolean }).__dhikrlyAudioPlaying =
+    state === 'playing';
+  window.dispatchEvent(new CustomEvent('dhikrly:audio-state', { detail: { state } }));
+  if (!('mediaSession' in navigator)) return;
   try {
     navigator.mediaSession.playbackState = state;
   } catch (err) {

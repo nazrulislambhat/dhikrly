@@ -214,7 +214,7 @@ export function PublicShell({
           <div className="space-y-2 text-[13px]">
             <div className="font-semibold text-white">App</div>
             <ul className="space-y-1.5 text-white/75">
-              <li><Link href="/" className="hover:text-white no-underline">Today</Link></li>
+              <li><Link href="/today" className="hover:text-white no-underline">Today</Link></li>
               <li><Link href="/salah" className="hover:text-white no-underline">Prayer times</Link></li>
               <li><Link href="/adhkar" className="hover:text-white no-underline">Adhkār</Link></li>
               <li><Link href="/quran" className="hover:text-white no-underline">Qur’an</Link></li>

@@ -113,7 +113,7 @@ export default function AdhkarLibraryPage() {
   const currentMeta = ADHKAR_CATEGORIES.find((c) => c.key === activeCategory);
 
   return (
-    <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <AppShell active="adhkar-library" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
