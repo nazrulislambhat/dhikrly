@@ -117,8 +117,8 @@ export async function checkAndFireInApp(settings: NotifSettings) {
             label === 'Morning'
               ? 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ · Time for your morning adhkār & duʿā'
               : 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ · Time for your evening adhkār & duʿā',
-          icon: '/icon-192.png',
-          badge: '/icon-192.png',
+          icon: '/app-icons/pwa/icon-192.png',
+          badge: '/app-icons/pwa/icon-192.png',
           tag: `dhikrly-${prop}`,
           data: { url: label === 'Morning' ? '/?session=morning' : '/?session=evening' },
           vibrate: [120, 80, 120, 80, 240],
@@ -217,8 +217,8 @@ export default function NotificationSettings({
     }
     const sent = await fireNotification('Dhikrly — Daily Remembrance 🌙', {
       body: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ · Bismillah! Your Dhikrly notifications are active, branded, and working smoothly.',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/app-icons/pwa/icon-192.png',
+      badge: '/app-icons/pwa/icon-192.png',
       tag: 'dhikrly-test',
       data: { url: '/' },
       vibrate: [120, 80, 120, 80, 240],

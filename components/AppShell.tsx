@@ -215,7 +215,7 @@ export default function AppShell({
   children,
 }: AppShellProps) {
   useServiceWorker();
-  const { user, loading: authLoading } = useAuth();
+  const { user } = useAuth();
   const userInitial = (user?.user_metadata?.full_name?.[0] || user?.email?.[0] || 'U').toUpperCase();
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -594,7 +594,7 @@ export default function AppShell({
                   </span>
                 </button>
 
-                {!authLoading && !user && (
+                {!user && (
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}
@@ -713,7 +713,7 @@ export default function AppShell({
                 >
                   {userInitial}
                 </Link>
-              ) : !authLoading ? (
+              ) : (
                 <button
                   type="button"
                   onClick={() => setShowAuthModal(true)}
@@ -721,7 +721,7 @@ export default function AppShell({
                 >
                   <span>Sign in to sync</span>
                 </button>
-              ) : null}
+              )}
             </div>
           </header>
 
@@ -738,7 +738,7 @@ export default function AppShell({
               </Link>
 
               <div className="flex items-center gap-1">
-                {!authLoading && !user && (
+                {!user && (
                   <button
                     type="button"
                     onClick={() => setShowAuthModal(true)}

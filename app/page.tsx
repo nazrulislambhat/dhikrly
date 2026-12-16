@@ -1352,7 +1352,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── 7. Private-by-design Zellige Pattern Band ── */}
-        <section className="w-full lg:py-24 sm:py-14">
+        <section className="w-full z-pattern-cobalt py-16 lg:py-24 ">
           <div className="z-shell-wrap z-reveal">
             <div className="rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px]">
               <div className="rounded-[18px] bg-page px-6 py-7 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-ink">
