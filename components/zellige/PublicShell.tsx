@@ -118,8 +118,6 @@ export function PublicShell({
               </button>
             )}
 
-            
-
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
