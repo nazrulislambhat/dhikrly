@@ -229,13 +229,12 @@ const COMMAND_ITEMS: CommandItem[] = [
 ];
 
 interface CommandPaletteModalProps {
-  dark: boolean;
+  dark?: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
 
 export default function CommandPaletteModal({
-  dark,
   isOpen,
   onClose,
 }: CommandPaletteModalProps) {
@@ -296,19 +295,20 @@ export default function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-black/60 backdrop-blur-md transition-all"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--cobalt-deep)]/40"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Quick Command Search"
     >
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-surface/95 text-ink shadow-2xl transition-all backdrop-blur-xl"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[22px] border border-line bg-bg-tile text-ink"
+        style={{ boxShadow: 'var(--shadow-dialog)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 border-b border-border px-4 py-3.5 sm:px-5">
-          <Search className="h-5 w-5 text-primary shrink-0" />
+        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+          <Search className="h-5 w-5 text-cobalt shrink-0" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
@@ -317,31 +317,34 @@ export default function CommandPaletteModal({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a spiritual tool, surah, prayer, or topic..."
-            className="w-full bg-transparent text-sm sm:text-base font-medium outline-none placeholder:text-muted"
+            placeholder="Search Dhikrly tools, surahs, prayers, or adhkār..."
+            className="w-full bg-transparent text-[15px] font-normal text-ink outline-none placeholder:text-ink-subtle"
             aria-label="Search Dhikrly command palette"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="text-muted hover:text-ink cursor-pointer"
+              aria-label="Clear search"
+              className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-ink-subtle hover:text-ink border-0 bg-transparent cursor-pointer"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={2} />
             </button>
           )}
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-lg border border-border px-2 py-0.5 text-[8px] font-bold text-muted">
-            ESC to close
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-bg-sunken px-2.5 py-1 text-[12px] font-medium text-ink-subtle">
+            ESC
           </span>
         </div>
 
         {/* Results List */}
-        <div className="max-h-[60vh] overflow-y-auto p-2 sm:p-3 space-y-1">
+        <div className="max-h-[60vh] overflow-y-auto px-4 py-2">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center">
-              <Search className="mx-auto h-8 w-8 text-muted" />
-              <p className="mt-2 text-sm font-bold">No matching spiritual tools found</p>
-              <p className="mt-1 text-xs text-muted">
+              <Search className="mx-auto h-7 w-7 text-ink-subtle" strokeWidth={2} />
+              <p className="mt-2 font-display text-[20px] font-semibold text-ink">
+                No matching tools found
+              </p>
+              <p className="mt-1 text-[14px] text-ink-subtle">
                 Try searching for &quot;Morning adhkar&quot;, &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;
               </p>
             </div>
@@ -357,17 +360,17 @@ export default function CommandPaletteModal({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex w-full items-center gap-3.5 rounded-2xl p-3 text-left cursor-pointer transition-all ${
+                  className={`flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left cursor-pointer border-0 transition-colors ${
                     isSelected
-                      ? 'bg-primary-light text-primary'
-                      : 'hover:bg-black/5 dark:hover:bg-white/5'
+                      ? 'bg-cobalt-soft text-ink'
+                      : 'bg-transparent text-ink hover:bg-bg-sunken'
                   }`}
                 >
                   <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-transform ${
+                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] ${
                       isSelected
-                        ? 'bg-primary text-primary-fg scale-105 shadow-xs font-bold'
-                        : 'bg-primary/10 text-primary'
+                        ? 'bg-cobalt text-on-cobalt'
+                        : 'bg-bg-sunken text-cobalt'
                     }`}
                   >
                     <item.Icon className="h-5 w-5" />
@@ -375,26 +378,23 @@ export default function CommandPaletteModal({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold truncate leading-tight">{item.title}</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
-                          dark ? 'bg-white/10 text-muted' : 'bg-surface-hover text-muted'
-                        }`}
-                      >
+                      <span className="text-[15px] font-medium text-ink truncate">
+                        {item.title}
+                      </span>
+                      <span className="rounded-pill bg-bg-sunken px-2.5 py-0.5 text-[11px] font-medium text-ink-subtle">
                         {item.category}
                       </span>
                     </div>
-                    <p className="text-xs text-muted truncate mt-0.5">
+                    <p className="text-[13px] text-ink-subtle truncate mt-0.5 m-0">
                       {item.subtitle}
                     </p>
                   </div>
 
                   <ArrowRight
-                    className={`h-4 w-4 shrink-0 transition-transform ${
-                      isSelected
-                        ? 'translate-x-0.5 text-primary'
-                        : 'opacity-0'
+                    className={`h-4 w-4 shrink-0 ${
+                      isSelected ? 'text-cobalt' : 'opacity-0'
                     }`}
+                    strokeWidth={2}
                   />
                 </button>
               );
@@ -403,15 +403,15 @@ export default function CommandPaletteModal({
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-[11px] text-muted">
+        <div className="flex items-center justify-between border-t border-line bg-bg-sunken px-5 py-3 text-[12px] text-ink-subtle">
           <div className="flex items-center gap-2">
             <span>Navigate with</span>
-            <span className="rounded border border-border px-1 font-mono text-[10px]">↑</span>
-            <span className="rounded border border-border px-1 font-mono text-[10px]">↓</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↑</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↓</span>
             <span>and</span>
-            <span className="rounded border border-border px-1.5 font-mono text-[10px]">↵ Enter</span>
+            <span className="rounded-[6px] border border-line bg-bg-tile px-2 py-0.5 text-[11px]">↵ Enter</span>
           </div>
-          <span>Dhikrly Quick Nav</span>
+          <span>Search Dhikrly</span>
         </div>
       </div>
     </div>

@@ -134,6 +134,23 @@ export default function DailyTodoWidget() {
     [user],
   );
 
+  // Sync when updated from QuickAddDialog or another tab
+  useEffect(() => {
+    const handleTodosUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<DailyTodoState>).detail;
+      if (detail && Array.isArray(detail.items)) {
+        setTodoState(detail);
+        return;
+      }
+      const raw = load<DailyTodoState | null>(DAILY_TODOS_STORAGE_KEY, null);
+      if (raw && Array.isArray(raw.items)) {
+        setTodoState(raw);
+      }
+    };
+    window.addEventListener('dhikrly:todos-updated', handleTodosUpdated);
+    return () => window.removeEventListener('dhikrly:todos-updated', handleTodosUpdated);
+  }, []);
+
   // Sync on initial sign-in / user change
   useEffect(() => {
     if (!user?.user_metadata?.daily_todos) return;
