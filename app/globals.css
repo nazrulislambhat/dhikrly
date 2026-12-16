@@ -1217,6 +1217,61 @@ html.dark .hover-lift:hover,
   transition: background-color 600ms ease, color 600ms ease;
 }
 
+.period-header-block {
+  border-bottom: 1px solid color-mix(in srgb, var(--period-text) 14%, transparent);
+}
+
+.period-footer-divider {
+  border-top: 1px solid color-mix(in srgb, var(--period-text) 14%, transparent);
+}
+
+.period-menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 9px 22px;
+  border-bottom: 1px solid color-mix(in srgb, var(--period-text) 11%, transparent);
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.period-menu-item--compact {
+  padding: 7px 10px 7px 22px;
+}
+
+.period-menu-item:last-of-type {
+  border-bottom-color: transparent;
+}
+
+.period-menu-item:hover {
+  background-color: color-mix(in srgb, var(--period-text) 9%, transparent);
+  color: var(--period-text) !important;
+}
+
+.period-menu-item[aria-current="page"] {
+  background-color: color-mix(in srgb, var(--period-text) 13%, transparent);
+}
+
+.period-menu-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--period-text) 16%, transparent);
+  background-color: color-mix(in srgb, var(--period-text) 8%, transparent);
+  color: var(--period-text);
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.period-menu-toggle:hover {
+  background-color: color-mix(in srgb, var(--period-text) 15%, transparent);
+}
+
 .period-sidebar a:focus-visible,
 .period-sidebar button:focus-visible,
 .period-band:focus-visible {
@@ -1230,7 +1285,9 @@ html.dark .hover-lift:hover,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .period-band {
+  .period-band,
+  .period-menu-item,
+  .period-menu-toggle {
     transition: none;
   }
 }

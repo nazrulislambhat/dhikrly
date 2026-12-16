@@ -25,7 +25,6 @@ const BOARD_COLUMNS = [
     state: 'qibla' as const,
     items: [
       'Offline Qur’an pack',
-      'Quick add in plain words',
       'Live Today cards',
       '10,000 Istighfār tracker',
     ],

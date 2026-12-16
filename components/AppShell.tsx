@@ -3,25 +3,13 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  BookMarked,
-  BookOpen,
-  CalendarCheck2,
-  Clock,
   Coffee,
-  Compass,
-  Layers,
-  LayoutGrid,
-  Library,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
-  Plus,
-  ScrollText,
   Search,
-  Settings,
   Smartphone,
   Sun,
-  Sunrise,
   X,
 } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
@@ -30,9 +18,9 @@ import { useDayPeriod } from '@/hooks/useDayPeriod';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
-import QuickAddDialog from '@/components/QuickAddDialog';
 import AuthModal from '@/components/AuthModal';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { SidebarToolIcon, type SidebarIconName } from '@/components/zellige/SidebarIcons';
 
 export type AppSection =
   | 'home'
@@ -212,30 +200,6 @@ function isSectionMatch(active: AppSection, section: string): boolean {
   return active === section;
 }
 
-function renderPinnedIcon(iconName: SidebarToolItem['iconName']) {
-  const cls = 'h-[18px] w-[18px] shrink-0';
-  switch (iconName) {
-    case 'today':
-      return <Sunrise className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'salah':
-      return <Clock className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'adhkar':
-      return <ScrollText className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'quran':
-      return <BookOpen className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'tasbeeh':
-      return <Layers className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'qibla':
-      return <Compass className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'qada':
-      return <CalendarCheck2 className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    case 'library':
-      return <Library className={cls} strokeWidth={1.8} aria-hidden="true" />;
-    default:
-      return <BookMarked className={cls} strokeWidth={1.8} aria-hidden="true" />;
-  }
-}
-
 export default function AppShell({
   active,
   dark,
@@ -252,7 +216,6 @@ export default function AppShell({
   ).toUpperCase();
 
   const [showCommandPalette, setShowCommandPalette] = useState(false);
-  const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [showMoreDrawer, setShowMoreDrawer] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -317,7 +280,6 @@ export default function AppShell({
         setShowCommandPalette((prev) => !prev);
       } else if (e.key === 'Escape') {
         setShowMoreDrawer(false);
-        setShowQuickAdd(false);
         setShowCommandPalette(false);
         setShowAuthModal(false);
       }
@@ -340,13 +302,6 @@ export default function AppShell({
           dark={dark}
           isOpen={showCommandPalette}
           onClose={() => setShowCommandPalette(false)}
-        />
-      )}
-
-      {showQuickAdd && (
-        <QuickAddDialog
-          isOpen={showQuickAdd}
-          onClose={() => setShowQuickAdd(false)}
         />
       )}
 
@@ -414,7 +369,7 @@ export default function AppShell({
                         boxShadow: isCurrent ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
                       }}
                     >
-                      {renderPinnedIcon(item.iconName)}
+                      <SidebarToolIcon name={item.section as SidebarIconName} size={18} />
                     </Link>
                   );
                 })}
@@ -435,7 +390,7 @@ export default function AppShell({
                   className="mt-1 grid h-10 w-10 place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
                   style={{ color: 'var(--period-text)' }}
                 >
-                  <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                  <SidebarToolIcon name="all-tools" size={18} />
                 </button>
               </nav>
 
@@ -451,7 +406,7 @@ export default function AppShell({
                     boxShadow: active === 'settings' ? 'inset 0 0 0 1.5px var(--period-star)' : undefined,
                   }}
                 >
-                  <Settings className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                  <SidebarToolIcon name="settings" size={18} />
                 </Link>
 
                 <Link
@@ -472,14 +427,17 @@ export default function AppShell({
           ) : (
             /* ── Expanded 240px Period Sidebar (Pictures 01, 02, 03) ── */
             <>
-              <div className="px-6 pt-6 pb-4">
+              <div className="period-header-block px-5 pt-6 pb-4">
                 <div className="flex items-center justify-between gap-2">
                   <Link
                     href="/today"
-                    className="font-display text-[20px] font-bold leading-none no-underline"
+                    className="inline-flex items-center gap-2.5 no-underline"
                     style={{ color: 'var(--period-text)' }}
                   >
-                    Dhikrly
+                    <KhatamStar size={24} fill="var(--period-star)" />
+                    <span className="font-display text-[20px] font-bold leading-none">
+                      Dhikrly
+                    </span>
                   </Link>
                   <button
                     type="button"
@@ -494,7 +452,7 @@ export default function AppShell({
                 </div>
 
                 <div
-                  className={`mt-5 font-display font-bold leading-none tracking-tight ${
+                  className={`mt-4 font-display font-bold leading-none tracking-tight ${
                     toolsView === 'all' ? 'text-[30px]' : 'text-[44px]'
                   }`}
                   style={{ color: 'var(--period-text)' }}
@@ -513,10 +471,10 @@ export default function AppShell({
 
               <nav
                 aria-label="Main navigation"
-                className="flex-1 overflow-y-auto px-6 py-2"
+                className="flex-1 overflow-y-auto px-3 py-3"
               >
                 {toolsView === 'pinned' ? (
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     {PINNED_TOOLS.map((item) => {
                       const isCurrent = isSectionMatch(active, item.section);
                       return (
@@ -524,38 +482,41 @@ export default function AppShell({
                           key={item.href}
                           href={item.href}
                           aria-current={isCurrent ? 'page' : undefined}
-                          className={`relative flex items-center pl-[18px] py-[5px] text-[15px] leading-snug no-underline transition-opacity ${
-                            isCurrent ? 'font-semibold' : 'font-normal hover:opacity-100 opacity-95'
+                          className={`period-menu-item text-[15px] leading-snug ${
+                            isCurrent ? 'font-semibold' : 'font-normal'
                           }`}
                           style={{
                             color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
                           }}
                         >
                           {isCurrent && (
-                            <span className="absolute left-0 flex items-center">
+                            <span className="absolute left-[7px] flex items-center">
                               <KhatamStar size={9} fill="var(--period-star)" />
                             </span>
                           )}
+                          <SidebarToolIcon name={item.section as SidebarIconName} size={17} />
                           <span>{item.label}</span>
                         </Link>
                       );
                     })}
 
-                    <button
-                      type="button"
-                      onClick={() => setToolsView('all')}
-                      className="mt-2.5 flex items-center pl-[18px] py-[5px] text-[15px] font-semibold bg-transparent border-0 cursor-pointer text-left hover:opacity-85"
-                      style={{ color: 'var(--period-text)' }}
-                    >
-                      All 19 tools
-                    </button>
+                    <div className="pt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setToolsView('all')}
+                        className="period-menu-toggle text-[14px] font-semibold text-left"
+                      >
+                        <span>All 19 tools</span>
+                        <SidebarToolIcon name="all-tools" size={15} className="opacity-85 shrink-0" />
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <div className="space-y-3 pb-3">
+                  <div className="space-y-4 pb-3">
                     {ALL_19_TOOL_GROUPS.map((group) => (
                       <div key={group.title} className="space-y-0.5">
                         <div
-                          className="pl-[18px] text-[11px] font-medium opacity-80 pb-0.5"
+                          className="px-[22px] text-[11px] font-semibold pb-1 opacity-80"
                           style={{ color: 'var(--period-muted)' }}
                         >
                           {group.title}
@@ -567,18 +528,19 @@ export default function AppShell({
                               key={item.href}
                               href={item.href}
                               aria-current={isCurrent ? 'page' : undefined}
-                              className={`relative flex items-center pl-[18px] py-[3px] text-[14px] leading-snug no-underline transition-opacity ${
-                                isCurrent ? 'font-semibold' : 'font-normal hover:opacity-100 opacity-95'
+                              className={`period-menu-item period-menu-item--compact text-[14px] leading-snug ${
+                                isCurrent ? 'font-semibold' : 'font-normal'
                               }`}
                               style={{
                                 color: isCurrent ? 'var(--period-text)' : 'var(--period-muted)',
                               }}
                             >
                               {isCurrent && (
-                                <span className="absolute left-0 flex items-center">
+                                <span className="absolute left-[7px] flex items-center">
                                   <KhatamStar size={9} fill="var(--period-star)" />
                                 </span>
                               )}
+                              <SidebarToolIcon name={item.section as SidebarIconName} size={16} />
                               <span>{item.label}</span>
                             </Link>
                           );
@@ -586,35 +548,37 @@ export default function AppShell({
                       </div>
                     ))}
 
-                    <button
-                      type="button"
-                      onClick={() => setToolsView('pinned')}
-                      className="pt-1 flex items-center pl-[18px] py-[5px] text-[14px] font-semibold bg-transparent border-0 cursor-pointer text-left hover:opacity-85"
-                      style={{ color: 'var(--period-text)' }}
-                    >
-                      Show my 8 only
-                    </button>
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setToolsView('pinned')}
+                        className="period-menu-toggle text-[13px] font-semibold text-left"
+                      >
+                        <span>Show my 8 only</span>
+                      </button>
+                    </div>
                   </div>
                 )}
               </nav>
 
-              <div className="pt-2">
-                <div className="px-6 pb-3.5">
+              <div className="period-footer-divider pt-2">
+                <div className="px-3 pb-2">
                   <Link
                     href="/settings"
                     aria-current={active === 'settings' ? 'page' : undefined}
-                    className={`relative flex items-center pl-[18px] py-[4px] text-[14px] no-underline transition-opacity ${
-                      active === 'settings' ? 'font-semibold' : 'font-normal hover:opacity-100'
+                    className={`period-menu-item period-menu-item--compact text-[14px] ${
+                      active === 'settings' ? 'font-semibold' : 'font-normal'
                     }`}
                     style={{
                       color: active === 'settings' ? 'var(--period-text)' : 'var(--period-muted)',
                     }}
                   >
                     {active === 'settings' && (
-                      <span className="absolute left-0 flex items-center">
+                      <span className="absolute left-[7px] flex items-center">
                         <KhatamStar size={9} fill="var(--period-star)" />
                       </span>
                     )}
+                    <SidebarToolIcon name="settings" size={16} />
                     <span>Settings</span>
                   </Link>
                 </div>
@@ -654,17 +618,6 @@ export default function AppShell({
                 <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
                   ⌘K
                 </kbd>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowQuickAdd(true)}
-                aria-label="Quick add reminder"
-                title="Quick add"
-                className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink hover:border-cobalt cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
-                <span>Add</span>
               </button>
 
               <Link
@@ -753,17 +706,6 @@ export default function AppShell({
 
                 <button
                   type="button"
-                  onClick={() => setShowQuickAdd(true)}
-                  aria-label="Quick add reminder"
-                  title="Quick add"
-                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[12px] border-0 bg-transparent cursor-pointer opacity-85 hover:opacity-100"
-                  style={{ color: 'var(--period-text)' }}
-                >
-                  <Plus className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
                   onClick={() => setShowCommandPalette(true)}
                   aria-label="Open search command palette"
                   title="Search"
@@ -797,7 +739,7 @@ export default function AppShell({
                     color: active === 'settings' ? 'var(--period-star)' : 'var(--period-text)',
                   }}
                 >
-                  <Settings className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+                  <SidebarToolIcon name="settings" size={19} />
                 </Link>
               </div>
             </div>
@@ -893,17 +835,6 @@ export default function AppShell({
             </div>
 
             <div className="mb-4 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowMoreDrawer(false);
-                  setShowQuickAdd(true);
-                }}
-                className="z-pill z-pill-outline flex-1 h-9 text-[12px] justify-center"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                <span>Quick add</span>
-              </button>
               <button
                 type="button"
                 onClick={() => {

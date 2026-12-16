@@ -87,16 +87,19 @@ test.describe('Sidebar keeps the time', () => {
     await expect(sidebar).toContainText('Asr');
     await expect(sidebar).toContainText('until Maghrib at');
 
-    // Visible focus outline on sidebar link
-    const salahLink = sidebar.getByRole('link', { name: 'Ṣalāh times' });
-    await salahLink.focus();
+    // Visible focus outline on sidebar link when navigated by keyboard
+    const todayLink = sidebar.getByRole('link', { name: 'Today', exact: true });
+    await todayLink.focus();
+    await page.keyboard.press('Tab');
+    const salahLink = sidebar.getByRole('link', { name: 'Ṣalāh times', exact: true });
+    await expect(salahLink).toBeFocused();
     const outlineStyle = await salahLink.evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outlineStyle).not.toBe('none');
 
-    // Reduced motion disables transition
+    // Reduced motion disables transition (0s or <= 0.01ms global reduced-motion reset)
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const reducedTransition = await sidebar.evaluate((el) => getComputedStyle(el).transitionDuration);
-    expect(reducedTransition).toBe('0s');
+    expect(parseFloat(reducedTransition)).toBeLessThanOrEqual(0.001);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     // Night theme keeps the exact same period color on the sidebar

@@ -118,7 +118,7 @@ export default function DailyTodoWidget() {
     [user],
   );
 
-  // Sync when updated from QuickAddDialog or another tab
+  // Sync when updated from another component or tab
   useEffect(() => {
     const handleTodosUpdated = (e: Event) => {
       const detail = (e as CustomEvent<DailyTodoState>).detail;
@@ -141,30 +141,32 @@ export default function DailyTodoWidget() {
     const remote = user.user_metadata.daily_todos as DailyTodoState;
 
     if (remote && Array.isArray(remote.items)) {
-      setTodoState((prev) => {
-        // If remote is today, merge completions and custom items
-        if (remote.date === today) {
-          const itemMap = new Map<string, DailyTodoItem>();
-          for (const it of prev.items) itemMap.set(it.id, it);
-          for (const rIt of remote.items) {
-            const local = itemMap.get(rIt.id);
-            if (local) {
-              itemMap.set(rIt.id, {
-                ...local,
-                completed: local.completed || rIt.completed,
-              });
-            } else {
-              itemMap.set(rIt.id, rIt);
+      queueMicrotask(() => {
+        setTodoState((prev) => {
+          // If remote is today, merge completions and custom items
+          if (remote.date === today) {
+            const itemMap = new Map<string, DailyTodoItem>();
+            for (const it of prev.items) itemMap.set(it.id, it);
+            for (const rIt of remote.items) {
+              const local = itemMap.get(rIt.id);
+              if (local) {
+                itemMap.set(rIt.id, {
+                  ...local,
+                  completed: local.completed || rIt.completed,
+                });
+              } else {
+                itemMap.set(rIt.id, rIt);
+              }
             }
+            const mergedState: DailyTodoState = {
+              date: today,
+              items: Array.from(itemMap.values()),
+            };
+            save(DAILY_TODOS_STORAGE_KEY, mergedState);
+            return mergedState;
           }
-          const mergedState: DailyTodoState = {
-            date: today,
-            items: Array.from(itemMap.values()),
-          };
-          save(DAILY_TODOS_STORAGE_KEY, mergedState);
-          return mergedState;
-        }
-        return prev;
+          return prev;
+        });
       });
     }
   }, [user, today]);
