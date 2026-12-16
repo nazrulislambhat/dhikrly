@@ -118,13 +118,7 @@ export function PublicShell({
               </button>
             )}
 
-            <Link
-              href="/salah"
-              className="hidden sm:inline-flex z-pill z-pill-primary h-9 px-4 text-[13px]"
-            >
-              <span>Start for free</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            </Link>
+            
 
             <button
               type="button"
