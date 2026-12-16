@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import AppShell from '@/components/AppShell';
 import AuthModal from '@/components/AuthModal';
 import NotificationSettings from '@/components/NotificationSettings';
@@ -15,7 +22,11 @@ import {
   type StorageInspectorSnapshot,
 } from '@/lib/offline';
 import { useAuth } from '@/hooks/useAuth';
-import { DEFAULT_SALAH_SETTINGS, getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
+import {
+  DEFAULT_SALAH_SETTINGS,
+  getSalahSettings,
+  saveSalahSettings,
+} from '@/lib/salahStorage';
 import {
   load,
   NOTIFICATION_KEY,
@@ -35,10 +46,7 @@ import {
   QURAN_SETTINGS_KEY,
   type QuranSettings,
 } from '@/lib/quran';
-import {
-  DEFAULT_ACCENT,
-  type AccentColorKey,
-} from '@/lib/theme';
+import { DEFAULT_ACCENT, type AccentColorKey } from '@/lib/theme';
 import { supabase } from '@/lib/supabase';
 import type { SalahSettings } from '@/types/salah';
 import { QADA_STORAGE_KEY } from '@/lib/qadaStorage';
@@ -128,18 +136,19 @@ const RECITERS_LIST = [
   { id: 'ar.mahermuaiqly', name: 'Maher Al Muaiqly' },
 ];
 
-const CALC_METHODS: Array<{ id: SalahSettings['calcMethod']; label: string }> = [
-  { id: 'MuslimWorldLeague', label: 'Muslim World League' },
-  { id: 'Karachi', label: 'University of Karachi' },
-  { id: 'UmmAlQura', label: 'Umm Al-Qura, Makkah' },
-  { id: 'NorthAmerica', label: 'ISNA (North America)' },
-  { id: 'Egyptian', label: 'Egyptian Authority' },
-  { id: 'Dubai', label: 'Dubai / UAE Awqaf' },
-  { id: 'Kuwait', label: 'Kuwait Awqaf' },
-  { id: 'Qatar', label: 'Qatar Awqaf' },
-  { id: 'Singapore', label: 'MUIS Singapore' },
-  { id: 'Turkey', label: 'Diyanet Turkey' },
-];
+const CALC_METHODS: Array<{ id: SalahSettings['calcMethod']; label: string }> =
+  [
+    { id: 'MuslimWorldLeague', label: 'Muslim World League' },
+    { id: 'Karachi', label: 'University of Karachi' },
+    { id: 'UmmAlQura', label: 'Umm Al-Qura, Makkah' },
+    { id: 'NorthAmerica', label: 'ISNA (North America)' },
+    { id: 'Egyptian', label: 'Egyptian Authority' },
+    { id: 'Dubai', label: 'Dubai / UAE Awqaf' },
+    { id: 'Kuwait', label: 'Kuwait Awqaf' },
+    { id: 'Qatar', label: 'Qatar Awqaf' },
+    { id: 'Singapore', label: 'MUIS Singapore' },
+    { id: 'Turkey', label: 'Diyanet Turkey' },
+  ];
 
 export type SettingsTab =
   | 'all'
@@ -175,35 +184,51 @@ export interface SettingsClientProps {
   initialTab?: SettingsTab | 'theme' | 'sensory' | 'goals';
 }
 
-function normalizeInitialTab(tab?: SettingsClientProps['initialTab']): SettingsTab {
+function normalizeInitialTab(
+  tab?: SettingsClientProps['initialTab'],
+): SettingsTab {
   if (!tab) return 'all';
   if (tab === 'theme' || tab === 'sensory') return 'appearance';
   if (tab === 'goals') return 'quran';
   return tab;
 }
 
-export default function SettingsClient({ initialTab = 'all' }: SettingsClientProps) {
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
+export default function SettingsClient({
+  initialTab = 'all',
+}: SettingsClientProps) {
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
   const resolvedInitialTab = normalizeInitialTab(initialTab);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>(resolvedInitialTab);
   const activeTabRef = useRef<SettingsTab>(resolvedInitialTab);
 
-  const [themePref, setThemePref] = useState<'glaze' | 'night' | 'system'>(() => {
-    const existing = load<{ dark: boolean; themeMode?: 'glaze' | 'night' | 'system' }>(SETTINGS_KEY, {
-      dark: false,
-    });
-    if (existing.themeMode) return existing.themeMode;
-    return existing.dark ? 'night' : 'glaze';
-  });
+  const [themePref, setThemePref] = useState<'glaze' | 'night' | 'system'>(
+    () => {
+      const existing = load<{
+        dark: boolean;
+        themeMode?: 'glaze' | 'night' | 'system';
+      }>(SETTINGS_KEY, {
+        dark: false,
+      });
+      if (existing.themeMode) return existing.themeMode;
+      return existing.dark ? 'night' : 'glaze';
+    },
+  );
 
   const [dark, setDark] = useState<boolean>(
     () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
   );
   const [sound, setSound] = useState<boolean>(
-    () => load<{ sound?: boolean }>(SETTINGS_KEY, { sound: true }).sound ?? true,
+    () =>
+      load<{ sound?: boolean }>(SETTINGS_KEY, { sound: true }).sound ?? true,
   );
-  const [salahSettings, setSalahSettings] = useState<SalahSettings>(() => getSalahSettings());
+  const [salahSettings, setSalahSettings] = useState<SalahSettings>(() =>
+    getSalahSettings(),
+  );
   const [quranSettings, setQuranSettings] = useState<QuranSettings>(() =>
     load<QuranSettings>(QURAN_SETTINGS_KEY, DEFAULT_QURAN_SETTINGS),
   );
@@ -224,7 +249,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [offlineModalOpen, setOfflineModalOpen] = useState(false);
-  const [offlineStorage, setOfflineStorage] = useState<StorageInspectorSnapshot | null>(null);
+  const [offlineStorage, setOfflineStorage] =
+    useState<StorageInspectorSnapshot | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -236,15 +262,20 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     const meta = user.user_metadata;
     const detectedAvatar =
       profile.avatarUrl ||
-      (typeof meta.avatar_url === 'string' && meta.avatar_url ? meta.avatar_url : undefined) ||
-      (typeof meta.picture === 'string' && meta.picture ? meta.picture : undefined);
+      (typeof meta.avatar_url === 'string' && meta.avatar_url
+        ? meta.avatar_url
+        : undefined) ||
+      (typeof meta.picture === 'string' && meta.picture
+        ? meta.picture
+        : undefined);
 
     return {
       ...profile,
       displayName: profile.displayName || meta.full_name || meta.name || '',
       avatarUrl: detectedAvatar,
       niyyah: meta.niyyah || profile.niyyah,
-      madhhab: (meta.madhhab as UserProfileSettings['madhhab']) || profile.madhhab,
+      madhhab:
+        (meta.madhhab as UserProfileSettings['madhhab']) || profile.madhhab,
       city: meta.city || profile.city,
       country: meta.country || profile.country,
       hijriOffset: meta.hijri_offset ?? profile.hijriOffset,
@@ -260,9 +291,11 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     activeTabRef.current = activeTab;
     if (!OFFLINE_QURAN_ENABLED || activeTab === 'offline-quran') return;
     if (activeTab === 'all' || activeTab === 'data') {
-      void offlineDownloadManager.getSnapshot({ authoritative: false }).then((snap) => {
-        setOfflineStorage(snap.storage);
-      });
+      void offlineDownloadManager
+        .getSnapshot({ authoritative: false })
+        .then((snap) => {
+          setOfflineStorage(snap.storage);
+        });
     }
   }, [activeTab]);
 
@@ -276,7 +309,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
+    document.documentElement.setAttribute(
+      'data-theme',
+      dark ? 'night' : 'glaze',
+    );
     const existing = load<Record<string, unknown>>(SETTINGS_KEY, {});
     save(SETTINGS_KEY, { ...existing, dark, sound, themeMode: themePref });
   }, [dark, sound, themePref]);
@@ -312,7 +348,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     });
 
     if (field === 'madhhab') {
-      const asr: 'Standard' | 'Hanafi' = val === 'Hanafi' ? 'Hanafi' : 'Standard';
+      const asr: 'Standard' | 'Hanafi' =
+        val === 'Hanafi' ? 'Hanafi' : 'Standard';
       setSalahSettings((prev) => {
         const next: SalahSettings = { ...prev, asrMethod: asr };
         saveSalahSettings(next);
@@ -461,7 +498,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             setTimeout(() => setStatusMessage(''), 3000);
           }
         } catch {
-          updateProfileField('city', `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`);
+          updateProfileField(
+            'city',
+            `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`,
+          );
         } finally {
           setIsLocating(false);
         }
@@ -486,11 +526,19 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
   const storageStats = useMemo(() => {
     if (!mounted) {
-      return { totalDuas: 0, streakDays: 0, bookmarks: 0, salahLogs: 0, approxKb: 0 };
+      return {
+        totalDuas: 0,
+        streakDays: 0,
+        bookmarks: 0,
+        salahLogs: 0,
+        approxKb: 0,
+      };
     }
     try {
       const adhkar = load<Record<string, unknown>>(STORAGE_KEY, {});
-      const totalCheckedCount = Object.values(adhkar).filter((v) => v === true).length;
+      const totalCheckedCount = Object.values(adhkar).filter(
+        (v) => v === true,
+      ).length;
       const streak = load<{ count?: number }>(STREAK_KEY, {});
       const bookmarks = load<unknown[]>(QURAN_BOOKMARKS_KEY, []);
       const salahLog = load<Record<string, unknown>>('salah_log_v1', {});
@@ -507,7 +555,13 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
         approxKb: Math.max(1, Math.round(totalBytes / 1024)),
       };
     } catch {
-      return { totalDuas: 0, streakDays: 0, bookmarks: 0, salahLogs: 0, approxKb: 0 };
+      return {
+        totalDuas: 0,
+        streakDays: 0,
+        bookmarks: 0,
+        salahLogs: 0,
+        approxKb: 0,
+      };
     }
   }, [mounted]);
 
@@ -543,14 +597,17 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
         quranBookmark: load(QURAN_BOOKMARK_KEY, null),
         quranBookmarks: load(QURAN_BOOKMARKS_KEY, null),
         quranTracker: load(QURAN_TRACKER_STORAGE_KEY, null),
-        qadaMissedPrayers: load(QADA_STORAGE_KEY, null) ?? load('dhikrly_qada_v1', null),
+        qadaMissedPrayers:
+          load(QADA_STORAGE_KEY, null) ?? load('dhikrly_qada_v1', null),
         zakatHistory: load('dhikrly_zakat_v1', null),
         dailyTodos: load(DAILY_TODOS_STORAGE_KEY, null),
         tasbeehLifetime: load('dhikrly_tasbeeh_lifetime_v1', null),
         proStatus: load(PRO_STORAGE_KEY, null),
         notifications: load(NOTIFICATION_KEY, null),
       };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(backup, null, 2)], {
+        type: 'application/json',
+      });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -573,11 +630,18 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target?.result as string);
-        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON file.');
-        if (!parsed.app && !parsed.profile && !parsed.salahSettings && !parsed.adhkarChecked) {
+        if (!parsed || typeof parsed !== 'object')
+          throw new Error('Invalid JSON file.');
+        if (
+          !parsed.app &&
+          !parsed.profile &&
+          !parsed.salahSettings &&
+          !parsed.adhkarChecked
+        ) {
           throw new Error('File is not a Dhikrly backup.');
         }
-        if (!window.confirm('Replace local Dhikrly data with this backup?')) return;
+        if (!window.confirm('Replace local Dhikrly data with this backup?'))
+          return;
         if (parsed.profile) {
           save(PROFILE_KEY, parsed.profile);
           setProfile(parsed.profile);
@@ -594,16 +658,20 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           save(QURAN_SETTINGS_KEY, parsed.quranSettings);
           setQuranSettings(parsed.quranSettings);
         }
-        if (parsed.quranProgress) save(QURAN_PROGRESS_KEY, parsed.quranProgress);
-        if (parsed.quranBookmarks) save(QURAN_BOOKMARKS_KEY, parsed.quranBookmarks);
-        if (parsed.quranTracker) save(QURAN_TRACKER_STORAGE_KEY, parsed.quranTracker);
+        if (parsed.quranProgress)
+          save(QURAN_PROGRESS_KEY, parsed.quranProgress);
+        if (parsed.quranBookmarks)
+          save(QURAN_BOOKMARKS_KEY, parsed.quranBookmarks);
+        if (parsed.quranTracker)
+          save(QURAN_TRACKER_STORAGE_KEY, parsed.quranTracker);
         if (parsed.qadaMissedPrayers) {
           save(QADA_STORAGE_KEY, parsed.qadaMissedPrayers);
           save('dhikrly_qada_v1', parsed.qadaMissedPrayers);
         }
         if (parsed.zakatHistory) save('dhikrly_zakat_v1', parsed.zakatHistory);
         if (parsed.dailyTodos) save(DAILY_TODOS_STORAGE_KEY, parsed.dailyTodos);
-        if (parsed.tasbeehLifetime) save('dhikrly_tasbeeh_lifetime_v1', parsed.tasbeehLifetime);
+        if (parsed.tasbeehLifetime)
+          save('dhikrly_tasbeeh_lifetime_v1', parsed.tasbeehLifetime);
         if (parsed.proStatus) save(PRO_STORAGE_KEY, parsed.proStatus);
         if (parsed.notifications) save(NOTIFICATION_KEY, parsed.notifications);
         setStatusMessage('Backup restored.');
@@ -617,13 +685,21 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   };
 
   const handleClearCache = () => {
-    if (!window.confirm('Clear cached app assets? Your saved settings and logs stay intact.')) return;
+    if (
+      !window.confirm(
+        'Clear cached app assets? Your saved settings and logs stay intact.',
+      )
+    )
+      return;
     setIsClearingCache(true);
     try {
       if ('caches' in window) {
         void caches.keys().then((names) => {
           names.forEach((name) => {
-            if (name !== 'dhikrly-quran-audio-v2' && name !== 'dhikrly-quran-audio-v1') {
+            if (
+              name !== 'dhikrly-quran-audio-v2' &&
+              name !== 'dhikrly-quran-audio-v1'
+            ) {
               void caches.delete(name);
             }
           });
@@ -667,7 +743,12 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   };
 
   const handleResetData = () => {
-    if (!window.confirm('Erase all local Dhikrly logs, preferences, and counters on this device?')) return;
+    if (
+      !window.confirm(
+        'Erase all local Dhikrly logs, preferences, and counters on this device?',
+      )
+    )
+      return;
     const keys = [
       PROFILE_KEY,
       STORAGE_KEY,
@@ -703,7 +784,11 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <AppShell active="settings" dark={dark} onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}>
+      <AppShell
+        active="settings"
+        dark={dark}
+        onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}
+      >
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header (Mockup 21-settings) */}
           <header className="flex flex-wrap items-end justify-between gap-4">
@@ -726,7 +811,11 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   : 'border border-hairline bg-tile text-ink-2 hover:bg-cobalt-soft'
               }`}
             >
-              {isSaving ? 'Saving…' : hasUnsavedChanges ? 'Save changes' : 'Saved'}
+              {isSaving
+                ? 'Saving…'
+                : hasUnsavedChanges
+                  ? 'Save changes'
+                  : 'Saved'}
             </button>
           </header>
 
@@ -744,14 +833,19 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           )}
 
           {/* Mobile Section Pills */}
-          <nav className="flex lg:hidden gap-1.5 overflow-x-auto pb-1 no-scrollbar" aria-label="Settings categories">
+          <nav
+            className="flex lg:hidden gap-1.5 overflow-x-scroll pb-2 no-scrollbar"
+            aria-label="Settings categories"
+          >
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`z-chip shrink-0 cursor-pointer ${
-                  activeTab === item.id ? 'bg-cobalt text-white border-cobalt' : ''
+                  activeTab === item.id
+                    ? 'bg-cobalt text-white border-cobalt'
+                    : ''
                 }`}
               >
                 {item.label}
@@ -762,14 +856,21 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           {/* Desktop 2-column Settings Layout (Left Rail + Grouped White Tiles) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Left Settings Sidebar */}
-            <aside className="hidden lg:block lg:col-span-3 space-y-1" aria-label="Settings sections">
+            <aside
+              className="hidden lg:block lg:col-span-3 space-y-1"
+              aria-label="Settings sections"
+            >
               {NAV_ITEMS.map((item) => {
                 const active = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    data-testid={item.id === 'offline-quran' ? 'tab-offline-quran' : undefined}
+                    data-testid={
+                      item.id === 'offline-quran'
+                        ? 'tab-offline-quran'
+                        : undefined
+                    }
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full rounded-[12px] px-4 py-2.5 text-left text-[14px] font-medium cursor-pointer transition-colors ${
                       active
@@ -793,14 +894,21 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
             >
               {/* Offline Qur'an Full Inspector (SSR direct support for ?tab=offline-quran) */}
               {OFFLINE_QURAN_ENABLED && activeTab === 'offline-quran' && (
-                <section className="z-tile p-5 sm:p-6 space-y-5" aria-labelledby="offline-quran-settings-heading">
+                <section
+                  className="z-tile p-5 sm:p-6 space-y-5"
+                  aria-labelledby="offline-quran-settings-heading"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
                     <div>
-                      <h2 id="offline-quran-settings-heading" className="font-display text-[20px] font-bold text-ink">
+                      <h2
+                        id="offline-quran-settings-heading"
+                        className="font-display text-[20px] font-bold text-ink"
+                      >
                         Offline Qur’an &amp; Storage Inspector
                       </h2>
                       <p className="text-[13px] text-ink-2 mt-0.5">
-                        Download sūrahs, juz’ (1–30), or all 114 sūrahs with Arabic text and recitation audio.
+                        Download sūrahs, juz’ (1–30), or all 114 sūrahs with
+                        Arabic text and recitation audio.
                       </p>
                     </div>
                     <Link
@@ -814,20 +922,37 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                   <OfflineQuranManager
                     mode="embedded"
                     reciters={DEFAULT_RECITERS}
-                    currentReciterId={effectiveProfile.quranReciter || quranSettings.reciter || 'ar.alafasy'}
-                    currentTranslationId={effectiveProfile.quranTranslation || quranSettings.translation || 'en.sahih'}
+                    currentReciterId={
+                      effectiveProfile.quranReciter ||
+                      quranSettings.reciter ||
+                      'ar.alafasy'
+                    }
+                    currentTranslationId={
+                      effectiveProfile.quranTranslation ||
+                      quranSettings.translation ||
+                      'en.sahih'
+                    }
                   />
                 </section>
               )}
 
               {/* 1. Prayer times Tile */}
               {activeTab !== 'offline-quran' && show('prayer') && (
-                <section className="z-tile p-5 space-y-1" aria-labelledby="prayer-heading">
+                <section
+                  className="z-tile p-5 space-y-1"
+                  aria-labelledby="prayer-heading"
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <h2 id="prayer-heading" className="font-display text-[19px] font-bold text-ink">
+                    <h2
+                      id="prayer-heading"
+                      className="font-display text-[19px] font-bold text-ink"
+                    >
                       Prayer times
                     </h2>
-                    <Link href="/salah" className="text-[12px] font-semibold text-cobalt no-underline hover:underline">
+                    <Link
+                      href="/salah"
+                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
+                    >
                       Schedule →
                     </Link>
                   </div>
@@ -846,7 +971,10 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <label htmlFor="calc-method" className="text-[14px] text-ink shrink-0">
+                      <label
+                        htmlFor="calc-method"
+                        className="text-[14px] text-ink shrink-0"
+                      >
                         Calculation method
                       </label>
                       <select
@@ -857,7 +985,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                           setSalahSettings((curr) => {
                             const updated = {
                               ...curr,
-                              calcMethod: e.target.value as SalahSettings['calcMethod'],
+                              calcMethod: e.target
+                                .value as SalahSettings['calcMethod'],
                             };
                             saveSalahSettings(updated);
                             return updated;
@@ -866,7 +995,11 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[190px] truncate"
                       >
                         {CALC_METHODS.map((m) => (
-                          <option key={m.id} value={m.id} className="bg-tile text-ink">
+                          <option
+                            key={m.id}
+                            value={m.id}
+                            className="bg-tile text-ink"
+                          >
                             {m.label}
                           </option>
                         ))}
@@ -882,7 +1015,8 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                             type="button"
                             onClick={() => updateProfileField('madhhab', m)}
                             className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
-                              salahSettings.asrMethod === m || effectiveProfile.madhhab === m
+                              salahSettings.asrMethod === m ||
+                              effectiveProfile.madhhab === m
                                 ? 'bg-cobalt text-white'
                                 : 'text-ink-2'
                             }`}
@@ -894,11 +1028,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Makrūh warning</span>
+                      <span className="text-[14px] text-ink">
+                        Makrūh warning
+                      </span>
                       <button
                         type="button"
                         role="switch"
-                        aria-checked={effectiveProfile.makroohWarningEnabled ?? true}
+                        aria-checked={
+                          effectiveProfile.makroohWarningEnabled ?? true
+                        }
                         onClick={() =>
                           updateProfileField(
                             'makroohWarningEnabled',
@@ -911,22 +1049,32 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                     <div className="z-row py-3">
                       <div>
-                        <div className="text-[14px] text-ink">Hijri adjustment</div>
-                        <div className="text-[11px] text-ink-3">{adjustedHijriDate}</div>
+                        <div className="text-[14px] text-ink">
+                          Hijri adjustment
+                        </div>
+                        <div className="text-[11px] text-ink-3">
+                          {adjustedHijriDate}
+                        </div>
                       </div>
                       <div className="flex gap-1">
                         {[-1, 0, 1].map((offset) => (
                           <button
                             key={offset}
                             type="button"
-                            onClick={() => updateProfileField('hijriOffset', offset)}
+                            onClick={() =>
+                              updateProfileField('hijriOffset', offset)
+                            }
                             className={`rounded-[8px] px-2 py-1 text-[12px] font-semibold cursor-pointer ${
                               effectiveProfile.hijriOffset === offset
                                 ? 'bg-cobalt text-white'
                                 : 'bg-tile-alt text-ink-2'
                             }`}
                           >
-                            {offset === 0 ? 'Auto' : offset > 0 ? `+${offset}d` : `${offset}d`}
+                            {offset === 0
+                              ? 'Auto'
+                              : offset > 0
+                                ? `+${offset}d`
+                                : `${offset}d`}
                           </button>
                         ))}
                       </div>
@@ -937,9 +1085,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
               {/* 2. Notifications Tile */}
               {activeTab !== 'offline-quran' && show('notifications') && (
-                <section className="z-tile p-5 space-y-1" aria-labelledby="notifications-heading">
+                <section
+                  className="z-tile p-5 space-y-1"
+                  aria-labelledby="notifications-heading"
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <h2 id="notifications-heading" className="font-display text-[19px] font-bold text-ink">
+                    <h2
+                      id="notifications-heading"
+                      className="font-display text-[19px] font-bold text-ink"
+                    >
                       Notifications
                     </h2>
                     <button
@@ -953,7 +1107,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Push schedule</span>
+                      <span className="text-[14px] text-ink">
+                        Push schedule
+                      </span>
                       <button
                         type="button"
                         onClick={() => setShowNotifications(true)}
@@ -964,26 +1120,42 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <label htmlFor="pre-prayer-select" className="text-[14px] text-ink">
+                      <label
+                        htmlFor="pre-prayer-select"
+                        className="text-[14px] text-ink"
+                      >
                         Before each prayer
                       </label>
                       <select
                         id="pre-prayer-select"
                         value={effectiveProfile.prePrayerAlertMinutes || 0}
                         onChange={(e) =>
-                          updateProfileField('prePrayerAlertMinutes', Number(e.target.value))
+                          updateProfileField(
+                            'prePrayerAlertMinutes',
+                            Number(e.target.value),
+                          )
                         }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
-                        <option value={0} className="bg-tile text-ink">At adhān</option>
-                        <option value={5} className="bg-tile text-ink">5 min</option>
-                        <option value={10} className="bg-tile text-ink">10 min</option>
-                        <option value={15} className="bg-tile text-ink">15 min</option>
+                        <option value={0} className="bg-tile text-ink">
+                          At adhān
+                        </option>
+                        <option value={5} className="bg-tile text-ink">
+                          5 min
+                        </option>
+                        <option value={10} className="bg-tile text-ink">
+                          10 min
+                        </option>
+                        <option value={15} className="bg-tile text-ink">
+                          15 min
+                        </option>
                       </select>
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Auto-advance adhkār</span>
+                      <span className="text-[14px] text-ink">
+                        Auto-advance adhkār
+                      </span>
                       <button
                         type="button"
                         role="switch"
@@ -999,11 +1171,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Jumu‘ah Kahf reminder</span>
+                      <span className="text-[14px] text-ink">
+                        Jumu‘ah Kahf reminder
+                      </span>
                       <button
                         type="button"
                         role="switch"
-                        aria-checked={effectiveProfile.fridayKahfReminder ?? true}
+                        aria-checked={
+                          effectiveProfile.fridayKahfReminder ?? true
+                        }
                         onClick={() =>
                           updateProfileField(
                             'fridayKahfReminder',
@@ -1019,8 +1195,14 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
               {/* 3. Appearance & Sensory Tile */}
               {activeTab !== 'offline-quran' && show('appearance') && (
-                <section className="z-tile p-5 space-y-1" aria-labelledby="appearance-heading">
-                  <h2 id="appearance-heading" className="font-display text-[19px] font-bold text-ink mb-2">
+                <section
+                  className="z-tile p-5 space-y-1"
+                  aria-labelledby="appearance-heading"
+                >
+                  <h2
+                    id="appearance-heading"
+                    className="font-display text-[19px] font-bold text-ink mb-2"
+                  >
                     Appearance
                   </h2>
 
@@ -1052,24 +1234,42 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <label htmlFor="arabic-size-select" className="text-[14px] text-ink">
+                      <label
+                        htmlFor="arabic-size-select"
+                        className="text-[14px] text-ink"
+                      >
                         Arabic text size
                       </label>
                       <select
                         id="arabic-size-select"
                         value={effectiveProfile.arabicFontSize || 32}
-                        onChange={(e) => updateProfileField('arabicFontSize', Number(e.target.value))}
+                        onChange={(e) =>
+                          updateProfileField(
+                            'arabicFontSize',
+                            Number(e.target.value),
+                          )
+                        }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
-                        <option value={28} className="bg-tile text-ink">Standard</option>
-                        <option value={32} className="bg-tile text-ink">Balanced</option>
-                        <option value={38} className="bg-tile text-ink">Large</option>
-                        <option value={44} className="bg-tile text-ink">Magnified</option>
+                        <option value={28} className="bg-tile text-ink">
+                          Standard
+                        </option>
+                        <option value={32} className="bg-tile text-ink">
+                          Balanced
+                        </option>
+                        <option value={38} className="bg-tile text-ink">
+                          Large
+                        </option>
+                        <option value={44} className="bg-tile text-ink">
+                          Magnified
+                        </option>
                       </select>
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Tasbīḥ click sound</span>
+                      <span className="text-[14px] text-ink">
+                        Tasbīḥ click sound
+                      </span>
                       <button
                         type="button"
                         role="switch"
@@ -1080,7 +1280,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Haptic vibration</span>
+                      <span className="text-[14px] text-ink">
+                        Haptic vibration
+                      </span>
                       <button
                         type="button"
                         role="switch"
@@ -1100,15 +1302,23 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
               {/* 4. Data & Offline Tile */}
               {activeTab !== 'offline-quran' && show('data') && (
-                <section className="z-tile p-5 space-y-2" aria-labelledby="data-heading">
-                  <h2 id="data-heading" className="font-display text-[19px] font-bold text-ink mb-2">
+                <section
+                  className="z-tile p-5 space-y-2"
+                  aria-labelledby="data-heading"
+                >
+                  <h2
+                    id="data-heading"
+                    className="font-display text-[19px] font-bold text-ink mb-2"
+                  >
                     Data
                   </h2>
 
                   <div className="divide-y divide-hairline">
                     {OFFLINE_QURAN_ENABLED && (
                       <div className="z-row py-3">
-                        <span className="text-[14px] text-ink">Offline pack</span>
+                        <span className="text-[14px] text-ink">
+                          Offline pack
+                        </span>
                         <button
                           type="button"
                           onClick={() => setActiveTab('offline-quran')}
@@ -1122,7 +1332,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     )}
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Sync across devices</span>
+                      <span className="text-[14px] text-ink">
+                        Sync across devices
+                      </span>
                       <button
                         type="button"
                         role="switch"
@@ -1133,19 +1345,25 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Export my data</span>
+                      <span className="text-[14px] text-ink">
+                        Export my data
+                      </span>
                       <button
                         type="button"
                         onClick={handleExportData}
                         disabled={isExporting}
                         className="text-[13px] font-semibold text-cobalt hover:underline cursor-pointer"
                       >
-                        {isExporting ? 'Exporting…' : `JSON (${storageStats.approxKb} KB) ›`}
+                        {isExporting
+                          ? 'Exporting…'
+                          : `JSON (${storageStats.approxKb} KB) ›`}
                       </button>
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Restore backup</span>
+                      <span className="text-[14px] text-ink">
+                        Restore backup
+                      </span>
                       <button
                         type="button"
                         onClick={() => importInputRef.current?.click()}
@@ -1185,29 +1403,47 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
               {/* 5. Qur'an & Hifz Tile */}
               {activeTab !== 'offline-quran' && show('quran') && (
-                <section className="z-tile p-5 space-y-2" aria-labelledby="quran-heading">
+                <section
+                  className="z-tile p-5 space-y-2"
+                  aria-labelledby="quran-heading"
+                >
                   <div className="flex items-center justify-between mb-2">
-                    <h2 id="quran-heading" className="font-display text-[19px] font-bold text-ink">
+                    <h2
+                      id="quran-heading"
+                      className="font-display text-[19px] font-bold text-ink"
+                    >
                       Qur’an &amp; Ḥifẓ
                     </h2>
-                    <Link href="/quran" className="text-[12px] font-semibold text-cobalt no-underline hover:underline">
+                    <Link
+                      href="/quran"
+                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
+                    >
                       Open reader →
                     </Link>
                   </div>
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
-                      <label htmlFor="reciter-select" className="text-[14px] text-ink">
+                      <label
+                        htmlFor="reciter-select"
+                        className="text-[14px] text-ink"
+                      >
                         Default reciter
                       </label>
                       <select
                         id="reciter-select"
                         value={effectiveProfile.quranReciter || 'ar.alafasy'}
-                        onChange={(e) => updateProfileField('quranReciter', e.target.value)}
+                        onChange={(e) =>
+                          updateProfileField('quranReciter', e.target.value)
+                        }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[200px]"
                       >
                         {RECITERS_LIST.map((r) => (
-                          <option key={r.id} value={r.id} className="bg-tile text-ink">
+                          <option
+                            key={r.id}
+                            value={r.id}
+                            className="bg-tile text-ink"
+                          >
                             {r.name}
                           </option>
                         ))}
@@ -1215,7 +1451,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Ḥifẓ blur veiling</span>
+                      <span className="text-[14px] text-ink">
+                        Ḥifẓ blur veiling
+                      </span>
                       <button
                         type="button"
                         role="switch"
@@ -1231,11 +1469,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Word-by-word meanings</span>
+                      <span className="text-[14px] text-ink">
+                        Word-by-word meanings
+                      </span>
                       <button
                         type="button"
                         role="switch"
-                        aria-checked={effectiveProfile.wordByWordEnabled ?? true}
+                        aria-checked={
+                          effectiveProfile.wordByWordEnabled ?? true
+                        }
                         onClick={() =>
                           updateProfileField(
                             'wordByWordEnabled',
@@ -1247,17 +1489,29 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     </div>
 
                     <div className="z-row py-3">
-                      <label htmlFor="quran-goal-select" className="text-[14px] text-ink">
+                      <label
+                        htmlFor="quran-goal-select"
+                        className="text-[14px] text-ink"
+                      >
                         Daily Qur’an target
                       </label>
                       <select
                         id="quran-goal-select"
                         value={effectiveProfile.dailyQuranGoal}
-                        onChange={(e) => updateProfileField('dailyQuranGoal', Number(e.target.value))}
+                        onChange={(e) =>
+                          updateProfileField(
+                            'dailyQuranGoal',
+                            Number(e.target.value),
+                          )
+                        }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {[5, 10, 20, 50, 100].map((v) => (
-                          <option key={v} value={v} className="bg-tile text-ink">
+                          <option
+                            key={v}
+                            value={v}
+                            className="bg-tile text-ink"
+                          >
                             {v} āyāt
                           </option>
                         ))}
@@ -1269,19 +1523,29 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
 
               {/* 6. Account & Profile Tile */}
               {activeTab !== 'offline-quran' && show('profile') && (
-                <section className="z-tile p-5 space-y-4" aria-labelledby="identity-heading">
+                <section
+                  className="z-tile p-5 space-y-4"
+                  aria-labelledby="identity-heading"
+                >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="h-11 w-11 rounded-full bg-saffron text-on-saffron flex items-center justify-center font-display font-bold text-[16px] overflow-hidden shrink-0">
                         {effectiveProfile.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={effectiveProfile.avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
+                          <img
+                            src={effectiveProfile.avatarUrl}
+                            alt="Avatar"
+                            className="h-full w-full object-cover"
+                          />
                         ) : (
                           initials
                         )}
                       </div>
                       <div>
-                        <h2 id="identity-heading" className="font-display text-[17px] font-bold text-ink">
+                        <h2
+                          id="identity-heading"
+                          className="font-display text-[17px] font-bold text-ink"
+                        >
                           {effectiveProfile.displayName || 'Your account'}
                         </h2>
                         <p className="text-[12px] text-ink-3">
@@ -1310,7 +1574,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <input
                       type="text"
                       value={effectiveProfile.displayName}
-                      onChange={(e) => updateProfileField('displayName', e.target.value)}
+                      onChange={(e) =>
+                        updateProfileField('displayName', e.target.value)
+                      }
                       placeholder="Display name"
                       aria-label="Display name"
                       className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[14px] text-ink outline-none focus:border-cobalt"
@@ -1318,7 +1584,9 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                     <input
                       type="text"
                       value={effectiveProfile.niyyah}
-                      onChange={(e) => updateProfileField('niyyah', e.target.value)}
+                      onChange={(e) =>
+                        updateProfileField('niyyah', e.target.value)
+                      }
                       placeholder="Your personal niyyah"
                       aria-label="Personal niyyah"
                       className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
@@ -1357,38 +1625,53 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
               )}
 
               {/* 7. About Dhikrly Tile (shown on About tab or bottom of All) */}
-              {activeTab !== 'offline-quran' && (activeTab === 'about' || activeTab === 'all') && (
-                <section
-                  className={`z-tile p-5 space-y-2 ${activeTab === 'all' ? 'md:col-span-2' : ''}`}
-                  aria-labelledby="about-dhikrly-heading"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h2 id="about-dhikrly-heading" className="font-display text-[19px] font-bold text-ink">
-                        About Dhikrly
-                      </h2>
-                      <p className="text-[13px] text-ink-2 mt-0.5">
-                        Free, private, ad-free worship companion. Sustained by voluntary donations.
-                      </p>
+              {activeTab !== 'offline-quran' &&
+                (activeTab === 'about' || activeTab === 'all') && (
+                  <section
+                    className={`z-tile p-5 space-y-2 ${activeTab === 'all' ? 'md:col-span-2' : ''}`}
+                    aria-labelledby="about-dhikrly-heading"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h2
+                          id="about-dhikrly-heading"
+                          className="font-display text-[19px] font-bold text-ink"
+                        >
+                          About Dhikrly
+                        </h2>
+                        <p className="text-[13px] text-ink-2 mt-0.5">
+                          Free, private, ad-free worship companion. Sustained by
+                          voluntary donations.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowProModal(true)}
+                        className="rounded-full bg-saffron px-4 py-2 text-[13px] font-bold text-on-saffron cursor-pointer"
+                      >
+                        We work on donations
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowProModal(true)}
-                      className="rounded-full bg-saffron px-4 py-2 text-[13px] font-bold text-on-saffron cursor-pointer"
-                    >
-                      We work on donations
-                    </button>
-                  </div>
 
-                  <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline text-[13px]">
-                    <Link href="/download" className="z-chip no-underline">Install app</Link>
-                    <Link href="/about" className="z-chip no-underline">About</Link>
-                    <Link href="/tech" className="z-chip no-underline">Under the hood</Link>
-                    <Link href="/privacy" className="z-chip no-underline">Privacy</Link>
-                    <Link href="/contact" className="z-chip no-underline">Contact</Link>
-                  </div>
-                </section>
-              )}
+                    <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline text-[13px]">
+                      <Link href="/download" className="z-chip no-underline">
+                        Install app
+                      </Link>
+                      <Link href="/about" className="z-chip no-underline">
+                        About
+                      </Link>
+                      <Link href="/tech" className="z-chip no-underline">
+                        Under the hood
+                      </Link>
+                      <Link href="/privacy" className="z-chip no-underline">
+                        Privacy
+                      </Link>
+                      <Link href="/contact" className="z-chip no-underline">
+                        Contact
+                      </Link>
+                    </div>
+                  </section>
+                )}
             </div>
           </div>
         </main>
@@ -1402,11 +1685,15 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
         >
           <div className="w-full max-w-md rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog text-ink space-y-4">
-            <h3 id="delete-account-title" className="font-display text-lg font-bold text-garnet">
+            <h3
+              id="delete-account-title"
+              className="font-display text-lg font-bold text-garnet"
+            >
               Delete account and cloud data
             </h3>
             <p className="text-[13px] text-ink-2 leading-relaxed">
-              Permanently delete your account (<strong>{user?.email}</strong>) and all synced records. This cannot be undone.
+              Permanently delete your account (<strong>{user?.email}</strong>)
+              and all synced records. This cannot be undone.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
@@ -1438,13 +1725,23 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
           onClose={() => setShowNotifications(false)}
         />
       )}
-      {showProModal && <DhikrlyProModal dark={dark} onClose={() => setShowProModal(false)} />}
+      {showProModal && (
+        <DhikrlyProModal dark={dark} onClose={() => setShowProModal(false)} />
+      )}
       {OFFLINE_QURAN_ENABLED && (
         <QuranOfflineModal
           isOpen={offlineModalOpen}
           onClose={handleCloseOfflineModal}
-          currentReciterId={effectiveProfile.quranReciter || quranSettings.reciter || 'ar.alafasy'}
-          currentTranslationId={effectiveProfile.quranTranslation || quranSettings.translation || 'en.sahih'}
+          currentReciterId={
+            effectiveProfile.quranReciter ||
+            quranSettings.reciter ||
+            'ar.alafasy'
+          }
+          currentTranslationId={
+            effectiveProfile.quranTranslation ||
+            quranSettings.translation ||
+            'en.sahih'
+          }
           reciters={DEFAULT_RECITERS}
         />
       )}
@@ -1457,7 +1754,8 @@ function loadReminderSummary() {
     morningEnabled: false,
     eveningEnabled: false,
   });
-  if (settings.morningEnabled && settings.eveningEnabled) return 'Morning & evening active';
+  if (settings.morningEnabled && settings.eveningEnabled)
+    return 'Morning & evening active';
   if (settings.morningEnabled) return 'Morning active';
   if (settings.eveningEnabled) return 'Evening active';
   return 'Reminders off';
