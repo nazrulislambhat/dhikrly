@@ -12,9 +12,14 @@ import {
   type AnalyzedProduct,
 } from '@/lib/halalData';
 
-function verdictText(status: 'halal' | 'mushbooh' | 'haram'): { label: string; cls: string } {
-  if (status === 'halal') return { label: 'Usually plant / Halal', cls: 'text-mint-ink' };
-  if (status === 'haram') return { label: 'Prohibited / Insect or Harām', cls: 'text-garnet' };
+function verdictText(status: 'halal' | 'mushbooh' | 'haram'): {
+  label: string;
+  cls: string;
+} {
+  if (status === 'halal')
+    return { label: 'Usually plant / Halal', cls: 'text-mint-ink' };
+  if (status === 'haram')
+    return { label: 'Prohibited / Insect or Harām', cls: 'text-garnet' };
   return { label: 'Ask the maker', cls: 'text-ink' };
 }
 
@@ -25,14 +30,19 @@ export default function HalalScannerPage() {
   const [barcodeInput, setBarcodeInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
-  const [analyzedProduct, setAnalyzedProduct] = useState<AnalyzedProduct | null>(null);
-  const [selectedAdditive, setSelectedAdditive] = useState<AdditiveInfo | null>(null);
+  const [analyzedProduct, setAnalyzedProduct] =
+    useState<AnalyzedProduct | null>(null);
+  const [selectedAdditive, setSelectedAdditive] = useState<AdditiveInfo | null>(
+    null,
+  );
   const [errorMsg, setErrorMsg] = useState('');
 
   const [isScanning, setIsScanning] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>(
+    'environment',
+  );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -50,7 +60,10 @@ export default function HalalScannerPage() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
+    document.documentElement.setAttribute(
+      'data-theme',
+      dark ? 'night' : 'glaze',
+    );
   }, [dark]);
 
   useEffect(() => {
@@ -105,23 +118,39 @@ export default function HalalScannerPage() {
       const product = await analyzeProductByBarcode(code);
       setAnalyzedProduct(product);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Product lookup failed.';
+      const message =
+        err instanceof Error ? err.message : 'Product lookup failed.';
       setErrorMsg(message);
     } finally {
       setAnalyzing(false);
     }
   };
 
-  const startBarcodeDetection = async (video: HTMLVideoElement, stream: MediaStream) => {
+  const startBarcodeDetection = async (
+    video: HTMLVideoElement,
+    stream: MediaStream,
+  ) => {
     if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
       try {
-        const DetectorCtor = (window as unknown as {
-          BarcodeDetector: new (opts: { formats: string[] }) => {
-            detect: (src: HTMLVideoElement) => Promise<Array<{ rawValue?: string }>>;
-          };
-        }).BarcodeDetector;
+        const DetectorCtor = (
+          window as unknown as {
+            BarcodeDetector: new (opts: { formats: string[] }) => {
+              detect: (
+                src: HTMLVideoElement,
+              ) => Promise<Array<{ rawValue?: string }>>;
+            };
+          }
+        ).BarcodeDetector;
         const detector = new DetectorCtor({
-          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'],
+          formats: [
+            'ean_13',
+            'ean_8',
+            'upc_a',
+            'upc_e',
+            'code_128',
+            'code_39',
+            'qr_code',
+          ],
         });
 
         const detectFrame = async () => {
@@ -139,7 +168,8 @@ export default function HalalScannerPage() {
               }
             } catch {}
           }
-          if (isScanningRef.current) scanLoopRef.current = requestAnimationFrame(detectFrame);
+          if (isScanningRef.current)
+            scanLoopRef.current = requestAnimationFrame(detectFrame);
         };
         scanLoopRef.current = requestAnimationFrame(detectFrame);
         return;
@@ -169,7 +199,10 @@ export default function HalalScannerPage() {
     } catch {}
   };
 
-  const attachStreamToVideo = async (video: HTMLVideoElement, stream: MediaStream) => {
+  const attachStreamToVideo = async (
+    video: HTMLVideoElement,
+    stream: MediaStream,
+  ) => {
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
@@ -197,14 +230,18 @@ export default function HalalScannerPage() {
     await tryPlay();
   };
 
-  const startCameraScanner = async (preferredFacing: 'environment' | 'user' = facingMode) => {
+  const startCameraScanner = async (
+    preferredFacing: 'environment' | 'user' = facingMode,
+  ) => {
     setErrorMsg('');
     setCameraLoading(true);
     setVideoPlaying(false);
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraLoading(false);
-      setErrorMsg('Camera access is not supported here. Enter a barcode or E-number instead.');
+      setErrorMsg(
+        'Camera access is not supported here. Enter a barcode or E-number instead.',
+      );
       return;
     }
 
@@ -213,25 +250,43 @@ export default function HalalScannerPage() {
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: preferredFacing ? { ideal: preferredFacing } : 'environment' },
+          video: {
+            facingMode: preferredFacing
+              ? { ideal: preferredFacing }
+              : 'environment',
+          },
           audio: false,
         });
       } catch {
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
       }
       streamRef.current = stream;
       isScanningRef.current = true;
       setIsScanning(true);
-      if (videoRef.current) await attachStreamToVideo(videoRef.current, stream);
+
+      const video = videoRef.current;
+
+      if (!video) {
+        throw new Error('Camera video element is unavailable.');
+      }
+
+      await attachStreamToVideo(video, stream);
     } catch {
       setCameraLoading(false);
       setIsScanning(false);
       isScanningRef.current = false;
-      setErrorMsg('Could not access camera. Allow camera access or type a barcode below.');
+      setErrorMsg(
+        'Could not access camera. Allow camera access or type a barcode below.',
+      );
     }
   };
 
-  const handleBarcodeImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleBarcodeImageUpload = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
     setErrorMsg('');
@@ -240,13 +295,25 @@ export default function HalalScannerPage() {
 
     try {
       if (typeof window !== 'undefined' && 'BarcodeDetector' in window) {
-        const DetectorCtor = (window as unknown as {
-          BarcodeDetector: new (opts: { formats: string[] }) => {
-            detect: (src: ImageBitmap) => Promise<Array<{ rawValue?: string }>>;
-          };
-        }).BarcodeDetector;
+        const DetectorCtor = (
+          window as unknown as {
+            BarcodeDetector: new (opts: { formats: string[] }) => {
+              detect: (
+                src: ImageBitmap,
+              ) => Promise<Array<{ rawValue?: string }>>;
+            };
+          }
+        ).BarcodeDetector;
         const detector = new DetectorCtor({
-          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code'],
+          formats: [
+            'ean_13',
+            'ean_8',
+            'upc_a',
+            'upc_e',
+            'code_128',
+            'code_39',
+            'qr_code',
+          ],
         });
         const bitmap = await createImageBitmap(file);
         const found = await detector.detect(bitmap);
@@ -274,7 +341,9 @@ export default function HalalScannerPage() {
       setBarcodeInput(detectedCode);
       await handleAnalyzeBarcode(detectedCode);
     } else {
-      setErrorMsg('No barcode recognized in that photo. Type the barcode numbers below.');
+      setErrorMsg(
+        'No barcode recognized in that photo. Type the barcode numbers below.',
+      );
     }
   };
 
@@ -291,7 +360,11 @@ export default function HalalScannerPage() {
 
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <AppShell
+        active="halal"
+        dark={dark}
+        onToggleDark={() => setDark((v) => !v)}
+      >
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header>
             <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
@@ -309,17 +382,15 @@ export default function HalalScannerPage() {
               aria-label="Barcode camera scanner"
               className="lg:col-span-6 relative rounded-[22px] bg-cobalt-deep text-white overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
             >
-              {isScanning && (
-                <video
-                  ref={videoRef}
-                  muted
-                  playsInline
-                  autoPlay
-                  className={`absolute inset-0 h-full w-full object-cover ${
-                    videoPlaying ? 'opacity-80' : 'opacity-0'
-                  }`}
-                />
-              )}
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                autoPlay
+                className={`absolute inset-0 h-full w-full object-cover ${
+                  videoPlaying ? 'opacity-80' : 'opacity-0'
+                }`}
+              />
 
               <div className="relative z-10 text-[13px] font-medium text-white/90">
                 {cameraLoading
@@ -341,7 +412,8 @@ export default function HalalScannerPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        const next = facingMode === 'environment' ? 'user' : 'environment';
+                        const next =
+                          facingMode === 'environment' ? 'user' : 'environment';
                         setFacingMode(next);
                         startCameraScanner(next);
                       }}
@@ -409,12 +481,18 @@ export default function HalalScannerPage() {
                       {analyzedProduct.name}
                     </h2>
                     {analyzedProduct.brand && (
-                      <p className="text-[12px] text-ink-2">{analyzedProduct.brand}</p>
+                      <p className="text-[12px] text-ink-2">
+                        {analyzedProduct.brand}
+                      </p>
                     )}
                   </div>
 
                   <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
-                    <KhatamStar state="next" size={20} className="shrink-0 mt-0.5" />
+                    <KhatamStar
+                      state="next"
+                      size={20}
+                      className="shrink-0 mt-0.5"
+                    />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
                         {analyzedProduct.overallStatus === 'halal'
@@ -440,7 +518,9 @@ export default function HalalScannerPage() {
                             <span className="text-[14px] text-ink">
                               {add.code} {add.name}
                             </span>
-                            <span className={`text-[13px] font-bold ${v.cls}`}>{v.label}</span>
+                            <span className={`text-[13px] font-bold ${v.cls}`}>
+                              {v.label}
+                            </span>
                           </div>
                         );
                       })}
@@ -449,7 +529,8 @@ export default function HalalScannerPage() {
 
                   {analyzedProduct.ingredientsText && (
                     <p className="text-[12px] text-ink-2 leading-relaxed pt-2 border-t border-hairline">
-                      <strong className="text-ink">Ingredients:</strong> {analyzedProduct.ingredientsText}
+                      <strong className="text-ink">Ingredients:</strong>{' '}
+                      {analyzedProduct.ingredientsText}
                     </p>
                   )}
                 </section>
@@ -463,9 +544,15 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
-                    <KhatamStar state="next" size={20} className="shrink-0 mt-0.5" />
+                    <KhatamStar
+                      state="next"
+                      size={20}
+                      className="shrink-0 mt-0.5"
+                    />
                     <div>
-                      <div className="text-[14px] font-bold text-ink">Check the source</div>
+                      <div className="text-[14px] font-bold text-ink">
+                        Check the source
+                      </div>
                       <p className="text-[12px] text-ink-2 mt-0.5">
                         Each additive shows plain-word status alongside colour.
                       </p>
@@ -474,23 +561,34 @@ export default function HalalScannerPage() {
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-2.5">
-                      <span className="text-[14px] text-ink">E322 Lecithin</span>
-                      <span className="text-[13px] font-bold text-mint-ink">Usually plant</span>
+                      <span className="text-[14px] text-ink">
+                        E322 Lecithin
+                      </span>
+                      <span className="text-[13px] font-bold text-mint-ink">
+                        Usually plant
+                      </span>
                     </div>
                     <div className="z-row py-2.5">
-                      <span className="text-[14px] text-ink">E471 Mono- and diglycerides</span>
-                      <span className="text-[13px] font-bold text-ink">Ask the maker</span>
+                      <span className="text-[14px] text-ink">
+                        E471 Mono- and diglycerides
+                      </span>
+                      <span className="text-[13px] font-bold text-ink">
+                        Ask the maker
+                      </span>
                     </div>
                     <div className="z-row py-2.5">
                       <span className="text-[14px] text-ink">E120 Carmine</span>
-                      <span className="text-[13px] font-bold text-garnet">Insect-based</span>
+                      <span className="text-[13px] font-bold text-garnet">
+                        Insect-based
+                      </span>
                     </div>
                   </div>
                 </section>
               )}
 
               <div className="z-tile p-4 text-[13px] text-ink-2 leading-relaxed">
-                Results come from public ingredient data. A certified halal logo on the pack is more reliable.
+                Results come from public ingredient data. A certified halal logo
+                on the pack is more reliable.
               </div>
             </aside>
           </div>
@@ -498,7 +596,9 @@ export default function HalalScannerPage() {
           {/* Barcode Input + E-number Dictionary */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <section className="lg:col-span-5 z-tile p-5 space-y-3">
-              <h2 className="font-display text-[18px] font-bold text-ink">Look up a barcode</h2>
+              <h2 className="font-display text-[18px] font-bold text-ink">
+                Look up a barcode
+              </h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -525,7 +625,9 @@ export default function HalalScannerPage() {
 
             <section className="lg:col-span-7 z-tile p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-[18px] font-bold text-ink">E-number directory</h2>
+                <h2 className="font-display text-[18px] font-bold text-ink">
+                  E-number directory
+                </h2>
                 <input
                   ref={lookupInputRef}
                   type="search"
@@ -555,7 +657,9 @@ export default function HalalScannerPage() {
                         <span className="text-[14px] font-medium text-ink">
                           {add.code} {add.name}
                         </span>
-                        <span className={`text-[13px] font-bold ${v.cls}`}>{v.label}</span>
+                        <span className={`text-[13px] font-bold ${v.cls}`}>
+                          {v.label}
+                        </span>
                       </button>
                       {open && (
                         <p className="mt-1.5 text-[12px] text-ink-2 leading-relaxed">
