@@ -2,17 +2,35 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, LocateFixed, Loader2, RotateCcw } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  LocateFixed,
+  Loader2,
+  RotateCcw,
+} from 'lucide-react';
 import { PublicShell } from '@/components/zellige/PublicShell';
-import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
+import {
+  KhatamStar,
+  type StarStateVariant,
+} from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings, isPrayed } from '@/lib/salahStorage';
 import { useSalahLog } from '@/hooks/useSalahLog';
 import { useAuth } from '@/hooks/useAuth';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
-import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
+import {
+  calculatePrayerTimes,
+  formatTime,
+  getCurrentAndNextPrayer,
+} from '@/lib/prayerTimes';
 import { getDateKey, getHijriDate } from '@/lib/dates';
-import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
+import type {
+  PrayerName,
+  PrayerTimesResult,
+  SalahLocation,
+} from '@/types/salah';
 import { PRAYER_LABELS } from '@/types/salah';
 
 const HERO_PRAYERS: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -66,18 +84,48 @@ const FEATURE_TILES = [
 
 type ShowcaseTab = 'tasbeeh' | 'quran' | 'adhkar' | 'qibla';
 
-const SHOWCASE_TABS: { id: ShowcaseTab; label: string; sub: string; star: StarStateVariant }[] = [
-  { id: 'tasbeeh', label: 'Live Tasbīḥ', sub: 'Tactile dhikr counter & 33-bead cycle', star: 'next' },
-  { id: 'quran', label: 'Word-by-word Qur’ān', sub: 'Tap any word for root meaning & recitation', star: 'prayed' },
-  { id: 'adhkar', label: 'Authentic Adhkār', sub: 'Morning & evening remembrances with sources', star: 'qibla' },
-  { id: 'qibla', label: 'Offline Qibla', sub: 'Precision Kaʿbah bearing without signal', star: 'qibla' },
+const SHOWCASE_TABS: {
+  id: ShowcaseTab;
+  label: string;
+  sub: string;
+  star: StarStateVariant;
+}[] = [
+  {
+    id: 'tasbeeh',
+    label: 'Live Tasbīḥ',
+    sub: 'Tactile dhikr counter & 33-bead cycle',
+    star: 'next',
+  },
+  {
+    id: 'quran',
+    label: 'Word-by-word Qur’ān',
+    sub: 'Tap any word for root meaning & recitation',
+    star: 'prayed',
+  },
+  {
+    id: 'adhkar',
+    label: 'Authentic Adhkār',
+    sub: 'Morning & evening remembrances with sources',
+    star: 'qibla',
+  },
+  {
+    id: 'qibla',
+    label: 'Offline Qibla',
+    sub: 'Precision Kaʿbah bearing without signal',
+    star: 'qibla',
+  },
 ];
 
 const QURAN_SHOWCASE_WORDS = [
   { ar: 'أَلَا', tr: 'Alā', en: 'Unquestionably', root: 'أ ل ا' },
   { ar: 'بِذِكْرِ', tr: 'bi-dhikri', en: 'in the remembrance', root: 'ذ ك ر' },
   { ar: 'اللَّهِ', tr: 'Allāhi', en: 'of Allah', root: 'أ ل ه' },
-  { ar: 'تَطْمَئِنُّ', tr: 'taṭma’innu', en: 'do find assured rest', root: 'ط م أ ن' },
+  {
+    ar: 'تَطْمَئِنُّ',
+    tr: 'taṭma’innu',
+    en: 'do find assured rest',
+    root: 'ط م أ ن',
+  },
   { ar: 'الْقُلُوبُ', tr: 'al-qulūb', en: 'the hearts', root: 'ق ل ب' },
 ];
 
@@ -249,13 +297,19 @@ export default function LandingPage() {
   const [locationStatus, setLocationStatus] = useState('');
 
   const todayKey = useMemo(() => getDateKey(now), [now]);
-  const { log: salahLog, updatePrayer, updateSettings: updateSalahSettings } = useSalahLog(todayKey);
+  const {
+    log: salahLog,
+    updatePrayer,
+    updateSettings: updateSalahSettings,
+  } = useSalahLog(todayKey);
 
   // Interactive landing states
   const [activeShowcase, setActiveShowcase] = useState<ShowcaseTab>('tasbeeh');
   const [demoTasbihCount, setDemoTasbihCount] = useState(7);
   const [selectedQuranWordIdx, setSelectedQuranWordIdx] = useState(1);
-  const [checkedAdhkarIds, setCheckedAdhkarIds] = useState<string[]>(['tasbih-100']);
+  const [checkedAdhkarIds, setCheckedAdhkarIds] = useState<string[]>([
+    'tasbih-100',
+  ]);
   const [demoHeading, setDemoHeading] = useState(134);
   const [toolFilter, setToolFilter] = useState<ToolCategory>('all');
   const [quoteIndex, setQuoteIndex] = useState(0);
@@ -264,7 +318,9 @@ export default function LandingPage() {
   const pageRef = useRef<HTMLDivElement>(null);
 
   const openAuthPrompt = (view: 'signin' | 'signup') => {
-    window.dispatchEvent(new CustomEvent('dhikrly:open-auth', { detail: view }));
+    window.dispatchEvent(
+      new CustomEvent('dhikrly:open-auth', { detail: view }),
+    );
   };
 
   const applyResolvedLocation = useCallback(
@@ -274,7 +330,12 @@ export default function LandingPage() {
       if (persist) {
         updateSalahSettings({ location: loc });
       }
-      calculatePrayerTimes(loc, new Date(), settings.calcMethod, settings.asrMethod)
+      calculatePrayerTimes(
+        loc,
+        new Date(),
+        settings.calcMethod,
+        settings.asrMethod,
+      )
         .then((res) => setTimes(res))
         .catch(() => {});
     },
@@ -304,7 +365,11 @@ export default function LandingPage() {
             );
             if (bdcRes.ok) {
               const bdcData = await bdcRes.json();
-              city = bdcData.city || bdcData.locality || bdcData.principalSubdivision || city;
+              city =
+                bdcData.city ||
+                bdcData.locality ||
+                bdcData.principalSubdivision ||
+                city;
               country = bdcData.countryName || '';
             }
           } catch {
@@ -377,7 +442,9 @@ export default function LandingPage() {
     if (!container || typeof IntersectionObserver === 'undefined') return;
 
     container.setAttribute('data-reveal-ready', 'true');
-    const targets = Array.from(container.querySelectorAll<HTMLElement>('.z-reveal'));
+    const targets = Array.from(
+      container.querySelectorAll<HTMLElement>('.z-reveal'),
+    );
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -414,7 +481,11 @@ export default function LandingPage() {
 
   const { current, next, nextTime } = times
     ? getCurrentAndNextPrayer(times, now)
-    : { current: null as PrayerName | null, next: 'asr' as PrayerName, nextTime: null as Date | null };
+    : {
+        current: null as PrayerName | null,
+        next: 'asr' as PrayerName,
+        nextTime: null as Date | null,
+      };
 
   const nextPrayerHeading =
     mounted && times && nextTime
@@ -433,7 +504,10 @@ export default function LandingPage() {
 
   let countdownLabel = '';
   if (mounted && times && nextTime) {
-    const diffSec = Math.max(0, Math.floor((nextTime.getTime() - now.getTime()) / 1000));
+    const diffSec = Math.max(
+      0,
+      Math.floor((nextTime.getTime() - now.getTime()) / 1000),
+    );
     const hrs = Math.floor(diffSec / 3600);
     const mins = Math.floor((diffSec % 3600) / 60);
     const secs = diffSec % 60;
@@ -453,8 +527,10 @@ export default function LandingPage() {
           const pDate = times[pKey];
           const checked = isPrayed(salahLog.prayers[pKey]);
           const nextIdx = HERO_PRAYERS.indexOf(next);
-          const isNextOrCurrent = pKey === next || (pKey === current && !checked);
-          const isPassed = (nextIdx === -1 ? true : idx < nextIdx) && pKey !== current;
+          const isNextOrCurrent =
+            pKey === next || (pKey === current && !checked);
+          const isPassed =
+            (nextIdx === -1 ? true : idx < nextIdx) && pKey !== current;
           const starState: StarStateVariant = checked
             ? 'prayed'
             : isNextOrCurrent
@@ -465,7 +541,10 @@ export default function LandingPage() {
           return {
             key: pKey,
             label: PRAYER_LABELS[pKey].en,
-            time: formatTime(pDate, location?.timezone).replace(/\s?(AM|PM)$/i, ''),
+            time: formatTime(pDate, location?.timezone).replace(
+              /\s?(AM|PM)$/i,
+              '',
+            ),
             checked,
             starState,
           };
@@ -487,7 +566,9 @@ export default function LandingPage() {
       : ECOSYSTEM_TOOLS.filter((tool) => tool.category === toolFilter);
 
   const qiblaTargetBearing = 136;
-  const qiblaDiff = Math.abs(((demoHeading - qiblaTargetBearing + 540) % 360) - 180);
+  const qiblaDiff = Math.abs(
+    ((demoHeading - qiblaTargetBearing + 540) % 360) - 180,
+  );
   const demoQiblaAligned = qiblaDiff <= 6;
   const activeQuote = REFLECTION_QUOTES[quoteIndex] ?? REFLECTION_QUOTES[0];
 
@@ -498,7 +579,12 @@ export default function LandingPage() {
   };
 
   return (
-    <PublicShell active="home" dark={dark} onToggleDark={toggleDark} footerFlush>
+    <PublicShell
+      active="home"
+      dark={dark}
+      onToggleDark={toggleDark}
+      footerFlush
+    >
       <div ref={pageRef}>
         {/* ── 1. Hero Split Band matching Zellige 01-landing mockup (full-bleed backgrounds, 1920px content max) ── */}
         <section className="relative w-full border-b border-hairline bg-cobalt overflow-hidden">
@@ -506,175 +592,199 @@ export default function LandingPage() {
             aria-hidden="true"
             className="hidden lg:block absolute inset-y-0 left-1/2 right-0 z-pattern-cobalt z-pattern-drift"
           />
-          <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 lg:grid-cols-2">
+          <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 h-screen lg:grid-cols-2 place-items-center">
             {/* Left Cobalt Statement Panel */}
             <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-[135px] lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
-            <div className="max-w-xl">
-              <h1 className="z-hero-rise font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
-                Every prayer in its place.
-              </h1>
-              <p className="z-hero-rise z-hero-delay-1 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
-                Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your day in order, the way a tiled wall keeps its pattern.
-              </p>
+              <div className="max-w-xl">
+                <h1 className="z-hero-rise font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
+                  Every prayer in its place.
+                </h1>
+                <p className="z-hero-rise z-hero-delay-1 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
+                  Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your
+                  day in order, the way a tiled wall keeps its pattern.
+                </p>
 
-              <div className="z-hero-rise z-hero-delay-2 mt-8 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/salah"
-                    className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                  >
-                    <span>Start for free</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/download"
-                    className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                  >
-                    Install on your phone
-                  </Link>
+                <div className="z-hero-rise z-hero-delay-2 mt-8 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link
+                      href="/salah"
+                      className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                    >
+                      <span>Start for free</span>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                    <Link
+                      href="/download"
+                      className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                    >
+                      Install on your phone
+                    </Link>
+                  </div>
                 </div>
-                
+              </div>
+
+              <div className="z-hero-rise z-hero-delay-4 mt-6 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
+                <span>Free, no ads</span>
+                <span>Works offline</span>
+                <span>Arabic, English, Urdu</span>
               </div>
             </div>
-
-            <div className="z-hero-rise z-hero-delay-4 mt-10 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
-              <span>Free, no ads</span>
-              <span>Works offline</span>
-              <span>Arabic, English, Urdu</span>
-            </div>
-          </div>
 
             {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
             <div className="z-pattern-cobalt z-pattern-drift lg:bg-none lg:animate-none px-4 sm:px-10 lg:pr-[135px] lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
-            <div
-              role="region"
-              aria-label="Live Ṣalāh times and daily prayer tracker"
-              className="z-hero-rise z-hero-delay-2 w-full max-w-[460px] rounded-[24px] sm:rounded-[26px] bg-cobalt-deep p-[7px] sm:p-[10px]"
-            >
-              <div className="rounded-[18px] bg-page p-4 sm:p-6 text-ink space-y-4 sm:space-y-5">
-                {/* Top Meta Bar: Live GPS Location Button + Live Clock & Hijri Date */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                  <button
-                    type="button"
-                    onClick={() => detectCurrentLocation(false)}
-                    disabled={locating}
-                    title="Detect current GPS location"
-                    aria-label="Update current location using GPS"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-tile px-2.5 py-1 text-[11px] sm:text-[12px] font-semibold text-ink hover:border-cobalt hover:text-cobalt transition-colors cursor-pointer disabled:opacity-60 min-w-0 max-w-full"
-                  >
-                    {locating ? (
-                      <Loader2 className="h-3 w-3 animate-spin text-cobalt shrink-0" aria-hidden="true" />
-                    ) : (
-                      <LocateFixed className="h-3 w-3 text-cobalt shrink-0" aria-hidden="true" />
-                    )}
-                    <span suppressHydrationWarning className="truncate">
-                      {mounted && location?.city ? location.city : 'Makkah'}
-                    </span>
-                  </button>
-
-                  <div className="flex items-center gap-2 text-ink-3 font-medium">
-                    {liveClockLabel && (
-                      <span
-                        suppressHydrationWarning
-                        data-testid="hero-live-clock"
-                        className="font-mono text-[11px] sm:text-[12px] font-semibold text-ink tabular-nums"
-                      >
-                        {liveClockLabel}
-                      </span>
-                    )}
-                    <span className="text-ink-3/60">·</span>
-                    <span suppressHydrationWarning className="text-[11px] sm:text-[12px] truncate">
-                      {mounted ? getHijriDate() : 'Rajab 1448 AH'}
-                    </span>
-                  </div>
-                </div>
-
-                {locationStatus && (
-                  <p role="status" className="text-[11px] text-garnet font-medium">
-                    {locationStatus}
-                  </p>
-                )}
-
-                {/* Next Prayer Heading + Live Second Countdown */}
-                <div className="space-y-1">
-                  <div
-                    suppressHydrationWarning
-                    className="font-display text-[24px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight"
-                  >
-                    {nextPrayerHeading}
-                  </div>
-                  {countdownLabel && (
-                    <p
-                      suppressHydrationWarning
-                      className="text-[12px] sm:text-[13px] font-medium text-cobalt tabular-nums"
-                    >
-                      {PRAYER_LABELS[next].en} starts {countdownLabel}
-                    </p>
-                  )}
-                </div>
-
-                {/* Responsive Interactive 5-Prayer Checklist Grid */}
-                <div className="grid grid-cols-5 gap-1 sm:gap-2 pt-0.5 text-center">
-                  {prayerRows.map((row) => (
+              <div
+                role="region"
+                aria-label="Live Ṣalāh times and daily prayer tracker"
+                className="z-hero-rise z-hero-delay-2 w-full max-w-[460px] rounded-[24px] sm:rounded-[26px] bg-cobalt-deep p-[7px] sm:p-[10px]"
+              >
+                <div className="rounded-[18px] bg-page p-4 sm:p-6 text-ink space-y-4 sm:space-y-5">
+                  {/* Top Meta Bar: Live GPS Location Button + Live Clock & Hijri Date */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                     <button
-                      key={row.key}
                       type="button"
-                      onClick={() => updatePrayer(row.key, row.checked ? null : 'prayed')}
-                      aria-pressed={row.checked}
-                      aria-label={`${row.checked ? 'Unmark' : 'Mark'} ${row.label} (${row.time}) as prayed`}
-                      data-testid={`hero-prayer-btn-${row.key}`}
-                      className={`group flex flex-col items-center justify-center min-h-[72px] rounded-[14px] px-1 py-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-saffron ${
-                        row.checked
-                          ? 'bg-cobalt-soft/75'
-                          : 'hover:bg-tile active:scale-95'
-                      }`}
+                      onClick={() => detectCurrentLocation(false)}
+                      disabled={locating}
+                      title="Detect current GPS location"
+                      aria-label="Update current location using GPS"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-tile px-2.5 py-1 text-[11px] sm:text-[12px] font-semibold text-ink hover:border-cobalt hover:text-cobalt transition-colors cursor-pointer disabled:opacity-60 min-w-0 max-w-full"
                     >
-                      <KhatamStar
-                        state={row.starState}
-                        size={32}
-                        className={`transition-transform duration-200 group-hover:scale-105 ${
-                          row.starState === 'next' ? 'z-star-breathe' : ''
-                        }`}
-                      />
-                      <span className="mt-1.5 text-[11px] sm:text-[12px] font-semibold text-ink truncate max-w-full">
-                        {row.label}
-                      </span>
-                      <span
-                        suppressHydrationWarning
-                        className="mt-0.5 text-[10px] sm:text-[11px] text-ink-3 tabular-nums"
-                      >
-                        {row.time}
+                      {locating ? (
+                        <Loader2
+                          className="h-3 w-3 animate-spin text-cobalt shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <LocateFixed
+                          className="h-3 w-3 text-cobalt shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span suppressHydrationWarning className="truncate">
+                        {mounted && location?.city ? location.city : 'Makkah'}
                       </span>
                     </button>
-                  ))}
-                </div>
 
-                {/* Live Summary + Direct Full-Ṣalāh Link */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-[11px] sm:text-[12px]">
-                  <span suppressHydrationWarning className="text-ink-2 font-medium tabular-nums">
-                    {prayedCount} of 5 prayed · Tap a star
-                  </span>
-                  <Link
-                    href="/salah"
-                    className="font-semibold text-cobalt hover:underline no-underline whitespace-nowrap"
-                  >
-                    Open Ṣalāh →
-                  </Link>
+                    <div className="flex items-center gap-2 text-ink-3 font-medium">
+                      {liveClockLabel && (
+                        <span
+                          suppressHydrationWarning
+                          data-testid="hero-live-clock"
+                          className="font-mono text-[11px] sm:text-[12px] font-semibold text-ink tabular-nums"
+                        >
+                          {liveClockLabel}
+                        </span>
+                      )}
+                      <span className="text-ink-3/60">·</span>
+                      <span
+                        suppressHydrationWarning
+                        className="text-[11px] sm:text-[12px] truncate"
+                      >
+                        {mounted ? getHijriDate() : 'Rajab 1448 AH'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {locationStatus && (
+                    <p
+                      role="status"
+                      className="text-[11px] text-garnet font-medium"
+                    >
+                      {locationStatus}
+                    </p>
+                  )}
+
+                  {/* Next Prayer Heading + Live Second Countdown */}
+                  <div className="space-y-1">
+                    <div
+                      suppressHydrationWarning
+                      className="font-display text-[24px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight"
+                    >
+                      {nextPrayerHeading}
+                    </div>
+                    {countdownLabel && (
+                      <p
+                        suppressHydrationWarning
+                        className="text-[12px] sm:text-[13px] font-medium text-cobalt tabular-nums"
+                      >
+                        {PRAYER_LABELS[next].en} starts {countdownLabel}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Responsive Interactive 5-Prayer Checklist Grid */}
+                  <div className="grid grid-cols-5 gap-1 sm:gap-2 pt-0.5 text-center">
+                    {prayerRows.map((row) => (
+                      <button
+                        key={row.key}
+                        type="button"
+                        onClick={() =>
+                          updatePrayer(row.key, row.checked ? null : 'prayed')
+                        }
+                        aria-pressed={row.checked}
+                        aria-label={`${row.checked ? 'Unmark' : 'Mark'} ${row.label} (${row.time}) as prayed`}
+                        data-testid={`hero-prayer-btn-${row.key}`}
+                        className={`group flex flex-col items-center justify-center min-h-[72px] rounded-[14px] px-1 py-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-saffron ${
+                          row.checked
+                            ? 'bg-cobalt-soft/75'
+                            : 'hover:bg-tile active:scale-95'
+                        }`}
+                      >
+                        <KhatamStar
+                          state={row.starState}
+                          size={32}
+                          className={`transition-transform duration-200 group-hover:scale-105 ${
+                            row.starState === 'next' ? 'z-star-breathe' : ''
+                          }`}
+                        />
+                        <span className="mt-1.5 text-[11px] sm:text-[12px] font-semibold text-ink truncate max-w-full">
+                          {row.label}
+                        </span>
+                        <span
+                          suppressHydrationWarning
+                          className="mt-0.5 text-[10px] sm:text-[11px] text-ink-3 tabular-nums"
+                        >
+                          {row.time}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Live Summary + Direct Full-Ṣalāh Link */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-[11px] sm:text-[12px]">
+                    <span
+                      suppressHydrationWarning
+                      className="text-ink-2 font-medium tabular-nums"
+                    >
+                      {prayedCount} of 5 prayed · Tap a star
+                    </span>
+                    <Link
+                      href="/salah"
+                      className="font-semibold text-cobalt hover:underline no-underline whitespace-nowrap"
+                    >
+                      Open Ṣalāh →
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
             </div>
           </div>
         </section>
 
         {/* ── 2. "Everything for the day, in one place" 3×2 Feature Grid ── */}
-        <section id="features" className="z-content-wrap py-14 sm:py-20 space-y-8">
+        <section
+          id="features"
+          className="z-content-wrap py-14 sm:py-20 space-y-8"
+        >
           <div className="z-reveal max-w-xl">
             <h2 className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
               Everything for the day, in one place
             </h2>
             <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2">
-              Six things most people open every day. Twenty more when you need them.
+              Six things most people open every day. Twenty more when you need
+              them.
             </p>
           </div>
 
@@ -708,7 +818,9 @@ export default function LandingPage() {
           <div className="z-content-wrap space-y-8">
             <div className="z-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="max-w-xl">
-                <span className="z-eyebrow text-cobalt">Interactive preview</span>
+                <span className="z-eyebrow text-cobalt">
+                  Interactive preview
+                </span>
                 <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
                   One calm surface for every act of worship
                 </h2>
@@ -724,7 +836,11 @@ export default function LandingPage() {
 
             <div className="z-reveal z-reveal-d2 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 items-stretch">
               {/* Left Tab Rail */}
-              <div className="flex flex-col gap-2.5" role="tablist" aria-label="Interactive Dhikrly workspace preview">
+              <div
+                className="flex flex-col gap-2.5"
+                role="tablist"
+                aria-label="Interactive Dhikrly workspace preview"
+              >
                 {SHOWCASE_TABS.map((tab) => {
                   const isActive = activeShowcase === tab.id;
                   return (
@@ -748,7 +864,9 @@ export default function LandingPage() {
                         }`}
                       />
                       <div className="min-w-0">
-                        <div className={`font-display text-[16px] font-bold ${isActive ? 'text-cobalt' : 'text-ink'}`}>
+                        <div
+                          className={`font-display text-[16px] font-bold ${isActive ? 'text-cobalt' : 'text-ink'}`}
+                        >
                           {tab.label}
                         </div>
                         <div className="text-[12px] text-ink-2 mt-0.5 leading-snug">
@@ -763,11 +881,20 @@ export default function LandingPage() {
               {/* Right Interactive Preview Stage */}
               <div className="z-tile p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
                 {activeShowcase === 'tasbeeh' && (
-                  <div key="tasbeeh" className="z-stage-swap flex flex-col justify-between h-full gap-6">
+                  <div
+                    key="tasbeeh"
+                    className="z-stage-swap flex flex-col justify-between h-full gap-6"
+                  >
                     <div className="flex items-start justify-between gap-4 flex-wrap">
                       <div>
-                        <span className="z-eyebrow text-ink-3">Tasbīḥ · After Ṣalāh</span>
-                        <p className="font-quran text-2xl sm:text-3xl text-ink mt-2" dir="rtl" lang="ar">
+                        <span className="z-eyebrow text-ink-3">
+                          Tasbīḥ · After Ṣalāh
+                        </span>
+                        <p
+                          className="font-quran text-2xl sm:text-3xl text-ink mt-2"
+                          dir="rtl"
+                          lang="ar"
+                        >
                           سُبْحَانَ اللَّهِ
                         </p>
                         <p className="text-xs text-ink-2 mt-1">
@@ -788,7 +915,9 @@ export default function LandingPage() {
                     <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
                       <button
                         type="button"
-                        onClick={() => setDemoTasbihCount((c) => (c >= 33 ? 1 : c + 1))}
+                        onClick={() =>
+                          setDemoTasbihCount((c) => (c >= 33 ? 1 : c + 1))
+                        }
                         aria-label="Tap to count Subhanallah"
                         className="inline-flex h-36 w-36 shrink-0 items-center justify-center cursor-pointer transition-transform active:scale-90 hover:scale-[1.03]"
                       >
@@ -802,20 +931,33 @@ export default function LandingPage() {
                       <div className="flex-1 w-full space-y-3">
                         <div className="flex items-center justify-between text-xs font-semibold text-ink">
                           <span>Cycle progress</span>
-                          <span className="tabular-nums text-cobalt">{demoTasbihCount} / 33</span>
+                          <span className="tabular-nums text-cobalt">
+                            {demoTasbihCount} / 33
+                          </span>
                         </div>
                         <div className="z-bar h-2.5">
-                          <span style={{ width: `${Math.round((demoTasbihCount / 33) * 100)}%` }} />
+                          <span
+                            style={{
+                              width: `${Math.round((demoTasbihCount / 33) * 100)}%`,
+                            }}
+                          />
                         </div>
                         <p className="text-xs text-ink-2">
-                          Tap the saffron star to count. Full tasbīḥ mode adds physical 3D wooden, amber and turquoise beads plus 10k Istighfār focus locks.
+                          Tap the saffron star to count. Full tasbīḥ mode adds
+                          physical 3D wooden, amber and turquoise beads plus 10k
+                          Istighfār focus locks.
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
-                      <span className="text-ink-3">Supports Spacebar, haptics &amp; 10k focus mode</span>
-                      <Link href="/tasbeeh" className="font-semibold text-cobalt hover:underline no-underline">
+                      <span className="text-ink-3">
+                        Supports Spacebar, haptics &amp; 10k focus mode
+                      </span>
+                      <Link
+                        href="/tasbeeh"
+                        className="font-semibold text-cobalt hover:underline no-underline"
+                      >
                         Open full Tasbīḥ →
                       </Link>
                     </div>
@@ -823,16 +965,25 @@ export default function LandingPage() {
                 )}
 
                 {activeShowcase === 'quran' && (
-                  <div key="quran" className="z-stage-swap flex flex-col justify-between h-full gap-5">
+                  <div
+                    key="quran"
+                    className="z-stage-swap flex flex-col justify-between h-full gap-5"
+                  >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="z-eyebrow text-ink-3">Sūrah Ar-Raʿd · Verse 28 · Tap any word</span>
+                      <span className="z-eyebrow text-ink-3">
+                        Sūrah Ar-Raʿd · Verse 28 · Tap any word
+                      </span>
                       <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-semibold text-cobalt">
                         Word-by-word
                       </span>
                     </div>
 
                     <div className="rounded-[18px] bg-page border border-hairline p-5 text-center space-y-4">
-                      <div className="flex flex-row-reverse flex-wrap items-center justify-center gap-x-3 gap-y-2" dir="rtl" lang="ar">
+                      <div
+                        className="flex flex-row-reverse flex-wrap items-center justify-center gap-x-3 gap-y-2"
+                        dir="rtl"
+                        lang="ar"
+                      >
                         {QURAN_SHOWCASE_WORDS.map((word, idx) => {
                           const isPicked = selectedQuranWordIdx === idx;
                           return (
@@ -863,15 +1014,21 @@ export default function LandingPage() {
                           </span>
                           <span className="text-ink-3">·</span>
                           <span className="text-ink-3" dir="rtl">
-                            Root: {QURAN_SHOWCASE_WORDS[selectedQuranWordIdx].root}
+                            Root:{' '}
+                            {QURAN_SHOWCASE_WORDS[selectedQuranWordIdx].root}
                           </span>
                         </div>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
-                      <span className="text-ink-2">Aligned Uthmānī &amp; Indopak word audio sync</span>
-                      <Link href="/quran" className="font-semibold text-cobalt hover:underline no-underline">
+                      <span className="text-ink-2">
+                        Aligned Uthmānī &amp; Indopak word audio sync
+                      </span>
+                      <Link
+                        href="/quran"
+                        className="font-semibold text-cobalt hover:underline no-underline"
+                      >
                         Open Qur’ān Reader →
                       </Link>
                     </div>
@@ -879,11 +1036,17 @@ export default function LandingPage() {
                 )}
 
                 {activeShowcase === 'adhkar' && (
-                  <div key="adhkar" className="z-stage-swap flex flex-col justify-between h-full gap-4">
+                  <div
+                    key="adhkar"
+                    className="z-stage-swap flex flex-col justify-between h-full gap-4"
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="z-eyebrow text-ink-3">Morning Adhkār · Tap to mark read</span>
+                      <span className="z-eyebrow text-ink-3">
+                        Morning Adhkār · Tap to mark read
+                      </span>
                       <span className="text-xs font-semibold text-cobalt tabular-nums">
-                        {checkedAdhkarIds.length} of {ADHKAR_SHOWCASE_ITEMS.length} marked
+                        {checkedAdhkarIds.length} of{' '}
+                        {ADHKAR_SHOWCASE_ITEMS.length} marked
                       </span>
                     </div>
 
@@ -908,11 +1071,17 @@ export default function LandingPage() {
                                 className="mt-1 shrink-0"
                               />
                               <div className="min-w-0 space-y-1">
-                                <p className="font-quran text-lg text-ink leading-relaxed" dir="rtl" lang="ar">
+                                <p
+                                  className="font-quran text-lg text-ink leading-relaxed"
+                                  dir="rtl"
+                                  lang="ar"
+                                >
                                   {item.ar}
                                 </p>
                                 <p className="text-xs text-ink-2">{item.en}</p>
-                                <p className="text-[11px] text-ink-3">{item.source}</p>
+                                <p className="text-[11px] text-ink-3">
+                                  {item.source}
+                                </p>
                               </div>
                             </div>
                             <span className="rounded-full bg-tile border border-hairline px-2 py-0.5 text-[11px] font-semibold text-ink tabular-nums shrink-0">
@@ -924,8 +1093,14 @@ export default function LandingPage() {
                     </div>
 
                     <div className="flex items-center justify-between pt-2 border-t border-hairline text-xs">
-                      <span className="text-ink-3">With audio playback, morning/evening sets &amp; duʿāʾ library</span>
-                      <Link href="/adhkar" className="font-semibold text-cobalt hover:underline no-underline">
+                      <span className="text-ink-3">
+                        With audio playback, morning/evening sets &amp; duʿāʾ
+                        library
+                      </span>
+                      <Link
+                        href="/adhkar"
+                        className="font-semibold text-cobalt hover:underline no-underline"
+                      >
                         Open Adhkār →
                       </Link>
                     </div>
@@ -933,9 +1108,14 @@ export default function LandingPage() {
                 )}
 
                 {activeShowcase === 'qibla' && (
-                  <div key="qibla" className="z-stage-swap flex flex-col justify-between h-full gap-5">
+                  <div
+                    key="qibla"
+                    className="z-stage-swap flex flex-col justify-between h-full gap-5"
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="z-eyebrow text-ink-3">Offline Compass Preview · Drag slider</span>
+                      <span className="z-eyebrow text-ink-3">
+                        Offline Compass Preview · Drag slider
+                      </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                           demoQiblaAligned
@@ -943,7 +1123,9 @@ export default function LandingPage() {
                             : 'bg-sunken text-ink-2'
                         }`}
                       >
-                        {demoQiblaAligned ? 'Aligned with Kaʿbah' : `${qiblaDiff}° off bearing`}
+                        {demoQiblaAligned
+                          ? 'Aligned with Kaʿbah'
+                          : `${qiblaDiff}° off bearing`}
                       </span>
                     </div>
 
@@ -951,7 +1133,9 @@ export default function LandingPage() {
                       <div className="relative grid h-40 w-40 shrink-0 place-items-center rounded-full border-2 border-hairline z-pattern-glaze">
                         <div
                           className="transition-transform duration-150"
-                          style={{ transform: `rotate(${qiblaTargetBearing - demoHeading}deg)` }}
+                          style={{
+                            transform: `rotate(${qiblaTargetBearing - demoHeading}deg)`,
+                          }}
                         >
                           <KhatamStar
                             state={demoQiblaAligned ? 'qibla' : 'next'}
@@ -963,7 +1147,9 @@ export default function LandingPage() {
                       <div className="flex-1 w-full space-y-3">
                         <div className="flex items-center justify-between text-xs font-semibold text-ink">
                           <span>Device heading preview</span>
-                          <span className="tabular-nums text-cobalt">{demoHeading}°</span>
+                          <span className="tabular-nums text-cobalt">
+                            {demoHeading}°
+                          </span>
                         </div>
                         <input
                           type="range"
@@ -971,18 +1157,26 @@ export default function LandingPage() {
                           max={359}
                           value={demoHeading}
                           aria-label="Preview compass heading"
-                          onChange={(e) => setDemoHeading(Number(e.target.value))}
+                          onChange={(e) =>
+                            setDemoHeading(Number(e.target.value))
+                          }
                           className="w-full accent-cobalt cursor-pointer"
                         />
                         <p className="text-xs text-ink-2">
-                          Great-circle Qibla geometry computes the exact Kaʿbah bearing anywhere on earth without GPS network calls.
+                          Great-circle Qibla geometry computes the exact Kaʿbah
+                          bearing anywhere on earth without GPS network calls.
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
-                      <span className="text-ink-3">Supports magnetometer sensors &amp; manual bearing dial</span>
-                      <Link href="/qibla" className="font-semibold text-cobalt hover:underline no-underline">
+                      <span className="text-ink-3">
+                        Supports magnetometer sensors &amp; manual bearing dial
+                      </span>
+                      <Link
+                        href="/qibla"
+                        className="font-semibold text-cobalt hover:underline no-underline"
+                      >
                         Open Qibla Compass →
                       </Link>
                     </div>
@@ -1003,7 +1197,11 @@ export default function LandingPage() {
               </h2>
             </div>
 
-            <div className="inline-flex flex-wrap gap-1 rounded-[14px] border border-hairline bg-tile p-1 self-start" role="group" aria-label="Filter Dhikrly tools">
+            <div
+              className="inline-flex flex-wrap gap-1 rounded-[14px] border border-hairline bg-tile p-1 self-start"
+              role="group"
+              aria-label="Filter Dhikrly tools"
+            >
               {(
                 [
                   { id: 'all', label: 'All tools' },
@@ -1098,7 +1296,10 @@ export default function LandingPage() {
                     onClick={() => setQuoteIndex(idx)}
                     className="p-1 cursor-pointer transition-transform hover:scale-110"
                   >
-                    <KhatamStar state={idx === quoteIndex ? 'next' : 'later'} size={18} />
+                    <KhatamStar
+                      state={idx === quoteIndex ? 'next' : 'later'}
+                      size={18}
+                    />
                   </button>
                 ))}
               </div>
@@ -1115,13 +1316,21 @@ export default function LandingPage() {
                 <p className="text-[15px] sm:text-[17px] text-ink-2 max-w-xl mx-auto leading-relaxed">
                   “{activeQuote.en}”
                 </p>
-                <p className="text-xs font-semibold text-cobalt">{activeQuote.source}</p>
+                <p className="text-xs font-semibold text-cobalt">
+                  {activeQuote.source}
+                </p>
               </div>
 
               <div className="flex items-center justify-center gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setQuoteIndex((i) => (i - 1 + REFLECTION_QUOTES.length) % REFLECTION_QUOTES.length)}
+                  onClick={() =>
+                    setQuoteIndex(
+                      (i) =>
+                        (i - 1 + REFLECTION_QUOTES.length) %
+                        REFLECTION_QUOTES.length,
+                    )
+                  }
                   aria-label="Previous reflection"
                   className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt hover:border-cobalt transition-colors cursor-pointer"
                 >
@@ -1129,7 +1338,9 @@ export default function LandingPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setQuoteIndex((i) => (i + 1) % REFLECTION_QUOTES.length)}
+                  onClick={() =>
+                    setQuoteIndex((i) => (i + 1) % REFLECTION_QUOTES.length)
+                  }
                   aria-label="Next reflection"
                   className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt hover:border-cobalt transition-colors cursor-pointer"
                 >
@@ -1141,7 +1352,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── 7. Private-by-design Zellige Pattern Band ── */}
-        <section className="w-full z-pattern-deep py-10 sm:py-14">
+        <section className="w-full lg:py-24 sm:py-14">
           <div className="z-shell-wrap z-reveal">
             <div className="rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px]">
               <div className="rounded-[18px] bg-page px-6 py-7 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-ink">
@@ -1150,7 +1361,9 @@ export default function LandingPage() {
                     Private by design. Ready whenever you sync.
                   </h2>
                   <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2 leading-relaxed">
-                    Start offline right away, or sign in with a free account to back up your prayers, Qur’ān bookmarks, and goals across all your devices.
+                    Start offline right away, or sign in with a free account to
+                    back up your prayers, Qur’ān bookmarks, and goals across all
+                    your devices.
                   </p>
                 </div>
 
