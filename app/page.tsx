@@ -594,7 +594,7 @@ export default function LandingPage() {
           />
           <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 lg:grid-cols-2 lg:min-h-[calc(100svh-4rem)] lg:items-center">
             {/* Left Cobalt Statement Panel */}
-            <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-20 lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
+            <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-[135px] lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
               <div className="max-w-xl">
                 <h1 className="z-hero-rise font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
                   Every prayer in its place.
@@ -623,30 +623,6 @@ export default function LandingPage() {
                       Install on your phone
                     </Link>
                   </div>
-                  <p className="text-[12px] font-medium text-on-cobalt/85">
-                    {user ? (
-                      <span>
-                        Signed in and syncing across your devices.{' '}
-                        <Link
-                          href="/settings"
-                          className="underline underline-offset-4 text-saffron hover:text-white"
-                        >
-                          Manage sync
-                        </Link>
-                      </span>
-                    ) : (
-                      <span>
-                        Full web app inside —{' '}
-                        <button
-                          type="button"
-                          onClick={() => openAuthPrompt('signup')}
-                          className="underline underline-offset-4 text-saffron hover:text-white bg-transparent border-0 p-0 cursor-pointer font-semibold"
-                        >
-                          create a free account to save your progress
-                        </button>
-                      </span>
-                    )}
-                  </p>
                 </div>
               </div>
 
@@ -658,7 +634,7 @@ export default function LandingPage() {
             </div>
 
             {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
-            <div className="relative px-4 sm:px-10 lg:pr-20 lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
+            <div className="relative px-4 sm:px-10 lg:pr-[135px] lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
               <div
                 aria-hidden="true"
                 className="lg:hidden absolute inset-0 z-pattern-cobalt z-pattern-drift"
