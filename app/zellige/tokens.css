@@ -94,7 +94,7 @@ html.dark {
   --topbar-height: 72px;
   --tabbar-height: 80px;
   --tap-min: 44px;
-  --content-max: 1240px;
+  --content-max: 1920px;
   --tile-pattern: 120px;
   --shadow-none: none;
   --shadow-lift: 0 1px 0 rgba(14, 31, 77, 0.06), 0 8px 24px rgba(14, 31, 77, 0.08);

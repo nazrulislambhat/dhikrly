@@ -305,7 +305,7 @@ export default function TasbeehPage() {
 
   return (
     <AppShell active="tasbeeh" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className={`mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-5 sm:py-6 ${isFullScreen ? 'max-w-screen' : ''}`}>
+      <div className={`py-5 sm:py-6 ${isFullScreen ? 'z-shell-wrap' : 'z-content-wrap'}`}>
         {!isFullScreen && (
           <header className="mb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>

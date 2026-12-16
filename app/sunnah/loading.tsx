@@ -2,7 +2,7 @@ import { Skeleton, PageHeaderSkeleton, SunnahCardSkeleton } from '@/components/S
 
 export default function SunnahLoading() {
   return (
-    <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+    <div className="z-content-wrap py-6 sm:py-8">
       <PageHeaderSkeleton />
 
       {/* Notification Player Box Skeleton */}

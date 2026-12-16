@@ -577,7 +577,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
           })
         }
       >
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
+        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header (Mockup 14-insights) */}
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

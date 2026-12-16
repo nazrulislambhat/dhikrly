@@ -45,7 +45,7 @@ export default function LegalLayout({
 
   return (
     <PublicShell active="legal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-8 sm:py-12">
+      <main className="z-content-wrap py-8 sm:py-12">
         <div
           className={
             sections.length > 0

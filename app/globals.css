@@ -801,12 +801,59 @@ input[type='time']::-webkit-calendar-picker-indicator {
   border: 1px solid var(--app-border);
 }
 
-/* Standard Unified Responsive App Container (1152px max-width matching all pages) */
+/* Unified Layout Containers & Gutters:
+ * Mobile: 16px | Tablet (640px+): 40px | Laptop (1024px+): 80px | 1440px+: 135px
+ * Header/footer/banners (.z-shell-wrap) cap at 1920px; standard content (.z-content-wrap, .app-container) caps at 1440px.
+ */
 .app-container-max,
-.app-container {
-  width: min(calc(100% - 2rem), 72rem);
+.app-container,
+.z-shell-wrap,
+.z-content-wrap {
+  width: 100%;
   margin-left: auto;
   margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.z-shell-wrap {
+  max-width: 1920px;
+}
+
+.app-container-max,
+.app-container,
+.z-content-wrap {
+  max-width: 1440px;
+}
+
+@media (min-width: 640px) {
+  .app-container-max,
+  .app-container,
+  .z-shell-wrap,
+  .z-content-wrap {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-container-max,
+  .app-container,
+  .z-shell-wrap,
+  .z-content-wrap {
+    padding-left: 80px;
+    padding-right: 80px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .app-container-max,
+  .app-container,
+  .z-shell-wrap,
+  .z-content-wrap {
+    padding-left: 135px;
+    padding-right: 135px;
+  }
 }
 
 /* Action button utilities: never break text into awkward multi-line stacks */

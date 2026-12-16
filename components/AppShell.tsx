@@ -16,10 +16,12 @@ import {
   X,
 } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
+import { useAuth } from '@/hooks/useAuth';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import QuickAddDialog from '@/components/QuickAddDialog';
+import AuthModal from '@/components/AuthModal';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 export type AppSection =
@@ -213,9 +215,12 @@ export default function AppShell({
   children,
 }: AppShellProps) {
   useServiceWorker();
+  const { user, loading: authLoading } = useAuth();
+  const userInitial = (user?.user_metadata?.full_name?.[0] || user?.email?.[0] || 'U').toUpperCase();
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [showMoreDrawer, setShowMoreDrawer] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
   const normalizedActive =
@@ -277,6 +282,7 @@ export default function AppShell({
         setShowMoreDrawer(false);
         setShowQuickAdd(false);
         setShowCommandPalette(false);
+        setShowAuthModal(false);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
@@ -303,6 +309,10 @@ export default function AppShell({
           isOpen={showQuickAdd}
           onClose={() => setShowQuickAdd(false)}
         />
+      )}
+
+      {showAuthModal && (
+        <AuthModal dark={dark} onClose={() => setShowAuthModal(false)} />
       )}
 
       <div className="flex flex-1 min-w-0">
@@ -333,7 +343,7 @@ export default function AppShell({
                     Dhikrly
                   </span>
                   <span className="mt-0.5 block text-[11px] font-medium text-white/65 truncate">
-                    Daily sanctuary
+                    Prayer &amp; remembrance
                   </span>
                 </div>
               )}
@@ -584,6 +594,21 @@ export default function AppShell({
                   </span>
                 </button>
 
+                {!authLoading && !user && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className="w-full rounded-[12px] border border-white/15 bg-white/8 px-3 py-2.5 text-left hover:bg-white/14 transition-colors cursor-pointer"
+                  >
+                    <span className="block text-[12px] font-bold text-saffron leading-snug">
+                      Save your progress
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-white/75 leading-snug">
+                      Sign in to sync across devices
+                    </span>
+                  </button>
+                )}
+
                 <Link
                   href="/settings"
                   aria-current={active === 'settings' ? 'page' : undefined}
@@ -594,10 +619,16 @@ export default function AppShell({
                   }`}
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
-                    <span className="grid h-6 w-6 place-items-center rounded-pill bg-saffron font-display text-[12px] font-bold text-on-saffron shrink-0">
-                      N
-                    </span>
-                    <span className="truncate">Settings &amp; Sync</span>
+                    {user ? (
+                      <span className="grid h-6 w-6 place-items-center rounded-pill bg-saffron font-display text-[12px] font-bold text-on-saffron shrink-0">
+                        {userInitial}
+                      </span>
+                    ) : (
+                      <span className="grid h-6 w-6 place-items-center rounded-pill bg-white/12 text-white shrink-0">
+                        <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    )}
+                    <span className="truncate">{user ? 'Account & Settings' : 'Settings & Sync'}</span>
                   </span>
                   <Settings className="h-3.5 w-3.5 text-white/60 shrink-0" aria-hidden="true" />
                 </Link>
@@ -610,7 +641,7 @@ export default function AppShell({
         <div className="flex-1 min-w-0 flex flex-col">
           {/* Desktop Top Utility Bar */}
           <header className="desktop-drag-header hidden md:block w-full">
-            <div className="mx-auto flex w-full max-w-[var(--content-max)] items-center justify-end gap-2.5 px-[var(--space-10)] pt-[var(--space-4)] pb-1">
+            <div className="z-content-wrap flex items-center justify-end gap-2.5 pt-[var(--space-4)] pb-1">
               {collapsed && (
                 <>
                   <button
@@ -673,20 +704,30 @@ export default function AppShell({
                 )}
               </button>
 
-              <Link
-                href="/settings"
-                aria-label="Settings and Profile"
-                title="Settings & Sync"
-                className="grid h-9 w-9 place-items-center rounded-pill bg-saffron font-display text-[15px] font-bold text-on-saffron no-underline"
-              >
-                N
-              </Link>
+              {user ? (
+                <Link
+                  href="/settings"
+                  aria-label="Account and Settings"
+                  title={user.email ? `Synced as ${user.email}` : 'Account & Settings'}
+                  className="grid h-9 w-9 place-items-center rounded-pill bg-saffron font-display text-[15px] font-bold text-on-saffron no-underline"
+                >
+                  {userInitial}
+                </Link>
+              ) : !authLoading ? (
+                <button
+                  type="button"
+                  onClick={() => setShowAuthModal(true)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-cobalt/35 bg-cobalt-soft px-3.5 text-[12px] font-semibold text-cobalt hover:bg-cobalt hover:text-on-cobalt transition-colors cursor-pointer"
+                >
+                  <span>Sign in to sync</span>
+                </button>
+              ) : null}
             </div>
           </header>
 
           {/* Phone Top Header (< 768px) */}
           <div className="sticky top-0 z-30 border-b border-line bg-bg-page pt-[env(safe-area-inset-top)] md:hidden">
-            <div className="flex min-h-[60px] items-center justify-between px-[var(--space-5)]">
+            <div className="z-content-wrap flex min-h-[60px] items-center justify-between">
               <Link
                 href="/"
                 className="inline-flex items-center gap-2.5 font-display text-[22px] font-semibold text-ink no-underline"
@@ -697,6 +738,16 @@ export default function AppShell({
               </Link>
 
               <div className="flex items-center gap-1">
+                {!authLoading && !user && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    className="inline-flex h-8 items-center rounded-pill border border-cobalt/35 bg-cobalt-soft px-2.5 text-[11px] font-semibold text-cobalt hover:bg-cobalt hover:text-on-cobalt cursor-pointer mr-0.5"
+                  >
+                    Sign in
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => setShowQuickAdd(true)}

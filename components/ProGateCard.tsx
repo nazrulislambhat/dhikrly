@@ -19,7 +19,7 @@ export interface ProGateCardProps {
 
 export default function ProGateCard({
   title,
-  subtitle = 'Dhikrly Khidmah Sanctuary Feature',
+  subtitle = 'Dhikrly Support Feature',
   description,
   highlights = [
     'Unlimited cross-device cloud synchronization',

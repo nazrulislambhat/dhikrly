@@ -116,8 +116,9 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
   };
 
   return (
-    <div className="flex w-full max-w-md mx-auto flex-col items-center justify-start px-4 py-10">
-      <div className="mb-4">
+    <div className="z-content-wrap flex flex-col items-center justify-start py-10">
+      <div className="flex w-full max-w-md flex-col items-center">
+        <div className="mb-4">
         <KhatamStar state="next" size={40} />
       </div>
       <h1 className="font-display text-2xl font-bold text-ink">
@@ -168,6 +169,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
             <ArrowRight className="h-4 w-4 text-ink-3" aria-hidden="true" />
           </button>
         ))}
+      </div>
       </div>
     </div>
   );

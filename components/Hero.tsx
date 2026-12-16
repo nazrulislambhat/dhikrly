@@ -197,7 +197,7 @@ export default function Hero() {
   return (
     <section className="bg-bg-page border-b border-line pb-[var(--space-10)]">
       {/* Phone Today Pattern Header (< md) */}
-      <div className="md:hidden z-pattern-soft rounded-b-[28px] px-[var(--space-5)] py-[var(--space-6)] text-white">
+      <div className="md:hidden z-pattern-soft rounded-b-[28px] px-4 sm:px-10 py-[var(--space-6)] text-white">
         <div className="text-[13px] font-medium text-white/80">Next prayer</div>
         <div suppressHydrationWarning className="font-display text-[38px] leading-[1.08] font-semibold mt-1">
           {PRAYER_LABELS[next].en} at {nextTimeStr}
@@ -207,7 +207,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--space-5)] md:px-[var(--space-10)] pt-[var(--space-6)] md:pt-[var(--space-8)] space-y-5 md:space-y-6">
+      <div className="z-content-wrap pt-[var(--space-6)] md:pt-[var(--space-8)] space-y-5 md:space-y-6">
         {/* Desktop Cover Header + CTAs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2 max-w-2xl">

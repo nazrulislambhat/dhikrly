@@ -104,7 +104,7 @@ export default function TadabburPage() {
 
   return (
     <AppShell active="tadabbur" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-6 sm:py-8">
+      <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>

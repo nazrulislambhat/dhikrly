@@ -191,7 +191,7 @@ export default function AmbientPage() {
       setIsPlaying(true);
       updateMediaMetadata({
         title: activePreset
-          ? AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Dhikrly Sanctuary'
+          ? AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Dhikrly Ambient'
           : 'Peaceful Atmosphere',
         artist: 'Dhikrly Soundscape',
         album: 'Tranquility & Presence',
@@ -269,7 +269,7 @@ export default function AmbientPage() {
 
   return (
     <AppShell active="ambient" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 py-6 sm:py-8">
+      <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6">
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">

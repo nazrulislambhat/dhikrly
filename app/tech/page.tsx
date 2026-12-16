@@ -182,7 +182,7 @@ export default function TechStackPage() {
         title="Under the hood"
         subtitle="Every open-source library, astronomical formula, audio engine, and API powering Dhikrly."
       />
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
           {/* Privacy Manifesto */}
           <section className="z-tile p-5 sm:p-6 bg-cobalt-soft border-cobalt/30 flex flex-col sm:flex-row items-start gap-4">

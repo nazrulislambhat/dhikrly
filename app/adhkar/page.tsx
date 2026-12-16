@@ -465,7 +465,7 @@ export default function DuasTracker() {
           soundEnabled={soundEnabled}
         />
 
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-5 sm:py-7 space-y-5">
+        <main className="z-content-wrap py-5 sm:py-7 space-y-5">
           <JumuahBanner dark={dark} />
 
           {/* Clean Zellige Header matching 04-adhkar mockup */}

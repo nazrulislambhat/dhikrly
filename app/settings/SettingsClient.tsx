@@ -704,7 +704,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
   return (
     <div className="min-h-dvh bg-page text-ink">
       <AppShell active="settings" dark={dark} onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}>
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
+        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header (Mockup 21-settings) */}
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -1368,7 +1368,7 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                         About Dhikrly
                       </h2>
                       <p className="text-[13px] text-ink-2 mt-0.5">
-                        Free, private, ad-free worship sanctuary · Sustained by voluntary donations.
+                        Free, private, ad-free worship companion. Sustained by voluntary donations.
                       </p>
                     </div>
                     <button

@@ -229,7 +229,7 @@ export default function SunnahPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
       <AppShell active="sunnah" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-4 sm:py-6 space-y-5">
+        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header (Mockup 10-sunnah) */}
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>

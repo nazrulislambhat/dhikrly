@@ -2,7 +2,7 @@ import { Skeleton, PageHeaderSkeleton, StatCardSkeleton } from '@/components/Ske
 
 export default function InsightsLoading() {
   return (
-    <div className="mx-auto w-[min(calc(100%-2rem),72rem)] px-2 py-6 sm:py-8 lg:px-4">
+    <div className="z-content-wrap py-6 sm:py-8">
       <PageHeaderSkeleton />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

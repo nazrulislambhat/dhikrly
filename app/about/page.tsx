@@ -35,7 +35,7 @@ export default function AboutPage() {
         title="Why we made Dhikrly"
         subtitle="Accurate, private, and quiet — built for daily prayer, authentic adhkār, and the Holy Qur’ān without clutter."
       />
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-6">
 
           {/* Narrative + 3 Value Star Tiles (matching 24-about mockup) */}
           <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-5 items-start">

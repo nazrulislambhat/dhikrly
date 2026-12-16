@@ -83,7 +83,7 @@ const COMPARISON_ROWS = [
     android: 'Unified account',
   },
   {
-    feature: '100% offline sanctuary & Qur’an pack',
+    feature: '100% offline companion & Qur’an pack',
     pwa: 'Live now',
     ios: 'Offline-first',
     android: 'Offline-first',
@@ -273,7 +273,7 @@ export default function DownloadPage() {
         title="Get Dhikrly"
         subtitle="One app for every device. Install it once and it keeps working without internet."
       />
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
         {mounted && isStandalone && (
           <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] font-semibold text-ink">
             <div className="flex items-center gap-2.5">
@@ -362,10 +362,10 @@ export default function DownloadPage() {
                 </div>
               </div>
               <Link
-                href="/"
+                href="/salah"
                 className="inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-cobalt px-4 py-2.5 text-[13px] font-bold text-cobalt no-underline transition-colors hover:bg-cobalt-soft"
               >
-                Open Dhikrly
+                Start for free
               </Link>
             </article>
           </section>

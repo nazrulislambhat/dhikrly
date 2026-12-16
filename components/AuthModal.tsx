@@ -10,14 +10,15 @@ type AuthView = 'signin' | 'signup' | 'reset';
 
 interface AuthModalProps {
   dark: boolean;
+  initialView?: AuthView;
   onClose: () => void;
 }
 
-export default function AuthModal({ onClose }: AuthModalProps) {
+export default function AuthModal({ initialView = 'signin', onClose }: AuthModalProps) {
   const { user, signInWithEmail, signUpWithEmail, signInWithGoogle, resetPassword } =
     useAuth();
 
-  const [view, setView] = useState<AuthView>('signin');
+  const [view, setView] = useState<AuthView>(initialView);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -92,14 +93,14 @@ export default function AuthModal({ onClose }: AuthModalProps) {
   };
 
   const TITLE: Record<AuthView, string> = {
-    signin: 'Sync your worship',
-    signup: 'Create account',
+    signin: 'Sign in to Dhikrly',
+    signup: 'Create your free account',
     reset: 'Reset password',
   };
 
   const SUBTITLE: Record<AuthView, string> = {
-    signin: 'Optional. Syncs prayers and adhkār across your devices.',
-    signup: 'Save your progress across devices.',
+    signin: 'Save your prayers, Qur’ān bookmarks, and tasbīḥ counts across your devices.',
+    signup: 'Back up your daily progress and keep all your devices in sync.',
     reset: 'We’ll send a reset link to your email.',
   };
 

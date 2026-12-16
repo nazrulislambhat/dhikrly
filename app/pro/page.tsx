@@ -176,7 +176,7 @@ export default function DhikrlyProPage() {
         subtitle="The core of Dhikrly is free and stays free. Community support pays for sync servers, offline audio delivery, and new features."
       />
 
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-6">
         {/* Two Comparison Tiles + Support Info (matching 23-pro mockup) */}
         <section className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.9fr] gap-4 items-stretch">
           {/* Free Tile */}

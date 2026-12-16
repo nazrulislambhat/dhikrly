@@ -96,7 +96,7 @@ export default function ContactPage() {
         title="Contact us"
         subtitle="We read every message. Corrections to Arabic text or sources are checked carefully before anything changes."
       />
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-6">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-6">
 
           {/* Composer + Side Info Column (matching 25-contact mockup) */}
           <section className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-4 items-start">

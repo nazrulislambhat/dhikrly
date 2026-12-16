@@ -1784,7 +1784,7 @@ export default function QuranPage() {
         dark={dark}
         onToggleDark={() => setDark((value) => !value)}
       >
-        <main className="mx-auto w-[min(calc(100%-24px),1180px)] py-5 pb-12 sm:py-7 space-y-4">
+        <main className="z-content-wrap py-5 pb-12 sm:py-7 space-y-4">
           {/* Top Page Header matching 06-quran mockup */}
           <header className="flex flex-col md:flex-row md:items-end justify-between gap-3">
             <div className="min-w-0">

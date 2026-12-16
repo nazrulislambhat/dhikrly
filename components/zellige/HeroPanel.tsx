@@ -45,7 +45,7 @@ export function HeroPanel({
   if (fullBleed) {
     return (
       <section className={`w-full z-pattern-cobalt py-7 sm:py-10 overflow-hidden ${className}`}>
-        <div className="mx-auto w-[min(calc(100%-24px),1120px)]">{card}</div>
+        <div className="z-shell-wrap">{card}</div>
       </section>
     );
   }

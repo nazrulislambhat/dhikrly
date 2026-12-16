@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { useAuth } from '@/hooks/useAuth';
+import AuthModal from '@/components/AuthModal';
 
 interface PublicShellProps {
-  active?: 'home' | 'pro' | 'about' | 'contact' | 'download' | 'pipeline' | 'tech' | 'legal';
+  active?: 'home' | 'pro' | 'about' | 'contact' | 'download' | 'pipeline' | 'tech' | 'careers' | 'legal';
   dark: boolean;
   onToggleDark: () => void;
   footerFlush?: boolean;
@@ -33,16 +35,28 @@ export function PublicShell({
   children,
 }: PublicShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authView, setAuthView] = useState<'signin' | 'signup' | null>(null);
+  const { user } = useAuth();
+  const userInitial = (user?.user_metadata?.full_name?.[0] || user?.email?.[0] || 'A').toUpperCase();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
   }, [dark]);
 
+  useEffect(() => {
+    const handleOpenAuth = (e: Event) => {
+      const detail = (e as CustomEvent<'signin' | 'signup'>).detail;
+      setAuthView(detail === 'signup' ? 'signup' : 'signin');
+    };
+    window.addEventListener('dhikrly:open-auth', handleOpenAuth);
+    return () => window.removeEventListener('dhikrly:open-auth', handleOpenAuth);
+  }, []);
+
   return (
     <div className="min-h-dvh flex flex-col bg-page text-ink antialiased overflow-x-hidden">
       <header className="sticky top-0 z-30 border-b border-hairline bg-tile">
-        <div className="mx-auto flex h-16 w-[min(calc(100%-24px),1120px)] items-center justify-between gap-4">
+        <div className="z-shell-wrap flex h-16 items-center justify-between gap-4">
           <Link
             href="/"
             className="flex items-center gap-2.5 text-ink hover:opacity-85 no-underline shrink-0"
@@ -83,11 +97,33 @@ export function PublicShell({
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
+            {user ? (
+              <Link
+                href="/settings"
+                aria-label="Account and sync settings"
+                className="hidden sm:inline-flex items-center gap-2 rounded-pill border border-hairline bg-page pl-1.5 pr-3 h-9 text-[12px] font-semibold text-ink hover:border-cobalt no-underline"
+              >
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-saffron font-display text-[11px] font-bold text-on-saffron">
+                  {userInitial}
+                </span>
+                <span>Account</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthView('signin')}
+                className="hidden sm:inline-flex z-pill z-pill-outline h-9 px-4 text-[13px] cursor-pointer"
+              >
+                Sign in
+              </button>
+            )}
+
             <Link
               href="/salah"
               className="hidden sm:inline-flex z-pill z-pill-primary h-9 px-4 text-[13px]"
             >
-              Open Dhikrly
+              <span>Start for free</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </Link>
 
             <button
@@ -121,21 +157,48 @@ export function PublicShell({
                 </Link>
               ))}
             </div>
-            <Link
-              href="/salah"
-              onClick={() => setMenuOpen(false)}
-              className="z-pill z-pill-primary w-full h-10 text-[13px] justify-center"
-            >
-              Open Dhikrly
-            </Link>
+            <div className="flex flex-col gap-2 pt-1">
+              {user ? (
+                <Link
+                  href="/settings"
+                  onClick={() => setMenuOpen(false)}
+                  className="z-pill z-pill-outline w-full h-10 text-[13px] justify-center no-underline"
+                >
+                  Account &amp; Sync
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setAuthView('signin');
+                  }}
+                  className="z-pill z-pill-outline w-full h-10 text-[13px] justify-center cursor-pointer"
+                >
+                  Sign in
+                </button>
+              )}
+              <Link
+                href="/salah"
+                onClick={() => setMenuOpen(false)}
+                className="z-pill z-pill-primary w-full h-10 text-[13px] justify-center"
+              >
+                <span>Start for free</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         )}
       </header>
 
+      {authView && (
+        <AuthModal dark={dark} initialView={authView} onClose={() => setAuthView(null)} />
+      )}
+
       <div className="flex-1">{children}</div>
 
       <footer className={`bg-cobalt-deep text-white py-12 border-t border-cobalt/30 ${footerFlush ? 'mt-0' : 'mt-16'}`}>
-        <div className="mx-auto w-[min(calc(100%-24px),1120px)] grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8">
+        <div className="z-shell-wrap grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8">
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">
               <KhatamStar state="next" size={24} />
@@ -167,6 +230,7 @@ export function PublicShell({
               <li><Link href="/pro" className="hover:text-white no-underline">Pro</Link></li>
               <li><Link href="/pipeline" className="hover:text-white no-underline">Roadmap</Link></li>
               <li><Link href="/tech" className="hover:text-white no-underline">Under the hood</Link></li>
+              <li><Link href="/careers" className="hover:text-white no-underline">Careers</Link></li>
             </ul>
           </div>
 

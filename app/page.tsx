@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, LocateFixed, Loader2, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, LocateFixed, Loader2, RotateCcw } from 'lucide-react';
 import { PublicShell } from '@/components/zellige/PublicShell';
 import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings, isPrayed } from '@/lib/salahStorage';
 import { useSalahLog } from '@/hooks/useSalahLog';
+import { useAuth } from '@/hooks/useAuth';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import { getDateKey, getHijriDate } from '@/lib/dates';
@@ -259,7 +260,12 @@ export default function LandingPage() {
   const [toolFilter, setToolFilter] = useState<ToolCategory>('all');
   const [quoteIndex, setQuoteIndex] = useState(0);
 
+  const { user } = useAuth();
   const pageRef = useRef<HTMLDivElement>(null);
+
+  const openAuthPrompt = (view: 'signin' | 'signup') => {
+    window.dispatchEvent(new CustomEvent('dhikrly:open-auth', { detail: view }));
+  };
 
   const applyResolvedLocation = useCallback(
     (loc: SalahLocation, persist = false) => {
@@ -494,36 +500,40 @@ export default function LandingPage() {
   return (
     <PublicShell active="home" dark={dark} onToggleDark={toggleDark} footerFlush>
       <div ref={pageRef}>
-        {/* ── 1. Hero Split Band matching Zellige 01-landing mockup with animated entrance ── */}
-        <section className="w-full grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr] border-b border-hairline">
-          {/* Left Cobalt Statement Panel */}
-          <div className="bg-cobalt text-on-cobalt px-6 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
+        {/* ── 1. Hero Split Band matching Zellige 01-landing mockup (full-bleed backgrounds, 1920px content max) ── */}
+        <section className="relative w-full border-b border-hairline bg-cobalt overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-y-0 left-1/2 right-0 z-pattern-cobalt z-pattern-drift"
+          />
+          <div className="relative z-10 mx-auto w-full max-w-[1920px] grid grid-cols-1 lg:grid-cols-2">
+            {/* Left Cobalt Statement Panel */}
+            <div className="bg-cobalt text-on-cobalt px-4 sm:px-10 lg:pl-20 lg:pr-12 min-[1440px]:pl-[135px] min-[1440px]:pr-14 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
             <div className="max-w-xl">
-              <div className="z-hero-rise inline-flex items-center gap-2 rounded-full bg-on-cobalt/12 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase text-on-cobalt/90 mb-5">
-                <KhatamStar state="next" size={14} className="z-star-spin-slow" />
-                <span>Zellige Daily Sanctuary</span>
-              </div>
-
-              <h1 className="z-hero-rise z-hero-delay-1 font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
+              <h1 className="z-hero-rise font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
                 Every prayer in its place.
               </h1>
-              <p className="z-hero-rise z-hero-delay-2 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
+              <p className="z-hero-rise z-hero-delay-1 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
                 Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your day in order, the way a tiled wall keeps its pattern.
               </p>
 
-              <div className="z-hero-rise z-hero-delay-3 mt-8 flex flex-wrap items-center gap-3">
-                <Link
-                  href="/salah"
-                  className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  Open Dhikrly
-                </Link>
-                <Link
-                  href="/download"
-                  className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  Install on your phone
-                </Link>
+              <div className="z-hero-rise z-hero-delay-2 mt-8 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/salah"
+                    className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    <span>Start for free</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/download"
+                    className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    Install on your phone
+                  </Link>
+                </div>
+                
               </div>
             </div>
 
@@ -534,8 +544,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
-          <div className="z-pattern-cobalt z-pattern-drift px-4 py-8 sm:p-10 lg:p-14 flex items-center justify-center">
+            {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
+            <div className="z-pattern-cobalt z-pattern-drift lg:bg-none lg:animate-none px-4 sm:px-10 lg:pr-20 lg:pl-12 min-[1440px]:pr-[135px] min-[1440px]:pl-14 py-8 sm:py-10 lg:py-14 flex items-center justify-center lg:justify-end">
             <div
               role="region"
               aria-label="Live Ṣalāh times and daily prayer tracker"
@@ -653,11 +663,12 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
         </section>
 
         {/* ── 2. "Everything for the day, in one place" 3×2 Feature Grid ── */}
-        <section id="features" className="mx-auto w-[min(calc(100%-24px),1120px)] py-14 sm:py-20 space-y-8">
+        <section id="features" className="z-content-wrap py-14 sm:py-20 space-y-8">
           <div className="z-reveal max-w-xl">
             <h2 className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
               Everything for the day, in one place
@@ -694,7 +705,7 @@ export default function LandingPage() {
 
         {/* ── 3. Interactive Sanctuary Showcase ("Try a calm moment, right here") ── */}
         <section className="border-y border-hairline bg-sunken/55 py-14 sm:py-20">
-          <div className="mx-auto w-[min(calc(100%-24px),1120px)] space-y-8">
+          <div className="z-content-wrap space-y-8">
             <div className="z-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="max-w-xl">
                 <span className="z-eyebrow text-cobalt">Interactive preview</span>
@@ -703,10 +714,10 @@ export default function LandingPage() {
                 </h2>
               </div>
               <Link
-                href="/today"
+                href="/salah"
                 className="z-pill z-pill-ghost h-10 px-4 text-xs self-start sm:self-auto"
               >
-                <span>Open Today view</span>
+                <span>Open full app</span>
                 <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -803,7 +814,7 @@ export default function LandingPage() {
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
-                      <span className="text-ink-3">Supports Spacebar, haptics &amp; 10k sanctuary mode</span>
+                      <span className="text-ink-3">Supports Spacebar, haptics &amp; 10k focus mode</span>
                       <Link href="/tasbeeh" className="font-semibold text-cobalt hover:underline no-underline">
                         Open full Tasbīḥ →
                       </Link>
@@ -983,7 +994,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── 4. Categorized Ecosystem Directory ("Tools & seasons") ── */}
-        <section className="mx-auto w-[min(calc(100%-24px),1120px)] py-14 sm:py-20 space-y-7">
+        <section className="z-content-wrap py-14 sm:py-20 space-y-7">
           <div className="z-reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-xl">
               <span className="z-eyebrow text-cobalt">Twenty tools inside</span>
@@ -1052,7 +1063,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── 5. Architectural Pillars ("Built for calm daily practice") ── */}
-        <section className="mx-auto w-[min(calc(100%-24px),1120px)] pb-14 sm:pb-20">
+        <section className="z-content-wrap pb-14 sm:pb-20">
           <div className="z-reveal grid grid-cols-1 md:grid-cols-3 gap-4">
             {ARCHITECTURAL_PILLARS.map((pillar, idx) => (
               <article
@@ -1076,8 +1087,8 @@ export default function LandingPage() {
 
         {/* ── 6. Reflective Wisdom Plaque over Glaze Zellige Pattern ── */}
         <section className="w-full z-pattern-glaze border-y border-hairline py-12 sm:py-16">
-          <div className="mx-auto w-[min(calc(100%-24px),860px)] z-reveal">
-            <div className="z-tile p-6 sm:p-10 text-center space-y-5">
+          <div className="z-content-wrap z-reveal">
+            <div className="z-tile mx-auto max-w-[860px] p-6 sm:p-10 text-center space-y-5">
               <div className="flex items-center justify-center gap-2">
                 {REFLECTION_QUOTES.map((q, idx) => (
                   <button
@@ -1131,22 +1142,38 @@ export default function LandingPage() {
 
         {/* ── 7. Private-by-design Zellige Pattern Band ── */}
         <section className="w-full z-pattern-deep py-10 sm:py-14">
-          <div className="mx-auto w-[min(calc(100%-24px),1120px)] z-reveal">
+          <div className="z-shell-wrap z-reveal">
             <div className="rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px]">
               <div className="rounded-[18px] bg-page px-6 py-7 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-ink">
                 <div className="max-w-xl">
                   <h2 className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight">
-                    Private by design. Your worship stays on your phone.
+                    Private by design. Ready whenever you sync.
                   </h2>
                   <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2 leading-relaxed">
-                    No account needed. If you choose to sync, your data is encrypted before it leaves your device.
+                    Start offline right away, or sign in with a free account to back up your prayers, Qur’ān bookmarks, and goals across all your devices.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  {user ? (
+                    <Link
+                      href="/settings"
+                      className="z-pill z-pill-primary h-11 px-6 text-[13px] no-underline transition-transform hover:-translate-y-0.5"
+                    >
+                      Manage sync
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuthPrompt('signup')}
+                      className="z-pill z-pill-primary h-11 px-6 text-[13px] cursor-pointer transition-transform hover:-translate-y-0.5"
+                    >
+                      Create free account
+                    </button>
+                  )}
                   <Link
                     href="/download?platform=android"
-                    className="z-pill z-pill-primary h-11 px-6 text-[13px] no-underline transition-transform hover:-translate-y-0.5"
+                    className="z-pill z-pill-outline h-11 px-6 text-[13px] no-underline transition-transform hover:-translate-y-0.5"
                   >
                     Install on Android
                   </Link>

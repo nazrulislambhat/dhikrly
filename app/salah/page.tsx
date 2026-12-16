@@ -323,7 +323,7 @@ export default function SalahPage() {
     return (
       <div className="min-h-screen bg-page text-ink">
         <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-          <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 pt-5 pb-10 sm:pt-6">
+          <div className="z-content-wrap pt-5 pb-10 sm:pt-6">
             <header className="mb-6">
               <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
                 Ṣalāh
@@ -384,7 +384,7 @@ export default function SalahPage() {
       />
 
       <AppShell active="salah" dark={dark} onToggleDark={() => setDark((value) => !value)}>
-        <div className="mx-auto w-[min(calc(100%-1.5rem),72rem)] px-1 pt-5 pb-12 sm:pt-6 min-w-0 max-w-full overflow-x-clip">
+        <div className="z-content-wrap pt-5 pb-12 sm:pt-6 min-w-0 overflow-x-clip">
           {/* Header */}
           <header className="mb-6 min-w-0 max-w-full">
             <div className="flex flex-wrap items-start justify-between gap-4 min-w-0">

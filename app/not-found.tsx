@@ -47,7 +47,7 @@ export default function NotFoundPage() {
 
   return (
     <AppShell active="home" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="mx-auto flex min-h-[75vh] w-[min(calc(100%-1.5rem),48rem)] flex-col items-center justify-center py-12 text-center">
+      <div className="z-content-wrap flex min-h-[75vh] flex-col items-center justify-center py-12 text-center">
         <KhatamStar state="next" size={44} className="mb-4" />
 
         <p className="font-quran text-3xl text-ink" dir="rtl" lang="ar">

@@ -182,7 +182,7 @@ export default function EngineeringPipelinePage() {
         title="What we're building"
         subtitle="Our roadmap and the technology behind Dhikrly, in the open."
       />
-      <main className="mx-auto w-[min(calc(100%-24px),1120px)] py-6 sm:py-8 space-y-5">
+      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
           {/* 4-column Roadmap Board (Mockup 28-roadmap) */}
           <section aria-label="Roadmap board" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
