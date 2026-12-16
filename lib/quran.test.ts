@@ -6,11 +6,14 @@ import {
 } from './quran';
 
 describe('quran helpers & defaults', () => {
-  it('defaults to continuous recitation with English & Urdu dual translation', () => {
+  it('defaults to continuous recitation with inline transliteration, dual translations, and configurable sizes', () => {
     expect(DEFAULT_QURAN_SETTINGS.playbackMode).toBe('surah');
     expect(DEFAULT_QURAN_SETTINGS.autoPlayNext).toBe(true);
     expect(DEFAULT_QURAN_SETTINGS.showTranslation).toBe(true);
     expect(DEFAULT_QURAN_SETTINGS.showDualTranslation).toBe(true);
+    expect(DEFAULT_QURAN_SETTINGS.showTransliteration).toBe(true);
+    expect(DEFAULT_QURAN_SETTINGS.translationFontSize).toBe(15);
+    expect(DEFAULT_QURAN_SETTINGS.transliterationFontSize).toBe(13);
   });
 
   it('maps all 114 surahs monotonically across Mushaf pages 1 to 604', () => {

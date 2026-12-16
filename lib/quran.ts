@@ -46,6 +46,8 @@ export interface QuranSettings {
   translation: string;
   reciter: string;
   arabicFontSize: number;
+  translationFontSize?: number;
+  transliterationFontSize?: number;
   showTranslation: boolean;
   showDualTranslation?: boolean;
   showTransliteration?: boolean;
@@ -56,6 +58,7 @@ export interface QuranSettings {
   surah: number;
   viewMode: 'reader' | 'mushaf';
   continuousRecitationDefaulted?: boolean;
+  inlineLayoutDefaulted?: boolean;
 }
 
 export interface QuranLocation {
@@ -85,8 +88,11 @@ export const DEFAULT_QURAN_SETTINGS: QuranSettings = {
   translation: 'en.sahih',
   reciter: 'ar.alafasy',
   arabicFontSize: 32,
+  translationFontSize: 15,
+  transliterationFontSize: 13,
   showTranslation: true,
   showDualTranslation: true,
+  showTransliteration: true,
   autoPlayNext: true,
   playbackMode: 'surah',
   playbackRate: 1,
@@ -94,6 +100,7 @@ export const DEFAULT_QURAN_SETTINGS: QuranSettings = {
   surah: 1,
   viewMode: 'reader',
   continuousRecitationDefaulted: true,
+  inlineLayoutDefaulted: true,
 };
 
 export const DEFAULT_RECITERS: QuranEdition[] = [

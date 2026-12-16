@@ -405,12 +405,13 @@ export async function GET(request: Request) {
       const page = Number(params.get('number'));
       const translation = params.get('translation') ?? 'en.sahih';
       const secondaryTranslation = params.get('secondaryTranslation')?.trim() || '';
+      const includeTranslit = params.get('includeTransliteration') === 'true';
       const reciter = params.get('reciter') ?? 'ar.alafasy';
       if (!Number.isInteger(page) || page < 1 || page > 604) {
         return NextResponse.json({ error: 'Mushaf page must be from 1 to 604.' }, { status: 400 });
       }
 
-      const [editions, secondaryEdition, indopak] = await Promise.all([
+      const [editions, secondaryEdition, translitEdition, indopak] = await Promise.all([
         Promise.all([
           getUpstream<unknown>(`/page/${page}/quran-uthmani`, DAY),
           getUpstream<unknown>(`/page/${page}/${encodeURIComponent(translation)}`, DAY),
@@ -419,11 +420,18 @@ export async function GET(request: Request) {
         secondaryTranslation && secondaryTranslation !== translation
           ? getUpstream<unknown>(`/page/${page}/${encodeURIComponent(secondaryTranslation)}`, DAY)
           : Promise.resolve(null),
+        includeTranslit
+          ? getUpstream<unknown>(`/page/${page}/en.transliteration`, DAY)
+          : Promise.resolve(null),
         getIndopakPage(page),
       ]);
 
       if (editions[0] && editions[1] && editions[2]) {
-        const resultEditions = secondaryEdition ? [...editions, secondaryEdition] : editions;
+        const resultEditions = [
+          ...editions,
+          ...(secondaryEdition ? [secondaryEdition] : []),
+          ...(translitEdition ? [translitEdition] : []),
+        ];
         return NextResponse.json({ editions: resultEditions, indopak });
       }
 

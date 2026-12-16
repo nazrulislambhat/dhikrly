@@ -406,6 +406,11 @@ export default function QuranPage() {
       ? chapter
       : null;
   const currentJuz = useMemo(() => getJuzForPage(mushafPageNumber), [mushafPageNumber]);
+  const translationFontSize =
+    settings.translationFontSize ?? DEFAULT_QURAN_SETTINGS.translationFontSize ?? 15;
+  const translitFontSize =
+    settings.transliterationFontSize ?? DEFAULT_QURAN_SETTINGS.transliterationFontSize ?? 13;
+  const urduFontSize = translationFontSize + 3;
   const playbackVerses = useMemo(() => {
     if (settings.viewMode !== 'mushaf') return visibleChapter?.verses ?? [];
     return mushafPage?.translation === settings.translation &&
@@ -438,6 +443,7 @@ export default function QuranPage() {
     const saved = load<Partial<QuranSettings>>(QURAN_SETTINGS_KEY, {});
     if (saved && Object.keys(saved).length > 0) {
       const shouldDefaultContinuous = !saved.continuousRecitationDefaulted;
+      const shouldDefaultInlineLayout = !saved.inlineLayoutDefaulted;
       const nextSurah =
         typeof saved.surah === 'number' && Number.isInteger(saved.surah) && saved.surah >= 1 && saved.surah <= 114
           ? saved.surah
@@ -447,6 +453,14 @@ export default function QuranPage() {
         ...prev,
         ...saved,
         surah: nextSurah,
+        translationFontSize:
+          typeof saved.translationFontSize === 'number'
+            ? Math.min(26, Math.max(12, saved.translationFontSize))
+            : DEFAULT_QURAN_SETTINGS.translationFontSize,
+        transliterationFontSize:
+          typeof saved.transliterationFontSize === 'number'
+            ? Math.min(22, Math.max(11, saved.transliterationFontSize))
+            : DEFAULT_QURAN_SETTINGS.transliterationFontSize,
         playbackMode: shouldDefaultContinuous
           ? 'surah'
           : saved.playbackMode === 'verse'
@@ -461,7 +475,13 @@ export default function QuranPage() {
           typeof saved.showDualTranslation === 'boolean'
             ? saved.showDualTranslation
             : true,
+        showTransliteration: shouldDefaultInlineLayout
+          ? true
+          : typeof saved.showTransliteration === 'boolean'
+            ? saved.showTransliteration
+            : true,
         continuousRecitationDefaulted: true,
+        inlineLayoutDefaulted: true,
         playbackRate:
           PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
           prev.playbackRate,
@@ -707,7 +727,8 @@ export default function QuranPage() {
 
       try {
         const showDual = settings.showDualTranslation ?? true;
-        const includeTranslitParam = settings.showTransliteration ? '&includeTransliteration=true' : '';
+        const showTranslit = settings.showTransliteration ?? true;
+        const includeTranslitParam = showTranslit ? '&includeTransliteration=true' : '';
         const includeUrduParam = showDual && !settings.translation.startsWith('ur.') ? '&includeUrdu=true' : '';
         const editions = await fetchQuran<QuranEditionSurah[]>(
           `resource=chapter&number=${settings.surah}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}${includeTranslitParam}${includeUrduParam}`,
@@ -741,7 +762,9 @@ export default function QuranPage() {
               ? translated.ayahs[index]?.text ?? ''
               : urduEdition?.ayahs[index]?.text
             : undefined,
-          transliteration: translitEdition?.ayahs[index]?.text,
+          transliteration: translitEdition?.ayahs[index]?.text
+            ?.replace(/<[^>]+>/g, '')
+            .trim(),
           audio: recitation.ayahs[index]?.audio,
           page: ayah.page,
           surahNumber: settings.surah,
@@ -846,12 +869,13 @@ export default function QuranPage() {
   const loadSingleMushafPage = useCallback(
     async (pageNum: number, signal?: AbortSignal): Promise<QuranVerse[]> => {
       const showDual = settings.showDualTranslation ?? true;
+      const showTranslit = settings.showTransliteration ?? true;
       const secondaryTranslation = showDual
         ? settings.translation.startsWith('ur.')
           ? 'en.sahih'
           : 'ur.jalandhry'
         : '';
-      const cacheKey = `${pageNum}|${settings.translation}|${secondaryTranslation}|${settings.reciter}`;
+      const cacheKey = `${pageNum}|${settings.translation}|${secondaryTranslation}|${showTranslit ? 'tr' : 'notr'}|${settings.reciter}`;
       const cached = mushafRawPageCacheRef.current.get(cacheKey);
       if (cached && cached.length > 0) return cached;
 
@@ -870,8 +894,9 @@ export default function QuranPage() {
         const secondaryParam = secondaryTranslation
           ? `&secondaryTranslation=${encodeURIComponent(secondaryTranslation)}`
           : '';
+        const translitParam = showTranslit ? '&includeTransliteration=true' : '';
         const pageData = await fetchQuran<MushafPageResponse>(
-          `resource=page&number=${pageNum}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}${secondaryParam}`,
+          `resource=page&number=${pageNum}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}${secondaryParam}${translitParam}`,
           signal,
         );
         const editions = pageData.editions;
@@ -881,6 +906,9 @@ export default function QuranPage() {
         );
         const secondaryTranslated = secondaryTranslation
           ? editions.find((item) => item.edition.identifier === secondaryTranslation)
+          : undefined;
+        const translitEdition = showTranslit
+          ? editions.find((item) => item.edition.identifier === 'en.transliteration')
           : undefined;
         const recitation = editions.find(
           (item) => item.edition.identifier === settings.reciter,
@@ -905,6 +933,9 @@ export default function QuranPage() {
             ayah.text;
           const primaryText = translated.ayahs[index]?.text ?? '';
           const secondaryText = secondaryTranslated?.ayahs[index]?.text ?? '';
+          const translitText = translitEdition?.ayahs[index]?.text
+            ?.replace(/<[^>]+>/g, '')
+            .trim();
           return {
             number: ayah.numberInSurah,
             arabic: indopakText,
@@ -914,6 +945,7 @@ export default function QuranPage() {
                 ? primaryText
                 : secondaryText || undefined
               : undefined,
+            transliteration: translitText || undefined,
             audio: recitation.ayahs[index]?.audio,
             page: ayah.page ?? pageNum,
             surahNumber: ayahSurahNum,
@@ -939,7 +971,13 @@ export default function QuranPage() {
         throw error;
       }
     },
-    [settings.reciter, settings.showDualTranslation, settings.translation, surahs],
+    [
+      settings.reciter,
+      settings.showDualTranslation,
+      settings.showTransliteration,
+      settings.translation,
+      surahs,
+    ],
   );
 
   useEffect(() => {
@@ -948,12 +986,13 @@ export default function QuranPage() {
 
     async function loadMushafSheet() {
       const showDual = settings.showDualTranslation ?? true;
+      const showTranslit = settings.showTransliteration ?? true;
       const secondaryTranslation = showDual
         ? settings.translation.startsWith('ur.')
           ? 'en.sahih'
           : 'ur.jalandhry'
         : '';
-      const startKey = `${mushafPageNumber}|${settings.translation}|${secondaryTranslation}|${settings.reciter}`;
+      const startKey = `${mushafPageNumber}|${settings.translation}|${secondaryTranslation}|${showTranslit ? 'tr' : 'notr'}|${settings.reciter}`;
       const hasImmediateStart = mushafRawPageCacheRef.current.has(startKey);
       if (!hasImmediateStart) {
         setMushafPageLoading(true);
@@ -1020,6 +1059,7 @@ export default function QuranPage() {
     mushafPageNumber,
     settings.reciter,
     settings.showDualTranslation,
+    settings.showTransliteration,
     settings.translation,
     settings.viewMode,
     updateSetting,
@@ -2564,12 +2604,7 @@ export default function QuranPage() {
                             </span>
                           </div>
 
-                          <div
-                            className="font-quran leading-[1.82] text-justify [text-align-last:center] text-ink"
-                            dir="rtl"
-                            lang="ar"
-                            style={{ fontSize: `${Math.min(settings.arabicFontSize, 24)}px` }}
-                          >
+                          <div className="divide-y divide-hairline">
                             {mushafPage.verses.map((verse, idx) => {
                               const surahNumber = verse.surahNumber ?? settings.surah;
                               const prevVerse = idx > 0 ? mushafPage.verses[idx - 1] : null;
@@ -2583,15 +2618,17 @@ export default function QuranPage() {
                                 surahs.find((item) => item.number === surahNumber)?.name ??
                                 verse.surahArabicName ??
                                 '';
+                              const showUrdu = (settings.showDualTranslation ?? true) && Boolean(verse.translationUrdu);
+                              const isVeiled = hifzMode && !isVerseRevealed(surahNumber, verse.number);
                               return (
-                                <span key={`${surahNumber}:${verse.number}`} className="contents">
+                                <div key={`${surahNumber}:${verse.number}`} className="py-5 first:pt-2 last:pb-2 space-y-3">
                                   {pageChanged && (
-                                    <span
-                                      className="my-1.5 block border-t border-dashed border-hairline pt-1 text-center font-sans text-[10px] font-medium text-ink-3"
+                                    <div
+                                      className="my-1.5 border-t border-dashed border-hairline pt-2 text-center font-sans text-[10px] font-medium text-ink-3"
                                       dir="ltr"
                                     >
                                       Page {verse.page}
-                                    </span>
+                                    </div>
                                   )}
                                   {startsSurah && (
                                     <div className="my-2 rounded-[14px] z-pattern-cobalt px-3 py-1.5 text-center">
@@ -2607,121 +2644,114 @@ export default function QuranPage() {
                                       بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
                                     </div>
                                   )}
-                                  <span
-                                    className="scroll-my-[40vh]"
+
+                                  <div
+                                    className={`scroll-my-[40vh] rounded-[14px] px-3.5 py-3 transition-colors space-y-3 ${
+                                      isActiveAyah ? 'bg-cobalt-soft/55 ring-1 ring-cobalt/35' : ''
+                                    }`}
                                     data-ayah-key={`${surahNumber}:${verse.number}`}
                                     data-ayah={verse.number}
                                     data-surah={surahNumber}
                                     aria-current={isActiveAyah ? 'true' : undefined}
                                   >
-                                    {hifzMode && !isVerseRevealed(surahNumber, verse.number) ? (
+                                    {isVeiled ? (
                                       <button
                                         type="button"
                                         onClick={() => toggleRevealVerse(surahNumber, verse.number)}
-                                        className="mx-1 inline-flex items-center gap-1 rounded-[10px] border border-dashed border-cobalt/40 bg-cobalt-soft px-2.5 py-0.5 font-sans text-[0.55em] font-semibold text-cobalt cursor-pointer"
+                                        className="inline-flex items-center gap-1 rounded-[10px] border border-dashed border-cobalt/40 bg-cobalt-soft px-3 py-1 font-sans text-xs font-semibold text-cobalt cursor-pointer"
                                       >
-                                        <Eye className="h-3 w-3 shrink-0" />
-                                        <span>Ayah {verse.number} · Tap to reveal</span>
+                                        <Eye className="h-3.5 w-3.5 shrink-0" />
+                                        <span>Ayah {surahNumber}:{verse.number} · Tap to reveal</span>
                                       </button>
                                     ) : (
-                                      arabicWords.map((word, wordIndex) => (
-                                        <span
-                                          key={`${surahNumber}:${verse.number}:${wordIndex}`}
-                                          data-word-index={wordIndex}
-                                          data-word-key={`${surahNumber}:${verse.number}:${wordIndex}`}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            void handleWordClick(surahNumber, verse.number, wordIndex, arabicWords, word);
-                                          }}
-                                          title="Tap for root meaning & pronunciation"
-                                          className={`inline-block cursor-pointer rounded-[6px] px-0.5 hover:bg-cobalt-soft ${
-                                            isActiveAyah && activeWordIndex === wordIndex && activeAudio
-                                              ? 'bg-saffron text-on-saffron'
-                                              : ''
-                                          }`}
-                                        >
-                                          {word}{' '}
-                                        </span>
-                                      ))
+                                      <>
+                                        <div className="flex items-start justify-between gap-3">
+                                          <button
+                                            type="button"
+                                            onClick={() => playVerse(verse, true)}
+                                            aria-label={`Play ${verse.surahName ?? 'surah'} verse ${verse.number}`}
+                                            className={`mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums cursor-pointer ${
+                                              isActiveAyah
+                                                ? 'bg-cobalt text-on-cobalt'
+                                                : 'bg-cobalt-soft text-cobalt hover:bg-cobalt hover:text-on-cobalt'
+                                            }`}
+                                          >
+                                            {surahNumber}:{verse.number}
+                                          </button>
+                                          <p
+                                            className="flex-1 font-quran text-right leading-[2.45] text-ink [overflow-wrap:anywhere]"
+                                            dir="rtl"
+                                            lang="ar"
+                                            style={{ fontSize: `${settings.arabicFontSize}px` }}
+                                          >
+                                            {arabicWords.map((word, wordIndex) => (
+                                              <span
+                                                key={`${surahNumber}:${verse.number}:${wordIndex}`}
+                                                data-word-index={wordIndex}
+                                                data-word-key={`${surahNumber}:${verse.number}:${wordIndex}`}
+                                                onClick={(e) => {
+                                                  e.stopPropagation();
+                                                  void handleWordClick(surahNumber, verse.number, wordIndex, arabicWords, word);
+                                                }}
+                                                title="Tap for root meaning & pronunciation"
+                                                className={`inline-block cursor-pointer rounded-[6px] px-0.5 hover:bg-cobalt-soft ${
+                                                  isActiveAyah && activeWordIndex === wordIndex && activeAudio
+                                                    ? 'bg-saffron text-on-saffron'
+                                                    : ''
+                                                }`}
+                                              >
+                                                {word}{' '}
+                                              </span>
+                                            ))}
+                                            <span className="font-display text-[0.6em] text-cobalt mx-1">
+                                              ۝{verse.number}
+                                            </span>
+                                          </p>
+                                        </div>
+
+                                        {(settings.showTransliteration ?? true) && verse.transliteration && (
+                                          <p
+                                            data-testid={`mushaf-translit-${surahNumber}-${verse.number}`}
+                                            className="pt-0.5 italic leading-[1.85] text-cobalt"
+                                            dir="ltr"
+                                            style={{ fontSize: `${translitFontSize}px` }}
+                                          >
+                                            {verse.transliteration}
+                                          </p>
+                                        )}
+
+                                        {settings.showTranslation && (
+                                          <div className="space-y-2">
+                                            <p
+                                              data-testid={`mushaf-translation-en-${surahNumber}-${verse.number}`}
+                                              className="leading-[1.8] text-ink-2"
+                                              dir="ltr"
+                                              lang={settings.translation.startsWith('ur.') ? 'en' : settings.language}
+                                              style={{ fontSize: `${translationFontSize}px` }}
+                                            >
+                                              {verse.translation || 'Translation unavailable.'}
+                                            </p>
+                                            {showUrdu && (
+                                              <p
+                                                data-testid={`mushaf-translation-ur-${surahNumber}-${verse.number}`}
+                                                className="border-t border-hairline/60 pt-2 font-quran text-right leading-[2.2] text-ink-2"
+                                                dir="rtl"
+                                                lang="ur"
+                                                style={{ fontSize: `${urduFontSize}px` }}
+                                              >
+                                                {verse.translationUrdu}
+                                              </p>
+                                            )}
+                                          </div>
+                                        )}
+                                      </>
                                     )}
-                                    <button
-                                      type="button"
-                                      onClick={() => playVerse(verse, true)}
-                                      aria-label={`Play ${verse.surahName ?? 'surah'} verse ${verse.number}`}
-                                      className={`inline-flex items-center justify-center mx-0.5 px-1.5 py-0.5 rounded-full text-[0.52em] font-bold cursor-pointer ${
-                                        isActiveAyah ? 'bg-cobalt text-on-cobalt' : 'bg-cobalt-soft text-cobalt'
-                                      }`}
-                                    >
-                                      ۝{verse.number}
-                                    </button>
-                                  </span>{' '}
-                                </span>
+                                  </div>
+                                </div>
                               );
                             })}
                           </div>
                         </article>
-
-                        {/* English & Urdu Translations Companion Panel directly below Muṣḥaf Arabic */}
-                        {settings.showTranslation && (
-                          <div className="mx-auto max-w-4xl border-t border-hairline pt-4 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
-                                Translations · English{(settings.showDualTranslation ?? true) ? ' & Urdu' : ''}
-                              </p>
-                            </div>
-                            <div className="space-y-2.5">
-                              {mushafPage.verses.map((verse) => {
-                                const surahNumber = verse.surahNumber ?? settings.surah;
-                                if (hifzMode && !isVerseRevealed(surahNumber, verse.number)) return null;
-                                const isActiveAyah = activeSurah === surahNumber && activeAyah === verse.number;
-                                const showUrdu = (settings.showDualTranslation ?? true) && Boolean(verse.translationUrdu);
-                                return (
-                                  <div
-                                    key={`tr:${surahNumber}:${verse.number}`}
-                                    className={`rounded-[14px] border px-3.5 py-3 transition-colors ${
-                                      isActiveAyah
-                                        ? 'border-cobalt/45 bg-cobalt-soft text-ink'
-                                        : 'border-hairline bg-page text-ink-2'
-                                    }`}
-                                  >
-                                    <div className="flex items-start gap-2.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => playVerse(verse, true)}
-                                        className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums cursor-pointer ${
-                                          isActiveAyah
-                                            ? 'bg-cobalt text-on-cobalt'
-                                            : 'bg-cobalt-soft text-cobalt hover:bg-cobalt hover:text-on-cobalt'
-                                        }`}
-                                        aria-label={`Play verse ${surahNumber}:${verse.number}`}
-                                      >
-                                        {surahNumber}:{verse.number}
-                                      </button>
-                                      <div className="min-w-0 flex-1 space-y-2">
-                                        <p
-                                          className="text-sm leading-relaxed text-ink"
-                                          dir="ltr"
-                                          lang={settings.translation.startsWith('ur.') ? 'en' : settings.language}
-                                        >
-                                          {verse.translation || 'Translation unavailable.'}
-                                        </p>
-                                        {showUrdu && (
-                                          <p
-                                            className="border-t border-hairline/70 pt-2 font-quran text-[17px] leading-[1.95] text-ink"
-                                            dir="rtl"
-                                            lang="ur"
-                                          >
-                                            {verse.translationUrdu}
-                                          </p>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
                       </div>
                     )}
                 </section>
@@ -2946,23 +2976,33 @@ export default function QuranPage() {
                               </span>
                             </p>
 
-                            {settings.showTransliteration && verse.transliteration && (
-                              <p className="mt-3 text-xs italic leading-6 sm:text-sm text-cobalt">
+                            {(settings.showTransliteration ?? true) && verse.transliteration && (
+                              <p
+                                data-testid={`reader-translit-${settings.surah}-${verse.number}`}
+                                className="mt-3 italic leading-relaxed text-cobalt"
+                                style={{ fontSize: `${translitFontSize}px` }}
+                              >
                                 {verse.transliteration}
                               </p>
                             )}
 
                             {settings.showTranslation && (
                               <div className="mt-4 space-y-2.5">
-                                <p className="text-sm leading-7 sm:text-[15px] text-ink-2">
+                                <p
+                                  data-testid={`reader-translation-en-${settings.surah}-${verse.number}`}
+                                  className="leading-relaxed text-ink-2"
+                                  style={{ fontSize: `${translationFontSize}px` }}
+                                >
                                   <span className="font-semibold text-ink mr-1.5 tabular-nums">{verse.number}.</span>
                                   {verse.translation || 'No translation is available for this verse.'}
                                 </p>
                                 {(settings.showDualTranslation ?? true) && verse.translationUrdu && (
                                   <p
-                                    className="font-quran text-right text-[18px] leading-[1.95] text-ink-2 border-t border-hairline/70 pt-2"
+                                    data-testid={`reader-translation-ur-${settings.surah}-${verse.number}`}
+                                    className="font-quran text-right leading-[1.95] text-ink-2 border-t border-hairline/70 pt-2"
                                     dir="rtl"
                                     lang="ur"
+                                    style={{ fontSize: `${urduFontSize}px` }}
                                   >
                                     {verse.translationUrdu}
                                   </p>
@@ -3180,6 +3220,7 @@ export default function QuranPage() {
                         Arabic text size
                         <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
                           <input
+                            data-testid="arabic-font-size-slider"
                             type="range"
                             min={24}
                             max={48}
@@ -3189,6 +3230,40 @@ export default function QuranPage() {
                             className="w-full accent-cobalt"
                           />
                           {settings.arabicFontSize}px
+                        </span>
+                      </label>
+
+                      <label className="block text-xs font-semibold text-ink">
+                        Transliteration text size
+                        <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
+                          <input
+                            data-testid="transliteration-font-size-slider"
+                            type="range"
+                            min={11}
+                            max={22}
+                            step={1}
+                            value={translitFontSize}
+                            onChange={(event) => updateSetting('transliterationFontSize', Number(event.target.value))}
+                            className="w-full accent-cobalt"
+                          />
+                          {translitFontSize}px
+                        </span>
+                      </label>
+
+                      <label className="block text-xs font-semibold text-ink">
+                        Translation text size (English &amp; Urdu)
+                        <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
+                          <input
+                            data-testid="translation-font-size-slider"
+                            type="range"
+                            min={12}
+                            max={26}
+                            step={1}
+                            value={translationFontSize}
+                            onChange={(event) => updateSetting('translationFontSize', Number(event.target.value))}
+                            className="w-full accent-cobalt"
+                          />
+                          {translationFontSize}px
                         </span>
                       </label>
 
@@ -3214,7 +3289,7 @@ export default function QuranPage() {
                         Show transliteration
                         <input
                           type="checkbox"
-                          checked={Boolean(settings.showTransliteration)}
+                          checked={settings.showTransliteration ?? true}
                           onChange={(event) => updateSetting('showTransliteration', event.target.checked)}
                           className="h-4 w-4 accent-cobalt"
                         />

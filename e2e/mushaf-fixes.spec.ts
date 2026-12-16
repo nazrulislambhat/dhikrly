@@ -9,6 +9,7 @@ function buildMushafPagePayload(page: number) {
     arabic,
     en,
     ur,
+    tr: `Translit ${surahNum}:${ayahNum} Bismillaahir Rahmaan`,
   });
 
   let rows = Array.from({ length: 7 }, (_, i) =>
@@ -79,7 +80,7 @@ function buildMushafPagePayload(page: number) {
     114: { name: 'سُورَةُ النَّاسِ', englishName: 'An-Naas', englishNameTranslation: 'Mankind', revelationType: 'Meccan', numberOfAyahs: 6 },
   };
 
-  const toAyahs = (field: 'arabic' | 'en' | 'ur' | 'audio') =>
+  const toAyahs = (field: 'arabic' | 'en' | 'ur' | 'tr' | 'audio') =>
     rows.map((r) => ({
       number: r.globalNum,
       numberInSurah: r.ayahNum,
@@ -100,6 +101,7 @@ function buildMushafPagePayload(page: number) {
       { edition: { identifier: 'en.sahih' }, ayahs: toAyahs('en') },
       { edition: { identifier: 'ar.alafasy' }, ayahs: toAyahs('audio') },
       { edition: { identifier: 'ur.jalandhry' }, ayahs: toAyahs('ur') },
+      { edition: { identifier: 'en.transliteration' }, ayahs: toAyahs('tr') },
     ],
     indopak: rows.map((r) => ({
       verse_key: `${r.surahNum}:${r.ayahNum}`,
@@ -186,26 +188,64 @@ test.describe('Muṣḥaf reader fixes', () => {
     await expect(continuousBtn).toBeVisible();
     await expect(continuousBtn).toHaveAttribute('aria-pressed', 'true');
 
-    // 2. Arabic spread shows >= 10 ayahs (pages 1 + 2 combined) AND both English & Urdu below Arabic
+    // 2. Every ayah has its transliteration + English & Urdu directly under it (before the next ayah)
     const mushafSection = page.getByLabel(/Mushaf page 1/);
     await expect(mushafSection).toBeVisible();
-    await expect(mushafSection.getByText('Translations · English & Urdu')).toBeVisible();
-    await expect(mushafSection.getByText('Page 1 English translation for verse 1.')).toBeVisible();
-    await expect(mushafSection.getByText('صفحہ 1 اردو ترجمہ آیت 1۔')).toBeVisible();
+    await expect(mushafSection.getByTestId('mushaf-translit-1-1')).toBeVisible();
+    await expect(mushafSection.getByTestId('mushaf-translation-en-1-1')).toBeVisible();
+    await expect(mushafSection.getByTestId('mushaf-translation-ur-1-1')).toBeVisible();
 
-    // Verify English & Urdu appear directly below the Arabic article (not separated or above)
-    const geometry = await mushafSection.evaluate((sec) => {
-      const arabicBlock = sec.querySelector('article');
-      const translationLabel = Array.from(sec.querySelectorAll('p')).find((p) =>
-        p.textContent?.includes('Translations · English & Urdu'),
-      );
+    const inlineGeometry = await mushafSection.evaluate(() => {
+      const ayah1 = document.querySelector('[data-ayah-key="1:1"]');
+      const ayah2 = document.querySelector('[data-ayah-key="1:2"]');
+      const arabic1 = ayah1?.querySelector('[lang="ar"]');
+      const translit1 = document.querySelector('[data-testid="mushaf-translit-1-1"]');
+      const en1 = document.querySelector('[data-testid="mushaf-translation-en-1-1"]');
+      const ur1 = document.querySelector('[data-testid="mushaf-translation-ur-1-1"]');
       return {
-        arabicBottom: arabicBlock?.getBoundingClientRect().bottom ?? 0,
-        translationTop: translationLabel?.getBoundingClientRect().top ?? 0,
+        ayah1ContainsTranslit: Boolean(ayah1 && translit1 && ayah1.contains(translit1)),
+        ayah1ContainsEn: Boolean(ayah1 && en1 && ayah1.contains(en1)),
+        ayah1ContainsUr: Boolean(ayah1 && ur1 && ayah1.contains(ur1)),
+        arabicBottom: arabic1?.getBoundingClientRect().bottom ?? 0,
+        translitTop: translit1?.getBoundingClientRect().top ?? 0,
+        enTop: en1?.getBoundingClientRect().top ?? 0,
+        urBottom: ur1?.getBoundingClientRect().bottom ?? 0,
+        ayah2Top: ayah2?.getBoundingClientRect().top ?? 0,
       };
     });
-    expect(geometry.arabicBottom).toBeGreaterThan(0);
-    expect(geometry.translationTop).toBeGreaterThanOrEqual(geometry.arabicBottom - 2);
+    expect(inlineGeometry.ayah1ContainsTranslit).toBe(true);
+    expect(inlineGeometry.ayah1ContainsEn).toBe(true);
+    expect(inlineGeometry.ayah1ContainsUr).toBe(true);
+    expect(inlineGeometry.translitTop).toBeGreaterThanOrEqual(inlineGeometry.arabicBottom - 2);
+    expect(inlineGeometry.enTop).toBeGreaterThanOrEqual(inlineGeometry.translitTop);
+    expect(inlineGeometry.ayah2Top).toBeGreaterThanOrEqual(inlineGeometry.urBottom - 2);
+
+    // 2b. Qur'an settings controls font sizes for transliteration and translations dynamically
+    await page.getByLabel('Open Quran settings').click();
+    const translitSlider = page.getByTestId('transliteration-font-size-slider');
+    const translationSlider = page.getByTestId('translation-font-size-slider');
+    await expect(translitSlider).toBeVisible();
+    await expect(translationSlider).toBeVisible();
+
+    await translitSlider.fill('20');
+    await translitSlider.dispatchEvent('change');
+    await translationSlider.fill('22');
+    await translationSlider.dispatchEvent('change');
+    await page.keyboard.press('Escape');
+
+    const updatedSizes = await mushafSection.evaluate(() => {
+      const tr = document.querySelector('[data-testid="mushaf-translit-1-1"]');
+      const en = document.querySelector('[data-testid="mushaf-translation-en-1-1"]');
+      const ur = document.querySelector('[data-testid="mushaf-translation-ur-1-1"]');
+      return {
+        trFontSize: tr ? getComputedStyle(tr).fontSize : '',
+        enFontSize: en ? getComputedStyle(en).fontSize : '',
+        urFontSize: ur ? getComputedStyle(ur).fontSize : '',
+      };
+    });
+    expect(updatedSizes.trFontSize).toBe('20px');
+    expect(updatedSizes.enFontSize).toBe('22px');
+    expect(updatedSizes.urFontSize).toBe('25px');
 
     // 3. Selecting Surah 36 (Yaseen) in Mushaf works & keeps user in Mushaf mode on Page 440
     const surahSelect = page.getByTestId('mushaf-surah-select');
