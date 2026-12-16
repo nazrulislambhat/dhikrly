@@ -1015,12 +1015,116 @@ html.dark .hover-lift:hover,
   .scroll-reveal,
   .scroll-reveal-text,
   .scroll-reveal-mask > *,
-  .scroll-driven-reveal {
+  .scroll-driven-reveal,
+  .z-hero-rise,
+  .z-star-breathe,
+  .z-star-spin-slow,
+  .z-pattern-drift,
+  .z-stage-swap,
+  .z-reveal {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ── Zellige Landing Motion & Staged Reveals ── */
+@keyframes zHeroRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zStarBreathe {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.07) rotate(11.25deg);
+  }
+}
+
+@keyframes zStarSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zPatternDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 120px 120px;
+  }
+}
+
+@keyframes zStageSwap {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .z-hero-rise {
+    animation: zHeroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .z-hero-delay-1 { animation-delay: 60ms; }
+  .z-hero-delay-2 { animation-delay: 140ms; }
+  .z-hero-delay-3 { animation-delay: 220ms; }
+  .z-hero-delay-4 { animation-delay: 300ms; }
+
+  .z-star-breathe {
+    animation: zStarBreathe 4.2s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  .z-star-spin-slow {
+    animation: zStarSpinSlow 36s linear infinite;
+    transform-origin: center;
+  }
+
+  .z-pattern-drift {
+    animation: zPatternDrift 44s linear infinite;
+  }
+
+  .z-stage-swap {
+    animation: zStageSwap 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  [data-reveal-ready='true'] .z-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  [data-reveal-ready='true'] .z-reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .z-reveal-d1 { transition-delay: 60ms; }
+  .z-reveal-d2 { transition-delay: 120ms; }
+  .z-reveal-d3 { transition-delay: 180ms; }
+  .z-reveal-d4 { transition-delay: 240ms; }
+  .z-reveal-d5 { transition-delay: 300ms; }
+  .z-reveal-d6 { transition-delay: 360ms; }
 }
 

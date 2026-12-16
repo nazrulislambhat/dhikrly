@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { PublicShell } from '@/components/zellige/PublicShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings } from '@/lib/salahStorage';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
@@ -61,12 +62,198 @@ const FEATURE_TILES = [
   },
 ];
 
+type ShowcaseTab = 'tasbeeh' | 'quran' | 'adhkar' | 'qibla';
+
+const SHOWCASE_TABS: { id: ShowcaseTab; label: string; sub: string; star: StarStateVariant }[] = [
+  { id: 'tasbeeh', label: 'Live Tasbīḥ', sub: 'Tactile dhikr counter & 33-bead cycle', star: 'next' },
+  { id: 'quran', label: 'Word-by-word Qur’ān', sub: 'Tap any word for root meaning & recitation', star: 'prayed' },
+  { id: 'adhkar', label: 'Authentic Adhkār', sub: 'Morning & evening remembrances with sources', star: 'qibla' },
+  { id: 'qibla', label: 'Offline Qibla', sub: 'Precision Kaʿbah bearing without signal', star: 'qibla' },
+];
+
+const QURAN_SHOWCASE_WORDS = [
+  { ar: 'أَلَا', tr: 'Alā', en: 'Unquestionably', root: 'أ ل ا' },
+  { ar: 'بِذِكْرِ', tr: 'bi-dhikri', en: 'in the remembrance', root: 'ذ ك ر' },
+  { ar: 'اللَّهِ', tr: 'Allāhi', en: 'of Allah', root: 'أ ل ه' },
+  { ar: 'تَطْمَئِنُّ', tr: 'taṭma’innu', en: 'do find assured rest', root: 'ط م أ ن' },
+  { ar: 'الْقُلُوبُ', tr: 'al-qulūb', en: 'the hearts', root: 'ق ل ب' },
+];
+
+const ADHKAR_SHOWCASE_ITEMS = [
+  {
+    id: 'tasbih-100',
+    ar: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+    en: 'Glory be to Allah and praise Him.',
+    source: 'Ṣaḥīḥ Muslim 2692',
+    count: '100×',
+  },
+  {
+    id: 'rida',
+    ar: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ نَبِيًّا',
+    en: 'I am pleased with Allah as my Lord, with Islam as my religion, and with Muḥammad as my Prophet.',
+    source: 'Sunan Abī Dāwūd 5072',
+    count: '3×',
+  },
+  {
+    id: 'sayyid',
+    ar: 'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ',
+    en: 'Allah is sufficient for me; there is none worthy of worship besides Him, in Him I place my trust.',
+    source: 'Sunan Abī Dāwūd 5081',
+    count: '7×',
+  },
+];
+
+type ToolCategory = 'all' | 'worship' | 'study' | 'seasons';
+
+const ECOSYSTEM_TOOLS: {
+  href: string;
+  title: string;
+  desc: string;
+  category: Exclude<ToolCategory, 'all'>;
+  star: StarStateVariant;
+}[] = [
+  {
+    href: '/tadabbur',
+    title: 'Tadabbur Notes',
+    desc: 'Journal personal reflections beside any verse.',
+    category: 'study',
+    star: 'next',
+  },
+  {
+    href: '/names',
+    title: 'The 99 Names',
+    desc: 'Contemplate Asmāʾ Allāh al-Ḥusnā with meanings.',
+    category: 'study',
+    star: 'prayed',
+  },
+  {
+    href: '/sunnah',
+    title: 'Daily Sunnah',
+    desc: 'Calm checklists for Friday & daily prophetic habits.',
+    category: 'worship',
+    star: 'qibla',
+  },
+  {
+    href: '/masjids',
+    title: 'Local Masjids',
+    desc: 'Store jamāʿah timings for your neighbourhood mosques.',
+    category: 'worship',
+    star: 'prayed',
+  },
+  {
+    href: '/insights',
+    title: 'Worship Insights',
+    desc: 'Calm prayer and Qur’ān continuity without streak anxiety.',
+    category: 'worship',
+    star: 'prayed',
+  },
+  {
+    href: '/ramadan',
+    title: 'Ramaḍān Hub',
+    desc: 'Suḥūr, Ifṭār countdowns, and Khatmah pacing.',
+    category: 'seasons',
+    star: 'next',
+  },
+  {
+    href: '/umrah',
+    title: 'Ḥajj & ʿUmrah',
+    desc: 'Step-by-step Ṭawāf & Saʿī tracker with authentic duʿāʾ.',
+    category: 'seasons',
+    star: 'qibla',
+  },
+  {
+    href: '/zakat',
+    title: 'Zakāt Estimator',
+    desc: 'Private local calculations from current gold & silver niṣāb.',
+    category: 'seasons',
+    star: 'next',
+  },
+  {
+    href: '/halal',
+    title: 'Halal Scanner',
+    desc: 'Instant barcode and E-number additive lookups.',
+    category: 'study',
+    star: 'prayed',
+  },
+  {
+    href: '/books',
+    title: 'Sacred Library',
+    desc: 'Curated classical texts, Seerah, and ḥadīth collections.',
+    category: 'study',
+    star: 'later',
+  },
+  {
+    href: '/ambient',
+    title: 'Ambient Focus',
+    desc: 'Procedural rain, desert wind, and breathing pacers.',
+    category: 'worship',
+    star: 'qibla',
+  },
+  {
+    href: '/settings',
+    title: 'Sync & Offline Vault',
+    desc: 'Manage encrypted Supabase sync and offline Qur’ān packs.',
+    category: 'seasons',
+    star: 'later',
+  },
+];
+
+const ARCHITECTURAL_PILLARS = [
+  {
+    star: 'prayed' as const,
+    label: 'Calibrated timing',
+    title: 'Every masjid, every city',
+    body: 'Astronomical ephemeris calculates Fajr through ʿIshāʾ locally for MWL, ISNA, Umm al-Qura and Karachi, with custom jamāʿah offsets saved on your phone.',
+  },
+  {
+    star: 'next' as const,
+    label: 'Offline first engine',
+    title: 'Built for flights and basement musallās',
+    body: 'Download full Sūrah text, word-by-word meanings, and multi-reciter audio directly into IndexedDB and CacheStorage. Nothing depends on cell reception.',
+  },
+  {
+    star: 'qibla' as const,
+    label: '100% Free Waqf',
+    title: 'Zero ads. Zero paywalls.',
+    body: 'Every Qur’ān tool, 10k Istighfār focus mode, and cloud sync feature is free forever for the Ummah—with authentic sources cited beside every Arabic text.',
+  },
+];
+
+const REFLECTION_QUOTES = [
+  {
+    ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',
+    en: 'Unquestionably, by the remembrance of Allah do hearts find rest.',
+    source: 'Sūrah Ar-Raʿd 13:28',
+  },
+  {
+    ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ',
+    en: 'So remember Me; I will remember you. And be grateful to Me and do not deny Me.',
+    source: 'Sūrah Al-Baqarah 2:152',
+  },
+  {
+    ar: 'أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ',
+    en: 'The most beloved of deeds to Allah are those that are most consistent, even if they are small.',
+    source: 'Ṣaḥīḥ Muslim 782',
+  },
+];
+
 export default function LandingPage() {
   const [mounted, setMounted] = useState(false);
   const [dark, setDark] = useState(false);
   const [now, setNow] = useState<Date>(() => new Date());
   const [location, setLocation] = useState<SalahLocation | null>(null);
   const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+
+  // Interactive landing states
+  const [activeShowcase, setActiveShowcase] = useState<ShowcaseTab>('tasbeeh');
+  const [demoTasbihCount, setDemoTasbihCount] = useState(7);
+  const [selectedQuranWordIdx, setSelectedQuranWordIdx] = useState(1);
+  const [checkedAdhkarIds, setCheckedAdhkarIds] = useState<string[]>(['tasbih-100']);
+  const [demoHeading, setDemoHeading] = useState(134);
+  const [toolFilter, setToolFilter] = useState<ToolCategory>('all');
+  const [quoteIndex, setQuoteIndex] = useState(0);
+
+  const pageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -98,6 +285,38 @@ export default function LandingPage() {
       active = false;
       clearInterval(ticker);
     };
+  }, []);
+
+  // Progressive scroll-reveal observer across page sections
+  useEffect(() => {
+    const container = pageRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+
+    container.setAttribute('data-reveal-ready', 'true');
+    const targets = Array.from(container.querySelectorAll<HTMLElement>('.z-reveal'));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
+    );
+
+    for (const el of targets) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        el.classList.add('is-revealed');
+      } else {
+        observer.observe(el);
+      }
+    }
+
+    return () => observer.disconnect();
   }, []);
 
   const toggleDark = () => {
@@ -143,152 +362,620 @@ export default function LandingPage() {
                 : ('later' as const),
         }));
 
+  const filteredTools =
+    toolFilter === 'all'
+      ? ECOSYSTEM_TOOLS
+      : ECOSYSTEM_TOOLS.filter((tool) => tool.category === toolFilter);
+
+  const qiblaTargetBearing = 136;
+  const qiblaDiff = Math.abs(((demoHeading - qiblaTargetBearing + 540) % 360) - 180);
+  const demoQiblaAligned = qiblaDiff <= 6;
+  const activeQuote = REFLECTION_QUOTES[quoteIndex] ?? REFLECTION_QUOTES[0];
+
+  const toggleAdhkarShowcase = (id: string) => {
+    setCheckedAdhkarIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
   return (
     <PublicShell active="home" dark={dark} onToggleDark={toggleDark} footerFlush>
-      {/* ── Hero Split Band matching Zellige 01-landing mockup ── */}
-      <section className="w-full grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr] border-b border-hairline">
-        {/* Left Cobalt Statement Panel */}
-        <div className="bg-cobalt text-on-cobalt px-6 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
-          <div className="max-w-xl">
-            <h1 className="font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
-              Every prayer in its place.
-            </h1>
-            <p className="mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
-              Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your day in order, the way a tiled wall keeps its pattern.
-            </p>
+      <div ref={pageRef}>
+        {/* ── 1. Hero Split Band matching Zellige 01-landing mockup with animated entrance ── */}
+        <section className="w-full grid grid-cols-1 lg:grid-cols-[1.06fr_0.94fr] border-b border-hairline">
+          {/* Left Cobalt Statement Panel */}
+          <div className="bg-cobalt text-on-cobalt px-6 sm:px-10 lg:px-14 xl:px-20 py-12 sm:py-16 lg:py-20 flex flex-col justify-between">
+            <div className="max-w-xl">
+              <div className="z-hero-rise inline-flex items-center gap-2 rounded-full bg-on-cobalt/12 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase text-on-cobalt/90 mb-5">
+                <KhatamStar state="next" size={14} className="z-star-spin-slow" />
+                <span>Zellige Daily Sanctuary</span>
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/salah"
-                className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline"
-              >
-                Open Dhikrly
-              </Link>
-              <Link
-                href="/download"
-                className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline"
-              >
-                Install on your phone
-              </Link>
+              <h1 className="z-hero-rise z-hero-delay-1 font-display text-[44px] sm:text-[56px] lg:text-[68px] font-bold leading-[1.02] tracking-tight text-on-cobalt">
+                Every prayer in its place.
+              </h1>
+              <p className="z-hero-rise z-hero-delay-2 mt-5 text-[16px] sm:text-[18px] leading-relaxed text-on-cobalt/85 max-w-md">
+                Prayer times, adhkār, the Qur’ān and a tasbīḥ that keep your day in order, the way a tiled wall keeps its pattern.
+              </p>
+
+              <div className="z-hero-rise z-hero-delay-3 mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/salah"
+                  className="z-pill z-pill-saffron h-11 px-6 text-[14px] font-semibold no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  Open Dhikrly
+                </Link>
+                <Link
+                  href="/download"
+                  className="z-pill h-11 px-6 text-[14px] border-[1.5px] border-on-cobalt/55 bg-transparent text-on-cobalt hover:bg-on-cobalt/10 no-underline transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                >
+                  Install on your phone
+                </Link>
+              </div>
+            </div>
+
+            <div className="z-hero-rise z-hero-delay-4 mt-10 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
+              <span>Free, no ads</span>
+              <span>Works offline</span>
+              <span>Arabic, English, Urdu</span>
             </div>
           </div>
 
-          <div className="mt-10 pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] font-medium text-on-cobalt/80">
-            <span>Free, no ads</span>
-            <span>Works offline</span>
-            <span>Arabic, English, Urdu</span>
-          </div>
-        </div>
-
-        {/* Right Zellige Tile Wall + Live Framed Worship Preview */}
-        <div className="z-pattern-cobalt px-6 py-10 sm:p-12 lg:p-14 flex items-center justify-center">
-          <Link
-            href="/salah"
-            aria-label="Open live Ṣalāh times"
-            className="block w-full max-w-[440px] rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px] no-underline hover:opacity-98 transition-opacity"
-          >
-            <div className="rounded-[18px] bg-page p-5 sm:p-6 text-ink space-y-5">
-              <div className="flex items-center justify-between gap-2 text-[12px] font-medium text-ink-3">
-                <span suppressHydrationWarning className="truncate">
-                  {mounted && location?.city ? location.city : 'Makkah'}
-                </span>
-                <span suppressHydrationWarning className="shrink-0">
-                  {mounted ? getHijriDate() : 'Rajab 1448 AH'}
-                </span>
-              </div>
-
-              <div
-                suppressHydrationWarning
-                className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-none"
-              >
-                {nextPrayerHeading}
-              </div>
-
-              <div className="grid grid-cols-5 gap-2 pt-1 text-center">
-                {prayerRows.map((row) => (
-                  <div key={row.key} className="flex flex-col items-center">
-                    <KhatamStar state={row.starState} size={36} />
-                    <span className="mt-2 text-[12px] font-semibold text-ink">
-                      {row.label}
-                    </span>
-                    <span
-                      suppressHydrationWarning
-                      className="mt-0.5 text-[11px] text-ink-3 tabular-nums"
-                    >
-                      {row.time}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* ── "Everything for the day, in one place" 3×2 Feature Grid ── */}
-      <section id="features" className="mx-auto w-[min(calc(100%-24px),1120px)] py-14 sm:py-20 space-y-8">
-        <div className="max-w-xl">
-          <h2 className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
-            Everything for the day, in one place
-          </h2>
-          <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2">
-            Six things most people open every day. Twenty more when you need them.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURE_TILES.map((item) => (
+          {/* Right Zellige Tile Wall + Live Framed Worship Preview */}
+          <div className="z-pattern-cobalt z-pattern-drift px-6 py-10 sm:p-12 lg:p-14 flex items-center justify-center">
             <Link
-              key={item.href}
-              href={item.href}
-              className="z-tile p-5 sm:p-6 flex items-start gap-4 no-underline hover:border-cobalt transition-colors"
+              href="/salah"
+              aria-label="Open live Ṣalāh times"
+              className="z-hero-rise z-hero-delay-2 block w-full max-w-[440px] rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px] no-underline transition-transform duration-300 hover:-translate-y-1"
             >
-              <KhatamStar state={item.star} size={28} className="mt-0.5 shrink-0" />
-              <div className="min-w-0">
-                <h3 className="font-display text-[18px] font-bold text-ink leading-snug">
-                  {item.title}
-                </h3>
-                <p className="mt-1 text-[13px] sm:text-[14px] text-ink-2 leading-relaxed">
-                  {item.desc}
-                </p>
+              <div className="rounded-[18px] bg-page p-5 sm:p-6 text-ink space-y-5">
+                <div className="flex items-center justify-between gap-2 text-[12px] font-medium text-ink-3">
+                  <span suppressHydrationWarning className="truncate">
+                    {mounted && location?.city ? location.city : 'Makkah'}
+                  </span>
+                  <span suppressHydrationWarning className="shrink-0">
+                    {mounted ? getHijriDate() : 'Rajab 1448 AH'}
+                  </span>
+                </div>
+
+                <div
+                  suppressHydrationWarning
+                  className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-none"
+                >
+                  {nextPrayerHeading}
+                </div>
+
+                <div className="grid grid-cols-5 gap-2 pt-1 text-center">
+                  {prayerRows.map((row) => (
+                    <div key={row.key} className="flex flex-col items-center">
+                      <KhatamStar
+                        state={row.starState}
+                        size={36}
+                        className={row.starState === 'next' ? 'z-star-breathe' : ''}
+                      />
+                      <span className="mt-2 text-[12px] font-semibold text-ink">
+                        {row.label}
+                      </span>
+                      <span
+                        suppressHydrationWarning
+                        className="mt-0.5 text-[11px] text-ink-3 tabular-nums"
+                      >
+                        {row.time}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* ── Private-by-design Zellige Pattern Band ── */}
-      <section className="w-full z-pattern-deep py-10 sm:py-14">
-        <div className="mx-auto w-[min(calc(100%-24px),1120px)]">
-          <div className="rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px]">
-            <div className="rounded-[18px] bg-page px-6 py-7 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-ink">
+        {/* ── 2. "Everything for the day, in one place" 3×2 Feature Grid ── */}
+        <section id="features" className="mx-auto w-[min(calc(100%-24px),1120px)] py-14 sm:py-20 space-y-8">
+          <div className="z-reveal max-w-xl">
+            <h2 className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
+              Everything for the day, in one place
+            </h2>
+            <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2">
+              Six things most people open every day. Twenty more when you need them.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {FEATURE_TILES.map((item, idx) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`z-reveal z-reveal-d${(idx % 6) + 1} group z-tile p-5 sm:p-6 flex items-start gap-4 no-underline hover:border-cobalt transition-all duration-200 hover:-translate-y-0.5`}
+              >
+                <KhatamStar
+                  state={item.star}
+                  size={28}
+                  className="mt-0.5 shrink-0 transition-transform duration-300 group-hover:rotate-[22.5deg]"
+                />
+                <div className="min-w-0">
+                  <h3 className="font-display text-[18px] font-bold text-ink leading-snug group-hover:text-cobalt transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-[13px] sm:text-[14px] text-ink-2 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 3. Interactive Sanctuary Showcase ("Try a calm moment, right here") ── */}
+        <section className="border-y border-hairline bg-sunken/55 py-14 sm:py-20">
+          <div className="mx-auto w-[min(calc(100%-24px),1120px)] space-y-8">
+            <div className="z-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="max-w-xl">
-                <h2 className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight">
-                  Private by design. Your worship stays on your phone.
+                <span className="z-eyebrow text-cobalt">Interactive preview</span>
+                <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
+                  One calm surface for every act of worship
                 </h2>
-                <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2 leading-relaxed">
-                  No account needed. If you choose to sync, your data is encrypted before it leaves your device.
-                </p>
+              </div>
+              <Link
+                href="/today"
+                className="z-pill z-pill-ghost h-10 px-4 text-xs self-start sm:self-auto"
+              >
+                <span>Open Today view</span>
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="z-reveal z-reveal-d2 grid grid-cols-1 lg:grid-cols-[340px_minmax(0,1fr)] gap-4 items-stretch">
+              {/* Left Tab Rail */}
+              <div className="flex flex-col gap-2.5" role="tablist" aria-label="Interactive Dhikrly workspace preview">
+                {SHOWCASE_TABS.map((tab) => {
+                  const isActive = activeShowcase === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveShowcase(tab.id)}
+                      className={`z-tile p-4 text-left flex items-center gap-3.5 cursor-pointer transition-all duration-200 ${
+                        isActive
+                          ? 'border-cobalt bg-cobalt-soft'
+                          : 'hover:border-cobalt/50'
+                      }`}
+                    >
+                      <KhatamStar
+                        state={isActive ? 'next' : tab.star}
+                        size={26}
+                        className={`shrink-0 transition-transform duration-300 ${
+                          isActive ? 'rotate-[22.5deg]' : ''
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <div className={`font-display text-[16px] font-bold ${isActive ? 'text-cobalt' : 'text-ink'}`}>
+                          {tab.label}
+                        </div>
+                        <div className="text-[12px] text-ink-2 mt-0.5 leading-snug">
+                          {tab.sub}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <Link
-                  href="/download?platform=android"
-                  className="z-pill z-pill-primary h-11 px-6 text-[13px] no-underline"
-                >
-                  Install on Android
-                </Link>
-                <Link
-                  href="/download?platform=ios"
-                  className="z-pill z-pill-outline h-11 px-6 text-[13px] no-underline"
-                >
-                  Install on iPhone
-                </Link>
+              {/* Right Interactive Preview Stage */}
+              <div className="z-tile p-6 sm:p-8 flex flex-col justify-between min-h-[340px]">
+                {activeShowcase === 'tasbeeh' && (
+                  <div key="tasbeeh" className="z-stage-swap flex flex-col justify-between h-full gap-6">
+                    <div className="flex items-start justify-between gap-4 flex-wrap">
+                      <div>
+                        <span className="z-eyebrow text-ink-3">Tasbīḥ · After Ṣalāh</span>
+                        <p className="font-quran text-2xl sm:text-3xl text-ink mt-2" dir="rtl" lang="ar">
+                          سُبْحَانَ اللَّهِ
+                        </p>
+                        <p className="text-xs text-ink-2 mt-1">
+                          Subḥānallāh · “Glory be to Allah” (Ṣaḥīḥ Muslim 597)
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDemoTasbihCount(0)}
+                        className="z-pill z-pill-ghost h-9 px-3 text-xs"
+                        aria-label="Reset demo tasbih count"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Reset</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+                      <button
+                        type="button"
+                        onClick={() => setDemoTasbihCount((c) => (c >= 33 ? 1 : c + 1))}
+                        aria-label="Tap to count Subhanallah"
+                        className="inline-flex h-36 w-36 shrink-0 items-center justify-center cursor-pointer transition-transform active:scale-90 hover:scale-[1.03]"
+                      >
+                        <KhatamStar state="next" size={140}>
+                          <span className="font-display text-4xl font-bold text-on-saffron tabular-nums">
+                            {demoTasbihCount}
+                          </span>
+                        </KhatamStar>
+                      </button>
+
+                      <div className="flex-1 w-full space-y-3">
+                        <div className="flex items-center justify-between text-xs font-semibold text-ink">
+                          <span>Cycle progress</span>
+                          <span className="tabular-nums text-cobalt">{demoTasbihCount} / 33</span>
+                        </div>
+                        <div className="z-bar h-2.5">
+                          <span style={{ width: `${Math.round((demoTasbihCount / 33) * 100)}%` }} />
+                        </div>
+                        <p className="text-xs text-ink-2">
+                          Tap the saffron star to count. Full tasbīḥ mode adds physical 3D wooden, amber and turquoise beads plus 10k Istighfār focus locks.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
+                      <span className="text-ink-3">Supports Spacebar, haptics &amp; 10k sanctuary mode</span>
+                      <Link href="/tasbeeh" className="font-semibold text-cobalt hover:underline no-underline">
+                        Open full Tasbīḥ →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {activeShowcase === 'quran' && (
+                  <div key="quran" className="z-stage-swap flex flex-col justify-between h-full gap-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="z-eyebrow text-ink-3">Sūrah Ar-Raʿd · Verse 28 · Tap any word</span>
+                      <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-semibold text-cobalt">
+                        Word-by-word
+                      </span>
+                    </div>
+
+                    <div className="rounded-[18px] bg-page border border-hairline p-5 text-center space-y-4">
+                      <div className="flex flex-row-reverse flex-wrap items-center justify-center gap-x-3 gap-y-2" dir="rtl" lang="ar">
+                        {QURAN_SHOWCASE_WORDS.map((word, idx) => {
+                          const isPicked = selectedQuranWordIdx === idx;
+                          return (
+                            <button
+                              key={word.ar}
+                              type="button"
+                              onClick={() => setSelectedQuranWordIdx(idx)}
+                              className={`font-quran text-2xl sm:text-3xl px-2.5 py-1 rounded-[12px] transition-colors cursor-pointer ${
+                                isPicked
+                                  ? 'bg-saffron text-on-saffron'
+                                  : 'text-ink hover:bg-cobalt-soft'
+                              }`}
+                            >
+                              {word.ar}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {QURAN_SHOWCASE_WORDS[selectedQuranWordIdx] && (
+                        <div className="inline-flex flex-wrap items-center justify-center gap-3 rounded-[14px] border border-hairline bg-tile px-4 py-2 text-xs">
+                          <span className="font-semibold text-cobalt">
+                            {QURAN_SHOWCASE_WORDS[selectedQuranWordIdx].tr}
+                          </span>
+                          <span className="text-ink-3">·</span>
+                          <span className="font-semibold text-ink">
+                            “{QURAN_SHOWCASE_WORDS[selectedQuranWordIdx].en}”
+                          </span>
+                          <span className="text-ink-3">·</span>
+                          <span className="text-ink-3" dir="rtl">
+                            Root: {QURAN_SHOWCASE_WORDS[selectedQuranWordIdx].root}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
+                      <span className="text-ink-2">Aligned Uthmānī &amp; Indopak word audio sync</span>
+                      <Link href="/quran" className="font-semibold text-cobalt hover:underline no-underline">
+                        Open Qur’ān Reader →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {activeShowcase === 'adhkar' && (
+                  <div key="adhkar" className="z-stage-swap flex flex-col justify-between h-full gap-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="z-eyebrow text-ink-3">Morning Adhkār · Tap to mark read</span>
+                      <span className="text-xs font-semibold text-cobalt tabular-nums">
+                        {checkedAdhkarIds.length} of {ADHKAR_SHOWCASE_ITEMS.length} marked
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {ADHKAR_SHOWCASE_ITEMS.map((item) => {
+                        const isDone = checkedAdhkarIds.includes(item.id);
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => toggleAdhkarShowcase(item.id)}
+                            className={`w-full rounded-[16px] border p-3.5 text-left flex items-start justify-between gap-3 cursor-pointer transition-colors ${
+                              isDone
+                                ? 'border-cobalt/40 bg-cobalt-soft'
+                                : 'border-hairline bg-page hover:border-cobalt/40'
+                            }`}
+                          >
+                            <div className="flex items-start gap-3 min-w-0">
+                              <KhatamStar
+                                state={isDone ? 'prayed' : 'later'}
+                                size={22}
+                                className="mt-1 shrink-0"
+                              />
+                              <div className="min-w-0 space-y-1">
+                                <p className="font-quran text-lg text-ink leading-relaxed" dir="rtl" lang="ar">
+                                  {item.ar}
+                                </p>
+                                <p className="text-xs text-ink-2">{item.en}</p>
+                                <p className="text-[11px] text-ink-3">{item.source}</p>
+                              </div>
+                            </div>
+                            <span className="rounded-full bg-tile border border-hairline px-2 py-0.5 text-[11px] font-semibold text-ink tabular-nums shrink-0">
+                              {item.count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-xs">
+                      <span className="text-ink-3">With audio playback, morning/evening sets &amp; duʿāʾ library</span>
+                      <Link href="/adhkar" className="font-semibold text-cobalt hover:underline no-underline">
+                        Open Adhkār →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {activeShowcase === 'qibla' && (
+                  <div key="qibla" className="z-stage-swap flex flex-col justify-between h-full gap-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="z-eyebrow text-ink-3">Offline Compass Preview · Drag slider</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          demoQiblaAligned
+                            ? 'bg-mint-soft text-mint-ink'
+                            : 'bg-sunken text-ink-2'
+                        }`}
+                      >
+                        {demoQiblaAligned ? 'Aligned with Kaʿbah' : `${qiblaDiff}° off bearing`}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-center gap-6 py-2">
+                      <div className="relative grid h-40 w-40 shrink-0 place-items-center rounded-full border-2 border-hairline z-pattern-glaze">
+                        <div
+                          className="transition-transform duration-150"
+                          style={{ transform: `rotate(${qiblaTargetBearing - demoHeading}deg)` }}
+                        >
+                          <KhatamStar
+                            state={demoQiblaAligned ? 'qibla' : 'next'}
+                            size={56}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex-1 w-full space-y-3">
+                        <div className="flex items-center justify-between text-xs font-semibold text-ink">
+                          <span>Device heading preview</span>
+                          <span className="tabular-nums text-cobalt">{demoHeading}°</span>
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={359}
+                          value={demoHeading}
+                          aria-label="Preview compass heading"
+                          onChange={(e) => setDemoHeading(Number(e.target.value))}
+                          className="w-full accent-cobalt cursor-pointer"
+                        />
+                        <p className="text-xs text-ink-2">
+                          Great-circle Qibla geometry computes the exact Kaʿbah bearing anywhere on earth without GPS network calls.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-hairline text-xs">
+                      <span className="text-ink-3">Supports magnetometer sensors &amp; manual bearing dial</span>
+                      <Link href="/qibla" className="font-semibold text-cobalt hover:underline no-underline">
+                        Open Qibla Compass →
+                      </Link>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* ── 4. Categorized Ecosystem Directory ("Tools & seasons") ── */}
+        <section className="mx-auto w-[min(calc(100%-24px),1120px)] py-14 sm:py-20 space-y-7">
+          <div className="z-reveal flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <span className="z-eyebrow text-cobalt">Twenty tools inside</span>
+              <h2 className="mt-1.5 font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-tight">
+                A quiet companion for every season &amp; obligation
+              </h2>
+            </div>
+
+            <div className="inline-flex flex-wrap gap-1 rounded-[14px] border border-hairline bg-tile p-1 self-start" role="group" aria-label="Filter Dhikrly tools">
+              {(
+                [
+                  { id: 'all', label: 'All tools' },
+                  { id: 'worship', label: 'Worship' },
+                  { id: 'study', label: 'Study' },
+                  { id: 'seasons', label: 'Seasons & Life' },
+                ] as { id: ToolCategory; label: string }[]
+              ).map((tab) => {
+                const isSelected = toolFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setToolFilter(tab.id)}
+                    className={`rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-cobalt text-on-cobalt'
+                        : 'text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {filteredTools.map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="group z-tile p-5 flex flex-col justify-between gap-3 no-underline hover:border-cobalt transition-all duration-200 hover:-translate-y-0.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <KhatamStar
+                    state={tool.star}
+                    size={22}
+                    className="transition-transform duration-300 group-hover:rotate-[22.5deg]"
+                  />
+                  <span className="text-[11px] font-medium capitalize text-ink-3">
+                    {tool.category}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-display text-[17px] font-bold text-ink group-hover:text-cobalt transition-colors">
+                    {tool.title}
+                  </h3>
+                  <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
+                    {tool.desc}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 5. Architectural Pillars ("Built for calm daily practice") ── */}
+        <section className="mx-auto w-[min(calc(100%-24px),1120px)] pb-14 sm:pb-20">
+          <div className="z-reveal grid grid-cols-1 md:grid-cols-3 gap-4">
+            {ARCHITECTURAL_PILLARS.map((pillar, idx) => (
+              <article
+                key={pillar.title}
+                className={`z-reveal z-reveal-d${idx + 1} z-tile p-6 space-y-3`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <KhatamStar state={pillar.star} size={22} />
+                  <span className="z-eyebrow text-cobalt">{pillar.label}</span>
+                </div>
+                <h3 className="font-display text-[20px] font-bold text-ink leading-snug">
+                  {pillar.title}
+                </h3>
+                <p className="text-[14px] text-ink-2 leading-relaxed">
+                  {pillar.body}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 6. Reflective Wisdom Plaque over Glaze Zellige Pattern ── */}
+        <section className="w-full z-pattern-glaze border-y border-hairline py-12 sm:py-16">
+          <div className="mx-auto w-[min(calc(100%-24px),860px)] z-reveal">
+            <div className="z-tile p-6 sm:p-10 text-center space-y-5">
+              <div className="flex items-center justify-center gap-2">
+                {REFLECTION_QUOTES.map((q, idx) => (
+                  <button
+                    key={q.source}
+                    type="button"
+                    aria-label={`View quote ${idx + 1}: ${q.source}`}
+                    onClick={() => setQuoteIndex(idx)}
+                    className="p-1 cursor-pointer transition-transform hover:scale-110"
+                  >
+                    <KhatamStar state={idx === quoteIndex ? 'next' : 'later'} size={18} />
+                  </button>
+                ))}
+              </div>
+
+              <div key={activeQuote.source} className="z-stage-swap space-y-3">
+                <p
+                  className="font-quran text-2xl sm:text-4xl text-ink leading-[1.9]"
+                  dir="rtl"
+                  lang="ar"
+                  translate="no"
+                >
+                  {activeQuote.ar}
+                </p>
+                <p className="text-[15px] sm:text-[17px] text-ink-2 max-w-xl mx-auto leading-relaxed">
+                  “{activeQuote.en}”
+                </p>
+                <p className="text-xs font-semibold text-cobalt">{activeQuote.source}</p>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setQuoteIndex((i) => (i - 1 + REFLECTION_QUOTES.length) % REFLECTION_QUOTES.length)}
+                  aria-label="Previous reflection"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt hover:border-cobalt transition-colors cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuoteIndex((i) => (i + 1) % REFLECTION_QUOTES.length)}
+                  aria-label="Next reflection"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt hover:border-cobalt transition-colors cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── 7. Private-by-design Zellige Pattern Band ── */}
+        <section className="w-full z-pattern-deep py-10 sm:py-14">
+          <div className="mx-auto w-[min(calc(100%-24px),1120px)] z-reveal">
+            <div className="rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px]">
+              <div className="rounded-[18px] bg-page px-6 py-7 sm:px-10 sm:py-9 flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-ink">
+                <div className="max-w-xl">
+                  <h2 className="font-display text-[26px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight">
+                    Private by design. Your worship stays on your phone.
+                  </h2>
+                  <p className="mt-2 text-[14px] sm:text-[15px] text-ink-2 leading-relaxed">
+                    No account needed. If you choose to sync, your data is encrypted before it leaves your device.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Link
+                    href="/download?platform=android"
+                    className="z-pill z-pill-primary h-11 px-6 text-[13px] no-underline transition-transform hover:-translate-y-0.5"
+                  >
+                    Install on Android
+                  </Link>
+                  <Link
+                    href="/download?platform=ios"
+                    className="z-pill z-pill-outline h-11 px-6 text-[13px] no-underline transition-transform hover:-translate-y-0.5"
+                  >
+                    Install on iPhone
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
     </PublicShell>
   );
 }
