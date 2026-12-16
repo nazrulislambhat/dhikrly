@@ -1,16 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap');
-
 @import 'tailwindcss';
+@import './zellige/tokens.css';
+@import './zellige/tailwind-theme.css';
+@import './zellige/bundle.css';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="night"], [data-theme="night"] *));
 
 @theme {
-  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
-  --font-arabic: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  
-  /* ── Dedicated 5-Color Brand System ── */
+  --font-serif: var(--font-display);
+  --font-arabic: var(--font-quran);
+  --font-ui: var(--font-text);
+  --font-sans: var(--font-text);
+
+  /* ── Legacy Compatibility Mappings onto Zellige Tokens ── */
   --color-canvas: var(--app-bg);
   --color-surface: var(--app-surface);
   --color-surface-hover: var(--app-surface-hover);
@@ -30,7 +31,7 @@
   --color-link-subtle: var(--app-link-subtle);
   --color-link-fg: var(--app-link-fg);
 
-  /* Unified Aliases (High-contrast mappings guarantee existing components never break or lose contrast) */
+  /* Unified Scales Mapped to Zellige Cobalt, Glaze, Mint & Saffron */
   --color-dhikr-50: var(--scale-green-50);
   --color-dhikr-100: var(--scale-green-100);
   --color-dhikr-200: var(--scale-green-200);
@@ -163,191 +164,199 @@
   --color-amber-900: var(--scale-orange-900);
   --color-amber-950: var(--scale-orange-950);
 
-  --color-red-50: var(--scale-orange-50);
-  --color-red-100: var(--scale-orange-100);
-  --color-red-200: var(--scale-orange-200);
-  --color-red-300: var(--scale-orange-300);
-  --color-red-400: var(--scale-orange-400);
-  --color-red-500: var(--scale-orange-500);
-  --color-red-600: var(--scale-orange-600);
-  --color-red-700: var(--scale-orange-700);
-  --color-red-800: var(--scale-orange-800);
-  --color-red-900: var(--scale-orange-900);
-  --color-red-950: var(--scale-orange-950);
+  --color-red-50: var(--scale-red-50);
+  --color-red-100: var(--scale-red-100);
+  --color-red-200: var(--scale-red-200);
+  --color-red-300: var(--scale-red-300);
+  --color-red-400: var(--scale-red-400);
+  --color-red-500: var(--scale-red-500);
+  --color-red-600: var(--scale-red-600);
+  --color-red-700: var(--scale-red-700);
+  --color-red-800: var(--scale-red-800);
+  --color-red-900: var(--scale-red-900);
+  --color-red-950: var(--scale-red-950);
 
-  /* ── Sanctuary Organic Border Radii ── */
-  --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
-  --radius-4xl: 32px;
-  
-  --shadow-2xs: 0 1px 2px 0 rgba(7, 59, 58, 0.03);
-  --shadow-xs: 0 1px 3px 0 rgba(7, 59, 58, 0.04);
-  --shadow-sm: 0 2px 5px 0 rgba(7, 59, 58, 0.05);
-  --shadow-md: 0 6px 18px -2px rgba(7, 59, 58, 0.07), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 12px 30px -4px rgba(7, 59, 58, 0.09), 0 4px 10px -2px rgba(0, 0, 0, 0.03);
-  --shadow-xl: 0 20px 42px -6px rgba(7, 59, 58, 0.12);
-  --shadow-glow: 0 0 24px -4px rgba(11, 110, 79, 0.22);
-  --shadow-glow-link: 0 0 24px -4px rgba(221, 183, 113, 0.22);
+  /* ── Zellige Radii & Flat Elevation Resets ── */
+  --radius-xs: 6px;
+  --radius-2xl: var(--radius-lg);
+  --radius-3xl: var(--radius-xl);
+  --radius-4xl: var(--radius-xl);
+
+  --shadow-2xs: var(--shadow-none);
+  --shadow-xs: var(--shadow-none);
+  --shadow-sm: var(--shadow-none);
+  --shadow-md: var(--shadow-none);
+  --shadow-lg: var(--shadow-lift);
+  --shadow-xl: var(--shadow-dialog);
+  --shadow-glow: var(--shadow-none);
+  --shadow-glow-link: var(--shadow-none);
 }
 
 @layer base {
-  :root {
-    /* ── Coolors 5-Color System: #073B3A · #0B6E4F · #08A045 · #6BBF59 · #DDB771 ── */
-    /* 1. Canvas Background (Calm luminous ivory with gentle sage undertone) */
-    --app-bg: #F8FAF6;
+  :root,
+  [data-theme="glaze"] {
+    /* Map legacy --app-* tokens directly onto Zellige Glaze tokens */
+    --app-bg: var(--bg-page);
+    --app-surface: var(--bg-tile);
+    --app-surface-hover: var(--cobalt-soft);
+    --app-border: var(--line);
 
-    /* 2. Surface & Panels (Softer organic borders & floating surfaces) */
-    --app-surface: #FFFFFF;
-    --app-surface-hover: #F2F7F0;
-    --app-border: #E0EDE0;
+    --app-ink: var(--ink);
+    --app-muted: var(--ink-muted);
 
-    /* 3. Text (Foreground) - Noble Deep Pine Teal Anchor (#073B3A) */
-    --app-ink: #073B3A;
-    --app-muted: #3D6B5E;
+    --app-primary: var(--cobalt);
+    --app-primary-hover: var(--cobalt-deep);
+    --app-primary-light: var(--cobalt-soft);
+    --app-primary-subtle: var(--bg-sunken);
+    --app-primary-fg: var(--on-cobalt);
 
-    /* 4. Brand Core (Primary: #0B6E4F) */
-    --app-primary: #0B6E4F;
-    --app-primary-hover: #073B3A;
-    --app-primary-light: #E6F5EE;
-    --app-primary-subtle: #F1FAF5;
-    --app-primary-fg: #FFFFFF;
+    --app-link: var(--cobalt);
+    --app-link-hover: var(--cobalt-deep);
+    --app-link-light: var(--saffron-soft);
+    --app-link-subtle: var(--bg-sunken);
+    --app-link-fg: var(--on-saffron);
 
-    /* 5. Gilded Antique Gold / Warm Ochre Brass (#DDB771) */
-    --app-link: #A67E33;
-    --app-link-hover: #846224;
-    --app-link-light: #FBF6EB;
-    --app-link-subtle: #FDFBF6;
-    --app-link-fg: #FFFFFF;
+    --app-accent: var(--saffron);
 
-    /* 6. Active Sunnah Green Accent (#08A045) */
-    --app-accent: #08A045;
+    /* Legacy Neutral Scale -> Glaze Cobalt Ink */
+    --scale-neutral-50: #eef2fb;
+    --scale-neutral-100: #e2e8f6;
+    --scale-neutral-200: #dce3f3;
+    --scale-neutral-300: #b9c6e6;
+    --scale-neutral-400: #8796bc;
+    --scale-neutral-500: #5a6787;
+    --scale-neutral-600: #3c4a6e;
+    --scale-neutral-700: #293964;
+    --scale-neutral-800: #1b2c59;
+    --scale-neutral-900: #0e1f4d;
+    --scale-neutral-950: #060e26;
 
-    /* High-contrast scales (Light Mode) */
-    --scale-neutral-50: #F8FAF6;
-    --scale-neutral-100: #EEF4EC;
-    --scale-neutral-200: #DEE8DC;
-    --scale-neutral-300: #C3D5C0;
-    --scale-neutral-400: #8EAA8A;
-    --scale-neutral-500: #5F7E5C;
-    --scale-neutral-600: #476144;
-    --scale-neutral-700: #334731;
-    --scale-neutral-800: #223120;
-    --scale-neutral-900: #073B3A;
-    --scale-neutral-950: #041D1C;
+    /* Legacy Primary/Cobalt Scale */
+    --scale-green-50: #eef2fb;
+    --scale-green-100: #dce5fa;
+    --scale-green-200: #b9c6e6;
+    --scale-green-300: #7f99df;
+    --scale-green-400: #4668c7;
+    --scale-green-500: #1b3fa0;
+    --scale-green-600: #1b3fa0;
+    --scale-green-700: #15317f;
+    --scale-green-800: #0e1f4d;
+    --scale-green-900: #0b1633;
+    --scale-green-950: #060e26;
 
-    --scale-green-50: #F1FAF5;
-    --scale-green-100: #DCF2E6;
-    --scale-green-200: #BCE5D0;
-    --scale-green-300: #8ED3B1;
-    --scale-green-400: #6BBF59;
-    --scale-green-500: #08A045;
-    --scale-green-600: #0B6E4F;
-    --scale-green-700: #07513B;
-    --scale-green-800: #073B3A;
-    --scale-green-900: #042726;
-    --scale-green-950: #021414;
+    /* Legacy Highlight Scale -> Zellige Saffron */
+    --scale-orange-50: #fdf8e7;
+    --scale-orange-100: #fcefc9;
+    --scale-orange-200: #f8de93;
+    --scale-orange-300: #f5ca64;
+    --scale-orange-400: #f2b634;
+    --scale-orange-500: #d99d1f;
+    --scale-orange-600: #9f6f0f;
+    --scale-orange-700: #76510b;
+    --scale-orange-800: #4e3508;
+    --scale-orange-900: #2e1f05;
+    --scale-orange-950: #1a1102;
 
-    --scale-orange-50: #FDFBF7;
-    --scale-orange-100: #F9F4EB;
-    --scale-orange-200: #F2E6D1;
-    --scale-orange-300: #E8D4B0;
-    --scale-orange-400: #DDB771;
-    --scale-orange-500: #C49A4B;
-    --scale-orange-600: #A67E33;
-    --scale-orange-700: #846224;
-    --scale-orange-800: #614618;
-    --scale-orange-900: #402D0E;
-    --scale-orange-950: #241805;
+    /* Legacy Destructive Scale -> Zellige Garnet */
+    --scale-red-50: #f8dde2;
+    --scale-red-100: #f4c6cf;
+    --scale-red-200: #ea99a9;
+    --scale-red-300: #de6b82;
+    --scale-red-400: #cc3e5b;
+    --scale-red-500: #b4233c;
+    --scale-red-600: #b4233c;
+    --scale-red-700: #901b30;
+    --scale-red-800: #6d1424;
+    --scale-red-900: #4a0e19;
+    --scale-red-950: #2b070e;
 
-    /* System Aliases */
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
-    --app-gold: #DDB771;
+    --app-gold: var(--saffron);
+    color-scheme: light;
   }
 
+  [data-theme="night"],
   html.dark {
-    /* ── Coolors 5-Color System (Dark Mode: Midnight Pine Sanctuary & Gilded Gold) ── */
-    /* 1. Canvas Background - Midnight Forest (#041D1C) */
-    --app-bg: #041D1C;
+    --app-bg: var(--bg-page);
+    --app-surface: var(--bg-tile);
+    --app-surface-hover: var(--cobalt-soft);
+    --app-border: var(--line);
 
-    /* 2. Surface & Panels - Deep Pine Sanctuary (#073B3A) */
-    --app-surface: #073B3A;
-    --app-surface-hover: #0B4E4D;
-    --app-border: rgba(107, 191, 89, 0.22);
+    --app-ink: var(--ink);
+    --app-muted: var(--ink-muted);
 
-    /* 3. Text (Foreground) - Moonlit Porcelain (#F2F8EE) */
-    --app-ink: #F2F8EE;
-    --app-muted: #8DBEA9;
+    --app-primary: var(--cobalt);
+    --app-primary-hover: #8ca6f6;
+    --app-primary-light: var(--cobalt-soft);
+    --app-primary-subtle: var(--bg-sunken);
+    --app-primary-fg: var(--on-cobalt);
 
-    /* 4. Brand Action - Forest Sanctuary (#0B6E4F) */
-    --app-primary: #0B6E4F;
-    --app-primary-hover: #073B3A;
-    --app-primary-light: rgba(11, 110, 79, 0.22);
-    --app-primary-subtle: rgba(11, 110, 79, 0.12);
-    --app-primary-fg: #FFFFFF;
+    --app-link: var(--cobalt);
+    --app-link-hover: #99b1f8;
+    --app-link-light: var(--saffron-soft);
+    --app-link-subtle: var(--bg-sunken);
+    --app-link-fg: var(--on-saffron);
 
-    /* 5. Gilded Antique Gold Accent (#DDB771) */
-    --app-link: #DDB771;
-    --app-link-hover: #E8C88B;
-    --app-link-light: rgba(221, 183, 113, 0.18);
-    --app-link-subtle: rgba(221, 183, 113, 0.09);
-    --app-link-fg: #1F1604;
+    --app-accent: var(--saffron);
 
-    /* 6. Active Sunnah Green Accent (#08A045) */
-    --app-accent: #08A045;
+    --scale-neutral-50: #0b1633;
+    --scale-neutral-100: #0f1c40;
+    --scale-neutral-200: #13224a;
+    --scale-neutral-300: #2a3e73;
+    --scale-neutral-400: #3b5295;
+    --scale-neutral-500: #8e9bc0;
+    --scale-neutral-600: #b7c2de;
+    --scale-neutral-700: #cfd7ec;
+    --scale-neutral-800: #e2e8f6;
+    --scale-neutral-900: #eef2fb;
+    --scale-neutral-950: #ffffff;
 
-    /* High-contrast scales (Dark Mode) */
-    --scale-neutral-50: #041D1C;
-    --scale-neutral-100: #F2F8EE;
-    --scale-neutral-200: #E0EED9;
-    --scale-neutral-300: #6BBF59;
-    --scale-neutral-400: #8DBEA9;
-    --scale-neutral-500: #5F7E5C;
-    --scale-neutral-600: #3D6B5E;
-    --scale-neutral-700: #0B6E4F;
-    --scale-neutral-800: #0B4E4D;
-    --scale-neutral-900: #073B3A;
-    --scale-neutral-950: #041D1C;
+    --scale-green-50: #0f1c40;
+    --scale-green-100: #16244f;
+    --scale-green-200: #2a3e73;
+    --scale-green-300: #4c6bd1;
+    --scale-green-400: #6f8ef0;
+    --scale-green-500: #6f8ef0;
+    --scale-green-600: #8ca6f6;
+    --scale-green-700: #aebff9;
+    --scale-green-800: #dce5fa;
+    --scale-green-900: #eef2fb;
+    --scale-green-950: #ffffff;
 
-    --scale-green-50: #021414;
-    --scale-green-100: #F1FAF5;
-    --scale-green-200: #DCF2E6;
-    --scale-green-300: #6BBF59;
-    --scale-green-400: #08A045;
-    --scale-green-500: #0B6E4F;
-    --scale-green-600: #07513B;
-    --scale-green-700: #073B3A;
-    --scale-green-800: #0B4E4D;
-    --scale-green-900: #073B3A;
-    --scale-green-950: #041D1C;
+    --scale-orange-50: #1c1709;
+    --scale-orange-100: #3a3216;
+    --scale-orange-200: #594a1d;
+    --scale-orange-300: #8c7224;
+    --scale-orange-400: #f2b634;
+    --scale-orange-500: #f2b634;
+    --scale-orange-600: #f6c95d;
+    --scale-orange-700: #f9dc8e;
+    --scale-orange-800: #fcefc9;
+    --scale-orange-900: #fef8e4;
+    --scale-orange-950: #ffffff;
 
-    --scale-orange-50: #1A1203;
-    --scale-orange-100: #FAF4E9;
-    --scale-orange-200: #F2E3C6;
-    --scale-orange-300: #E6CA92;
-    --scale-orange-400: #DDB771;
-    --scale-orange-500: #C49A4B;
-    --scale-orange-600: #A67E33;
-    --scale-orange-700: #846224;
-    --scale-orange-800: #553E14;
-    --scale-orange-900: #33240A;
-    --scale-orange-950: #1A1203;
+    --scale-red-50: #3d1622;
+    --scale-red-100: #561d2e;
+    --scale-red-200: #7f2943;
+    --scale-red-300: #c14563;
+    --scale-red-400: #f0738a;
+    --scale-red-500: #f0738a;
+    --scale-red-600: #f594a6;
+    --scale-red-700: #f8b8c4;
+    --scale-red-800: #f8dde2;
+    --scale-red-900: #fdeff2;
+    --scale-red-950: #ffffff;
 
-    /* System Aliases */
     --app-secondary: var(--app-primary-hover);
     --app-line: var(--app-border);
-    --app-gold: #DDB771;
+    --app-gold: var(--saffron);
     color-scheme: dark;
   }
 
   html {
     scroll-behavior: smooth;
-    background: var(--app-bg);
+    background: var(--bg-page);
     max-width: 100vw;
     overflow-x: clip;
   }
@@ -356,33 +365,30 @@
     min-height: 100dvh;
     max-width: 100vw;
     overflow-x: clip;
-    background: var(--app-bg);
-    color: var(--app-ink);
-    font-family: var(--font-ui);
+    background: var(--bg-page);
+    background-image: none;
+    color: var(--ink);
+    font-family: var(--font-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(11 110 79 / 8%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 6%), transparent 38rem);
-    background-attachment: fixed;
+    font-feature-settings: 'tnum';
   }
 
-  html.dark body {
-    background-image: 
-      radial-gradient(ellipse at 85% -10%, rgb(107 191 89 / 7%), transparent 44rem),
-      radial-gradient(ellipse at 15% 100%, rgb(221 183 113 / 5%), transparent 38rem);
+  html.dark body,
+  [data-theme="night"] body {
+    background: var(--bg-page);
+    background-image: none;
   }
 
   /* Unmarked prose links only - does not clobber buttons or explicit text- classes */
-  a:not([class*="text-"]):not([class*="bg-"]) {
-    color: var(--app-link);
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="z-"]) {
+    color: var(--cobalt);
     text-decoration-skip-ink: auto;
     transition: color 0.15s ease;
   }
 
-  a:not([class*="text-"]):not([class*="bg-"]):hover {
-    color: var(--app-link-hover);
+  a:not([class*="text-"]):not([class*="bg-"]):not([class*="z-"]):hover {
+    color: var(--cobalt-deep);
   }
 
   button,
@@ -420,27 +426,21 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--app-primary);
-    outline-offset: 3px;
+    outline: var(--focus-width) solid var(--focus);
+    outline-offset: 2px;
   }
 
   /* Arabic typography baseline */
   [lang='ar'],
   [dir='rtl'] {
-    font-family: var(--font-arabic);
-    line-height: 2.4;
+    font-family: var(--font-quran);
+    line-height: 2.1;
     text-rendering: optimizeLegibility;
   }
 }
 
-html:not(.dark) {
+html:not(.dark):not([data-theme="night"]) {
   color-scheme: light;
-}
-
-html.dark body {
-  background-image: 
-    radial-gradient(ellipse at 85% -10%, rgba(16, 185, 129, 0.05), transparent 44rem),
-    radial-gradient(ellipse at 15% 100%, rgba(251, 146, 60, 0.03), transparent 38rem);
 }
 
 /* ── Universal Clickable Cursor Rule ── */
@@ -467,69 +467,64 @@ select:disabled {
 
 /* ── Typography Utilities ── */
 .font-quran {
-  font-family: var(--font-arabic);
-  line-height: 2.6;
+  font-family: var(--font-quran);
+  line-height: 2.1;
   text-rendering: optimizeLegibility;
-  font-feature-settings: 'cv02', 'cv03';
 }
 
 .font-editorial {
-  font-family: var(--font-serif);
+  font-family: var(--font-display);
   letter-spacing: -0.01em;
 }
 
-/* ── Glassmorphism & Surface Tokens ── */
+/* ── Surface Tokens (flat Zellige glaze, zero frosted blur / tile shadows) ── */
 .glass-sanctuary {
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: var(--bg-tile);
 }
 
-/* ── Apple iOS Liquid Glass & Tactile Tokens ── */
 .ios-glass {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: var(--bg-tile);
+  border: var(--border-hair) solid var(--line);
 }
 
-.dark .ios-glass {
-  background: rgba(18, 24, 21, 0.82);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+.dark .ios-glass,
+[data-theme="night"] .ios-glass {
+  background: var(--bg-tile);
+  border: var(--border-hair) solid var(--line);
 }
 
 .ios-card {
-  border-radius: 1.5rem;
-  border: 1px solid var(--app-border);
-  background: var(--app-surface);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+  border-radius: var(--radius-lg);
+  border: var(--border-hair) solid var(--line);
+  background: var(--bg-tile);
+  box-shadow: var(--shadow-none);
+  transition: border-color 0.2s ease;
 }
 
-.dark .ios-card {
-  box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+.dark .ios-card,
+[data-theme="night"] .ios-card {
+  box-shadow: var(--shadow-none);
 }
 
 .ios-press {
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .ios-press:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .ios-spring {
-  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: all 0.2s ease;
 }
 
 /* ── Micro-Interactions & Tap Effects ── */
 .tap-bounce {
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+  transition: transform 0.15s ease;
 }
 
 .tap-bounce:active {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 /* ── Soundwave animation for audio reciting ── */
@@ -683,13 +678,14 @@ input[type='time']::-webkit-calendar-picker-indicator {
 
 /* ── Selection colour ── */
 ::selection {
-  background: rgb(28 94 69 / 24%);
-  color: inherit;
+  background: var(--cobalt-soft);
+  color: var(--ink);
 }
 
-.dark ::selection {
-  background: rgb(92 174 139 / 30%);
-  color: inherit;
+.dark ::selection,
+[data-theme="night"] ::selection {
+  background: var(--cobalt-soft);
+  color: var(--ink);
 }
 
 /* ── Radar Scanner Sweep ── */
@@ -827,21 +823,20 @@ input[type='time']::-webkit-calendar-picker-indicator {
 
 /* Tactile Card & Panel Hover Lift */
 .hover-lift {
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.24s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
   will-change: transform;
 }
 
 .hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px -4px rgba(10, 56, 44, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
-  border-color: color-mix(in srgb, var(--app-primary) 35%, var(--app-border));
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-none);
+  border-color: var(--line-strong);
 }
 
-html.dark .hover-lift:hover {
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45), 0 2px 8px -1px rgba(20, 184, 166, 0.12);
-  border-color: color-mix(in srgb, var(--app-primary) 40%, var(--app-border));
+html.dark .hover-lift:hover,
+[data-theme="night"] .hover-lift:hover {
+  box-shadow: var(--shadow-none);
+  border-color: var(--line-strong);
 }
 
 /* Tactile Interactive Button */
