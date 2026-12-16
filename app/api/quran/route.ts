@@ -331,6 +331,65 @@ export async function GET(request: Request) {
       return NextResponse.json({ verses: wbwJson.verses ?? [] });
     }
 
+    if (resource === 'segments') {
+      const number = Number(params.get('number'));
+      const reciter = params.get('reciter') ?? 'ar.alafasy';
+      if (!Number.isInteger(number) || number < 1 || number > 114) {
+        return NextResponse.json({ error: 'Surah number must be from 1 to 114.' }, { status: 400 });
+      }
+      const RECITER_QDC_IDS: Record<string, number> = {
+        'ar.abdulbasitmurattal': 2,
+        'ar.abdurrahmaansudais': 3,
+        'ar.husary': 6,
+        'ar.alafasy': 7,
+        'ar.minshawi': 9,
+        'ar.mahermuaiqly': 12,
+      };
+      const qdcId = RECITER_QDC_IDS[reciter] ?? 7;
+      try {
+        const segRes = await fetch(
+          `https://api.quran.com/api/v4/chapter_recitations/${qdcId}/${number}?segments=true`,
+          { next: { revalidate: DAY }, signal: AbortSignal.timeout(8_000) },
+        );
+        if (!segRes.ok) {
+          return NextResponse.json({ segments: {} });
+        }
+        const segJson = (await segRes.json()) as {
+          audio_file?: {
+            timestamps?: {
+              verse_key: string;
+              timestamp_from: number;
+              timestamp_to: number;
+              duration: number;
+              segments?: number[][];
+            }[];
+          };
+        };
+        const out: Record<number, [number, number, number][]> = {};
+        for (const item of segJson.audio_file?.timestamps ?? []) {
+          const ayahNum = Number(item.verse_key.split(':')[1]);
+          if (!Number.isInteger(ayahNum)) continue;
+          const base = item.timestamp_from ?? 0;
+          const dur = Math.max(1, (item.timestamp_to ?? base + (item.duration ?? 1)) - base);
+          const list: [number, number, number][] = [];
+          for (const seg of item.segments ?? []) {
+            if (!Array.isArray(seg) || seg.length < 3) continue;
+            const [pos, startMs, endMs] = seg;
+            if (!Number.isFinite(pos) || !Number.isFinite(startMs) || !Number.isFinite(endMs)) continue;
+            const startRatio = Math.max(0, Math.min(1, (startMs - base) / dur));
+            const endRatio = Math.max(startRatio, Math.min(1, (endMs - base) / dur));
+            list.push([pos, Number(startRatio.toFixed(4)), Number(endRatio.toFixed(4))]);
+          }
+          if (list.length > 0) {
+            out[ayahNum] = list;
+          }
+        }
+        return NextResponse.json({ segments: out });
+      } catch {
+        return NextResponse.json({ segments: {} });
+      }
+    }
+
     if (resource === 'page') {
       const page = Number(params.get('number'));
       const translation = params.get('translation') ?? 'en.sahih';
