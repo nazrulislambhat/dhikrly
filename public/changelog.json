@@ -1,6 +1,26 @@
 {
-  "current": "2.4.6",
+  "current": "2.5.0",
   "releases": [
+    {
+      "version": "2.5.0",
+      "date": "2026-12-16",
+      "title": "Zellige Design System, Time-Aware Period Sidebar, Inline Muṣḥaf Study & PWA Icons",
+      "added": [
+        "Zellige Design System & Glaze/Night Themes — full UI overhaul powered by CSS tokens, geometric Zellige tile patterns, eight-point KhatamStar indicators, and bundled Reem Kufi, Rubik, and Amiri typography",
+        "Time-of-Day Period Sidebar & Hook — useDayPeriod shifts the sidebar palette across Fajr, Duḥā, Dhuhr (Jumuʿah on Fridays), ʿAṣr, Maghrib, and ʿIshāʾ with a collapsible 76px rail, All 19 tools view, phone Today header, and Appearance setting",
+        "Inline Muṣḥaf Transliteration, English & Urdu + Size Controls — every āyah now displays transliteration and English + Urdu translations directly underneath it with independent text size sliders in Qur’ān preferences",
+        "Interactive Landing Hero & Careers Page — live GPS-aware Hero Ṣalāh widget with ticking clock and checkable prayer stars, expanded interactive showcases, and dedicated /careers page",
+        "Updated Zellige App Icons, Favicons & Wallpapers — refreshed PWA icons, Apple/favicon sets, and 4K device wallpapers across public assets and manifest.json"
+      ],
+      "improved": [
+        "Muṣḥaf Reader Flow & Surah Navigation — defaulted Muṣḥaf to continuous recitation across āyāt and pages, fixed Surah selection including shared pages, increased vertical line height, and removed page-flip layout jumps",
+        "Word-by-Word Tap & Audio Sync — fixed Arabic word alignment and live saffron audio highlighting across both Verse Reader and Muṣḥaf modes",
+        "Main Page PWA Install Placement — moved the PWA install prompt from Adhkār to the main landing (/) and Today (/today) pages with session-aware dismissal"
+      ],
+      "removed": [
+        "Removed legacy green styling accents across 10k Istighfār full-screen mode and removed the Quick Add dialog from the desktop sidebar"
+      ]
+    },
     {
       "version": "2.4.6",
       "date": "2026-11-23",

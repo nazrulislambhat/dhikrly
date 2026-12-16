@@ -591,7 +591,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.4.6',
+        version: '2.5.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
