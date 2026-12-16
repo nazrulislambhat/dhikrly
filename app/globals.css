@@ -1159,34 +1159,32 @@ html.dark .hover-lift:hover,
   }
 
   .z-mushaf-flip-next {
-    animation: zMushafFlipNext 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    transform-origin: left center;
+    animation: zMushafFlipNext 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .z-mushaf-flip-prev {
-    animation: zMushafFlipPrev 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    transform-origin: right center;
+    animation: zMushafFlipPrev 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   @keyframes zMushafFlipNext {
     from {
-      opacity: 0.25;
-      transform: perspective(1200px) rotateY(-4deg) translateX(-18px);
+      opacity: 0.45;
+      transform: translateY(4px);
     }
     to {
       opacity: 1;
-      transform: perspective(1200px) rotateY(0deg) translateX(0);
+      transform: translateY(0);
     }
   }
 
   @keyframes zMushafFlipPrev {
     from {
-      opacity: 0.25;
-      transform: perspective(1200px) rotateY(4deg) translateX(18px);
+      opacity: 0.45;
+      transform: translateY(-4px);
     }
     to {
       opacity: 1;
-      transform: perspective(1200px) rotateY(0deg) translateX(0);
+      transform: translateY(0);
     }
   }
 

@@ -271,12 +271,14 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Surah number must be from 1 to 114.' }, { status: 400 });
       }
 
+      const includeUrdu = params.get('includeUrdu') === 'true';
       // Try upstream first
       const editionIds = [
         'quran-uthmani',
         encodeURIComponent(translation),
         encodeURIComponent(reciter),
         ...(includeTranslit ? ['en.transliteration'] : []),
+        ...(includeUrdu && !translation.startsWith('ur.') ? ['ur.jalandhry'] : []),
       ];
       const editions = editionIds.join(',');
 
@@ -310,6 +312,15 @@ export async function GET(request: Request) {
         ).catch(() => null);
         if (translitEd) {
           fallbackData.push(translitEd);
+        }
+      }
+      if (includeUrdu && !translation.startsWith('ur.')) {
+        const urduEd = await getUpstream<QuranChapterEdition>(
+          `/surah/${number}/ur.jalandhry`,
+          DAY,
+        ).catch(() => null);
+        if (urduEd) {
+          fallbackData.push(urduEd);
         }
       }
       return NextResponse.json(fallbackData);
@@ -393,25 +404,37 @@ export async function GET(request: Request) {
     if (resource === 'page') {
       const page = Number(params.get('number'));
       const translation = params.get('translation') ?? 'en.sahih';
+      const secondaryTranslation = params.get('secondaryTranslation')?.trim() || '';
       const reciter = params.get('reciter') ?? 'ar.alafasy';
       if (!Number.isInteger(page) || page < 1 || page > 604) {
         return NextResponse.json({ error: 'Mushaf page must be from 1 to 604.' }, { status: 400 });
       }
 
-      const [editions, indopak] = await Promise.all([
+      const [editions, secondaryEdition, indopak] = await Promise.all([
         Promise.all([
           getUpstream<unknown>(`/page/${page}/quran-uthmani`, DAY),
           getUpstream<unknown>(`/page/${page}/${encodeURIComponent(translation)}`, DAY),
           getUpstream<unknown>(`/page/${page}/${encodeURIComponent(reciter)}`, DAY),
         ]),
+        secondaryTranslation && secondaryTranslation !== translation
+          ? getUpstream<unknown>(`/page/${page}/${encodeURIComponent(secondaryTranslation)}`, DAY)
+          : Promise.resolve(null),
         getIndopakPage(page),
       ]);
 
       if (editions[0] && editions[1] && editions[2]) {
-        return NextResponse.json({ editions, indopak });
+        const resultEditions = secondaryEdition ? [...editions, secondaryEdition] : editions;
+        return NextResponse.json({ editions: resultEditions, indopak });
       }
 
       // Fallback via api.quran.com
+      const quranComTranslationId = translation.startsWith('ur.') ? 234 : 20;
+      const translationIds = [
+        quranComTranslationId,
+        ...(secondaryTranslation && secondaryTranslation !== translation
+          ? [secondaryTranslation.startsWith('ur.') ? 234 : 20]
+          : []),
+      ];
       let pageRes: {
         verses?: {
           id: number;
@@ -419,12 +442,12 @@ export async function GET(request: Request) {
           verse_key: string;
           text_uthmani: string;
           page_number: number;
-          translations?: { text: string }[];
+          translations?: { resource_id?: number; text: string }[];
         }[];
       } = {};
       try {
         const upstreamRes = await fetch(
-          `https://api.quran.com/api/v4/verses/by_page/${page}?words=false&translations=20&fields=text_uthmani,page_number`,
+          `https://api.quran.com/api/v4/verses/by_page/${page}?words=false&translations=${translationIds.join(',')}&fields=text_uthmani,page_number`,
           { next: { revalidate: DAY }, signal: AbortSignal.timeout(10_000) },
         );
         if (upstreamRes.ok) {
@@ -440,7 +463,7 @@ export async function GET(request: Request) {
         verse_key: string;
         text_uthmani: string;
         page_number: number;
-        translations?: { text: string }[];
+        translations?: { resource_id?: number; text: string }[];
       }[];
 
       const uthmaniPage = {
@@ -467,15 +490,25 @@ export async function GET(request: Request) {
         }),
       };
 
-      const translationPage = {
-        edition: { identifier: translation },
-        ayahs: verses.map((v) => {
+      const primaryResourceId = quranComTranslationId;
+      const secondaryResourceId =
+        secondaryTranslation && secondaryTranslation !== translation
+          ? secondaryTranslation.startsWith('ur.')
+            ? 234
+            : 20
+          : null;
+
+      const buildFallbackTranslationAyahs = (targetResId: number, fallbackIdx: number) =>
+        verses.map((v) => {
           const sNum = Number(v.verse_key?.split(':')[0]) || 1;
           const surahMeta = surahsData.find((s) => s.number === sNum);
+          const matched =
+            v.translations?.find((t) => t.resource_id === targetResId) ??
+            v.translations?.[fallbackIdx];
           return {
             number: v.id,
             numberInSurah: v.verse_number,
-            text: (v.translations?.[0]?.text ?? '').replace(/<sup[^>]*>.*?<\/sup>/gi, '').trim(),
+            text: (matched?.text ?? '').replace(/<sup[^>]*>.*?<\/sup>/gi, '').trim(),
             page: v.page_number,
             surah: surahMeta
               ? {
@@ -488,8 +521,19 @@ export async function GET(request: Request) {
                 }
               : undefined,
           };
-        }),
+        });
+
+      const translationPage = {
+        edition: { identifier: translation },
+        ayahs: buildFallbackTranslationAyahs(primaryResourceId, 0),
       };
+
+      const secondaryTranslationPage = secondaryResourceId
+        ? {
+            edition: { identifier: secondaryTranslation },
+            ayahs: buildFallbackTranslationAyahs(secondaryResourceId, 1),
+          }
+        : null;
 
       const reciterId = reciter.includes('alafasy') ? 'ar.alafasy' : reciter;
       const reciterPage = {
@@ -518,7 +562,9 @@ export async function GET(request: Request) {
       };
 
       return NextResponse.json({
-        editions: [uthmaniPage, translationPage, reciterPage],
+        editions: secondaryTranslationPage
+          ? [uthmaniPage, translationPage, reciterPage, secondaryTranslationPage]
+          : [uthmaniPage, translationPage, reciterPage],
         indopak,
       });
     }
