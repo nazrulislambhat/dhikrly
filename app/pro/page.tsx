@@ -209,14 +209,14 @@ export default function DhikrlyProPage() {
           </div>
 
           {/* Cobalt Support Tile */}
-          <div className="rounded-[22px] bg-cobalt text-white p-6 flex flex-col justify-between gap-6">
+          <div className="rounded-[22px] bg-cobalt text-on-cobalt p-6 flex flex-col justify-between gap-6">
             <div>
-              <h2 className="font-display text-lg font-semibold text-white">Waqf Supporter</h2>
+              <h2 className="font-display text-lg font-semibold text-on-cobalt">Waqf Supporter</h2>
               <div className="mt-2 flex items-baseline gap-1.5">
-                <span className="font-display text-4xl font-bold text-white">Any gift</span>
-                <span className="text-xs text-white/80">100% voluntary</span>
+                <span className="font-display text-4xl font-bold text-on-cobalt">Any gift</span>
+                <span className="text-xs text-on-cobalt/80">100% voluntary</span>
               </div>
-              <ul className="mt-5 space-y-3 text-sm text-white/90">
+              <ul className="mt-5 space-y-3 text-sm text-on-cobalt/90">
                 {[
                   'Everything stays free for all',
                   'Funds encrypted cloud sync',

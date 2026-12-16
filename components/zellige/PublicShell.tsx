@@ -6,9 +6,10 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface PublicShellProps {
-  active?: 'pro' | 'about' | 'contact' | 'download' | 'pipeline' | 'tech' | 'legal';
+  active?: 'home' | 'pro' | 'about' | 'contact' | 'download' | 'pipeline' | 'tech' | 'legal';
   dark: boolean;
   onToggleDark: () => void;
+  footerFlush?: boolean;
   children: ReactNode;
 }
 
@@ -24,7 +25,13 @@ const NAV_LINKS = [
  * Shared public & editorial shell matching Zellige mockups 23-pro through 28-roadmap:
  * white/tile top navigation bar without the app rail sidebar, and deep-cobalt footer.
  */
-export function PublicShell({ active, dark, onToggleDark, children }: PublicShellProps) {
+export function PublicShell({
+  active,
+  dark,
+  onToggleDark,
+  footerFlush = false,
+  children,
+}: PublicShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -46,26 +53,27 @@ export function PublicShell({ active, dark, onToggleDark, children }: PublicShel
             </span>
           </Link>
 
-          <nav aria-label="Public navigation" className="hidden md:flex items-center gap-6">
-            {NAV_LINKS.map((item) => {
-              const isActive = active === item.key;
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  className={`text-[13px] no-underline transition-colors ${
-                    isActive
-                      ? 'font-bold text-cobalt'
-                      : 'font-medium text-ink-2 hover:text-ink'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="flex items-center gap-6 shrink-0">
+            <nav aria-label="Public navigation" className="hidden md:flex items-center gap-6">
+              {NAV_LINKS.map((item) => {
+                const isActive = active === item.key;
+                return (
+                  <Link
+                    key={item.key}
+                    href={item.href}
+                    className={`text-[13px] no-underline transition-colors ${
+                      isActive
+                        ? 'font-bold text-cobalt'
+                        : 'font-medium text-ink-2 hover:text-ink'
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onToggleDark}
@@ -91,6 +99,7 @@ export function PublicShell({ active, dark, onToggleDark, children }: PublicShel
             >
               {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
+          </div>
           </div>
         </div>
 
@@ -125,7 +134,7 @@ export function PublicShell({ active, dark, onToggleDark, children }: PublicShel
 
       <div className="flex-1">{children}</div>
 
-      <footer className="bg-cobalt-deep text-white mt-16 py-12 border-t border-cobalt/30">
+      <footer className={`bg-cobalt-deep text-white py-12 border-t border-cobalt/30 ${footerFlush ? 'mt-0' : 'mt-16'}`}>
         <div className="mx-auto w-[min(calc(100%-24px),1120px)] grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-8">
           <div className="space-y-2.5">
             <div className="flex items-center gap-2.5">

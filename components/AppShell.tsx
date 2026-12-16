@@ -411,7 +411,7 @@ export default function AppShell({
                       title={item.label}
                       className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium no-underline transition-colors ${
                         isCurrent
-                          ? 'bg-cobalt text-white font-semibold'
+                          ? 'bg-cobalt text-on-cobalt font-semibold'
                           : 'text-white/70 hover:bg-white/10 hover:text-white'
                       }`}
                     >
@@ -428,7 +428,7 @@ export default function AppShell({
                     aria-current={isCurrent ? 'page' : undefined}
                     className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[14px] no-underline transition-colors ${
                       isCurrent
-                        ? 'bg-cobalt text-white font-semibold'
+                        ? 'bg-cobalt text-on-cobalt font-semibold'
                         : 'text-white/80 font-medium hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -458,7 +458,7 @@ export default function AppShell({
                   title="More tools"
                   className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 border-0 text-[11px] font-medium cursor-pointer transition-colors ${
                     isDesktopMoreActive
-                      ? 'bg-cobalt text-white font-semibold'
+                      ? 'bg-cobalt text-on-cobalt font-semibold'
                       : 'bg-transparent text-white/70 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -502,7 +502,7 @@ export default function AppShell({
                               aria-current={isCurrent ? 'page' : undefined}
                               className={`flex items-center gap-2.5 rounded-[11px] px-3 py-1.5 text-[13px] no-underline transition-colors ${
                                 isCurrent
-                                  ? 'bg-cobalt text-white font-semibold'
+                                  ? 'bg-cobalt text-on-cobalt font-semibold'
                                   : 'text-white/75 font-medium hover:bg-white/10 hover:text-white'
                               }`}
                             >
@@ -556,7 +556,7 @@ export default function AppShell({
                   aria-current={active === 'settings' ? 'page' : undefined}
                   className={`mx-auto grid h-10 w-[74px] place-items-center rounded-[12px] no-underline transition-colors ${
                     active === 'settings'
-                      ? 'bg-cobalt text-white'
+                      ? 'bg-cobalt text-on-cobalt'
                       : 'text-white/75 hover:bg-white/10 hover:text-white'
                   }`}
                 >
@@ -589,7 +589,7 @@ export default function AppShell({
                   aria-current={active === 'settings' ? 'page' : undefined}
                   className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[13px] no-underline transition-colors ${
                     active === 'settings'
-                      ? 'bg-cobalt text-white font-semibold'
+                      ? 'bg-cobalt text-on-cobalt font-semibold'
                       : 'text-white/85 font-medium hover:bg-white/10 hover:text-white'
                   }`}
                 >

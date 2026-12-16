@@ -10,7 +10,10 @@
 .z-tile--deep{background:var(--cobalt-deep);color:#fff;border-color:var(--cobalt-deep)}
 .z-tile--notice{background:var(--saffron-soft);border-color:var(--saffron-soft)}
 .z-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--tap-min);padding:0 22px;border-radius:var(--radius-md);border:0;font:500 15px/1 var(--font-text);white-space:nowrap;cursor:pointer;text-decoration:none}
-.z-btn:focus-visible,.z-chip:focus-visible,.z-tog:focus-visible,.z-field input:focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:2px}
+.z-btn:focus-visible,.z-chip:focus-visible,.z-tog:focus-visible,.z-field input:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:var(--focus-width) solid var(--focus);outline-offset:2px}
+/* Ensure light periwinkle --cobalt in Night theme always receives dark --on-cobalt text even on Tailwind text-white controls */
+[data-theme="night"] .bg-cobalt.text-white,
+html.dark .bg-cobalt.text-white{color:var(--on-cobalt)}
 .z-btn--primary{background:var(--cobalt);color:var(--on-cobalt)}
 .z-btn--saffron{background:var(--saffron);color:var(--on-saffron)}
 .z-btn--outline{background:transparent;border:var(--border-outline) solid var(--cobalt);color:var(--cobalt)}
