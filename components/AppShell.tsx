@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
+  ChevronDown,
   Coffee,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Search,
   Settings,
@@ -43,7 +46,9 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const desktopRailItems = [
+const SIDEBAR_COLLAPSED_KEY = 'dhikrly_sidebar_collapsed_v1';
+
+const primaryNavItems = [
   { href: '/', label: 'Today', section: 'home' },
   { href: '/salah', label: 'Ṣalāh', section: 'salah' },
   { href: '/adhkar', label: 'Adhkār', section: 'adhkar' },
@@ -75,8 +80,8 @@ const HUB_CATEGORIES: HubCategory[] = [
     items: [
       {
         href: '/adhkar',
-        label: 'Daily Adhkār & Duʿāʾ',
-        desc: 'Daily checklist, remembrances, and quiet rhythm',
+        label: 'Daily Adhkār',
+        desc: 'Checklist, remembrances, and quiet rhythm',
         section: 'adhkar',
       },
       {
@@ -94,7 +99,7 @@ const HUB_CATEGORIES: HubCategory[] = [
       {
         href: '/sunnah',
         label: 'Daily Sunnah',
-        desc: 'Prophetic daily habits and reminders',
+        desc: 'Prophetic daily habits and fasts',
         section: 'sunnah',
       },
       {
@@ -105,27 +110,15 @@ const HUB_CATEGORIES: HubCategory[] = [
       },
       {
         href: '/books',
-        label: 'Sunni Fiqh Library',
-        desc: 'Recommended books across four madhhabs',
+        label: 'Sunni Fiqh Books',
+        desc: 'Classical manuals across four madhhabs',
         section: 'books',
       },
     ],
   },
   {
-    title: 'Worship tools',
+    title: 'Tools & seasons',
     items: [
-      {
-        href: '/qibla',
-        label: 'Qibla Compass',
-        desc: 'Accurate Kaʿbah bearing anywhere',
-        section: 'qibla',
-      },
-      {
-        href: '/tasbeeh',
-        label: 'Tasbīḥ Counter',
-        desc: 'Count dhikr on the star with tactile beats',
-        section: 'tasbeeh',
-      },
       {
         href: '/masjids',
         label: 'Masjids',
@@ -133,22 +126,11 @@ const HUB_CATEGORIES: HubCategory[] = [
         section: 'masjids',
       },
       {
-        href: '/halal',
-        label: 'Halal Scanner',
-        desc: 'Barcode lookup and E-number additives',
-        section: 'halal',
-      },
-      {
         href: '/qada',
         label: 'Qaḍāʾ Tracker',
         desc: 'Keep count of missed prayers and repay them',
         section: 'qada',
       },
-    ],
-  },
-  {
-    title: 'Seasons & pillars',
-    items: [
       {
         href: '/ramadan',
         label: 'Ramaḍān Hub',
@@ -157,7 +139,7 @@ const HUB_CATEGORIES: HubCategory[] = [
       },
       {
         href: '/zakat',
-        label: 'Zakāt & Niṣāb',
+        label: 'Zakāt Calculator',
         desc: 'Estimates from gold, silver, and savings',
         section: 'zakat',
       },
@@ -166,6 +148,12 @@ const HUB_CATEGORIES: HubCategory[] = [
         label: 'Ḥajj & ʿUmrah',
         desc: 'Ṭawāf circuits, Saʿī, and Talbiyah',
         section: 'umrah',
+      },
+      {
+        href: '/halal',
+        label: 'Halal Scanner',
+        desc: 'Barcode lookup and E-number additives',
+        section: 'halal',
       },
     ],
   },
@@ -185,22 +173,30 @@ const HUB_CATEGORIES: HubCategory[] = [
         section: 'insights',
       },
       {
-        href: '/settings',
-        label: 'Settings & Cloud Sync',
-        desc: 'Calculation methods, theme, and backup',
-        section: 'settings',
+        href: '/download',
+        label: 'Apps & Offline PWA',
+        desc: 'iOS, Android, macOS, and offline access',
+        section: 'download',
       },
       {
-        href: '/download',
-        label: 'Download & Apps',
-        desc: 'iOS, Android, macOS, and offline PWA',
-        section: 'download',
+        href: '/settings',
+        label: 'Settings & Sync',
+        desc: 'Calculation methods, theme, and backup',
+        section: 'settings',
       },
     ],
   },
 ];
 
-const desktopPrimarySections = new Set(desktopRailItems.map((i) => i.section));
+// Secondary links rendered inside the sidebar accordion (excludes items already in primaryNavItems or docked Settings footer)
+const secondaryGroups = HUB_CATEGORIES.map((cat) => ({
+  title: cat.title,
+  items: cat.items.filter(
+    (item) => item.section !== 'adhkar' && item.section !== 'settings',
+  ),
+})).filter((g) => g.items.length > 0);
+
+const desktopPrimarySections = new Set(primaryNavItems.map((i) => i.section));
 const phonePrimarySections = new Set(phoneTabItems.map((i) => i.section));
 
 function isSectionMatch(active: AppSection, section: string): boolean {
@@ -219,35 +215,8 @@ export default function AppShell({
   useServiceWorker();
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [showQuickAdd, setShowQuickAdd] = useState(false);
-  const [showMoreMenu, setShowMoreMenu] = useState(false);
-
-  useEffect(() => {
-    scheduleNotifications();
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        scheduleNotifications();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibility);
-  }, []);
-
-  // Global Cmd+K / Ctrl+K shortcut & Escape close
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault();
-        setShowCommandPalette((prev) => !prev);
-      } else if (e.key === 'Escape') {
-        setShowMoreMenu(false);
-        setShowQuickAdd(false);
-        setShowCommandPalette(false);
-      }
-    };
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, []);
+  const [showMoreDrawer, setShowMoreDrawer] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const normalizedActive =
     active === 'today'
@@ -258,14 +227,69 @@ export default function AppShell({
           ? 'ramadan'
           : active;
 
-  const isDesktopMoreActive = !desktopPrimarySections.has(normalizedActive);
+  const isSecondaryRoute =
+    !desktopPrimarySections.has(normalizedActive) && normalizedActive !== 'settings';
+  const [toolsExpanded, setToolsExpanded] = useState<boolean>(isSecondaryRoute);
+
+  useEffect(() => {
+    scheduleNotifications();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        scheduleNotifications();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  // Load persisted sidebar collapse preference safely after mount to avoid hydration mismatch
+  useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        if (localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1') {
+          setCollapsed(true);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    });
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  // Global Cmd+K / Ctrl+K shortcut & Escape close
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setShowCommandPalette((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setShowMoreDrawer(false);
+        setShowQuickAdd(false);
+        setShowCommandPalette(false);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, []);
+
+  const isDesktopMoreActive = isSecondaryRoute;
   const isPhoneMoreActive = !phonePrimarySections.has(normalizedActive);
 
   return (
     <div className="min-h-dvh flex flex-col bg-bg-page text-ink">
       <UpdateBanner dark={dark} />
 
-      {/* Search Command Palette */}
       {showCommandPalette && (
         <CommandPaletteModal
           dark={dark}
@@ -274,7 +298,6 @@ export default function AppShell({
         />
       )}
 
-      {/* Zellige Quick-Add Dialog */}
       {showQuickAdd && (
         <QuickAddDialog
           isOpen={showQuickAdd}
@@ -283,75 +306,68 @@ export default function AppShell({
       )}
 
       <div className="flex flex-1 min-w-0">
-        {/* ── Desktop Zellige Left Navigation Rail (92px, cobalt-deep) ── */}
+        {/* ── Desktop Zellige Sidebar (Expandable 252px ↔ Compact 92px Rail) ── */}
         <aside
-          className="hidden md:flex flex-col shrink-0 w-[var(--rail-width)] h-dvh sticky top-0 bg-cobalt-deep z-40 [.desktop-app_&]:pt-10 overflow-y-auto"
           aria-label="Primary sidebar navigation"
+          className={`hidden md:flex flex-col shrink-0 h-dvh sticky top-0 z-40 bg-cobalt-deep text-white border-r border-white/10 transition-[width] duration-200 [.desktop-app_&]:pt-8 ${
+            collapsed ? 'w-[var(--rail-width)]' : 'w-[252px]'
+          }`}
         >
-          <nav
-            className="z-rail w-full flex-1 pb-[var(--space-6)]"
-            aria-label="Main navigation"
+          {/* Sidebar Brand Header with subtle Zellige deep pattern crest */}
+          <div
+            className={`z-pattern-deep border-b border-white/10 px-3.5 py-3.5 ${
+              collapsed ? 'flex flex-col items-center gap-2.5' : 'flex items-center justify-between gap-2'
+            }`}
           >
             <Link
               href="/"
               aria-label="Dhikrly home"
-              className="!text-white mb-1 inline-flex items-center justify-center rounded-[14px] p-1"
+              className={`flex items-center gap-2.5 text-white no-underline min-w-0 ${
+                collapsed ? 'justify-center' : ''
+              }`}
             >
-              <KhatamStar state="brand" size={40} />
+              <KhatamStar state="brand" size={collapsed ? 34 : 30} className="shrink-0" />
+              {!collapsed && (
+                <div className="min-w-0">
+                  <span className="block font-display text-[19px] font-bold leading-none tracking-tight text-white">
+                    Dhikrly
+                  </span>
+                  <span className="mt-0.5 block text-[11px] font-medium text-white/65 truncate">
+                    Daily sanctuary
+                  </span>
+                </div>
+              )}
             </Link>
-
-            {desktopRailItems.map((item) => {
-              const isCurrent = isSectionMatch(active, item.section);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isCurrent ? 'page' : undefined}
-                >
-                  <KhatamStar
-                    state={isCurrent ? 'qibla' : 'nav-outlined'}
-                    size={26}
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
 
             <button
               type="button"
-              onClick={() => setShowMoreMenu(true)}
-              aria-expanded={showMoreMenu}
-              aria-current={isDesktopMoreActive ? 'page' : undefined}
-              className={`mt-auto flex flex-col items-center gap-[6px] min-h-[var(--tap-min)] min-w-[var(--tap-min)] border-0 bg-transparent text-[11px] font-medium cursor-pointer ${
-                isDesktopMoreActive ? 'text-white' : 'text-white/65 hover:text-white'
-              }`}
-              aria-label="More Dhikrly tools"
+              onClick={toggleCollapsed}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="grid h-8 w-8 place-items-center rounded-[10px] border border-white/15 bg-white/8 text-white/80 hover:bg-white/16 hover:text-white cursor-pointer shrink-0 transition-colors"
             >
-              <KhatamStar
-                state={isDesktopMoreActive ? 'qibla' : 'nav-outlined'}
-                size={26}
-              />
-              <span>More</span>
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              )}
             </button>
-          </nav>
-        </aside>
+          </div>
 
-        {/* ── Main Content Column ── */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          {/* Desktop Top Utility Bar */}
-          <header className="desktop-drag-header hidden md:block w-full">
-            <div className="mx-auto flex w-full max-w-[var(--content-max)] items-center justify-end gap-3 px-[var(--space-10)] pt-[var(--space-5)] pb-1">
+          {/* Quick Search & Quick Add Strip (Expanded) */}
+          {!collapsed && (
+            <div className="px-3 pt-3 pb-2 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowCommandPalette(true)}
-                className="flex h-10 min-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-line bg-bg-tile px-3.5 text-[14px] text-ink-subtle hover:border-line-strong cursor-pointer"
                 aria-label="Search Dhikrly"
+                className="flex-1 min-w-0 h-9 flex items-center justify-between gap-2 rounded-[12px] border border-white/15 bg-white/8 px-3 text-[13px] text-white/80 hover:bg-white/14 hover:text-white cursor-pointer transition-colors"
               >
-                <span className="inline-flex items-center gap-2">
-                  <Search className="h-4 w-4 text-ink-subtle" strokeWidth={2} aria-hidden="true" />
-                  <span>Search Dhikrly</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-white/70" strokeWidth={2} aria-hidden="true" />
+                  <span className="truncate">Search</span>
                 </span>
-                <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
+                <kbd className="rounded-[5px] bg-white/12 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-white/80 shrink-0">
                   ⌘K
                 </kbd>
               </button>
@@ -360,20 +376,287 @@ export default function AppShell({
                 type="button"
                 onClick={() => setShowQuickAdd(true)}
                 aria-label="Quick add reminder"
-                title="Quick add"
-                className="inline-flex min-h-[var(--tap-min)] items-center gap-1.5 rounded-[14px] border border-line bg-bg-tile px-3.5 text-[14px] font-medium text-ink hover:border-cobalt cursor-pointer"
+                title="Quick add reminder"
+                className="h-9 px-3 inline-flex items-center justify-center gap-1 rounded-[12px] bg-saffron text-on-saffron text-[12px] font-bold hover:brightness-105 cursor-pointer shrink-0"
               >
-                <Plus className="h-4 w-4 text-cobalt" strokeWidth={2} aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
                 <span>Add</span>
               </button>
+            </div>
+          )}
+
+          {/* Scrollable Navigation Sections */}
+          <nav
+            aria-label="Main navigation"
+            className={`flex-1 overflow-y-auto px-2.5 py-3 ${
+              collapsed ? 'flex flex-col items-center gap-2' : 'space-y-4'
+            }`}
+          >
+            {/* Primary Worship Section */}
+            <div className={collapsed ? 'flex flex-col items-center gap-1.5 w-full' : 'space-y-1'}>
+              {!collapsed && (
+                <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/50">
+                  Daily worship
+                </div>
+              )}
+
+              {primaryNavItems.map((item) => {
+                const isCurrent = isSectionMatch(active, item.section);
+                if (collapsed) {
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      title={item.label}
+                      className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 text-[11px] font-medium no-underline transition-colors ${
+                        isCurrent
+                          ? 'bg-cobalt text-white font-semibold'
+                          : 'text-white/70 hover:bg-white/10 hover:text-white'
+                      }`}
+                    >
+                      <KhatamStar state={isCurrent ? 'qibla' : 'nav-outlined'} size={22} />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                }
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[14px] no-underline transition-colors ${
+                      isCurrent
+                        ? 'bg-cobalt text-white font-semibold'
+                        : 'text-white/80 font-medium hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <KhatamStar
+                        state={isCurrent ? 'qibla' : 'nav-outlined'}
+                        size={18}
+                        className="shrink-0"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {isCurrent && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-saffron shrink-0" aria-hidden="true" />
+                    )}
+                  </Link>
+                );
+              })}
+
+              {/* Compact Rail "More" button opening Left Slide-Over Drawer */}
+              {collapsed && (
+                <button
+                  type="button"
+                  onClick={() => setShowMoreDrawer(true)}
+                  aria-expanded={showMoreDrawer}
+                  aria-current={isDesktopMoreActive ? 'page' : undefined}
+                  aria-label="More Dhikrly tools"
+                  title="More tools"
+                  className={`w-[74px] py-2 rounded-[14px] flex flex-col items-center justify-center gap-1.5 border-0 text-[11px] font-medium cursor-pointer transition-colors ${
+                    isDesktopMoreActive
+                      ? 'bg-cobalt text-white font-semibold'
+                      : 'bg-transparent text-white/70 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <KhatamStar state={isDesktopMoreActive ? 'qibla' : 'nav-outlined'} size={22} />
+                  <span>More</span>
+                </button>
+              )}
+            </div>
+
+            {/* Expanded Inline Secondary Tools Groups */}
+            {!collapsed && (
+              <div className="pt-2 border-t border-white/10 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setToolsExpanded((v) => !v)}
+                  aria-expanded={toolsExpanded}
+                  className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[10px] text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 hover:text-white hover:bg-white/8 border-0 bg-transparent cursor-pointer"
+                >
+                  <span>All tools &amp; seasons</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                      toolsExpanded ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {toolsExpanded ? (
+                  <div className="space-y-3">
+                    {secondaryGroups.map((group) => (
+                      <div key={group.title} className="space-y-0.5">
+                        <div className="px-3 pt-1 pb-0.5 text-[10px] font-medium text-white/40">
+                          {group.title}
+                        </div>
+                        {group.items.map((item) => {
+                          const isCurrent = isSectionMatch(active, item.section);
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              aria-current={isCurrent ? 'page' : undefined}
+                              className={`flex items-center gap-2.5 rounded-[11px] px-3 py-1.5 text-[13px] no-underline transition-colors ${
+                                isCurrent
+                                  ? 'bg-cobalt text-white font-semibold'
+                                  : 'text-white/75 font-medium hover:bg-white/10 hover:text-white'
+                              }`}
+                            >
+                              <KhatamStar
+                                state={isCurrent ? 'qibla' : 'nav-outlined'}
+                                size={14}
+                                className="shrink-0"
+                              />
+                              <span className="truncate">{item.label}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="px-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowMoreDrawer(true)}
+                      className="w-full flex items-center justify-between gap-2 rounded-[12px] border border-white/12 bg-white/6 px-3 py-2 text-[12px] font-medium text-white/80 hover:bg-white/12 hover:text-white cursor-pointer transition-colors"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <KhatamStar state="later" size={14} className="shrink-0" />
+                        <span>Browse all 16 tools</span>
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </nav>
+
+          {/* Docked Sidebar Footer: Theme + Settings + Pro */}
+          <div className="border-t border-white/10 p-2.5 space-y-1.5 bg-cobalt-deep">
+            {collapsed ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onToggleDark}
+                  aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
+                  title={dark ? 'Glaze theme' : 'Night theme'}
+                  className="mx-auto grid h-10 w-[74px] place-items-center rounded-[12px] border border-white/12 bg-white/6 text-white/80 hover:bg-white/14 hover:text-white cursor-pointer"
+                >
+                  {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+                <Link
+                  href="/settings"
+                  aria-label="Settings & Sync"
+                  title="Settings & Sync"
+                  aria-current={active === 'settings' ? 'page' : undefined}
+                  className={`mx-auto grid h-10 w-[74px] place-items-center rounded-[12px] no-underline transition-colors ${
+                    active === 'settings'
+                      ? 'bg-cobalt text-white'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onToggleDark}
+                  aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
+                  className="w-full flex items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white border-0 bg-transparent cursor-pointer transition-colors"
+                >
+                  <span className="flex items-center gap-2.5">
+                    {dark ? (
+                      <Sun className="h-4 w-4 text-saffron shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Moon className="h-4 w-4 text-saffron shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{dark ? 'Glaze theme' : 'Night theme'}</span>
+                  </span>
+                  <span className="rounded-pill bg-white/12 px-2 py-0.5 text-[10px] font-semibold text-white/85">
+                    {dark ? 'Dark' : 'Light'}
+                  </span>
+                </button>
+
+                <Link
+                  href="/settings"
+                  aria-current={active === 'settings' ? 'page' : undefined}
+                  className={`flex items-center justify-between gap-2.5 rounded-[12px] px-3 py-2 text-[13px] no-underline transition-colors ${
+                    active === 'settings'
+                      ? 'bg-cobalt text-white font-semibold'
+                      : 'text-white/85 font-medium hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span className="grid h-6 w-6 place-items-center rounded-pill bg-saffron font-display text-[12px] font-bold text-on-saffron shrink-0">
+                      N
+                    </span>
+                    <span className="truncate">Settings &amp; Sync</span>
+                  </span>
+                  <Settings className="h-3.5 w-3.5 text-white/60 shrink-0" aria-hidden="true" />
+                </Link>
+              </>
+            )}
+          </div>
+        </aside>
+
+        {/* ── Main Content Column ── */}
+        <div className="flex-1 min-w-0 flex flex-col">
+          {/* Desktop Top Utility Bar */}
+          <header className="desktop-drag-header hidden md:block w-full">
+            <div className="mx-auto flex w-full max-w-[var(--content-max)] items-center justify-end gap-2.5 px-[var(--space-10)] pt-[var(--space-4)] pb-1">
+              {collapsed && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowCommandPalette(true)}
+                    className="flex h-10 min-w-[200px] items-center justify-between gap-3 rounded-[12px] border border-line bg-bg-tile px-3.5 text-[13px] text-ink-subtle hover:border-line-strong cursor-pointer"
+                    aria-label="Search Dhikrly"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Search className="h-4 w-4 text-ink-subtle shrink-0" strokeWidth={2} aria-hidden="true" />
+                      <span>Search Dhikrly</span>
+                    </span>
+                    <kbd className="rounded-[6px] border border-line bg-bg-sunken px-1.5 py-0.5 font-sans text-[11px] text-ink-subtle">
+                      ⌘K
+                    </kbd>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickAdd(true)}
+                    aria-label="Quick add reminder"
+                    title="Quick add"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-[12px] border border-line bg-bg-tile px-3.5 text-[13px] font-medium text-ink hover:border-cobalt cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
+                    <span>Add</span>
+                  </button>
+                </>
+              )}
 
               <Link
                 href="/download"
                 aria-label="Download Apps & PWA"
                 title="Install Dhikrly PWA & Apps"
-                className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] border border-line bg-bg-tile text-ink-muted hover:text-cobalt hover:border-cobalt no-underline"
+                className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink-muted hover:text-cobalt hover:border-cobalt no-underline"
               >
-                <Smartphone className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                <Smartphone className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Apps</span>
+              </Link>
+
+              <Link
+                href="/pro"
+                className="inline-flex h-9 items-center gap-1.5 rounded-pill border border-line bg-bg-tile px-3 text-[12px] font-medium text-ink-muted hover:text-cobalt hover:border-cobalt no-underline"
+              >
+                <Coffee className="h-3.5 w-3.5 shrink-0 text-saffron" strokeWidth={2} aria-hidden="true" />
+                <span>Support</span>
               </Link>
 
               <button
@@ -381,7 +664,7 @@ export default function AppShell({
                 onClick={onToggleDark}
                 aria-label={dark ? 'Switch to Glaze theme' : 'Switch to Night theme'}
                 title={dark ? 'Glaze theme' : 'Night theme'}
-                className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] border border-line bg-bg-tile text-ink-muted hover:text-cobalt hover:border-cobalt cursor-pointer"
+                className="grid h-9 w-9 place-items-center rounded-pill border border-line bg-bg-tile text-ink-muted hover:text-cobalt hover:border-cobalt cursor-pointer"
               >
                 {dark ? (
                   <Sun className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -394,7 +677,7 @@ export default function AppShell({
                 href="/settings"
                 aria-label="Settings and Profile"
                 title="Settings & Sync"
-                className="grid h-10 w-10 place-items-center rounded-pill bg-saffron font-display text-[17px] font-semibold text-on-saffron no-underline"
+                className="grid h-9 w-9 place-items-center rounded-pill bg-saffron font-display text-[15px] font-bold text-on-saffron no-underline"
               >
                 N
               </Link>
@@ -468,7 +751,7 @@ export default function AppShell({
         </div>
       </div>
 
-      {/* ── Phone Bottom TabBar (Zellige cobalt-deep, replaces floating capsule dock) ── */}
+      {/* ── Phone Bottom TabBar (Zellige cobalt-deep) ── */}
       <div className="fixed bottom-0 inset-x-0 z-40 md:hidden">
         <nav
           className="z-tabbar pb-[env(safe-area-inset-bottom)] h-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))]"
@@ -482,10 +765,7 @@ export default function AppShell({
                 href={item.href}
                 aria-current={isCurrent ? 'page' : undefined}
               >
-                <KhatamStar
-                  state={isCurrent ? 'next' : 'nav-outlined'}
-                  size={22}
-                />
+                <KhatamStar state={isCurrent ? 'next' : 'nav-outlined'} size={22} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -493,34 +773,33 @@ export default function AppShell({
 
           <button
             type="button"
-            onClick={() => setShowMoreMenu(true)}
-            aria-expanded={showMoreMenu}
+            onClick={() => setShowMoreDrawer(true)}
+            aria-expanded={showMoreDrawer}
             aria-current={isPhoneMoreActive ? 'page' : undefined}
             aria-label="More Dhikrly pages"
             className={`flex flex-col items-center justify-center gap-[5px] min-w-[var(--tap-min)] min-h-[var(--tap-min)] border-0 bg-transparent text-[11px] font-medium cursor-pointer ${
               isPhoneMoreActive ? 'text-white' : 'text-white/65'
             }`}
           >
-            <KhatamStar
-              state={isPhoneMoreActive ? 'next' : 'nav-outlined'}
-              size={22}
-            />
+            <KhatamStar state={isPhoneMoreActive ? 'next' : 'nav-outlined'} size={22} />
             <span>More</span>
           </button>
         </nav>
       </div>
 
-      {/* ── Tool Launcher (Desktop centered dialog / Phone bottom sheet) ── */}
-      {showMoreMenu && (
+      {/* ── Tool Drawer (Desktop Left Slide-Out anchored beside rail / Phone Bottom Sheet) ── */}
+      {showMoreDrawer && (
         <div
-          className="fixed inset-0 z-50 flex flex-col justify-end md:items-center md:justify-center bg-[var(--cobalt-deep)]/40 md:p-[var(--space-6)]"
-          onClick={() => setShowMoreMenu(false)}
+          className="fixed inset-0 z-50 flex flex-col justify-end md:flex-row md:justify-start bg-[var(--cobalt-deep)]/45"
+          onClick={() => setShowMoreDrawer(false)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="launcher-heading"
         >
           <div
-            className="relative z-10 w-full md:max-w-3xl max-h-[85dvh] overflow-y-auto rounded-t-[28px] md:rounded-[22px] border border-line bg-bg-page p-[var(--space-5)] md:p-[var(--space-6)] text-ink"
+            className={`relative z-10 w-full max-h-[85dvh] md:max-h-dvh md:h-dvh md:w-[440px] overflow-y-auto rounded-t-[28px] md:rounded-none md:rounded-r-[22px] border-t md:border-t-0 md:border-r border-line bg-bg-page p-5 sm:p-6 text-ink ${
+              collapsed ? 'md:ml-[var(--rail-width)]' : 'md:ml-[252px]'
+            }`}
             style={{ boxShadow: 'var(--shadow-dialog)' }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -529,63 +808,62 @@ export default function AppShell({
               aria-hidden="true"
             />
 
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <KhatamStar state="brand" size={26} />
-                <div>
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <KhatamStar state="brand" size={26} className="shrink-0" />
+                <div className="min-w-0">
                   <h2
                     id="launcher-heading"
-                    className="font-display text-[22px] leading-[1.2] font-semibold text-ink m-0"
+                    className="font-display text-[20px] leading-[1.2] font-bold text-ink m-0 truncate"
                   >
                     All Dhikrly tools
                   </h2>
-                  <p className="text-[13px] text-ink-subtle m-0">
+                  <p className="text-[12px] text-ink-subtle m-0">
                     Open any companion or add a reminder
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMoreMenu(false);
-                    setShowQuickAdd(true);
-                  }}
-                  className="z-btn z-btn--outline !min-h-[40px] !px-3.5 text-[13px]"
-                >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                  <span>Quick add</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowMoreMenu(false);
-                    setShowCommandPalette(true);
-                  }}
-                  className="z-btn z-btn--outline !min-h-[40px] !px-3.5 text-[13px]"
-                >
-                  <Search className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-                  <span>Search</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowMoreMenu(false)}
-                  aria-label="Close launcher"
-                  className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] text-ink-muted hover:bg-bg-tile hover:text-ink border-0 bg-transparent cursor-pointer"
-                >
-                  <X className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setShowMoreDrawer(false)}
+                aria-label="Close launcher"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-bg-tile text-ink-2 hover:text-ink cursor-pointer shrink-0"
+              >
+                <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="mb-4 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMoreDrawer(false);
+                  setShowQuickAdd(true);
+                }}
+                className="z-pill z-pill-outline flex-1 h-9 text-[12px] justify-center"
+              >
+                <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Quick add</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMoreDrawer(false);
+                  setShowCommandPalette(true);
+                }}
+                className="z-pill z-pill-ghost flex-1 h-9 text-[12px] justify-center"
+              >
+                <Search className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Search ⌘K</span>
+              </button>
+            </div>
+
+            <div className="space-y-4">
               {HUB_CATEGORIES.map((cat) => (
                 <section
                   key={cat.title}
-                  className="z-tile !p-[var(--space-5)]"
+                  className="z-tile !p-4"
                   aria-label={cat.title}
                 >
                   <h3 className="z-label uppercase tracking-wider text-ink-subtle pb-2 mb-1 border-b border-line">
@@ -598,9 +876,9 @@ export default function AppShell({
                         <Link
                           key={item.href}
                           href={item.href}
-                          onClick={() => setShowMoreMenu(false)}
+                          onClick={() => setShowMoreDrawer(false)}
                           aria-current={isCurrent ? 'page' : undefined}
-                          className={`z-row !px-2 no-underline rounded-[10px] transition-colors ${
+                          className={`z-row !px-2.5 no-underline rounded-[12px] transition-colors ${
                             isCurrent
                               ? 'bg-cobalt-soft text-cobalt'
                               : 'text-ink hover:bg-bg-sunken/70'
@@ -609,12 +887,13 @@ export default function AppShell({
                           <KhatamStar
                             state={isCurrent ? 'prayed' : 'later'}
                             size={18}
+                            className="shrink-0"
                           />
                           <div className="min-w-0 flex-1">
-                            <span className="block text-[15px] font-medium text-ink truncate">
+                            <span className="block text-[14px] font-semibold text-ink truncate">
                               {item.label}
                             </span>
-                            <span className="block text-[13px] text-ink-subtle truncate">
+                            <span className="block text-[12px] text-ink-subtle truncate">
                               {item.desc}
                             </span>
                           </div>
@@ -626,21 +905,21 @@ export default function AppShell({
               ))}
             </div>
 
-            <div className="mt-5 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-5 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-2.5">
               <a
                 href="https://buymeacoffee.com/nazrulislambhat"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="z-btn z-btn--outline !min-h-[40px] !px-4 text-[13px] no-underline"
+                className="z-pill z-pill-outline h-9 px-3.5 text-[12px]"
               >
-                <Coffee className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+                <Coffee className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
                 <span>Support Dhikrly</span>
               </a>
 
               <Link
                 href="/settings"
-                onClick={() => setShowMoreMenu(false)}
-                className="z-btn z-btn--primary !min-h-[40px] !px-4 text-[13px] no-underline"
+                onClick={() => setShowMoreDrawer(false)}
+                className="z-pill z-pill-primary h-9 px-4 text-[12px]"
               >
                 Settings &amp; Profile
               </Link>
