@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LocateFixed, Loader2, RotateCcw } from 'lucide-react';
 import { PublicShell } from '@/components/zellige/PublicShell';
 import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { getSalahSettings } from '@/lib/salahStorage';
+import { getSalahSettings, isPrayed } from '@/lib/salahStorage';
+import { useSalahLog } from '@/hooks/useSalahLog';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
-import { getHijriDate } from '@/lib/dates';
+import { getDateKey, getHijriDate } from '@/lib/dates';
 import type { PrayerName, PrayerTimesResult, SalahLocation } from '@/types/salah';
 import { PRAYER_LABELS } from '@/types/salah';
 
@@ -243,6 +244,11 @@ export default function LandingPage() {
   const [now, setNow] = useState<Date>(() => new Date());
   const [location, setLocation] = useState<SalahLocation | null>(null);
   const [times, setTimes] = useState<PrayerTimesResult | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationStatus, setLocationStatus] = useState('');
+
+  const todayKey = useMemo(() => getDateKey(now), [now]);
+  const { log: salahLog, updatePrayer, updateSettings: updateSalahSettings } = useSalahLog(todayKey);
 
   // Interactive landing states
   const [activeShowcase, setActiveShowcase] = useState<ShowcaseTab>('tasbeeh');
@@ -254,6 +260,66 @@ export default function LandingPage() {
   const [quoteIndex, setQuoteIndex] = useState(0);
 
   const pageRef = useRef<HTMLDivElement>(null);
+
+  const applyResolvedLocation = useCallback(
+    (loc: SalahLocation, persist = false) => {
+      setLocation(loc);
+      const settings = getSalahSettings();
+      if (persist) {
+        updateSalahSettings({ location: loc });
+      }
+      calculatePrayerTimes(loc, new Date(), settings.calcMethod, settings.asrMethod)
+        .then((res) => setTimes(res))
+        .catch(() => {});
+    },
+    [updateSalahSettings],
+  );
+
+  const detectCurrentLocation = useCallback(
+    (silent = false) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        if (!silent) setLocationStatus('Geolocation unavailable');
+        return;
+      }
+      if (!silent) {
+        setLocating(true);
+        setLocationStatus('');
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude: lat, longitude: lng } = pos.coords;
+          const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          let city = 'Current location';
+          let country = '';
+
+          try {
+            const bdcRes = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`,
+            );
+            if (bdcRes.ok) {
+              const bdcData = await bdcRes.json();
+              city = bdcData.city || bdcData.locality || bdcData.principalSubdivision || city;
+              country = bdcData.countryName || '';
+            }
+          } catch {
+            // Fall back cleanly to resolved timezone city label
+          }
+
+          applyResolvedLocation({ lat, lng, city, country, timezone }, true);
+          setLocating(false);
+          setLocationStatus('');
+        },
+        () => {
+          setLocating(false);
+          if (!silent) {
+            setLocationStatus('Location permission denied');
+          }
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300_000 },
+      );
+    },
+    [applyResolvedLocation],
+  );
 
   useEffect(() => {
     let active = true;
@@ -277,15 +343,27 @@ export default function LandingPage() {
       })
       .catch(() => {});
 
+    // Silently refresh exact GPS city when geolocation permission is already granted
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'geolocation' })
+        .then((perm) => {
+          if (active && perm.state === 'granted') {
+            detectCurrentLocation(true);
+          }
+        })
+        .catch(() => {});
+    }
+
     const ticker = setInterval(() => {
       setNow(new Date());
-    }, 30000);
+    }, 1000);
 
     return () => {
       active = false;
       clearInterval(ticker);
     };
-  }, []);
+  }, [detectCurrentLocation]);
 
   // Progressive scroll-reveal observer across page sections
   useEffect(() => {
@@ -328,32 +406,67 @@ export default function LandingPage() {
     });
   };
 
-  const { next, nextTime } = times
+  const { current, next, nextTime } = times
     ? getCurrentAndNextPrayer(times, now)
-    : { next: 'asr' as PrayerName, nextTime: null as Date | null };
+    : { current: null as PrayerName | null, next: 'asr' as PrayerName, nextTime: null as Date | null };
 
   const nextPrayerHeading =
     mounted && times && nextTime
-      ? `${PRAYER_LABELS[next].en} at ${formatTime(nextTime, location?.timezone).replace(/\s?(AM|PM)$/i, '')}`
+      ? `${PRAYER_LABELS[next].en} at ${formatTime(nextTime, location?.timezone)}`
       : 'Every prayer on time';
+
+  const liveClockLabel = mounted
+    ? now.toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true,
+        timeZone: location?.timezone,
+      })
+    : '';
+
+  let countdownLabel = '';
+  if (mounted && times && nextTime) {
+    const diffSec = Math.max(0, Math.floor((nextTime.getTime() - now.getTime()) / 1000));
+    const hrs = Math.floor(diffSec / 3600);
+    const mins = Math.floor((diffSec % 3600) / 60);
+    const secs = diffSec % 60;
+    countdownLabel =
+      hrs > 0
+        ? `in ${hrs}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`
+        : `in ${mins}m ${String(secs).padStart(2, '0')}s`;
+  }
+
+  const prayedCount = mounted
+    ? HERO_PRAYERS.filter((pKey) => isPrayed(salahLog.prayers[pKey])).length
+    : 2;
 
   const prayerRows =
     mounted && times
       ? HERO_PRAYERS.map((pKey, idx) => {
           const pDate = times[pKey];
+          const checked = isPrayed(salahLog.prayers[pKey]);
           const nextIdx = HERO_PRAYERS.indexOf(next);
-          const isNext = pKey === next;
-          const isPast = nextIdx === -1 ? false : idx < nextIdx;
-          const starState = isNext ? ('next' as const) : isPast ? ('prayed' as const) : ('later' as const);
+          const isNextOrCurrent = pKey === next || (pKey === current && !checked);
+          const isPassed = (nextIdx === -1 ? true : idx < nextIdx) && pKey !== current;
+          const starState: StarStateVariant = checked
+            ? 'prayed'
+            : isNextOrCurrent
+              ? 'next'
+              : isPassed
+                ? 'missed'
+                : 'later';
           return {
             key: pKey,
             label: PRAYER_LABELS[pKey].en,
             time: formatTime(pDate, location?.timezone).replace(/\s?(AM|PM)$/i, ''),
+            checked,
             starState,
           };
         })
       : FALLBACK_ROWS.map((row) => ({
           ...row,
+          checked: row.key === 'fajr' || row.key === 'dhuhr',
           starState:
             row.key === 'fajr' || row.key === 'dhuhr'
               ? ('prayed' as const)
@@ -421,52 +534,125 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Zellige Tile Wall + Live Framed Worship Preview */}
-          <div className="z-pattern-cobalt z-pattern-drift px-6 py-10 sm:p-12 lg:p-14 flex items-center justify-center">
-            <Link
-              href="/salah"
-              aria-label="Open live Ṣalāh times"
-              className="z-hero-rise z-hero-delay-2 block w-full max-w-[440px] rounded-[26px] bg-cobalt-deep p-[8px] sm:p-[10px] no-underline transition-transform duration-300 hover:-translate-y-1"
+          {/* Right Zellige Tile Wall + Live Interactive Framed Worship Card */}
+          <div className="z-pattern-cobalt z-pattern-drift px-4 py-8 sm:p-10 lg:p-14 flex items-center justify-center">
+            <div
+              role="region"
+              aria-label="Live Ṣalāh times and daily prayer tracker"
+              className="z-hero-rise z-hero-delay-2 w-full max-w-[460px] rounded-[24px] sm:rounded-[26px] bg-cobalt-deep p-[7px] sm:p-[10px]"
             >
-              <div className="rounded-[18px] bg-page p-5 sm:p-6 text-ink space-y-5">
-                <div className="flex items-center justify-between gap-2 text-[12px] font-medium text-ink-3">
-                  <span suppressHydrationWarning className="truncate">
-                    {mounted && location?.city ? location.city : 'Makkah'}
-                  </span>
-                  <span suppressHydrationWarning className="shrink-0">
-                    {mounted ? getHijriDate() : 'Rajab 1448 AH'}
-                  </span>
+              <div className="rounded-[18px] bg-page p-4 sm:p-6 text-ink space-y-4 sm:space-y-5">
+                {/* Top Meta Bar: Live GPS Location Button + Live Clock & Hijri Date */}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <button
+                    type="button"
+                    onClick={() => detectCurrentLocation(false)}
+                    disabled={locating}
+                    title="Detect current GPS location"
+                    aria-label="Update current location using GPS"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-tile px-2.5 py-1 text-[11px] sm:text-[12px] font-semibold text-ink hover:border-cobalt hover:text-cobalt transition-colors cursor-pointer disabled:opacity-60 min-w-0 max-w-full"
+                  >
+                    {locating ? (
+                      <Loader2 className="h-3 w-3 animate-spin text-cobalt shrink-0" aria-hidden="true" />
+                    ) : (
+                      <LocateFixed className="h-3 w-3 text-cobalt shrink-0" aria-hidden="true" />
+                    )}
+                    <span suppressHydrationWarning className="truncate">
+                      {mounted && location?.city ? location.city : 'Makkah'}
+                    </span>
+                  </button>
+
+                  <div className="flex items-center gap-2 text-ink-3 font-medium">
+                    {liveClockLabel && (
+                      <span
+                        suppressHydrationWarning
+                        data-testid="hero-live-clock"
+                        className="font-mono text-[11px] sm:text-[12px] font-semibold text-ink tabular-nums"
+                      >
+                        {liveClockLabel}
+                      </span>
+                    )}
+                    <span className="text-ink-3/60">·</span>
+                    <span suppressHydrationWarning className="text-[11px] sm:text-[12px] truncate">
+                      {mounted ? getHijriDate() : 'Rajab 1448 AH'}
+                    </span>
+                  </div>
                 </div>
 
-                <div
-                  suppressHydrationWarning
-                  className="font-display text-[28px] sm:text-[34px] font-bold tracking-tight text-ink leading-none"
-                >
-                  {nextPrayerHeading}
+                {locationStatus && (
+                  <p role="status" className="text-[11px] text-garnet font-medium">
+                    {locationStatus}
+                  </p>
+                )}
+
+                {/* Next Prayer Heading + Live Second Countdown */}
+                <div className="space-y-1">
+                  <div
+                    suppressHydrationWarning
+                    className="font-display text-[24px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight"
+                  >
+                    {nextPrayerHeading}
+                  </div>
+                  {countdownLabel && (
+                    <p
+                      suppressHydrationWarning
+                      className="text-[12px] sm:text-[13px] font-medium text-cobalt tabular-nums"
+                    >
+                      {PRAYER_LABELS[next].en} starts {countdownLabel}
+                    </p>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-5 gap-2 pt-1 text-center">
+                {/* Responsive Interactive 5-Prayer Checklist Grid */}
+                <div className="grid grid-cols-5 gap-1 sm:gap-2 pt-0.5 text-center">
                   {prayerRows.map((row) => (
-                    <div key={row.key} className="flex flex-col items-center">
+                    <button
+                      key={row.key}
+                      type="button"
+                      onClick={() => updatePrayer(row.key, row.checked ? null : 'prayed')}
+                      aria-pressed={row.checked}
+                      aria-label={`${row.checked ? 'Unmark' : 'Mark'} ${row.label} (${row.time}) as prayed`}
+                      data-testid={`hero-prayer-btn-${row.key}`}
+                      className={`group flex flex-col items-center justify-center min-h-[72px] rounded-[14px] px-1 py-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-saffron ${
+                        row.checked
+                          ? 'bg-cobalt-soft/75'
+                          : 'hover:bg-tile active:scale-95'
+                      }`}
+                    >
                       <KhatamStar
                         state={row.starState}
-                        size={36}
-                        className={row.starState === 'next' ? 'z-star-breathe' : ''}
+                        size={32}
+                        className={`transition-transform duration-200 group-hover:scale-105 ${
+                          row.starState === 'next' ? 'z-star-breathe' : ''
+                        }`}
                       />
-                      <span className="mt-2 text-[12px] font-semibold text-ink">
+                      <span className="mt-1.5 text-[11px] sm:text-[12px] font-semibold text-ink truncate max-w-full">
                         {row.label}
                       </span>
                       <span
                         suppressHydrationWarning
-                        className="mt-0.5 text-[11px] text-ink-3 tabular-nums"
+                        className="mt-0.5 text-[10px] sm:text-[11px] text-ink-3 tabular-nums"
                       >
                         {row.time}
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
+
+                {/* Live Summary + Direct Full-Ṣalāh Link */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline text-[11px] sm:text-[12px]">
+                  <span suppressHydrationWarning className="text-ink-2 font-medium tabular-nums">
+                    {prayedCount} of 5 prayed · Tap a star
+                  </span>
+                  <Link
+                    href="/salah"
+                    className="font-semibold text-cobalt hover:underline no-underline whitespace-nowrap"
+                  >
+                    Open Ṣalāh →
+                  </Link>
+                </div>
               </div>
-            </Link>
+            </div>
           </div>
         </section>
 
