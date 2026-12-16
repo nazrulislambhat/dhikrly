@@ -1228,6 +1228,38 @@ export default function SettingsClient({ initialTab = 'all' }: SettingsClientPro
                       ))}
                     </div>
                   </div>
+
+                  <div className="border border-line bg-bg-sunken p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/wallpapers/marble/desktop/dhikrly-parchinkari-marble-desktop-1080p-1920x1080.png"
+                          alt="Makrana Marble wallpaper"
+                          className="h-10 w-16 object-cover border border-line"
+                        />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src="/assets/wallpapers/onyx/desktop/dhikrly-parchinkari-onyx-desktop-1080p-1920x1080.png"
+                          alt="Carved Onyx wallpaper"
+                          className="h-10 w-16 object-cover border border-line"
+                        />
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-ink">Parchinkari Stone &amp; Verse Wallpapers</div>
+                        <div className="text-xs text-ink-2">
+                          Download Marble, Onyx, and Ar-Ra‘d 13:28 wallpapers for desktop, phone, and tablet.
+                        </div>
+                      </div>
+                    </div>
+                    <Link
+                      href="/download#wallpapers"
+                      className="pk-btn pk-btn--outline !min-h-[40px] !py-2 !px-4 text-xs shrink-0 no-underline inline-flex items-center gap-1.5"
+                    >
+                      <span>Browse Wallpapers</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </section>
             )}

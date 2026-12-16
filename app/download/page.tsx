@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import AppleIcon from '@/components/AppleIcon';
 import AppShell from '@/components/AppShell';
+import WallpapersGallery from '@/components/WallpapersGallery';
 import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -319,9 +320,14 @@ export default function DownloadPage() {
               <div className="pk-frame pk-frame--raised border-lapis p-6 flex flex-col justify-between">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="grid h-11 w-11 place-items-center bg-lapis text-bg-raised">
-                      <Zap className="h-5 w-5" />
-                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/assets/app-icons/pwa/icon-192.png"
+                      alt="Dhikrly App Icon"
+                      width={44}
+                      height={44}
+                      className="h-11 w-11 border border-rule"
+                    />
                     <span className="pk-badge pk-badge--malachite">
                       Live Now
                     </span>
@@ -747,6 +753,9 @@ export default function DownloadPage() {
               </table>
             </div>
           </section>
+
+          {/* ── Parchinkari Stone & Verse Wallpapers ── */}
+          <WallpapersGallery />
 
           {/* ── Native Mobile Beta Waitlist Card ── */}
           <section id="waitlist-section" className={`${cardClass}`} aria-labelledby="waitlist-heading">

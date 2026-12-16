@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { MoonOutlineIcon, SunOutlineIcon } from '@/components/parchinkari/Icons';
 import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import BrandMark from '@/components/BrandMark';
 
 interface LegalLayoutProps {
   title: string;
@@ -42,8 +43,9 @@ export default function LegalLayout({
       {/* Nav */}
       <nav className="sticky top-0 z-10 border-b border-vein bg-bg-page">
         <div className="pk-nav mx-auto max-w-[var(--content-max)] justify-between">
-          <Link href="/" className="pk-wordmark no-underline">
-            Dhikrly
+          <Link href="/" className="pk-wordmark inline-flex items-center gap-2 no-underline">
+            <BrandMark size={24} />
+            <span>Dhikrly</span>
           </Link>
 
           <div className="flex items-center gap-[var(--space-3)]">

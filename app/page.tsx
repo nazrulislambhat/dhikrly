@@ -21,6 +21,7 @@ import { playCheck } from '@/lib/sounds';
 import { MoonOutlineIcon, SunOutlineIcon } from '@/components/parchinkari/Icons';
 import { InlayFlower } from '@/components/parchinkari/Ornaments';
 import { VineDivider } from '@/components/parchinkari/VineDivider';
+import BrandMark from '@/components/BrandMark';
 
 type ShowcaseTab = 'salah' | 'adhkar' | 'quran' | 'masjid';
 
@@ -149,8 +150,9 @@ export default function LandingPage() {
         <header className="border-b border-vein pb-[var(--space-4)]">
           <div className="flex h-[var(--nav-height)] items-center justify-between gap-4">
             <div className="flex items-center gap-[var(--space-6)]">
-              <Link href="/" className="pk-wordmark no-underline shrink-0">
-                Dhikrly
+              <Link href="/" className="pk-wordmark inline-flex items-center gap-2 no-underline shrink-0">
+                <BrandMark size={26} />
+                <span>Dhikrly</span>
               </Link>
 
               <nav className="hidden md:flex items-center gap-[var(--space-6)]" aria-label="Landing navigation">
@@ -835,7 +837,10 @@ export default function LandingPage() {
         {/* ── Minimal Ruled Footer ── */}
         <footer className="mt-[var(--space-10)] pt-[var(--space-6)] border-t border-vein flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px] text-ink-subtle">
           <div className="flex items-center gap-3">
-            <span className="pk-display text-[22px] font-bold text-ink">Dhikrly</span>
+            <span className="pk-display inline-flex items-center gap-2 text-[22px] font-bold text-ink">
+              <BrandMark size={20} />
+              <span>Dhikrly</span>
+            </span>
             <span className="border border-rule bg-bg-panel px-2 py-0.5 text-[12px] text-ink-muted">
               v2.4.6
             </span>

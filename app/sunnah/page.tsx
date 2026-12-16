@@ -248,8 +248,8 @@ export default function SunnahPage() {
       `Sunnah Reminder · ${currentSunnah.title} 🌙`,
       {
         body: `${currentSunnah.titleAr} · ${currentSunnah.virtue}`,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
+        icon: '/assets/app-icons/pwa/icon-192.png',
+        badge: '/assets/app-icons/pwa/icon-192.png',
         tag: `dhikrly-sunnah-${currentSunnah.id}`,
         data: { url: '/sunnah' },
         vibrate: [120, 80, 120, 80, 240],

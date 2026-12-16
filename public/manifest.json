@@ -4,46 +4,73 @@
   "description": "Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBF8F1",
-  "theme_color": "#0F766E",
+  "background_color": "#F4F4F1",
+  "theme_color": "#2B2A28",
   "lang": "en",
   "categories": ["lifestyle", "productivity"],
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/assets/app-icons/pwa/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/assets/app-icons/pwa/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/app-icons/pwa/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/app-icons/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "screenshots": [],
+  "screenshots": [
+    {
+      "src": "/screenshots/desktop-salah-hub.png",
+      "sizes": "2560x1280",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dhikrly Desktop Ṣalāh Hub"
+    },
+    {
+      "src": "/screenshots/mobile-salah-prayers.png",
+      "sizes": "780x1180",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Dhikrly Mobile Prayer Tracker"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Morning Adhkār",
       "short_name": "Morning",
       "description": "Open morning session",
-      "url": "/?session=morning",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "url": "/adhkar?session=morning",
+      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Evening Adhkār",
       "short_name": "Evening",
       "description": "Open evening session",
-      "url": "/?session=evening",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "url": "/adhkar?session=evening",
+      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Read Quran",
       "short_name": "Quran",
       "description": "Open the Quran reader",
       "url": "/quran",
-      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "/assets/app-icons/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

@@ -227,8 +227,8 @@ export default function AmbientPage() {
       artist: 'Dhikrly Islamic Soundscapes',
       album: 'Meditation & Focus · 100% Offline',
       artwork: [
-        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/assets/app-icons/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/assets/app-icons/pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
       ],
     });
     setMediaPlaybackState('playing');

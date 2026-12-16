@@ -8,6 +8,7 @@ import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import QuickAddDialog from '@/components/QuickAddDialog';
 import { InlayFlower } from '@/components/parchinkari/Ornaments';
+import BrandMark from '@/components/BrandMark';
 import {
   CloseOutlineIcon,
   GridOutlineIcon,
@@ -287,10 +288,11 @@ export default function AppShell({
         <div className="pk-nav mx-auto max-w-[var(--content-max)] [.desktop-app_&]:pl-20">
           <Link
             href="/"
-            className="pk-wordmark no-underline shrink-0 mr-2"
+            className="pk-wordmark inline-flex items-center gap-2 no-underline shrink-0 mr-2"
             aria-label="Dhikrly home"
           >
-            Dhikrly
+            <BrandMark size={26} />
+            <span>Dhikrly</span>
           </Link>
 
           <nav
@@ -487,10 +489,11 @@ export default function AppShell({
           <div className="flex min-h-[60px] items-center justify-between px-[var(--space-5)]">
             <Link
               href="/"
-              className="pk-wordmark !text-[24px] no-underline"
+              className="pk-wordmark inline-flex items-center gap-2 !text-[24px] no-underline"
               aria-label="Dhikrly home"
             >
-              Dhikrly
+              <BrandMark size={22} />
+              <span>Dhikrly</span>
             </Link>
 
             <div className="flex items-center gap-0.5">
