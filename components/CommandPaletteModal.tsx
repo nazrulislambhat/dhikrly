@@ -318,7 +318,7 @@ export default function CommandPaletteModal({
               setSelectedIndex(0);
             }}
             placeholder="Search Dhikrly tools, surahs, prayers, or adhkār..."
-            className="w-full bg-transparent text-[15px] font-normal text-ink outline-none placeholder:text-ink-subtle"
+            className="w-full bg-transparent text-[15px] font-normal text-ink px-2 outline-none placeholder:text-ink-subtle rounded-full"
             aria-label="Search Dhikrly command palette"
           />
           {query && (
@@ -331,7 +331,7 @@ export default function CommandPaletteModal({
               <X className="h-4 w-4" strokeWidth={2} />
             </button>
           )}
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-bg-sunken px-2.5 py-1 text-[12px] font-medium text-ink-subtle">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-bg-sunken px-2.5 py-1 text-[12px] font-medium text-ink-subtle ">
             ESC
           </span>
         </div>
