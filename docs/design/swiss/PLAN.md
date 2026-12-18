@@ -47,26 +47,24 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - Qibla: dial, bearing, distance, plain instruction; compass permission and city list kept.
 - Hijri dates as “9 Rajab 1448”.
 
-### Phase 3: Qur’an, dhikr and tracking — in progress (uncommitted on the branch)
-Done so far:
+### Phase 3: Qur’an, dhikr and tracking — done
+- Pill bar on every screen size replaces the phone bar and the desktop sidebar. Search, theme and account are reached through Search and More.
 - Qaḍāʾ: total card, round minus and plus per prayer, daily pace, estimate sheet.
 - Tasbīḥ: round counter, goal chips, dhikr list, after-prayer sequence, sound and vibration, bead sound.
 - Adhkār: TopBar, Daily and 10k Istighfār tabs, sets as rows, your duʿāʾ, sound and sync rows.
-- Qur’an: TopBar, continue-reading card, text toolbar (Sūrahs, Log reading, Save offline).
-
-- Pill bar on every screen size replaces the phone bar and the desktop sidebar; Search, theme and account reach through Search and More.
-
-Still to do:
-- Qur’an index panel and reader controls: rows instead of tiles, numbers instead of star badges, text tabs instead of icon toggles.
-- Duʿāʾ library (`/adhkar/library`) and the adhkār reading sheet (`DhikrFlowModal`) in the sheet style.
-- Settings: plain grouped rows and switches; remove the old “sidebar follows the time” switch.
-- Prayer log (`/salah/log`): rows and state icons instead of the old tiles.
+- Adhkār reading (`DhikrFlowModal`): full-screen reader with text controls, a round counter and Previous and Count buttons.
+- Duʿāʾ library: TopBar with back, category chips, entries as divided articles, display options in a Sheet.
+- Qur’an: TopBar, continue-reading card, text toolbar, plain numbers for sūrahs, juzʾ and verses.
+- Settings: TopBar with Save, Light, Dark and System theme, no arrows on links, “sidebar follows the time” removed.
+- Prayer log: one-line day summary, Day, Insights and Masjids tabs, each prayer as a row with its icon and On time, Jamāʿah, Late and Missed chips.
+- Legacy `z-*` classes restyled to the Swiss primitives so screens not yet rebuilt match. Phase 6 removes them.
+- Done early from phase 4: `StateIcon` in Today, Prayer times, Adhkār sets and the prayer log.
 
 ### Phase 4: custom icons and the pill bar
 - Finish `DhikrlyIcon` (drafted: fajr, sunrise, dhuhr, asr, maghrib, isha, night, mat, book, beads, hands, wake, sleep, compass, kahf, salawat, today, more, search) and add one icon per remaining tool (masjids, fasts, names, tadabbur, books, ramadan, hajj, zakat, halal, insights, ambient, settings).
-- `StateIcon` replaces `StatusDot` in Today, Prayer times, Adhkār sets, Friday readings and the prayer log. `StatusDot` is removed.
+- `StateIcon` is in place in Today, Prayer times, Adhkār sets and the prayer log (done in phase 3). Remove `StatusDot`.
 - Navigation icons in AppShell come from the same set.
-- Pill bar: done early, in phase 3 (see below).
+- Pill bar: done in phase 3.
 - Search (Ctrl K), theme and account move to the pill’s Search item and the More page.
 - An icon sheet at `docs/design/swiss/icons.png` and a short README in `components/icons/`.
 - Update AGENTS.md: icons rule and StateIcon instead of StatusDot.

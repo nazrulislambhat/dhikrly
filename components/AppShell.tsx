@@ -111,7 +111,7 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
       {/* One floating pill for navigation on every screen size. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 flex justify-center px-3 pointer-events-none"
+        className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 pointer-events-none"
       >
         <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between gap-1 rounded-full border border-line bg-bg p-1.5 shadow-[0_8px_30px_rgba(10,12,18,0.12)] md:w-auto md:max-w-none md:gap-1.5">
           {BOTTOM_TABS.map((t) => {

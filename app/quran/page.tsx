@@ -26,7 +26,6 @@ import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
 import {
   getSurahTextFromIDB,
   getCachedAudioBlobUrl,
@@ -2139,9 +2138,7 @@ export default function QuranPage() {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <KhatamStar state={isSelected ? 'prayed' : 'later'} size={24}>
-                              {surah.number}
-                            </KhatamStar>
+                            <NumberMark active={isSelected}>{surah.number}</NumberMark>
                             <div className="min-w-0">
                               <div className="truncate text-[13px] font-semibold leading-tight">
                                 {surah.englishName}
@@ -2187,7 +2184,7 @@ export default function QuranPage() {
                         className="w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-[12px] text-left hover:bg-page text-ink cursor-pointer transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <KhatamStar state="later" size={24}>{entry.juz}</KhatamStar>
+                          <NumberMark>{entry.juz}</NumberMark>
                           <div className="min-w-0">
                             <div className="text-[13px] font-semibold">Juz’ {entry.juz}</div>
                             <div className="text-[11px] text-ink-3 truncate">
@@ -2764,8 +2761,7 @@ export default function QuranPage() {
                                 data-testid="active-surah-offline-badge"
                                 className="inline-flex items-center gap-1 rounded-full bg-mint-soft px-2.5 py-0.5 text-[11px] font-semibold text-mint-ink"
                               >
-                                <KhatamStar state="qibla" size={11} />
-                                <span>Offline Ready</span>
+                                <span>Saved offline</span>
                               </span>
                             )}
                           </div>
@@ -2842,9 +2838,9 @@ export default function QuranPage() {
                               className="py-5 space-y-3"
                             >
                               <div className="flex items-center justify-between gap-3">
-                                <KhatamStar state="later" size={30}>{verse.number}</KhatamStar>
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-cobalt">
-                                  Hifz Recite · Veiled
+                                <NumberMark>{verse.number}</NumberMark>
+                                <span className="text-[13px] font-semibold text-tint">
+                                  Hidden for memorising
                                 </span>
                               </div>
                               <button
@@ -2874,9 +2870,9 @@ export default function QuranPage() {
                             }`}
                           >
                             <div className="mb-4 flex items-center justify-between gap-3">
-                              <KhatamStar state={isActiveAyah ? 'next' : isBookmarked ? 'prayed' : 'later'} size={30}>
+                              <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
                                 {verse.number}
-                              </KhatamStar>
+                              </NumberMark>
 
                               <div className="flex items-center gap-2">
                                 {hifzMode && (
@@ -3510,5 +3506,27 @@ export default function QuranPage() {
         )}
       </AppShell>
     </div>
+  );
+}
+
+/** A plain sūrah, juzʾ or verse number. Tint marks the one in focus. */
+function NumberMark({
+  children,
+  active = false,
+  label,
+}: {
+  children: React.ReactNode;
+  active?: boolean;
+  label?: string;
+}) {
+  return (
+    <span
+      aria-label={label}
+      className={`inline-grid h-8 min-w-8 shrink-0 place-items-center rounded-[10px] px-1.5 text-[14px] font-semibold tabular-nums ${
+        active ? 'bg-tint text-on-tint' : 'bg-fill text-ink-2'
+      }`}
+    >
+      {children}
+    </span>
   );
 }

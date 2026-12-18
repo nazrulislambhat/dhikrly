@@ -141,3 +141,41 @@ body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); 
 .scroll-reveal, .scroll-reveal-text, .scroll-reveal-mask > *, [data-scroll-reveal], .animate-text-reveal {
   opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; letter-spacing: inherit;
 }
+
+/*
+ * Legacy component classes, restyled to the Swiss primitives so screens not
+ * yet rebuilt read as the same app. Phase 6 removes these classes entirely.
+ */
+.z-tile { background: var(--alt); border: 0; border-radius: var(--radius-card); }
+.z-row { gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.z-pill, .z-btn {
+  min-height: 44px; padding: 0 18px; border-radius: var(--radius-button);
+  font: 600 15px/1 var(--font-sans); letter-spacing: -0.005em;
+  border: 0; box-shadow: none;
+}
+.z-pill-primary, .z-pill-saffron, .z-btn--primary { background: var(--tint); color: var(--on-tint); }
+.z-pill-primary:hover, .z-pill-saffron:hover { background: var(--tint); filter: brightness(1.06); }
+.z-pill-ghost, .z-btn--ghost { background: var(--fill); color: var(--ink); }
+.z-pill-ghost:hover, .z-btn--ghost:hover { background: var(--tint-soft); color: var(--tint); }
+.z-pill-outline { background: var(--tint-soft); color: var(--tint); border: 0; }
+.z-pill-outline:hover { background: var(--tint-soft); filter: brightness(0.97); }
+.z-pill[disabled], .z-btn[disabled] { background: var(--fill); color: var(--ink-3); }
+.z-chip {
+  height: 36px; padding: 0 14px; border-radius: 999px; border: 0;
+  background: var(--fill); color: var(--ink-2); font: 500 14px var(--font-sans);
+}
+.z-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.z-tog { width: 50px; height: 30px; background: var(--line-2); }
+.z-tog::after { width: 24px; height: 24px; box-shadow: 0 1px 3px rgba(10, 12, 18, 0.2); }
+.z-tog[aria-checked="true"] { background: var(--tint); }
+.z-tog[aria-checked="true"]::after { left: 23px; }
+.z-bar { height: 6px; border-radius: 6px; background: var(--fill); }
+.z-bar > i, .z-bar > span { background: var(--tint); border-radius: 6px; }
+.z-seg { background: var(--fill); border-radius: 12px; }
+.z-seg button { font-family: var(--font-sans); color: var(--ink-2); }
+.z-seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(10, 12, 18, 0.12); }
+.z-field input { border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); font-family: var(--font-sans); }
+.z-num { font-variant-numeric: tabular-nums; }
+/* Star badges become plain numbers. */
+.z-star > svg { display: none; }
+.z-star { color: var(--ink-2); font-variant-numeric: tabular-nums; }
