@@ -1,66 +1,91 @@
 # Swiss redesign plan
 
-Branch: `feat/swiss-redesign` (from `develop`). Pictures in this folder are the reference for every screen.
+Branch: `feat/swiss-redesign` (from `develop`). Pictures in this folder are the reference for every screen. The redesign changes presentation only: data, storage keys, sync, prayer-time calculation, Qur’an data and audio stay as they are.
 
-## What changes
+## The look
 
-Dhikrly moves from the Zellige look (cobalt tiles, saffron stars, tile patterns, Reem Kufi) to a plain app look that works the same on any phone and in a browser:
-
-- One sans-serif family, **Inter**, for everything except sacred text. **Amiri** stays for Qur’an, adhkār and duʿāʾ.
-- White pages, grey cards (`--alt`), ink text, hairline dividers, and **one** colour: ultramarine `--tint`.
-- Big tabular numerals carry the important figures (next prayer, counts, bearings).
-- Phone first. A bottom navigation bar with five items: Today, Prayer, Qur’an, Dhikr, More. On desktop the same five plus every tool sit in a plain text sidebar.
-- Icons only in navigation. Lists, cards and buttons are text.
+- Phone first; looks like an app on any phone, not tied to iPhone or Android.
+- White pages, grey cards (`--alt`), ink text, hairline dividers, one colour: ultramarine `--tint`.
+- **Inter** for interface text, **Amiri** for Qur’an, adhkār and duʿāʾ (always with meaning and a named source).
+- Big tabular numerals for the figure that matters (countdown, counts, bearing).
 - Light and dark, following the phone unless the user picks one.
+- **Custom icons, not radio circles.** Dhikrly has its own icon set (`components/icons/DhikrlyIcon.tsx`). State is shown by the icon’s tile: solid tint with a small tick when done, ringed tint when next, grey when not yet, red when missed (`StateIcon`). No plain radio-style circles for lists.
+- **Pill bottom bar everywhere.** Phones: bottom bar with Today, Prayer, Qur’an, Dhikr, More. Desktop: the same five as a floating pill centred at the bottom of the window (plus Search), instead of a sidebar.
+- No third-party icon set in the interface (no lucide). Icons appear in navigation and as the identity of items in a list (a prayer, an adhkār set, a Friday reading), never as decoration on buttons or cards.
 
 ## Tokens
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
 | `--bg` | `#FFFFFF` | `#0E1116` | Page |
-| `--alt` | `#F4F5F8` | `#171B22` | Cards, search fields |
+| `--alt` | `#F4F5F8` | `#171B22` | Cards, search fields, icon tiles when later |
 | `--fill` | `#EEF0F4` | `#232833` | Controls, progress tracks |
 | `--line` | `#E6E8EE` | `#252A33` | Dividers |
 | `--ink` | `#121A2B` | `#EEF0F5` | Text |
 | `--ink-2` | `#5F6777` | `#9AA1B1` | Secondary text |
 | `--ink-3` | `#A3A8B5` | `#5B6170` | Done, disabled, decoration only |
-| `--tint` | `#2B3FD6` | `#8291FF` | The one colour: actions, next prayer, current page |
-| `--on-tint` | `#FFFFFF` | `#0E1116` | Text on tint |
-| `--tint-soft` | `#EEF0FD` | `#1D2350` | Highlighted row, secondary button |
-| `--danger` | `#C0262D` | `#FF7B7F` | Delete and destructive only |
+| `--tint` | `#2B3FD6` | `#8291FF` | Actions, next prayer, current page |
+| `--on-tint` | `#FFFFFF` | `#0E1116` | Text and icons on tint |
+| `--tint-soft` | `#EEF0FD` | `#1D2350` | Highlighted row, next-state icon tile |
+| `--danger` | `#C0262D` | `#FF7B7F` | Delete and missed only |
 
-Radius: 14 buttons, 20 cards, 999 chips. Spacing on a 4px grid; page gutter 20px on phones.
-
-The old Zellige variables (`--cobalt`, `--saffron`, `--bg-tile` …) are re-pointed at these tokens, so pages not yet rebuilt still read as one app while they wait.
+All text pairs checked against WCAG AA (lowest is 5.2:1). Radius 14 buttons, 12 icon tiles, 20 cards, 999 pills. 4px grid, 20px phone gutter.
 
 ## Phases
 
-### Phase 1: foundations
-- `app/swiss/tokens.css`: tokens above, Inter (self-hosted), type scale, remap of the Zellige variables, Zellige patterns and uppercase labels switched off.
-- `components/ui/`: TopBar, Tabs, Row, SectionHead, Card, Button, Toggle, RoundButton, Sheet, StatusDot, BigNumber.
-- New `AppShell`: bottom navigation on phones, text sidebar on desktop, same props as before so every page keeps working. Command palette (Ctrl K), update banner, sign-in and notification scheduling stay.
-- New `/more` page: every tool as an index, then Settings and Pro.
-- Remove motion that is not a response to the user: scroll reveal, tilt cards.
-- `AGENTS.md` and `.agents/rules/` updated for the Swiss system.
+Each phase ends with: type-check, unit tests, no new lint errors against `develop`, no hydration or console errors on the pages it touched (phone and desktop, light and dark), and one commit.
 
-### Phase 2: Today and prayer
-- Today: next-prayer card with the countdown and “I’ve prayed”, the five prayers as a checklist, Friday readings on Fridays.
-- Prayer times: Today, Week and Month tabs, night times, calculation settings.
-- Qibla: dial, bearing, distance, one instruction.
+### Phase 1: foundations — done (`d4aef66`)
+- `app/swiss/tokens.css`, Inter self-hosted, Tailwind names; Zellige variables re-pointed so untouched pages already follow.
+- `components/ui/`: TopBar, Tabs, Row, SectionHead, Card, Button, Toggle, RoundButton, StatusDot, Sheet, BigNumber.
+- AppShell with phone bottom bar and a desktop sidebar (the sidebar is replaced in phase 4).
+- `/more` page; scroll-reveal and tilt motion removed; AGENTS.md and design rules updated.
 
-### Phase 3: Qur’an, dhikr and tracking
-- Qur’an index and reader header, continue card, tabs.
-- Adhkār list with counts and the reading sheet.
-- Tasbīḥ round counter with goal chips.
-- Qaḍāʾ with round minus and plus buttons.
-- Settings as plain lists with switches.
+### Phase 2: Today, prayer times, qibla — done (`0fc4b45`)
+- Today: next-prayer card, mark the current prayer, prayer checklist, Friday readings.
+- Prayer times: Today, Week, Month tabs; night times; calculation settings. Old tracker moved to `/salah/log` (Log tab).
+- Qibla: dial, bearing, distance, plain instruction; compass permission and city list kept.
+- Hijri dates as “9 Rajab 1448”.
 
-### Phase 4: website and the rest
-- Landing page (`/`) as in `07-landing-desktop.png` and `08-landing-mobile.png`.
-- Public pages (about, pro, download, contact, legal) on the same header and footer.
-- Remaining tools (masjids, sunnah, names, ramadan, umrah, zakat, books, halal, insights, tadabbur, ambient) on the shared TopBar.
-- Slop audit across the repo (see `.agents/rules/design-rules.md`): no interpuncts in UI copy, no arrows on buttons, no uppercase eyebrows, no sparkles, no pulsing dots, no glows.
-- Gates: type-check, unit tests, lint, build, Playwright. Changelog and version bump. PR to `develop`.
+### Phase 3: Qur’an, dhikr and tracking — in progress (uncommitted on the branch)
+Done so far:
+- Qaḍāʾ: total card, round minus and plus per prayer, daily pace, estimate sheet.
+- Tasbīḥ: round counter, goal chips, dhikr list, after-prayer sequence, sound and vibration, bead sound.
+- Adhkār: TopBar, Daily and 10k Istighfār tabs, sets as rows, your duʿāʾ, sound and sync rows.
+- Qur’an: TopBar, continue-reading card, text toolbar (Sūrahs, Log reading, Save offline).
 
-## Not changing
-Data, storage keys, sync, prayer-time calculation, Qur’an data and audio. The redesign is presentation only.
+Still to do:
+- Qur’an index panel and reader controls: rows instead of tiles, numbers instead of star badges, text tabs instead of icon toggles.
+- Duʿāʾ library (`/adhkar/library`) and the adhkār reading sheet (`DhikrFlowModal`) in the sheet style.
+- Settings: plain grouped rows and switches; remove the old “sidebar follows the time” switch.
+- Prayer log (`/salah/log`): rows and state icons instead of the old tiles.
+
+### Phase 4: custom icons and the pill bar
+- Finish `DhikrlyIcon` (drafted: fajr, sunrise, dhuhr, asr, maghrib, isha, night, mat, book, beads, hands, wake, sleep, compass, kahf, salawat, today, more, search) and add one icon per remaining tool (masjids, fasts, names, tadabbur, books, ramadan, hajj, zakat, halal, insights, ambient, settings).
+- `StateIcon` replaces `StatusDot` in Today, Prayer times, Adhkār sets, Friday readings and the prayer log. `StatusDot` is removed.
+- Navigation icons in AppShell come from the same set.
+- Desktop: remove the sidebar; add a floating pill bar (Today, Prayer, Qur’an, Dhikr, More, Search) centred at the bottom, with a blurred-free solid `--bg` background, hairline border and one soft shadow. Content column centred at 760px for reading pages, 1100px for tables.
+- Search (Ctrl K), theme and account move to the pill’s Search item and the More page.
+- An icon sheet at `docs/design/swiss/icons.png` and a short README in `components/icons/`.
+- Update AGENTS.md: icons rule and StateIcon instead of StatusDot.
+
+### Phase 5: website
+- Landing page (`/`) as in `07-landing-desktop.png` and `08-landing-mobile.png`: hero with real app screens, today’s times for the visitor’s city, three feature spreads, privacy band, pricing, footer.
+- New public header and footer replacing `PublicShell`; about, pro, download, contact, careers, tech, pipeline, privacy and terms on it.
+- Error and not-found pages.
+- Open graph and social images regenerated in the Swiss look.
+
+### Phase 6: remaining tools and modals
+- Masjids, Sunnah fasts, 99 Names, Tadabbur, Books, Ramaḍān, Ḥajj and ʿUmrah, Zakāt, Halal scanner, Insights, Ambient: TopBar, Tabs, rows, cards and state icons; no Zellige stars or patterns.
+- Modals onto `Sheet`: sign in, command palette, onboarding, Pro, add duʿāʾ, notifications, Qur’an tracker and offline packages.
+- Delete `components/zellige/` and `app/zellige/` once nothing imports them.
+
+### Phase 7: audit, tests and release
+- Slop audit across the repo (see `.agents/rules/design-rules.md`): interpuncts in UI copy, arrows on buttons, uppercase labels, sparkles, pulsing dots, glows, gradients, lucide imports, hard-coded colours.
+- New Playwright specs: bottom bar and pill bar navigation, marking a prayer on Today, theme switch, qibla instruction, qaḍāʾ counts.
+- Screenshot pass of every page: phone and desktop, light and dark.
+- Gates from `ANTIGRAVITY.md`: type-check, unit tests, lint (no new errors), build, Playwright; changelog and version bump; PR to `develop`.
+
+## Known issues found along the way
+- Without a saved city, the app falls back to Makkah coordinates but formats times in the device’s time zone, so times show hours off. Not caused by the redesign; worth fixing in phase 6.
+- `develop` already has 80 lint errors; the gate is “no new errors”, not zero.
