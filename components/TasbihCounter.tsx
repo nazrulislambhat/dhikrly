@@ -41,7 +41,7 @@ export default function TasbihCounter() {
   return (
     <div className="mx-auto flex w-full flex-col items-center gap-5 z-tile p-5">
       <div className="flex w-full items-center justify-between">
-        <h2 className="font-display text-base font-semibold text-ink">
+        <h2 className="font-sans text-base font-semibold text-ink">
           Tasbīḥ
         </h2>
         <span className="text-xs text-ink-3 tabular-nums">
@@ -82,7 +82,7 @@ export default function TasbihCounter() {
           step={1}
           required
           placeholder="Custom target"
-          className="min-w-0 flex-1 rounded-[12px] border border-hairline bg-page px-3 py-2 text-xs text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+          className="min-w-0 flex-1 rounded-[12px] border border-line bg-bg px-3 py-2 text-xs text-ink placeholder:text-ink-3 outline-none focus:border-tint"
         />
         <button type="submit" className="z-pill z-pill-ghost h-9 px-3.5 text-xs shrink-0">
           Set target
@@ -105,7 +105,7 @@ export default function TasbihCounter() {
                 width={6}
                 height={6}
                 transform={`rotate(45 ${x} ${y})`}
-                fill={isFilled || justCompleted ? 'var(--saffron)' : 'var(--cobalt-soft)'}
+                fill={isFilled || justCompleted ? 'var(--tint)' : 'var(--tint-soft)'}
               />
             );
           })}
@@ -119,7 +119,7 @@ export default function TasbihCounter() {
         >
           <Mark state="prayed" size={142}>
             <div className="flex flex-col items-center justify-center text-white select-none">
-              <span className="font-display text-3xl font-bold tabular-nums leading-none">
+              <span className="font-sans text-3xl font-bold tabular-nums leading-none">
                 {count}
               </span>
               <span className="mt-1 text-[11px] font-medium text-white/80 tabular-nums">
@@ -131,7 +131,7 @@ export default function TasbihCounter() {
       </div>
 
       {storageError && (
-        <p className="text-xs text-garnet">{storageError}</p>
+        <p className="text-xs text-danger">{storageError}</p>
       )}
 
       <div className="flex w-full items-center justify-center gap-2.5">

@@ -10,7 +10,7 @@ import {
   Sun,
   X,
   AlertCircle,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import { load, save, NOTIFICATION_KEY } from '@/lib/storage';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import type { NotifSettings } from '@/types';
@@ -111,12 +111,12 @@ export async function checkAndFireInApp(settings: NotifSettings) {
     // Fire if within 15 minutes of scheduled time
     if (diff >= 0 && diff < 15) {
       const shown = await fireNotification(
-        label === 'Morning' ? 'Morning Adhkār & Du’ā 🌅' : 'Evening Adhkār & Du’ā 🌙',
+        label === 'Morning' ? 'Morning Adhkār & Du’ā' : 'Evening Adhkār & Du’ā',
         {
           body:
             label === 'Morning'
-              ? 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ · Time for your morning adhkār & duʿā'
-              : 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ · Time for your evening adhkār & duʿā',
+              ? 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ, Time for your morning adhkār & duʿā'
+              : 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ, Time for your evening adhkār & duʿā',
           icon: '/app-icons/pwa/icon-192.png',
           badge: '/app-icons/pwa/icon-192.png',
           tag: `dhikrly-${prop}`,
@@ -215,8 +215,8 @@ export default function NotificationSettings({
     if (permission !== 'granted') {
       await requestPermission();
     }
-    const sent = await fireNotification('Dhikrly — Daily Remembrance 🌙', {
-      body: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ · Bismillah! Your Dhikrly notifications are active, branded, and working smoothly.',
+    const sent = await fireNotification('Dhikrly: daily remembrance', {
+      body: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ, Bismillah! Your Dhikrly notifications are active, branded, and working smoothly.',
       icon: '/app-icons/pwa/icon-192.png',
       badge: '/app-icons/pwa/icon-192.png',
       tag: 'dhikrly-test',
@@ -296,10 +296,10 @@ export default function NotificationSettings({
     setTimeout(() => setStatus('idle'), 2500);
   }, [settings, permission, userId, subscribe, unsubscribe]);
 
-  const overlay = 'bg-[var(--cobalt-deep)]/45';
-  const panel = 'bg-tile border-hairline text-ink shadow-dialog';
+  const overlay = 'bg-[var(--ink)]/45';
+  const panel = 'bg-alt border-line text-ink shadow-dialog';
   const input =
-    'bg-page border-hairline text-ink focus:border-cobalt';
+    'bg-bg border-line text-ink focus:border-tint';
 
   return (
     <div
@@ -315,11 +315,11 @@ export default function NotificationSettings({
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-cobalt text-white">
+            <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-tint text-on-tint">
               <BellRing className="h-5 w-5" />
             </span>
             <div>
-              <h2 className="font-display text-lg font-bold text-ink">
+              <h2 className="font-sans text-lg font-bold text-ink">
                 Notification Reminders
               </h2>
               <p className="text-[11px] text-ink-2">
@@ -333,7 +333,7 @@ export default function NotificationSettings({
             type="button"
             aria-label="Close notification settings"
             onClick={onClose}
-            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -343,15 +343,15 @@ export default function NotificationSettings({
         <div
           className={`mb-4 rounded-[14px] border px-4 py-3 text-xs ${
             permission === 'granted'
-              ? 'border-mint/40 bg-mint-soft text-ink'
+              ? 'border-tint/40 bg-tint-soft text-ink'
               : permission === 'denied'
-                ? 'border-garnet/40 bg-garnet-soft text-garnet'
-                : 'border-saffron/45 bg-saffron-soft text-ink'
+                ? 'border-danger/40 bg-danger-soft text-danger'
+                : 'border-tint/45 bg-tint-soft text-ink'
           }`}
         >
           {permission === 'granted' && (
             <span className="inline-flex items-center gap-2 font-medium">
-              <Check className="h-4 w-4 text-mint" aria-hidden="true" /> Browser notification permission granted
+              <Check className="h-4 w-4 text-tint" aria-hidden="true" /> Browser notification permission granted
             </span>
           )}
           {permission === 'denied' && (
@@ -365,7 +365,7 @@ export default function NotificationSettings({
               <button
                 type="button"
                 onClick={requestPermission}
-                className="rounded-full bg-cobalt px-3.5 py-1.5 text-xs font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                className="rounded-full bg-tint px-3.5 py-1.5 text-xs font-bold text-on-tint hover:bg-tint cursor-pointer"
               >
                 Allow
               </button>
@@ -374,10 +374,10 @@ export default function NotificationSettings({
         </div>
 
         {/* Morning */}
-        <div className="mb-3 rounded-[16px] border border-hairline bg-page p-4">
+        <div className="mb-3 rounded-[16px] border border-line bg-bg p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-saffron-soft text-on-saffron">
+              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-tint-soft text-on-tint">
                 <Sun className="h-4 w-4" />
               </span>
               <div>
@@ -396,8 +396,8 @@ export default function NotificationSettings({
             />
           </div>
           {settings.morningEnabled && (
-            <div className="mt-3 pt-3 border-t border-hairline">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-2 block mb-1">
+            <div className="mt-3 pt-3 border-t border-line">
+              <label className="text-[10px] font-bold text-ink-2 block mb-1">
                 Scheduled Time
               </label>
               <input
@@ -411,10 +411,10 @@ export default function NotificationSettings({
         </div>
 
         {/* Evening */}
-        <div className="mb-5 rounded-[16px] border border-hairline bg-page p-4">
+        <div className="mb-5 rounded-[16px] border border-line bg-bg p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-cobalt-soft text-cobalt">
+              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-tint-soft text-tint">
                 <Moon className="h-4 w-4" />
               </span>
               <div>
@@ -433,8 +433,8 @@ export default function NotificationSettings({
             />
           </div>
           {settings.eveningEnabled && (
-            <div className="mt-3 pt-3 border-t border-hairline">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-2 block mb-1">
+            <div className="mt-3 pt-3 border-t border-line">
+              <label className="text-[10px] font-bold text-ink-2 block mb-1">
                 Scheduled Time
               </label>
               <input
@@ -452,12 +452,12 @@ export default function NotificationSettings({
           <div
             className={`mb-4 rounded-[14px] border px-3.5 py-3 text-xs leading-relaxed ${
               status === 'error'
-                ? 'border-garnet/40 bg-garnet-soft text-garnet'
-                : 'border-saffron/45 bg-saffron-soft text-ink'
+                ? 'border-danger/40 bg-danger-soft text-danger'
+                : 'border-tint/45 bg-tint-soft text-ink'
             }`}
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-cobalt" />
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-tint" />
               <span>{errorMsg}</span>
             </div>
           </div>
@@ -465,16 +465,16 @@ export default function NotificationSettings({
 
         {/* Supabase SQL Migration Helper Box */}
         {showSqlHelp && (
-          <div className="mb-5 rounded-[16px] border border-cobalt/30 bg-cobalt-soft p-4 text-xs">
+          <div className="mb-5 rounded-[16px] border border-tint/30 bg-tint-soft p-4 text-xs">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-cobalt" />
+                <Zap className="h-4 w-4 text-tint" />
                 <strong className="text-ink">How to enable Background Push:</strong>
               </div>
               <button
                 type="button"
                 onClick={copySqlToClipboard}
-                className="inline-flex items-center gap-1 rounded-full bg-cobalt px-3 py-1 text-[11px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-[11px] font-bold text-on-tint hover:bg-tint cursor-pointer"
               >
                 {copiedSql ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedSql ? 'Copied SQL!' : 'Copy SQL'}</span>
@@ -498,8 +498,8 @@ export default function NotificationSettings({
             disabled={status === 'saving'}
             className={`flex-1 rounded-full py-2.5 text-xs font-bold border transition-colors cursor-pointer ${
               testSent
-                ? 'border-mint/50 bg-mint-soft text-ink'
-                : 'border-hairline bg-page text-ink hover:bg-cobalt-soft'
+                ? 'border-tint/50 bg-tint-soft text-ink'
+                : 'border-line bg-bg text-ink hover:bg-tint-soft'
             }`}
           >
             {testSent ? 'Sent Test!' : 'Send Test'}
@@ -511,8 +511,8 @@ export default function NotificationSettings({
             disabled={permission === 'denied' || status === 'saving' || isLoading}
             className={`flex-[2] rounded-full py-2.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               status === 'saved'
-                ? 'bg-cobalt-soft text-cobalt border border-cobalt/35'
-                : 'bg-cobalt text-white hover:bg-cobalt-deep'
+                ? 'bg-tint-soft text-tint border border-tint/35'
+                : 'bg-tint text-on-tint hover:bg-tint'
             }`}
           >
             {status === 'saving' || isLoading

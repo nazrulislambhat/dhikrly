@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, save } from '@/lib/storage';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -63,7 +64,7 @@ const GUIDE_STEPS: Record<InstallPlatform, Array<{ title: string; body: string }
     },
     {
       title: 'Keep it in your dock',
-      body: 'Dhikrly opens in its own quiet window with keyboard shortcuts and offline storage.',
+      body: 'Dhikrly opens in its own window with keyboard shortcuts and offline storage.',
     },
   ],
 };
@@ -155,9 +156,7 @@ export default function DownloadPage() {
     () => 'ios' as InstallPlatform,
   );
 
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, toggleDark] = useTheme();
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [selectedGuideOverride, setSelectedGuideOverride] = useState<InstallPlatform | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -193,13 +192,6 @@ export default function DownloadPage() {
     return () => window.removeEventListener('beforeinstallprompt', handlePrompt);
   }, []);
 
-  const handleToggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      save(SETTINGS_KEY, { ...load(SETTINGS_KEY, {}), dark: next });
-      return next;
-    });
-  };
 
   const handleTriggerInstall = async (fallbackPlatform?: InstallPlatform) => {
     if (!installPrompt) {
@@ -266,7 +258,7 @@ export default function DownloadPage() {
   };
 
   return (
-    <SiteShell active="download" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="download" dark={dark} onToggleDark={toggleDark}>
       <PageHead
         fullBleed
         title="Get Dhikrly"
@@ -274,14 +266,14 @@ export default function DownloadPage() {
       />
       <main className="z-content-wrap py-6 sm:py-8 space-y-5">
         {mounted && isStandalone && (
-          <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] font-semibold text-ink">
+          <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-tint-soft border border-tint/40 px-4 py-3 text-[13px] font-semibold text-ink">
             <div className="flex items-center gap-2.5">
               <Mark state="qibla" size={16} />
               <span>You are running the installed Dhikrly app, offline-ready and synced.</span>
             </div>
             <Link
               href="/"
-              className="rounded-full bg-cobalt px-3.5 py-1.5 text-[12px] font-bold text-white no-underline hover:bg-cobalt-deep"
+              className="rounded-full bg-tint px-3.5 py-1.5 text-[12px] font-bold text-on-tint no-underline hover:bg-tint"
             >
               Open Today
             </Link>
@@ -292,9 +284,8 @@ export default function DownloadPage() {
           <section aria-label="Install by device" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <Mark state="prayed" size={32} />
                 <div>
-                  <h2 className="font-display text-[17px] font-bold text-ink">Android</h2>
+                  <h2 className="font-sans text-[17px] font-bold text-ink">Android</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
                     Add to home screen from Chrome
                   </p>
@@ -303,7 +294,7 @@ export default function DownloadPage() {
               <button
                 type="button"
                 onClick={() => handleTriggerInstall('android')}
-                className="w-full rounded-full bg-cobalt px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-cobalt-deep cursor-pointer"
+                className="w-full rounded-full bg-tint px-4 py-2.5 text-[13px] font-bold text-on-tint transition-colors hover:bg-tint cursor-pointer"
               >
                 Install the app
               </button>
@@ -311,9 +302,8 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <Mark state="next" size={32} />
                 <div>
-                  <h2 className="font-display text-[17px] font-bold text-ink">iPhone and iPad</h2>
+                  <h2 className="font-sans text-[17px] font-bold text-ink">iPhone and iPad</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
                     Add to home screen from Safari
                   </p>
@@ -325,7 +315,7 @@ export default function DownloadPage() {
                   setSelectedGuideOverride('ios');
                   document.getElementById('install-guide-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="w-full rounded-full border-[1.5px] border-cobalt px-4 py-2.5 text-[13px] font-bold text-cobalt transition-colors hover:bg-cobalt-soft cursor-pointer"
+                className="w-full rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint transition-colors hover:bg-tint-soft cursor-pointer"
               >
                 Show me how
               </button>
@@ -333,9 +323,8 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <Mark state="qibla" size={32} />
                 <div>
-                  <h2 className="font-display text-[17px] font-bold text-ink">Windows and Mac</h2>
+                  <h2 className="font-sans text-[17px] font-bold text-ink">Windows and Mac</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
                     Install from Chrome or Edge
                   </p>
@@ -344,7 +333,7 @@ export default function DownloadPage() {
               <button
                 type="button"
                 onClick={() => handleTriggerInstall('desktop')}
-                className="w-full rounded-full border-[1.5px] border-cobalt px-4 py-2.5 text-[13px] font-bold text-cobalt transition-colors hover:bg-cobalt-soft cursor-pointer"
+                className="w-full rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint transition-colors hover:bg-tint-soft cursor-pointer"
               >
                 Install the app
               </button>
@@ -352,9 +341,8 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <Mark state="prayed" size={32} />
                 <div>
-                  <h2 className="font-display text-[17px] font-bold text-ink">Any browser</h2>
+                  <h2 className="font-sans text-[17px] font-bold text-ink">Any browser</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
                     dhikrly.com works offline after one visit
                   </p>
@@ -362,7 +350,7 @@ export default function DownloadPage() {
               </div>
               <Link
                 href="/salah"
-                className="inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-cobalt px-4 py-2.5 text-[13px] font-bold text-cobalt no-underline transition-colors hover:bg-cobalt-soft"
+                className="inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint no-underline transition-colors hover:bg-tint-soft"
               >
                 Start for free
               </Link>
@@ -374,17 +362,17 @@ export default function DownloadPage() {
             <div className="flex items-center gap-4">
               <div
                 aria-hidden="true"
-                className="grid grid-cols-[repeat(19,minmax(0,1fr))] gap-[1px] rounded-[8px] border border-hairline bg-white p-1.5 w-[76px] h-[76px] shrink-0"
+                className="grid grid-cols-[repeat(19,minmax(0,1fr))] gap-[1px] rounded-[8px] border border-line bg-white p-1.5 w-[76px] h-[76px] shrink-0"
               >
                 {QR_CELLS.map((bit, i) => (
                   <span
                     key={i}
-                    className={bit ? 'bg-cobalt-deep block' : 'bg-white block'}
+                    className={bit ? 'bg-tint block' : 'bg-white block'}
                   />
                 ))}
               </div>
               <div>
-                <h2 className="font-display text-[17px] font-bold text-ink">On your computer?</h2>
+                <h2 className="font-sans text-[17px] font-bold text-ink">On your computer?</h2>
                 <p className="mt-0.5 text-[13px] text-ink-2">
                   Scan this with your phone to open Dhikrly there, or copy the link to send it to yourself.
                 </p>
@@ -393,7 +381,7 @@ export default function DownloadPage() {
             <button
               type="button"
               onClick={handleCopyShareLink}
-              className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[13px] font-semibold text-ink hover:bg-cobalt-soft cursor-pointer shrink-0"
+              className="rounded-full border border-line bg-fill px-4 py-2 text-[13px] font-semibold text-ink hover:bg-tint-soft cursor-pointer shrink-0"
             >
               {copiedLink ? 'Link copied' : 'Copy install link'}
             </button>
@@ -403,8 +391,8 @@ export default function DownloadPage() {
           <section id="install-guide-section" className="z-tile p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="z-eyebrow text-cobalt">1-minute setup</span>
-                <h2 className="font-display text-[20px] font-bold text-ink mt-1">
+                <span className="z-eyebrow text-tint">1-minute setup</span>
+                <h2 className="font-sans text-[20px] font-bold text-ink mt-1">
                   How to install on your device
                 </h2>
               </div>
@@ -423,7 +411,7 @@ export default function DownloadPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedGuideOverride(plat)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-cobalt text-white border-cobalt' : ''}`}
+                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
                     >
                       {labels[plat]}
                     </button>
@@ -434,9 +422,9 @@ export default function DownloadPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {GUIDE_STEPS[selectedGuide].map((step, i) => (
-                <div key={step.title} className="rounded-[14px] border border-hairline bg-tile-alt p-4 space-y-2">
+                <div key={step.title} className="rounded-[14px] border border-line bg-fill p-4 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-cobalt text-[12px] font-bold text-white tabular-nums">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-tint text-[12px] font-bold text-on-tint tabular-nums">
                       {i + 1}
                     </span>
                     <h3 className="text-[14px] font-bold text-ink">{step.title}</h3>
@@ -451,26 +439,26 @@ export default function DownloadPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <section className="lg:col-span-7 z-tile p-5 sm:p-6 space-y-4">
               <div>
-                <span className="z-eyebrow text-cobalt">What runs where</span>
-                <h2 className="font-display text-[19px] font-bold text-ink mt-1">
+                <span className="z-eyebrow text-tint">What runs where</span>
+                <h2 className="font-sans text-[19px] font-bold text-ink mt-1">
                   Web app today, native apps coming
                 </h2>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-hairline text-[11px] font-bold uppercase tracking-wider text-ink-3">
+                    <tr className="border-b border-line text-[13px] font-semibold text-ink-2">
                       <th className="py-2.5 pr-3">Feature</th>
-                      <th className="py-2.5 px-3 text-cobalt">Web App</th>
+                      <th className="py-2.5 px-3 text-tint">Web App</th>
                       <th className="py-2.5 px-3">iPhone</th>
                       <th className="py-2.5 pl-3">Android</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-hairline">
+                  <tbody className="divide-y divide-line">
                     {COMPARISON_ROWS.map((row) => (
                       <tr key={row.feature}>
                         <td className="py-3 pr-3 font-medium text-ink">{row.feature}</td>
-                        <td className="py-3 px-3 font-semibold text-mint-ink">{row.pwa}</td>
+                        <td className="py-3 px-3 font-semibold text-tint">{row.pwa}</td>
                         <td className="py-3 px-3 text-ink-2">{row.ios}</td>
                         <td className="py-3 pl-3 text-ink-2">{row.android}</td>
                       </tr>
@@ -483,9 +471,9 @@ export default function DownloadPage() {
             <section id="waitlist-section" className="lg:col-span-5 z-tile p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <Mark state="next" size={16} />
-                <span className="z-eyebrow text-cobalt">Native beta</span>
+                <span className="z-eyebrow text-tint">Native beta</span>
               </div>
-              <h2 className="font-display text-[19px] font-bold text-ink">
+              <h2 className="font-sans text-[19px] font-bold text-ink">
                 TestFlight and Google Play early access
               </h2>
               <p className="text-[13px] text-ink-2 leading-relaxed">
@@ -493,8 +481,8 @@ export default function DownloadPage() {
               </p>
 
               {waitlistSubmitted ? (
-                <div className="rounded-[14px] bg-cobalt-soft border border-cobalt/30 p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold text-[14px] text-cobalt">
+                <div className="rounded-[14px] bg-tint-soft border border-tint/30 p-4 space-y-1.5">
+                  <div className="flex items-center gap-2 font-bold text-[14px] text-tint">
                     <Mark state="qibla" size={16} />
                     <span>You are on the list</span>
                   </div>
@@ -510,7 +498,7 @@ export default function DownloadPage() {
                         type="checkbox"
                         checked={waitlistPlatforms.ios}
                         onChange={(e) => setWaitlistPlatforms((p) => ({ ...p, ios: e.target.checked }))}
-                        className="h-4 w-4 accent-cobalt"
+                        className="h-4 w-4 accent-tint"
                       />
                       <span>iPhone &amp; iPad</span>
                     </label>
@@ -519,7 +507,7 @@ export default function DownloadPage() {
                         type="checkbox"
                         checked={waitlistPlatforms.android}
                         onChange={(e) => setWaitlistPlatforms((p) => ({ ...p, android: e.target.checked }))}
-                        className="h-4 w-4 accent-cobalt"
+                        className="h-4 w-4 accent-tint"
                       />
                       <span>Android</span>
                     </label>
@@ -532,17 +520,17 @@ export default function DownloadPage() {
                       value={waitlistEmail}
                       onChange={(e) => setWaitlistEmail(e.target.value)}
                       disabled={waitlistLoading}
-                      className="flex-1 rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-cobalt"
+                      className="flex-1 rounded-[12px] border border-line bg-fill px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-tint"
                     />
                     <button
                       type="submit"
                       disabled={waitlistLoading}
-                      className="rounded-full bg-cobalt px-5 py-2.5 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer shrink-0 disabled:opacity-60"
+                      className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0 disabled:opacity-60"
                     >
                       {waitlistLoading ? 'Saving…' : 'Notify me'}
                     </button>
                   </div>
-                  {waitlistError && <p className="text-[12px] text-garnet font-semibold">{waitlistError}</p>}
+                  {waitlistError && <p className="text-[12px] text-danger font-semibold">{waitlistError}</p>}
                 </form>
               )}
             </section>
@@ -550,8 +538,8 @@ export default function DownloadPage() {
 
           {/* FAQs */}
           <section className="z-tile p-5 sm:p-6 space-y-4">
-            <h2 className="font-display text-[19px] font-bold text-ink">Common questions</h2>
-            <div className="divide-y divide-hairline">
+            <h2 className="font-sans text-[19px] font-bold text-ink">Common questions</h2>
+            <div className="divide-y divide-line">
               {FAQS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
@@ -563,7 +551,7 @@ export default function DownloadPage() {
                       className="flex w-full items-center justify-between gap-4 py-3 text-left text-[14px] font-semibold text-ink cursor-pointer"
                     >
                       <span>{faq.q}</span>
-                      <span className="text-cobalt font-bold text-[16px] shrink-0">{isOpen ? '−' : '+'}</span>
+                      <span className="text-tint font-bold text-[16px] shrink-0">{isOpen ? '−' : '+'}</span>
                     </button>
                     {isOpen && (
                       <p className="pb-3 text-[13px] text-ink-2 leading-relaxed">{faq.a}</p>

@@ -107,7 +107,7 @@ export function speakArabicText(
     window.speechSynthesis.cancel();
     const gender = options?.gender ?? getVoiceGender();
     // Normalize middle dots · and formatting into natural Arabic commas for rhythmic breath pauses
-    const cleanText = text.replace(/·/g, '،').replace(/\s+/g, ' ').trim();
+    const cleanText = text.replace(/, /g, '،').replace(/\s+/g, ' ').trim();
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.lang = 'ar-SA';
 
@@ -204,12 +204,12 @@ export async function playDuaAudio(
   startBackgroundAudioKeepAlive();
 
   const gender = options?.gender ?? getVoiceGender();
-  const reciterLabel = dua.reciter ? `${dua.reciter} (Real Qari Studio Audio)` : (gender === 'male' ? 'Male Recitation' : 'Female Recitation');
+  const reciterLabel = dua.reciter ? `${dua.reciter} (recorded recitation)` : (gender === 'male' ? 'Male Recitation' : 'Female Recitation');
 
   updateMediaMetadata({
     title: dua.title,
-    artist: `${dua.emotionLabel} · ${reciterLabel}`,
-    album: 'Prophetic Situational Du‘ās · Dhikrly',
+    artist: `${dua.emotionLabel}, ${reciterLabel}`,
+    album: 'Prophetic Situational Du‘ās, Dhikrly',
     artwork: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -17,7 +17,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
     <div className="z-tile p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-base font-semibold text-ink">Tahajjud</h3>
+          <h3 className="font-sans text-base font-semibold text-ink">Tahajjud</h3>
           {times && (
             <p className="mt-0.5 text-xs text-ink-3">
               Last third begins {formatTime(times.lastThirdOfNight, timezone)}
@@ -29,14 +29,14 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
           onClick={() => onUpdate({ prayed: !tahajjud.prayed })}
           aria-pressed={tahajjud.prayed}
           aria-label={tahajjud.prayed ? 'Tahajjud logged' : 'Log Tahajjud'}
-          className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page hover:bg-cobalt-soft transition-colors cursor-pointer"
+          className="grid h-9 w-9 place-items-center rounded-[12px] border border-line bg-bg hover:bg-tint-soft transition-colors cursor-pointer"
         >
           <Mark state={tahajjud.prayed ? 'prayed' : 'later'} size={20} />
         </button>
       </div>
 
       {tahajjud.prayed ? (
-        <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-hairline">
+        <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-line">
           <div>
             <label className="mb-1 block text-xs font-medium text-ink-3">
               Rak‘āt
@@ -49,7 +49,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
               value={tahajjud.rakats || ''}
               onChange={(e) => onUpdate({ rakats: Number(e.target.value) })}
               placeholder="e.g. 8"
-              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
+              className="w-full rounded-[12px] border border-line bg-bg px-3 py-2 text-sm text-ink outline-none focus:border-tint"
             />
           </div>
           <div>
@@ -64,7 +64,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
               value={tahajjud.durationMinutes || ''}
               onChange={(e) => onUpdate({ durationMinutes: Number(e.target.value) })}
               placeholder="e.g. 30"
-              className="w-full rounded-[12px] border border-hairline bg-page px-3 py-2 text-sm text-ink outline-none focus:border-cobalt"
+              className="w-full rounded-[12px] border border-line bg-bg px-3 py-2 text-sm text-ink outline-none focus:border-tint"
             />
           </div>
         </div>

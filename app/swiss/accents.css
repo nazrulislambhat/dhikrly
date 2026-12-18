@@ -18,3 +18,8 @@
 [data-theme="night"][data-accent="gold"], [data-theme="dark"][data-accent="gold"], html.dark[data-accent="gold"] { --tint: #f2c14e; --on-tint: #0e1116; --tint-soft: #3c3421; }
 [data-accent="graphite"] { --tint: #3d4656; --on-tint: #ffffff; --tint-soft: #eeeef0; }
 [data-theme="night"][data-accent="graphite"], [data-theme="dark"][data-accent="graphite"], html.dark[data-accent="graphite"] { --tint: #c4cbd8; --on-tint: #0e1116; --tint-soft: #32363d; }
+
+/* With Rose as the accent, "missed" and warnings move to amber so they never
+   look like the next prayer. */
+[data-accent="rose"] { --danger: #8f5a00; --danger-soft: #fdf3e3; }
+[data-theme="night"][data-accent="rose"], [data-theme="dark"][data-accent="rose"], html.dark[data-accent="rose"] { --danger: #ffb84d; --danger-soft: #3a2a12; }

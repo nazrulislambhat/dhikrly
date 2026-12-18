@@ -6,7 +6,7 @@ export default function NamesLoading() {
       <PageHeaderSkeleton />
 
       {/* Progress & Memorization Stats Skeleton */}
-      <div className="mb-6 rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs">
+      <div className="mb-6 rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div className="space-y-1.5">
             <Skeleton className="h-5 w-48 rounded-md" />
@@ -28,7 +28,7 @@ export default function NamesLoading() {
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
           <div
             key={i}
-            className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
+            className="rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-xs"
           >
             <div className="flex items-center justify-between mb-4">
               <Skeleton className="h-6 w-10 rounded-full" />
@@ -39,7 +39,7 @@ export default function NamesLoading() {
               <Skeleton className="mx-auto h-5 w-28 rounded-md" />
               <Skeleton className="mx-auto h-4 w-44 rounded-md" />
             </div>
-            <div className="pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
+            <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
               <Skeleton className="h-7 w-20 rounded-xl" />
               <Skeleton className="h-7 w-24 rounded-xl" />
             </div>

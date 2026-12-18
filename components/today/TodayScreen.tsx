@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { DayLog, PrayerName } from '@/types/salah';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
@@ -10,6 +11,7 @@ import { getJumuahState, saveJumuahState, type JumuahState } from '@/lib/jumuah'
 import { playCheck } from '@/lib/sounds';
 import { canMark, formatCountdown, prayerRowState } from '@/lib/todayView';
 import { useDayPeriod } from '@/hooks/useDayPeriod';
+import { isGuessedLocation } from '@/lib/dailySanctuary';
 import { BigNumber, Button, Card, Row, SectionHead, TopBar } from '@/components/ui';
 import { PRAYER_ICON, StateIcon } from '@/components/icons/DhikrlyIcon';
 
@@ -27,10 +29,14 @@ export default function TodayScreen() {
   const [log, setLog] = useState<DayLog | null>(null);
   const [jumuah, setJumuah] = useState<JumuahState | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [guessed, setGuessed] = useState(false);
   const todayKey = getTodayKey();
 
   useEffect(() => {
-    queueMicrotask(() => setMounted(true));
+    queueMicrotask(() => {
+      setMounted(true);
+      setGuessed(isGuessedLocation());
+    });
   }, []);
 
   useEffect(() => {
@@ -110,7 +116,13 @@ export default function TodayScreen() {
       <Card className="mt-1">
         <div className="flex justify-between text-[13px] font-medium text-ink-2">
           <span>Next prayer</span>
-          <span>{location.city}</span>
+          {guessed ? (
+            <Link href="/settings?tab=prayer" className="font-semibold text-tint no-underline">
+              {location.city}? Set your city
+            </Link>
+          ) : (
+            <span>{location.city}</span>
+          )}
         </div>
         <div className="mt-2 flex items-baseline gap-2.5">
           <span className="text-[28px] font-bold tracking-[-0.02em]">{prayerLabel(next, friday)}</span>

@@ -99,10 +99,6 @@ button:not(:disabled):active, .z-chip:active, .z-pill:active, .z-btn:active, .pr
 /* Tabs: the underline glides to the chosen tab. */
 .tab-indicator { transition: transform 300ms var(--ease-out), width 300ms var(--ease-out); }
 
-/* Website: sections fade up the first time they scroll into view. */
-.reveal { opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
-.reveal.is-in { opacity: 1; transform: none; }
-
 
 /* Tasbīḥ: the goal ring fills smoothly and each tap sends out a soft ring. */
 .ring-fill { transition: stroke-dashoffset 320ms var(--ease-out); }
@@ -129,6 +125,5 @@ button:not(:disabled):active, .z-chip:active, .z-pill:active, .z-btn:active, .pr
     animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
-  .reveal { opacity: 1; transform: none; }
   button:active, .z-chip:active, .z-pill:active, .press:active { transform: none; }
 }

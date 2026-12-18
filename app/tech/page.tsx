@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -23,7 +24,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Full-Stack Web Framework',
     description:
       'React application framework with Turbopack, static site generation, and edge route handlers.',
-    specs: 'Next.js 16 · Turbopack · Static & dynamic routes',
+    specs: 'Next.js 16, Turbopack, Static & dynamic routes',
     link: 'https://nextjs.org',
     badge: 'Core Runtime',
   },
@@ -33,7 +34,7 @@ const TECH_STACK: TechItem[] = [
     role: 'UI Engine',
     description:
       'Concurrent rendering, modern hooks, and deterministic client state synchronization.',
-    specs: 'React 19 · Strict client/server boundaries',
+    specs: 'React 19, Strict client/server boundaries',
     link: 'https://react.dev',
     badge: 'UI Engine',
   },
@@ -43,7 +44,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Type Safety',
     description:
       'Strict typing across spiritual data models, prayer calculations, storage keys, and APIs.',
-    specs: 'TypeScript 5 · Strict mode',
+    specs: 'TypeScript 5, Strict mode',
     link: 'https://www.typescriptlang.org',
     badge: 'Language',
   },
@@ -53,7 +54,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Styling & Tokens',
     description:
       'Flat glazed surfaces, Glaze and Night themes, Amiri Qur’anic typography, and khātam geometry.',
-    specs: 'Tailwind v4 · CSS tokens · Glaze & Night themes',
+    specs: 'Tailwind v4, CSS tokens, Glaze & Night themes',
     badge: 'Design System',
   },
   {
@@ -62,7 +63,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Offline-First Runtime',
     description:
       'Installable app with service worker caching, IndexedDB Qur’an storage, and full-screen offline mode.',
-    specs: 'CacheStorage · IndexedDB · Web App Manifest',
+    specs: 'CacheStorage, IndexedDB, Web App Manifest',
     badge: 'Offline',
   },
   {
@@ -71,7 +72,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Audio & Soundscape Mixer',
     description:
       'Multi-channel GainNode DSP mixer for ambient soundscapes, tasbīḥ acoustics, and Qur’an recitation.',
-    specs: 'AudioContext · GainNode buses · MediaSession',
+    specs: 'AudioContext, GainNode buses, MediaSession',
     badge: 'Audio',
   },
   {
@@ -80,7 +81,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Scripture & Word Analysis',
     description:
       'Authentic Uthmānī script, translations, verse metadata, and word-by-word morphology.',
-    specs: 'API v4 · Uthmānī Ḥafṣ · Word timestamps',
+    specs: 'API v4, Uthmānī Ḥafṣ, Word timestamps',
     link: 'https://api.quran.com',
     badge: 'Qur’an',
   },
@@ -90,7 +91,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Recitation Streaming & Packs',
     description:
       'Verse-by-verse audio recitations cached locally for offline playback during travel.',
-    specs: 'MP3 128kbps · Local pack download',
+    specs: 'MP3 128kbps, Local pack download',
     link: 'https://everyayah.com',
     badge: 'Recitation',
   },
@@ -100,7 +101,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Astronomical Prayer Math',
     description:
       'Client-side solar calculations for Fajr, Sunrise, Ẓuhr, ‘Aṣr, Maghrib, and ‘Ishāʾ with high-latitude rules.',
-    specs: 'ISNA, MWL, Umm al-Qura · Standard & Ḥanafī ‘Aṣr',
+    specs: 'ISNA, MWL, Umm al-Qura, Standard & Ḥanafī ‘Aṣr',
     link: 'https://github.com/batoulapps/adhan-js',
     badge: 'Astronomy',
   },
@@ -110,7 +111,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Privacy-First Masjid Discovery',
     description:
       'Finds nearby masjids and city coordinates without tracking cookies or third-party ad SDKs.',
-    specs: 'Nominatim · Overpass QL · Zero profiling',
+    specs: 'Nominatim, Overpass QL, Zero profiling',
     link: 'https://overpass-api.de',
     badge: 'Maps',
   },
@@ -120,7 +121,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Halal E-Number Checker',
     description:
       'Barcode lookup combined with an offline E-number catalog highlighting clear ratings and scholarly notes.',
-    specs: 'Open Food Facts · Local additive dictionary',
+    specs: 'Open Food Facts, Local additive dictionary',
     link: 'https://world.openfoodfacts.org',
     badge: 'Halal',
   },
@@ -130,7 +131,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Optional Cloud Sync',
     description:
       'Row-level security database synchronizing prayer logs, adhkār, tasbīḥ, and bookmarks across devices.',
-    specs: 'PostgreSQL · Row Level Security · Optional account',
+    specs: 'PostgreSQL, Row Level Security, Optional account',
     link: 'https://supabase.com',
     badge: 'Cloud Sync',
   },
@@ -140,7 +141,7 @@ const TECH_STACK: TechItem[] = [
     role: 'Native App Backend',
     description:
       'High-throughput service backing native iOS, Android, watchOS, and Wear OS clients.',
-    specs: 'Go / Rust · HTTP/3 · Redis & TimescaleDB',
+    specs: 'Go / Rust, HTTP/3, Redis & TimescaleDB',
     badge: 'Planned',
   },
   {
@@ -149,15 +150,13 @@ const TECH_STACK: TechItem[] = [
     role: 'Client Cryptography',
     description:
       'AES-256-GCM encryption on device before optional backup leaves your phone.',
-    specs: 'Web Crypto API · AES-256-GCM',
+    specs: 'Web Crypto API, AES-256-GCM',
     badge: 'Security',
   },
 ];
 
 export default function TechStackPage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, toggleDark] = useTheme();
   const [filter, setFilter] = useState<string>('all');
 
   useEffect(() => {
@@ -175,7 +174,7 @@ export default function TechStackPage() {
   );
 
   return (
-    <SiteShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <SiteShell active="tech" dark={dark} onToggleDark={toggleDark}>
       <PageHead
         fullBleed
         title="Under the hood"
@@ -184,11 +183,11 @@ export default function TechStackPage() {
       <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
           {/* Privacy Manifesto */}
-          <section className="z-tile p-5 sm:p-6 bg-cobalt-soft border-cobalt/30 flex flex-col sm:flex-row items-start gap-4">
+          <section className="z-tile p-5 sm:p-6 bg-tint-soft border-tint/30 flex flex-col sm:flex-row items-start gap-4">
             <Mark state="qibla" size={28} className="shrink-0 mt-0.5" />
             <div className="space-y-1.5">
-              <span className="z-eyebrow text-mint-ink">Privacy architecture</span>
-              <h2 className="font-display text-[19px] font-bold text-ink">
+              <span className="z-eyebrow text-tint">Privacy architecture</span>
+              <h2 className="font-sans text-[19px] font-bold text-ink">
                 Zero trackers. Offline capable. Local-first data.
               </h2>
               <p className="text-[13px] text-ink-2 leading-relaxed">
@@ -224,7 +223,7 @@ export default function TechStackPage() {
               <div key={layer.title} className="z-tile p-5 space-y-2">
                 <div className="flex items-center gap-2">
                   <Mark state={layer.state} size={14} />
-                  <h2 className="font-display text-[15px] font-bold text-ink">{layer.title}</h2>
+                  <h2 className="font-sans text-[15px] font-bold text-ink">{layer.title}</h2>
                 </div>
                 <p className="text-[13px] text-ink-2 leading-relaxed">{layer.desc}</p>
               </div>
@@ -235,7 +234,7 @@ export default function TechStackPage() {
           <section className="z-tile p-5 sm:p-6 space-y-5" aria-labelledby="catalog-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 id="catalog-title" className="font-display text-[20px] font-bold text-ink">
+                <h2 id="catalog-title" className="font-sans text-[20px] font-bold text-ink">
                   Technologies and APIs
                 </h2>
                 <p className="text-[13px] text-ink-2 mt-0.5">
@@ -260,7 +259,7 @@ export default function TechStackPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(t.id)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-cobalt text-white border-cobalt' : ''}`}
+                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
                     >
                       {t.label}
                     </button>
@@ -273,21 +272,21 @@ export default function TechStackPage() {
               {filteredItems.map((item) => (
                 <article
                   key={item.name}
-                  className="rounded-[16px] border border-hairline bg-tile-alt p-4 flex flex-col justify-between gap-3"
+                  className="rounded-[16px] border border-line bg-fill p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cobalt">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-tint">
                         <Mark state="prayed" size={11} />
                         {item.badge}
                       </span>
                       <span className="font-mono text-[11px] text-ink-3 truncate">{item.role}</span>
                     </div>
-                    <h3 className="font-display text-[16px] font-bold text-ink">{item.name}</h3>
+                    <h3 className="font-sans text-[16px] font-bold text-ink">{item.name}</h3>
                     <p className="text-[13px] text-ink-2 leading-relaxed">{item.description}</p>
                   </div>
 
-                  <div className="pt-2 border-t border-hairline flex items-center justify-between gap-2 text-[11px]">
+                  <div className="pt-2 border-t border-line flex items-center justify-between gap-2 text-[11px]">
                     <span className="font-mono text-ink-3 truncate" title={item.specs}>
                       {item.specs}
                     </span>
@@ -296,9 +295,9 @@ export default function TechStackPage() {
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-cobalt hover:underline shrink-0"
+                        className="font-bold text-tint hover:underline shrink-0"
                       >
-                        Docs →
+                        Docs
                       </a>
                     )}
                   </div>
@@ -309,7 +308,7 @@ export default function TechStackPage() {
 
           <div className="z-tile p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-[17px] font-bold text-ink">See what comes next</h2>
+              <h2 className="font-sans text-[17px] font-bold text-ink">See what comes next</h2>
               <p className="text-[13px] text-ink-2 mt-0.5">
                 View upcoming native apps, Whisper coaching, and community milestones.
               </p>
@@ -317,13 +316,13 @@ export default function TechStackPage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/pipeline"
-                className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white no-underline hover:bg-cobalt-deep"
+                className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint no-underline hover:bg-tint"
               >
                 Open roadmap board
               </Link>
               <Link
                 href="/about"
-                className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-cobalt-soft"
+                className="rounded-full border border-line bg-fill px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-tint-soft"
               >
                 About Dhikrly
               </Link>

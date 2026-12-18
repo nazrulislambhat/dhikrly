@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LocateFixed, Search, X, ArrowRight } from 'lucide-react';
+import { LocateFixed, Search, X, ArrowRight } from '@/components/icons/glyphs';
 import type { SalahLocation, CalcMethod, SalahSettings } from '@/types/salah';
 import { loadSalah, saveSalah, saveSalahSettings, getSalahSettings } from '@/lib/salahStorage';
 import { requestNotificationPermission } from '@/lib/azanNotificationService';
@@ -155,7 +155,7 @@ export default function OnboardingModal({
         {/* Heading Block */}
         <div className="px-6 pt-5 pb-2 shrink-0">
           <p className="text-xs font-medium text-ink-3">Step {step} of 2</p>
-          <h2 id="onboarding-title" className="mt-1 font-display text-2xl font-bold text-ink">
+          <h2 id="onboarding-title" className="mt-1 font-sans text-2xl font-bold text-ink">
             {step === 1 ? 'Where should we work out prayer times?' : 'How should we work out prayer times?'}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">
@@ -186,7 +186,7 @@ export default function OnboardingModal({
               </button>
 
               {locatingError && (
-                <p className="text-xs text-garnet text-center font-medium">{locatingError}</p>
+                <p className="text-xs text-danger text-center font-medium">{locatingError}</p>
               )}
 
               <div className="relative">
@@ -196,7 +196,7 @@ export default function OnboardingModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Or search your city…"
-                  className="w-full rounded-[14px] border border-hairline bg-page pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+                  className="w-full rounded-[14px] border border-line bg-bg pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint"
                 />
               </div>
 
@@ -214,8 +214,8 @@ export default function OnboardingModal({
                         onClick={() => setSelectedLocation(city)}
                         className={`flex items-center justify-between p-2.5 rounded-[12px] border text-left text-xs transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-cobalt bg-cobalt-soft font-semibold text-ink'
-                            : 'border-hairline bg-page text-ink-2 hover:text-ink'
+                            ? 'border-tint bg-tint-soft font-semibold text-ink'
+                            : 'border-line bg-bg text-ink-2 hover:text-ink'
                         }`}
                       >
                         <span className="truncate">{city.city}</span>
@@ -238,8 +238,8 @@ export default function OnboardingModal({
                     onClick={() => setAsrMethod('Standard')}
                     className={`p-3.5 rounded-[14px] border text-left transition-colors cursor-pointer ${
                       asrMethod === 'Standard'
-                        ? 'border-cobalt bg-cobalt-soft text-ink'
-                        : 'border-hairline bg-page text-ink-2'
+                        ? 'border-tint bg-tint-soft text-ink'
+                        : 'border-line bg-bg text-ink-2'
                     }`}
                   >
                     <p className="font-semibold text-sm text-ink">Standard</p>
@@ -251,8 +251,8 @@ export default function OnboardingModal({
                     onClick={() => setAsrMethod('Hanafi')}
                     className={`p-3.5 rounded-[14px] border text-left transition-colors cursor-pointer ${
                       asrMethod === 'Hanafi'
-                        ? 'border-cobalt bg-cobalt-soft text-ink'
-                        : 'border-hairline bg-page text-ink-2'
+                        ? 'border-tint bg-tint-soft text-ink'
+                        : 'border-line bg-bg text-ink-2'
                     }`}
                   >
                     <p className="font-semibold text-sm text-ink">Ḥanafī</p>
@@ -275,8 +275,8 @@ export default function OnboardingModal({
                         onClick={() => setCalcMethod(m.id)}
                         className={`w-full flex items-center gap-3 p-3 rounded-[14px] border text-left text-xs transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-cobalt bg-cobalt-soft text-ink'
-                            : 'border-hairline bg-page text-ink-2 hover:text-ink'
+                            ? 'border-tint bg-tint-soft text-ink'
+                            : 'border-line bg-bg text-ink-2 hover:text-ink'
                         }`}
                       >
                         <Mark state={isSelected ? 'prayed' : 'later'} size={18} />
@@ -294,12 +294,12 @@ export default function OnboardingModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-hairline bg-tile flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 border-t border-line bg-alt flex items-center justify-between shrink-0">
           {step === 2 ? (
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+              className="text-xs font-medium text-tint hover:underline cursor-pointer"
             >
               Back
             </button>

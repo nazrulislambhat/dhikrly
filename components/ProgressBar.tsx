@@ -19,7 +19,7 @@ export default function ProgressBar({ pct }: ProgressBarProps) {
         suppressHydrationWarning
         style={{
           width: `${clampedPct}%`,
-          background: clampedPct <= 50 && clampedPct > 0 ? 'var(--saffron)' : undefined,
+          background: clampedPct <= 50 && clampedPct > 0 ? 'var(--tint)' : undefined,
         }}
       />
     </div>

@@ -77,7 +77,7 @@ export function WeekGrid({ currentNextPrayer = null }: WeekGridProps) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <span className="z-label block">This week</span>
-            <div suppressHydrationWarning className="font-display text-[32px] leading-[1.1] font-semibold text-ink mt-1 z-num">
+            <div suppressHydrationWarning className="font-sans text-[32px] leading-[1.1] font-semibold text-ink mt-1 z-num">
               {prayedCount} of 35
             </div>
             <p suppressHydrationWarning className="z-sub mt-0.5 mb-0">
@@ -94,7 +94,7 @@ export function WeekGrid({ currentNextPrayer = null }: WeekGridProps) {
             <div key={col.dateKey} className="flex flex-col items-center gap-2">
               <span
                 className={`text-[11px] font-medium ${
-                  col.isToday ? 'text-cobalt font-semibold' : 'text-ink-subtle'
+                  col.isToday ? 'text-tint font-semibold' : 'text-ink-2'
                 }`}
               >
                 {col.label}

@@ -32,7 +32,7 @@ import {
   Trash2,
   Trophy,
   Users,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import { Mark } from '@/components/ui/Mark';
@@ -565,7 +565,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
   };
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell
         active="insights"
         dark={dark}
@@ -589,7 +589,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               </p>
             </div>
 
-            <div className="inline-flex rounded-full border border-hairline bg-tile p-1 gap-1 self-start sm:self-auto">
+            <div className="inline-flex rounded-full border border-line bg-alt p-1 gap-1 self-start sm:self-auto">
               {(['7', '30', '90'] as TimeRange[]).map((range) => (
                 <button
                   key={range}
@@ -597,7 +597,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   onClick={() => setTimeRange(range)}
                   className={`rounded-full px-4 py-1.5 text-[12px] font-bold cursor-pointer ${
                     timeRange === range
-                      ? 'bg-cobalt text-white'
+                      ? 'bg-tint text-on-tint'
                       : 'text-ink-2 hover:text-ink'
                   }`}
                 >
@@ -613,7 +613,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               type="button"
               onClick={() => setActiveTab('overview')}
               className={`z-chip shrink-0 cursor-pointer ${
-                activeTab === 'overview' ? 'bg-cobalt text-white border-cobalt' : ''
+                activeTab === 'overview' ? 'bg-tint text-on-tint border-tint' : ''
               }`}
             >
               Overview
@@ -623,7 +623,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               type="button"
               onClick={() => setActiveTab('quran')}
               className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'quran' ? 'bg-cobalt text-white border-cobalt' : ''
+                activeTab === 'quran' ? 'bg-tint text-on-tint border-tint' : ''
               }`}
             >
               <span>Qur’an &amp; Khatm</span>
@@ -636,7 +636,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               type="button"
               onClick={() => setActiveTab('prayers')}
               className={`z-chip shrink-0 cursor-pointer ${
-                activeTab === 'prayers' ? 'bg-cobalt text-white border-cobalt' : ''
+                activeTab === 'prayers' ? 'bg-tint text-on-tint border-tint' : ''
               }`}
             >
               Ṣalāh analytics
@@ -647,7 +647,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               data-testid="tab-istighfar"
               onClick={() => setActiveTab('istighfar')}
               className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'istighfar' ? 'bg-cobalt text-white border-cobalt' : ''
+                activeTab === 'istighfar' ? 'bg-tint text-on-tint border-tint' : ''
               }`}
             >
               <span>10k Istighfār</span>
@@ -660,7 +660,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               type="button"
               onClick={() => setActiveTab('milestones')}
               className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'milestones' ? 'bg-cobalt text-white border-cobalt' : ''
+                activeTab === 'milestones' ? 'bg-tint text-on-tint border-tint' : ''
               }`}
             >
               <span>Milestones</span>
@@ -677,7 +677,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Monthly summary">
                 <div className="z-tile p-5 space-y-1">
                   <div className="text-[12px] text-ink-3 font-medium">On time this period</div>
-                  <div suppressHydrationWarning className="font-display text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
+                  <div suppressHydrationWarning className="font-sans text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
                     {overallFulfillment}%
                   </div>
                   <div suppressHydrationWarning className="text-[12px] text-ink-3">
@@ -687,7 +687,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
                 <div className="z-tile p-5 space-y-1">
                   <div className="text-[12px] text-ink-3 font-medium">Longest streak</div>
-                  <div suppressHydrationWarning className="font-display text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
+                  <div suppressHydrationWarning className="font-sans text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
                     {longestStreak} days
                   </div>
                   <div className="text-[12px] text-ink-3">all five on time</div>
@@ -695,7 +695,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
                 <div className="z-tile p-5 space-y-1">
                   <div className="text-[12px] text-ink-3 font-medium">Qur’an</div>
-                  <div suppressHydrationWarning className="font-display text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
+                  <div suppressHydrationWarning className="font-sans text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
                     {quranStats.completedSurahsCount}/114
                   </div>
                   <div suppressHydrationWarning className="text-[12px] text-ink-3">
@@ -706,14 +706,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 <button
                   type="button"
                   onClick={() => setActiveTab('istighfar')}
-                  className="z-tile p-5 space-y-1 text-left cursor-pointer hover:bg-tile-alt transition-colors"
+                  className="z-tile p-5 space-y-1 text-left cursor-pointer hover:bg-fill transition-colors"
                 >
                   <div className="text-[12px] text-ink-3 font-medium">10k Istighfār</div>
-                  <div suppressHydrationWarning className="font-display text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
+                  <div suppressHydrationWarning className="font-sans text-[30px] sm:text-[34px] font-bold text-ink tabular-nums leading-tight">
                     {istighfarState.count.toLocaleString()}
                   </div>
-                  <div className="text-[12px] text-cobalt font-semibold">
-                    Open devotion →
+                  <div className="text-[12px] text-tint font-semibold">
+                    Open devotion
                   </div>
                 </button>
               </section>
@@ -722,7 +722,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                 <section className="lg:col-span-6 z-tile p-5 space-y-4">
                   <div>
-                    <h2 className="font-display text-[19px] font-bold text-ink">
+                    <h2 className="font-sans text-[19px] font-bold text-ink">
                       Prayers kept, last 26 weeks
                     </h2>
                     <p className="text-[12px] text-ink-2 mt-0.5">
@@ -735,12 +735,12 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       {heatmap182.map((cell) => {
                         const cls =
                           cell.count === 0
-                            ? 'bg-tile-alt border border-hairline'
+                            ? 'bg-fill border border-line'
                             : cell.count <= 2
-                              ? 'bg-cobalt-soft'
+                              ? 'bg-tint-soft'
                               : cell.count <= 4
-                                ? 'bg-cobalt/70'
-                                : 'bg-cobalt-deep';
+                                ? 'bg-tint/70'
+                                : 'bg-tint';
                         return (
                           <span
                             key={cell.date}
@@ -755,7 +755,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
                 <section className="lg:col-span-6 z-tile p-5 space-y-4 flex flex-col justify-between">
                   <div>
-                    <h2 className="font-display text-[19px] font-bold text-ink">
+                    <h2 className="font-sans text-[19px] font-bold text-ink">
                       On time by prayer
                     </h2>
                     <p className="text-[12px] text-ink-2 mt-0.5">
@@ -773,7 +773,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                             <div
                               style={{ height: `${heightPct}%` }}
                               className={`w-full max-w-[64px] rounded-[12px] transition-all ${
-                                isLowest ? 'bg-saffron' : 'bg-cobalt'
+                                isLowest ? 'bg-tint' : 'bg-tint'
                               }`}
                             />
                           </div>
@@ -806,7 +806,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     <button
                       type="button"
                       onClick={() => openLogModal(1)}
-                      className="font-bold text-cobalt hover:underline cursor-pointer"
+                      className="font-bold text-tint hover:underline cursor-pointer"
                     >
                       Log reading
                     </button>
@@ -842,7 +842,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     <button
                       type="button"
                       onClick={() => setActiveTab('istighfar')}
-                      className="font-bold text-cobalt hover:underline cursor-pointer"
+                      className="font-bold text-tint hover:underline cursor-pointer"
                     >
                       Open 10k tab
                     </button>
@@ -856,7 +856,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <div className="flex items-center justify-between gap-2 text-[14px]">
                     <span className="font-bold text-ink">Fajr &amp; Sunnah rate</span>
                     <span suppressHydrationWarning className="text-[12px] text-ink-2 tabular-nums">
-                      Fajr {fajrOnTimeRate}% · {sunnahCount} sunnah
+                      Fajr {fajrOnTimeRate}%, {sunnahCount} sunnah
                     </span>
                   </div>
                   <div className="z-bar">
@@ -866,7 +866,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     <button
                       type="button"
                       onClick={() => setActiveTab('prayers')}
-                      className="font-bold text-cobalt hover:underline cursor-pointer"
+                      className="font-bold text-tint hover:underline cursor-pointer"
                     >
                       Full Ṣalāh breakdown
                     </button>
@@ -879,7 +879,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               <section className="z-tile p-5 sm:p-6">
                 <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="font-display text-[17px] font-bold text-ink">
+                    <h2 className="font-sans text-[17px] font-bold text-ink">
                       Daily consistency trend
                     </h2>
                     <p className="text-[12px] text-ink-2">
@@ -913,11 +913,11 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                             if (!active || !payload?.length || !payload[0]?.payload) return null;
                             const d = payload[0].payload;
                             return (
-                              <div className="rounded-[12px] border border-hairline bg-tile p-3 shadow-dialog">
+                              <div className="rounded-[12px] border border-line bg-alt p-3 shadow-dialog">
                                 <p className="text-xs font-bold text-ink">{d.label}</p>
-                                <p className="text-sm font-bold text-cobalt">{d.score}% score</p>
+                                <p className="text-sm font-bold text-tint">{d.score}% score</p>
                                 <p className="text-[11px] text-ink-2 mt-0.5">
-                                  {d.fard}/5 farḍ · {d.jamah} jamā‘ah · {d.sunnah} sunnah
+                                  {d.fard}/5 farḍ, {d.jamah} jamā‘ah, {d.sunnah} sunnah
                                 </p>
                               </div>
                             );
@@ -934,7 +934,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       </AreaChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="h-full w-full rounded-[14px] bg-tile-alt" />
+                    <div className="h-full w-full rounded-[14px] bg-fill" />
                   )}
                 </div>
               </section>
@@ -948,14 +948,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6 relative overflow-hidden`}>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-tint/20 bg-tint-soft px-3 py-1 text-xs font-bold text-ink dark:bg-tint/10 dark:text-tint">
                     <BookOpen className="h-3.5 w-3.5" />
                     <span>KHATM OF THE HOLY QUR’AN</span>
                   </div>
-                  <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[var(--app-ink)]">
+                  <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
                     Qur’an Journey & Reading Tracker
                   </h2>
-                  <p className="mt-1 text-xs text-[var(--app-muted)] max-w-xl">
+                  <p className="mt-1 text-xs text-[var(--ink-2)] max-w-xl">
                     Log reading sessions with exact Surahs and Ayahs range, mark offline read Surahs,
                     and watch your completion climb towards the full 114 Surahs.
                   </p>
@@ -965,7 +965,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <button
                     type="button"
                     onClick={() => openLogModal(1)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-emerald-800 px-5 py-3 text-xs font-bold text-white shadow-md hover:bg-emerald-700 transition-all dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-tint-soft px-5 py-3 text-xs font-bold text-on-tint shadow-md hover:bg-tint-soft transition-all dark:bg-tint dark:text-ink dark:hover:bg-tint-soft"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Log Reading Session</span>
@@ -973,66 +973,66 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <button
                     type="button"
                     onClick={openChecklistModal}
-                    className="inline-flex items-center gap-2 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] px-5 py-3 text-xs font-bold text-[var(--app-ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all"
+                    className="inline-flex items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--alt)] px-5 py-3 text-xs font-bold text-[var(--ink)] shadow-xs hover:bg-black/5 dark:hover:bg-white/5 transition-all"
                   >
-                    <ListChecks className="h-4 w-4 text-emerald-600" />
+                    <ListChecks className="h-4 w-4 text-tint" />
                     <span>Check Offline Surahs</span>
                   </button>
                 </div>
               </div>
 
               {/* Stats Bar */}
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[var(--app-line)] pt-6">
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[var(--line)] pt-6">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                  <span className="text-[10px] font-bold text-[var(--ink-2)]">
                     Khatm Completed
                   </span>
-                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-emerald-700 dark:text-emerald-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-tint dark:text-tint">
                     {quranStats.khatmProgressPct}%
                   </div>
-                  <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)]">
+                  <p suppressHydrationWarning className="text-[11px] text-[var(--ink-2)]">
                     {quranStats.completedSurahsCount} of 114 Surahs
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                  <span className="text-[10px] font-bold text-[var(--ink-2)]">
                     Total Ayahs Read
                   </span>
-                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-[var(--app-ink)]">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-[var(--ink)]">
                     {quranStats.totalAyahsRead.toLocaleString()}
                   </div>
-                  <p className="text-[11px] text-[var(--app-muted)]">
+                  <p className="text-[11px] text-[var(--ink-2)]">
                     out of 6,236 Ayahs
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                  <span className="text-[10px] font-bold text-[var(--ink-2)]">
                     Daily Pace
                   </span>
-                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-cobalt">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-tint">
                     {avgAyahsPerDay}
                   </div>
-                  <p className="text-[11px] text-[var(--app-muted)]">Ayahs / day in {daysCount}d</p>
+                  <p className="text-[11px] text-[var(--ink-2)]">Ayahs / day in {daysCount}d</p>
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--app-muted)]">
+                  <span className="text-[10px] font-bold text-[var(--ink-2)]">
                     Surahs Remaining
                   </span>
-                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-300">
+                  <div suppressHydrationWarning className="mt-1 text-2xl sm:text-3xl font-extrabold text-tint dark:text-tint">
                     {114 - quranStats.completedSurahsCount}
                   </div>
-                  <p className="text-[11px] text-[var(--app-muted)]">to complete Khatm</p>
+                  <p className="text-[11px] text-[var(--ink-2)]">to complete Khatm</p>
                 </div>
               </div>
 
               {/* Progress Bar with markers */}
               <div className="mt-6">
-                <div suppressHydrationWarning className="flex items-center justify-between text-xs text-[var(--app-muted)] mb-1.5 font-medium">
+                <div suppressHydrationWarning className="flex items-center justify-between text-xs text-[var(--ink-2)] mb-1.5 font-medium">
                   <span>Al-Fātihah (Surah 1)</span>
-                  <span suppressHydrationWarning className="font-bold text-[var(--app-ink)]">
+                  <span suppressHydrationWarning className="font-bold text-[var(--ink)]">
                     {quranStats.completedSurahsCount}/114 Surahs
                   </span>
                   <span>An-Nās (Surah 114)</span>
@@ -1050,15 +1050,15 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6`}>
               <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                  <h3 className="text-base font-extrabold text-[var(--ink)]">
                     Daily Ayahs Read ({daysCount} Days)
                   </h3>
-                  <p className="text-xs text-[var(--app-muted)]">
+                  <p className="text-xs text-[var(--ink-2)]">
                     Volume of Qur’an recitation logged per day
                   </p>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <div className="flex items-center gap-2 text-xs font-semibold text-tint dark:text-tint">
+                  <span className="h-2.5 w-2.5 rounded-full bg-tint" />
                   <span>Ayahs Recited</span>
                 </div>
               </div>
@@ -1098,11 +1098,11 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                             day: 'numeric',
                           });
                           return (
-                            <div className="rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] p-3 shadow-lg">
-                              <p className="text-xs font-bold text-[var(--app-ink)]">
+                            <div className="rounded-xl border border-[var(--line)] bg-[var(--alt)] p-3 shadow-lg">
+                              <p className="text-xs font-bold text-[var(--ink)]">
                                 {dateLabel}
                               </p>
-                              <p className="text-sm font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">
+                              <p className="text-sm font-extrabold text-tint dark:text-tint mt-1">
                                 {d.ayahs} Ayahs Read
                               </p>
                             </div>
@@ -1126,23 +1126,23 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6`}>
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                  <h3 className="text-base font-extrabold text-[var(--ink)]">
                     All 114 Surahs Grid
                   </h3>
-                  <p className="text-xs text-[var(--app-muted)]">
+                  <p className="text-xs text-[var(--ink-2)]">
                     Click any Surah to quickly log reading or toggle completion status.
                   </p>
                 </div>
 
                 {/* Filter chips */}
-                <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-1">
+                <div className="flex items-center gap-1.5 rounded-2xl border border-[var(--line)] bg-[var(--alt)] p-1">
                   <button
                     type="button"
                     onClick={() => setSurahFilter('all')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       surahFilter === 'all'
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
+                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                   >
                     All (114)
@@ -1153,8 +1153,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     onClick={() => setSurahFilter('completed')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       surahFilter === 'completed'
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
+                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Completed ({quranStats.completedSurahsCount})
@@ -1165,8 +1165,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     onClick={() => setSurahFilter('remaining')}
                     className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                       surahFilter === 'remaining'
-                        ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                        : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
+                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Remaining ({114 - quranStats.completedSurahsCount})
@@ -1188,38 +1188,38 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       title={`Click to log reading for Surah ${surah.englishName}`}
                       className={`group relative flex flex-col justify-between p-3 rounded-2xl border text-left transition-all hover:scale-[1.02] ${
                         isCompleted
-                          ? 'border-emerald-500/40 bg-emerald-500/10 shadow-xs'
-                          : 'border-[var(--app-line)] bg-black/5 dark:bg-white/5 hover:border-emerald-500/30'
+                          ? 'border-tint/40 bg-tint/10 shadow-xs'
+                          : 'border-[var(--line)] bg-black/5 dark:bg-white/5 hover:border-tint/30'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-1 w-full">
                         <span
                           className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-extrabold ${
                             isCompleted
-                              ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950'
-                              : 'bg-black/10 dark:bg-white/10 text-[var(--app-ink)]'
+                              ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink'
+                              : 'bg-black/10 dark:bg-white/10 text-[var(--ink)]'
                           }`}
                         >
                           {surah.number}
                         </span>
                         {isCompleted ? (
-                          <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          <span className="flex items-center gap-0.5 text-[10px] font-bold text-tint dark:text-tint">
                             <Check className="h-3 w-3 stroke-[3]" />
                             <span>Done</span>
                           </span>
                         ) : (
-                          <span className="text-[10px] text-[var(--app-muted)] opacity-0 group-hover:opacity-100 transition-opacity">
+                          <span className="text-[10px] text-[var(--ink-2)] opacity-0 group-hover:opacity-100 transition-opacity">
                             Log +
                           </span>
                         )}
                       </div>
 
                       <div className="mt-2">
-                        <p className="text-xs font-bold text-[var(--app-ink)] truncate">
+                        <p className="text-xs font-bold text-[var(--ink)] truncate">
                           {surah.englishName}
                         </p>
-                        <p className="text-[10px] text-[var(--app-muted)] truncate font-arabic">
-                          {surah.name} · {surah.numberOfAyahs}a
+                        <p className="text-[10px] text-[var(--ink-2)] truncate font-quran">
+                          {surah.name}, {surah.numberOfAyahs}a
                         </p>
                       </div>
                     </button>
@@ -1232,17 +1232,17 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6`}>
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="text-base font-extrabold text-[var(--app-ink)]">
+                  <h3 className="text-base font-extrabold text-[var(--ink)]">
                     Recent Reading Logs
                   </h3>
-                  <p className="text-xs text-[var(--app-muted)]">
+                  <p className="text-xs text-[var(--ink-2)]">
                     Detailed record of your recitation entries
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openLogModal(1)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--app-line)] px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-black/5 dark:hover:bg-white/5"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-3 py-1.5 text-xs font-bold text-tint dark:text-tint hover:bg-black/5 dark:hover:bg-white/5"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>New Entry</span>
@@ -1250,24 +1250,24 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               </div>
 
               {quranTrackerData.logs.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[var(--app-line)] p-8 text-center">
-                  <BookOpen className="h-8 w-8 mx-auto text-[var(--app-muted)] opacity-40 mb-2" />
-                  <p className="text-sm font-bold text-[var(--app-ink)]">No reading logs yet</p>
-                  <p className="text-xs text-[var(--app-muted)] mt-1 max-w-sm mx-auto">
+                <div className="rounded-2xl border border-dashed border-[var(--line)] p-8 text-center">
+                  <BookOpen className="h-8 w-8 mx-auto text-[var(--ink-2)] opacity-40 mb-2" />
+                  <p className="text-sm font-bold text-[var(--ink)]">No reading logs yet</p>
+                  <p className="text-xs text-[var(--ink-2)] mt-1 max-w-sm mx-auto">
                     Start recording your daily Qur’an recitation, or mark Surahs you already read offline.
                   </p>
                   <div className="mt-4 flex items-center justify-center gap-3">
                     <button
                       type="button"
                       onClick={() => openLogModal(1)}
-                      className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white dark:bg-emerald-400 dark:text-emerald-950"
+                      className="rounded-xl bg-tint-soft px-4 py-2 text-xs font-bold text-on-tint dark:bg-tint dark:text-ink"
                     >
                       Log First Session
                     </button>
                     <button
                       type="button"
                       onClick={openChecklistModal}
-                      className="rounded-xl border border-[var(--app-line)] px-4 py-2 text-xs font-bold text-[var(--app-ink)]"
+                      className="rounded-xl border border-[var(--line)] px-4 py-2 text-xs font-bold text-[var(--ink)]"
                     >
                       Check Offline Surahs
                     </button>
@@ -1278,30 +1278,30 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   {quranTrackerData.logs.slice(0, 30).map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 hover:border-emerald-500/20 transition-all"
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--line)] bg-black/5 dark:bg-white/5 hover:border-tint/20 transition-all"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tint/10 text-tint dark:text-tint font-bold text-xs">
                           {log.surahNumber}
                         </span>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <strong className="text-xs font-bold text-[var(--app-ink)] truncate">
+                            <strong className="text-xs font-bold text-[var(--ink)] truncate">
                               {log.surahName}
                             </strong>
-                            <span className="text-[11px] text-[var(--app-muted)] font-arabic">
+                            <span className="text-[11px] text-[var(--ink-2)] font-quran">
                               {log.surahArabicName}
                             </span>
                             {log.isCompletedSurah && (
-                              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200">
+                              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-tint/20 text-ink dark:text-tint">
                                 Full Surah
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-[var(--app-muted)] mt-0.5">
-                            Ayahs {log.fromAyah} - {log.toAyah} ({log.ayahsCount} Ayahs) ·{' '}
+                          <p className="text-xs text-[var(--ink-2)] mt-0.5">
+                            Ayahs {log.fromAyah} - {log.toAyah} ({log.ayahsCount} Ayahs), {' '}
                             {log.date}
-                            {log.notes ? ` · “${log.notes}”` : ''}
+                            {log.notes ? `, “${log.notes}”` : ''}
                           </p>
                         </div>
                       </div>
@@ -1310,7 +1310,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         type="button"
                         onClick={() => handleDeleteLog(log.id)}
                         title="Delete reading log"
-                        className="p-2 text-stone-400 hover:text-red-500 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
+                        className="p-2 text-ink-3 hover:text-danger rounded-lg hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -1329,10 +1329,10 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               {/* Stacked Breakdown by Prayer */}
               <section className={`${cardClass} p-6 flex flex-col justify-between`}>
                 <div>
-                  <h2 className="text-base font-extrabold text-[var(--app-ink)] mb-1">
+                  <h2 className="text-base font-extrabold text-[var(--ink)] mb-1">
                     Prayer-by-Prayer Fulfillment
                   </h2>
-                  <p className="text-xs text-[var(--app-muted)] mb-4">
+                  <p className="text-xs text-[var(--ink-2)] mb-4">
                     Percentage breakdown of each Farḍ prayer over the selected period
                   </p>
 
@@ -1364,20 +1364,20 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                               if (!active || !payload?.length || !payload[0]?.payload) return null;
                               const d = payload[0].payload;
                               return (
-                                <div className="rounded-xl border border-[var(--app-line)] bg-[var(--app-surface)] p-3 shadow-lg">
-                                  <p className="text-xs font-bold text-[var(--app-ink)]">
+                                <div className="rounded-xl border border-[var(--line)] bg-[var(--alt)] p-3 shadow-lg">
+                                  <p className="text-xs font-bold text-[var(--ink)]">
                                     {typeof d.prayer === 'object' ? d.prayer?.en : d.prayer}
                                   </p>
-                                  <p className="text-xs text-emerald-600 font-semibold">
+                                  <p className="text-xs text-tint font-semibold">
                                     Prayed: {d.prayed}%
                                   </p>
-                                  <p className="text-xs text-purple-600 font-semibold">
+                                  <p className="text-xs text-tint font-semibold">
                                     Jamā‘ah: {d.jamah}%
                                   </p>
-                                  <p className="text-xs text-amber-600 font-semibold">
+                                  <p className="text-xs text-tint font-semibold">
                                     Delayed: {d.delayed}%
                                   </p>
-                                  <p className="text-xs text-red-500 font-semibold">
+                                  <p className="text-xs text-danger font-semibold">
                                     Missed: {d.missed}%
                                   </p>
                                 </div>
@@ -1427,13 +1427,13 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-[var(--app-line)] flex items-center justify-between text-xs text-[var(--app-muted)]">
+                <div className="mt-4 pt-4 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--ink-2)]">
                   <span>Goal: 100% Farḍ fulfillment</span>
                   <Link
                     href="/salah"
-                    className="font-bold text-emerald-700 dark:text-emerald-300 hover:underline"
+                    className="font-bold text-tint dark:text-tint hover:underline"
                   >
-                    Update today’s Ṣalāh →
+                    Update today’s Ṣalāh
                   </Link>
                 </div>
               </section>
@@ -1442,12 +1442,12 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               <section className={`${cardClass} p-6 flex flex-col justify-between`}>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <Lightbulb className="h-5 w-5 text-amber-500" />
-                    <h2 className="text-base font-extrabold text-[var(--app-ink)]">
+                    <Lightbulb className="h-5 w-5 text-tint" />
+                    <h2 className="text-base font-extrabold text-[var(--ink)]">
                       Personalized Spiritual Guidance
                     </h2>
                   </div>
-                  <p className="text-xs text-[var(--app-muted)] mb-4">
+                  <p className="text-xs text-[var(--ink-2)] mb-4">
                     Tailored reflections generated directly from your practice records
                   </p>
 
@@ -1458,16 +1458,16 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         return (
                           <div
                             key={item.id}
-                            className="flex items-start gap-3.5 rounded-2xl border border-[var(--app-line)] bg-black/5 dark:bg-white/5 p-4"
+                            className="flex items-start gap-3.5 rounded-2xl border border-[var(--line)] bg-black/5 dark:bg-white/5 p-4"
                           >
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-tint-soft text-ink dark:bg-tint/20 dark:text-tint">
                               <ItemIcon className="h-4 w-4" />
                             </span>
                             <div>
-                              <h3 className="text-xs font-bold text-[var(--app-ink)]">
+                              <h3 className="text-xs font-bold text-[var(--ink)]">
                                 {item.title}
                               </h3>
-                              <p className="mt-0.5 text-xs text-[var(--app-muted)] leading-relaxed">
+                              <p className="mt-0.5 text-xs text-[var(--ink-2)] leading-relaxed">
                                 {item.text}
                               </p>
                             </div>
@@ -1475,7 +1475,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         );
                       })
                     ) : (
-                      <div className="rounded-2xl border border-dashed border-[var(--app-line)] p-6 text-center text-xs text-[var(--app-muted)]">
+                      <div className="rounded-2xl border border-dashed border-[var(--line)] p-6 text-center text-xs text-[var(--ink-2)]">
                         Begin logging your prayers on the Ṣalāh tracker to unlock personalized
                         insights and trend analysis.
                       </div>
@@ -1483,7 +1483,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-[var(--app-line)] flex items-center justify-between text-xs text-[var(--app-muted)]">
+                <div className="mt-4 pt-4 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--ink-2)]">
                   <span>“The most beloved deeds to Allah are those done regularly, even if small.”</span>
                 </div>
               </section>
@@ -1498,8 +1498,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6 sm:p-8`}>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div>
-                  <span className="z-eyebrow text-cobalt">Sanctuary of Repentance &amp; Rizq</span>
-                  <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink">
+                  <span className="z-eyebrow text-tint">Sanctuary of Repentance &amp; Rizq</span>
+                  <h2 className="mt-2 font-sans text-2xl sm:text-3xl font-bold tracking-tight text-ink">
                     10,000 Istighfār Spiritual Insights
                   </h2>
                   <p className="mt-1 text-sm text-ink-2 max-w-2xl leading-relaxed">
@@ -1510,7 +1510,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 <div className="flex items-center gap-3 shrink-0 flex-wrap">
                   <Link
                     href="/adhkar#istighfar-10k"
-                    className="inline-flex items-center gap-2 rounded-full bg-cobalt px-5 py-2.5 text-xs font-bold text-white hover:bg-cobalt-deep no-underline"
+                    className="inline-flex items-center gap-2 rounded-full bg-tint px-5 py-2.5 text-xs font-bold text-on-tint hover:bg-tint no-underline"
                   >
                     <span>Open Adhkār Sanctuary</span>
                     <ChevronRight className="h-4 w-4" />
@@ -1520,14 +1520,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
               {/* KPI Metrics Grid */}
               <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div className="rounded-[16px] border border-hairline bg-tile-alt p-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
+                <div className="rounded-[16px] border border-line bg-fill p-4">
+                  <span className="text-[11px] font-bold text-ink-3">
                     Devotion Progress
                   </span>
                   <div
                     suppressHydrationWarning
                     data-testid="insights-istighfar-progress"
-                    className="mt-2 font-display text-2xl font-bold text-cobalt tabular-nums"
+                    className="mt-2 font-sans text-2xl font-bold text-tint tabular-nums"
                   >
                     {istighfarState.count.toLocaleString()}
                     <span className="text-xs font-normal text-ink-3 ml-1">/ 10,000</span>
@@ -1540,13 +1540,13 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </div>
                 </div>
 
-                <div className="rounded-[16px] border border-hairline bg-tile-alt p-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
+                <div className="rounded-[16px] border border-line bg-fill p-4">
+                  <span className="text-[11px] font-bold text-ink-3">
                     Completed 10k Cycles
                   </span>
                   <div
                     suppressHydrationWarning
-                    className="mt-2 font-display text-2xl font-bold text-ink tabular-nums"
+                    className="mt-2 font-sans text-2xl font-bold text-ink tabular-nums"
                   >
                     {istighfarState.completedRounds}
                     <span className="text-xs font-normal text-ink-3 ml-1">Khatms</span>
@@ -1558,22 +1558,22 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   </p>
                 </div>
 
-                <div className="rounded-[16px] border border-hairline bg-tile-alt p-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
+                <div className="rounded-[16px] border border-line bg-fill p-4">
+                  <span className="text-[11px] font-bold text-ink-3">
                     Active Formula
                   </span>
                   <div className="mt-1 font-quran text-xl text-ink truncate" dir="rtl" lang="ar">
                     {ISTIGHFAR_FORMULAS.find((f) => f.id === istighfarState.selectedFormulaId)?.ar ||
                       ISTIGHFAR_FORMULAS[0].ar}
                   </div>
-                  <p className="mt-1 text-[11px] text-cobalt font-semibold truncate">
+                  <p className="mt-1 text-[11px] text-tint font-semibold truncate">
                     {ISTIGHFAR_FORMULAS.find((f) => f.id === istighfarState.selectedFormulaId)?.transliteration ||
                       ISTIGHFAR_FORMULAS[0].transliteration}
                   </p>
                 </div>
 
-                <div className="rounded-[16px] border border-hairline bg-tile-alt p-4">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-3">
+                <div className="rounded-[16px] border border-line bg-fill p-4">
+                  <span className="text-[11px] font-bold text-ink-3">
                     Current Milestone
                   </span>
                   <div className="mt-2 text-sm font-bold text-ink truncate">
@@ -1596,14 +1596,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6 sm:p-8 flex flex-col items-center justify-center`}>
               <div className="w-full flex items-center justify-between mb-4">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-ink">
+                  <h3 className="font-sans text-lg font-bold text-ink">
                     Interactive Tasbīḥ Counter
                   </h3>
                   <p className="text-xs text-ink-2">
                     Tap to add invocations right here or choose your multiplier
                   </p>
                 </div>
-                <span className="text-xs font-bold text-cobalt tabular-nums">
+                <span className="text-xs font-bold text-tint tabular-nums">
                   {Math.min(100, Math.round((istighfarState.count / istighfarState.target) * 100))}% of 10,000
                 </span>
               </div>
@@ -1621,7 +1621,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       r="86"
                       fill="none"
                       stroke="currentColor"
-                      className="text-cobalt-soft"
+                      className="text-tint-soft"
                       strokeWidth="4"
                     />
                     <circle
@@ -1671,18 +1671,18 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       setIstighfarState(loadIstighfar10kState());
                     }}
                     aria-label={`Tap button to seek forgiveness: ${istighfarState.count} of ${istighfarState.target}`}
-                    className="relative z-10 flex h-40 w-40 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-cobalt-deep text-white cursor-pointer border-2 border-saffron select-none hover:bg-cobalt transition-colors"
+                    className="relative z-10 flex h-40 w-40 sm:h-44 sm:w-44 flex-col items-center justify-center rounded-full bg-tint text-on-tint cursor-pointer border-2 border-tint select-none hover:bg-tint transition-colors"
                   >
-                    <span className="font-quran text-base text-saffron" dir="rtl" lang="ar">
+                    <span className="font-quran text-base text-tint" dir="rtl" lang="ar">
                       أَسْتَغْفِرُ اللَّهَ
                     </span>
-                    <span suppressHydrationWarning className="font-display text-3xl sm:text-4xl font-bold tracking-tight tabular-nums my-0.5">
+                    <span suppressHydrationWarning className="font-sans text-3xl sm:text-4xl font-bold tracking-tight tabular-nums my-0.5">
                       {istighfarState.count.toLocaleString()}
                     </span>
-                    <span className="text-[11px] uppercase font-semibold tracking-wider text-white/80">
+                    <span className="text-[11px] font-semibold text-white/80">
                       of 10,000
                     </span>
-                    <span className="mt-1 rounded-full bg-saffron px-2.5 py-0.5 text-[10px] font-bold text-on-saffron tracking-wider uppercase">
+                    <span className="mt-1 rounded-full bg-tint px-2.5 py-0.5 text-[10px] font-bold text-on-tint ">
                       +{istighfarTapStep} Tap
                     </span>
                   </button>
@@ -1691,7 +1691,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 {/* Step Multipliers */}
                 <div className="mt-4 flex items-center gap-2">
                   <span className="text-xs font-semibold text-ink-2">Multiplier:</span>
-                  <div className="inline-flex rounded-full border border-hairline bg-tile-alt p-1 text-xs gap-1">
+                  <div className="inline-flex rounded-full border border-line bg-fill p-1 text-xs gap-1">
                     {[1, 10, 33, 100].map((s) => (
                       <button
                         key={s}
@@ -1699,7 +1699,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         onClick={() => setIstighfarTapStep(s)}
                         className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
                           istighfarTapStep === s
-                            ? 'bg-cobalt text-white'
+                            ? 'bg-tint text-on-tint'
                             : 'text-ink-2 hover:text-ink'
                         }`}
                       >
@@ -1715,14 +1715,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <section className={`${cardClass} p-6 sm:p-8`}>
               <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-ink">
+                  <h3 className="font-sans text-lg font-bold text-ink">
                     10,000 Spiritual Milestone Roadmap
                   </h3>
                   <p className="text-xs text-ink-2">
                     5 sacred checkpoints marking the ascent from repentance to serenity
                   </p>
                 </div>
-                <span className="text-xs font-bold text-cobalt tabular-nums">
+                <span className="text-xs font-bold text-tint tabular-nums">
                   {ISTIGHFAR_MILESTONES.filter((m) => istighfarState.count >= m.count).length} / 5 Achieved
                 </span>
               </div>
@@ -1737,8 +1737,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       key={m.count}
                       className={`rounded-[16px] border p-4 ${
                         isUnlocked
-                          ? 'border-cobalt/35 bg-cobalt-soft'
-                          : 'border-hairline bg-tile-alt'
+                          ? 'border-tint/35 bg-tint-soft'
+                          : 'border-line bg-fill'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1747,7 +1747,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="text-sm font-bold text-ink">{m.title}</h4>
-                              <span className="font-quran text-sm text-cobalt" dir="rtl" lang="ar">
+                              <span className="font-quran text-sm text-tint" dir="rtl" lang="ar">
                                 {m.titleAr}
                               </span>
                             </div>
@@ -1755,7 +1755,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                           </div>
                         </div>
 
-                        <span className="font-mono text-xs font-bold text-cobalt sm:self-auto self-end tabular-nums">
+                        <span className="font-mono text-xs font-bold text-tint sm:self-auto self-end tabular-nums">
                           {m.count.toLocaleString()} Invocations
                         </span>
                       </div>
@@ -1774,7 +1774,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             {/* Daily Seeking-Forgiveness Activity History */}
             <section className={`${cardClass} p-6 sm:p-8`}>
               <div className="mb-4">
-                <h3 className="font-display text-lg font-bold text-ink">
+                <h3 className="font-sans text-lg font-bold text-ink">
                   Recent Istighfār Devotion Activity
                 </h3>
                 <p className="text-xs text-ink-2">
@@ -1789,10 +1789,10 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     .map(([date, cnt]) => (
                       <div
                         key={date}
-                        className="rounded-[14px] border border-hairline bg-tile-alt p-3 text-center"
+                        className="rounded-[14px] border border-line bg-fill p-3 text-center"
                       >
                         <span className="text-[11px] font-mono text-ink-3 block">{date}</span>
-                        <strong className="text-base font-bold text-cobalt font-mono block mt-1">
+                        <strong className="text-base font-bold text-tint font-mono block mt-1">
                           +{cnt.toLocaleString()}
                         </strong>
                         <span className="text-[11px] text-ink-2">Invocations</span>
@@ -1809,7 +1809,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             {/* Scriptural Virtues */}
             <section className={`${cardClass} p-6 sm:p-8 space-y-4`}>
               <div>
-                <h3 className="font-display text-lg font-bold text-ink">
+                <h3 className="font-sans text-lg font-bold text-ink">
                   Authenticated Scriptural Virtues of Istighfār
                 </h3>
                 <p className="text-xs text-ink-2">
@@ -1821,11 +1821,11 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 {ISTIGHFAR_VIRTUES.map((virtue) => (
                   <article
                     key={virtue.id}
-                    className="rounded-[16px] border border-hairline bg-tile-alt p-5 space-y-2.5 text-xs"
+                    className="rounded-[16px] border border-line bg-fill p-5 space-y-2.5 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-cobalt">{virtue.source}</span>
-                      <span className="rounded-full border border-hairline px-2 py-0.5 text-[10px] font-mono uppercase text-ink-3">
+                      <span className="font-bold text-tint">{virtue.source}</span>
+                      <span className="rounded-full border border-line px-2 py-0.5 text-[10px] font-mono text-ink-3">
                         {virtue.category}
                       </span>
                     </div>
@@ -1843,7 +1843,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
 
                     <p className="text-ink leading-relaxed">{virtue.text}</p>
 
-                    <div className="rounded-[12px] bg-saffron-soft border border-saffron/40 p-2.5 text-ink">
+                    <div className="rounded-[12px] bg-tint-soft border border-tint/40 p-2.5 text-ink">
                       <strong>Benefit: </strong>
                       {virtue.benefit}
                     </div>
@@ -1859,14 +1859,14 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
           <section className={`${cardClass} p-6`}>
             <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-xl font-bold text-ink">
+                <h2 className="font-sans text-xl font-bold text-ink">
                   Spiritual Milestones &amp; Badges
                 </h2>
                 <p className="text-xs text-ink-2">
                   Celebrate consistency in Ṣalāh, Adhkār, and Qur’an recitation
                 </p>
               </div>
-              <span suppressHydrationWarning className="text-xs font-bold text-cobalt tabular-nums">
+              <span suppressHydrationWarning className="text-xs font-bold text-tint tabular-nums">
                 {milestones.filter((m) => m.unlocked).length} / {milestones.length} Unlocked
               </span>
             </div>
@@ -1878,8 +1878,8 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   suppressHydrationWarning
                   className={`flex flex-col items-center text-center p-4 rounded-[18px] border ${
                     m.unlocked
-                      ? 'border-cobalt/35 bg-cobalt-soft'
-                      : 'border-hairline bg-tile-alt opacity-70'
+                      ? 'border-tint/35 bg-tint-soft'
+                      : 'border-line bg-fill opacity-70'
                   }`}
                 >
                   <Mark

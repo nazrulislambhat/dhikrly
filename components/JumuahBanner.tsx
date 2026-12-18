@@ -20,7 +20,7 @@ import {
   Smile,
   Calendar,
   Sun,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import {
   JUMUAH_SUNNAH_ITEMS,
   getJumuahState,
@@ -135,9 +135,9 @@ export default function JumuahBanner({
         <button
           type="button"
           onClick={() => setForcePreview(true)}
-          className="z-chip cursor-pointer hover:border-cobalt"
+          className="z-chip cursor-pointer hover:border-tint"
         >
-          <Calendar className="h-3.5 w-3.5 text-cobalt shrink-0" strokeWidth={2} aria-hidden="true" />
+          <Calendar className="h-3.5 w-3.5 text-tint shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>Preview Jumu’ah</span>
         </button>
       </div>
@@ -171,27 +171,27 @@ export default function JumuahBanner({
   return (
     <section
       aria-label="Jumu'ah Mode"
-      className="mb-8 rounded-[22px] border border-saffron/35 bg-cobalt-deep text-white p-5 sm:p-7 relative overflow-hidden"
+      className="mb-8 rounded-[22px] border border-tint/35 bg-tint text-on-tint p-5 sm:p-7 relative overflow-hidden"
     >
       {/* Background Islamic Pattern Accent */}
-      <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
+      <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-tint/10 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-tint/10 blur-2xl pointer-events-none" />
 
       {/* Top Banner Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-200 uppercase tracking-wider">
-            <Calendar className="h-3.5 w-3.5 text-amber-300" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-tint/30 bg-tint/15 px-3 py-1 text-[11px] font-bold text-tint ">
+            <Calendar className="h-3.5 w-3.5 text-tint" />
             <span>
               {windowInfo.isEve
                 ? 'Jumu’ah Eve (Thursday Maghrib)'
-                : 'Blessed Friday · Sayyid al-Ayyām'}
+                : 'Blessed Friday, Sayyid al-Ayyām'}
             </span>
           </div>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight font-serif text-amber-100">
-            Jumu’ah Mubarak 🕌
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight font-sans text-tint">
+            Jumu’ah Mubarak
           </h2>
-          <p className="mt-1 text-xs text-stone-300 max-w-xl leading-relaxed">
+          <p className="mt-1 text-xs text-ink-3 max-w-xl leading-relaxed">
             “The sun does not rise nor set on a day more blessed than Friday.” Fulfill the Sunan,
             recite Surah Al-Kahf, and catch the Hour of Response.
           </p>
@@ -201,7 +201,7 @@ export default function JumuahBanner({
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Link
             href="/quran"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-xs font-bold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition-all active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-tint to-tint px-4 py-2.5 text-xs font-bold text-ink shadow-md hover:from-tint hover:to-tint transition-all active:scale-[0.98]"
           >
             <BookOpen className="h-4 w-4" />
             <span>Read Surah Al-Kahf (18)</span>
@@ -210,7 +210,7 @@ export default function JumuahBanner({
             <button
               type="button"
               onClick={() => setForcePreview(false)}
-              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-medium text-stone-300 hover:text-white"
+              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-medium text-ink-3 hover:text-white"
             >
               Exit Preview
             </button>
@@ -222,33 +222,33 @@ export default function JumuahBanner({
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Jumu'ah Prayer Timing */}
         <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
-          <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
+          <div className="flex items-center gap-2 text-tint text-xs font-bold">
             <Clock className="h-3.5 w-3.5" />
             <span>Jumu’ah Khutbah & Prayer</span>
           </div>
           <div className="mt-1 text-xl font-extrabold text-white">~{formattedDhuhr}</div>
-          <p className="mt-0.5 text-[10px] text-stone-300">
+          <p className="mt-0.5 text-[10px] text-ink-3">
             Arrive early to pray Tahiyyat al-Masjid before the Khutbah starts.
           </p>
         </div>
 
         {/* Sa'at al-Istijabah */}
-        <div className="rounded-2xl border border-amber-400/25 bg-amber-400/10 p-3.5">
-          <div className="flex items-center gap-2 text-amber-200 text-xs font-bold">
-            <HandHeart className="h-3.5 w-3.5 text-amber-300" />
+        <div className="rounded-2xl border border-tint/25 bg-tint/10 p-3.5">
+          <div className="flex items-center gap-2 text-tint text-xs font-bold">
+            <HandHeart className="h-3.5 w-3.5 text-tint" />
             <span>Hour of Response (Du’ā)</span>
           </div>
-          <div className="mt-1 text-xl font-extrabold text-amber-100">
+          <div className="mt-1 text-xl font-extrabold text-tint">
             {formattedAsr} – {formattedMaghrib}
           </div>
-          <p className="mt-0.5 text-[10px] text-amber-200/90">
+          <p className="mt-0.5 text-[10px] text-tint/90">
             The last hour after ‘Asr until sunset is the time du‘ā is guaranteed accepted.
           </p>
         </div>
 
         {/* Salawat Counter Widget */}
         <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-bold text-saffron">
+          <div className="flex items-center justify-between text-xs font-bold text-tint">
             <span className="flex items-center gap-1.5">
               <HeartHandshake className="h-3.5 w-3.5" />
               <span>Salawāt upon Prophet ﷺ</span>
@@ -260,14 +260,14 @@ export default function JumuahBanner({
             <button
               type="button"
               onClick={() => incrementSalawat(1)}
-              className="flex-1 rounded-[12px] bg-saffron hover:opacity-90 text-on-saffron py-1.5 px-3 text-xs font-bold transition cursor-pointer"
+              className="flex-1 rounded-[12px] bg-tint hover:opacity-90 text-on-tint py-1.5 px-3 text-xs font-bold transition cursor-pointer"
             >
               +1 Allāhumma Salli
             </button>
             <button
               type="button"
               onClick={() => incrementSalawat(10)}
-              className="rounded-xl bg-white/10 hover:bg-white/15 text-stone-200 py-1.5 px-2.5 text-xs font-bold transition-all active:scale-95"
+              className="rounded-xl bg-white/10 hover:bg-white/15 text-ink-3 py-1.5 px-2.5 text-xs font-bold transition-all active:scale-95"
             >
               +10
             </button>
@@ -275,7 +275,7 @@ export default function JumuahBanner({
               type="button"
               onClick={resetSalawat}
               title="Reset Salawat counter"
-              className="p-1.5 text-stone-400 hover:text-white transition-colors"
+              className="p-1.5 text-ink-3 hover:text-white transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -286,13 +286,13 @@ export default function JumuahBanner({
       {/* Sunnah Checklist Progress Bar */}
       <div className="mt-6 border-t border-white/10 pt-4 min-w-0 max-w-full">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 min-w-0 max-w-full">
-          <span className="font-bold text-stone-200">
+          <span className="font-bold text-ink-3">
             Friday Sunan Checklist ({completedCount} of {totalSunnahs} fulfilled)
           </span>
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className="inline-flex items-center gap-1 font-bold text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 font-bold text-tint hover:text-tint transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{expanded ? 'Hide Details' : 'View All Sunan'}</span>
             {expanded ? <ChevronUp className="h-4 w-4 shrink-0" /> : <ChevronDown className="h-4 w-4 shrink-0" />}
@@ -301,7 +301,7 @@ export default function JumuahBanner({
 
         <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full bg-saffron rounded-full transition-all duration-500"
+            className="h-full bg-tint rounded-full transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -320,14 +320,14 @@ export default function JumuahBanner({
                 onClick={() => toggleSunnah(item.id)}
                 className={`group flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${
                   isDone
-                    ? 'border-emerald-500/40 bg-emerald-500/15'
+                    ? 'border-tint/40 bg-tint/15'
                     : 'border-white/10 bg-white/5 hover:border-white/20'
                 }`}
               >
                 <div
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl border transition-all mt-0.5 ${
                     isDone
-                      ? 'border-emerald-400 bg-emerald-400 text-stone-950 font-bold'
+                      ? 'border-tint bg-tint text-ink font-bold'
                       : 'border-white/30 bg-white/5 text-transparent group-hover:border-white/50'
                   }`}
                 >
@@ -338,19 +338,19 @@ export default function JumuahBanner({
                   <div className="flex items-center justify-between gap-2">
                     <h3
                       className={`text-xs font-bold ${
-                        isDone ? 'line-through text-stone-400' : 'text-stone-100'
+                        isDone ? 'line-through text-ink-3' : 'text-ink-3'
                       }`}
                     >
                       {item.title}
                     </h3>
                     {item.arabicTitle && (
-                      <span className="font-arabic text-[11px] text-amber-200/80">
+                      <span className="font-quran text-[11px] text-tint/80">
                         {item.arabicTitle}
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[11px] text-stone-300 leading-snug">{item.desc}</p>
-                  <p className="mt-1 text-[10px] text-stone-400 italic font-serif">
+                  <p className="mt-0.5 text-[11px] text-ink-3 leading-snug">{item.desc}</p>
+                  <p className="mt-1 text-[10px] text-ink-3 italic font-sans">
                     {item.hadith}
                   </p>
                 </div>

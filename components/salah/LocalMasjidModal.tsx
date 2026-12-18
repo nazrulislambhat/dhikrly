@@ -18,7 +18,7 @@ import {
   Trash2,
   Volume2,
   X,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import type {
   PrayerName,
   LocalPrayerTiming,
@@ -138,10 +138,10 @@ export default function LocalMasjidModal({
   const currentEditingMasjid =
     masjids.find((m) => m.id === editingId) ?? masjids[0] ?? null;
 
-  const bgModal = 'bg-tile text-ink border-hairline';
-  const cardRow = 'bg-tile-alt border-hairline';
+  const bgModal = 'bg-alt text-ink border-line';
+  const cardRow = 'bg-fill border-line';
   const inputBg =
-    'bg-tile-alt border-hairline text-ink focus:border-cobalt focus:ring-cobalt/20';
+    'bg-fill border-line text-ink focus:border-tint focus:ring-tint/20';
 
   const updateCurrentMasjid = (updates: Partial<LocalMasjidItem>) => {
     if (!currentEditingMasjid) return;
@@ -362,19 +362,19 @@ export default function LocalMasjidModal({
         {/* ── Modal Header ── */}
         <div className="flex items-start justify-between border-b px-5 py-4 sm:px-6 sm:py-5 border-inherit">
           <div className="flex items-center gap-3">
-            <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+            <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-tint-soft text-tint">
               <Landmark className="h-6 w-6" aria-hidden="true" />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="local-masjid-title" className="font-display text-lg font-bold sm:text-xl">
+                <h2 id="local-masjid-title" className="font-sans text-lg font-bold sm:text-xl">
                   Local Masjid Timings &amp; Azaan Alerts
                 </h2>
-                <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[10px] font-bold text-cobalt">
+                <span className="rounded-full bg-tint-soft px-2.5 py-0.5 text-[10px] font-bold text-tint">
                   Up to 5 Mosques
                 </span>
               </div>
-              <p className={`text-xs ${dark ? 'text-stone-400' : 'text-stone-500'}`}>
+              <p className={`text-xs ${dark ? 'text-ink-3' : 'text-ink-2'}`}>
                 Add up to 5 local mosques with custom Azaan & Iqāmah timings. All data syncs to Supabase with zero data loss.
               </p>
             </div>
@@ -384,7 +384,7 @@ export default function LocalMasjidModal({
             onClick={onClose}
             aria-label="Close modal"
             className={`rounded-full p-2 transition ${
-              dark ? 'hover:bg-white/10 text-stone-400 hover:text-stone-200' : 'hover:bg-stone-100 text-stone-500'
+              dark ? 'hover:bg-white/10 text-ink-3 hover:text-ink-3' : 'hover:bg-alt text-ink-2'
             }`}
           >
             <X className="h-5 w-5" />
@@ -404,11 +404,11 @@ export default function LocalMasjidModal({
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
                   isEditing
                     ? dark
-                      ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30'
-                      : 'bg-emerald-50 text-emerald-900 border border-emerald-300 shadow-sm'
+                      ? 'bg-tint/20 text-tint border border-tint/30'
+                      : 'bg-tint-soft text-ink border border-line shadow-sm'
                     : dark
-                      ? 'bg-white/[0.04] text-stone-400 hover:text-stone-200'
-                      : 'bg-stone-100 text-stone-600 hover:text-stone-900'
+                      ? 'bg-white/[0.04] text-ink-3 hover:text-ink-3'
+                      : 'bg-alt text-ink-2 hover:text-ink'
                 }`}
               >
                 <Landmark className="h-3.5 w-3.5 shrink-0" />
@@ -419,8 +419,8 @@ export default function LocalMasjidModal({
                   </span>
                 )}
                 {isActive && (
-                  <span className="inline-flex items-center text-amber-500" title="Active mosque for daily tracker">
-                    <Star className="h-3 w-3 fill-amber-500" />
+                  <span className="inline-flex items-center text-tint" title="Active mosque for daily tracker">
+                    <Star className="h-3 w-3 fill-tint" />
                   </span>
                 )}
               </button>
@@ -433,8 +433,8 @@ export default function LocalMasjidModal({
               onClick={handleAddMasjid}
               className={`inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
                 dark
-                  ? 'border-emerald-400/30 text-emerald-300 hover:bg-emerald-400/10'
-                  : 'border-emerald-300 text-emerald-800 hover:bg-emerald-50'
+                  ? 'border-tint/30 text-tint hover:bg-tint/10'
+                  : 'border-line text-ink hover:bg-tint-soft'
               }`}
             >
               <Plus className="h-3.5 w-3.5" />
@@ -451,11 +451,11 @@ export default function LocalMasjidModal({
               className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-3.5 ${
                 currentEditingMasjid.id === activeId
                   ? dark
-                    ? 'border-emerald-400/30 bg-emerald-400/10'
-                    : 'border-emerald-300 bg-emerald-50'
+                    ? 'border-tint/30 bg-tint/10'
+                    : 'border-line bg-tint-soft'
                   : dark
                     ? 'border-white/10 bg-white/[0.02]'
-                    : 'border-stone-200 bg-white'
+                    : 'border-line bg-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -464,10 +464,10 @@ export default function LocalMasjidModal({
                   onClick={() => setActiveId(currentEditingMasjid.id)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold transition ${
                     currentEditingMasjid.id === activeId
-                      ? 'bg-emerald-600 text-white shadow-sm'
+                      ? 'bg-tint text-on-tint shadow-sm'
                       : dark
-                        ? 'bg-white/10 text-stone-300 hover:bg-white/20'
-                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                        ? 'bg-white/10 text-ink-3 hover:bg-white/20'
+                        : 'bg-alt text-ink hover:bg-fill'
                   }`}
                 >
                   <Star
@@ -491,10 +491,10 @@ export default function LocalMasjidModal({
                     onClick={() => updateCurrentMasjid({ label: lbl })}
                     className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition ${
                       currentEditingMasjid.label === lbl
-                        ? 'bg-emerald-700 text-white dark:bg-emerald-400 dark:text-emerald-950'
+                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink'
                         : dark
-                          ? 'bg-white/5 text-stone-300 hover:bg-white/10'
-                          : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+                          ? 'bg-white/5 text-ink-3 hover:bg-white/10'
+                          : 'bg-alt text-ink-2 hover:bg-fill'
                     }`}
                   >
                     {lbl}
@@ -534,11 +534,11 @@ export default function LocalMasjidModal({
             {/* Smart Quick Actions Bar */}
             <div
               className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3 ${
-                dark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-emerald-50/50 border-emerald-100'
+                dark ? 'bg-white/[0.02] border-white/[0.06]' : 'bg-tint-soft/50 border-line'
               }`}
             >
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <Zap className="h-4 w-4 text-tint dark:text-tint" />
                 <span className="text-xs font-semibold">Quick setup:</span>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -548,8 +548,8 @@ export default function LocalMasjidModal({
                     onClick={handlePrefillCalculated}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                       dark
-                        ? 'bg-emerald-400/10 text-emerald-200 hover:bg-emerald-400/20'
-                        : 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
+                        ? 'bg-tint/10 text-tint hover:bg-tint/20'
+                        : 'bg-tint-soft text-ink hover:bg-tint-soft'
                     }`}
                   >
                     <Zap className="h-3.5 w-3.5" />
@@ -562,11 +562,11 @@ export default function LocalMasjidModal({
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                     allNotificationsEnabled
                       ? dark
-                        ? 'bg-amber-400/20 text-amber-200'
-                        : 'bg-amber-100 text-amber-900'
+                        ? 'bg-tint/20 text-tint'
+                        : 'bg-tint-soft text-ink'
                       : dark
-                        ? 'bg-white/10 text-stone-300 hover:bg-white/15'
-                        : 'bg-white text-stone-700 border border-stone-200 hover:bg-stone-50'
+                        ? 'bg-white/10 text-ink-3 hover:bg-white/15'
+                        : 'bg-white text-ink border border-line hover:bg-alt'
                   }`}
                 >
                   <Bell className="h-3.5 w-3.5" />
@@ -580,11 +580,11 @@ export default function LocalMasjidModal({
               className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
                 permission === 'granted'
                   ? dark
-                    ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                    ? 'border-tint/20 bg-tint/10 text-tint'
+                    : 'border-line bg-tint-soft text-ink'
                   : permission === 'denied'
-                    ? 'border-red-400/20 bg-red-400/10 text-red-200'
-                    : 'border-amber-400/20 bg-amber-400/10 text-amber-200'
+                    ? 'border-danger/20 bg-danger/10 text-danger'
+                    : 'border-tint/20 bg-tint/10 text-tint'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -602,7 +602,7 @@ export default function LocalMasjidModal({
                   <button
                     type="button"
                     onClick={handleRequestPermission}
-                    className="rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                    className="rounded-lg bg-tint px-3 py-1 font-semibold text-on-tint shadow-sm transition hover:bg-tint-soft"
                   >
                     Enable Notifications
                   </button>
@@ -613,7 +613,7 @@ export default function LocalMasjidModal({
                     onClick={handleTestNotification}
                     disabled={testing}
                     className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-semibold transition ${
-                      dark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-white border text-emerald-900 hover:bg-stone-50'
+                      dark ? 'bg-white/10 hover:bg-white/20 text-white' : 'bg-white border text-ink hover:bg-alt'
                     }`}
                   >
                     <Volume2 className="h-3.5 w-3.5" />
@@ -624,7 +624,7 @@ export default function LocalMasjidModal({
             </div>
 
             {testStatus && (
-              <p className={`text-xs text-center font-medium ${dark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+              <p className={`text-xs text-center font-medium ${dark ? 'text-tint' : 'text-tint'}`}>
                 {testStatus}
               </p>
             )}
@@ -645,22 +645,22 @@ export default function LocalMasjidModal({
                   <div
                     key={prayer}
                     className={`rounded-2xl border p-4 transition-all ${cardRow} ${
-                      isFocused ? 'ring-2 ring-emerald-500/50' : ''
+                      isFocused ? 'ring-2 ring-tint/50' : ''
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 mb-3 border-inherit">
                       <div className="flex items-center gap-2">
-                        <span className="font-serif text-sm font-bold">
+                        <span className="font-sans text-sm font-bold">
                           {prayer === 'dhuhr' ? 'Dhuhr / Jumu‘ah' : PRAYER_LABELS[prayer].en}
                         </span>
-                        <span className="font-arabic text-xs opacity-60" dir="rtl">
+                        <span className="font-quran text-xs opacity-60" dir="rtl">
                           {PRAYER_LABELS[prayer].ar}
                         </span>
                       </div>
                       {calcDate && (
                         <span
                           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                            dark ? 'bg-white/5 text-stone-400' : 'bg-stone-100 text-stone-600'
+                            dark ? 'bg-white/5 text-ink-3' : 'bg-alt text-ink-2'
                           }`}
                           title="Automatic astronomical calculation time"
                         >
@@ -673,7 +673,7 @@ export default function LocalMasjidModal({
                     <div className="grid gap-3 sm:grid-cols-2">
                       {/* Azaan time input */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-ink-2 dark:text-ink-3 mb-1">
                           Azaan Time
                         </label>
                         <input
@@ -683,7 +683,7 @@ export default function LocalMasjidModal({
                           className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
                         />
                         {timing.azanTime && (
-                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-tint' : 'text-tint'}`}>
                             Display: {formatTimeString(timing.azanTime)}
                           </p>
                         )}
@@ -691,7 +691,7 @@ export default function LocalMasjidModal({
 
                       {/* Iqamah time input */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-stone-600 dark:text-stone-300 mb-1">
+                        <label className="block text-[11px] font-semibold text-ink-2 dark:text-ink-3 mb-1">
                           Iqāmah / Jamā‘ah Time
                         </label>
                         <input
@@ -701,7 +701,7 @@ export default function LocalMasjidModal({
                           className={`w-full rounded-xl border px-3 py-2 text-xs outline-none transition ${inputBg}`}
                         />
                         {timing.iqamahTime && (
-                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                          <p className={`mt-0.5 text-[10px] font-medium ${dark ? 'text-tint' : 'text-tint'}`}>
                             Display: {formatTimeString(timing.iqamahTime)}
                           </p>
                         )}
@@ -713,11 +713,11 @@ export default function LocalMasjidModal({
                       className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5 border ${
                         timing.notifyAzan
                           ? dark
-                            ? 'border-amber-500/30 bg-amber-500/10'
-                            : 'border-amber-200 bg-amber-50/70'
+                            ? 'border-tint/30 bg-tint/10'
+                            : 'border-line bg-tint-soft/70'
                           : dark
                             ? 'border-white/5 bg-white/[0.01]'
-                            : 'border-stone-100 bg-white'
+                            : 'border-line bg-white'
                       }`}
                     >
                       <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -725,7 +725,7 @@ export default function LocalMasjidModal({
                           type="checkbox"
                           checked={!!timing.notifyAzan}
                           onChange={(e) => updatePrayerTiming(prayer, { notifyAzan: e.target.checked })}
-                          className="h-4 w-4 rounded text-emerald-600 focus:ring-emerald-500"
+                          className="h-4 w-4 rounded text-tint focus:ring-tint"
                         />
                         <span className="text-xs font-semibold">
                           Plan Azan notification
@@ -764,14 +764,14 @@ export default function LocalMasjidModal({
               <button
                 type="button"
                 onClick={handleDeleteCurrentMasjid}
-                className="inline-flex items-center gap-1.5 text-xs text-red-500 hover:text-red-600 transition whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs text-danger hover:text-danger transition whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete Mosque</span>
               </button>
             )}
-            <span className="text-[11px] text-stone-400 dark:text-stone-500 flex items-center gap-1 whitespace-nowrap">
-              <Cloud className="h-3 w-3 text-emerald-500 shrink-0" />
+            <span className="text-[11px] text-ink-3 dark:text-ink-2 flex items-center gap-1 whitespace-nowrap">
+              <Cloud className="h-3 w-3 text-tint shrink-0" />
               <span>Synced with Account</span>
             </span>
           </div>
@@ -781,7 +781,7 @@ export default function LocalMasjidModal({
               type="button"
               onClick={onClose}
               className={`rounded-[4px] border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
-                dark ? 'border-white/10 hover:bg-white/5 text-stone-300' : 'border-stone-200 hover:bg-stone-50 text-stone-700'
+                dark ? 'border-white/10 hover:bg-white/5 text-ink-3' : 'border-line hover:bg-alt text-ink'
               }`}
             >
               Cancel
@@ -789,7 +789,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-full bg-cobalt px-4 py-2 text-xs font-bold text-white transition hover:bg-cobalt-deep whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-tint px-4 py-2 text-xs font-bold text-on-tint transition hover:bg-tint whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Check className="h-4 w-4" />
               <span>Save &amp; Sync</span>

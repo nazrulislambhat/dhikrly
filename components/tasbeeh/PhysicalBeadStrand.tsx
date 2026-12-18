@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCcw, Undo2 } from 'lucide-react';
+import { RotateCcw, Undo2 } from '@/components/icons/glyphs';
 import { BeadMaterial, preloadBeadSounds } from '@/lib/sounds';
 
 export interface BeadMaterialConfig {
@@ -380,8 +380,8 @@ export default function PhysicalBeadStrand({
         }}
         onClick={handleLoopClick}
         className={`relative w-full h-[350px] sm:h-[370px] rounded-3xl overflow-hidden cursor-grab active:cursor-grabbing flex items-center justify-center p-2 transition-colors ${
-          dark ? 'bg-black/40 hover:bg-black/50' : 'bg-stone-500/[0.05] hover:bg-stone-500/[0.08]'
-        } border border-border/50 backdrop-blur-xs`}
+          dark ? 'bg-black/40 hover:bg-black/50' : 'bg-ink-3/[0.05] hover:bg-ink-3/[0.08]'
+        } border border-line/50 backdrop-blur-xs`}
         style={{
           boxShadow: dark
             ? 'inset 0 1px 1px rgba(255,255,255,0.08), 0 16px 36px -8px rgba(0,0,0,0.65)'
@@ -483,7 +483,7 @@ export default function PhysicalBeadStrand({
             <text
               textAnchor="middle"
               dy="3"
-              className="text-[8px] font-extrabold uppercase tracking-widest fill-muted select-none"
+              className="text-[8px] font-extrabold fill-ink-2 select-none"
             >
               {isDragging ? 'Drop' : 'Pull'}
             </text>
@@ -655,9 +655,9 @@ export default function PhysicalBeadStrand({
         {/* Pulse hint on right vertical pull track */}
         {!hasInteracted && count === 0 && (
           <div className="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 pointer-events-none animate-pulse">
-            <span className="text-[8px] font-extrabold uppercase tracking-widest text-muted">Pull</span>
-            <div className="w-1 h-6 rounded-full bg-primary/40 relative overflow-hidden">
-              <div className="w-full h-1/2 bg-primary rounded-full animate-bounce" />
+            <span className="text-[8px] font-extrabold text-ink-2">Pull</span>
+            <div className="w-1 h-6 rounded-full bg-tint/40 relative overflow-hidden">
+              <div className="w-full h-1/2 bg-tint rounded-full animate-bounce" />
             </div>
           </div>
         )}
@@ -672,7 +672,7 @@ export default function PhysicalBeadStrand({
             if (onTakeBack && count > 0) onTakeBack();
           }}
           disabled={count === 0}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-border bg-surface text-ink hover:bg-surface-hover disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-line bg-alt text-ink hover:bg-fill disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
           title="Take one bead back (Undo)"
         >
           <Undo2 className="h-3.5 w-3.5" />
@@ -686,7 +686,7 @@ export default function PhysicalBeadStrand({
             if (onReset) onReset();
           }}
           disabled={count === 0}
-          className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-border bg-surface text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-line bg-alt text-danger dark:text-danger hover:bg-danger/10 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
           title="Reset counter"
         >
           <RotateCcw className="h-3.5 w-3.5" />

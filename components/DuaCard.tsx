@@ -8,7 +8,7 @@ import {
   ChevronDown,
   ChevronUp,
   Maximize2,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
@@ -110,7 +110,7 @@ export default function DuaCard({
   return (
     <article
       className={`z-tile relative transition-colors ${
-        checked ? 'border-cobalt/45 bg-cobalt-soft/45' : ''
+        checked ? 'border-tint/45 bg-tint-soft/45' : ''
       }`}
     >
       {/* Card Header: Star, Tags, Audio, Size, Copy, Actions */}
@@ -122,27 +122,27 @@ export default function DuaCard({
             className="shrink-0"
           />
 
-          <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 text-[11px] font-medium text-cobalt">
+          <span className="rounded-full bg-tint-soft px-2.5 py-0.5 text-[11px] font-medium text-tint">
             {dua.category === 'quran' ? "Qur'ān" : dua.category === 'athkar' ? 'Adhkār' : "Du'ā’"}
           </span>
 
           {dua.session.map((s) => (
             <span
               key={s}
-              className="rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] text-ink-2"
+              className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[11px] text-ink-2"
             >
               {s}
             </span>
           ))}
 
           {targetCount > 1 && (
-            <span className="rounded-full bg-saffron-soft px-2.5 py-0.5 text-[11px] font-medium text-ink tabular-nums">
+            <span className="rounded-full bg-tint-soft px-2.5 py-0.5 text-[11px] font-medium text-ink tabular-nums">
               {checked ? `${targetCount}× done` : `${tapCount} of ${targetCount}`}
             </span>
           )}
 
           {dua.custom && (
-            <span className="rounded-full border border-hairline bg-page px-2.5 py-0.5 text-[11px] text-ink-2">
+            <span className="rounded-full border border-line bg-bg px-2.5 py-0.5 text-[11px] text-ink-2">
               Custom
             </span>
           )}
@@ -154,7 +154,7 @@ export default function DuaCard({
             onClick={cycleFontSize}
             title={`Adjust Arabic font size (${arabicFontSize})`}
             aria-label={`Adjust Arabic font size (${arabicFontSize})`}
-            className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt text-xs font-medium transition-colors cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-bg text-ink-2 hover:text-tint text-xs font-medium transition-colors cursor-pointer"
           >
             A±
           </button>
@@ -166,8 +166,8 @@ export default function DuaCard({
             aria-label={isPlaying ? 'Stop recitation' : 'Listen to recitation'}
             className={`flex h-8 items-center justify-center gap-1 rounded-full border px-2.5 transition-colors cursor-pointer ${
               isPlaying
-                ? 'border-cobalt bg-cobalt text-white'
-                : 'border-hairline bg-page text-ink-2 hover:text-cobalt'
+                ? 'border-tint bg-tint text-on-tint'
+                : 'border-line bg-bg text-ink-2 hover:text-tint'
             }`}
           >
             {isPlaying ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
@@ -180,8 +180,8 @@ export default function DuaCard({
             aria-label={copied ? 'Copied' : 'Copy text'}
             className={`grid h-8 w-8 place-items-center rounded-full border transition-colors cursor-pointer ${
               copied
-                ? 'border-mint bg-mint text-cobalt-deep'
-                : 'border-hairline bg-page text-ink-2 hover:text-cobalt'
+                ? 'border-tint bg-tint text-tint'
+                : 'border-line bg-bg text-ink-2 hover:text-tint'
             }`}
           >
             {copied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
@@ -193,7 +193,7 @@ export default function DuaCard({
               onClick={() => onOpenFocus(dua)}
               title="Open in full reader"
               aria-label="Open in full reader"
-              className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-2 hover:text-cobalt transition-colors cursor-pointer"
+              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-bg text-ink-2 hover:text-tint transition-colors cursor-pointer"
             >
               <Maximize2 className="h-3.5 w-3.5" />
             </button>
@@ -204,7 +204,7 @@ export default function DuaCard({
               type="button"
               onClick={() => onDelete(dua.id)}
               aria-label="Delete custom du'ā"
-              className="grid h-8 w-8 place-items-center rounded-full border border-hairline bg-page text-ink-3 hover:text-garnet transition-colors cursor-pointer"
+              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-bg text-ink-3 hover:text-danger transition-colors cursor-pointer"
             >
               ✕
             </button>
@@ -214,8 +214,8 @@ export default function DuaCard({
 
       {/* Titles */}
       <div className="px-4 sm:px-5">
-        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 border-b border-hairline">
-          <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-ink">
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 pb-3 border-b border-line">
+          <h3 className="font-sans text-base sm:text-lg font-semibold tracking-tight text-ink">
             {dua.title}
           </h3>
           {dua.titleAr && (
@@ -228,7 +228,7 @@ export default function DuaCard({
 
       {/* Sacred Scripture Body in Amiri */}
       <div className="p-4 sm:p-5 space-y-3">
-        <div className="rounded-[18px] bg-page border border-hairline p-4 sm:p-5">
+        <div className="rounded-[18px] bg-bg border border-line p-4 sm:p-5">
           <p
             className={`font-quran text-right font-normal select-text text-ink ${arabicSizeClasses}`}
             dir="rtl"
@@ -242,7 +242,7 @@ export default function DuaCard({
         {expanded && (
           <div className="space-y-2 pt-1">
             {dua.transliteration && (
-              <p className="text-xs sm:text-sm leading-relaxed italic text-cobalt">
+              <p className="text-xs sm:text-sm leading-relaxed italic text-tint">
                 {dua.transliteration}
               </p>
             )}
@@ -257,7 +257,7 @@ export default function DuaCard({
       </div>
 
       {/* Footer Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pb-4 pt-2 border-t border-hairline">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 pb-4 pt-2 border-t border-line">
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
@@ -274,7 +274,7 @@ export default function DuaCard({
               onClick={handleBeadTap}
               title={`Tap to count (${tapCount}/${targetCount})`}
               aria-label={`Tap to count (${tapCount} of ${targetCount})`}
-              className="z-pill bg-saffron text-on-saffron h-9 px-3.5 text-xs font-semibold tabular-nums"
+              className="z-pill bg-tint text-on-tint h-9 px-3.5 text-xs font-semibold tabular-nums"
             >
               Tap ({tapCount} / {targetCount})
             </button>
@@ -285,7 +285,7 @@ export default function DuaCard({
             onClick={() => onToggle(dua.id, soundEnabled)}
             aria-label={checked ? 'Completed. Click to undo.' : 'Mark done'}
             className={`z-pill h-9 px-3.5 text-xs ${
-              checked ? 'z-pill-ghost border-cobalt/40 text-cobalt' : 'z-pill-primary'
+              checked ? 'z-pill-ghost border-tint/40 text-tint' : 'z-pill-primary'
             }`}
           >
             <Mark state={checked ? 'prayed' : 'brand'} size={14} />

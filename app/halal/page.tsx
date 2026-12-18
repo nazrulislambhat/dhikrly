@@ -13,8 +13,8 @@ import {
 } from '@/lib/halalData';
 
 function verdictText(status: 'halal' | 'mushbooh' | 'haram'): { label: string; cls: string } {
-  if (status === 'halal') return { label: 'Usually plant / Halal', cls: 'text-mint-ink' };
-  if (status === 'haram') return { label: 'Prohibited / Insect or Harām', cls: 'text-garnet' };
+  if (status === 'halal') return { label: 'Usually plant / Halal', cls: 'text-tint' };
+  if (status === 'haram') return { label: 'Prohibited / Insect or Harām', cls: 'text-danger' };
   return { label: 'Ask the maker', cls: 'text-ink' };
 }
 
@@ -290,7 +290,7 @@ export default function HalalScannerPage() {
     : Object.values(COMMON_ADDITIVES).slice(0, 6);
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header>
@@ -307,7 +307,7 @@ export default function HalalScannerPage() {
             {/* Dark camera viewport */}
             <section
               aria-label="Barcode camera scanner"
-              className="lg:col-span-6 relative rounded-[22px] bg-cobalt-deep text-white overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
+              className="lg:col-span-6 relative rounded-[22px] bg-tint text-on-tint overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
             >
               {isScanning && (
                 <video
@@ -330,8 +330,8 @@ export default function HalalScannerPage() {
               </div>
 
               {/* Saffron viewfinder */}
-              <div className="relative z-10 mx-auto my-6 w-full max-w-[300px] h-[165px] rounded-[18px] border-2 border-saffron flex items-center justify-center">
-                <div className="w-[84%] h-[2px] bg-saffron" />
+              <div className="relative z-10 mx-auto my-6 w-full max-w-[300px] h-[165px] rounded-[18px] border-2 border-tint flex items-center justify-center">
+                <div className="w-[84%] h-[2px] bg-tint" />
               </div>
 
               {/* Bottom buttons */}
@@ -352,7 +352,7 @@ export default function HalalScannerPage() {
                     <button
                       type="button"
                       onClick={stopCameraScanner}
-                      className="rounded-full bg-garnet px-4 py-2 text-[13px] font-bold text-white cursor-pointer"
+                      className="rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer"
                     >
                       Stop camera
                     </button>
@@ -384,7 +384,7 @@ export default function HalalScannerPage() {
                 <button
                   type="button"
                   onClick={() => lookupInputRef.current?.focus()}
-                  className="rounded-full bg-saffron px-4 py-2 text-[13px] font-bold text-on-saffron cursor-pointer"
+                  className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer"
                 >
                   Type an E-number
                 </button>
@@ -394,7 +394,7 @@ export default function HalalScannerPage() {
             {/* Right: Scan Result & Caution */}
             <aside className="lg:col-span-6 space-y-4">
               {errorMsg && (
-                <div className="rounded-[16px] bg-garnet-soft border border-garnet/35 px-4 py-3 text-[13px] font-medium text-garnet">
+                <div className="rounded-[16px] bg-danger-soft border border-danger/35 px-4 py-3 text-[13px] font-medium text-danger">
                   {errorMsg}
                 </div>
               )}
@@ -403,9 +403,9 @@ export default function HalalScannerPage() {
                 <section className="z-tile p-5 space-y-4">
                   <div>
                     <span className="text-[12px] text-ink-3">
-                      Scanned product · {analyzedProduct.barcode}
+                      Scanned product, {analyzedProduct.barcode}
                     </span>
-                    <h2 className="font-display text-[22px] font-bold text-ink mt-0.5">
+                    <h2 className="font-sans text-[22px] font-bold text-ink mt-0.5">
                       {analyzedProduct.name}
                     </h2>
                     {analyzedProduct.brand && (
@@ -413,7 +413,7 @@ export default function HalalScannerPage() {
                     )}
                   </div>
 
-                  <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
+                  <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
                     <Mark state="next" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
@@ -432,7 +432,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   {analyzedProduct.flaggedAdditives.length > 0 && (
-                    <div className="divide-y divide-hairline">
+                    <div className="divide-y divide-line">
                       {analyzedProduct.flaggedAdditives.map((add) => {
                         const v = verdictText(add.status);
                         return (
@@ -448,7 +448,7 @@ export default function HalalScannerPage() {
                   )}
 
                   {analyzedProduct.ingredientsText && (
-                    <p className="text-[12px] text-ink-2 leading-relaxed pt-2 border-t border-hairline">
+                    <p className="text-[12px] text-ink-2 leading-relaxed pt-2 border-t border-line">
                       <strong className="text-ink">Ingredients:</strong> {analyzedProduct.ingredientsText}
                     </p>
                   )}
@@ -457,12 +457,12 @@ export default function HalalScannerPage() {
                 <section className="z-tile p-5 space-y-4">
                   <div>
                     <span className="text-[12px] text-ink-3">Sample guide</span>
-                    <h2 className="font-display text-[22px] font-bold text-ink mt-0.5">
+                    <h2 className="font-sans text-[22px] font-bold text-ink mt-0.5">
                       How ingredient checks read
                     </h2>
                   </div>
 
-                  <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
+                  <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
                     <Mark state="next" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">Check the source</div>
@@ -472,10 +472,10 @@ export default function HalalScannerPage() {
                     </div>
                   </div>
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-2.5">
                       <span className="text-[14px] text-ink">E322 Lecithin</span>
-                      <span className="text-[13px] font-bold text-mint-ink">Usually plant</span>
+                      <span className="text-[13px] font-bold text-tint">Usually plant</span>
                     </div>
                     <div className="z-row py-2.5">
                       <span className="text-[14px] text-ink">E471 Mono- and diglycerides</span>
@@ -483,7 +483,7 @@ export default function HalalScannerPage() {
                     </div>
                     <div className="z-row py-2.5">
                       <span className="text-[14px] text-ink">E120 Carmine</span>
-                      <span className="text-[13px] font-bold text-garnet">Insect-based</span>
+                      <span className="text-[13px] font-bold text-danger">Insect-based</span>
                     </div>
                   </div>
                 </section>
@@ -498,7 +498,7 @@ export default function HalalScannerPage() {
           {/* Barcode Input + E-number Dictionary */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <section className="lg:col-span-5 z-tile p-5 space-y-3">
-              <h2 className="font-display text-[18px] font-bold text-ink">Look up a barcode</h2>
+              <h2 className="font-sans text-[18px] font-bold text-ink">Look up a barcode</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -511,12 +511,12 @@ export default function HalalScannerPage() {
                   value={barcodeInput}
                   onChange={(e) => setBarcodeInput(e.target.value)}
                   placeholder="Enter 8–13 digit EAN or UPC barcode…"
-                  className="flex-1 rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-cobalt"
+                  className="flex-1 rounded-[12px] border border-line bg-fill px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-tint"
                 />
                 <button
                   type="submit"
                   disabled={analyzing}
-                  className="rounded-full bg-cobalt px-5 py-2.5 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer shrink-0 disabled:opacity-60"
+                  className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0 disabled:opacity-60"
                 >
                   {analyzing ? 'Checking…' : 'Check product'}
                 </button>
@@ -525,7 +525,7 @@ export default function HalalScannerPage() {
 
             <section className="lg:col-span-7 z-tile p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-[18px] font-bold text-ink">E-number directory</h2>
+                <h2 className="font-sans text-[18px] font-bold text-ink">E-number directory</h2>
                 <input
                   ref={lookupInputRef}
                   type="search"
@@ -537,11 +537,11 @@ export default function HalalScannerPage() {
                   }}
                   placeholder="Search E120, E471, gelatin…"
                   aria-label="Search E-number or additive"
-                  className="w-full sm:w-[240px] rounded-full border border-hairline bg-tile-alt px-3.5 py-1.5 text-[13px] text-ink outline-none focus:border-cobalt"
+                  className="w-full sm:w-[240px] rounded-full border border-line bg-fill px-3.5 py-1.5 text-[13px] text-ink outline-none focus:border-tint"
                 />
               </div>
 
-              <div className="divide-y divide-hairline">
+              <div className="divide-y divide-line">
                 {additiveMatches.map((add) => {
                   const v = verdictText(add.status);
                   const open = selectedAdditive?.code === add.code;

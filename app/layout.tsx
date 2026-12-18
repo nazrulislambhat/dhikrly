@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import HardenedLockEnforcer from '@/components/HardenedLockEnforcer';
 import ThemeSync from '@/components/ThemeSync';
+import AccentSync from '@/components/AccentSync';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -91,12 +92,13 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Dhikrly" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';if(s.sidebarFollowsTime===false){root.setAttribute('data-period-sidebar','off');}var a=localStorage.getItem('dhikrly_accent_v1');if(a&&a!=='blue'&&/^[a-z]+$/.test(a)){root.setAttribute('data-accent',a);}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
+            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';var a=localStorage.getItem('dhikrly_accent_v1');if(a&&a!=='blue'&&/^[a-z]+$/.test(a)){root.setAttribute('data-accent',a);}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
           }}
         />
       </head>
       <body suppressHydrationWarning>
         <ThemeSync />
+        <AccentSync />
         <OfflineSyncNotifier />
         <HardenedLockEnforcer />
         {children}

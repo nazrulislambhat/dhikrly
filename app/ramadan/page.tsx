@@ -186,7 +186,7 @@ export default function RamadanPage() {
   const tonightDuaDone = Boolean(selectedRecord.notes?.includes('[iftar-dua]'));
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="ramadan" dark={dark} onToggleDark={handleToggleDark}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-4">
           <header>
@@ -199,23 +199,23 @@ export default function RamadanPage() {
           </header>
 
           {!initialHijri.isRamadan && (
-            <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] text-ink">
+            <div className="rounded-[16px] bg-tint-soft border border-tint/40 px-4 py-3 text-[13px] text-ink">
               Preview: Ramaḍān {initialHijri.hijriYear} is outside the current Hijri month. Showing day {selectedDay} layout with your saved logs.
             </div>
           )}
 
           {/* Top 3-column bento matching Mockup 15-ramadan */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Ifṭār today card (text sits inside inset bg-page tiles over the Zellige pattern) */}
+            {/* Ifṭār today card (text sits inside inset bg-bg tiles over the Zellige pattern) */}
             <section className="lg:col-span-4 rounded-[22px] bg-alt p-4 sm:p-5 flex flex-col justify-between gap-3">
-              <div className="rounded-[16px] bg-page border border-cobalt-deep/15 p-4 text-ink space-y-1">
+              <div className="rounded-[16px] bg-bg border border-tint/15 p-4 text-ink space-y-1">
                 <div className="text-[12px] font-semibold text-ink-2">Ifṭār today</div>
-                <div className="font-display text-[36px] font-bold leading-none tabular-nums text-ink">
+                <div className="font-sans text-[36px] font-bold leading-none tabular-nums text-ink">
                   {iftarTimeText}
                 </div>
-                <div className="text-[13px] font-medium text-cobalt">{countdownLabel}</div>
+                <div className="text-[13px] font-medium text-tint">{countdownLabel}</div>
               </div>
-              <div className="rounded-[12px] bg-page border border-cobalt-deep/15 px-4 py-2.5 text-[13px] font-medium text-ink">
+              <div className="rounded-[12px] bg-bg border border-tint/15 px-4 py-2.5 text-[13px] font-medium text-ink">
                 Suḥūr ends {suhoorTimeText} tomorrow
               </div>
             </section>
@@ -224,7 +224,7 @@ export default function RamadanPage() {
             <section className="lg:col-span-4 z-tile p-5 space-y-3" aria-labelledby="fasts-heading">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h2 id="fasts-heading" className="font-display text-[19px] font-bold text-ink">
+                  <h2 id="fasts-heading" className="font-sans text-[19px] font-bold text-ink">
                     Fasts
                   </h2>
                   <p className="text-[12px] text-ink-2">
@@ -234,7 +234,7 @@ export default function RamadanPage() {
                 <button
                   type="button"
                   onClick={() => setShowDayModal(true)}
-                  className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer"
+                  className="text-[12px] font-semibold text-tint hover:underline cursor-pointer"
                 >
                   Edit day {selectedDay}
                 </button>
@@ -263,7 +263,7 @@ export default function RamadanPage() {
                           kept
                             ? 'text-white'
                             : isToday
-                              ? 'text-on-saffron'
+                              ? 'text-on-tint'
                               : 'text-ink-2'
                         }`}
                       >
@@ -277,10 +277,10 @@ export default function RamadanPage() {
 
             {/* Tonight switches */}
             <section className="lg:col-span-4 z-tile p-5 space-y-2" aria-labelledby="tonight-heading">
-              <h2 id="tonight-heading" className="font-display text-[19px] font-bold text-ink mb-2">
+              <h2 id="tonight-heading" className="font-sans text-[19px] font-bold text-ink mb-2">
                 Tonight
               </h2>
-              <div className="divide-y divide-hairline">
+              <div className="divide-y divide-line">
                 <div className="z-row py-2.5">
                   <span className="text-[14px] text-ink">Tarāwīḥ prayed</span>
                   <button
@@ -352,7 +352,7 @@ export default function RamadanPage() {
           {/* The last ten nights */}
           <section className="z-tile p-5 space-y-4" aria-labelledby="last-ten-heading">
             <div>
-              <h2 id="last-ten-heading" className="font-display text-[19px] font-bold text-ink">
+              <h2 id="last-ten-heading" className="font-sans text-[19px] font-bold text-ink">
                 The last ten nights
               </h2>
               <p className="text-[12px] text-ink-2 mt-0.5">
@@ -374,11 +374,11 @@ export default function RamadanPage() {
                     }}
                     className={`rounded-[14px] py-3 px-2 text-center cursor-pointer transition-colors ${
                       isOdd
-                        ? 'bg-saffron text-on-saffron'
-                        : 'bg-cobalt-soft text-ink hover:bg-cobalt hover:text-white'
+                        ? 'bg-tint text-on-tint'
+                        : 'bg-tint-soft text-ink hover:bg-tint hover:text-on-tint'
                     }`}
                   >
-                    <div className="font-display text-[18px] font-bold tabular-nums">{night}</div>
+                    <div className="font-sans text-[18px] font-bold tabular-nums">{night}</div>
                     <div className="text-[11px] font-medium mt-0.5">
                       {isOdd ? 'odd night' : '\u00A0'}
                     </div>
@@ -393,12 +393,12 @@ export default function RamadanPage() {
             <section className="lg:col-span-5 z-tile p-5 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="font-display text-[18px] font-bold text-ink">30-Juz’ Khatmah</h2>
+                  <h2 className="font-sans text-[18px] font-bold text-ink">30-Juz’ Khatmah</h2>
                   <p className="text-[12px] text-ink-2">
                     {khatmah.completedJuz.length} of 30 completed
                   </p>
                 </div>
-                <span className="rounded-full bg-cobalt-soft px-3 py-1 text-[12px] font-bold text-cobalt tabular-nums">
+                <span className="rounded-full bg-tint-soft px-3 py-1 text-[12px] font-bold text-tint tabular-nums">
                   {Math.round((khatmah.completedJuz.length / 30) * 100)}%
                 </span>
               </div>
@@ -417,8 +417,8 @@ export default function RamadanPage() {
                       onClick={() => handleToggleJuz(juz)}
                       className={`rounded-[12px] py-2 text-[12px] font-bold tabular-nums cursor-pointer ${
                         done
-                          ? 'bg-cobalt text-white'
-                          : 'bg-tile-alt border border-hairline text-ink-2 hover:bg-cobalt-soft'
+                          ? 'bg-tint text-on-tint'
+                          : 'bg-fill border border-line text-ink-2 hover:bg-tint-soft'
                       }`}
                     >
                       {juz}
@@ -430,7 +430,7 @@ export default function RamadanPage() {
 
             <section className="lg:col-span-7 z-tile p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-[18px] font-bold text-ink">Ramaḍān du‘āʾs</h2>
+                <h2 className="font-sans text-[18px] font-bold text-ink">Ramaḍān du‘āʾs</h2>
                 <div className="flex flex-wrap gap-1.5">
                   {(
                     [
@@ -445,7 +445,7 @@ export default function RamadanPage() {
                       type="button"
                       onClick={() => setActiveDuaTab(id)}
                       className={`z-chip cursor-pointer ${
-                        activeDuaTab === id ? 'bg-cobalt text-white border-cobalt' : ''
+                        activeDuaTab === id ? 'bg-tint text-on-tint border-tint' : ''
                       }`}
                     >
                       {label}
@@ -456,16 +456,16 @@ export default function RamadanPage() {
 
               <div className="space-y-3">
                 {filteredDuas.map((dua) => (
-                  <article key={dua.id} className="rounded-[16px] border border-hairline bg-tile-alt p-4 space-y-2">
+                  <article key={dua.id} className="rounded-[16px] border border-line bg-fill p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-display text-[15px] font-bold text-ink">{dua.title}</h3>
+                        <h3 className="font-sans text-[15px] font-bold text-ink">{dua.title}</h3>
                         <span className="text-[11px] text-ink-3">{dua.reference}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleCopyDua(dua)}
-                        className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer shrink-0"
+                        className="text-[12px] font-semibold text-tint hover:underline cursor-pointer shrink-0"
                       >
                         {copiedId === dua.id ? 'Copied' : 'Copy'}
                       </button>
@@ -489,11 +489,11 @@ export default function RamadanPage() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="ramadan-day-heading"
-                className="relative z-10 w-full max-w-md rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog space-y-4"
+                className="relative z-10 w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 id="ramadan-day-heading" className="font-display text-[19px] font-bold text-ink">
+                    <h2 id="ramadan-day-heading" className="font-sans text-[19px] font-bold text-ink">
                       Day {selectedDay} log
                     </h2>
                     <p className="text-[12px] text-ink-2">Update worship checklist for day {selectedDay}</p>
@@ -501,13 +501,13 @@ export default function RamadanPage() {
                   <button
                     type="button"
                     onClick={() => setShowDayModal(false)}
-                    className="rounded-full border border-hairline px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
+                    className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
                   >
                     Close
                   </button>
                 </div>
 
-                <div className="divide-y divide-hairline">
+                <div className="divide-y divide-line">
                   {(
                     [
                       ['fasted', 'Fast kept'],
@@ -540,7 +540,7 @@ export default function RamadanPage() {
                 <button
                   type="button"
                   onClick={() => setShowDayModal(false)}
-                  className="w-full rounded-full bg-cobalt py-2.5 text-[13px] font-bold text-white cursor-pointer"
+                  className="w-full rounded-full bg-tint py-2.5 text-[13px] font-bold text-on-tint cursor-pointer"
                 >
                   Done
                 </button>

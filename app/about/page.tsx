@@ -1,135 +1,105 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { Clock3, Heart, Mail } from 'lucide-react';
-import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { Mark } from '@/components/ui/Mark';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { SiteShell, PageHead, SITE_WRAP } from '@/components/site/SiteShell';
+import { useTheme } from '@/hooks/useTheme';
+
+const PRINCIPLES = [
+  {
+    title: 'Every text has a source',
+    body: 'Each duʿāʾ and ḥadīth names where it comes from, such as Ḥiṣn al-Muslim, al-Bukhārī or Muslim, and is checked against it before it ships.',
+  },
+  {
+    title: 'Private by default',
+    body: 'No ads and no trackers on what you read or pray. Your prayers and counts stay on your device unless you choose to sync.',
+  },
+  {
+    title: 'Calm',
+    body: 'No streak flames, leaderboards or points. A steady place to remember Allah, then put the phone down.',
+  },
+];
+
+const link =
+  'press inline-flex h-12 items-center justify-center rounded-[var(--radius-button)] px-5 text-[16px] font-semibold no-underline';
 
 export default function AboutPage() {
-  const [dark, setDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark ||
-      document.documentElement.classList.contains('dark')
-    );
-  });
-
-  const handleToggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-      save(SETTINGS_KEY, { ...existing, dark: next });
-      return next;
-    });
-  };
+  const [dark, toggleDark] = useTheme();
 
   return (
-    <SiteShell active="about" dark={dark} onToggleDark={handleToggleDark}>
-      {/* HeroPanel matching 24-about mockup */}
+    <SiteShell active="about" dark={dark} onToggleDark={toggleDark}>
       <PageHead
-        fullBleed
         title="Why we made Dhikrly"
-        subtitle="Accurate, private, and quiet — built for daily prayer, authentic adhkār, and the Holy Qur’ān without clutter."
+        subtitle="Accurate and private. Built for daily prayer, adhkār with their sources, and the Qur’an, without the clutter."
       />
-      <main className="z-content-wrap py-6 sm:py-8 space-y-6">
 
-          {/* Narrative + 3 Value Star Tiles (matching 24-about mockup) */}
-          <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-5 items-start">
-            <div className="z-tile p-6 sm:p-8 space-y-4 text-sm sm:text-base text-ink-2 leading-relaxed">
-              <p>
-                Most prayer apps are loud. They are full of ads, ask for your location and contacts continuously, and turn worship into points. We wanted something closer to the masjid: you come in, you pray, you remember, and nothing pulls at you.
-              </p>
-              <p>
-                Dhikrly is independent and offline-first. Every text, vowel mark, and reference is checked against its classical source before it ships. Core worship stays free with zero ads.
-              </p>
+      <section className={`${SITE_WRAP} grid gap-10 md:grid-cols-[1.2fr_1fr] md:gap-16`}>
+        <div className="max-w-[62ch] space-y-5 text-[18px] leading-relaxed text-ink md:text-[19px]">
+          <p>
+            Most prayer apps are loud. They are full of ads, ask for your location and contacts again
+            and again, and turn worship into points. We wanted something closer to the masjid: you
+            come in, you pray, you remember, and nothing pulls at you.
+          </p>
+          <p className="text-ink-2">
+            Dhikrly is independent and works offline first. Every text, vowel mark and reference is
+            checked against its classical source before it ships, and the parts of worship stay free,
+            with no ads.
+          </p>
+        </div>
+
+        <dl className="space-y-6">
+          {PRINCIPLES.map((p) => (
+            <div key={p.title} className="border-t border-ink pt-3">
+              <dt className="text-[18px] font-bold text-ink">{p.title}</dt>
+              <dd className="mt-1 text-[16px] leading-relaxed text-ink-2">{p.body}</dd>
             </div>
+          ))}
+        </dl>
+      </section>
 
-            <div className="space-y-3">
-              {[
-                {
-                  star: 'prayed' as const,
-                  title: 'Authentic',
-                  desc: 'Every du‘ā’ and ḥadīth carries its source from Ḥiṣn al-Muslim, al-Bukhārī, and Muslim.',
-                },
-                {
-                  star: 'qibla' as const,
-                  title: 'Private',
-                  desc: 'No ads, no trackers. Prayer times and worship records stay on your device unless you choose sync.',
-                },
-                {
-                  star: 'next' as const,
-                  title: 'Calm',
-                  desc: 'No streak flames, leaderboards, or noise — just a steady place to remember Allah.',
-                },
-              ].map((val) => (
-                <div key={val.title} className="z-tile p-5 flex items-start gap-3.5">
-                  <Mark state={val.star} size={22} className="mt-0.5 shrink-0" />
-                  <div>
-                    <h2 className="font-display text-base font-semibold text-ink">{val.title}</h2>
-                    <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">{val.desc}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+      <section className={`${SITE_WRAP} pt-16 md:pt-24`} aria-label="A ḥadīth on Āyat al-Kursī">
+        <figure className="rounded-[var(--radius-card)] bg-alt px-6 py-10 md:px-16 md:py-14">
+          <p className="font-quran text-[26px] leading-[1.9] text-ink md:text-[34px]" dir="rtl" lang="ar">
+            «مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ»
+          </p>
+          <blockquote className="mt-5 max-w-[60ch] text-[18px] leading-relaxed text-ink md:text-[20px]">
+            “Whoever recites Āyat al-Kursī after every obligatory prayer, nothing stands between him and
+            Paradise except death.”
+          </blockquote>
+          <figcaption className="mt-3 text-[15px] text-ink-2">an-Nasāʾī, as-Sunan al-Kubrā</figcaption>
+        </figure>
+      </section>
 
-          {/* Hadith Tile */}
-          <section className="z-tile p-6 sm:p-8 text-center">
-            <p className="font-quran text-2xl sm:text-3xl text-ink leading-relaxed mb-3" dir="rtl" lang="ar">
-              «مَنْ قَرَأَ آيَةَ الْكُرْسِيِّ فِي دُبُرِ كُلِّ صَلَاةٍ مَكْتُوبَةٍ لَمْ يَمْنَعْهُ مِنْ دُخُولِ الْجَنَّةِ إِلَّا أَنْ يَمُوتَ»
-            </p>
-            <blockquote className="text-sm text-ink-2 max-w-2xl mx-auto leading-relaxed">
-              “Whoever recites Āyat al-Kursī after every obligatory prayer, nothing stands between him and Paradise except death.”
-            </blockquote>
-            <cite className="block mt-2 text-xs text-ink-3 not-italic">
-              an-Nasā’ī, as-Sunan al-Kubrā
-            </cite>
-          </section>
-
-          {/* Scholarly Corrections & CTA */}
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="z-tile p-6 flex flex-col justify-between gap-4">
-              <div>
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  Commitment to accuracy
-                </h3>
-                <p className="mt-1.5 text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  If you ever notice a vowel mark, meaning, or source reference that needs correction, let us know and we verify it immediately.
-                </p>
-              </div>
-              <div>
-                <Link href="/contact" className="z-pill z-pill-ghost h-10 text-xs">
-                  <Mail className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
-                  <span>Send a correction</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="z-tile p-6 flex flex-col justify-between gap-4">
-              <div>
-                <h3 className="font-display text-lg font-semibold text-ink">
-                  Begin without an account
-                </h3>
-                <p className="mt-1.5 text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  Open Ṣalāh times, read morning adhkār, or explore the Qur’ān offline right away.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <Link href="/salah" className="z-pill z-pill-primary h-10 text-xs">
-                  <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Today’s Ṣalāh</span>
-                </Link>
-                <Link href="/adhkar" className="z-pill z-pill-ghost h-10 text-xs">
-                  <Heart className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
-                  <span>Adhkār</span>
-                </Link>
-              </div>
-            </div>
-          </section>
-        </main>
+      <section className={`${SITE_WRAP} grid gap-10 pt-16 md:grid-cols-2 md:gap-16 md:pt-24`}>
+        <div>
+          <h2 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] md:text-[36px]">
+            Found a mistake?
+          </h2>
+          <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-2">
+            If a vowel mark, meaning or reference looks wrong, tell us. We check it against the source
+            and correct it.
+          </p>
+          <Link href="/contact" className={`${link} mt-5 bg-tint-soft text-tint`}>
+            Send a correction
+          </Link>
+        </div>
+        <div>
+          <h2 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] md:text-[36px]">
+            Start without an account
+          </h2>
+          <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-ink-2">
+            Open today’s prayer times, read the morning adhkār or the Qur’an straight away. Sign in only
+            if you want sync.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link href="/today" className={`${link} bg-tint text-on-tint`}>
+              Open Dhikrly
+            </Link>
+            <Link href="/adhkar" className={`${link} bg-fill text-ink`}>
+              Adhkār
+            </Link>
+          </div>
+        </div>
+      </section>
     </SiteShell>
   );
 }

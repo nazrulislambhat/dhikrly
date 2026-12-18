@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
-import { Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Plus, RotateCcw, Trash2 } from '@/components/icons/glyphs';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { load, save } from '@/lib/storage';
@@ -240,12 +240,11 @@ export default function DailyTodoWidget() {
         <div className="flex items-center gap-3">
           <Mark state={allCompleted ? 'qibla' : 'next'} size={24} />
           <div>
-            <h2 className="font-display text-[20px] leading-[1.25] font-semibold text-ink m-0">
+            <h2 className="font-sans text-[20px] leading-[1.25] font-semibold text-ink m-0">
               Reminders &amp; goals
             </h2>
-            <div className="flex items-center gap-1.5 text-[13px] text-ink-subtle">
+            <div className="flex items-center gap-1.5 text-[13px] text-ink-2">
               <span suppressHydrationWarning>{user ? 'Synced with account' : 'Saved on device'}</span>
-              <span>·</span>
               <span suppressHydrationWarning>{today}</span>
             </div>
           </div>
@@ -256,7 +255,7 @@ export default function DailyTodoWidget() {
           onClick={resetAllToday}
           title="Reset today's checks"
           aria-label="Reset today's checks"
-          className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center rounded-[14px] border border-line text-ink-subtle hover:text-ink hover:border-line-strong bg-transparent cursor-pointer"
+          className="grid min-h-[44px] min-w-[44px] place-items-center rounded-[14px] border border-line text-ink-2 hover:text-ink hover:border-line-2 bg-transparent cursor-pointer"
         >
           <RotateCcw className="h-4 w-4" strokeWidth={2} />
         </button>
@@ -265,10 +264,10 @@ export default function DailyTodoWidget() {
       {/* Progress Bar */}
       <div className="my-4 space-y-1.5">
         <div className="flex items-center justify-between text-[13px]">
-          <span className="font-medium text-ink-subtle">
+          <span className="font-medium text-ink-2">
             Today&apos;s progress
           </span>
-          <span suppressHydrationWarning className="font-display font-semibold text-cobalt z-num">
+          <span suppressHydrationWarning className="font-sans font-semibold text-tint z-num">
             {completedCount} of {totalCount} ({progressPct}%)
           </span>
         </div>
@@ -279,7 +278,7 @@ export default function DailyTodoWidget() {
 
       {/* All Done Calm Notice */}
       {allCompleted && (
-        <div className="mb-3 flex items-center gap-2.5 rounded-[14px] bg-bg-sunken px-3.5 py-2.5 text-[14px] font-medium text-[var(--mint-ink)]">
+        <div className="mb-3 flex items-center gap-2.5 rounded-[14px] bg-fill px-3.5 py-2.5 text-[14px] font-medium text-[var(--tint)]">
           <Mark state="qibla" size={18} />
           <span>All daily goals completed today.</span>
         </div>
@@ -304,7 +303,7 @@ export default function DailyTodoWidget() {
                 <span
                   className={`truncate text-[15px] ${
                     item.completed
-                      ? 'line-through text-ink-subtle'
+                      ? 'line-through text-ink-2'
                       : 'text-ink'
                   }`}
                 >
@@ -316,7 +315,7 @@ export default function DailyTodoWidget() {
                 {item.linkHref && !item.completed && (
                   <Link
                     href={item.linkHref}
-                    className="text-[13px] text-cobalt font-medium hover:underline no-underline"
+                    className="text-[13px] text-tint font-medium hover:underline no-underline"
                   >
                     Open
                   </Link>
@@ -327,7 +326,7 @@ export default function DailyTodoWidget() {
                     type="button"
                     onClick={() => deleteCustomItem(item.id)}
                     aria-label="Delete custom task"
-                    className="p-1.5 text-ink-subtle hover:text-garnet border-0 bg-transparent cursor-pointer"
+                    className="p-1.5 text-ink-2 hover:text-danger border-0 bg-transparent cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
                   </button>
@@ -348,7 +347,7 @@ export default function DailyTodoWidget() {
               value={newCustomTitle}
               onChange={(e) => setNewCustomTitle(e.target.value)}
               placeholder="e.g. 2 Rakahs Tahajjud, Surah Al-Mulk"
-              className="flex-1 h-11 rounded-[10px] border border-line-strong bg-bg-tile px-3 text-[14px] text-ink outline-none"
+              className="flex-1 h-11 rounded-[10px] border border-line-2 bg-alt px-3 text-[14px] text-ink outline-none"
             />
             <button type="submit" className="z-btn z-btn--primary !min-h-[44px] !px-4">
               Add
@@ -368,7 +367,7 @@ export default function DailyTodoWidget() {
           <button
             type="button"
             onClick={() => setShowAddInput(true)}
-            className="flex items-center gap-1.5 w-full justify-center rounded-xl py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors"
+            className="flex items-center gap-1.5 w-full justify-center rounded-xl py-1.5 text-xs font-semibold text-ink dark:text-tint hover:bg-tint/10 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Custom Daily Goal</span>

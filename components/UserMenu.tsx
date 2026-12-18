@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { HeartHandshake } from 'lucide-react';
+import { HeartHandshake } from '@/components/icons/glyphs';
 import type { User } from '@supabase/supabase-js';
 import type { SyncStatus } from '@/hooks/useSync';
 import { hasSupabaseConfig } from '@/lib/supabase';
@@ -64,16 +64,16 @@ export default function UserMenu({
           : 'Sync failed';
 
   const syncColor = !hasSupabaseConfig
-    ? 'bg-saffron'
+    ? 'bg-tint'
     : syncStatus === 'synced'
-      ? 'bg-cobalt'
+      ? 'bg-tint'
       : syncStatus === 'error'
-        ? 'bg-garnet'
+        ? 'bg-danger'
         : syncStatus === 'offline'
           ? 'bg-ink-3'
-          : 'bg-saffron animate-pulse';
+          : 'bg-tint animate-pulse';
 
-  const panel = 'border-border bg-surface text-ink shadow-2xl';
+  const panel = 'border-line bg-alt text-ink shadow-2xl';
 
   const handleManualSyncClick = async () => {
     if (!onManualSync || isSyncInProgress) return;
@@ -89,7 +89,7 @@ export default function UserMenu({
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center cursor-pointer gap-2 rounded-full border border-border bg-surface hover:bg-surface-hover px-2 py-1 transition-all hover:scale-105 active:scale-95 shadow-xs"
+        className="flex items-center cursor-pointer gap-2 rounded-full border border-line bg-alt hover:bg-fill px-2 py-1 transition-all hover:scale-105 active:scale-95 shadow-xs"
       >
         {/* Avatar */}
         <div className="relative">
@@ -108,20 +108,20 @@ export default function UserMenu({
             />
           ) : null}
           <div
-            className={`h-6 w-6 items-center justify-center rounded-full text-[9px] font-bold bg-primary/20 text-primary border border-primary/30 ${avatarUrl ? 'hidden' : 'flex'}`}
+            className={`h-6 w-6 items-center justify-center rounded-full text-[9px] font-bold bg-tint/20 text-tint border border-tint/30 ${avatarUrl ? 'hidden' : 'flex'}`}
           >
             {initials}
           </div>
           {/* Sync indicator dot */}
           <span
-            className={`absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-surface ${syncColor}`}
+            className={`absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full border border-alt ${syncColor}`}
           />
         </div>
 
         {/* Sync label */}
         <span
           className={`text-[10px] ${
-            dark ? 'text-stone-400' : 'text-stone-500'
+            dark ? 'text-ink-3' : 'text-ink-2'
           }`}
         >
           {syncLabel}
@@ -130,7 +130,7 @@ export default function UserMenu({
         {/* Chevron */}
         <svg
           className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''} ${
-            dark ? 'text-stone-500' : 'text-stone-400'
+            dark ? 'text-ink-2' : 'text-ink-3'
           }`}
           viewBox="0 0 12 12"
           fill="none"
@@ -152,13 +152,13 @@ export default function UserMenu({
           {/* User info */}
           <div
             className={`mb-2 rounded-xl px-3 py-2.5 ${
-              dark ? 'bg-white/[0.03]' : 'bg-stone-50'
+              dark ? 'bg-white/[0.03]' : 'bg-alt'
             }`}
           >
             <div className="flex items-center justify-between gap-1.5">
               <p
                 className={`text-[11px] font-bold truncate ${
-                  dark ? 'text-stone-200' : 'text-stone-700'
+                  dark ? 'text-ink-3' : 'text-ink'
                 }`}
               >
                 {profile.displayName || user.user_metadata?.full_name || 'Signed in'}
@@ -166,7 +166,7 @@ export default function UserMenu({
             </div>
             <p
               className={`truncate text-[10px] ${
-                dark ? 'text-stone-500' : 'text-stone-400'
+                dark ? 'text-ink-2' : 'text-ink-3'
               }`}
             >
               {user.email}
@@ -175,12 +175,12 @@ export default function UserMenu({
 
           {/* Sync status & Manual Sync Button */}
           {!hasSupabaseConfig ? (
-            <div className="mb-2 rounded-[12px] bg-saffron-soft px-3 py-2 text-[10px] text-on-saffron">
+            <div className="mb-2 rounded-[12px] bg-tint-soft px-3 py-2 text-[10px] text-on-tint">
               <div className="flex items-center gap-1.5 font-medium mb-0.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-on-saffron" />
+                <span className="h-1.5 w-1.5 rounded-full bg-on-tint" />
                 Local Mode
               </div>
-              <p className="text-[9px] text-on-saffron/80">
+              <p className="text-[9px] text-on-tint/80">
                 Cloud sync disabled (Supabase not configured in .env.local).
               </p>
             </div>
@@ -189,10 +189,10 @@ export default function UserMenu({
               <div
                 className={`flex items-center justify-between rounded-[12px] px-3 py-2 ${
                   isSynced
-                    ? 'bg-cobalt-soft'
+                    ? 'bg-tint-soft'
                     : syncStatus === 'error'
-                      ? 'bg-garnet-soft'
-                      : 'bg-saffron-soft'
+                      ? 'bg-danger-soft'
+                      : 'bg-tint-soft'
                 }`}
               >
                 <div className="flex items-center gap-2">
@@ -200,10 +200,10 @@ export default function UserMenu({
                   <span
                     className={`text-[10px] font-medium ${
                       isSynced
-                        ? 'text-cobalt'
+                        ? 'text-tint'
                         : syncStatus === 'error'
-                          ? 'text-garnet'
-                          : 'text-on-saffron'
+                          ? 'text-danger'
+                          : 'text-on-tint'
                     }`}
                   >
                     {isSyncInProgress
@@ -216,7 +216,7 @@ export default function UserMenu({
                   </span>
                 </div>
                 {lastSyncedAt ? (
-                  <span className="text-[9px] text-stone-400 dark:text-stone-500">
+                  <span className="text-[9px] text-ink-3 dark:text-ink-2">
                     {formatRelativeTime(lastSyncedAt)}
                   </span>
                 ) : null}
@@ -228,11 +228,11 @@ export default function UserMenu({
                   type="button"
                   onClick={handleManualSyncClick}
                   disabled={isSyncInProgress}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed bg-cobalt-soft text-cobalt hover:bg-cobalt hover:text-on-cobalt border border-cobalt/25"
+                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed bg-tint-soft text-tint hover:bg-tint hover:text-on-tint border border-tint/25"
                 >
                   <svg
                     className={`h-3.5 w-3.5 ${
-                      isSyncInProgress ? 'animate-spin text-saffron' : 'text-current'
+                      isSyncInProgress ? 'animate-spin text-tint' : 'text-current'
                     }`}
                     viewBox="0 0 24 24"
                     fill="none"
@@ -267,8 +267,8 @@ export default function UserMenu({
                   }}
                   className={`w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-[10px] font-medium transition-colors ${
                     dark
-                      ? 'bg-red-500/15 text-red-300 hover:bg-red-500/25'
-                      : 'bg-red-50 text-red-700 hover:bg-red-100'
+                      ? 'bg-danger/15 text-danger hover:bg-danger/25'
+                      : 'bg-danger-soft text-danger hover:bg-danger-soft'
                   }`}
                 >
                   Reset Sync Queue & Reload
@@ -284,23 +284,23 @@ export default function UserMenu({
               onClick={() => setOpen(false)}
               className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-semibold transition-colors no-underline ${
                 dark
-                  ? 'text-stone-300 hover:bg-white/[0.05]'
-                  : 'text-stone-700 hover:bg-stone-100'
+                  ? 'text-ink-3 hover:bg-white/[0.05]'
+                  : 'text-ink hover:bg-alt'
               }`}
             >
               <span>Profile & Settings</span>
-              <span className="text-[10px] text-muted">→</span>
+              <span className="text-[10px] text-ink-2"></span>
             </Link>
             <Link
               href="/pro"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors no-underline"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-[11px] font-bold bg-tint/10 hover:bg-tint/20 text-ink dark:text-tint transition-colors no-underline"
             >
               <span className="flex items-center gap-1.5">
-                <HeartHandshake className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <HeartHandshake className="h-3.5 w-3.5 text-tint dark:text-tint" />
                 Support Dhikrly (Donations)
               </span>
-              <span className="text-[10px]">→</span>
+              <span className="text-[10px]"></span>
             </Link>
           </div>
 
@@ -312,8 +312,8 @@ export default function UserMenu({
             }}
             className={`w-full cursor-pointer rounded-xl px-3 py-2 text-left text-[12px] font-medium transition-colors ${
               dark
-                ? 'text-red-400/80 hover:bg-red-500/10 hover:text-red-400'
-                : 'text-red-500 hover:bg-red-50'
+                ? 'text-danger/80 hover:bg-danger/10 hover:text-danger'
+                : 'text-danger hover:bg-danger-soft'
             }`}
           >
             Sign out

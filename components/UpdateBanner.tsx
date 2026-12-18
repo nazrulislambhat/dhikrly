@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { RefreshCw, X } from 'lucide-react';
+import { RefreshCw, X } from '@/components/icons/glyphs';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
 import type { Release } from '@/hooks/useAppUpdate';
 
@@ -155,21 +155,21 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
     <>
       {/* ── Pill notification ── */}
       <div className="fixed left-1/2 top-4 z-[9990] -translate-x-1/2 w-[min(calc(100%-2rem),36rem)] animate-slide-down">
-        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-center gap-2.5 sm:gap-3 rounded-2xl border border-border/80 bg-surface/95 px-3.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 text-ink transition-all">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between sm:justify-center gap-2.5 sm:gap-3 rounded-2xl border border-line/80 bg-alt/95 px-3.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl backdrop-blur-xl ring-1 ring-black/5 dark:ring-white/10 text-ink transition-all">
           {isUpdating ? (
             /* Mini in-pill progress view */
             <div className="flex items-center gap-3 w-full sm:w-auto justify-center">
-              <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-emerald-500" />
+              <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-tint" />
               <div className="flex flex-col min-w-[170px] sm:min-w-[210px]">
                 <div className="flex items-center justify-between text-[11px] font-bold">
                   <span className="truncate">{updateStepText}</span>
-                  <span className="font-mono text-emerald-700 dark:text-emerald-300 ml-2">
+                  <span className="font-mono text-tint dark:text-tint ml-2">
                     {updateProgress}%
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-black/10 dark:bg-white/10">
                   <div
-                    className="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-400 transition-all duration-300 ease-out"
+                    className="h-full bg-gradient-to-r from-tint via-tint to-tint transition-all duration-300 ease-out"
                     style={{ width: `${updateProgress}%` }}
                   />
                 </div>
@@ -182,14 +182,14 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
               <div className="flex items-center gap-2 min-w-0">
                 {/* Pulse dot */}
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-tint opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-tint" />
                 </span>
 
-                <span className={`text-[12px] font-medium truncate ${dark ? 'text-stone-200' : 'text-stone-700'}`}>
+                <span className={`text-[12px] font-medium truncate ${dark ? 'text-ink-3' : 'text-ink'}`}>
                   Update available
                   {releases[0] && (
-                    <span className={`ml-1.5 font-mono text-[10px] ${dark ? 'text-stone-500' : 'text-stone-400'}`}>
+                    <span className={`ml-1.5 font-mono text-[10px] ${dark ? 'text-ink-2' : 'text-ink-3'}`}>
                       v{releases[0].version}
                     </span>
                   )}
@@ -203,8 +203,8 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                   onClick={() => setShowModal(true)}
                   className={`rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-medium transition-all active:scale-95 cursor-pointer ${
                     dark
-                      ? 'bg-white/10 text-stone-200 hover:bg-white/15'
-                      : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+                      ? 'bg-white/10 text-ink-3 hover:bg-white/15'
+                      : 'bg-alt text-ink hover:bg-fill'
                   }`}
                 >
                   What&apos;s new
@@ -215,8 +215,8 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                   onClick={handleStartUpdate}
                   className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
                     dark
-                      ? 'bg-emerald-400 text-emerald-950 hover:bg-emerald-300'
-                      : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'
+                      ? 'bg-tint text-ink hover:bg-tint-soft'
+                      : 'bg-tint text-on-tint hover:bg-tint-soft shadow-xs'
                   }`}
                 >
                   Update now
@@ -226,7 +226,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                   type="button"
                   onClick={dismissUpdate}
                   aria-label="Dismiss update"
-                  className="grid h-6 w-6 absolute top-2 right-2 place-items-center rounded-full text-muted hover:text-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors hover:text-red-500 cursor-pointer"
+                  className="grid h-6 w-6 absolute top-2 right-2 place-items-center rounded-full text-ink-2 hover:text-ink hover:bg-black/5 dark:hover:bg-white/10 transition-colors hover:text-danger cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -242,14 +242,14 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="updating-dialog-title"
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--cobalt-deep)]/55"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--ink)]/55"
         >
-          <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-center text-ink shadow-dialog">
-            <div className="relative mx-auto mb-4 grid h-14 w-14 place-items-center rounded-[16px] bg-cobalt-soft text-cobalt">
+          <div className="w-full max-w-sm rounded-[22px] border border-line bg-alt p-6 text-center text-ink shadow-dialog">
+            <div className="relative mx-auto mb-4 grid h-14 w-14 place-items-center rounded-[16px] bg-tint-soft text-tint">
               <RefreshCw className="h-7 w-7 animate-spin" />
             </div>
 
-            <h2 id="updating-dialog-title" className="font-display text-lg font-bold text-ink">
+            <h2 id="updating-dialog-title" className="font-sans text-lg font-bold text-ink">
               {updateProgress === 100 ? 'Restarting Dhikrly…' : 'Updating Dhikrly'}
             </h2>
             <p className="mt-1 text-xs text-ink-2">
@@ -260,7 +260,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
             <div className="mt-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span className="text-ink-2 text-[11px]">Download Progress</span>
-                <span className="font-mono tabular-nums text-cobalt">{updateProgress}%</span>
+                <span className="font-mono tabular-nums text-tint">{updateProgress}%</span>
               </div>
               <div className="z-bar">
                 <span style={{ width: `${updateProgress}%` }} />
@@ -280,14 +280,14 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
           role="dialog"
           aria-modal="true"
           aria-label="What's New in Dhikrly"
-          className="fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center bg-[var(--cobalt-deep)]/45"
+          className="fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center bg-[var(--ink)]/45"
           onClick={(e) => e.target === e.currentTarget && setShowModal(false)}
         >
-          <div className="w-full max-w-md rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden">
+          <div className="w-full max-w-md rounded-[22px] border border-line bg-alt text-ink shadow-dialog overflow-hidden">
             {/* Modal header */}
-            <div className="flex items-center justify-between border-b border-hairline px-6 py-4">
+            <div className="flex items-center justify-between border-b border-line px-6 py-4">
               <div>
-                <h2 className="font-display text-lg font-bold text-ink">
+                <h2 className="font-sans text-lg font-bold text-ink">
                   What&apos;s New in Dhikrly
                 </h2>
                 <p className="mt-0.5 text-[11px] text-ink-2">
@@ -298,7 +298,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowModal(false)}
-                className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
+                className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer"
               >
                 ✕
               </button>
@@ -312,21 +312,21 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
             </div>
 
             {/* Actions */}
-            <div className="flex gap-3 border-t border-hairline px-6 py-4">
+            <div className="flex gap-3 border-t border-line px-6 py-4">
               <button
                 type="button"
                 onClick={() => {
                   setShowModal(false);
                   dismissUpdate();
                 }}
-                className="flex-1 rounded-full border border-hairline bg-page py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
+                className="flex-1 rounded-full border border-line bg-bg py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
               >
                 Later
               </button>
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className="flex-1 rounded-full bg-cobalt py-2.5 text-sm font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer"
               >
                 Update Now
               </button>
@@ -348,7 +348,7 @@ export function ReleaseEntry({
   dark: boolean;
   isLatest: boolean;
 }) {
-  const sectionTitle = 'text-[10px] uppercase tracking-widest font-semibold mb-2 mt-3';
+  const sectionTitle = 'text-[10px] font-semibold mb-2 mt-3';
   const item = 'flex items-start gap-2 text-[13px] mb-1.5 leading-snug';
 
   const added = release.added ?? [];
@@ -363,14 +363,14 @@ export function ReleaseEntry({
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
               isLatest
-                ? 'bg-saffron-soft text-on-saffron'
-                : 'bg-page text-ink-2 border border-hairline'
+                ? 'bg-tint-soft text-on-tint'
+                : 'bg-bg text-ink-2 border border-line'
             }`}
           >
             v{release.version}
           </span>
           {isLatest && (
-            <span className="rounded-full bg-cobalt-soft px-2 py-0.5 text-[10px] font-semibold text-cobalt">
+            <span className="rounded-full bg-tint-soft px-2 py-0.5 text-[10px] font-semibold text-tint">
               Latest
             </span>
           )}
@@ -378,16 +378,16 @@ export function ReleaseEntry({
         <span className="text-[11px] text-ink-3">{release.date}</span>
       </div>
 
-      <p className="mb-3 font-display text-[15px] font-bold text-ink">
+      <p className="mb-3 font-sans text-[15px] font-bold text-ink">
         {release.title}
       </p>
 
       {added.length > 0 && (
         <>
-          <p className={`${sectionTitle} text-cobalt`}>Added</p>
+          <p className={`${sectionTitle} text-tint`}>Added</p>
           {added.map((line, i) => (
             <p key={i} className={`${item} text-ink-2`}>
-              <span className="mt-0.5 shrink-0 text-[10px] text-cobalt">◆</span>
+              <span className="mt-0.5 shrink-0 text-[10px] text-tint">◆</span>
               {line}
             </p>
           ))}
@@ -399,7 +399,7 @@ export function ReleaseEntry({
           <p className={`${sectionTitle} text-ink`}>Improved</p>
           {improved.map((line, i) => (
             <p key={i} className={`${item} text-ink-2`}>
-              <span className="mt-0.5 shrink-0 text-[10px] text-saffron">◆</span>
+              <span className="mt-0.5 shrink-0 text-[10px] text-tint">◆</span>
               {line}
             </p>
           ))}
@@ -408,10 +408,10 @@ export function ReleaseEntry({
 
       {removed.length > 0 && (
         <>
-          <p className={`${sectionTitle} text-garnet`}>Removed</p>
+          <p className={`${sectionTitle} text-danger`}>Removed</p>
           {removed.map((line, i) => (
             <p key={i} className={`${item} text-ink-3`}>
-              <span className="mt-0.5 shrink-0 text-[10px] text-garnet">◆</span>
+              <span className="mt-0.5 shrink-0 text-[10px] text-danger">◆</span>
               {line}
             </p>
           ))}

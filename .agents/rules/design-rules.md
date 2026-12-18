@@ -28,7 +28,7 @@
 | **16** | **The word "real"** | *"real results"*, *"for real people"*. | Banned in copy. Name the thing: *"Times calculated with the Muslim World League method"*, *"120 duʿāʾ with their sources"*. |
 | **17** | **Made-up stats** | *"99% satisfaction"*, *"1M+ users"*. | No invented numbers, ever: no user counts, ratings, "trusted by", downloads or reviews until they exist and can be checked. Mockup figures (prayer counts, zakāt sums, prices) must be marked as examples and never shipped. Prayer times are always computed, never typed in. |
 | **18** | **Two-word sentences** | *"One app. Every prayer. Zero ads."* | Write full sentences. Short facts in a list are fine (*"Free, no ads"*, *"Works offline"*), but not as staccato headline copy. |
-| **19** | **Sections fading on scroll** | Scroll-triggered fade-ups and word reveals. | No scroll reveals. Page transitions in the app stay short (under 200 ms) and functional, and are off when `prefers-reduced-motion` is set. Counters (tasbīḥ) may animate the number; text never waits for an animation. |
+| **19** | **Sections fading on scroll** | Scroll-triggered fade-ups and word reveals. | No scroll-triggered motion. Motion answers what the person did (press, state change, a number rolling) or happens once when a screen opens: a title reveal, or the homepage headline rising word by word. Nothing waits for scroll. All of it stops under reduced motion (`app/swiss/motion.css`). |
 | **20** | **Dithering** | Grain, noise and dither filters. | No grain or noise. Patterns are crisp vectors: zellige tiles from `z-pattern-*`, marble veins as SVG. Photos, if used, are sharp and unfiltered. |
 
 ---

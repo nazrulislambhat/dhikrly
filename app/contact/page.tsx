@@ -2,10 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Copy, Send } from 'lucide-react';
+import { Copy, Send } from '@/components/icons/glyphs';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 type InquiryCategory = 'islamic' | 'feature' | 'bug' | 'privacy';
 
@@ -44,13 +44,7 @@ const CATEGORIES: CategoryConfig[] = [
 ];
 
 export default function ContactPage() {
-  const [dark, setDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark ||
-      document.documentElement.classList.contains('dark')
-    );
-  });
+  const [dark, toggleDark] = useTheme();
 
   const [selectedCategory, setSelectedCategory] =
     useState<InquiryCategory>('islamic');
@@ -59,15 +53,6 @@ export default function ContactPage() {
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const handleToggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-      save(SETTINGS_KEY, { ...existing, dark: next });
-      return next;
-    });
-  };
 
   const currentCategory =
     CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
@@ -87,10 +72,10 @@ export default function ContactPage() {
   )}`;
 
   const inputCls =
-    'w-full rounded-[14px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt';
+    'w-full rounded-[14px] border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint';
 
   return (
-    <SiteShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="contact" dark={dark} onToggleDark={toggleDark}>
       {/* HeroPanel matching 25-contact mockup */}
       <PageHead
         fullBleed
@@ -176,7 +161,7 @@ export default function ContactPage() {
                 {copied ? (
                   <>
                     <Mark state="qibla" size={14} />
-                    <span className="text-mint-ink">Copied</span>
+                    <span className="text-tint">Copied</span>
                   </>
                 ) : (
                   <>
@@ -190,7 +175,7 @@ export default function ContactPage() {
 
           <aside className="space-y-3">
             <div className="z-tile p-5">
-              <h2 className="font-display text-base font-semibold text-ink">
+              <h2 className="font-sans text-base font-semibold text-ink">
                 Reply time
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">
@@ -199,7 +184,7 @@ export default function ContactPage() {
             </div>
 
             <div className="z-tile p-5">
-              <h2 className="font-display text-base font-semibold text-ink">
+              <h2 className="font-sans text-base font-semibold text-ink">
                 Text corrections
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">
@@ -209,10 +194,10 @@ export default function ContactPage() {
             </div>
 
             <div className="z-tile p-5">
-              <h2 className="font-display text-base font-semibold text-ink">
+              <h2 className="font-sans text-base font-semibold text-ink">
                 Email
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-cobalt font-mono">
+              <p className="mt-1 text-xs sm:text-sm text-tint font-mono">
                 nazrul@stacknothing.com
               </p>
             </div>
@@ -221,11 +206,9 @@ export default function ContactPage() {
               <Link href="/about" className="hover:text-ink">
                 About
               </Link>
-              <span>·</span>
               <Link href="/privacy-policy" className="hover:text-ink">
                 Privacy
               </Link>
-              <span>·</span>
               <Link href="/terms" className="hover:text-ink">
                 Terms
               </Link>
