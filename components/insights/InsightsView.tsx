@@ -594,11 +594,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   key={range}
                   type="button"
                   onClick={() => setTimeRange(range)}
-                  className={`rounded-full px-4 py-1.5 text-[12px] font-bold cursor-pointer ${
-                    timeRange === range
-                      ? 'bg-tint text-on-tint'
-                      : 'text-ink-2 hover:text-ink'
-                  }`}
+                  className={`s-opt rounded-full px-4 py-1.5 text-[12px] font-bold ${timeRange === range ? 'is-on' : ''}`}
                 >
                   {range === '7' ? '7 days' : range === '30' ? '30 days' : '90 days'}
                 </button>
@@ -611,9 +607,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <button
               type="button"
               onClick={() => setActiveTab('overview')}
-              className={`z-chip shrink-0 cursor-pointer ${
-                activeTab === 'overview' ? 'bg-tint text-on-tint border-tint' : ''
-              }`}
+              className={`z-chip shrink-0 ${activeTab === 'overview' ? 'is-on' : ''}`}
             >
               Overview
             </button>
@@ -621,9 +615,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <button
               type="button"
               onClick={() => setActiveTab('quran')}
-              className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'quran' ? 'bg-tint text-on-tint border-tint' : ''
-              }`}
+              className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'quran' ? 'is-on' : ''}`}
             >
               <span>Qur’an &amp; Khatm</span>
               <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
@@ -634,9 +626,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <button
               type="button"
               onClick={() => setActiveTab('prayers')}
-              className={`z-chip shrink-0 cursor-pointer ${
-                activeTab === 'prayers' ? 'bg-tint text-on-tint border-tint' : ''
-              }`}
+              className={`z-chip shrink-0 ${activeTab === 'prayers' ? 'is-on' : ''}`}
             >
               Ṣalāh analytics
             </button>
@@ -645,9 +635,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               type="button"
               data-testid="tab-istighfar"
               onClick={() => setActiveTab('istighfar')}
-              className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'istighfar' ? 'bg-tint text-on-tint border-tint' : ''
-              }`}
+              className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'istighfar' ? 'is-on' : ''}`}
             >
               <span>10k Istighfār</span>
               <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
@@ -658,9 +646,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
             <button
               type="button"
               onClick={() => setActiveTab('milestones')}
-              className={`z-chip shrink-0 cursor-pointer flex items-center gap-2 ${
-                activeTab === 'milestones' ? 'bg-tint text-on-tint border-tint' : ''
-              }`}
+              className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'milestones' ? 'is-on' : ''}`}
             >
               <span>Milestones</span>
               <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
@@ -1138,11 +1124,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <button
                     type="button"
                     onClick={() => setSurahFilter('all')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                      surahFilter === 'all'
-                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
-                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-                    }`}
+                    className={`s-opt rounded-xl px-3 py-1.5 text-xs font-bold ${surahFilter === 'all' ? 'is-on' : ''}`}
                   >
                     All (114)
                   </button>
@@ -1150,11 +1132,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     type="button"
                     suppressHydrationWarning
                     onClick={() => setSurahFilter('completed')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                      surahFilter === 'completed'
-                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
-                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-                    }`}
+                    className={`s-opt rounded-xl px-3 py-1.5 text-xs font-bold ${surahFilter === 'completed' ? 'is-on' : ''}`}
                   >
                     Completed ({quranStats.completedSurahsCount})
                   </button>
@@ -1162,11 +1140,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     type="button"
                     suppressHydrationWarning
                     onClick={() => setSurahFilter('remaining')}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
-                      surahFilter === 'remaining'
-                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
-                        : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-                    }`}
+                    className={`s-opt rounded-xl px-3 py-1.5 text-xs font-bold ${surahFilter === 'remaining' ? 'is-on' : ''}`}
                   >
                     Remaining ({114 - quranStats.completedSurahsCount})
                   </button>
@@ -1185,11 +1159,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       type="button"
                       onClick={() => openLogModal(surah.number)}
                       title={`Click to log reading for Surah ${surah.englishName}`}
-                      className={`group relative flex flex-col justify-between p-3 rounded-2xl border text-left transition-all hover:scale-[1.02] ${
-                        isCompleted
-                          ? 'border-tint/40 bg-tint/10 shadow-xs'
-                          : 'border-[var(--line)] bg-black/5 dark:bg-white/5 hover:border-tint/30'
-                      }`}
+                      className={`s-opt group relative flex flex-col justify-between p-3 rounded-2xl border text-left ${isCompleted ? 'is-on' : ''}`}
                     >
                       <div className="flex items-start justify-between gap-1 w-full">
                         <span
@@ -1696,11 +1666,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         key={s}
                         type="button"
                         onClick={() => setIstighfarTapStep(s)}
-                        className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
-                          istighfarTapStep === s
-                            ? 'bg-tint text-on-tint'
-                            : 'text-ink-2 hover:text-ink'
-                        }`}
+                        className={`s-opt rounded-full px-3 py-1 text-xs font-bold ${istighfarTapStep === s ? 'is-on' : ''}`}
                       >
                         +{s}
                       </button>

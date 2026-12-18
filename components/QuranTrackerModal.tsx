@@ -404,11 +404,7 @@ function QuranTrackerModalContent({
                     key={surah.number}
                     type="button"
                     onClick={() => handleToggleSurah(surah.number)}
-                    className={`flex items-center justify-between p-2.5 rounded-2xl border text-left transition-all ${
-                      isCompleted
-                        ? 'border-tint/40 bg-tint/10 text-ink dark:text-tint'
-                        : 'border-[var(--line)] bg-[var(--alt)] text-[var(--ink)] hover:border-tint/30'
-                    }`}
+                    className={`s-opt flex items-center justify-between p-2.5 rounded-2xl border text-left ${isCompleted ? 'is-on' : ''}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div

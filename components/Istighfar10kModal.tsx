@@ -401,11 +401,7 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={() => setActiveTab('counter')}
                 aria-pressed={activeTab === 'counter'}
-                className={`min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'counter'
-                    ? 'bg-tint text-on-tint font-bold'
-                    : 'text-ink-2 hover:text-ink'
-                }`}
+                className={`s-opt min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap ${activeTab === 'counter' ? 'is-on' : ''}`}
               >
                 Counter
               </button>
@@ -413,11 +409,7 @@ export default function Istighfar10kModal({
                 type="button"
                 onClick={() => setActiveTab('virtues')}
                 aria-pressed={activeTab === 'virtues'}
-                className={`min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs transition-colors cursor-pointer whitespace-nowrap ${
-                  activeTab === 'virtues'
-                    ? 'bg-tint text-on-tint font-bold'
-                    : 'text-ink-2 hover:text-ink'
-                }`}
+                className={`s-opt min-h-8 sm:min-h-9 rounded-[10px] px-2.5 sm:px-3 text-[11px] sm:text-xs whitespace-nowrap ${activeTab === 'virtues' ? 'is-on' : ''}`}
               >
                 Virtues &amp; Proofs
               </button>
@@ -662,11 +654,7 @@ export default function Istighfar10kModal({
                         type="button"
                         onClick={() => setIstighfar10kFormula(formula.id)}
                         aria-pressed={isSelected}
-                        className={`shrink-0 sm:shrink min-h-9 sm:min-h-11 rounded-[14px] border px-3 py-1.5 sm:p-2.5 text-left transition-colors cursor-pointer whitespace-nowrap sm:whitespace-normal ${
-                          isSelected
-                            ? 'border-tint bg-tint-soft text-ink'
-                            : 'border-line bg-alt text-ink hover:border-tint/50'
-                        }`}
+                        className={`s-opt shrink-0 sm:shrink min-h-9 sm:min-h-11 rounded-[14px] border px-3 py-1.5 sm:p-2.5 text-left whitespace-nowrap sm:whitespace-normal ${isSelected ? 'is-on' : ''}`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className={`text-[11px] sm:text-xs font-bold ${isSelected ? 'text-tint' : 'text-ink'}`}>
@@ -773,11 +761,7 @@ export default function Istighfar10kModal({
                       type="button"
                       data-testid={`istighfar-step-${step}`}
                       onClick={() => setStepDelta(step)}
-                      className={`min-h-9 sm:min-h-10 rounded-[12px] border text-xs sm:text-sm font-bold transition-colors cursor-pointer tabular-nums ${
-                        stepDelta === step
-                          ? 'border-tint bg-tint text-on-tint'
-                          : 'border-line bg-alt text-ink hover:border-tint/50'
-                      }`}
+                      className={`s-opt min-h-9 sm:min-h-10 rounded-[12px] border text-xs sm:text-sm font-bold tabular-nums ${stepDelta === step ? 'is-on' : ''}`}
                     >
                       +{step}
                     </button>

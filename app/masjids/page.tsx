@@ -573,9 +573,7 @@ export default function MasjidsPage() {
                       key={r}
                       type="button"
                       onClick={() => setRadiusKm(r)}
-                      className={`rounded-[9px] px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
-                        radiusKm === r ? 'bg-tint text-on-tint' : 'text-ink-2 hover:text-ink'
-                      }`}
+                      className={`s-opt rounded-[9px] px-2.5 py-1 text-xs font-medium ${radiusKm === r ? 'is-on' : ''}`}
                     >
                       {r} km
                     </button>
@@ -946,11 +944,7 @@ export default function MasjidsPage() {
                     key={p.id}
                     type="button"
                     onClick={() => setSelectedPrayer(p.id)}
-                    className={`flex w-full items-center justify-between rounded-[14px] border p-3 text-xs font-medium transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'border-tint bg-tint-soft text-ink font-semibold'
-                        : 'border-line bg-bg text-ink-2 hover:text-ink'
-                    }`}
+                    className={`s-opt flex w-full items-center justify-between rounded-[14px] border p-3 text-xs font-medium ${isSelected ? 'is-on' : ''}`}
                   >
                     <div className="flex items-center gap-2.5">
                       <Mark state={isSelected ? 'prayed' : 'later'} size={16} />
@@ -1060,11 +1054,7 @@ export default function MasjidsPage() {
                     key={c.city}
                     type="button"
                     onClick={() => handleSelectCityPreset(c)}
-                    className={`text-left rounded-[14px] border p-2.5 text-xs transition-colors cursor-pointer ${
-                      isCurrent
-                        ? 'border-tint bg-tint-soft font-semibold text-ink'
-                        : 'border-line bg-bg text-ink hover:border-tint/40'
-                    }`}
+                    className={`s-opt text-left rounded-[14px] border p-2.5 text-xs ${isCurrent ? 'is-on' : ''}`}
                   >
                     <div className="font-semibold truncate">{c.city}</div>
                     <div className="text-[11px] text-ink-3 truncate">{c.country}</div>

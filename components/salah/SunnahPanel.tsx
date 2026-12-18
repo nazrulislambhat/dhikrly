@@ -33,9 +33,7 @@ export default function SunnahPanel({ sunnah, onToggle }: SunnahPanelProps) {
               key={s.key}
               type="button"
               onClick={() => onToggle(s.key)}
-              className={`flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors cursor-pointer first:pt-1 last:pb-1 ${
-                checked ? 'bg-tint-soft/60 rounded-[10px]' : 'hover:bg-bg/60 rounded-[10px]'
-              }`}
+              className={`s-opt flex w-full items-center gap-3 px-2 py-2.5 text-left first:pt-1 last:pb-1 ${checked ? 'is-on' : ''}`}
             >
               <Mark state={checked ? 'prayed' : 'later'} size={18} />
               <span className={`flex-1 text-sm ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>

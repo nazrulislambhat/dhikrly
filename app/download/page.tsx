@@ -411,7 +411,7 @@ export default function DownloadPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setSelectedGuideOverride(plat)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
+                      className={`z-chip ${active ? 'is-on' : ''}`}
                     >
                       {labels[plat]}
                     </button>

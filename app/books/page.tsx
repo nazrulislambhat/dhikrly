@@ -147,9 +147,7 @@ export default function FiqhBooksPage() {
                       setSavedOnly(false);
                       setSelectedMadhhab(tab.key);
                     }}
-                    className={`z-chip cursor-pointer ${
-                      active ? 'bg-tint text-on-tint border-tint' : ''
-                    }`}
+                    className={`z-chip ${active ? 'is-on' : ''}`}
                   >
                     {tab.label}
                   </button>
@@ -158,9 +156,7 @@ export default function FiqhBooksPage() {
               <button
                 type="button"
                 onClick={() => setSavedOnly((v) => !v)}
-                className={`z-chip cursor-pointer ${
-                  savedOnly ? 'bg-tint text-on-tint border-tint' : ''
-                }`}
+                className={`z-chip ${savedOnly ? 'is-on' : ''}`}
               >
                 Saved ({savedBookIds.length})
               </button>
@@ -172,9 +168,7 @@ export default function FiqhBooksPage() {
                   key={lvl.key}
                   type="button"
                   onClick={() => setSelectedLevel(lvl.key)}
-                  className={`z-chip cursor-pointer ${
-                    selectedLevel === lvl.key ? 'bg-tint-soft text-tint border-tint/40' : ''
-                  }`}
+                  className={`z-chip ${selectedLevel === lvl.key ? 'is-on' : ''}`}
                 >
                   {lvl.label}
                 </button>
@@ -358,11 +352,7 @@ export default function FiqhBooksPage() {
                   <button
                     type="button"
                     onClick={() => toggleSaveBook(detailBook.id)}
-                    className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
-                      savedBookIds.includes(detailBook.id)
-                        ? 'bg-tint-soft text-tint'
-                        : 'bg-tint text-on-tint'
-                    }`}
+                    className={`s-opt rounded-full px-4 py-2 text-[13px] font-bold ${savedBookIds.includes(detailBook.id) ? 'is-on' : ''}`}
                   >
                     {savedBookIds.includes(detailBook.id) ? 'Saved to list' : 'Save to reading list'}
                   </button>

@@ -737,11 +737,7 @@ export default function SalahPage() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedMasjidTab('all')}
-                                className={`rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                                  selectedMasjidTab === 'all'
-                                    ? 'bg-tint text-on-tint'
-                                    : 'bg-bg text-ink-2 hover:text-ink'
-                                }`}
+                                className={`s-opt rounded-[12px] px-3 py-1 text-xs font-medium ${selectedMasjidTab === 'all' ? 'is-on' : ''}`}
                               >
                                 All ({masjidsList.length})
                               </button>
@@ -754,11 +750,7 @@ export default function SalahPage() {
                                     setSelectedMasjidTab(m.id);
                                     handleSwitchActiveMasjid(m.id);
                                   }}
-                                  className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                                    selectedMasjidTab === m.id
-                                      ? 'bg-tint text-on-tint'
-                                      : 'bg-bg text-ink-2 hover:text-ink'
-                                  }`}
+                                  className={`s-opt inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1 text-xs font-medium ${selectedMasjidTab === m.id ? 'is-on' : ''}`}
                                 >
                                   <span className="truncate max-w-[120px]">
                                     {m.name}

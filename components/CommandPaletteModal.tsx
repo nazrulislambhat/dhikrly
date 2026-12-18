@@ -364,11 +364,7 @@ export default function CommandPaletteModal({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left cursor-pointer border-0 transition-colors ${
-                    isSelected
-                      ? 'bg-tint-soft text-ink'
-                      : 'bg-transparent text-ink hover:bg-fill'
-                  }`}
+                  className={`s-opt flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left border-0 ${isSelected ? 'is-on' : ''}`}
                 >
                   <ToolIcon
                     name={iconForHref(item.href)}

@@ -372,11 +372,7 @@ export default function RamadanPage() {
                       setSelectedDay(night);
                       setShowDayModal(true);
                     }}
-                    className={`rounded-[14px] py-3 px-2 text-center cursor-pointer transition-colors ${
-                      isOdd
-                        ? 'bg-tint text-on-tint'
-                        : 'bg-tint-soft text-ink hover:bg-tint hover:text-on-tint'
-                    }`}
+                    className={`s-opt rounded-[14px] py-3 px-2 text-center ${isOdd ? 'is-on' : ''}`}
                   >
                     <div className="font-sans text-[18px] font-bold tabular-nums">{night}</div>
                     <div className="text-[11px] font-medium mt-0.5">
@@ -415,11 +411,7 @@ export default function RamadanPage() {
                       key={juz}
                       type="button"
                       onClick={() => handleToggleJuz(juz)}
-                      className={`rounded-[12px] py-2 text-[12px] font-bold tabular-nums cursor-pointer ${
-                        done
-                          ? 'bg-tint text-on-tint'
-                          : 'bg-fill border border-line text-ink-2 hover:bg-tint-soft'
-                      }`}
+                      className={`s-opt rounded-[12px] py-2 text-[12px] font-bold tabular-nums ${done ? 'is-on' : ''}`}
                     >
                       {juz}
                     </button>
@@ -444,9 +436,7 @@ export default function RamadanPage() {
                       key={id}
                       type="button"
                       onClick={() => setActiveDuaTab(id)}
-                      className={`z-chip cursor-pointer ${
-                        activeDuaTab === id ? 'bg-tint text-on-tint border-tint' : ''
-                      }`}
+                      className={`z-chip ${activeDuaTab === id ? 'is-on' : ''}`}
                     >
                       {label}
                     </button>

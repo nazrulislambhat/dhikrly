@@ -9,3 +9,4 @@ export { Sheet } from './Sheet';
 export { BigNumber } from './BigNumber';
 export { cx } from './cx';
 export { Mark, type MarkState } from './Mark';
+export { Check, Bullet, Tick } from './Check';

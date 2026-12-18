@@ -191,11 +191,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
                   key={key}
                   type="button"
                   onClick={() => setForm((p) => ({ ...p, category: key }))}
-                  className={`flex-1 rounded-[12px] border py-2 text-xs font-medium transition-colors cursor-pointer ${
-                    form.category === key
-                      ? 'border-tint bg-tint text-on-tint'
-                      : 'border-line bg-bg text-ink-2 hover:text-ink'
-                  }`}
+                  className={`s-opt flex-1 rounded-[12px] border py-2 text-xs font-medium ${form.category === key ? 'is-on' : ''}`}
                 >
                   {label}
                 </button>

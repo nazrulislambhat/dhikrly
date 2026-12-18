@@ -179,22 +179,14 @@ export default function ZakatPage() {
                   <button
                     type="button"
                     onClick={() => setNisabStandard('silver')}
-                    className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
-                      nisabStandard === 'silver'
-                        ? 'bg-tint text-on-tint'
-                        : 'border border-line bg-alt text-ink'
-                    }`}
+                    className={`s-opt rounded-full px-4 py-2 text-[13px] font-bold ${nisabStandard === 'silver' ? 'is-on' : ''}`}
                   >
                     Nisāb by silver
                   </button>
                   <button
                     type="button"
                     onClick={() => setNisabStandard('gold')}
-                    className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
-                      nisabStandard === 'gold'
-                        ? 'bg-tint text-on-tint'
-                        : 'border border-line bg-alt text-ink'
-                    }`}
+                    className={`s-opt rounded-full px-4 py-2 text-[13px] font-bold ${nisabStandard === 'gold' ? 'is-on' : ''}`}
                   >
                     Nisāb by gold
                   </button>
