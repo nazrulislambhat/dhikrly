@@ -1,6 +1,25 @@
 {
-  "current": "2.6.0",
+  "current": "2.7.0",
   "releases": [
+    {
+      "version": "2.7.0",
+      "date": "2026-12-18",
+      "title": "New buttons and one checkbox",
+      "added": [
+        "Buttons sit on a solid block with a short line under the word. They lift when you hover, and land on the block with a half sun rising when you press",
+        "One checkbox across the app, drawn the same way: it lands on its block, fills with your accent colour and draws a tick",
+        "Favourites on the 99 Names and Books pages use a bookmark icon"
+      ],
+      "improved": [
+        "Choices such as tabs, ranges and filters share one chosen look",
+        "On and off buttons, such as Learn 3 a day, stay pressed while they are on",
+        "Ramaḍān fast days are easier to tap",
+        "Downloading a Juz for offline use no longer leaves the download queue stuck on some browsers"
+      ],
+      "removed": [
+        "The star symbols for favourites and the mixed checkbox styles"
+      ]
+    },
     {
       "version": "2.6.0",
       "date": "2026-12-18",

@@ -336,12 +336,22 @@ export async function tryStartBackgroundFetch(
   title: string,
   audioEntries: { canonicalUrl: string }[],
   estimatedTotalBytes: number,
+  signal?: AbortSignal,
 ): Promise<BackgroundFetchRequestResult> {
-  if (!isBackgroundFetchSupported() || audioEntries.length === 0) {
+  if (!isBackgroundFetchSupported() || audioEntries.length === 0 || signal?.aborted) {
     return { started: false };
   }
   try {
-    const registration = (await navigator.serviceWorker.ready) as ServiceWorkerRegistration & {
+    // serviceWorker.ready never settles when no worker is active (first visit,
+    // dev builds), which used to leave the whole download queue stuck. Use the
+    // current registration instead, and give up quickly or on abort.
+    const active = await Promise.race([
+      navigator.serviceWorker.getRegistration().then((r) => (r?.active ? r : undefined)),
+      new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 1500)),
+      new Promise<undefined>((resolve) => signal?.addEventListener('abort', () => resolve(undefined), { once: true })),
+    ]);
+    if (!active || signal?.aborted) return { started: false };
+    const registration = active as ServiceWorkerRegistration & {
       backgroundFetch?: {
         fetch: (
           id: string,

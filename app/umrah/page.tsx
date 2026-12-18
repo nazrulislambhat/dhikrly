@@ -214,18 +214,14 @@ export default function UmrahPage() {
               <button
                 type="button"
                 onClick={() => setCounterMode('tawaf')}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'tawaf' ? 'bg-tint text-on-tint' : 'text-ink-2'
-                }`}
+                className={`s-opt rounded-full px-4 py-1.5 text-[13px] font-semibold ${counterMode === 'tawaf' ? 'is-on' : ''}`}
               >
                 Ṭawāf ({tawafCircuit}/7)
               </button>
               <button
                 type="button"
                 onClick={() => setCounterMode('sai')}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'sai' ? 'bg-tint text-on-tint' : 'text-ink-2'
-                }`}
+                className={`s-opt rounded-full px-4 py-1.5 text-[13px] font-semibold ${counterMode === 'sai' ? 'is-on' : ''}`}
               >
                 Sa‘ī ({saiLap}/7)
               </button>

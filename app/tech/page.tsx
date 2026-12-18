@@ -259,7 +259,7 @@ export default function TechStackPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(t.id)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
+                      className={`z-chip ${active ? 'is-on' : ''}`}
                     >
                       {t.label}
                     </button>

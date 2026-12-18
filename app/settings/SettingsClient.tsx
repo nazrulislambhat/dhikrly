@@ -600,7 +600,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.6.0',
+        version: '2.7.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -879,11 +879,7 @@ export default function SettingsClient({
                     }
                     onClick={() => setActiveTab(item.id)}
                     aria-current={active ? 'true' : undefined}
-                    className={`flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-medium cursor-pointer transition-colors ${
-                      active
-                        ? 'bg-tint-soft text-tint font-semibold'
-                        : 'text-ink-2 hover:bg-alt hover:text-ink'
-                    }`}
+                    className={`s-opt flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-medium ${active ? 'is-on' : ''}`}
                   >
                     <DhikrlyIcon name={NAV_ICON[item.id] ?? 'settings'} size={20} />
                     {item.label}
@@ -1015,12 +1011,8 @@ export default function SettingsClient({
                             key={m}
                             type="button"
                             onClick={() => updateProfileField('madhhab', m)}
-                            className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
-                              salahSettings.asrMethod === m ||
-                              effectiveProfile.madhhab === m
-                                ? 'bg-tint text-on-tint'
-                                : 'text-ink-2'
-                            }`}
+                            className={`s-opt rounded-[8px] px-2.5 py-1 font-medium ${salahSettings.asrMethod === m ||
+                              effectiveProfile.madhhab === m ? 'is-on' : ''}`}
                           >
                             {m === 'Hanafi' ? 'Ḥanafī' : 'Standard'}
                           </button>
@@ -1065,11 +1057,7 @@ export default function SettingsClient({
                             onClick={() =>
                               updateProfileField('hijriOffset', offset)
                             }
-                            className={`rounded-[8px] px-2 py-1 text-[12px] font-semibold cursor-pointer ${
-                              effectiveProfile.hijriOffset === offset
-                                ? 'bg-tint text-on-tint'
-                                : 'bg-fill text-ink-2'
-                            }`}
+                            className={`s-opt rounded-[8px] px-2 py-1 text-[12px] font-semibold ${effectiveProfile.hijriOffset === offset ? 'is-on' : ''}`}
                           >
                             {offset === 0
                               ? 'Auto'

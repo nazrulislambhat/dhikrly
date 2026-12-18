@@ -233,7 +233,7 @@ export default function EngineeringPipelinePage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(tab.id)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
+                      className={`z-chip ${active ? 'is-on' : ''}`}
                     >
                       {tab.label}
                     </button>

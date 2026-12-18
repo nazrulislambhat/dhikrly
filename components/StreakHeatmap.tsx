@@ -161,22 +161,14 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
           <button
             type="button"
             onClick={() => setRangeMode('16w')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
-              rangeMode === '16w'
-                ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
-                : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-            }`}
+            className={`s-opt px-2.5 py-1 rounded-lg text-[11px] ${rangeMode === '16w' ? 'is-on' : ''}`}
           >
             16 Wks
           </button>
           <button
             type="button"
             onClick={() => setRangeMode('1y')}
-            className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
-              rangeMode === '1y'
-                ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
-                : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
-            }`}
+            className={`s-opt px-2.5 py-1 rounded-lg text-[11px] ${rangeMode === '1y' ? 'is-on' : ''}`}
           >
             Full Year (365d)
           </button>

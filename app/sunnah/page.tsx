@@ -288,11 +288,7 @@ export default function SunnahPage() {
                         type="button"
                         onClick={() => setSelectedItem(item)}
                         aria-label={`Read source for ${label}`}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold shrink-0 cursor-pointer ${
-                          isFocused
-                            ? 'bg-tint text-on-tint'
-                            : 'text-ink-3 hover:text-tint'
-                        }`}
+                        className={`s-opt rounded-full px-2.5 py-1 text-[11px] font-semibold shrink-0 ${isFocused ? 'is-on' : ''}`}
                       >
                         Source
                       </button>
@@ -494,9 +490,7 @@ export default function SunnahPage() {
                         key={cat.key}
                         type="button"
                         onClick={() => setActiveCategory(cat.key)}
-                        className={`z-chip cursor-pointer ${
-                          activeCategory === cat.key ? 'bg-tint text-on-tint border-tint' : ''
-                        }`}
+                        className={`z-chip ${activeCategory === cat.key ? 'is-on' : ''}`}
                       >
                         {cat.label}
                       </button>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
+import { KeepIcon } from '@/components/icons/KeepIcon';
 import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
@@ -217,27 +218,21 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
-                className={`z-chip cursor-pointer ${
-                  filterMode === 'all' ? 'bg-tint text-on-tint border-tint' : ''
-                }`}
+                className={`z-chip ${filterMode === 'all' ? 'is-on' : ''}`}
               >
                 All 99
               </button>
               <button
                 type="button"
                 onClick={() => setFilterMode('learned')}
-                className={`z-chip cursor-pointer ${
-                  filterMode === 'learned' ? 'bg-tint text-on-tint border-tint' : ''
-                }`}
+                className={`z-chip ${filterMode === 'learned' ? 'is-on' : ''}`}
               >
                 Learned {memorizedCount}
               </button>
               <button
                 type="button"
                 onClick={() => setFilterMode('favorites')}
-                className={`z-chip cursor-pointer ${
-                  filterMode === 'favorites' ? 'bg-tint text-on-tint border-tint' : ''
-                }`}
+                className={`z-chip ${filterMode === 'favorites' ? 'is-on' : ''}`}
               >
                 Favourites{favCount > 0 ? ` ${favCount}` : ''}
               </button>
@@ -260,11 +255,7 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => setDailyThreeMode((v) => !v)}
-                className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
-                  dailyThreeMode
-                    ? 'bg-tint text-on-tint'
-                    : 'bg-tint text-on-tint hover:bg-tint'
-                }`}
+                className={`s-btn s-btn--secondary ${dailyThreeMode ? 'is-on' : ''}`}
               >
                 {dailyThreeMode ? 'Show all names' : 'Learn 3 a day'}
               </button>
@@ -305,11 +296,7 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => toggleMemorized(currentStudyName.number)}
-                className={`flex-1 rounded-full py-2.5 text-[13px] font-bold cursor-pointer ${
-                  memorized[currentStudyName.number]
-                    ? 'bg-tint-soft text-tint'
-                    : 'bg-tint text-on-tint'
-                }`}
+                className={`s-btn s-btn--secondary flex-1 ${memorized[currentStudyName.number] ? 'is-on' : ''}`}
               >
                 {memorized[currentStudyName.number] ? 'Learned' : 'Mark as learned'}
               </button>
@@ -383,17 +370,12 @@ export default function NamesPage() {
                           type="button"
                           onClick={(e) => toggleFavorite(item.number, e)}
                           aria-label={isFav ? `Remove ${item.transliteration} from favourites` : `Favourite ${item.transliteration}`}
-                          className={`text-[12px] cursor-pointer px-1 ${
-                            isFav
-                              ? isActive
-                                ? 'text-tint font-bold'
-                                : 'text-tint font-bold'
-                              : isActive
-                                ? 'text-white/50 hover:text-white'
-                                : 'text-ink-3 hover:text-tint'
+                          aria-pressed={isFav}
+                          className={`-m-2 grid h-9 w-9 place-items-center rounded-full cursor-pointer transition-transform active:scale-90 ${
+                            isFav ? 'text-tint' : isActive ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-tint'
                           }`}
                         >
-                          {isFav ? '★' : '☆'}
+                          <KeepIcon kept={isFav} size={18} />
                         </button>
                       </div>
                     </div>
@@ -493,11 +475,7 @@ export default function NamesPage() {
                     <button
                       type="button"
                       onClick={() => toggleMemorized(detailName.number)}
-                      className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
-                        memorized[detailName.number]
-                          ? 'bg-tint-soft text-tint'
-                          : 'border-[1.5px] border-tint text-tint'
-                      }`}
+                      className={`s-btn s-btn--secondary ${memorized[detailName.number] ? 'is-on' : ''}`}
                     >
                       {memorized[detailName.number] ? 'Learned' : 'Mark as learned'}
                     </button>

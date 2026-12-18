@@ -881,7 +881,11 @@ export class OfflineQuranDownloadManager {
               canonicalUrl: manifest!.audioUrls[v.number],
             })),
             estimateDownloadSizeBytes(versesToDownload.length, false),
+            signal,
           );
+          if (signal.aborted || job.status !== 'downloading') {
+            return;
+          }
           if (bfResult.started && bfResult.bgFetchId) {
             job.backgroundFetchId = bfResult.bgFetchId;
             // BackgroundFetch is running in SW — wait/monitor cleanly via Range/cache or return if delegated.

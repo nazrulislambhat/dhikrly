@@ -427,11 +427,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleAddMasjid}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-xl border border-dashed px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition ${
-                dark
-                  ? 'border-tint/30 text-tint hover:bg-tint/10'
-                  : 'border-line text-ink hover:bg-tint-soft'
-              }`}
+              className={`s-opt inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${dark ? 'is-on' : ''}`}
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Mosque ({masjids.length}/5)</span>
@@ -542,11 +538,7 @@ export default function LocalMasjidModal({
                   <button
                     type="button"
                     onClick={handlePrefillCalculated}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                      dark
-                        ? 'bg-tint/10 text-tint hover:bg-tint/20'
-                        : 'bg-tint-soft text-ink hover:bg-tint-soft'
-                    }`}
+                    className={`s-opt inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium ${dark ? 'is-on' : ''}`}
                   >
                     <Zap className="h-3.5 w-3.5" />
                     Pre-fill Azaan from calculated times
