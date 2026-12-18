@@ -365,7 +365,7 @@ export default function NotificationSettings({
               <button
                 type="button"
                 onClick={requestPermission}
-                className="rounded-full bg-tint px-3.5 py-1.5 text-xs font-bold text-on-tint hover:bg-tint cursor-pointer"
+                className="s-btn s-btn--primary px-3.5 py-1.5 text-xs"
               >
                 Allow
               </button>
@@ -474,7 +474,7 @@ export default function NotificationSettings({
               <button
                 type="button"
                 onClick={copySqlToClipboard}
-                className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-[11px] font-bold text-on-tint hover:bg-tint cursor-pointer"
+                className="s-btn s-btn--primary inline-flex items-center gap-1 px-3 py-1 text-[11px]"
               >
                 {copiedSql ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 <span>{copiedSql ? 'Copied SQL!' : 'Copy SQL'}</span>

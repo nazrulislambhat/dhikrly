@@ -598,7 +598,7 @@ export default function LocalMasjidModal({
                   <button
                     type="button"
                     onClick={handleRequestPermission}
-                    className="rounded-lg bg-tint px-3 py-1 font-semibold text-on-tint shadow-sm transition hover:bg-tint-soft"
+                    className="s-btn s-btn--primary px-3 py-1"
                   >
                     Enable Notifications
                   </button>
@@ -785,7 +785,7 @@ export default function LocalMasjidModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 rounded-full bg-tint px-4 py-2 text-xs font-bold text-on-tint transition hover:bg-tint whitespace-nowrap shrink-0 cursor-pointer"
+              className="s-btn s-btn--primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap shrink-0"
             >
               <Check className="h-4 w-4" />
               <span>Save &amp; Sync</span>

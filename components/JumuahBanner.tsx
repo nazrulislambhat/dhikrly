@@ -228,7 +228,7 @@ export default function JumuahBanner({
             <button
               type="button"
               onClick={() => incrementSalawat(1)}
-              className="flex-1 rounded-[12px] bg-tint hover:opacity-90 text-on-tint py-1.5 px-3 text-xs font-bold transition cursor-pointer"
+              className="s-btn s-btn--primary flex-1 py-1.5 px-3 text-xs"
             >
               +1 Allāhumma Salli
             </button>

@@ -540,7 +540,7 @@ export default function RamadanPage() {
                 <button
                   type="button"
                   onClick={() => setShowDayModal(false)}
-                  className="w-full rounded-full bg-tint py-2.5 text-[13px] font-bold text-on-tint cursor-pointer"
+                  className="s-btn s-btn--primary w-full py-2.5 text-[13px]"
                 >
                   Done
                 </button>

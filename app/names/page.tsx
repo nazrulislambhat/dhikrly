@@ -253,7 +253,7 @@ export default function NamesPage() {
                     playNameAudio(currentStudyName, true);
                   }
                 }}
-                className="rounded-full border-[1.5px] border-tint px-4 py-2 text-[13px] font-bold text-tint hover:bg-tint-soft cursor-pointer"
+                className="s-btn s-btn--secondary px-4 py-2 text-[13px]"
               >
                 {isContinuousTour ? 'Pause audio' : 'Listen to all'}
               </button>
@@ -477,7 +477,7 @@ export default function NamesPage() {
                   <button
                     type="button"
                     onClick={() => playNameAudio(detailName)}
-                    className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer"
+                    className="s-btn s-btn--primary px-4 py-2 text-[13px]"
                   >
                     {playingNumber === detailName.number ? 'Playing…' : 'Listen'}
                   </button>

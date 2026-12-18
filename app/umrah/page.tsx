@@ -323,7 +323,7 @@ export default function UmrahPage() {
                 <button
                   type="button"
                   onClick={counterMode === 'tawaf' ? handleIncrementTawaf : handleIncrementSai}
-                  className="flex-1 rounded-full bg-tint px-6 py-2.5 text-[14px] font-bold text-on-tint hover:bg-tint cursor-pointer"
+                  className="s-btn s-btn--primary flex-1 px-6 py-2.5 text-[14px]"
                 >
                   {allComplete
                     ? 'Start new 7 circuits'
@@ -402,7 +402,7 @@ export default function UmrahPage() {
                   <button
                     type="button"
                     onClick={() => (isTalbiyahPlaying ? stopTalbiyahAudio() : playTalbiyahAudio())}
-                    className="rounded-full bg-tint px-3.5 py-1 text-[12px] font-bold text-on-tint cursor-pointer"
+                    className="s-btn s-btn--primary px-3.5 py-1 text-[12px]"
                   >
                     {isTalbiyahPlaying ? 'Pause audio' : 'Listen'}
                   </button>

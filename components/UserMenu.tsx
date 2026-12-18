@@ -230,7 +230,7 @@ export default function UserMenu({
                   type="button"
                   onClick={handleManualSyncClick}
                   disabled={isSyncInProgress}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] px-3 py-2 text-[11px] font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed bg-tint-soft text-tint hover:bg-tint hover:text-on-tint border border-tint/25"
+                  className="s-btn s-btn--secondary flex w-full items-center justify-center gap-2 px-3 py-2 text-[11px]"
                 >
                   <svg
                     className={`h-3.5 w-3.5 ${

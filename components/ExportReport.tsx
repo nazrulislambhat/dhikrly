@@ -232,7 +232,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
             type="button"
             onClick={generateReport}
             disabled={generating}
-            className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer disabled:opacity-60"
+            className="s-btn s-btn--primary flex-1 py-2.5 text-sm"
           >
             {generating ? 'Generating…' : 'Export PDF'}
           </button>

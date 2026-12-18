@@ -289,7 +289,7 @@ export default function EngineeringPipelinePage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/tech"
-                className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint no-underline hover:bg-tint"
+                className="s-btn s-btn--primary px-4 py-2 text-[13px] no-underline"
               >
                 View live tech stack
               </Link>

@@ -34,7 +34,7 @@ export function TopBar({ title, subtitle, action, backHref, backLabel = 'Back' }
         </h1>
         {subtitle && <p className="m-0 mt-0.5 text-[13.5px] text-ink-2">{subtitle}</p>}
       </div>
-      {action && <div className="flex-none text-[15px] font-semibold text-tint">{action}</div>}
+      {action && <div className="topbar-action flex-none text-[15px] font-semibold text-ink">{action}</div>}
     </header>
   );
 }

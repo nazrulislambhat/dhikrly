@@ -387,7 +387,7 @@ export default function HalalScannerPage() {
                 <button
                   type="button"
                   onClick={() => lookupInputRef.current?.focus()}
-                  className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer"
+                  className="s-btn s-btn--primary px-4 py-2 text-[13px]"
                 >
                   Type an E-number
                 </button>
@@ -519,7 +519,7 @@ export default function HalalScannerPage() {
                 <button
                   type="submit"
                   disabled={analyzing}
-                  className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0 disabled:opacity-60"
+                  className="s-btn s-btn--primary px-5 py-2.5 text-[13px] shrink-0"
                 >
                   {analyzing ? 'Checking…' : 'Check product'}
                 </button>

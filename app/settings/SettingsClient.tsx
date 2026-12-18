@@ -921,7 +921,7 @@ export default function SettingsClient({
                     </div>
                     <Link
                       href="/quran"
-                      className="rounded-full border border-line bg-fill px-4 py-2 text-[12px] font-bold text-tint no-underline hover:bg-tint-soft"
+                      className="s-btn s-btn--secondary bg-fill px-4 py-2 text-[12px] no-underline"
                     >
                       Open reader
                     </Link>
@@ -1655,7 +1655,7 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => setShowAuth(true)}
-                        className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer"
+                        className="s-btn s-btn--primary px-4 py-2 text-[13px]"
                       >
                         Sign in to sync
                       </button>
