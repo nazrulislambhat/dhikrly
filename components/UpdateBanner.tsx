@@ -359,7 +359,7 @@ export function ReleaseEntry({
           <span
             className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
               isLatest
-                ? 'bg-tint-soft text-on-tint'
+                ? 'bg-tint-soft text-tint'
                 : 'bg-bg text-ink-2 border border-line'
             }`}
           >

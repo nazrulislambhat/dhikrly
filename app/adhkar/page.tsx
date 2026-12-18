@@ -631,7 +631,7 @@ export default function DuasTracker() {
                           className="z-chip shrink-0 cursor-pointer"
                         >
                           <span>{label}</span>
-                          <span className="tabular-nums opacity-75">
+                          <span className="tabular-nums">
                             {catDone(key)}/{count}
                           </span>
                         </button>

@@ -1,10 +1,10 @@
 'use client';
 
+import { Check as CheckBox } from '@/components/ui/Check';
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
-  Check,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -141,14 +141,12 @@ export default function JumuahBanner({
   return (
     <section
       aria-label="Jumu'ah Mode"
-      className="mb-8 rounded-[22px] border border-tint/35 bg-tint text-on-tint p-5 sm:p-7 relative overflow-hidden"
+      className="z-tile mb-8 relative overflow-hidden p-5 sm:p-7"
     >
-      {/* Background Islamic Pattern Accent */}
-
       {/* Top Banner Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-tint/30 bg-tint/15 px-3 py-1 text-[11px] font-bold text-tint ">
+          <div className="inline-flex items-center gap-2 rounded-full bg-tint-soft px-3 py-1 text-[11px] font-bold text-tint">
             <Calendar className="h-3.5 w-3.5 text-tint" />
             <span>
               {windowInfo.isEve
@@ -156,7 +154,7 @@ export default function JumuahBanner({
                 : 'Blessed Friday, Sayyid al-Ayyām'}
             </span>
           </div>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight font-sans text-tint">
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight font-sans text-ink">
             Jumu’ah Mubarak
           </h2>
           <p className="mt-1 text-xs text-ink-3 max-w-xl leading-relaxed">
@@ -169,7 +167,7 @@ export default function JumuahBanner({
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <Link
             href="/quran"
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-tint to-tint px-4 py-2.5 text-xs font-bold text-ink shadow-md hover:from-tint hover:to-tint transition-all active:scale-[0.98]"
+            className="s-btn s-btn--primary inline-flex items-center gap-2 px-4 no-underline"
           >
             <BookOpen className="h-4 w-4" />
             <span>Read Surah Al-Kahf (18)</span>
@@ -178,7 +176,7 @@ export default function JumuahBanner({
             <button
               type="button"
               onClick={() => setForcePreview(false)}
-              className="rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-xs font-medium text-ink-3 hover:text-white"
+              className="rounded-2xl border border-line bg-bg px-3 py-2 text-xs font-medium text-ink-3 hover:text-ink"
             >
               Exit Preview
             </button>
@@ -189,12 +187,12 @@ export default function JumuahBanner({
       {/* Times & Sa'at al-Istijabah Card Grid */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Jumu'ah Prayer Timing */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+        <div className="rounded-2xl border border-line bg-bg p-3.5">
           <div className="flex items-center gap-2 text-tint text-xs font-bold">
             <Clock className="h-3.5 w-3.5" />
             <span>Jumu’ah Khutbah & Prayer</span>
           </div>
-          <div className="mt-1 text-xl font-extrabold text-white">~{formattedDhuhr}</div>
+          <div className="mt-1 text-xl font-extrabold text-ink">~{formattedDhuhr}</div>
           <p className="mt-0.5 text-[10px] text-ink-3">
             Arrive early to pray Tahiyyat al-Masjid before the Khutbah starts.
           </p>
@@ -215,13 +213,13 @@ export default function JumuahBanner({
         </div>
 
         {/* Salawat Counter Widget */}
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 flex flex-col justify-between">
+        <div className="rounded-2xl border border-line bg-bg p-3.5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs font-bold text-tint">
             <span className="flex items-center gap-1.5">
               <HeartHandshake className="h-3.5 w-3.5" />
               <span>Salawāt upon Prophet ﷺ</span>
             </span>
-            <span className="text-[11px] text-white/75">{state.salawatCount} / 100</span>
+            <span className="text-[11px] text-ink-2">{state.salawatCount} / 100</span>
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-2">
@@ -235,7 +233,7 @@ export default function JumuahBanner({
             <button
               type="button"
               onClick={() => incrementSalawat(10)}
-              className="rounded-xl bg-white/10 hover:bg-white/15 text-ink-3 py-1.5 px-2.5 text-xs font-bold transition-all active:scale-95"
+              className="rounded-xl bg-bg hover:bg-fill text-ink-3 py-1.5 px-2.5 text-xs font-bold transition-all active:scale-95"
             >
               +10
             </button>
@@ -243,7 +241,7 @@ export default function JumuahBanner({
               type="button"
               onClick={resetSalawat}
               title="Reset Salawat counter"
-              className="p-1.5 text-ink-3 hover:text-white transition-colors"
+              className="p-1.5 text-ink-3 hover:text-ink transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -252,7 +250,7 @@ export default function JumuahBanner({
       </div>
 
       {/* Sunnah Checklist Progress Bar */}
-      <div className="mt-6 border-t border-white/10 pt-4 min-w-0 max-w-full">
+      <div className="mt-6 border-t border-line pt-4 min-w-0 max-w-full">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2 min-w-0 max-w-full">
           <span className="font-bold text-ink-3">
             Friday Sunan Checklist ({completedCount} of {totalSunnahs} fulfilled)
@@ -267,7 +265,7 @@ export default function JumuahBanner({
           </button>
         </div>
 
-        <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-bg overflow-hidden">
           <div
             className="h-full bg-tint rounded-full transition-all duration-500"
             style={{ width: `${progressPct}%` }}
@@ -287,19 +285,11 @@ export default function JumuahBanner({
                 onClick={() => toggleSunnah(item.id)}
                 className={`group flex items-start gap-3 rounded-2xl border p-3.5 cursor-pointer transition-all ${
                   isDone
-                    ? 'border-tint/40 bg-tint/15'
-                    : 'border-white/10 bg-white/5 hover:border-white/20'
+                    ? 'border-tint/40 bg-tint-soft'
+                    : 'border-line bg-bg hover:border-line-2'
                 }`}
               >
-                <div
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-xl border transition-all mt-0.5 ${
-                    isDone
-                      ? 'border-tint bg-tint text-ink font-bold'
-                      : 'border-white/30 bg-white/5 text-transparent group-hover:border-white/50'
-                  }`}
-                >
-                  <Check className="h-4 w-4 stroke-[3]" />
-                </div>
+                <CheckBox checked={isDone} size={22} className="mt-0.5" />
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">

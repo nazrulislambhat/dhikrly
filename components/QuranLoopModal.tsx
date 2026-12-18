@@ -265,7 +265,7 @@ export default function QuranLoopModal({
               <button
                 type="button"
                 onClick={handleStartRange}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-tint-soft px-4 py-3 text-xs font-bold text-on-tint shadow-md hover:bg-tint-soft dark:bg-tint dark:text-ink dark:hover:bg-tint-soft transition-all"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-tint-soft px-4 py-3 text-xs font-bold text-tint shadow-md hover:bg-tint-soft dark:hover:bg-tint-soft transition-all"
               >
                 <Play className="h-4 w-4" />
                 <span>Start Range Loop ({startInput} to {endInput})</span>

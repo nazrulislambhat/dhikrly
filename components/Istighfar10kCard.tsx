@@ -165,7 +165,7 @@ export default function Istighfar10kCard({
                   10,000 Goal
                 </span>
                 {currentMilestone && (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-tint/45 bg-tint-soft px-2.5 py-0.5 text-[10px] font-bold text-on-tint">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-tint/45 bg-tint-soft px-2.5 py-0.5 text-[10px] font-bold text-tint">
                     <Mark state="prayed" size={12} />
                     <span>{currentMilestone.title}</span>
                   </span>
@@ -231,12 +231,12 @@ export default function Istighfar10kCard({
                 <p className="font-extrabold text-sm text-tint">
                   2-Hour Hardened Lock Session Active
                 </p>
-                <p className="text-[11px] text-white/85 font-medium">
+                <p className="text-[11px] text-on-tint/85 font-medium">
                   Lock lifts on 10,000 completions or 2-hour timeout. Tap to open full screen.
                 </p>
               </div>
             </div>
-            <span className="font-extrabold text-white underline text-xs ml-2 shrink-0">
+            <span className="font-extrabold text-on-tint underline text-xs ml-2 shrink-0">
               Return to Sanctuary
             </span>
           </div>
@@ -386,7 +386,7 @@ export default function Istighfar10kCard({
               <span suppressHydrationWarning className="font-mono text-3xl sm:text-4xl font-bold tracking-tight tabular-nums my-0.5">
                 {state.count.toLocaleString()}
               </span>
-              <span className="text-[10px] font-bold text-white/80">
+              <span className="text-[10px] font-bold text-on-tint/80">
                 of {state.target.toLocaleString()}
               </span>
               <span className="mt-1 rounded-full border border-tint/45 bg-tint/20 px-2.5 py-0.5 text-[10px] font-bold text-on-tint ">

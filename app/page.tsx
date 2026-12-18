@@ -1,5 +1,7 @@
 'use client';
 
+import { COMMON_ADDITIVES, type HalalStatus } from '@/lib/halalData';
+import { Tick } from '@/components/ui/Check';
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -108,6 +110,9 @@ function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; c
     />
   );
 }
+
+const HALAL_EXAMPLES = [COMMON_ADDITIVES.e322, COMMON_ADDITIVES.e471, COMMON_ADDITIVES.e120];
+const VERDICT: Record<HalalStatus, string> = { halal: 'Usually plant', mushbooh: 'Ask the maker', haram: 'Insect or harām' };
 
 const primaryLink = 's-btn s-btn--primary min-h-[52px] px-6 no-underline';
 const secondaryLink = 's-btn s-btn--secondary min-h-[52px] px-6 no-underline';
@@ -297,6 +302,66 @@ export default function HomePage() {
               <Link href="/download" className={secondaryLink}>
                 Install on your phone
               </Link>
+            </div>
+            <Link href="#halal" className="s-quiet mt-3 text-[15px] no-underline">
+              New in Dhikrly Pro: the Halal scanner
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Pro: the Halal scanner. */}
+      <section id="halal" className={`${SITE_WRAP} scroll-mt-24 pt-16 md:pt-24`} aria-labelledby="halal-scanner">
+        <div className="tint-panel overflow-hidden rounded-[32px]">
+          <div className="grid grid-cols-1 gap-10 px-6 py-12 md:px-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-16 [&>*]:min-w-0">
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full bg-fill px-3 py-1 text-[13px] font-semibold text-ink">
+                Dhikrly Pro
+              </p>
+              <h2 id="halal-scanner" className="mt-4 max-w-[16ch] text-[36px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink md:text-[64px]">
+                Know what’s in it before you eat it.
+              </h2>
+              <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">
+                Point your camera at a barcode, upload a photo, or type an E-number. The Halal scanner reads the ingredients and
+                tells you, in plain words, which additives are plant based, which come from insects or animals, and which to ask
+                the maker about.
+              </p>
+              <ul className="mt-6 grid max-w-[520px] gap-2.5 text-[16px] text-ink">
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-ink" />Barcode, photo or E-number</li>
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-ink" />The source and the reason for every flag</li>
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-ink" />Works in the shop, on your phone</li>
+              </ul>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/halal" className="s-btn s-btn--primary min-h-[52px] px-6 no-underline">
+                  Try the scanner
+                </Link>
+                <Link href="/pro" className="s-quiet text-[16px] text-ink no-underline">
+                  What Pro includes
+                </Link>
+              </div>
+            </div>
+
+            {/* A scan result, drawn from the scanner's own additive list. */}
+            <div aria-hidden="true" className="mx-auto w-full max-w-[400px] rounded-[28px] bg-alt p-4">
+              <div className="relative grid h-[150px] place-items-center rounded-[20px] border-2 border-line-2">
+                <div className="flex h-[62px] items-end gap-[3px]">
+                  {[3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2].map((w, i) => (
+                    <span key={i} className="h-full bg-ink" style={{ width: w * 2 }} />
+                  ))}
+                </div>
+                <span className="absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-ink opacity-80" />
+              </div>
+              <ul className="mt-3 grid grid-cols-1 gap-2">
+                {HALAL_EXAMPLES.map((a) => (
+                  <li key={a.code} className="flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-bg px-4 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-bold text-ink">{a.code}</span>
+                      <span className="block truncate text-[13px] text-ink-2">{a.name}</span>
+                    </span>
+                    <span className="shrink-0 text-[13px] font-semibold text-ink">{VERDICT[a.status]}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

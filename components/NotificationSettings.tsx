@@ -377,7 +377,7 @@ export default function NotificationSettings({
         <div className="mb-3 rounded-[16px] border border-line bg-bg p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-tint-soft text-on-tint">
+              <span className="grid h-8 w-8 place-items-center rounded-[10px] bg-tint-soft text-tint">
                 <Sun className="h-4 w-4" />
               </span>
               <div>
@@ -512,7 +512,7 @@ export default function NotificationSettings({
             className={`flex-[2] rounded-full py-2.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               status === 'saved'
                 ? 'bg-tint-soft text-tint border border-tint/35'
-                : 'bg-tint text-on-tint hover:bg-tint'
+                : 'bg-tint text-tint hover:bg-tint'
             }`}
           >
             {status === 'saving' || isLoading
