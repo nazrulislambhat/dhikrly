@@ -38,253 +38,215 @@ function getCardinalDirection(angle: number): string {
   return directions[index];
 }
 
+const UA = 'Dhikrly/2.7 (https://dhikrly.vercel.app; masjid finder)';
+
+/** Overpass mirrors, tried in order. */
+const OVERPASS = [
+  'https://overpass-api.de/api/interpreter',
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+];
+
+/** Search rings in km. We widen until we have enough masjids. */
+const RINGS = [2, 5, 10, 25, 50];
+
+async function overpassAround(lat: number, lng: number, radiusKm: number): Promise<OsmElement[] | null> {
+  const r = Math.round(radiusKm * 1000);
+  const query = `[out:json][timeout:20];
+(
+  nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${r},${lat},${lng});
+  nwr["building"="mosque"](around:${r},${lat},${lng});
+);
+out center tags;`;
+  for (const endpoint of OVERPASS) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA },
+        body: new URLSearchParams({ data: query }).toString(),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as { elements?: OsmElement[] };
+      if (Array.isArray(data.elements)) return data.elements;
+    } catch {
+      // try the next mirror
+    }
+  }
+  return null;
+}
+
+/** Fallback when every Overpass mirror is down: Nominatim text search in a box. */
+async function nominatimAround(lat: number, lng: number, radiusKm: number): Promise<OsmElement[]> {
+  const latDelta = radiusKm / 111;
+  const lonDelta = radiusKm / (111 * Math.max(0.1, Math.abs(Math.cos((lat * Math.PI) / 180))));
+  const viewbox = `${(lng - lonDelta).toFixed(4)},${(lat + latDelta).toFixed(4)},${(lng + lonDelta).toFixed(4)},${(lat - latDelta).toFixed(4)}`;
+  const terms = ['mosque', 'masjid', 'مسجد', 'islamic center'];
+  const lists = await Promise.all(
+    terms.map(async (term) => {
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(term)}&viewbox=${viewbox}&bounded=1&limit=50&addressdetails=1&extratags=1`;
+        const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(8000) });
+        if (!res.ok) return [] as NominatimItem[];
+        const data = await res.json();
+        return Array.isArray(data) ? (data as NominatimItem[]) : [];
+      } catch {
+        return [] as NominatimItem[];
+      }
+    }),
+  );
+  const out: OsmElement[] = [];
+  for (const item of lists.flat()) {
+    if (!item.lat || !item.lon || !isMuslimPrayerSpace(item)) continue;
+    out.push({
+      type: item.osm_type || 'node',
+      id: item.osm_id ? `${item.osm_type ?? 'node'}/${item.osm_id}` : `nom_${item.place_id}`,
+      lat: typeof item.lat === 'string' ? parseFloat(item.lat) : item.lat,
+      lon: typeof item.lon === 'string' ? parseFloat(item.lon) : item.lon,
+      class: item.class,
+      tags: {
+        name: item.name || item.display_name?.split(',')[0],
+        'name:en': item.namedetails?.['name:en'],
+        'name:ar': item.namedetails?.['name:ar'],
+        'addr:street': item.address?.road || item.address?.neighbourhood,
+        'addr:city': item.address?.city || item.address?.town || item.address?.village,
+        'addr:suburb': item.address?.suburb || item.address?.quarter,
+        wheelchair: item.extratags?.wheelchair,
+        female: item.extratags?.female,
+        parking: item.extratags?.parking,
+        wudu: item.extratags?.wudu,
+        religion: item.extratags?.religion,
+      },
+    });
+  }
+  return out;
+}
+
+function toMasjid(el: OsmElement, userLat: number, userLng: number): MasjidItem | null {
+  const lat = el.lat ?? el.center?.lat;
+  const lng = el.lon ?? el.center?.lon;
+  if (lat == null || lng == null) return null;
+  if (!isMuslimPrayerSpace(el)) return null;
+  const dist = haversineDistance(userLat, userLng, lat, lng);
+  const brng = calculateBearing(userLat, userLng, lat, lng);
+  const cardinal = getCardinalDirection(brng);
+  const t = el.tags ?? {};
+
+  // Facilities only when the map says so. Nothing is assumed.
+  const facilities: string[] = [];
+  if (t.female === 'yes' || t['female:prayer_room'] === 'yes' || t.women === 'yes') facilities.push("Women's Section");
+  if (t.wheelchair === 'yes' || t.wheelchair === 'designated' || t.wheelchair === 'limited') facilities.push('Wheelchair Accessible');
+  if (t.parking === 'yes') facilities.push('Parking Area');
+  if (t.wudu === 'yes' || t['wudu:foot_bath'] === 'yes') facilities.push('Wuḍū Area');
+  if (t.jummah === 'yes' || t['service_times:jumuah']) facilities.push('Jumu‘ah Prayers');
+
+  const street = t['addr:street'];
+  const suburb = t['addr:suburb'];
+  const city = t['addr:city'];
+  const address = [street, suburb, city].filter((x, i, a) => x && a.indexOf(x) === i).join(', ') || `${dist.toFixed(1)} km ${cardinal}`;
+
+  let name = (t['name:en'] || t.name || t['name:ur'] || '').trim();
+  if (!name || /^(mosque|masjid|place[ _]of[ _]worship)$/i.test(name)) {
+    const where = [street, suburb].filter(Boolean).join(', ') || city;
+    name = where ? `Masjid, ${where}` : `Masjid ${dist.toFixed(1)} km ${cardinal}`;
+  }
+
+  return {
+    id: String(el.id),
+    name,
+    nameAr: t['name:ar'],
+    address,
+    lat,
+    lng,
+    distance: Math.round(dist * 100) / 100,
+    bearing: Math.round(brng),
+    cardinal,
+    facilities,
+    googleMapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${lat},${lng}&travelmode=walking`,
+    appleMapsUrl: `maps://maps.apple.com/?saddr=${userLat},${userLng}&daddr=${lat},${lng}&q=${encodeURIComponent(name)}&dirflg=w`,
+  };
+}
+
+/** One entry per building: same OSM object, or the same name within ~40 m. */
+function dedupe(list: MasjidItem[]): MasjidItem[] {
+  const out: MasjidItem[] = [];
+  const ids = new Set<string>();
+  for (const m of list) {
+    if (ids.has(m.id)) continue;
+    const twin = out.find(
+      (o) => haversineDistance(o.lat, o.lng, m.lat, m.lng) < 0.04 && (o.name === m.name || haversineDistance(o.lat, o.lng, m.lat, m.lng) < 0.012),
+    );
+    if (twin) continue;
+    ids.add(m.id);
+    out.push(m);
+  }
+  return out;
+}
+
+/**
+ * Masjids nearest to a point, nearest first.
+ *
+ * ?lat&lng      where the person is (their GPS position when they allow it)
+ * ?min=30       keep widening the search until at least this many are found
+ * ?radius=2     the first ring to search, in km
+ *
+ * Searches OpenStreetMap through Overpass in widening rings (2, 5, 10, 25,
+ * 50 km) until `min` masjids are found, then sorts by straight-line distance.
+ */
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const latStr = searchParams.get('lat');
   const lngStr = searchParams.get('lng');
-  const radiusKmStr = searchParams.get('radius') ?? '5';
-
   if (!latStr || !lngStr) {
-    return NextResponse.json(
-      { error: 'Coordinates (lat, lng) are required' },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: 'Coordinates (lat, lng) are required' }, { status: 400 });
   }
-
   const userLat = parseFloat(latStr);
   const userLng = parseFloat(lngStr);
-  let radiusKm = parseFloat(radiusKmStr);
-  if (isNaN(radiusKm) || radiusKm <= 0) radiusKm = 5;
-  if (radiusKm > 50) radiusKm = 50; // Max 50km radius
-
   if (isNaN(userLat) || isNaN(userLng) || userLat < -90 || userLat > 90 || userLng < -180 || userLng > 180) {
     return NextResponse.json({ error: 'Invalid latitude or longitude coordinates' }, { status: 400 });
   }
+  const min = Math.min(100, Math.max(1, parseInt(searchParams.get('min') ?? '30', 10) || 30));
+  const start = Math.min(50, Math.max(0.5, parseFloat(searchParams.get('radius') ?? '2') || 2));
+  const rings = [start, ...RINGS.filter((r) => r > start)];
 
-  // Calculate precise bounding box for Nominatim viewbox search
-  // 1 deg latitude ≈ 111 km; 1 deg longitude ≈ 111 * cos(lat) km
-  const latDelta = (radiusKm * 1.15) / 111.0;
-  const cosLat = Math.cos((userLat * Math.PI) / 180);
-  const lonDelta = (radiusKm * 1.15) / (111.0 * Math.max(0.1, Math.abs(cosLat)));
+  let masjids: MasjidItem[] = [];
+  let usedRadius = start;
+  let source: 'overpass' | 'nominatim' = 'overpass';
+  let overpassDown = false;
 
-  const minLon = (userLng - lonDelta).toFixed(4);
-  const maxLon = (userLng + lonDelta).toFixed(4);
-  const minLat = (userLat - latDelta).toFixed(4);
-  const maxLat = (userLat + latDelta).toFixed(4);
-
-  // Nominatim viewbox format: left,top,right,bottom -> minLon,maxLat,maxLon,minLat
-  const viewbox = `${minLon},${maxLat},${maxLon},${minLat}`;
-
-  const elements: OsmElement[] = [];
-
-  // Query Nominatim bounded search with multiple targeted Islamic search terms in parallel
-  const searchTerms = ['mosque', 'masjid', 'مسجد', 'jama masjid', 'islamic center'];
-  const fetchPromises = searchTerms.map(async (term) => {
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(term)}&viewbox=${viewbox}&bounded=1&limit=40&addressdetails=1&extratags=1`;
-      const res = await fetch(url, {
-        headers: {
-          'User-Agent': 'DhikrlyApp/2.3 (https://dhikrly.app; contact@dhikrly.app)',
-          Referer: 'https://dhikrly.app',
-        },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          return data as NominatimItem[];
-        }
-      }
-    } catch {
-      // Ignore individual search failures
+  for (const radius of rings) {
+    usedRadius = radius;
+    const els = await overpassAround(userLat, userLng, radius);
+    if (els === null) {
+      overpassDown = true;
+      break;
     }
-    return [] as NominatimItem[];
-  });
-
-  const searchResults = await Promise.all(fetchPromises);
-  for (const items of searchResults) {
-    for (const item of items) {
-      if (!item.lat || !item.lon) continue;
-      // STRICT FILTER: Only allow authentic Muslim prayer spaces
-      if (!isMuslimPrayerSpace(item)) continue;
-
-      elements.push({
-        type: item.osm_type || 'node',
-        id: item.place_id ? `nom_${item.place_id}` : `nom_${item.osm_id || Math.random()}`,
-        lat: typeof item.lat === 'string' ? parseFloat(item.lat) : item.lat,
-        lon: typeof item.lon === 'string' ? parseFloat(item.lon) : item.lon,
-        class: item.class,
-        tags: {
-          name: item.name || item.address?.amenity || item.display_name?.split(',')[0],
-          'name:en': item.namedetails?.['name:en'] || item.name,
-          'name:ar': item.namedetails?.['name:ar'],
-          'name:ur': item.namedetails?.['name:ur'],
-          'addr:street': item.address?.road || item.address?.neighbourhood,
-          'addr:city': item.address?.city || item.address?.town || item.address?.village || item.address?.county,
-          'addr:suburb': item.address?.suburb || item.address?.quarter,
-          'addr:postcode': item.address?.postcode,
-          amenity: item.address?.amenity,
-          wheelchair: item.extratags?.wheelchair,
-          female: item.extratags?.female || item.extratags?.['female:prayer_room'],
-          parking: item.extratags?.parking,
-          wudu: item.extratags?.wudu,
-          jummah: item.extratags?.jummah,
-          religion: item.extratags?.religion,
-        },
-      });
-    }
+    masjids = dedupe(
+      els
+        .map((el) => toMasjid(el, userLat, userLng))
+        .filter((m): m is MasjidItem => m !== null && m.distance <= radius)
+        .sort((a, b) => a.distance - b.distance),
+    );
+    if (masjids.length >= min) break;
   }
 
-  // Also try Overpass API with a short timeout as an enhancement if available
-  try {
-    const radiusMeters = Math.round(radiusKm * 1000);
-    const overpassQuery = `
-      [out:json][timeout:4];
-      (
-        node["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusMeters},${userLat},${userLng});
-        way["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusMeters},${userLat},${userLng});
-        node["building"="mosque"](around:${radiusMeters},${userLat},${userLng});
-        way["building"="mosque"](around:${radiusMeters},${userLat},${userLng});
+  if (overpassDown) {
+    source = 'nominatim';
+    for (const radius of rings.filter((r) => r <= 25)) {
+      usedRadius = radius;
+      const els = await nominatimAround(userLat, userLng, radius);
+      masjids = dedupe(
+        els
+          .map((el) => toMasjid(el, userLat, userLng))
+          .filter((m): m is MasjidItem => m !== null && m.distance <= radius * 1.1)
+          .sort((a, b) => a.distance - b.distance),
       );
-      out center 30;
-    `;
-
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-
-    const opRes = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'DhikrlyApp/2.3 (https://dhikrly.app; contact@dhikrly.app)',
-        Referer: 'https://dhikrly.app',
-      },
-      body: new URLSearchParams({ data: overpassQuery }).toString(),
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-
-    if (opRes.ok) {
-      const opData = await opRes.json();
-      if (Array.isArray(opData.elements)) {
-        for (const el of opData.elements) {
-          if (isMuslimPrayerSpace(el)) {
-            elements.push(el);
-          }
-        }
-      }
+      if (masjids.length >= min) break;
     }
-  } catch {
-    // Overpass is optional; Nominatim provides robust data
   }
-
-  const masjids: MasjidItem[] = [];
-  const seenCoords = new Set<string>();
-
-  for (const el of elements) {
-    const lat = el.lat ?? el.center?.lat ?? 0;
-    const lng = el.lon ?? el.center?.lon ?? 0;
-    if (!lat || !lng) continue;
-
-    // Strict Muslim check safeguard
-    if (!isMuslimPrayerSpace(el)) continue;
-
-    const dist = haversineDistance(userLat, userLng, lat, lng);
-    // Allow slight leeway for bounding box edge
-    if (dist > radiusKm * 1.2) continue;
-
-    // Deduplicate within ~40 meters
-    const coordKey = `${lat.toFixed(4)},${lng.toFixed(4)}`;
-    if (seenCoords.has(coordKey)) continue;
-    seenCoords.add(coordKey);
-
-    const brng = calculateBearing(userLat, userLng, lat, lng);
-    const cardinal = getCardinalDirection(brng);
-
-    const facilities: string[] = ['Jumu‘ah Prayers', 'Wuḍū Area'];
-    if (
-      el.tags?.female === 'yes' ||
-      el.tags?.['female:prayer_room'] === 'yes' ||
-      el.tags?.['female:wudu'] === 'yes' ||
-      el.tags?.women === 'yes'
-    ) {
-      facilities.push("Women's Section");
-    }
-    if (el.tags?.wheelchair === 'yes' || el.tags?.wheelchair === 'designated' || el.tags?.wheelchair === 'limited') {
-      facilities.push('Wheelchair Accessible');
-    }
-    if (el.tags?.parking === 'yes' || el.tags?.amenity === 'parking') {
-      facilities.push('Parking Area');
-    }
-    if (el.tags?.wudu === 'yes' || el.tags?.['wudu:foot_bath'] === 'yes' || el.tags?.toilets === 'yes') {
-      if (!facilities.includes('Wuḍū Area')) facilities.push('Wuḍū Area');
-    }
-
-    const street = el.tags?.['addr:street'];
-    const suburb = el.tags?.['addr:suburb'];
-    const city = el.tags?.['addr:city'] || suburb;
-    const streetAddress = street ? (suburb && suburb !== street ? `${street}, ${suburb}` : street) : suburb;
-    const address = streetAddress
-      ? city && city !== suburb
-        ? `${streetAddress}, ${city}`
-        : streetAddress
-      : city || 'Masjid Premises';
-
-    let rawName =
-      el.tags?.['name:en'] ||
-      el.tags?.name ||
-      el.tags?.['name:ur'] ||
-      el.tags?.amenity ||
-      'Masjid';
-
-    // If name is just generic "Mosque" or "Masjid", append neighborhood for clarity
-    const lowerName = rawName.trim().toLowerCase();
-    if (
-      lowerName === 'mosque' ||
-      lowerName === 'masjid' ||
-      lowerName === 'place of worship' ||
-      lowerName === 'place_of_worship'
-    ) {
-      const locParts = [street, suburb].filter(Boolean);
-      const locLabel = locParts.length > 0 ? locParts.join(', ') : city;
-      if (locLabel) {
-        rawName = `Masjid (${locLabel})`;
-      } else {
-        rawName = `Masjid (${cardinal} · ${dist.toFixed(1)}km)`;
-      }
-    }
-
-    const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${lat},${lng}&travelmode=walking`;
-    const appleMapsUrl = `maps://maps.apple.com/?saddr=${userLat},${userLng}&daddr=${lat},${lng}&q=${encodeURIComponent(rawName)}&dirflg=w`;
-
-    masjids.push({
-      id: String(el.id),
-      name: rawName,
-      nameAr: el.tags?.['name:ar'],
-      address,
-      lat,
-      lng,
-      distance: Math.round(dist * 100) / 100,
-      bearing: Math.round(brng),
-      cardinal,
-      facilities,
-      googleMapsUrl,
-      appleMapsUrl,
-    });
-  }
-
-  masjids.sort((a, b) => a.distance - b.distance);
 
   return NextResponse.json(
-    {
-      source: 'openstreetmap',
-      count: masjids.length,
-      radiusKm,
-      masjids,
-    },
-    {
-      headers: {
-        'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
-      },
-    },
+    { source, count: masjids.length, radiusKm: usedRadius, masjids: masjids.slice(0, Math.max(min, 60)) },
+    { headers: { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600' } },
   );
 }

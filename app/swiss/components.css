@@ -265,3 +265,16 @@ input[type="checkbox"]:not([role="switch"]):disabled { border-color: var(--line-
 }
 .tint-panel .s-btn, .tint-panel .z-pill { --btn-edge: color-mix(in srgb, #0a0c12 80%, var(--pa)); }
 .tint-panel .s-btn--primary, .tint-panel .z-pill-primary { background: var(--pi); color: var(--pa); --btn-line: var(--pa); --btn-sun: color-mix(in srgb, var(--pa) 16%, transparent); }
+
+/* Tool tiles on More: the icon tile lifts onto a block on hover, the label gets
+   the horizon line, and a press lands it, like the buttons. */
+.tool-tile { transition: background-color .14s ease-out; }
+.tool-tile-icon { transition: transform .14s ease-out, box-shadow .14s ease-out, background-color .14s ease-out, color .14s ease-out; }
+.tool-tile-label { background: linear-gradient(var(--tint), var(--tint)) left 100% / 0 2px no-repeat; padding-bottom: 2px; transition: background-size .2s ease-out; }
+@media (hover: hover) {
+  .tool-tile:hover .tool-tile-icon { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); color: var(--tint); }
+  .tool-tile:hover .tool-tile-label { background-size: 100% 2px; }
+}
+.tool-tile:active .tool-tile-icon { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); background: var(--tint-soft); color: var(--tint); }
+.tool-tile:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tool-tile-icon, .tool-tile-label { transition: none; } }

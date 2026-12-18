@@ -1,6 +1,24 @@
 {
-  "current": "2.7.1",
+  "current": "2.8.0",
   "releases": [
+    {
+      "version": "2.8.0",
+      "date": "2026-12-19",
+      "title": "Nearest masjids, a better Halal scanner and a new More page",
+      "added": [
+        "Halal scanner: when no database has a product, or it has no ingredient list, type or paste the ingredients from the pack and every additive is checked",
+        "Halal scanner: check an ingredient list without a barcode",
+        "More: every tool is a tile with a line on what it does, two to a row"
+      ],
+      "improved": [
+        "Halal scanner looks a barcode up in every form (UPC and EAN) and in a second database, instead of showing an error for products it can't find",
+        "Masjids starts from where you are, searches outward until it finds at least 30 masjids, and lists them nearest first",
+        "Masjid facilities are shown only when the map records them"
+      ],
+      "removed": [
+        "Masjid facilities that were assumed rather than recorded"
+      ]
+    },
     {
       "version": "2.7.1",
       "date": "2026-12-18",
