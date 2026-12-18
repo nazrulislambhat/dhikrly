@@ -10,7 +10,7 @@ Branch: `feat/swiss-redesign` (from `develop`). Pictures in this folder are the 
 - Big tabular numerals for the figure that matters (countdown, counts, bearing).
 - Light and dark, following the phone unless the user picks one.
 - **Custom icons, not radio circles.** Dhikrly has its own icon set (`components/icons/DhikrlyIcon.tsx`). State is shown by the icon’s tile: solid tint with a small tick when done, ringed tint when next, grey when not yet, red when missed (`StateIcon`). No plain radio-style circles for lists.
-- **Pill bottom bar everywhere.** Phones: bottom bar with Today, Prayer, Qur’an, Dhikr, More. Desktop: the same five as a floating pill centred at the bottom of the window (plus Search), instead of a sidebar.
+- **Pill bottom bar everywhere.** One floating pill centred at the bottom on phones, tablets and desktop: Today, Prayer, Qur’an, Dhikr, More, and Search on wider screens. No sidebar.
 - No third-party icon set in the interface (no lucide). Icons appear in navigation and as the identity of items in a list (a prayer, an adhkār set, a Friday reading), never as decoration on buttons or cards.
 
 ## Tokens
@@ -54,6 +54,8 @@ Done so far:
 - Adhkār: TopBar, Daily and 10k Istighfār tabs, sets as rows, your duʿāʾ, sound and sync rows.
 - Qur’an: TopBar, continue-reading card, text toolbar (Sūrahs, Log reading, Save offline).
 
+- Pill bar on every screen size replaces the phone bar and the desktop sidebar; Search, theme and account reach through Search and More.
+
 Still to do:
 - Qur’an index panel and reader controls: rows instead of tiles, numbers instead of star badges, text tabs instead of icon toggles.
 - Duʿāʾ library (`/adhkar/library`) and the adhkār reading sheet (`DhikrFlowModal`) in the sheet style.
@@ -64,7 +66,7 @@ Still to do:
 - Finish `DhikrlyIcon` (drafted: fajr, sunrise, dhuhr, asr, maghrib, isha, night, mat, book, beads, hands, wake, sleep, compass, kahf, salawat, today, more, search) and add one icon per remaining tool (masjids, fasts, names, tadabbur, books, ramadan, hajj, zakat, halal, insights, ambient, settings).
 - `StateIcon` replaces `StatusDot` in Today, Prayer times, Adhkār sets, Friday readings and the prayer log. `StatusDot` is removed.
 - Navigation icons in AppShell come from the same set.
-- Desktop: remove the sidebar; add a floating pill bar (Today, Prayer, Qur’an, Dhikr, More, Search) centred at the bottom, with a blurred-free solid `--bg` background, hairline border and one soft shadow. Content column centred at 760px for reading pages, 1100px for tables.
+- Pill bar: done early, in phase 3 (see below).
 - Search (Ctrl K), theme and account move to the pill’s Search item and the More page.
 - An icon sheet at `docs/design/swiss/icons.png` and a short README in `components/icons/`.
 - Update AGENTS.md: icons rule and StateIcon instead of StatusDot.
