@@ -88,7 +88,7 @@ function TabIcon({ id, active }: { id: BottomTab; active: boolean }) {
       return (
         <svg {...common}>
           {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-            <circle key={a} cx={12 + 7.5 * Math.sin((a * Math.PI) / 180)} cy={12 - 7.5 * Math.cos((a * Math.PI) / 180)} r="1.6" />
+            <circle key={a} cx={(12 + 7.5 * Math.sin((a * Math.PI) / 180)).toFixed(2)} cy={(12 - 7.5 * Math.cos((a * Math.PI) / 180)).toFixed(2)} r="1.6" />
           ))}
         </svg>
       );
