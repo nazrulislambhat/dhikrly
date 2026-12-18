@@ -3,6 +3,8 @@
 @import './zellige/tailwind-theme.css';
 @import './zellige/bundle.css';
 @import './zellige/period-tokens.css';
+@import './swiss/tokens.css';
+@import './swiss/tailwind-theme.css';
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="night"], [data-theme="night"] *));
 

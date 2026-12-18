@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import ScrollRevealProvider from '@/components/ScrollRevealProvider';
 import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import HardenedLockEnforcer from '@/components/HardenedLockEnforcer';
 import ThemeSync from '@/components/ThemeSync';
@@ -54,8 +53,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eef2fb' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1633' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1116' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -78,9 +77,9 @@ export default function RootLayout({
         <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
 
         {/* Chrome & Android browser address bar & status bar theme color */}
-        <meta name="theme-color" content="#eef2fb" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#0b1633" media="(prefers-color-scheme: dark)" />
-        <meta name="theme-color" content="#eef2fb" />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#ffffff" />
         <meta name="color-scheme" content="light dark" />
 
         <meta name="mobile-web-app-capable" content="yes" />
@@ -92,13 +91,12 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Dhikrly" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';if(s.sidebarFollowsTime===false){root.setAttribute('data-period-sidebar','off');}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0b1633':'#eef2fb');});}catch(e){}})();`,
+            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';if(s.sidebarFollowsTime===false){root.setAttribute('data-period-sidebar','off');}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
           }}
         />
       </head>
       <body suppressHydrationWarning>
         <ThemeSync />
-        <ScrollRevealProvider />
         <OfflineSyncNotifier />
         <HardenedLockEnforcer />
         {children}

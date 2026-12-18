@@ -1,0 +1,143 @@
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20B9, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-ext-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20B9, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-ext-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20B9, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-ext-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20B9, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-ext-700-normal.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+20B9, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; src: url('../fonts/inter-latin-ext-800-normal.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Dhikrly Swiss tokens. See docs/design/swiss/PLAN.md.
+   Loaded after the Zellige tokens: it defines the Swiss tokens and re-points the
+   older Zellige variables at them, so screens not yet rebuilt still match. */
+:root,
+[data-theme="glaze"],
+[data-theme="light"] {
+  --bg: #ffffff;
+  --alt: #f4f5f8;
+  --fill: #eef0f4;
+  --line: #e6e8ee;
+  --line-2: #cfd3dc;
+  --ink: #121a2b;
+  --ink-2: #5f6777;
+  --ink-3: #a3a8b5;
+  --tint: #2b3fd6;
+  --on-tint: #ffffff;
+  --tint-soft: #eef0fd;
+  --danger: #c0262d;
+  --danger-soft: #fbe9ea;
+  --scrim: rgba(10, 12, 18, 0.45);
+}
+[data-theme="night"],
+[data-theme="dark"],
+html.dark {
+  --bg: #0e1116;
+  --alt: #171b22;
+  --fill: #232833;
+  --line: #252a33;
+  --line-2: #353b47;
+  --ink: #eef0f5;
+  --ink-2: #9aa1b1;
+  --ink-3: #5b6170;
+  --tint: #8291ff;
+  --on-tint: #0e1116;
+  --tint-soft: #1d2350;
+  --danger: #ff7b7f;
+  --danger-soft: #3a1618;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+/* Older Zellige names, pointed at the Swiss tokens. */
+:root,
+[data-theme="glaze"],
+[data-theme="light"],
+[data-theme="night"],
+[data-theme="dark"],
+html.dark {
+  --bg-page: var(--bg);
+  --bg-tile: var(--alt);
+  --bg-sunken: var(--fill);
+  --line-strong: var(--line-2);
+  --ink-muted: var(--ink-2);
+  --ink-subtle: var(--ink-2);
+  --cobalt: var(--tint);
+  --cobalt-deep: var(--ink);
+  --on-cobalt: var(--on-tint);
+  --cobalt-soft: var(--tint-soft);
+  --saffron: var(--tint);
+  --on-saffron: var(--on-tint);
+  --saffron-soft: var(--tint-soft);
+  --mint: var(--tint);
+  --mint-ink: var(--tint);
+  --garnet: var(--danger);
+  --garnet-soft: var(--danger-soft);
+  --focus: var(--tint);
+}
+[data-theme="night"] ,
+html.dark {
+  --cobalt-deep: var(--alt);
+}
+
+:root {
+  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-text: var(--font-sans);
+  --font-quran: Amiri, "Noto Naskh Arabic", serif;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-card: 20px;
+  --radius-button: 14px;
+  --gutter: 20px;
+  --tabbar-height: 64px;
+  --sidebar-width: 248px;
+  --focus-width: 2px;
+  --shadow-lift: none;
+  --shadow-dialog: 0 20px 50px rgba(10, 12, 18, 0.22);
+}
+
+/* Swiss type scale */
+.s-display { font: 800 44px/1.02 var(--font-sans); letter-spacing: -0.04em; }
+.s-number { font-weight: 800; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; line-height: 1; }
+.s-title { font: 700 24px/1.15 var(--font-sans); letter-spacing: -0.02em; }
+.s-head { font: 600 13px/1.3 var(--font-sans); color: var(--ink-2); }
+.s-body { font: 400 16px/1.5 var(--font-sans); }
+.s-small { font: 400 13.5px/1.4 var(--font-sans); color: var(--ink-2); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Zellige decoration switched off: plain surfaces, sentence-case labels. */
+.z-pattern-cobalt, .z-pattern-soft, .z-pattern-deep { background-image: none !important; background-color: var(--tint) !important; }
+.z-pattern-glaze,
+[data-theme="night"] .z-pattern-glaze,
+html.dark .z-pattern-glaze { background-image: none !important; background-color: var(--bg) !important; }
+.z-eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; font-size: 13px !important; }
+.z-tile { border: 0; border-radius: var(--radius-card); }
+.z-grout { box-shadow: none; }
+.z-display { font-weight: 700; letter-spacing: -0.02em; }
+
+body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+/* Older Tailwind scales used by pages not yet rebuilt: greys and the one tint. */
+:root, [data-theme="glaze"], [data-theme="night"], html.dark {
+  --scale-neutral-50: #f4f5f8; --scale-neutral-100: #eef0f4; --scale-neutral-200: #e6e8ee; --scale-neutral-300: #cfd3dc;
+  --scale-neutral-400: #a3a8b5; --scale-neutral-500: #7a8190; --scale-neutral-600: #5f6777; --scale-neutral-700: #434a59;
+  --scale-neutral-800: #2a303c; --scale-neutral-900: #121a2b; --scale-neutral-950: #0a0e17;
+  --scale-green-50: #eef0fd; --scale-green-100: #dde1fb; --scale-green-200: #bcc4f7; --scale-green-300: #8f9cf0;
+  --scale-green-400: #5f70e5; --scale-green-500: #2b3fd6; --scale-green-600: #2433b3; --scale-green-700: #1d298f;
+  --scale-green-800: #161f6b; --scale-green-900: #0f1548; --scale-green-950: #0a0e30;
+  --scale-orange-50: #eef0fd; --scale-orange-100: #dde1fb; --scale-orange-200: #bcc4f7; --scale-orange-300: #8f9cf0;
+  --scale-orange-400: #5f70e5; --scale-orange-500: #2b3fd6; --scale-orange-600: #2433b3; --scale-orange-700: #1d298f;
+  --scale-orange-800: #161f6b; --scale-orange-900: #0f1548; --scale-orange-950: #0a0e30;
+  --app-gold: var(--tint);
+  --app-accent: var(--tint);
+  --app-primary-hover: var(--tint);
+  --app-link-hover: var(--tint);
+}
+
+/* No scroll-triggered motion (design rule 19): content is visible as soon as it renders. */
+.scroll-reveal, .scroll-reveal-text, .scroll-reveal-mask > *, [data-scroll-reveal], .animate-text-reveal {
+  opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; animation: none !important; letter-spacing: inherit;
+}
