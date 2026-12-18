@@ -182,7 +182,7 @@ export default function EngineeringPipelinePage() {
       <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
           {/* 4-column Roadmap Board (Mockup 28-roadmap) */}
-          <section aria-label="Roadmap board" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <section aria-label="Roadmap board" className="grid [&>*]:min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {BOARD_COLUMNS.map((col) => (
               <div
                 key={col.key}
@@ -241,7 +241,7 @@ export default function EngineeringPipelinePage() {
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2 sm:gap-4">
+            <div className="grid [&>*]:min-w-0 gap-3 md:grid-cols-2 sm:gap-4">
               {filteredItems.map((item) => (
                 <article
                   key={item.id}

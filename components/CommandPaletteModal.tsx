@@ -7,13 +7,10 @@ import {
   CalendarCheck,
   CircleDot,
   Clock3,
-  Coffee,
   Compass,
-  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
-  Layers,
   LineChart,
   MoonStar,
   Scale,
@@ -23,10 +20,8 @@ import {
   UserRound,
   X,
   ArrowRight,
-  Command,
   Smartphone,
-  Download,
-} from '@/components/icons/glyphs';
+  } from '@/components/icons/glyphs';
 import { TOOL_ICON, ToolIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 
 /** The Dhikrly icon for a route, falling back to the search glyph. */
@@ -252,11 +247,13 @@ export default function CommandPaletteModal({
 
   // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    queueMicrotask(() => {
       setQuery('');
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    });
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
   }, [isOpen]);
 
   const filteredItems = useMemo(() => {

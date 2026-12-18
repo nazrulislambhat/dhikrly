@@ -6,7 +6,6 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  Clock,
   Plus,
   Search,
   X,
@@ -17,8 +16,7 @@ import {
   batchSetSurahsCompleted,
   getQuranTrackerData,
   toggleSurahCompleted,
-  type SurahMeta,
-} from '@/lib/quranTracker';
+  } from '@/lib/quranTracker';
 
 interface QuranTrackerModalProps {
   dark: boolean;
@@ -40,7 +38,7 @@ export default function QuranTrackerModal(props: QuranTrackerModalProps) {
 }
 
 function QuranTrackerModalContent({
-  dark,
+  dark: _dark,
   onClose,
   onSaved,
   initialSurahNumber = 1,
@@ -56,7 +54,6 @@ function QuranTrackerModalContent({
   const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [isCompletedSurah, setIsCompletedSurah] = useState<boolean>(true);
   const [notes, setNotes] = useState<string>('');
-  const [searchFilter, setSearchFilter] = useState<string>('');
   const [checklistSearch, setChecklistSearch] = useState<string>('');
 
   const [trackerData, setTrackerData] = useState(() => getQuranTrackerData());
@@ -66,17 +63,6 @@ function QuranTrackerModalContent({
     [selectedSurahNum],
   );
 
-  const filteredSurahs = useMemo(() => {
-    const q = searchFilter.trim().toLowerCase();
-    if (!q) return ALL_SURAHS;
-    return ALL_SURAHS.filter(
-      (s) =>
-        s.number.toString() === q ||
-        s.englishName.toLowerCase().includes(q) ||
-        s.name.includes(q) ||
-        s.englishNameTranslation.toLowerCase().includes(q),
-    );
-  }, [searchFilter]);
 
   const checklistSurahs = useMemo(() => {
     const q = checklistSearch.trim().toLowerCase();

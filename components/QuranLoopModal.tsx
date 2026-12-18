@@ -30,7 +30,7 @@ const REPEAT_OPTIONS = [
 ];
 
 export default function QuranLoopModal({
-  dark,
+  dark: _dark,
   isOpen,
   onClose,
   surahNumber,

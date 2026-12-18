@@ -1,4 +1,4 @@
-import type { SalahLocation, PrayerTimesResult, LocalMasjidItem } from '@/types/salah';
+import type { SalahLocation, PrayerTimesResult } from '@/types/salah';
 import { getSalahSettings, getActiveLocalMasjid } from '@/lib/salahStorage';
 
 export interface DailyQuranVerse {

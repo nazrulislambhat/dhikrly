@@ -5,7 +5,6 @@ import {
   Car,
   Compass,
   Footprints,
-  Landmark,
   LocateFixed,
   Navigation,
   RefreshCw,
@@ -278,7 +277,6 @@ export default function MasjidsPage() {
     const initial = saved || PRESET_CITIES.find((c) => c.timezone === tz) || PRESET_CITIES[0];
     setLocation(initial);
     void fetchNearbyMasjids(initial, 3);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const isFirstMount = useRef(true);

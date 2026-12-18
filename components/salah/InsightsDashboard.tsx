@@ -108,6 +108,8 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
       insights: list,
       stats: { avg30, avg7, perfect30, fajrOnTime30 },
     };
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataVersion]);
 
   const axisColor = dark ? '#7E95CE' : '#7382A6';

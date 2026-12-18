@@ -121,7 +121,7 @@ export function computeStreakFromHistory(
     lastComplete = todayStr;
     current = 1;
     // Walk backwards from yesterday
-    let d = new Date(checkDate);
+    const d = new Date(checkDate);
     d.setDate(d.getDate() - 1);
     while (completedDates.has(d.toISOString().slice(0, 10))) {
       current += 1;
@@ -130,7 +130,7 @@ export function computeStreakFromHistory(
   } else if (completedDates.has(yesterday)) {
     lastComplete = yesterday;
     current = 1;
-    let d = new Date(checkDate);
+    const d = new Date(checkDate);
     d.setDate(d.getDate() - 2);
     while (completedDates.has(d.toISOString().slice(0, 10))) {
       current += 1;

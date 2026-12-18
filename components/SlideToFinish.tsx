@@ -17,7 +17,7 @@ const KNOB_SIZE = 38;
 
 export default function SlideToFinish({
   completed,
-  dark,
+  dark: _dark,
   label,
   completedLabel,
   onFinish,

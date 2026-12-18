@@ -1,4 +1,4 @@
-import { Skeleton, PageHeaderSkeleton, StatCardSkeleton } from '@/components/Skeleton';
+import { Skeleton, StatCardSkeleton } from '@/components/Skeleton';
 
 export default function Loading() {
   return (

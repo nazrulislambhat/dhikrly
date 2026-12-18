@@ -109,12 +109,12 @@ export default function DuaCard({
 
   return (
     <article
-      className={`z-tile relative transition-colors ${
+      className={`z-tile relative min-w-0 !p-0 transition-colors ${
         checked ? 'border-tint/45 bg-tint-soft/45' : ''
       }`}
     >
       {/* Card Header: Star, Tags, Audio, Size, Copy, Actions */}
-      <div className="flex items-start justify-between gap-3 p-4 sm:p-5 pb-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5 pb-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Mark
             state={checked ? 'prayed' : dua.priority ? 'next' : 'later'}

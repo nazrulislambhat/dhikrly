@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { hasSupabaseConfig, supabase } from './supabase';
 import { hasSupabaseConfig as hasAdminConfig, supabaseAdmin } from './supabase-admin';
 

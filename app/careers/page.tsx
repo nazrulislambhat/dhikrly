@@ -57,9 +57,9 @@ export default function CareersPage() {
                 href={STACKNOTHING_CAREERS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="z-pill z-pill-primary h-11 px-6 text-xs sm:text-sm no-underline"
+                className="z-pill z-pill-primary h-auto min-h-11 whitespace-normal px-6 py-2.5 text-center text-[15px] no-underline"
               >
-                <span>View open roles at stacknothing.com/careers</span>
+                <span>View open roles</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <Link href="/about" className="z-pill z-pill-ghost h-11 px-5 text-xs sm:text-sm no-underline">

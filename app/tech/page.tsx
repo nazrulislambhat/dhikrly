@@ -197,7 +197,7 @@ export default function TechStackPage() {
           </section>
 
           {/* 4 Architecture Layers */}
-          <section aria-label="Architecture layers" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <section aria-label="Architecture layers" className="grid [&>*]:min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {[
               {
                 title: 'Frontend & PWA',
@@ -268,7 +268,7 @@ export default function TechStackPage() {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
+            <div className="grid [&>*]:min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
               {filteredItems.map((item) => (
                 <article
                   key={item.name}

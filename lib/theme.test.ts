@@ -13,7 +13,6 @@ import {
   getContrastColor,
   adjustBrightness,
   generateCustomPalette,
-  getAccentPalette,
   getAccentHex,
   getAccentName,
 } from './theme';

@@ -24,8 +24,10 @@ export function useChecked(totalDuas: number, options?: UseCheckedOptions) {
 
   useEffect(() => {
     const all = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {});
-    setChecked(all[today] ?? {});
-    isLoaded.current = true;
+    queueMicrotask(() => {
+      setChecked(all[today] ?? {});
+      isLoaded.current = true;
+    });
   }, [today]);
 
   useEffect(() => {

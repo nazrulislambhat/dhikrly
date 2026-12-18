@@ -19,7 +19,7 @@ import {
   RefreshCw,
   Save,
 } from '@/components/icons/glyphs';
-import { getHijriDate, getTodayKey, formatSafeDate } from '@/lib/dates';
+import { getTodayKey, formatSafeDate } from '@/lib/dates';
 import {
   getSalahSettings,
   saveSalahSettings,
@@ -57,7 +57,6 @@ import NaflPanel from '@/components/salah/NaflPanel';
 import InsightsDashboard from '@/components/salah/InsightsDashboard';
 import SalahHeatmap from '@/components/salah/SalahHeatmap';
 import MasjidFinder from '@/components/salah/MasjidFinder';
-import UserMenu from '@/components/UserMenu';
 import AuthModal from '@/components/AuthModal';
 import { PrayerCardSkeleton } from '@/components/Skeleton';
 import { Mark } from '@/components/ui/Mark';
@@ -133,7 +132,7 @@ export default function SalahPage() {
     updateTahajjud,
     toggleNafl,
   } = useSalahLog(selectedDate);
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user } = useAuth();
   const { times, loading: timesLoading } = usePrayerTimes(
     settings.location,
     settings.calcMethod,
@@ -183,7 +182,6 @@ export default function SalahPage() {
   const {
     status: syncStatus,
     manualSync,
-    lastSyncedAt,
   } = useSalahSync({
     user,
     today: selectedDate,

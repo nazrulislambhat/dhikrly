@@ -79,6 +79,8 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
       totalFardCount: fardSum,
       activeDays: daysWithPrayers,
     };
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WEEKS, dataVersion, mounted]);
 
   const color = (cell: HeatmapCell) => {

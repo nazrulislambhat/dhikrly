@@ -19,7 +19,7 @@ export default function WeeklyHistory({
 }: WeeklyHistoryProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const today = getTodayKey();
@@ -36,7 +36,7 @@ export default function WeeklyHistory({
       ? load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {})
       : {};
     return Array.from({ length: 7 }).map((_, i) => {
-      const d = new Date(Date.now() - (6 - i) * 86_400_000);
+      const d = new Date(Date.parse(`${today}T12:00:00Z`) - (6 - i) * 86_400_000);
       const key = d.toISOString().slice(0, 10);
       const cnt = Object.values(allData[key] ?? {}).filter(Boolean).length;
       return {
@@ -46,6 +46,8 @@ export default function WeeklyHistory({
         isToday: key === today,
       };
     });
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, today, total, dataVersion]);
 
   return (

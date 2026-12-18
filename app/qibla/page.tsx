@@ -245,7 +245,7 @@ export default function QiblaPage() {
         </BigNumber>
       </div>
 
-      <div className="relative mx-auto mt-3 mb-5 h-[300px] w-[300px]" aria-hidden="true">
+      <div className="relative mx-auto mt-3 mb-5 aspect-square w-[300px] max-w-full overflow-hidden" aria-hidden="true">
         <div ref={dialRef} className="absolute inset-0 rounded-full bg-alt will-change-transform">
           <svg viewBox="0 0 300 300" className="h-full w-full">
             {ticks.map((a) => {

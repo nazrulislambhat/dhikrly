@@ -44,10 +44,10 @@ function CallbackHandler() {
           const next = searchParams.get('next') || '/';
           router.replace(next);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('[Auth Callback] Unexpected error:', err);
         if (isMounted) {
-          setError(err?.message || 'Authentication failed');
+          setError(err instanceof Error ? err.message : 'Authentication failed');
         }
       }
     }

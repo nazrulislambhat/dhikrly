@@ -5,30 +5,21 @@ import Link from 'next/link';
 import {
   BookOpen,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
-  Droplets,
-  Ear,
-  Eye,
   HandHeart,
   HeartHandshake,
-  Minus,
-  Plus,
   RotateCcw,
-  Smile,
   Calendar,
-  Sun,
-} from '@/components/icons/glyphs';
+  } from '@/components/icons/glyphs';
 import {
   JUMUAH_SUNNAH_ITEMS,
   getJumuahState,
   isJumuahTimeWindow,
   saveJumuahState,
   type JumuahState,
-  type JumuahSunnahItem,
-} from '@/lib/jumuah';
+  } from '@/lib/jumuah';
 
 interface JumuahBannerProps {
   dark: boolean;
@@ -46,7 +37,7 @@ function formatTimeString(val?: string | Date, fallback = '--:--'): string {
 }
 
 export default function JumuahBanner({
-  dark,
+  dark: _dark,
   dhuhrTime,
   maghribTime,
   asrTime,
@@ -75,8 +66,10 @@ export default function JumuahBanner({
   });
 
   useEffect(() => {
-    setMounted(true);
-    setState(getJumuahState(fridayKey));
+    queueMicrotask(() => {
+      setMounted(true);
+      setState(getJumuahState(fridayKey));
+    });
   }, [fridayKey]);
 
   useEffect(() => {
@@ -144,29 +137,6 @@ export default function JumuahBanner({
     );
   }
 
-  const getSunnahIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Droplets':
-        return Droplets;
-      case 'Sun':
-      case 'Sparkles':
-        return Sun;
-      case 'Smile':
-        return Smile;
-      case 'BookOpen':
-        return BookOpen;
-      case 'HeartHandshake':
-        return HeartHandshake;
-      case 'Clock':
-        return Clock;
-      case 'Ear':
-        return Ear;
-      case 'HandHeart':
-        return HandHeart;
-      default:
-        return Sun;
-    }
-  };
 
   return (
     <section
@@ -174,8 +144,6 @@ export default function JumuahBanner({
       className="mb-8 rounded-[22px] border border-tint/35 bg-tint text-on-tint p-5 sm:p-7 relative overflow-hidden"
     >
       {/* Background Islamic Pattern Accent */}
-      <div className="absolute -top-12 -right-12 h-44 w-44 rounded-full bg-tint/10 blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-tint/10 blur-2xl pointer-events-none" />
 
       {/* Top Banner Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -312,7 +280,6 @@ export default function JumuahBanner({
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2">
           {JUMUAH_SUNNAH_ITEMS.map((item) => {
             const isDone = !!state.completedSunnahs[item.id];
-            const Icon = getSunnahIcon(item.icon);
 
             return (
               <div

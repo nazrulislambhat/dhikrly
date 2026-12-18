@@ -238,14 +238,6 @@ export default function FiqhBooksPage() {
                       }}
                       className={`group relative w-full aspect-[4/5] overflow-hidden rounded-[22px] ${palette.bg} p-4 text-left flex flex-col justify-between cursor-pointer`}
                     >
-                      {/* Cut-in 8-point geometric star watermark */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 top-6 h-32 w-32 flex items-center justify-center"
-                      >
-                        <div className={`h-24 w-24 rounded-[14px] ${palette.star}`} />
-                        <div className={`absolute h-24 w-24 rotate-45 rounded-[14px] ${palette.star}`} />
-                      </div>
 
                       <div className="relative z-10 flex items-center justify-between">
                         <span className={`text-[11px] font-bold ${palette.metaCls}`}>

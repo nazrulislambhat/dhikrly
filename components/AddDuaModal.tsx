@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { X } from '@/components/icons/glyphs';
 import type { Dua, Category } from '@/types';
-import { Mark } from '@/components/ui/Mark';
 
 interface AddDuaModalProps {
   dark: boolean;

@@ -94,6 +94,8 @@ export default function UserMenu({
         {/* Avatar */}
         <div className="relative">
           {avatarUrl ? (
+            // Remote avatar from the sign-in provider at 24px; next/image adds nothing here.
+            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={avatarUrl}
               alt="avatar"

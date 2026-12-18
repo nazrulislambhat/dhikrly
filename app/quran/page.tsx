@@ -646,6 +646,8 @@ export default function QuranPage() {
     }
     void loadTranslations();
     return () => controller.abort();
+    // Reload only when the language changes; the chosen edition is read at that moment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalogLoading, languages, settings.language]);
 
   const hasSelectedTranslation = useMemo(
@@ -1238,6 +1240,8 @@ export default function QuranPage() {
       observer.observe(element);
     });
     return () => observer.disconnect();
+    // Re-observe when the rendered page changes, not on every surah setting write.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterLoading, mushafPage?.page, recordRead, visibleChapter]);
 
   const languageOptions = useMemo(

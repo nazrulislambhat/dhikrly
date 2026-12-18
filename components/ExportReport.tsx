@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { load, STORAGE_KEY, STREAK_KEY } from '@/lib/storage';
-import { getTodayKey, formatDateLabel } from '@/lib/dates';
+import { formatDateLabel } from '@/lib/dates';
 import type { Dua, Streak } from '@/types';
 
 interface ExportReportProps {
@@ -23,12 +23,10 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
       const days = range === 'weekly' ? 7 : 30;
       const allData = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {});
       const streak = load<Streak>(STREAK_KEY, { current: 0, best: 0, lastComplete: '' });
-      const today = getTodayKey();
       const total = duas.length;
 
       // Build day-by-day data
       const dayRows: { key: string; label: string; cnt: number; pct: number }[] = [];
-      let totalCompleted = 0;
       let perfectDays = 0;
 
       for (let i = days - 1; i >= 0; i--) {
@@ -37,7 +35,6 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
         const dayData = allData[key] ?? {};
         const cnt = Object.values(dayData).filter(Boolean).length;
         const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
-        totalCompleted += cnt;
         if (pct === 100) perfectDays++;
         dayRows.push({ key, label: formatDateLabel(key), cnt, pct });
       }

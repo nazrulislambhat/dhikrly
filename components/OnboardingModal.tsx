@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { LocateFixed, Search, X, ArrowRight } from '@/components/icons/glyphs';
 import type { SalahLocation, CalcMethod, SalahSettings } from '@/types/salah';
-import { loadSalah, saveSalah, saveSalahSettings, getSalahSettings } from '@/lib/salahStorage';
+import { saveSalahSettings, getSalahSettings } from '@/lib/salahStorage';
 import { requestNotificationPermission } from '@/lib/azanNotificationService';
 import { Mark } from '@/components/ui/Mark';
 

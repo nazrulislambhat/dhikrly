@@ -231,7 +231,7 @@ function getSlenderLoopPoint(s: number) {
 
 export default function PhysicalBeadStrand({
   count,
-  target,
+  target: _target,
   material,
   dark,
   onPullOne,

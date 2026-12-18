@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { WifiOff, RefreshCw } from '@/components/icons/glyphs';
 import { Mark } from '@/components/ui/Mark';
 
@@ -14,7 +14,7 @@ export default function OfflineSyncNotifier() {
 
     // Initial state check
     const online = navigator.onLine;
-    setIsOffline(!online);
+    queueMicrotask(() => setIsOffline(!online));
 
     const handleOffline = () => {
       setIsOffline(true);

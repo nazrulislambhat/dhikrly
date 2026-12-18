@@ -3,7 +3,9 @@
   --color-bg: var(--bg);
   --color-alt: var(--alt);
   --color-fill: var(--fill);
+  --color-line: var(--line);
   --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-tint: var(--tint);

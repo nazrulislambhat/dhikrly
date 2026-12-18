@@ -15,7 +15,7 @@ const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const [rangeMode, setRangeMode] = useState<'1y' | '16w'>('1y');
@@ -109,7 +109,9 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
       totalActiveDays: activeDaysCount,
       yearCompletionRate: completionRate,
     };
-  }, [total, WEEKS, dataVersion]);
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, total, WEEKS, dataVersion]);
 
   const getCellColor = (cell: HeatmapCell) => {
     if (cell.isFuture) {
@@ -226,7 +228,7 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
                       cell,
                     )} ${
                       cell.isToday
-                        ? 'ring-1 ring-tint ring-offset-1 ring-offset-surface'
+                        ? 'ring-1 ring-tint ring-offset-1 ring-offset-bg'
                         : ''
                     }`}
                     onMouseEnter={() =>

@@ -108,8 +108,9 @@ export default function AmbientPage() {
     };
   }, [isPlaying, dark]);
 
+  const timerActive = timerRemaining !== null;
   useEffect(() => {
-    if (timerRemaining === null) {
+    if (!timerActive) {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       return;
     }
@@ -131,7 +132,7 @@ export default function AmbientPage() {
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [timerRemaining !== null]);
+  }, [timerActive]);
 
   useEffect(() => {
     if (!breathingActive) return;

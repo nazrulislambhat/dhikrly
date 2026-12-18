@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { X } from '@/components/icons/glyphs';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
-import { Mark } from '@/components/ui/Mark';
 
 type AuthView = 'signin' | 'signup' | 'reset';
 

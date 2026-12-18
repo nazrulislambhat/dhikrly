@@ -993,7 +993,7 @@ export default function SettingsClient({
                             return updated;
                           });
                         }}
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[190px] truncate"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {CALC_METHODS.map((m) => (
                           <option
@@ -1476,7 +1476,7 @@ export default function SettingsClient({
                         onChange={(e) =>
                           updateProfileField('quranReciter', e.target.value)
                         }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[200px]"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {RECITERS_LIST.map((r) => (
                           <option
