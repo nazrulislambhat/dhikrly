@@ -2,6 +2,7 @@
 @import './swiss/compat.css';
 @import './swiss/compat-theme.css';
 @import './swiss/tokens.css';
+@import './swiss/accents.css';
 @import './swiss/tailwind-theme.css';
 @import './swiss/motion.css';
 

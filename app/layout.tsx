@@ -73,7 +73,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon/favicon-32.png" type="image/png" sizes="32x32" />
         <link rel="icon" href="/favicon/favicon-16.png" type="image/png" sizes="16x16" />
         <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
-        <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#1B3FA0" />
+        <link rel="mask-icon" href="/favicon/safari-pinned-tab.svg" color="#2B3FD6" />
         <meta name="msapplication-config" content="/favicon/browserconfig.xml" />
 
         {/* Chrome & Android browser address bar & status bar theme color */}
@@ -91,7 +91,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Dhikrly" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';if(s.sidebarFollowsTime===false){root.setAttribute('data-period-sidebar','off');}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
+            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var isD=!!s.dark;var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';if(s.sidebarFollowsTime===false){root.setAttribute('data-period-sidebar','off');}var a=localStorage.getItem('dhikrly_accent_v1');if(a&&a!=='blue'&&/^[a-z]+$/.test(a)){root.setAttribute('data-accent',a);}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
           }}
         />
       </head>

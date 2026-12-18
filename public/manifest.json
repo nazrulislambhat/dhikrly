@@ -1,13 +1,13 @@
 {
-  "name": "Dhikrly — Qur’an, Adhkār & Ṣalāh",
+  "name": "Dhikrly: prayer times, the Qur’an and adhkār",
   "short_name": "Dhikrly",
-  "description": "Prayer times, authentic adhkār, the Holy Qur’ān, and tasbīḥ — offline-first and ad-free.",
+  "description": "Prayer times, the Qur’an and your adhkār in one quiet app. Free, without ads, and it works offline.",
   "id": "/",
   "start_url": "/salah",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#EEF2FB",
-  "theme_color": "#1B3FA0",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2B3FD6",
   "lang": "en",
   "categories": ["lifestyle", "productivity"],
   "icons": [

@@ -3,8 +3,8 @@
   "short_name": "Dhikrly",
   "start_url": "/salah",
   "display": "standalone",
-  "background_color": "#EEF2FB",
-  "theme_color": "#1B3FA0",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2B3FD6",
   "icons": [
     {
       "src": "/app-icons/pwa/icon-192.png",

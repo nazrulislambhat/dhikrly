@@ -1,0 +1,20 @@
+/*
+* Accent colours other than the default blue. Chosen in Settings, stored in
+* localStorage (lib/accent.ts) and set as data-accent on <html> before the
+* page paints. Each light tint passes AA with white text and on the grey
+* cards; each dark tint passes AA on the dark background with dark text.
+*/
+[data-accent="teal"] { --tint: #0e7468; --on-tint: #ffffff; --tint-soft: #e9f2f1; }
+[data-theme="night"][data-accent="teal"], [data-theme="dark"][data-accent="teal"], html.dark[data-accent="teal"] { --tint: #3fd0bd; --on-tint: #0e1116; --tint-soft: #183737; }
+[data-accent="green"] { --tint: #2f7d32; --on-tint: #ffffff; --tint-soft: #ecf3ed; }
+[data-theme="night"][data-accent="green"], [data-theme="dark"][data-accent="green"], html.dark[data-accent="green"] { --tint: #6fd17a; --on-tint: #0e1116; --tint-soft: #21372a; }
+[data-accent="plum"] { --tint: #7b2fbe; --on-tint: #ffffff; --tint-soft: #f3ecf9; }
+[data-theme="night"][data-accent="plum"], [data-theme="dark"][data-accent="plum"], html.dark[data-accent="plum"] { --tint: #c49bff; --on-tint: #0e1116; --tint-soft: #322d45; }
+[data-accent="rose"] { --tint: #c0244f; --on-tint: #ffffff; --tint-soft: #f9ebef; }
+[data-theme="night"][data-accent="rose"], [data-theme="dark"][data-accent="rose"], html.dark[data-accent="rose"] { --tint: #ff8aa6; --on-tint: #0e1116; --tint-soft: #3e2933; }
+[data-accent="amber"] { --tint: #b4480b; --on-tint: #ffffff; --tint-soft: #f8efe9; }
+[data-theme="night"][data-accent="amber"], [data-theme="dark"][data-accent="amber"], html.dark[data-accent="amber"] { --tint: #ffa25c; --on-tint: #0e1116; --tint-soft: #3e2e24; }
+[data-accent="gold"] { --tint: #8a6200; --on-tint: #ffffff; --tint-soft: #f4f1e8; }
+[data-theme="night"][data-accent="gold"], [data-theme="dark"][data-accent="gold"], html.dark[data-accent="gold"] { --tint: #f2c14e; --on-tint: #0e1116; --tint-soft: #3c3421; }
+[data-accent="graphite"] { --tint: #3d4656; --on-tint: #ffffff; --tint-soft: #eeeef0; }
+[data-theme="night"][data-accent="graphite"], [data-theme="dark"][data-accent="graphite"], html.dark[data-accent="graphite"] { --tint: #c4cbd8; --on-tint: #0e1116; --tint-soft: #32363d; }
