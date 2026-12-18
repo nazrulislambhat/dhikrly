@@ -2610,8 +2610,8 @@ export default function QuranPage() {
                                     </div>
                                   )}
                                   {startsSurah && (
-                                    <div className="my-2 rounded-[14px] z-pattern-cobalt px-3 py-1.5 text-center">
-                                      <div className="mx-auto inline-block rounded-[10px] bg-cobalt-deep px-4 py-1 text-white">
+                                    <div className="my-2 rounded-[14px] bg-alt px-3 py-1.5 text-center">
+                                      <div className="mx-auto inline-block px-4 py-1 text-ink">
                                         <h3 className="font-quran text-lg sm:text-xl font-normal leading-tight" lang="ar">
                                           {sName}
                                         </h3>
@@ -2742,9 +2742,9 @@ export default function QuranPage() {
                   {visibleChapter && (
                     <>
                       {/* Tiled Zellige Sūrah Banner */}
-                      <div className="rounded-[18px] z-pattern-cobalt p-4 sm:p-5 text-center">
-                        <div className="mx-auto inline-block rounded-[14px] bg-cobalt-deep px-6 py-2 text-white">
-                          <h2 className="font-quran text-2xl sm:text-3xl font-normal leading-[1.55] text-white" dir="rtl" lang="ar">
+                      <div className="rounded-[18px] bg-alt p-4 sm:p-5 text-center">
+                        <div className="mx-auto inline-block px-6 py-2 text-ink">
+                          <h2 className="font-quran text-2xl sm:text-3xl font-normal leading-[1.55] text-ink" dir="rtl" lang="ar">
                             {visibleChapter.surah?.name ?? ''}
                           </h2>
                         </div>

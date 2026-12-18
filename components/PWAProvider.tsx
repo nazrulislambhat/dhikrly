@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -94,7 +94,7 @@ export default function PWAProvider({
       >
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
-            <KhatamStar state="next" size={20} />
+            <Mark state="next" size={20} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-display text-[15px] font-bold text-ink leading-tight">

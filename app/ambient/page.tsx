@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   updateMediaMetadata,
@@ -272,10 +272,10 @@ export default function AmbientPage() {
       <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+          <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
             Ambient
           </h1>
-          <p className="mt-1 text-sm text-ink-2">
+          <p className="mt-0.5 text-[13.5px] text-ink-2">
             Calm sound for Qur’ān, tahajjud, and quiet focus
           </p>
         </header>
@@ -283,7 +283,7 @@ export default function AmbientPage() {
         {/* Hero Patterned Star Player + Presets List (matching 20-ambient mockup) */}
         <section className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-4 mb-6">
           {/* Zellige Pattern Star Console */}
-          <div className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 flex flex-col items-center justify-between text-center min-h-[26rem]">
+          <div className="rounded-[22px] bg-alt border border-hairline p-6 sm:p-8 flex flex-col items-center justify-between text-center min-h-[26rem]">
             <div className="w-full h-10 rounded-[12px] bg-tile/70 border border-hairline overflow-hidden flex items-center px-3">
               <canvas ref={canvasRef} width={480} height={36} className="w-full h-full" />
             </div>
@@ -295,7 +295,7 @@ export default function AmbientPage() {
                 className="transition-transform active:scale-95 cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-saffron"
                 aria-label={isPlaying ? 'Pause soundscape' : 'Start soundscape'}
               >
-                <KhatamStar state="prayed" size={184}>
+                <Mark state="prayed" size={184}>
                   <div className="flex flex-col items-center justify-center text-white px-2 select-none">
                     <span className="text-[11px] font-medium text-white/80 truncate max-w-[120px]">
                       {currentPresetName}
@@ -307,7 +307,7 @@ export default function AmbientPage() {
                       {timerRemaining !== null ? 'left' : isPlaying ? 'playing' : 'tap to start'}
                     </span>
                   </div>
-                </KhatamStar>
+                </Mark>
               </button>
             </div>
 
@@ -353,7 +353,7 @@ export default function AmbientPage() {
                       onClick={() => applyPreset(preset)}
                       className="z-row w-full text-left cursor-pointer hover:opacity-80 transition-opacity"
                     >
-                      <KhatamStar state={isSelected ? 'next' : 'later'} size={18} />
+                      <Mark state={isSelected ? 'next' : 'later'} size={18} />
                       <div className="min-w-0 flex-1">
                         <span className="block font-medium text-ink truncate">{preset.name}</span>
                         <span className="block text-xs text-ink-3 truncate">{preset.description}</span>
@@ -424,7 +424,7 @@ export default function AmbientPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-center gap-2.5">
-                        <KhatamStar state={isActive ? 'prayed' : 'later'} size={18} />
+                        <Mark state={isActive ? 'prayed' : 'later'} size={18} />
                         <div>
                           <h3 className="font-display text-sm font-semibold text-ink">{track.name}</h3>
                           <p className="arabic-ui text-xs text-cobalt" dir="rtl" lang="ar">
@@ -500,7 +500,7 @@ export default function AmbientPage() {
                       : 'scale-95'
                 }`}
               >
-                <KhatamStar state="prayed" size={148}>
+                <Mark state="prayed" size={148}>
                   <div className="text-center text-white px-2">
                     <span className="block text-[11px] uppercase tracking-wider text-white/75">
                       {breathPhase === 'inhale' && 'Inhale'}
@@ -513,7 +513,7 @@ export default function AmbientPage() {
                       {breathPhase === 'exhale' && 'اللَّهُ أَكْبَرُ'}
                     </span>
                   </div>
-                </KhatamStar>
+                </Mark>
               </div>
             </div>
 

@@ -27,7 +27,11 @@ export function TopBar({ title, subtitle, action, backHref, backLabel = 'Back' }
         </Link>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="m-0 text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">{title}</h1>
+        <h1 className="m-0 text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
+          <span className="title-reveal">
+            <span>{title}</span>
+          </span>
+        </h1>
         {subtitle && <p className="m-0 mt-0.5 text-[13.5px] text-ink-2">{subtitle}</p>}
       </div>
       {action && <div className="flex-none text-[15px] font-semibold text-tint">{action}</div>}

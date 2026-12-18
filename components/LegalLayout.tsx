@@ -88,7 +88,7 @@ export default function LegalLayout({
               {sections.length === 0 && (
                 <p className="text-xs text-ink-3 mb-2">Updated {lastUpdated}</p>
               )}
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              <h1 className="text-[36px] md:text-[52px] font-extrabold leading-[1.04] tracking-[-0.04em] text-ink">
                 {title}
               </h1>
 

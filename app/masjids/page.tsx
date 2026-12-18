@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { getDayLog, getSalahSettings, saveDayLog, saveSalahSettings } from '@/lib/salahStorage';
 import { getTodayKey } from '@/lib/dates';
@@ -457,10 +457,10 @@ export default function MasjidsPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               Masjids near you
             </h1>
-            <p className="mt-1 text-sm text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Distance, facilities, and today’s jamā‘ah {location?.city ? `· ${location.city}` : ''}
             </p>
           </div>
@@ -524,7 +524,7 @@ export default function MasjidsPage() {
         {loggedStatusToast && (
           <div className="mb-5 flex items-center justify-between rounded-[18px] border border-mint/40 bg-tile p-4 text-xs">
             <div className="flex items-center gap-3">
-              <KhatamStar state="qibla" size={20} />
+              <Mark state="qibla" size={20} />
               <div>
                 <p className="font-semibold text-ink">{loggedStatusToast.text}</p>
                 <p className="text-ink-3 mt-0.5">{loggedStatusToast.masjidName}</p>
@@ -690,9 +690,9 @@ export default function MasjidsPage() {
                 title={location?.city || 'You'}
                 aria-label="Your location"
               >
-                <KhatamStar state="next" size={34}>
+                <Mark state="next" size={34}>
                   You
-                </KhatamStar>
+                </Mark>
               </div>
 
               {/* Numbered Masjid Star Pins */}
@@ -711,9 +711,9 @@ export default function MasjidsPage() {
                     title={`${m.name} (${m.distance} km)`}
                     aria-label={`${idx + 1}. ${m.name}`}
                   >
-                    <KhatamStar state={isSelected ? 'qibla' : 'prayed'} size={28}>
+                    <Mark state={isSelected ? 'qibla' : 'prayed'} size={28}>
                       {idx + 1}
-                    </KhatamStar>
+                    </Mark>
                   </button>
                 );
               })}
@@ -731,7 +731,7 @@ export default function MasjidsPage() {
         {filteredMasjids.length === 0 && !loading ? (
           <div className="z-tile mb-8 p-8 text-center">
             <div className="mx-auto mb-3 grid place-items-center">
-              <KhatamStar state="later" size={36} />
+              <Mark state="later" size={36} />
             </div>
             <h3 className="font-display text-lg font-semibold text-ink">
               No masjids found here
@@ -786,9 +786,9 @@ export default function MasjidsPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                        <KhatamStar state="prayed" size={24} className="mt-0.5 shrink-0">
+                        <Mark state="prayed" size={24} className="mt-0.5 shrink-0">
                           {idx + 1}
-                        </KhatamStar>
+                        </Mark>
                         <div className="min-w-0">
                           <h3 className="font-display text-base font-semibold text-ink break-words">
                             {masjid.name}
@@ -810,7 +810,7 @@ export default function MasjidsPage() {
                           aria-label="Share mosque"
                         >
                           {copiedId === masjid.id ? (
-                            <KhatamStar state="qibla" size={14} />
+                            <Mark state="qibla" size={14} />
                           ) : (
                             <Share2 className="h-3.5 w-3.5" />
                           )}
@@ -893,7 +893,7 @@ export default function MasjidsPage() {
         {/* Hadith note */}
         <section className="rounded-[22px] bg-cobalt-soft border border-hairline p-5 mb-6">
           <div className="flex items-start gap-3">
-            <KhatamStar state="prayed" size={22} className="mt-0.5 shrink-0" />
+            <Mark state="prayed" size={22} className="mt-0.5 shrink-0" />
             <div className="space-y-1 text-xs">
               <h4 className="font-display text-sm font-semibold text-ink">
                 Walking to the masjid
@@ -955,7 +955,7 @@ export default function MasjidsPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <KhatamStar state={isSelected ? 'prayed' : 'later'} size={16} />
+                      <Mark state={isSelected ? 'prayed' : 'later'} size={16} />
                       <span>{p.label}</span>
                       {isCurrent && (
                         <span className="rounded-[8px] bg-saffron px-1.5 py-0.5 text-[10px] font-semibold text-on-saffron">

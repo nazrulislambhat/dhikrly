@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, normalizeDayLog } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
@@ -581,11 +581,10 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
           {/* Header (Mockup 14-insights) */}
           <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="z-eyebrow text-cobalt block mb-1">Spiritual Insights</span>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Insights
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 {monthLabel}, up to today
               </p>
             </div>
@@ -1744,7 +1743,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <KhatamStar state={isUnlocked ? 'prayed' : 'later'} size={22} className="shrink-0" />
+                          <Mark state={isUnlocked ? 'prayed' : 'later'} size={22} className="shrink-0" />
                           <div>
                             <div className="flex items-center gap-2">
                               <h4 className="text-sm font-bold text-ink">{m.title}</h4>
@@ -1883,7 +1882,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                       : 'border-hairline bg-tile-alt opacity-70'
                   }`}
                 >
-                  <KhatamStar
+                  <Mark
                     state={m.unlocked ? 'prayed' : 'later'}
                     size={28}
                     className="mb-3"

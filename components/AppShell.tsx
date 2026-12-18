@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
@@ -18,6 +18,15 @@ const TAB_ICON: Record<BottomTab, DhikrlyIconName> = {
   dhikr: 'beads',
   more: 'more',
 };
+
+/*
+ * Every page renders its own AppShell, so the pill remembers the last tab at
+ * module level. On arrival the highlight starts under the old tab and slides
+ * to the new one.
+ */
+let lastPillTab: BottomTab | null = null;
+
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type AppSection =
   | 'home'
@@ -99,6 +108,37 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
     };
   }, []);
 
+  const pillRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{ x: number; w: number; animate: boolean } | null>(null);
+
+  useIsoLayoutEffect(() => {
+    const pill = pillRef.current;
+    if (!pill) return;
+    const measure = (id: BottomTab | null) => {
+      const el = id ? pill.querySelector<HTMLElement>(`[data-tab="${id}"]`) : null;
+      return el ? { x: el.offsetLeft, w: el.offsetWidth } : null;
+    };
+    const target = measure(tab);
+    if (!target) {
+      setIndicator(null);
+      return;
+    }
+    const from = lastPillTab && lastPillTab !== tab ? measure(lastPillTab) : null;
+    lastPillTab = tab;
+    if (!from) {
+      setIndicator({ ...target, animate: false });
+    } else {
+      setIndicator({ ...from, animate: false });
+      requestAnimationFrame(() => requestAnimationFrame(() => setIndicator({ ...target, animate: true })));
+    }
+    const onResize = () => {
+      const m = measure(tab);
+      if (m) setIndicator({ ...m, animate: false });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [tab]);
+
   return (
     <div className="min-h-dvh bg-bg text-ink">
       <UpdateBanner dark={dark} />
@@ -106,24 +146,36 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
       {showAuth && <AuthModal dark={dark} onClose={() => setShowAuth(false)} />}
 
       <header className="desktop-drag-header hidden h-8 [.desktop-app_&]:block" aria-hidden="true" />
-      <main className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]">{children}</main>
+      <main id="app-main" className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]">{children}</main>
 
       {/* One floating pill for navigation on every screen size. */}
       <nav
         aria-label="Main"
         className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 pointer-events-none"
       >
-        <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between gap-1 rounded-full border border-line bg-bg p-1.5 shadow-[0_8px_30px_rgba(10,12,18,0.12)] md:w-auto md:max-w-none md:gap-1.5">
+        <div
+          ref={pillRef}
+          className="pointer-events-auto relative flex w-full max-w-[440px] items-stretch justify-between gap-1 rounded-full border border-line bg-bg p-1.5 shadow-[0_8px_30px_rgba(10,12,18,0.12)] md:w-auto md:max-w-none md:gap-1.5"
+        >
+          {indicator && (
+            <span
+              aria-hidden="true"
+              className={cx('absolute left-0 top-1.5 bottom-1.5 rounded-full bg-tint-soft', indicator.animate && 'pill-indicator')}
+              style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
+            />
+          )}
           {BOTTOM_TABS.map((t) => {
             const on = t.id === tab;
             return (
               <Link
                 key={t.id}
                 href={t.href}
+                data-tab={t.id}
                 aria-current={on ? 'page' : undefined}
                 className={cx(
-                  'flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] md:flex-none md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-[14px]',
-                  on ? 'bg-tint-soft font-semibold text-tint' : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
+                  'pill-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] md:flex-none md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-[14px]',
+                  on ? 'font-semibold text-tint' : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
+                  on && !indicator && 'bg-tint-soft',
                 )}
               >
                 <DhikrlyIcon name={TAB_ICON[t.id]} size={22} strokeWidth={on ? 2 : 1.75} />

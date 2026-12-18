@@ -1,10 +1,9 @@
 @import 'tailwindcss';
-@import './zellige/tokens.css';
-@import './zellige/tailwind-theme.css';
-@import './zellige/bundle.css';
-@import './zellige/period-tokens.css';
+@import './swiss/compat.css';
+@import './swiss/compat-theme.css';
 @import './swiss/tokens.css';
 @import './swiss/tailwind-theme.css';
+@import './swiss/motion.css';
 
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="night"], [data-theme="night"] *));
 

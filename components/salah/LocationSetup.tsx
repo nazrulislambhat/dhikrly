@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, LocateFixed, Search } from 'lucide-react';
 import type { SalahLocation } from '@/types/salah';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface LocationSetupProps {
   dark: boolean;
@@ -119,7 +119,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
     <div className="z-content-wrap flex flex-col items-center justify-start py-10">
       <div className="flex w-full max-w-md flex-col items-center">
         <div className="mb-4">
-        <KhatamStar state="next" size={40} />
+        <Mark state="next" size={40} />
       </div>
       <h1 className="font-display text-2xl font-bold text-ink">
         Set your location

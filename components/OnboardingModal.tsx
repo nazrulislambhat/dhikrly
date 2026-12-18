@@ -5,7 +5,7 @@ import { LocateFixed, Search, X, ArrowRight } from 'lucide-react';
 import type { SalahLocation, CalcMethod, SalahSettings } from '@/types/salah';
 import { loadSalah, saveSalah, saveSalahSettings, getSalahSettings } from '@/lib/salahStorage';
 import { requestNotificationPermission } from '@/lib/azanNotificationService';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface OnboardingModalProps {
   dark: boolean;
@@ -137,16 +137,16 @@ export default function OnboardingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)] overflow-y-auto"
     >
-      <div className="relative w-full max-w-xl max-h-[92vh] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden">
+      <div className="relative w-full max-w-xl max-h-[92vh] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg text-ink shadow-dialog overflow-hidden">
         {/* Patterned Zellige top band (matching 22-dialogs mockup) */}
-        <div className="relative h-24 z-pattern-cobalt shrink-0 flex items-start justify-end p-3">
+        <div className="relative h-24 bg-alt shrink-0 flex items-start justify-end p-3">
           <button
             type="button"
             onClick={handleSkip}
             aria-label="Skip setup"
-            className="grid h-8 w-8 place-items-center rounded-full bg-cobalt-deep/85 text-white hover:bg-cobalt-deep transition-colors cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-fill text-ink hover:bg-line transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -219,7 +219,7 @@ export default function OnboardingModal({
                         }`}
                       >
                         <span className="truncate">{city.city}</span>
-                        {isSelected && <KhatamStar state="prayed" size={14} className="shrink-0 ml-1" />}
+                        {isSelected && <Mark state="prayed" size={14} className="shrink-0 ml-1" />}
                       </button>
                     );
                   })}
@@ -279,7 +279,7 @@ export default function OnboardingModal({
                             : 'border-hairline bg-page text-ink-2 hover:text-ink'
                         }`}
                       >
-                        <KhatamStar state={isSelected ? 'prayed' : 'later'} size={18} />
+                        <Mark state={isSelected ? 'prayed' : 'later'} size={18} />
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-sm text-ink">{m.label}</p>
                           <p className="text-xs text-ink-3">{m.desc}</p>

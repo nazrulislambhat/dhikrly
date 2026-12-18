@@ -111,10 +111,6 @@ html.dark {
 .tabular { font-variant-numeric: tabular-nums; }
 
 /* Zellige decoration switched off: plain surfaces, sentence-case labels. */
-.z-pattern-cobalt, .z-pattern-soft, .z-pattern-deep { background-image: none !important; background-color: var(--tint) !important; }
-.z-pattern-glaze,
-[data-theme="night"] .z-pattern-glaze,
-html.dark .z-pattern-glaze { background-image: none !important; background-color: var(--bg) !important; }
 .z-eyebrow { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; font-size: 13px !important; }
 .z-tile { border: 0; border-radius: var(--radius-card); }
 .z-grout { box-shadow: none; }
@@ -178,11 +174,13 @@ body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); 
 .z-seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(10, 12, 18, 0.12); }
 .z-field input { border-radius: 12px; border: 1px solid var(--line-2); background: var(--bg); font-family: var(--font-sans); }
 .z-num { font-variant-numeric: tabular-nums; }
-/* Star badges become plain numbers. */
-.z-star > svg { display: none; }
-.z-star { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 /* Website pages share the site width and margins (see SITE_WRAP). */
 #site-main .z-content-wrap { max-width: 1280px; padding-left: 20px; padding-right: 20px; }
 @media (min-width: 768px) { #site-main .z-content-wrap { padding-left: 40px; padding-right: 40px; } }
 @media (min-width: 1024px) { #site-main .z-content-wrap { padding-left: 80px; padding-right: 80px; } }
+
+/* Screens inside the app shell share the TopBar's side margins. */
+#app-main .z-content-wrap { max-width: none; padding-left: var(--gutter); padding-right: var(--gutter); }
+@media (min-width: 768px) { #app-main .z-content-wrap { padding-left: 32px; padding-right: 32px; } }
+.z-row { justify-content: space-between; }

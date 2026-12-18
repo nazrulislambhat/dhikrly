@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { WifiOff, RefreshCw } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 export default function OfflineSyncNotifier() {
   const [isOffline, setIsOffline] = useState(false);
@@ -96,7 +96,7 @@ export default function OfflineSyncNotifier() {
         className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
       >
         <div className="inline-flex items-center gap-2 rounded-full border border-saffron/45 bg-cobalt-deep text-white shadow-dialog px-3.5 py-1.5 text-xs font-medium">
-          <KhatamStar state="qibla" size={14} />
+          <Mark state="qibla" size={14} />
           <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
           <span className="text-white/75 text-[11px] whitespace-nowrap">• All data synced</span>
           <button

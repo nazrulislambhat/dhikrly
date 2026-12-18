@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { SalahLocation } from '@/types/salah';
 import { Compass, Landmark, LocateFixed, Navigation } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface Masjid {
   name: string;
@@ -133,9 +133,9 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
           className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center"
           aria-label="Your location"
         >
-          <KhatamStar state="next" size={34}>
+          <Mark state="next" size={34}>
             You
-          </KhatamStar>
+          </Mark>
         </div>
 
         {/* Numbered masjid star pins */}
@@ -149,15 +149,15 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
               title={`${masjid.name} · ${masjid.distance.toFixed(1)} km`}
               aria-label={`${idx + 1}. ${masjid.name}, ${masjid.distance.toFixed(1)} km`}
             >
-              <KhatamStar state="prayed" size={28}>
+              <Mark state="prayed" size={28}>
                 {idx + 1}
-              </KhatamStar>
+              </Mark>
             </span>
           );
         })}
 
         <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-hairline bg-tile px-3 py-1.5 text-xs font-medium text-ink">
-          <KhatamStar state="qibla" size={14} />
+          <Mark state="qibla" size={14} />
           <span>{masjids.length ? `${masjids.length} masjids within 3 km` : 'Area within 3 km'}</span>
         </div>
       </div>
@@ -173,9 +173,9 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
               key={m.placeId}
               className="flex flex-wrap sm:flex-nowrap items-center gap-3 py-3 min-w-0 max-w-full"
             >
-              <KhatamStar state="prayed" size={24}>
+              <Mark state="prayed" size={24}>
                 {idx + 1}
-              </KhatamStar>
+              </Mark>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink">{m.name}</p>
                 <p className="text-xs text-ink-3 tabular-nums">

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Copy, Send } from 'lucide-react';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 type InquiryCategory = 'islamic' | 'feature' | 'bug' | 'privacy';
@@ -175,7 +175,7 @@ export default function ContactPage() {
               >
                 {copied ? (
                   <>
-                    <KhatamStar state="qibla" size={14} />
+                    <Mark state="qibla" size={14} />
                     <span className="text-mint-ink">Copied</span>
                   </>
                 ) : (

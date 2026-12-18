@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Mail } from 'lucide-react';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 const STACKNOTHING_CAREERS_URL = 'https://stacknothing.com/careers';
@@ -87,7 +87,7 @@ export default function CareersPage() {
           <div className="space-y-3">
             {VALUES.map((val) => (
               <div key={val.title} className="z-tile p-5 flex items-start gap-3.5">
-                <KhatamStar state={val.star} size={22} className="mt-0.5 shrink-0" />
+                <Mark state={val.star} size={22} className="mt-0.5 shrink-0" />
                 <div>
                   <h3 className="font-display text-base font-semibold text-ink">{val.title}</h3>
                   <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">{val.desc}</p>

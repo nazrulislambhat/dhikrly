@@ -6,7 +6,7 @@ import { Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { load, save } from '@/lib/storage';
-import { KhatamStar, ZelligeDiamond } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 export interface DailyTodoItem {
   id: string;
@@ -238,7 +238,7 @@ export default function DailyTodoWidget() {
       {/* Header */}
       <div className="flex items-center justify-between gap-2 pb-3 border-b border-line">
         <div className="flex items-center gap-3">
-          <KhatamStar state={allCompleted ? 'qibla' : 'next'} size={24} />
+          <Mark state={allCompleted ? 'qibla' : 'next'} size={24} />
           <div>
             <h2 className="font-display text-[20px] leading-[1.25] font-semibold text-ink m-0">
               Reminders &amp; goals
@@ -280,7 +280,7 @@ export default function DailyTodoWidget() {
       {/* All Done Calm Notice */}
       {allCompleted && (
         <div className="mb-3 flex items-center gap-2.5 rounded-[14px] bg-bg-sunken px-3.5 py-2.5 text-[14px] font-medium text-[var(--mint-ink)]">
-          <KhatamStar state="qibla" size={18} />
+          <Mark state="qibla" size={18} />
           <span>All daily goals completed today.</span>
         </div>
       )}
@@ -297,9 +297,9 @@ export default function DailyTodoWidget() {
                 className="flex items-center gap-3 flex-1 text-left min-w-0 border-0 bg-transparent p-0 cursor-pointer"
               >
                 {item.completed ? (
-                  <KhatamStar state="prayed" size={18} />
+                  <Mark state="prayed" size={18} />
                 ) : (
-                  <ZelligeDiamond size={10} tone="saffron" />
+                  <Mark state="brand" size={14} />
                 )}
                 <span
                   className={`truncate text-[15px] ${

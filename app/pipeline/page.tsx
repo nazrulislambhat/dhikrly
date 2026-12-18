@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface ArchitectureItem {
@@ -190,7 +190,7 @@ export default function EngineeringPipelinePage() {
                 className="rounded-[22px] border border-hairline bg-cobalt-soft p-4 space-y-3"
               >
                 <div className="flex items-center gap-2 px-1">
-                  <KhatamStar state={col.state} size={16} />
+                  <Mark state={col.state} size={16} />
                   <h2 className="font-display text-[15px] font-bold text-ink">{col.title}</h2>
                 </div>
                 <div className="space-y-2">
@@ -251,7 +251,7 @@ export default function EngineeringPipelinePage() {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-cobalt">
-                        <KhatamStar state="prayed" size={12} />
+                        <Mark state="prayed" size={12} />
                         {item.status}
                       </span>
                       <span className="font-mono text-[11px] text-ink-3 truncate">{item.category}</span>
@@ -264,7 +264,7 @@ export default function EngineeringPipelinePage() {
                     <ul className="space-y-1.5 pt-2 border-t border-hairline text-[12px] text-ink-2">
                       {item.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
-                          <KhatamStar state="qibla" size={11} className="mt-1 shrink-0" />
+                          <Mark state="qibla" size={11} className="mt-1 shrink-0" />
                           <span>{h}</span>
                         </li>
                       ))}

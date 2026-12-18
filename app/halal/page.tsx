@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   COMMON_ADDITIVES,
@@ -294,10 +294,10 @@ export default function HalalScannerPage() {
       <AppShell active="halal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header>
-            <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               Halal scanner
             </h1>
-            <p className="mt-1.5 text-[14px] text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Scan a barcode or search an E-number
             </p>
           </header>
@@ -414,7 +414,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
-                    <KhatamStar state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
                         {analyzedProduct.overallStatus === 'halal'
@@ -463,7 +463,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-saffron-soft border border-saffron/40 p-3.5 flex items-start gap-3">
-                    <KhatamStar state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">Check the source</div>
                       <p className="text-[12px] text-ink-2 mt-0.5">

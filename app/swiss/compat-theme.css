@@ -1,4 +1,4 @@
-/* Tailwind v4: import after tokens.css. Gives bg-cobalt, text-ink, bg-saffron, font-display, rounded-lg (tile), p-space-6 and so on. */
+/* Legacy Tailwind names (bg-cobalt, text-ink-muted and so on), pointed at the Swiss tokens. */
 @theme inline {
   --color-bg-page: var(--bg-page);
   --color-bg-tile: var(--bg-tile);

@@ -5,9 +5,9 @@ import Link from 'next/link';
 import type { DayLog, PrayerName } from '@/types/salah';
 import { PRAYERS } from '@/types/salah';
 import { getAllLogs, isPrayed } from '@/lib/salahStorage';
-import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
+import { Mark, type MarkState } from '@/components/ui/Mark';
 
-interface WeekStarGridTileProps {
+interface WeekGridProps {
   currentNextPrayer?: PrayerName | null;
 }
 
@@ -42,7 +42,7 @@ function buildLastSevenDays(): DayColumn[] {
   return days;
 }
 
-export function WeekStarGridTile({ currentNextPrayer = null }: WeekStarGridTileProps) {
+export function WeekGrid({ currentNextPrayer = null }: WeekGridProps) {
   const [columns, setColumns] = useState<DayColumn[]>(() => buildLastSevenDays());
 
   useEffect(() => {
@@ -102,7 +102,7 @@ export function WeekStarGridTile({ currentNextPrayer = null }: WeekStarGridTileP
               <div className="flex flex-col gap-1.5">
                 {PRAYERS.map((prayer) => {
                   const status = col.log?.prayers?.[prayer] ?? null;
-                  let state: StarStateVariant = 'later';
+                  let state: MarkState = 'later';
                   if (isPrayed(status)) {
                     state = 'prayed';
                   } else if (status === 'missed') {
@@ -110,7 +110,7 @@ export function WeekStarGridTile({ currentNextPrayer = null }: WeekStarGridTileP
                   } else if (col.isToday && currentNextPrayer === prayer) {
                     state = 'next';
                   }
-                  return <KhatamStar key={prayer} state={state} size={16} />;
+                  return <Mark key={prayer} state={state} size={16} />;
                 })}
               </div>
             </div>

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import type { PrayerTimesResult } from '@/types/salah';
 import { getMakroohIntervals, checkMakroohStatus } from '@/lib/makroohTimes';
 import { formatTime } from '@/lib/prayerTimes';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface MakroohTimesCardProps {
   times: PrayerTimesResult;
@@ -29,7 +29,7 @@ export default function MakroohTimesCard({
     <div className={`z-tile p-4 sm:p-5 ${isMakrooh ? 'border-garnet/50 bg-garnet-soft' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <KhatamStar state={isMakrooh ? 'missed' : 'qibla'} size={22} />
+          <Mark state={isMakrooh ? 'missed' : 'qibla'} size={22} />
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs">

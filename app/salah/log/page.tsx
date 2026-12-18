@@ -60,8 +60,8 @@ import MasjidFinder from '@/components/salah/MasjidFinder';
 import UserMenu from '@/components/UserMenu';
 import AuthModal from '@/components/AuthModal';
 import { PrayerCardSkeleton } from '@/components/Skeleton';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
-import { WeekStarGridTile } from '@/components/zellige/WeekStarGridTile';
+import { Mark } from '@/components/ui/Mark';
+import { WeekGrid } from '@/components/salah/WeekGrid';
 
 import type {
   PrayerName,
@@ -272,7 +272,7 @@ export default function SalahPage() {
           </>
         ) : saveSuccess ? (
           <>
-            <KhatamStar state="qibla" size={14} />
+            <Mark state="qibla" size={14} />
             <span>Saved</span>
           </>
         ) : (
@@ -371,10 +371,10 @@ export default function SalahPage() {
         >
           <div className="z-content-wrap pt-5 pb-10 sm:pt-6">
             <header className="mb-6">
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Ṣalāh
               </h1>
-              <p className="mt-1 text-sm text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Loading prayer schedule…
               </p>
             </header>
@@ -1031,7 +1031,7 @@ export default function SalahPage() {
 
                 {/* Right Sidebar Rail */}
                 <aside className="space-y-3 sm:space-y-4 min-w-0 max-w-full">
-                  <WeekStarGridTile currentNextPrayer={next} />
+                  <WeekGrid currentNextPrayer={next} />
 
                   {/* Your masjid */}
                   <section className="z-tile p-5">
@@ -1100,7 +1100,7 @@ export default function SalahPage() {
                             key={prayer}
                             className="grid justify-items-center gap-1.5"
                           >
-                            <KhatamStar state={starState} size={24} />
+                            <Mark state={starState} size={24} />
                             <span className="text-[11px] font-medium text-ink-2">
                               {PRAYER_LABELS[prayer].en.slice(0, 3)}
                             </span>

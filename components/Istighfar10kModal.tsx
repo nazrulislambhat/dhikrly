@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Maximize2,
 } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import {
   HARDENED_LOCK_MIN_DURATION_MS,
   ISTIGHFAR_FORMULAS,
@@ -376,7 +376,7 @@ export default function Istighfar10kModal({
               {lockStatus.isLocked ? (
                 <Lock className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               ) : (
-                <KhatamStar state="brand" size={18} />
+                <Mark state="brand" size={18} />
               )}
             </span>
             <div className="min-w-0">
@@ -495,7 +495,7 @@ export default function Istighfar10kModal({
         {activeMilestoneNotification && (
           <div className="bg-saffron-soft border-b border-saffron/40 px-4 sm:px-6 py-2 flex items-center justify-between text-xs shrink-0">
             <div className="flex items-center gap-2 font-bold text-on-saffron min-w-0">
-              <KhatamStar state="prayed" size={16} />
+              <Mark state="prayed" size={16} />
               <span className="truncate">
                 {activeMilestoneNotification.title} ({activeMilestoneNotification.count.toLocaleString()} completed)
               </span>
@@ -522,7 +522,7 @@ export default function Istighfar10kModal({
               className="z-tile border border-saffron/55 p-6 sm:p-10 text-center space-y-6"
             >
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-cobalt-soft border border-cobalt/35">
-                <KhatamStar state="prayed" size={32} />
+                <Mark state="prayed" size={32} />
               </div>
 
               <div className="space-y-2">
@@ -578,7 +578,7 @@ export default function Istighfar10kModal({
                   onClick={handleDismissExit}
                   className="z-pill z-pill-primary min-h-11 px-8 text-sm cursor-pointer"
                 >
-                  <KhatamStar state="brand" size={16} />
+                  <Mark state="brand" size={16} />
                   <span>Alḥamdulillāh · Exit Sanctuary</span>
                 </button>
               </div>
@@ -638,7 +638,7 @@ export default function Istighfar10kModal({
                   onClick={handleDismissExit}
                   className="z-pill z-pill-primary min-h-11 px-8 text-sm cursor-pointer"
                 >
-                  <KhatamStar state="brand" size={16} />
+                  <Mark state="brand" size={16} />
                   <span>Accept &amp; Return with Bismillāh</span>
                 </button>
               </div>

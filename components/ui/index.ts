@@ -5,7 +5,7 @@ export { Card } from './Card';
 export { Button, ButtonLink } from './Button';
 export { Toggle } from './Toggle';
 export { RoundButton } from './RoundButton';
-export { StatusDot, type PrayerState } from './StatusDot';
 export { Sheet } from './Sheet';
 export { BigNumber } from './BigNumber';
 export { cx } from './cx';
+export { Mark, type MarkState } from './Mark';

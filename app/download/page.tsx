@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -276,7 +276,7 @@ export default function DownloadPage() {
         {mounted && isStandalone && (
           <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-saffron-soft border border-saffron/40 px-4 py-3 text-[13px] font-semibold text-ink">
             <div className="flex items-center gap-2.5">
-              <KhatamStar state="qibla" size={16} />
+              <Mark state="qibla" size={16} />
               <span>You are running the installed Dhikrly app, offline-ready and synced.</span>
             </div>
             <Link
@@ -292,7 +292,7 @@ export default function DownloadPage() {
           <section aria-label="Install by device" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <KhatamStar state="prayed" size={32} />
+                <Mark state="prayed" size={32} />
                 <div>
                   <h2 className="font-display text-[17px] font-bold text-ink">Android</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
@@ -311,7 +311,7 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <KhatamStar state="next" size={32} />
+                <Mark state="next" size={32} />
                 <div>
                   <h2 className="font-display text-[17px] font-bold text-ink">iPhone and iPad</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
@@ -333,7 +333,7 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <KhatamStar state="qibla" size={32} />
+                <Mark state="qibla" size={32} />
                 <div>
                   <h2 className="font-display text-[17px] font-bold text-ink">Windows and Mac</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
@@ -352,7 +352,7 @@ export default function DownloadPage() {
 
             <article className="z-tile p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
-                <KhatamStar state="prayed" size={32} />
+                <Mark state="prayed" size={32} />
                 <div>
                   <h2 className="font-display text-[17px] font-bold text-ink">Any browser</h2>
                   <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
@@ -482,7 +482,7 @@ export default function DownloadPage() {
 
             <section id="waitlist-section" className="lg:col-span-5 z-tile p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <KhatamStar state="next" size={16} />
+                <Mark state="next" size={16} />
                 <span className="z-eyebrow text-cobalt">Native beta</span>
               </div>
               <h2 className="font-display text-[19px] font-bold text-ink">
@@ -495,7 +495,7 @@ export default function DownloadPage() {
               {waitlistSubmitted ? (
                 <div className="rounded-[14px] bg-cobalt-soft border border-cobalt/30 p-4 space-y-1.5">
                   <div className="flex items-center gap-2 font-bold text-[14px] text-cobalt">
-                    <KhatamStar state="qibla" size={16} />
+                    <Mark state="qibla" size={16} />
                     <span>You are on the list</span>
                   </div>
                   <p className="text-[13px] text-ink-2">

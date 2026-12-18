@@ -15,7 +15,10 @@ import NotificationSettings from '@/components/NotificationSettings';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
-import { Button, TopBar } from '@/components/ui';
+import { Button, Tabs, TopBar } from '@/components/ui';
+import { SetupPreview } from '@/components/settings/SetupPreview';
+import { SettingsHead } from '@/components/settings/SettingsHead';
+import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import {
   formatBytes,
   offlineDownloadManager,
@@ -166,8 +169,20 @@ export type SettingsTab =
 
 const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
 
+const NAV_ICON: Record<string, DhikrlyIconName> = {
+  all: 'settings',
+  prayer: 'mat',
+  notifications: 'bell',
+  appearance: 'contrast',
+  quran: 'book',
+  'offline-quran': 'book',
+  data: 'archive',
+  profile: 'key',
+  about: 'leaf',
+};
+
 const NAV_ITEMS: Array<{ id: SettingsTab; label: string }> = [
-  { id: 'all', label: 'All settings' },
+  { id: 'all', label: 'All' },
   { id: 'prayer', label: 'Prayer times' },
   { id: 'notifications', label: 'Notifications' },
   { id: 'appearance', label: 'Appearance' },
@@ -816,23 +831,25 @@ export default function SettingsClient({
             </div>
           )}
 
-          {/* Mobile Section Pills */}
-          <nav
-            className="flex lg:hidden gap-1.5 overflow-x-scroll pb-2 no-scrollbar"
-            aria-label="Settings categories"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                aria-pressed={activeTab === item.id}
-                className="z-chip shrink-0 cursor-pointer"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
+          {(activeTab === 'all' || activeTab === 'prayer') && (
+            <SetupPreview
+              location={salahSettings.location}
+              calcMethod={salahSettings.calcMethod}
+              asrMethod={salahSettings.asrMethod}
+              onChangeCity={handleDetectLocation}
+              locating={isLocating}
+            />
+          )}
+
+          {/* Sections: underline tabs on phones, a list with icons on desktop. */}
+          <div className="-mx-[var(--gutter)] lg:hidden">
+            <Tabs
+              label="Settings sections"
+              value={activeTab}
+              onChange={(v) => setActiveTab(v as SettingsTab)}
+              items={NAV_ITEMS.map((item) => ({ value: item.id, label: item.label }))}
+            />
+          </div>
 
           {/* Desktop 2-column Settings Layout (Left Rail + Grouped White Tiles) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -853,12 +870,14 @@ export default function SettingsClient({
                         : undefined
                     }
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full rounded-[12px] px-4 py-2.5 text-left text-[14px] font-medium cursor-pointer transition-colors ${
+                    aria-current={active ? 'true' : undefined}
+                    className={`flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-medium cursor-pointer transition-colors ${
                       active
                         ? 'bg-tint-soft text-tint font-semibold'
                         : 'text-ink-2 hover:bg-alt hover:text-ink'
                     }`}
                   >
+                    <DhikrlyIcon name={NAV_ICON[item.id] ?? 'settings'} size={20} />
                     {item.label}
                   </button>
                 );
@@ -923,20 +942,13 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="prayer-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="prayer-heading"
-                      className="text-[13px] font-semibold text-ink-2"
-                    >
-                      Prayer times
-                    </h2>
-                    <Link
-                      href="/salah"
-                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
-                    >
-                      Schedule
-                    </Link>
-                  </div>
+                  <SettingsHead
+                    id="prayer-heading"
+                    icon="mat"
+                    title="Prayer times"
+                    description="Where you are and how your times are worked out."
+                    action={<Link href="/salah" className="no-underline">Timetable</Link>}
+                  />
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
@@ -947,7 +959,7 @@ export default function SettingsClient({
                         disabled={isLocating}
                         className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
                       >
-                        {isLocating ? 'Detecting…' : `${locationDisplay}`}
+                        {isLocating ? 'Detecting…' : mounted ? locationDisplay : ''}
                       </button>
                     </div>
 
@@ -1070,21 +1082,17 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="notifications-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="notifications-heading"
-                      className="text-[13px] font-semibold text-ink-2"
-                    >
-                      Notifications
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setShowNotifications(true)}
-                      className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer"
-                    >
-                      Configure
-                    </button>
-                  </div>
+                  <SettingsHead
+                    id="notifications-heading"
+                    icon="bell"
+                    title="Reminders"
+                    description="Which prayers and readings this device reminds you of."
+                    action={
+                      <button type="button" onClick={() => setShowNotifications(true)} className="cursor-pointer">
+                        Choose
+                      </button>
+                    }
+                  />
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
@@ -1180,68 +1188,84 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="appearance-heading"
                 >
-                  <h2
+                  <SettingsHead
                     id="appearance-heading"
-                    className="text-[13px] font-semibold text-ink-2 mb-2"
-                  >
-                    Appearance
-                  </h2>
+                    icon="contrast"
+                    title="Look and feel"
+                    description="Light or dark, the size of Arabic, and how taps feel."
+                  />
 
                   <div className="divide-y divide-hairline">
-                    <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Theme</span>
-                      <div className="z-seg text-[14px]" role="group" aria-label="Theme">
+                    <div className="py-3">
+                      <p className="text-[15px] text-ink">Theme</p>
+                      <div className="mt-3 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Theme">
                         {(
                           [
                             ['glaze', 'Light'],
                             ['night', 'Dark'],
-                            ['system', 'System'],
+                            ['system', 'Match device'],
                           ] as const
-                        ).map(([id, label]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => applyThemePreference(id)}
-                            aria-pressed={mounted ? themePref === id : id === 'glaze'}
-                            className="cursor-pointer"
-                          >
-                            {label}
-                          </button>
-                        ))}
+                        ).map(([id, label]) => {
+                          const on = mounted ? themePref === id : id === 'glaze';
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              onClick={() => applyThemePreference(id)}
+                              className="group cursor-pointer text-center"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`relative block aspect-[4/5] overflow-hidden rounded-[14px] transition-shadow ${
+                                  on ? 'shadow-[0_0_0_2.5px_var(--tint)]' : 'shadow-[0_0_0_1px_var(--line-2)]'
+                                }`}
+                              >
+                                <ThemeThumb mode={id} />
+                              </span>
+                              <span className={`mt-1.5 block text-[13.5px] ${on ? 'font-semibold text-tint' : 'text-ink-2'}`}>
+                                {label}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    <div className="z-row py-3">
-                      <label
-                        htmlFor="arabic-size-select"
-                        className="text-[14px] text-ink"
+                    <div className="py-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[15px] text-ink">Arabic text size</span>
+                        <div className="z-seg text-[13px]" role="group" aria-label="Arabic text size">
+                          {(
+                            [
+                              [28, 'S'],
+                              [32, 'M'],
+                              [38, 'L'],
+                              [44, 'XL'],
+                            ] as const
+                          ).map(([size, label]) => (
+                            <button
+                              key={size}
+                              type="button"
+                              aria-pressed={(effectiveProfile.arabicFontSize || 32) === size}
+                              aria-label={`${label === 'S' ? 'Small' : label === 'M' ? 'Medium' : label === 'L' ? 'Large' : 'Extra large'} Arabic`}
+                              onClick={() => updateProfileField('arabicFontSize', size)}
+                              className="cursor-pointer !px-3"
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p
+                        dir="rtl"
+                        lang="ar"
+                        className="mt-3 overflow-hidden rounded-[14px] bg-bg px-4 py-3 text-center font-quran leading-[1.9] text-ink transition-[font-size] duration-300"
+                        style={{ fontSize: Math.round((effectiveProfile.arabicFontSize || 32) * 0.82) }}
                       >
-                        Arabic text size
-                      </label>
-                      <select
-                        id="arabic-size-select"
-                        value={effectiveProfile.arabicFontSize || 32}
-                        onChange={(e) =>
-                          updateProfileField(
-                            'arabicFontSize',
-                            Number(e.target.value),
-                          )
-                        }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
-                      >
-                        <option value={28} className="bg-tile text-ink">
-                          Standard
-                        </option>
-                        <option value={32} className="bg-tile text-ink">
-                          Balanced
-                        </option>
-                        <option value={38} className="bg-tile text-ink">
-                          Large
-                        </option>
-                        <option value={44} className="bg-tile text-ink">
-                          Magnified
-                        </option>
-                      </select>
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                      </p>
                     </div>
 
                     <div className="z-row py-3">
@@ -1285,12 +1309,12 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-2"
                   aria-labelledby="data-heading"
                 >
-                  <h2
+                  <SettingsHead
                     id="data-heading"
-                    className="text-[13px] font-semibold text-ink-2 mb-2"
-                  >
-                    Data
-                  </h2>
+                    icon="archive"
+                    title="Your data"
+                    description="What is kept on this device, and a copy you can take with you."
+                  />
 
                   <div className="divide-y divide-hairline">
                     {OFFLINE_QURAN_ENABLED && (
@@ -1386,20 +1410,13 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-2"
                   aria-labelledby="quran-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="quran-heading"
-                      className="text-[13px] font-semibold text-ink-2"
-                    >
-                      Qur’an &amp; Ḥifẓ
-                    </h2>
-                    <Link
-                      href="/quran"
-                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
-                    >
-                      Open reader
-                    </Link>
-                  </div>
+                  <SettingsHead
+                    id="quran-heading"
+                    icon="book"
+                    title="Qur’an and ḥifẓ"
+                    description="Translation, reciter and how the reader behaves."
+                    action={<Link href="/quran" className="no-underline">Open</Link>}
+                  />
 
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
@@ -1508,7 +1525,7 @@ export default function SettingsClient({
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-11 w-11 rounded-full bg-saffron text-on-saffron flex items-center justify-center font-display font-bold text-[16px] overflow-hidden shrink-0">
+                      <div className="h-12 w-12 rounded-[14px] bg-tint text-on-tint flex items-center justify-center font-bold text-[18px] overflow-hidden shrink-0">
                         {effectiveProfile.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -1523,7 +1540,7 @@ export default function SettingsClient({
                       <div>
                         <h2
                           id="identity-heading"
-                          className="font-display text-[17px] font-bold text-ink"
+                          className="text-[18px] font-bold tracking-[-0.015em] text-ink"
                         >
                           {effectiveProfile.displayName || 'Your account'}
                         </h2>
@@ -1611,22 +1628,18 @@ export default function SettingsClient({
                     aria-labelledby="about-dhikrly-heading"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2
+                      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                        <SettingsHead
                           id="about-dhikrly-heading"
-                          className="text-[13px] font-semibold text-ink-2"
-                        >
-                          About Dhikrly
-                        </h2>
-                        <p className="text-[13px] text-ink-2 mt-0.5">
-                          Free, private, ad-free worship companion. Sustained by
-                          voluntary donations.
-                        </p>
+                          icon="leaf"
+                          title="About Dhikrly"
+                          description="Free, private and without ads. Kept running by people who give."
+                        />
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowProModal(true)}
-                        className="rounded-full bg-saffron px-4 py-2 text-[13px] font-bold text-on-saffron cursor-pointer"
+                        className="z-pill z-pill-primary cursor-pointer"
                       >
                         We work on donations
                       </button>
@@ -1738,4 +1751,32 @@ function loadReminderSummary() {
   if (settings.morningEnabled) return 'Morning active';
   if (settings.eveningEnabled) return 'Evening active';
   return 'Reminders off';
+}
+
+/** A tiny drawing of a screen in each theme, for the theme picker. */
+function ThemeThumb({ mode }: { mode: 'glaze' | 'night' | 'system' }) {
+  const light = { bg: '#ffffff', card: '#f4f5f8', ink: '#121a2b', line: '#e6e8ee', tint: '#2b3fd6' };
+  const dark = { bg: '#0e1116', card: '#171b22', ink: '#eef0f5', line: '#252a33', tint: '#8291ff' };
+  const screen = (c: typeof light) => (
+    <span className="absolute inset-0 flex flex-col gap-[7%] p-[12%]" style={{ background: c.bg }}>
+      <span className="block h-[7%] w-[55%] rounded-full" style={{ background: c.ink }} />
+      <span className="block flex-[0_0_32%] rounded-[8px] p-[9%]" style={{ background: c.card }}>
+        <span className="block h-[34%] w-[60%] rounded-full" style={{ background: c.tint }} />
+      </span>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="block h-[5%] w-full rounded-full" style={{ background: c.line }} />
+      ))}
+    </span>
+  );
+  if (mode === 'system') {
+    return (
+      <>
+        {screen(light)}
+        <span className="absolute inset-0" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }}>
+          {screen(dark)}
+        </span>
+      </>
+    );
+  }
+  return screen(mode === 'night' ? dark : light);
 }

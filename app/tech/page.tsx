@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface TechItem {
@@ -185,7 +185,7 @@ export default function TechStackPage() {
 
           {/* Privacy Manifesto */}
           <section className="z-tile p-5 sm:p-6 bg-cobalt-soft border-cobalt/30 flex flex-col sm:flex-row items-start gap-4">
-            <KhatamStar state="qibla" size={28} className="shrink-0 mt-0.5" />
+            <Mark state="qibla" size={28} className="shrink-0 mt-0.5" />
             <div className="space-y-1.5">
               <span className="z-eyebrow text-mint-ink">Privacy architecture</span>
               <h2 className="font-display text-[19px] font-bold text-ink">
@@ -223,7 +223,7 @@ export default function TechStackPage() {
             ].map((layer) => (
               <div key={layer.title} className="z-tile p-5 space-y-2">
                 <div className="flex items-center gap-2">
-                  <KhatamStar state={layer.state} size={14} />
+                  <Mark state={layer.state} size={14} />
                   <h2 className="font-display text-[15px] font-bold text-ink">{layer.title}</h2>
                 </div>
                 <p className="text-[13px] text-ink-2 leading-relaxed">{layer.desc}</p>
@@ -278,7 +278,7 @@ export default function TechStackPage() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cobalt">
-                        <KhatamStar state="prayed" size={11} />
+                        <Mark state="prayed" size={11} />
                         {item.badge}
                       </span>
                       <span className="font-mono text-[11px] text-ink-3 truncate">{item.role}</span>

@@ -2,7 +2,7 @@
 
 import type { DayLog } from '@/types/salah';
 import { SUNNAH_DEF } from '@/types/salah';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface SunnahPanelProps {
   sunnah: DayLog['sunnah'];
@@ -37,7 +37,7 @@ export default function SunnahPanel({ sunnah, onToggle }: SunnahPanelProps) {
                 checked ? 'bg-cobalt-soft/60 rounded-[10px]' : 'hover:bg-page/60 rounded-[10px]'
               }`}
             >
-              <KhatamStar state={checked ? 'prayed' : 'later'} size={18} />
+              <Mark state={checked ? 'prayed' : 'later'} size={18} />
               <span className={`flex-1 text-sm ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>
                 {s.label}
               </span>

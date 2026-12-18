@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import {
   SUNNI_FIQH_BOOKS,
   type FiqhBook,
@@ -116,10 +116,10 @@ export default function FiqhBooksPage() {
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Books
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Classical Sunni fiqh collections in Arabic and English
               </p>
             </div>
@@ -216,7 +216,7 @@ export default function FiqhBooksPage() {
           {/* 6-column Flat Cover Tiles Grid */}
           {filteredBooks.length === 0 ? (
             <div className="z-tile p-8 text-center space-y-2">
-              <KhatamStar state="later" size={24} className="mx-auto" />
+              <Mark state="later" size={24} className="mx-auto" />
               <p className="font-display text-[17px] font-bold text-ink">No matching books</p>
               <p className="text-[13px] text-ink-2">Clear the filter to see all manuals.</p>
             </div>
@@ -251,7 +251,7 @@ export default function FiqhBooksPage() {
                         <span className={`text-[11px] font-bold ${palette.metaCls}`}>
                           {book.deathYearAH} AH
                         </span>
-                        {isSaved && <KhatamStar state="next" size={14} />}
+                        {isSaved && <Mark state="next" size={14} />}
                       </div>
 
                       <div className="relative z-10">

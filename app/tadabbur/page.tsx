@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Copy, Pause, Play, Search, Volume2 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -108,10 +108,10 @@ export default function TadabburPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               Tadabbur
             </h1>
-            <p className="mt-1 text-sm text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Du‘ā’ and verses for how you feel
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function TadabburPage() {
         </header>
 
         {/* Patterned Feeling Picker Card (matching 07-tadabbur mockup) */}
-        <section className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 mb-6 text-center">
+        <section className="rounded-[22px] bg-alt border border-hairline p-6 sm:p-8 mb-6 text-center">
           <div className="z-tile mx-auto max-w-3xl p-5 sm:p-6">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
               What is your heart carrying today?
@@ -232,7 +232,7 @@ export default function TadabburPage() {
                         title="Copy du‘ā’"
                         aria-label="Copy du‘ā’"
                       >
-                        {isCopied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+                        {isCopied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   </div>

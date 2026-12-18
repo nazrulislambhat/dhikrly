@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { Dua, Category } from '@/types';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface AddDuaModalProps {
   dark: boolean;
@@ -92,13 +92,12 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Add custom du'ā"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg p-6 shadow-dialog">
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <KhatamStar state="next" size={20} />
             <h2 className="font-display text-lg font-semibold text-ink">
               Add your own du‘ā’
             </h2>
