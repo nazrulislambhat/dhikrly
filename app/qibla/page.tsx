@@ -65,7 +65,6 @@ export default function QiblaPage() {
 
 
   const currentHeading = deviceSensorActive ? heading : manualHeading;
-  const qiblaRelativeAngle = (qiblaBearing - currentHeading + 360) % 360;
 
   const hasVibratedRef = useRef(false);
   useEffect(() => {

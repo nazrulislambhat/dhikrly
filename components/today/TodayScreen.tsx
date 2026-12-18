@@ -10,7 +10,8 @@ import { getJumuahState, saveJumuahState, type JumuahState } from '@/lib/jumuah'
 import { playCheck } from '@/lib/sounds';
 import { canMark, formatCountdown, prayerRowState } from '@/lib/todayView';
 import { useDayPeriod } from '@/hooks/useDayPeriod';
-import { BigNumber, Button, Card, Row, SectionHead, StatusDot, TopBar } from '@/components/ui';
+import { BigNumber, Button, Card, Row, SectionHead, TopBar } from '@/components/ui';
+import { PRAYER_ICON, StateIcon } from '@/components/icons/DhikrlyIcon';
 
 const ORDER: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
@@ -143,7 +144,7 @@ export default function TodayScreen() {
             title={prayerLabel(p, friday)}
             detail={times ? formatTime(times[p], tz) : ''}
             emphasis={state === 'next'}
-            leading={<StatusDot state={state} />}
+            leading={<StateIcon name={PRAYER_ICON[p]} state={state} label={`${prayerLabel(p, friday)}, ${state === 'done' ? 'prayed' : state === 'next' ? 'next' : state === 'missed' ? 'missed' : 'not yet'}`} />}
             onClick={started ? () => setPrayed(p, !isPrayed(status)) : undefined}
             ariaLabel={started ? `${prayerLabel(p, friday)}, ${isPrayed(status) ? 'prayed, tap to undo' : 'tap to mark as prayed'}` : undefined}
           />
@@ -156,19 +157,19 @@ export default function TodayScreen() {
           <Row
             title="Sūrat al-Kahf"
             sub="Read it any time before Maghrib"
-            leading={<StatusDot state={jumuah?.kahfRead ? 'done' : 'later'} />}
+            leading={<StateIcon name="kahf" state={jumuah?.kahfRead ? 'done' : 'later'} />}
             onClick={() => toggleJumuah({ kahfRead: !jumuah?.kahfRead })}
             ariaLabel={jumuah?.kahfRead ? 'Sūrat al-Kahf read, tap to undo' : 'Mark Sūrat al-Kahf as read'}
           />
-          <Row title="Ṣalawāt on the Prophet ﷺ" detail={`${jumuah?.salawatCount ?? 0}`} href="/tasbeeh" />
-          <Row title="Open the Qur’an" href="/quran" />
+          <Row title="Ṣalawāt on the Prophet ﷺ" detail={`${jumuah?.salawatCount ?? 0}`} leading={<StateIcon name="salawat" state={(jumuah?.salawatCount ?? 0) > 0 ? 'done' : 'later'} />} href="/tasbeeh" />
+          <Row title="Open the Qur’an" leading={<StateIcon name="book" state="later" label="Qur’an" />} href="/quran" />
         </>
       ) : (
         <>
           <SectionHead>Remember</SectionHead>
-          <Row title={afternoon ? 'Evening adhkār' : 'Morning adhkār'} sub={afternoon ? 'After Asr until Maghrib' : 'After Fajr until sunrise'} href="/adhkar" />
-          <Row title="Qur’an" sub="Continue where you left off" href="/quran" />
-          <Row title="Tasbīḥ" href="/tasbeeh" />
+          <Row title={afternoon ? 'Evening adhkār' : 'Morning adhkār'} sub={afternoon ? 'After Asr until Maghrib' : 'After Fajr until sunrise'} leading={<StateIcon name={afternoon ? 'maghrib' : 'sunrise'} state="later" label="Adhkār" />} href="/adhkar" />
+          <Row title="Qur’an" sub="Continue where you left off" leading={<StateIcon name="book" state="later" label="Qur’an" />} href="/quran" />
+          <Row title="Tasbīḥ" leading={<StateIcon name="beads" state="later" label="Tasbīḥ" />} href="/tasbeeh" />
         </>
       )}
     </div>

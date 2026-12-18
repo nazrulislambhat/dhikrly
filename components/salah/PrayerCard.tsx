@@ -4,9 +4,7 @@ import { useState } from 'react';
 import type { PrayerName, PrayerStatus, LocalPrayerTiming } from '@/types/salah';
 import { PRAYER_LABELS } from '@/types/salah';
 import { formatTime, formatTimeString } from '@/lib/prayerTimes';
-import { Bell, Clock3, Landmark, Pencil, Plus } from 'lucide-react';
-import SlideToFinish from '@/components/SlideToFinish';
-import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
+import { PRAYER_ICON, StateIcon, type IconState } from '@/components/icons/DhikrlyIcon';
 
 export interface MasjidPrayerItem {
   id: string;
@@ -25,7 +23,6 @@ interface PrayerCardProps {
   timezone: string;
   isCurrent: boolean;
   isNext: boolean;
-  dark: boolean;
   allMasjids?: MasjidPrayerItem[];
   activeMasjidTab?: string;
   onSelectMasjidTab?: (tabId: string) => void;
@@ -37,20 +34,19 @@ interface PrayerCardProps {
 
 const STATUS_META: Record<
   NonNullable<PrayerStatus>,
-  { label: string; star: StarStateVariant; toneClass: string }
+  { label: string; state: IconState }
 > = {
-  prayed:  { label: 'Prayed on time', star: 'prayed', toneClass: 'text-mint-ink' },
-  jamah:   { label: "Jamā'ah",        star: 'prayed', toneClass: 'text-cobalt' },
-  delayed: { label: 'Delayed',        star: 'next',   toneClass: 'text-ink-2' },
-  missed:  { label: 'Missed',         star: 'missed', toneClass: 'text-garnet' },
+  prayed:  { label: 'Prayed on time', state: 'done' },
+  jamah:   { label: 'Prayed in jamāʿah', state: 'done' },
+  delayed: { label: 'Prayed late', state: 'done' },
+  missed:  { label: 'Missed', state: 'missed' },
 };
 
 const NEXT_OPTIONS: { status: PrayerStatus; label: string }[] = [
-  { status: 'prayed',  label: 'Prayed' },
-  { status: 'jamah',   label: "Jamā'ah" },
-  { status: 'delayed', label: 'Delayed' },
+  { status: 'prayed',  label: 'On time' },
+  { status: 'jamah',   label: 'Jamāʿah' },
+  { status: 'delayed', label: 'Late' },
   { status: 'missed',  label: 'Missed' },
-  { status: null,      label: 'Clear' },
 ];
 
 export default function PrayerCard({
@@ -62,7 +58,6 @@ export default function PrayerCard({
   timezone,
   isCurrent,
   isNext,
-  dark,
   allMasjids,
   activeMasjidTab = 'all',
   onSelectMasjidTab,
@@ -101,247 +96,100 @@ export default function PrayerCard({
       : effectiveMasjids.filter((m) => m.id === cardTab);
   const finalDisplayed = displayedMasjids.length > 0 ? displayedMasjids : effectiveMasjids;
 
-  const starState: StarStateVariant = cfg
-    ? cfg.star
+  const iconState: IconState = cfg
+    ? cfg.state
     : isCurrent || isNext
       ? 'next'
       : 'later';
 
-  const cardHighlight =
-    isCurrent && !status
-      ? 'border-saffron/45 bg-saffron-soft'
-      : isNext && !status
-        ? 'border-cobalt/30'
-        : '';
-
   return (
-    <div className={`z-tile relative p-4 sm:p-5 min-w-0 max-w-full ${cardHighlight}`}>
+    <div className="border-b border-line py-4 min-w-0 max-w-full">
       <div className="flex items-start gap-3.5">
-        <div className="mt-0.5 shrink-0">
-          <KhatamStar state={starState} size={22} />
-        </div>
+        <StateIcon name={PRAYER_ICON[prayer]} state={iconState} label={cfg?.label ?? label.en} />
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-base sm:text-lg font-semibold text-ink">
-                {label.en}
-              </h3>
-              <span className="arabic-ui text-sm text-ink-3" dir="rtl" lang="ar">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="text-[17px] font-semibold text-ink">
+              {label.en}{' '}
+              <span className="font-quran text-[17px] font-normal text-ink-3" dir="rtl" lang="ar">
                 {label.ar}
               </span>
-              {isCurrent && (
-                <span className="rounded-[10px] bg-saffron px-2 py-0.5 text-[11px] font-semibold text-on-saffron">
-                  Now
-                </span>
-              )}
-              {isNext && (
-                <span className="rounded-[10px] bg-cobalt-soft px-2 py-0.5 text-[11px] font-semibold text-cobalt">
-                  Next
-                </span>
-              )}
-            </div>
-
-            {cfg && (
-              <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${cfg.toneClass}`}>
-                {cfg.label}
-              </span>
-            )}
-          </div>
-
-          <div suppressHydrationWarning className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <span suppressHydrationWarning className="font-semibold tabular-nums text-ink">
+            </h3>
+            <span suppressHydrationWarning className={`shrink-0 text-[17px] tabular-nums ${isCurrent || isNext ? 'font-semibold text-tint' : 'text-ink'}`}>
               {time ? formatTime(time, timezone) : '—'}
             </span>
-            {endTime && (
-              <span suppressHydrationWarning className="text-ink-3 tabular-nums">
-                Until {formatTime(endTime, timezone)}
-                {endLabel && <span> ({endLabel})</span>}
-              </span>
-            )}
           </div>
+          <p suppressHydrationWarning className="mt-0.5 text-[14px] text-ink-2">
+            {cfg ? cfg.label : isCurrent ? 'Time now' : isNext ? 'Next' : 'Not marked'}
+            {endTime && (
+              <>
+                {'. '}Until {formatTime(endTime, timezone)}
+                {endLabel && <> ({endLabel})</>}
+              </>
+            )}
+          </p>
 
-          {/* Local Masjid Timings */}
-          {effectiveMasjids.length > 0 ? (
-            <div className="mt-3 space-y-1.5">
-              {effectiveMasjids.length > 1 && (
-                <div className="flex flex-wrap items-center gap-1 pb-1">
-                  <span className="text-[11px] font-medium text-ink-3 mr-1">Masjid:</span>
-                  <button
-                    type="button"
-                    onClick={() => handleTabClick('all')}
-                    className={`rounded-[10px] px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                      cardTab === 'all'
-                        ? 'bg-cobalt text-white'
-                        : 'bg-page text-ink-2 hover:text-ink'
-                    }`}
-                  >
-                    All ({effectiveMasjids.length})
-                  </button>
-                  {effectiveMasjids.map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => handleTabClick(m.id)}
-                      className={`inline-flex items-center gap-1 rounded-[10px] px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                        cardTab === m.id
-                          ? 'bg-cobalt text-white'
-                          : 'bg-page text-ink-2 hover:text-ink'
-                      }`}
-                    >
-                      <span className="truncate max-w-[100px]">{m.name}</span>
-                      {m.label && <span className="opacity-75">({m.label})</span>}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {finalDisplayed.map((m) => {
-                const t = m.timing;
-                const hasTimes = Boolean(t?.azanTime || t?.iqamahTime);
-                return (
-                  <div
-                    key={m.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-hairline bg-page px-3 py-2 text-xs text-ink"
-                  >
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-cobalt min-w-0">
-                        <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span className="truncate max-w-[130px] sm:max-w-none">{m.name}:</span>
-                        {m.label && (
-                          <span className="rounded-[8px] bg-cobalt-soft px-1.5 py-0.2 text-[10px] font-medium text-cobalt shrink-0">
-                            {m.label}
-                          </span>
-                        )}
-                      </span>
-
-                      {hasTimes ? (
-                        <>
-                          {t?.azanTime && (
-                            <span className="inline-flex items-center gap-1 tabular-nums text-ink-2">
-                              <span>Adhān</span>
-                              <strong className="font-semibold text-ink">{formatTimeString(t.azanTime)}</strong>
-                              {t.notifyAzan && (
-                                <Bell
-                                  className="h-3 w-3 text-cobalt"
-                                  aria-label="Adhān alert enabled"
-                                />
-                              )}
-                            </span>
-                          )}
-                          {t?.iqamahTime && (
-                            <span className="inline-flex items-center gap-1 tabular-nums text-ink-2">
-                              <span className="text-ink-3">·</span>
-                              <span>Jamā‘ah</span>
-                              <strong className="font-semibold text-mint-ink">
-                                {formatTimeString(t.iqamahTime)}
-                              </strong>
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        <span className="text-ink-3">No times added</span>
-                      )}
-                    </div>
-
-                    {onEditLocalTiming && (
-                      <button
-                        type="button"
-                        onClick={() => onEditLocalTiming(m.id)}
-                        title={`Update timings for ${m.name}`}
-                        className="ml-auto inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-[11px] font-medium text-cobalt hover:bg-cobalt-soft transition-colors cursor-pointer"
-                      >
-                        <Pencil className="h-3 w-3" aria-hidden="true" />
-                        <span>{hasTimes ? 'Edit' : 'Set'}</span>
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : onEditLocalTiming ? (
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={() => onEditLocalTiming()}
-                className="inline-flex items-center gap-1 text-xs font-medium text-cobalt hover:underline cursor-pointer"
-              >
-                <Plus className="h-3 w-3" aria-hidden="true" />
-                <span>Add masjid time</span>
+          {effectiveMasjids.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Masjid">
+              <button type="button" aria-pressed={cardTab === 'all'} onClick={() => handleTabClick('all')} className="z-chip cursor-pointer">
+                All masjids
               </button>
+              {effectiveMasjids.map((m) => (
+                <button key={m.id} type="button" aria-pressed={cardTab === m.id} onClick={() => handleTabClick(m.id)} className="z-chip cursor-pointer">
+                  <span className="truncate max-w-[140px]">{m.name}</span>
+                </button>
+              ))}
             </div>
-          ) : null}
-        </div>
-      </div>
+          )}
 
-      {/* Desktop status actions */}
-      <div className="mt-3.5 hidden gap-2 sm:flex">
-        {NEXT_OPTIONS.map((opt) => {
-          const active = status === opt.status;
-          const activeStyle =
-            opt.status === null
-              ? 'bg-page text-ink border-hairline'
-              : opt.status === 'missed'
-                ? 'bg-garnet-soft text-garnet border-garnet'
-                : opt.status === 'delayed'
-                  ? 'bg-saffron text-on-saffron border-saffron'
-                  : 'bg-cobalt text-white border-cobalt';
-
-          return (
-            <button
-              key={String(opt.status)}
-              type="button"
-              onClick={() => onStatusChange(opt.status)}
-              aria-label={`${label.en}: ${opt.label}`}
-              title={opt.label}
-              className={`flex-1 rounded-[12px] border py-2 text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? activeStyle
-                  : 'border-hairline bg-page text-ink-2 hover:text-ink hover:border-cobalt/40'
-              }`}
-            >
-              {opt.label}
+          {finalDisplayed.map((m) => {
+            const t = m.timing;
+            const hasTimes = Boolean(t?.azanTime || t?.iqamahTime);
+            return (
+              <div key={m.id} className="mt-2 flex items-baseline justify-between gap-3 text-[14px]">
+                <span className="min-w-0 truncate text-ink-2">
+                  {m.name}
+                  {hasTimes ? (
+                    <>
+                      {t?.azanTime && <>, adhān <span className="tabular-nums text-ink">{formatTimeString(t.azanTime)}</span></>}
+                      {t?.iqamahTime && <>, jamāʿah <span className="tabular-nums text-ink">{formatTimeString(t.iqamahTime)}</span></>}
+                    </>
+                  ) : (
+                    <>, no times added</>
+                  )}
+                </span>
+                {onEditLocalTiming && (
+                  <button type="button" onClick={() => onEditLocalTiming(m.id)} className="shrink-0 font-semibold text-tint cursor-pointer">
+                    {hasTimes ? 'Edit' : 'Add'}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+          {effectiveMasjids.length === 0 && onEditLocalTiming && (
+            <button type="button" onClick={() => onEditLocalTiming()} className="mt-2 text-[14px] font-semibold text-tint cursor-pointer">
+              Add masjid times
             </button>
-          );
-        })}
-      </div>
+          )}
 
-      {/* Mobile slide-to-finish & status picker */}
-      <div className="mt-3.5 space-y-2 sm:hidden">
-        <SlideToFinish
-          completed={status === 'prayed' || status === 'jamah' || status === 'delayed'}
-          dark={dark}
-          label={`Slide to log ${label.en}`}
-          completedLabel={cfg?.label ?? 'Prayed'}
-          onFinish={() =>
-            onStatusChange(
-              status === 'prayed' || status === 'jamah' || status === 'delayed'
-                ? null
-                : 'prayed',
-            )
-          }
-        />
-        <label className="block">
-          <span className="sr-only">{label.en} prayer status</span>
-          <select
-            value={status ?? ''}
-            onChange={(event) => {
-              const selected = NEXT_OPTIONS.find(
-                (option) => String(option.status ?? '') === event.target.value,
+          <div className="mt-3 grid grid-cols-4 gap-1.5 sm:flex" role="group" aria-label={`${label.en} status`}>
+            {NEXT_OPTIONS.map((opt) => {
+              const active = status === opt.status;
+              return (
+                <button
+                  key={String(opt.status)}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={`${label.en}: ${opt.label}`}
+                  onClick={() => onStatusChange(active ? null : opt.status)}
+                  className="z-chip cursor-pointer justify-center !px-2 sm:!px-3.5"
+                >
+                  {opt.label}
+                </button>
               );
-              if (selected) onStatusChange(selected.status);
-            }}
-            className="min-h-10 w-full rounded-[12px] border border-hairline bg-page text-ink px-3 text-xs"
-          >
-            <option value="">More options…</option>
-            {NEXT_OPTIONS.filter((option) => option.status !== null).map((option) => (
-              <option key={option.label} value={String(option.status)}>
-                {option.label}
-              </option>
-            ))}
-            {status !== null && <option value="">Clear status</option>}
-          </select>
-        </label>
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

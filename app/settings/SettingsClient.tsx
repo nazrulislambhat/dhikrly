@@ -15,7 +15,7 @@ import NotificationSettings from '@/components/NotificationSettings';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Button, TopBar } from '@/components/ui';
 import {
   formatBytes,
   offlineDownloadManager,
@@ -27,10 +27,6 @@ import {
   getSalahSettings,
   saveSalahSettings,
 } from '@/lib/salahStorage';
-import {
-  getSidebarFollowsTime,
-  setSidebarFollowsTime as persistSidebarFollowsTime,
-} from '@/lib/dayPeriod';
 import {
   load,
   NOTIFICATION_KEY,
@@ -229,9 +225,6 @@ export default function SettingsClient({
   const [sound, setSound] = useState<boolean>(
     () =>
       load<{ sound?: boolean }>(SETTINGS_KEY, { sound: true }).sound ?? true,
-  );
-  const [sidebarFollowsTime, setSidebarFollowsTime] = useState<boolean>(() =>
-    getSidebarFollowsTime(),
   );
   const [salahSettings, setSalahSettings] = useState<SalahSettings>(() =>
     getSalahSettings(),
@@ -796,45 +789,29 @@ export default function SettingsClient({
         dark={dark}
         onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}
       >
-        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
-          {/* Header (Mockup 21-settings) */}
-          <header className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
-                Settings
-              </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
-                {user ? `Signed in as ${user.email}` : 'Saved on this device'}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleProfileSave()}
-              disabled={isSaving}
-              className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer transition-colors ${
-                hasUnsavedChanges
-                  ? 'bg-cobalt text-white hover:bg-cobalt-deep'
-                  : 'border border-hairline bg-tile text-ink-2 hover:bg-cobalt-soft'
-              }`}
-            >
-              {isSaving
-                ? 'Saving…'
-                : hasUnsavedChanges
-                  ? 'Save changes'
-                  : 'Saved'}
-            </button>
-          </header>
+        <main className="px-[var(--gutter)] pb-6 space-y-5">
+          <TopBar
+            title="Settings"
+            subtitle={user ? `Signed in as ${user.email}` : 'Saved on this device'}
+            action={
+              <Button
+                variant={hasUnsavedChanges ? 'primary' : 'quiet'}
+                onClick={() => void handleProfileSave()}
+                disabled={isSaving || !hasUnsavedChanges}
+              >
+                {isSaving ? 'Saving…' : hasUnsavedChanges ? 'Save changes' : 'Saved'}
+              </Button>
+            }
+          />
 
           {statusMessage && (
-            <div className="rounded-[16px] bg-cobalt-soft border border-cobalt/35 px-4 py-3 text-[13px] font-semibold text-cobalt flex items-center gap-2">
-              <KhatamStar state="qibla" size={16} />
+            <div role="status" className="rounded-[14px] bg-tint-soft px-4 py-3 text-[14px] font-medium text-tint">
               <span>{statusMessage}</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="rounded-[16px] bg-garnet-soft border border-garnet/35 px-4 py-3 text-[13px] font-semibold text-garnet">
+            <div role="alert" className="rounded-[14px] bg-danger-soft px-4 py-3 text-[14px] font-medium text-danger">
               {errorMessage}
             </div>
           )}
@@ -849,11 +826,8 @@ export default function SettingsClient({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`z-chip shrink-0 cursor-pointer ${
-                  activeTab === item.id
-                    ? 'bg-cobalt text-white border-cobalt'
-                    : ''
-                }`}
+                aria-pressed={activeTab === item.id}
+                className="z-chip shrink-0 cursor-pointer"
               >
                 {item.label}
               </button>
@@ -881,8 +855,8 @@ export default function SettingsClient({
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full rounded-[12px] px-4 py-2.5 text-left text-[14px] font-medium cursor-pointer transition-colors ${
                       active
-                        ? 'bg-cobalt-soft text-cobalt font-semibold'
-                        : 'text-ink-2 hover:bg-tile hover:text-ink'
+                        ? 'bg-tint-soft text-tint font-semibold'
+                        : 'text-ink-2 hover:bg-alt hover:text-ink'
                     }`}
                   >
                     {item.label}
@@ -909,7 +883,7 @@ export default function SettingsClient({
                     <div>
                       <h2
                         id="offline-quran-settings-heading"
-                        className="font-display text-[20px] font-bold text-ink"
+                        className="text-[17px] font-bold text-ink"
                       >
                         Offline Qur’an &amp; Storage Inspector
                       </h2>
@@ -922,7 +896,7 @@ export default function SettingsClient({
                       href="/quran"
                       className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[12px] font-bold text-cobalt no-underline hover:bg-cobalt-soft"
                     >
-                      Open reader →
+                      Open reader
                     </Link>
                   </div>
 
@@ -952,7 +926,7 @@ export default function SettingsClient({
                   <div className="flex items-center justify-between mb-2">
                     <h2
                       id="prayer-heading"
-                      className="font-display text-[19px] font-bold text-ink"
+                      className="text-[13px] font-semibold text-ink-2"
                     >
                       Prayer times
                     </h2>
@@ -960,7 +934,7 @@ export default function SettingsClient({
                       href="/salah"
                       className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
                     >
-                      Schedule →
+                      Schedule
                     </Link>
                   </div>
 
@@ -973,7 +947,7 @@ export default function SettingsClient({
                         disabled={isLocating}
                         className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
                       >
-                        {isLocating ? 'Detecting…' : `${locationDisplay} ›`}
+                        {isLocating ? 'Detecting…' : `${locationDisplay}`}
                       </button>
                     </div>
 
@@ -1099,7 +1073,7 @@ export default function SettingsClient({
                   <div className="flex items-center justify-between mb-2">
                     <h2
                       id="notifications-heading"
-                      className="font-display text-[19px] font-bold text-ink"
+                      className="text-[13px] font-semibold text-ink-2"
                     >
                       Notifications
                     </h2>
@@ -1108,7 +1082,7 @@ export default function SettingsClient({
                       onClick={() => setShowNotifications(true)}
                       className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer"
                     >
-                      Configure ›
+                      Configure
                     </button>
                   </div>
 
@@ -1122,7 +1096,7 @@ export default function SettingsClient({
                         onClick={() => setShowNotifications(true)}
                         className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
                       >
-                        {loadReminderSummary()} ›
+                        {loadReminderSummary()}
                       </button>
                     </div>
 
@@ -1208,7 +1182,7 @@ export default function SettingsClient({
                 >
                   <h2
                     id="appearance-heading"
-                    className="font-display text-[19px] font-bold text-ink mb-2"
+                    className="text-[13px] font-semibold text-ink-2 mb-2"
                   >
                     Appearance
                   </h2>
@@ -1216,11 +1190,11 @@ export default function SettingsClient({
                   <div className="divide-y divide-hairline">
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">Theme</span>
-                      <div className="inline-flex rounded-[12px] bg-tile-alt p-1 text-[12px]">
+                      <div className="z-seg text-[14px]" role="group" aria-label="Theme">
                         {(
                           [
-                            ['glaze', 'Glaze'],
-                            ['night', 'Night'],
+                            ['glaze', 'Light'],
+                            ['night', 'Dark'],
                             ['system', 'System'],
                           ] as const
                         ).map(([id, label]) => (
@@ -1228,11 +1202,8 @@ export default function SettingsClient({
                             key={id}
                             type="button"
                             onClick={() => applyThemePreference(id)}
-                            className={`rounded-[9px] px-3 py-1 font-semibold cursor-pointer ${
-                              themePref === id
-                                ? 'bg-tile text-ink shadow-xs'
-                                : 'text-ink-2 hover:text-ink'
-                            }`}
+                            aria-pressed={mounted ? themePref === id : id === 'glaze'}
+                            className="cursor-pointer"
                           >
                             {label}
                           </button>
@@ -1304,28 +1275,6 @@ export default function SettingsClient({
                       />
                     </div>
 
-                    <div className="z-row py-3">
-                      <div>
-                        <div className="text-[14px] text-ink">
-                          Sidebar follows the time
-                        </div>
-                        <div className="text-[11px] text-ink-3">
-                          Desktop sidebar and phone header match the part of the day
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-label="Sidebar follows the time"
-                        aria-checked={mounted ? sidebarFollowsTime : true}
-                        onClick={() => {
-                          const next = !sidebarFollowsTime;
-                          setSidebarFollowsTime(next);
-                          persistSidebarFollowsTime(next);
-                        }}
-                        className="z-tog cursor-pointer"
-                      />
-                    </div>
                   </div>
                 </section>
               )}
@@ -1338,7 +1287,7 @@ export default function SettingsClient({
                 >
                   <h2
                     id="data-heading"
-                    className="font-display text-[19px] font-bold text-ink mb-2"
+                    className="text-[13px] font-semibold text-ink-2 mb-2"
                   >
                     Data
                   </h2>
@@ -1355,8 +1304,8 @@ export default function SettingsClient({
                           className="text-[13px] font-medium text-cobalt hover:underline cursor-pointer"
                         >
                           {offlineStorage
-                            ? `${formatBytes(offlineStorage.totalOfflineQuranBytes)} saved ›`
-                            : 'Manage Qur’an pack ›'}
+                            ? `${formatBytes(offlineStorage.totalOfflineQuranBytes)} saved`
+                            : 'Manage Qur’an pack'}
                         </button>
                       </div>
                     )}
@@ -1386,7 +1335,7 @@ export default function SettingsClient({
                       >
                         {isExporting
                           ? 'Exporting…'
-                          : `JSON (${storageStats.approxKb} KB) ›`}
+                          : `JSON (${storageStats.approxKb} KB)`}
                       </button>
                     </div>
 
@@ -1399,7 +1348,7 @@ export default function SettingsClient({
                         onClick={() => importInputRef.current?.click()}
                         className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
                       >
-                        Import JSON ›
+                        Import JSON
                       </button>
                       <input
                         ref={importInputRef}
@@ -1440,7 +1389,7 @@ export default function SettingsClient({
                   <div className="flex items-center justify-between mb-2">
                     <h2
                       id="quran-heading"
-                      className="font-display text-[19px] font-bold text-ink"
+                      className="text-[13px] font-semibold text-ink-2"
                     >
                       Qur’an &amp; Ḥifẓ
                     </h2>
@@ -1448,7 +1397,7 @@ export default function SettingsClient({
                       href="/quran"
                       className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
                     >
-                      Open reader →
+                      Open reader
                     </Link>
                   </div>
 
@@ -1665,7 +1614,7 @@ export default function SettingsClient({
                       <div>
                         <h2
                           id="about-dhikrly-heading"
-                          className="font-display text-[19px] font-bold text-ink"
+                          className="text-[13px] font-semibold text-ink-2"
                         >
                           About Dhikrly
                         </h2>

@@ -9,7 +9,8 @@ import { CALC_METHOD_LABELS } from '@/lib/calcMethods';
 import { prayerRowState } from '@/lib/todayView';
 import { isFridayInTimezone } from '@/lib/dayPeriod';
 import { useDayPeriod } from '@/hooks/useDayPeriod';
-import { Row, SectionHead, StatusDot, Tabs, TopBar } from '@/components/ui';
+import { Row, SectionHead, Tabs, TopBar } from '@/components/ui';
+import { DhikrlyIcon, PRAYER_ICON, StateIcon } from '@/components/icons/DhikrlyIcon';
 
 type View = 'today' | 'week' | 'month';
 const ORDER: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -43,8 +44,10 @@ export default function PrayerTimesScreen() {
   const tz = location.timezone;
 
   useEffect(() => {
-    queueMicrotask(() => setMounted(true));
-    setLog(getDayLog(getTodayKey()));
+    queueMicrotask(() => {
+      setMounted(true);
+      setLog(getDayLog(getTodayKey()));
+    });
     const tick = setInterval(() => setNow(new Date()), 30_000);
     const refresh = () => setLog(getDayLog(getTodayKey()));
     window.addEventListener('dhikrly:salah-logs-updated', refresh);
@@ -105,15 +108,15 @@ export default function PrayerTimesScreen() {
                 title={name(p, friday)}
                 detail={formatTime(times[p], tz)}
                 emphasis={prayerRowState(p, log?.prayers[p] ?? null, next) === 'next'}
-                leading={<StatusDot state={prayerRowState(p, log?.prayers[p] ?? null, next)} />}
+                leading={<StateIcon name={PRAYER_ICON[p]} state={prayerRowState(p, log?.prayers[p] ?? null, next)} />}
               />
-              {i === 0 && <Row title={<span className="text-ink-2">Sunrise</span>} detail={formatTime(times.sunrise, tz)} leading={<span className="block w-[22px]" />} />}
+              {i === 0 && <Row title={<span className="text-ink-2">Sunrise</span>} detail={formatTime(times.sunrise, tz)} leading={<span className="grid h-10 w-10 place-items-center text-ink-2"><DhikrlyIcon name="sunrise" size={22} /></span>} />}
             </div>
           ))}
           <SectionHead>Night and morning</SectionHead>
-          {ishraq && <Row title="Ishrāq" sub="From 15 minutes after sunrise" detail={formatTime(ishraq, tz)} />}
-          {times.midnight && <Row title="Midnight" sub="Halfway from Maghrib to Fajr" detail={formatTime(times.midnight, tz)} />}
-          <Row title="Last third of the night" detail={formatTime(times.lastThirdOfNight, tz)} />
+          {ishraq && <Row title="Ishrāq" sub="From 15 minutes after sunrise" detail={formatTime(ishraq, tz)} leading={<StateIcon name="dhuhr" state="later" label="Ishrāq" />} />}
+          {times.midnight && <Row title="Midnight" sub="Halfway from Maghrib to Fajr" detail={formatTime(times.midnight, tz)} leading={<StateIcon name="isha" state="later" label="Midnight" />} />}
+          <Row title="Last third of the night" detail={formatTime(times.lastThirdOfNight, tz)} leading={<StateIcon name="night" state="later" label="Last third" />} />
           <SectionHead>Calculation</SectionHead>
           <Row title="Location" detail={location.city} href="/settings?tab=prayer" />
           <Row title="Method" detail={settings ? CALC_METHOD_LABELS[settings.calcMethod] : ''} href="/settings?tab=prayer" />

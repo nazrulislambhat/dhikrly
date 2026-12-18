@@ -12,23 +12,20 @@ import {
   Eye,
   EyeOff,
   Headphones,
-  List,
   Pause,
   Play,
-  Plus,
   Repeat2,
-  Settings2,
   SkipBack,
   SkipForward,
   WifiOff,
 } from 'lucide-react';
 import surahsData from '@/data/surahs.json';
 import AppShell from '@/components/AppShell';
+import { BigNumber, Card, TopBar } from '@/components/ui';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
 import QuranLoopModal from '@/components/QuranLoopModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
 import {
   getSurahTextFromIDB,
   getCachedAudioBlobUrl,
@@ -1941,96 +1938,80 @@ export default function QuranPage() {
         dark={dark}
         onToggleDark={() => setDark((value) => !value)}
       >
+        <TopBar
+          title={currentSurah?.englishName ?? 'Qur’an'}
+          subtitle={
+            <span suppressHydrationWarning>
+              Juzʾ {settings.viewMode === 'mushaf' ? currentJuz : getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)}
+            </span>
+          }
+          action={
+            <button
+              type="button"
+              ref={settingsButtonRef}
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open Quran settings"
+            >
+              Settings
+            </button>
+          }
+        />
+
+        {mounted && progress.lastRead && lastReadSurah && (
+          <Card className="mb-1">
+            <button
+              type="button"
+              onClick={() => {
+                if (progress.lastRead) openLocation(progress.lastRead);
+              }}
+              className="block w-full text-left"
+            >
+              <span className="block text-[13px] font-medium text-ink-2">Continue reading</span>
+              <span className="mt-1 flex items-baseline gap-2.5">
+                <BigNumber tint size={40} className="inline-block">
+                  {lastReadSurah.number}:{progress.lastRead.ayah}
+                </BigNumber>
+                <span className="text-[18px] font-semibold text-ink">{lastReadSurah.englishName}</span>
+              </span>
+            </button>
+          </Card>
+        )}
+
+        <div className="flex flex-wrap gap-x-5 gap-y-1 px-[var(--gutter)] pt-2 md:px-8" role="toolbar" aria-label="Qur’an tools">
+          <button
+            type="button"
+            onClick={() => {
+              if (settings.viewMode === 'reader' && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+                setSurahIndexOpen(true);
+                document.getElementById('surah-index-search')?.focus();
+              } else {
+                setSurahIndexOpen((prev) => !prev);
+              }
+            }}
+            aria-expanded={surahIndexOpen}
+            aria-controls="surah-index-panel"
+            data-testid="toggle-surah-index-btn"
+            className="py-2 text-[15px] font-semibold text-tint"
+          >
+            {surahIndexOpen ? 'Hide sūrahs' : 'Sūrahs'}
+          </button>
+          <button type="button" onClick={() => setTrackerOpen(true)} className="py-2 text-[15px] font-semibold text-tint">
+            Log reading
+          </button>
+          {OFFLINE_QURAN_ENABLED && (
+            <button
+              type="button"
+              onClick={() => setOfflineModalOpen(true)}
+              data-testid="quran-offline-header-btn"
+              aria-label="Offline Quran Packages"
+              className="py-2 text-[15px] font-semibold text-tint"
+            >
+              {isCurrentOffline ? 'Saved offline' : 'Save offline'}
+            </button>
+          )}
+        </div>
+
         <main className="z-content-wrap py-5 pb-12 sm:py-7 space-y-4">
-          {/* Top Page Header matching 06-quran mockup */}
-          <header className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none truncate">
-                {currentSurah?.englishName ?? 'Qur’ān'}
-              </h1>
-              <p className="mt-1.5 text-[13px] sm:text-[14px] text-ink-2" suppressHydrationWarning>
-                Juz’ {settings.viewMode === 'mushaf' ? currentJuz : getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)} ·{' '}
-                {mounted && progress.lastRead && lastReadSurah
-                  ? `Continue from ${lastReadSurah.englishName}, verse ${progress.lastRead.ayah}`
-                  : 'Read, listen, and tap any word for meaning'}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  if (settings.viewMode === 'reader' && typeof window !== 'undefined' && window.innerWidth >= 1024) {
-                    setSurahIndexOpen(true);
-                    document.getElementById('surah-index-search')?.focus();
-                  } else {
-                    setSurahIndexOpen((prev) => !prev);
-                  }
-                }}
-                aria-expanded={surahIndexOpen}
-                aria-controls="surah-index-panel"
-                data-testid="toggle-surah-index-btn"
-                title="Browse Sūrah Index"
-                className={`z-pill h-9 px-3.5 text-xs ${
-                  surahIndexOpen ? 'z-pill-primary lg:z-pill-ghost' : 'z-pill-ghost'
-                }`}
-              >
-                <List className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Sūrahs</span>
-              </button>
-
-              {OFFLINE_QURAN_ENABLED && (
-                <button
-                  type="button"
-                  onClick={() => setOfflineModalOpen(true)}
-                  data-testid="quran-offline-header-btn"
-                  className={`z-pill h-9 px-3.5 text-xs ${
-                    isCurrentOffline
-                      ? 'bg-cobalt-soft border-cobalt/35 text-cobalt'
-                      : 'z-pill-ghost'
-                  }`}
-                  title={isCurrentOffline ? 'Surah available offline (Text + Audio)' : 'Download Surahs & Audio offline'}
-                  aria-label="Offline Quran Packages"
-                >
-                  <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Offline</span>
-                  {isCurrentOffline && <KhatamStar state="qibla" size={12} />}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setTrackerOpen(true)}
-                className="z-pill z-pill-primary h-9 px-4 text-xs"
-              >
-                <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Track reading</span>
-              </button>
-
-              {mounted && progress.lastRead && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (progress.lastRead) openLocation(progress.lastRead);
-                  }}
-                  className="hidden sm:inline-flex z-pill z-pill-ghost h-9 px-3.5 text-xs"
-                >
-                  Continue
-                </button>
-              )}
-
-              <button
-                type="button"
-                ref={settingsButtonRef}
-                onClick={() => setSettingsOpen(true)}
-                aria-label="Open Quran settings"
-                title="Quran settings"
-                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-tile text-ink-2 hover:text-cobalt hover:border-cobalt shrink-0 cursor-pointer transition-colors"
-              >
-                <Settings2 className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </header>
 
           {isOfflineNetwork && (
             <div role="status" className="flex items-center gap-2 rounded-[16px] border border-saffron/45 bg-saffron-soft px-4 py-2.5 text-xs font-medium text-ink">
@@ -2157,9 +2138,7 @@ export default function QuranPage() {
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <KhatamStar state={isSelected ? 'prayed' : 'later'} size={24}>
-                              {surah.number}
-                            </KhatamStar>
+                            <NumberMark active={isSelected}>{surah.number}</NumberMark>
                             <div className="min-w-0">
                               <div className="truncate text-[13px] font-semibold leading-tight">
                                 {surah.englishName}
@@ -2205,7 +2184,7 @@ export default function QuranPage() {
                         className="w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-[12px] text-left hover:bg-page text-ink cursor-pointer transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <KhatamStar state="later" size={24}>{entry.juz}</KhatamStar>
+                          <NumberMark>{entry.juz}</NumberMark>
                           <div className="min-w-0">
                             <div className="text-[13px] font-semibold">Juz’ {entry.juz}</div>
                             <div className="text-[11px] text-ink-3 truncate">
@@ -2782,8 +2761,7 @@ export default function QuranPage() {
                                 data-testid="active-surah-offline-badge"
                                 className="inline-flex items-center gap-1 rounded-full bg-mint-soft px-2.5 py-0.5 text-[11px] font-semibold text-mint-ink"
                               >
-                                <KhatamStar state="qibla" size={11} />
-                                <span>Offline Ready</span>
+                                <span>Saved offline</span>
                               </span>
                             )}
                           </div>
@@ -2860,9 +2838,9 @@ export default function QuranPage() {
                               className="py-5 space-y-3"
                             >
                               <div className="flex items-center justify-between gap-3">
-                                <KhatamStar state="later" size={30}>{verse.number}</KhatamStar>
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-cobalt">
-                                  Hifz Recite · Veiled
+                                <NumberMark>{verse.number}</NumberMark>
+                                <span className="text-[13px] font-semibold text-tint">
+                                  Hidden for memorising
                                 </span>
                               </div>
                               <button
@@ -2892,9 +2870,9 @@ export default function QuranPage() {
                             }`}
                           >
                             <div className="mb-4 flex items-center justify-between gap-3">
-                              <KhatamStar state={isActiveAyah ? 'next' : isBookmarked ? 'prayed' : 'later'} size={30}>
+                              <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
                                 {verse.number}
-                              </KhatamStar>
+                              </NumberMark>
 
                               <div className="flex items-center gap-2">
                                 {hifzMode && (
@@ -3528,5 +3506,27 @@ export default function QuranPage() {
         )}
       </AppShell>
     </div>
+  );
+}
+
+/** A plain sūrah, juzʾ or verse number. Tint marks the one in focus. */
+function NumberMark({
+  children,
+  active = false,
+  label,
+}: {
+  children: React.ReactNode;
+  active?: boolean;
+  label?: string;
+}) {
+  return (
+    <span
+      aria-label={label}
+      className={`inline-grid h-8 min-w-8 shrink-0 place-items-center rounded-[10px] px-1.5 text-[14px] font-semibold tabular-nums ${
+        active ? 'bg-tint text-on-tint' : 'bg-fill text-ink-2'
+      }`}
+    >
+      {children}
+    </span>
   );
 }
