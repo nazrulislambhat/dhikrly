@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '@/components/AppShell';
+import { KeepIcon } from '@/components/icons/KeepIcon';
 import { Mark } from '@/components/ui/Mark';
 import {
   SUNNI_FIQH_BOOKS,
@@ -237,7 +238,7 @@ export default function FiqhBooksPage() {
                         <span className={`text-[11px] font-bold ${palette.metaCls}`}>
                           {book.deathYearAH} AH
                         </span>
-                        {isSaved && <Mark state="next" size={14} />}
+                        {isSaved && <KeepIcon kept size={14} />}
                       </div>
 
                       <div className="relative z-10">

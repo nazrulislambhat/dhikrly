@@ -92,6 +92,13 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - Playwright: new `e2e/swiss-shell.spec.ts` (pill bar, Today marking, accent colour). Older specs updated for the new copy and for grouped Muṣḥaf pages.
 - Horizon wallpapers in `public/wallpapers`, drawn by `scripts/horizon-wallpapers.py`. The pictures in this folder are screenshots of the app (the Qur’an one stays a drawing, since the reader needs the network).
 
+### Buttons and checkboxes — done (v2.7.0)
+- Buttons are block shadow with a horizon (design rule 31): `Button`, `s-btn s-btn--primary|secondary|danger`, `s-quiet` for text buttons and TopBar actions. On/off buttons stay landed when on (`is-on` or `aria-pressed`).
+- One checkbox, drawn the same way: `Check` in `components/ui/Check.tsx`. `Mark` without a number now renders it, and native checkboxes get the same drawing from CSS. Decorative bullets are the Horizon mark in miniature (`Bullet`); "Copied" uses a plain `Tick`.
+- One "chosen" look for every choice (`z-chip.is-on`, `s-opt.is-on`): soft tint with a tint ring.
+- Favourites use `KeepIcon` (a bookmark with the half sun) instead of ★ and ☆.
+- Offline Qur'an: a Juz download no longer leaves the queue stuck when no service worker is active (the Background Fetch check waited on `serviceWorker.ready`, which never settles without one).
+- `03-quran.png` is a screenshot of the reader with Al-Fātiḥah from alquran.cloud (Uthmani text, Saheeh International).
+
 ## Known issues
-- `e2e/offline-quran.spec.ts` fails on desktop at “Pause download of Al-Kawthar”: after Juz 30 is cancelled, the next sūrah download stays queued. It fails the same way on `develop`, so it predates the redesign.
-- The Names page still uses ★ and ☆ for favourites.
+- None open from the redesign.

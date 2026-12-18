@@ -59,7 +59,7 @@ export default function QuranWordModal({
         </button>
 
         <div className="inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 text-xs font-medium text-ink-2 mb-4">
-          <Mark state="next" size={14} />
+          <Mark state="brand" size={14} />
           <span>
             Sūrah {surahNumber}:{ayahNumber}, Word {word.position}
           </span>

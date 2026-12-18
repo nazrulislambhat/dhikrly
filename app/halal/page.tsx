@@ -417,7 +417,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
-                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="brand" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
                         {analyzedProduct.overallStatus === 'halal'
@@ -466,7 +466,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
-                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="brand" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">Check the source</div>
                       <p className="text-[12px] text-ink-2 mt-0.5">

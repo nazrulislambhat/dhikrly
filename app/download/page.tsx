@@ -470,7 +470,7 @@ export default function DownloadPage() {
 
             <section id="waitlist-section" className="lg:col-span-5 z-tile p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2">
-                <Mark state="next" size={16} />
+                <Mark state="brand" size={16} />
                 <span className="z-eyebrow text-tint">Native beta</span>
               </div>
               <h2 className="font-sans text-[19px] font-bold text-ink">

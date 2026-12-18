@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import AppShell from '@/components/AppShell';
-import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings } from '@/lib/salahStorage';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -240,12 +239,11 @@ export default function RamadanPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-10 gap-1.5">
+              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
                 {Array.from({ length: 30 }, (_, idx) => {
                   const day = idx + 1;
                   const kept = Boolean(trackerData[day]?.fasted);
                   const isToday = day === selectedDay;
-                  const state = kept ? 'prayed' : isToday ? 'next' : 'later';
                   return (
                     <button
                       key={day}
@@ -255,20 +253,12 @@ export default function RamadanPage() {
                         handleToggleFastDay(day);
                       }}
                       aria-label={`Day ${day} ${kept ? 'fast kept' : 'mark fast'}`}
-                      className="relative flex items-center justify-center cursor-pointer"
+                      aria-pressed={kept}
+                      className={`s-opt grid h-9 place-items-center rounded-[10px] text-[12px] font-bold tabular-nums ${kept ? 'is-on' : ''} ${
+                        isToday && !kept ? 'shadow-[inset_0_0_0_2px_var(--ink)] text-ink' : ''
+                      }`}
                     >
-                      <Mark state={state} size={26} />
-                      <span
-                        className={`pointer-events-none absolute text-[10px] font-bold tabular-nums ${
-                          kept
-                            ? 'text-white'
-                            : isToday
-                              ? 'text-on-tint'
-                              : 'text-ink-2'
-                        }`}
-                      >
-                        {day}
-                      </span>
+                      {day}
                     </button>
                   );
                 })}

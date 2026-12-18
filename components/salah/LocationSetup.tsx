@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, LocateFixed, Search } from '@/components/icons/glyphs';
 import type { SalahLocation } from '@/types/salah';
-import { Mark } from '@/components/ui/Mark';
+import { DhikrlyIcon } from '@/components/icons/DhikrlyIcon';
 
 interface LocationSetupProps {
   dark: boolean;
@@ -119,7 +119,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
     <div className="z-content-wrap flex flex-col items-center justify-start py-10">
       <div className="flex w-full max-w-md flex-col items-center">
         <div className="mb-4">
-        <Mark state="next" size={40} />
+        <DhikrlyIcon name="compass" size={40} className="text-tint" />
       </div>
       <h1 className="font-sans text-2xl font-bold text-ink">
         Set your location
