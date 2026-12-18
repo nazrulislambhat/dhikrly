@@ -222,7 +222,11 @@ export default function HalalScannerPage() {
       streamRef.current = stream;
       isScanningRef.current = true;
       setIsScanning(true);
-      if (videoRef.current) await attachStreamToVideo(videoRef.current, stream);
+      const video = videoRef.current;
+      if (!video) {
+        throw new Error('Camera video element is unavailable.');
+      }
+      await attachStreamToVideo(video, stream);
     } catch {
       setCameraLoading(false);
       setIsScanning(false);
@@ -309,23 +313,22 @@ export default function HalalScannerPage() {
               aria-label="Barcode camera scanner"
               className="lg:col-span-6 relative rounded-[22px] bg-tint text-on-tint overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
             >
-              {isScanning && (
-                <video
-                  ref={videoRef}
-                  muted
-                  playsInline
-                  autoPlay
-                  className={`absolute inset-0 h-full w-full object-cover ${
-                    videoPlaying ? 'opacity-80' : 'opacity-0'
-                  }`}
-                />
-              )}
+              {/* Always mounted so the stream has an element to attach to when the camera starts. */}
+              <video
+                ref={videoRef}
+                muted
+                playsInline
+                autoPlay
+                className={`absolute inset-0 h-full w-full object-cover ${
+                  videoPlaying ? 'opacity-80' : 'opacity-0'
+                }`}
+              />
 
               <div className="relative z-10 text-[13px] font-medium text-white/90">
                 {cameraLoading
                   ? 'Starting camera…'
                   : isScanning
-                    ? 'Align barcode inside the saffron frame'
+                    ? 'Hold the barcode inside the frame'
                     : 'Point at the barcode'}
               </div>
 
