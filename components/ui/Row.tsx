@@ -18,7 +18,7 @@ interface RowProps {
 }
 
 const Chevron = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="ml-2.5 flex-none text-ink-3">
+  <svg data-chevron width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="ml-2.5 flex-none text-ink-3">
     <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -50,14 +50,14 @@ export function Row({ title, detail, sub, leading, trailing, href, onClick, emph
   const base = cx('flex w-full items-center border-b border-line px-[var(--gutter)] md:px-8', sub ? 'py-2.5 min-h-[54px]' : 'min-h-[54px]');
   if (href) {
     return (
-      <Link href={href} aria-label={ariaLabel} className={cx(base, 'hover:bg-alt')}>
+      <Link href={href} aria-label={ariaLabel} className={cx(base, 'row-press hover:bg-alt')}>
         {inner}
       </Link>
     );
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} aria-label={ariaLabel} className={cx(base, 'hover:bg-alt')}>
+      <button type="button" onClick={onClick} aria-label={ariaLabel} className={cx(base, 'row-press hover:bg-alt')}>
         {inner}
       </button>
     );

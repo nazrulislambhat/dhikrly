@@ -354,10 +354,10 @@ export default function LocalMasjidModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="local-masjid-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/55"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
     >
       <div
-        className={`relative flex max-h-[92vh] w-full max-w-2xl flex-col rounded-[22px] border shadow-dialog overflow-hidden ${bgModal}`}
+        className={`relative flex max-h-[92vh] w-full max-w-2xl flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] border-0 shadow-dialog overflow-hidden ${bgModal}`}
       >
         {/* ── Modal Header ── */}
         <div className="flex items-start justify-between border-b px-5 py-4 sm:px-6 sm:py-5 border-inherit">

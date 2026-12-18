@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 type AuthView = 'signin' | 'signup' | 'reset';
 
@@ -109,13 +109,12 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
       role="dialog"
       aria-modal="true"
       aria-label={TITLE[view]}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg p-6 shadow-dialog">
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <KhatamStar state="next" size={26} className="mb-3" />
             <h2 className="font-display text-2xl font-bold text-ink">{TITLE[view]}</h2>
             <p className="mt-1 text-xs text-ink-2 leading-relaxed">{SUBTITLE[view]}</p>
           </div>

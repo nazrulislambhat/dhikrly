@@ -2,7 +2,7 @@
 
 import type { DayLog, PrayerTimesResult } from '@/types/salah';
 import { formatTime } from '@/lib/prayerTimes';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface TahajjudPanelProps {
   tahajjud: DayLog['tahajjud'];
@@ -31,7 +31,7 @@ export default function TahajjudPanel({ tahajjud, times, timezone, onUpdate }: T
           aria-label={tahajjud.prayed ? 'Tahajjud logged' : 'Log Tahajjud'}
           className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page hover:bg-cobalt-soft transition-colors cursor-pointer"
         >
-          <KhatamStar state={tahajjud.prayed ? 'prayed' : 'later'} size={20} />
+          <Mark state={tahajjud.prayed ? 'prayed' : 'later'} size={20} />
         </button>
       </div>
 

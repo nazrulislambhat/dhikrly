@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { PRO_FEATURES } from '@/lib/proStorage';
 
 interface DhikrlyProModalProps {
@@ -38,16 +38,16 @@ export default function DhikrlyProModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="donations-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-black/50"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 sheet-scrim overflow-y-auto bg-[var(--scrim)]"
     >
-      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden min-w-0">
+      <div className="relative w-full max-w-2xl max-h-[92vh] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg text-ink shadow-dialog overflow-hidden min-w-0">
         {/* Patterned Zellige Header Band */}
-        <div className="relative z-pattern-cobalt px-5 py-5 sm:px-7 sm:py-6 shrink-0">
+        <div className="relative bg-alt px-5 py-5 sm:px-7 sm:py-6 shrink-0">
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="absolute top-3.5 right-3.5 grid h-8 w-8 place-items-center rounded-full bg-cobalt-deep/85 text-white hover:bg-cobalt-deep transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 grid h-8 w-8 place-items-center rounded-full bg-fill text-ink hover:bg-line transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -170,7 +170,7 @@ export default function DhikrlyProModal({
 
           {/* Sincere Du'a Callout */}
           <div className="rounded-[16px] border border-cobalt/30 bg-cobalt-soft p-3.5 text-xs flex items-start gap-3">
-            <KhatamStar state="prayed" size={20} className="shrink-0 mt-0.5" />
+            <Mark state="prayed" size={20} className="shrink-0 mt-0.5" />
             <div className="space-y-1 flex-1">
               <p className="font-bold text-ink">
                 Can&apos;t donate financially? Keep us in your du&apos;ā
@@ -198,7 +198,7 @@ export default function DhikrlyProModal({
                   key={feature.id}
                   className="flex items-center gap-2 text-xs text-ink"
                 >
-                  <KhatamStar state="qibla" size={12} className="shrink-0" />
+                  <Mark state="qibla" size={12} className="shrink-0" />
                   <span className="text-[11px] font-medium truncate">{feature.title}</span>
                 </div>
               ))}

@@ -12,7 +12,7 @@ import {
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface DuaCardProps {
   dua: Dua;
@@ -116,7 +116,7 @@ export default function DuaCard({
       {/* Card Header: Star, Tags, Audio, Size, Copy, Actions */}
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5 pb-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <KhatamStar
+          <Mark
             state={checked ? 'prayed' : dua.priority ? 'next' : 'later'}
             size={20}
             className="shrink-0"
@@ -184,7 +184,7 @@ export default function DuaCard({
                 : 'border-hairline bg-page text-ink-2 hover:text-cobalt'
             }`}
           >
-            {copied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
           </button>
 
           {onOpenFocus && (
@@ -288,7 +288,7 @@ export default function DuaCard({
               checked ? 'z-pill-ghost border-cobalt/40 text-cobalt' : 'z-pill-primary'
             }`}
           >
-            <KhatamStar state={checked ? 'prayed' : 'brand'} size={14} />
+            <Mark state={checked ? 'prayed' : 'brand'} size={14} />
             <span>{checked ? 'Done' : targetCount > 1 ? 'Mark done' : 'Done'}</span>
           </button>
         </div>

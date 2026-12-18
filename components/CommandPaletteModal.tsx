@@ -27,6 +27,13 @@ import {
   Smartphone,
   Download,
 } from 'lucide-react';
+import { TOOL_ICON, ToolIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
+
+/** The Dhikrly icon for a route, falling back to the search glyph. */
+function iconForHref(href: string): DhikrlyIconName {
+  const key = href.replace(/^\//, '').split(/[?#]/)[0].replace('/', '-') || 'adhkar';
+  return TOOL_ICON[key] ?? 'search';
+}
 
 interface CommandItem {
   id: string;
@@ -366,15 +373,10 @@ export default function CommandPaletteModal({
                       : 'bg-transparent text-ink hover:bg-bg-sunken'
                   }`}
                 >
-                  <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] ${
-                      isSelected
-                        ? 'bg-cobalt text-on-cobalt'
-                        : 'bg-bg-sunken text-cobalt'
-                    }`}
-                  >
-                    <item.Icon className="h-5 w-5" />
-                  </span>
+                  <ToolIcon
+                    name={iconForHref(item.href)}
+                    className={isSelected ? '!bg-tint !text-on-tint' : '!bg-bg'}
+                  />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">

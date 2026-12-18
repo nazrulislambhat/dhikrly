@@ -2,7 +2,7 @@
 
 import type { FormEvent } from 'react';
 import { useTasbihCounter, type TasbihTarget } from '@/hooks/useTasbihCounter';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 const TARGETS: TasbihTarget[] = [33, 99, 100, 1000];
 const MAX_CUSTOM_TARGET = 100_000;
@@ -117,7 +117,7 @@ export default function TasbihCounter() {
           aria-label={`Count dhikr${target === null ? `, ${count}` : `, ${count} of ${target}`}`}
           className="transition-transform active:scale-95 cursor-pointer rounded-full"
         >
-          <KhatamStar state="prayed" size={142}>
+          <Mark state="prayed" size={142}>
             <div className="flex flex-col items-center justify-center text-white select-none">
               <span className="font-display text-3xl font-bold tabular-nums leading-none">
                 {count}
@@ -126,7 +126,7 @@ export default function TasbihCounter() {
                 {target ? `of ${target}` : 'counts'}
               </span>
             </div>
-          </KhatamStar>
+          </Mark>
         </button>
       </div>
 

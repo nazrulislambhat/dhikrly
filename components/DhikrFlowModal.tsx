@@ -268,7 +268,7 @@ function DhikrFlowModalInner({
             </div>
           ) : currentDua ? (
             <>
-              <div className="w-full">
+              <div key={currentIndex} className="w-full text-fade">
                 <p className="text-[15px] font-semibold text-ink-2">{currentDua.title}</p>
                 <p
                   className={`mt-4 text-right font-quran text-ink select-text ${arabicSizeClasses}`}
@@ -302,11 +302,16 @@ function DhikrFlowModalInner({
                 <button
                   type="button"
                   onClick={handleTap}
-                  className="grid h-[180px] w-[180px] place-items-center rounded-full bg-tint text-on-tint transition-transform active:scale-95 cursor-pointer"
+                  className="relative grid h-[180px] w-[180px] place-items-center rounded-full bg-tint text-on-tint cursor-pointer"
                   aria-label={`Count: ${tapCount} of ${targetCount}. Tap to count or press Spacebar`}
                 >
+                  {tapCount > 0 && <span key={tapCount} aria-hidden="true" className="tap-pulse" />}
                   <span className="flex flex-col items-center select-none">
-                    <span className="s-number text-[56px]">{tapCount}</span>
+                    <span className="s-number text-[56px]">
+                      <span key={tapCount} className={tapCount > 0 ? 'num-bump' : undefined}>
+                        {tapCount}
+                      </span>
+                    </span>
                     <span className="mt-1 text-[14px] font-medium opacity-80 tabular-nums">
                       of {targetCount}
                     </span>

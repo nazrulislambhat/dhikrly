@@ -19,11 +19,11 @@ export function Toggle({ checked, onChange, label, disabled }: ToggleProps) {
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={cx('relative ml-3 h-7 w-[46px] flex-none rounded-full transition-colors disabled:opacity-40', checked ? 'bg-tint' : 'bg-fill')}
+      className={cx('relative ml-3 h-7 w-[46px] flex-none rounded-full transition-colors disabled:opacity-40', checked ? 'bg-tint' : 'bg-line-2')}
     >
       <span
         className={cx(
-          'absolute top-[3px] h-[22px] w-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)] transition-[left] motion-reduce:transition-none',
+          'absolute top-[3px] h-[22px] w-[22px] origin-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.25)]',
           checked ? 'left-[21px]' : 'left-[3px]',
         )}
       />

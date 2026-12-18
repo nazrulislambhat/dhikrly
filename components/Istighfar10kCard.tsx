@@ -12,7 +12,7 @@ import {
   CloudCheck,
   Lock,
 } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import {
   DEFAULT_ISTIGHFAR_10K_STATE,
   ISTIGHFAR_FORMULAS,
@@ -166,7 +166,7 @@ export default function Istighfar10kCard({
                 </span>
                 {currentMilestone && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-saffron/45 bg-saffron-soft px-2.5 py-0.5 text-[10px] font-bold text-on-saffron">
-                    <KhatamStar state="prayed" size={12} />
+                    <Mark state="prayed" size={12} />
                     <span>{currentMilestone.title}</span>
                   </span>
                 )}
@@ -247,7 +247,7 @@ export default function Istighfar10kCard({
           <div className="rounded-[16px] border border-saffron/45 bg-saffron-soft p-3.5 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2.5">
               <span className="grid h-7 w-7 place-items-center rounded-[10px] bg-tile text-cobalt font-bold">
-                <KhatamStar state="prayed" size={14} />
+                <Mark state="prayed" size={14} />
               </span>
               <div>
                 <p className="font-bold text-ink">

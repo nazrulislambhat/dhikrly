@@ -16,7 +16,7 @@ import {
 import { getRecentLogs, computeDayScore, isPrayed } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
 import type { WeekBar } from '@/types/salah';
-import { KhatamStar, type StarStateVariant } from '@/components/zellige/KhatamStar';
+import { Mark, type MarkState } from '@/components/ui/Mark';
 
 interface InsightsDashboardProps { dark: boolean; }
 
@@ -61,7 +61,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
     const prevWeek = getRecentLogs(14).slice(0, 7);
     const fajrLastWeek = prevWeek.filter((l) => l.prayers && isPrayed(l.prayers.fajr)).length;
 
-    const list: { id: string; text: string; star: StarStateVariant }[] = [];
+    const list: { id: string; text: string; star: MarkState }[] = [];
 
     if (fajrOnTime30 > 0) {
       const pct = Math.round((fajrOnTime30 / 30) * 100);
@@ -223,7 +223,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
         <div className="divide-y divide-hairline">
           {insights.map((ins) => (
             <div key={ins.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
-              <KhatamStar state={ins.star} size={18} className="mt-0.5 shrink-0" />
+              <Mark state={ins.star} size={18} className="mt-0.5 shrink-0" />
               <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
                 {ins.text}
               </p>

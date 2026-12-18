@@ -1,7 +1,7 @@
 'use client';
 
 import type { DayLog } from '@/types/salah';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface NaflPanelProps {
   nafl: DayLog['nafl'];
@@ -34,7 +34,7 @@ export default function NaflPanel({ nafl, onToggle }: NaflPanelProps) {
                 checked ? 'bg-cobalt-soft/60 rounded-[10px]' : 'hover:bg-page/60 rounded-[10px]'
               }`}
             >
-              <KhatamStar state={checked ? 'prayed' : 'later'} size={18} />
+              <Mark state={checked ? 'prayed' : 'later'} size={18} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className={`text-sm ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings } from '@/lib/salahStorage';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -190,10 +190,10 @@ export default function RamadanPage() {
       <AppShell active="ramadan" dark={dark} onToggleDark={handleToggleDark}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-4">
           <header>
-            <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               Ramaḍān
             </h1>
-            <p className="mt-1.5 text-[14px] text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Day {selectedDay} of 30
             </p>
           </header>
@@ -207,7 +207,7 @@ export default function RamadanPage() {
           {/* Top 3-column bento matching Mockup 15-ramadan */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Ifṭār today card (text sits inside inset bg-page tiles over the Zellige pattern) */}
-            <section className="lg:col-span-4 rounded-[22px] z-pattern-cobalt p-4 sm:p-5 flex flex-col justify-between gap-3">
+            <section className="lg:col-span-4 rounded-[22px] bg-alt p-4 sm:p-5 flex flex-col justify-between gap-3">
               <div className="rounded-[16px] bg-page border border-cobalt-deep/15 p-4 text-ink space-y-1">
                 <div className="text-[12px] font-semibold text-ink-2">Ifṭār today</div>
                 <div className="font-display text-[36px] font-bold leading-none tabular-nums text-ink">
@@ -257,7 +257,7 @@ export default function RamadanPage() {
                       aria-label={`Day ${day} ${kept ? 'fast kept' : 'mark fast'}`}
                       className="relative flex items-center justify-center cursor-pointer"
                     >
-                      <KhatamStar state={state} size={26} />
+                      <Mark state={state} size={26} />
                       <span
                         className={`pointer-events-none absolute text-[10px] font-bold tabular-nums ${
                           kept

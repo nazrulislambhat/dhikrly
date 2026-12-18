@@ -116,7 +116,7 @@ export default function TodayScreen() {
           <span className="text-[28px] font-bold tracking-[-0.02em]">{prayerLabel(next, friday)}</span>
           {times && <span className="tabular text-[16px] text-ink-2">{formatTime(times[next], tz)}</span>}
         </div>
-        <BigNumber tint size={60} className="mt-1 mb-4">
+        <BigNumber tint size={60} className="mt-1 mb-4" rollKey={times ? minutesUntilNext : -1}>
           <span suppressHydrationWarning>{times ? formatCountdown(minutesUntilNext) : '…'}</span>
         </BigNumber>
         {current && !currentDone ? (

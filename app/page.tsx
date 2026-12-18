@@ -8,94 +8,132 @@ import { SiteShell, SITE_WRAP } from '@/components/site/SiteShell';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
-import {
-  calculatePrayerTimes,
-  formatTime,
-  getCurrentAndNextPrayer,
-} from '@/lib/prayerTimes';
+import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import { getHijriDayMonthYear } from '@/lib/dates';
-import { formatCountdown } from '@/lib/todayView';
 import type { PrayerTimesResult, SalahLocation } from '@/types/salah';
 
-type BandKey = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
-const BAND: BandKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+/*
+ * The homepage is the visitor's own day. The hero is the next prayer where
+ * they are, with the day drawn as a line and "now" on it. The rest of the
+ * page walks from Fajr to the last third of the night, showing the part of
+ * Dhikrly that belongs to each moment. Every time on the page is real.
+ */
 
-const FEATURES = [
+type Moment = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+const LINE: Moment[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+const LABEL: Record<Moment, string> = {
+  fajr: 'Fajr',
+  sunrise: 'Sunrise',
+  dhuhr: 'Dhuhr',
+  asr: 'Asr',
+  maghrib: 'Maghrib',
+  isha: 'Isha',
+};
+
+const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: string; alt: string }[] = [
   {
-    title: 'Read the Qur’an where you left off.',
-    body: 'Arabic in Amiri with the meaning under every verse, and recitation on tap. Dhikrly remembers your place and reminds you of al-Kahf on Fridays.',
-    src: '/site/quran.webp',
-    alt: 'The Qur’an reader in Dhikrly, showing Sūrat al-Ikhlāṣ with its translation',
-  },
-  {
-    title: 'Adhkār that count with you.',
-    body: 'Morning, evening, after prayer and before sleep. Each one shows its meaning, and a counter keeps track of the repetitions so your eyes can stay on the words.',
+    at: 'fajr',
+    lead: 'After Fajr',
+    title: 'The morning adhkār, one at a time.',
+    body: 'Each reading shows its Arabic and its meaning. Tap the circle as you recite and Dhikrly keeps count, so your eyes can stay on the words.',
     src: '/site/adhkar.webp',
     alt: 'The adhkār reader in Dhikrly, with the Arabic, its meaning and a round counter',
   },
   {
-    title: 'Make up missed prayers, one at a time.',
-    body: 'Note what you owe once, add one each time you pray it, and see the date you will finish at the pace you choose.',
+    at: 'dhuhr',
+    lead: 'Through the day',
+    title: 'The Qur’an, where you left off.',
+    body: 'Arabic in Amiri with the meaning under every verse and recitation on tap. Close it mid-sūrah and it opens on the same verse next time.',
+    src: '/site/quran.webp',
+    alt: 'The Qur’an reader in Dhikrly, showing Sūrat al-Ikhlāṣ with its translation',
+  },
+  {
+    at: 'asr',
+    lead: 'If one was missed',
+    title: 'Make it up, one prayer at a time.',
+    body: 'Note what you owe once. Add one each time you pray it, and Dhikrly shows the date you will finish at the pace you choose.',
     src: '/site/qada.webp',
     alt: 'The qaḍāʾ tracker in Dhikrly, with prayers owed and a finish date',
   },
+  {
+    at: 'maghrib',
+    lead: 'On Fridays',
+    title: 'Sūrat al-Kahf, remembered for you.',
+    body: 'Today shows the next prayer, how long until it, and the prayers you have kept. On Fridays it adds al-Kahf and the ṣalawāt until the sun sets.',
+    src: '/site/today-light.webp',
+    alt: 'Today in Dhikrly: the next prayer, a countdown and the day’s prayers',
+  },
 ];
 
-const PRIVACY = [
-  ['No ads, ever.', 'There is no advertising in Dhikrly, and none is planned.'],
-  ['Nothing you read or pray is tracked.', 'Prayers, readings and counts are not sent anywhere unless you sign in.'],
-  ['Yours to keep.', 'Everything is stored on your phone first. Signing in only adds sync between your devices.'],
-] as const;
-
-const FREE = [
-  'Prayer times for any city, with your calculation method',
-  'The Qur’an with translation and recitation',
-  'Adhkār and duʿāʾ, each with its source',
-  'Qibla, tasbīḥ and qaḍāʾ',
-  'Works offline once installed',
-];
-
-const SUPPORT = [
-  'Pays for sync servers and Qur’an audio delivery',
-  'Keeps the app free for people who can’t give',
-  'Funds the native apps',
-];
-
-function bandLabel(key: BandKey, friday: boolean) {
-  if (key === 'dhuhr' && friday) return 'Jumuʿah';
-  return { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' }[key];
-}
-
-function splitTime(label: string) {
-  const [clock, meridiem = ''] = label.split(' ');
-  return { clock, meridiem };
-}
-
-function Phone({
-  src,
-  alt,
-  priority = false,
-  className = 'w-[260px] md:w-[300px]',
-}: {
-  src: string;
-  alt: string;
-  priority?: boolean;
-  className?: string;
-}) {
+/** Splits a headline into words that rise one after another. */
+function Words({ text }: { text: string }) {
+  const words = text.split(' ');
   return (
-    <div className={`shrink-0 rounded-[38px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.18)] ${className}`}>
-      <Image
-        src={src}
-        alt={alt}
-        width={780}
-        height={1688}
-        priority={priority}
-        sizes="(min-width: 768px) 300px, 260px"
-        className="block h-auto w-full rounded-[31px]"
-      />
+    <span className="words">
+      {words.map((w, i) => (
+        <span key={`${w}-${i}`} className="w" style={{ ['--i' as string]: i }}>
+          <span>{w}</span>
+          {i < words.length - 1 && ' '}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function Phone({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.16)] md:w-[290px]">
+      <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 768px) 290px, 248px" className="block h-auto w-full rounded-[29px]" />
     </div>
   );
 }
+
+/** Adds .is-in to each .reveal the first time it scrolls into view. */
+function useReveal() {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+function untilWords(mins: number) {
+  if (mins < 1) return 'now';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h === 0) return `in ${m} ${m === 1 ? 'minute' : 'minutes'}`;
+  if (m === 0) return `in ${h} ${h === 1 ? 'hour' : 'hours'}`;
+  return `in ${h} hr ${m} min`;
+}
+
+function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`block rounded-[5px] ${
+        state === 'next' ? 'bg-tint' : state === 'done' ? 'bg-ink' : 'bg-bg shadow-[inset_0_0_0_2px_var(--line-2)]'
+      } ${className}`}
+    />
+  );
+}
+
+const primaryLink =
+  'press inline-flex h-[52px] items-center justify-center rounded-[var(--radius-button)] bg-tint px-6 text-[16px] font-semibold text-on-tint no-underline';
 
 export default function HomePage() {
   const [dark, setDark] = useState(false);
@@ -105,6 +143,7 @@ export default function HomePage() {
   const [now, setNow] = useState(() => new Date());
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState('');
+  useReveal();
 
   const showTimesFor = useCallback((loc: SalahLocation) => {
     const settings = getSalahSettings();
@@ -121,7 +160,7 @@ export default function HomePage() {
       setDark(saved.dark);
       showTimesFor(getEffectiveLocation());
     });
-    const tick = setInterval(() => setNow(new Date()), 30_000);
+    const tick = setInterval(() => setNow(new Date()), 20_000);
     return () => clearInterval(tick);
   }, [showTimesFor]);
 
@@ -136,7 +175,7 @@ export default function HomePage() {
 
   const useMyLocation = () => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationNote('This browser can’t share your location. Choose a city in the app instead.');
+      setLocationNote('This browser can’t share your location. You can choose a city in the app.');
       return;
     }
     setLocating(true);
@@ -145,7 +184,7 @@ export default function HomePage() {
       async (pos) => {
         const { latitude: lat, longitude: lng } = pos.coords;
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        let city = 'your location';
+        let city = 'where you are';
         let country = '';
         try {
           const res = await fetch(
@@ -157,7 +196,7 @@ export default function HomePage() {
             country = data.countryName || '';
           }
         } catch {
-          // Keep the generic label; the times are still right for the coordinates.
+          // The times are right for the coordinates even without a city name.
         }
         const loc: SalahLocation = { lat, lng, city, country, timezone };
         saveSalahSettings({ ...getSalahSettings(), location: loc });
@@ -173,203 +212,211 @@ export default function HomePage() {
   };
 
   const tz = location?.timezone;
-  const friday = mounted && new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: tz }).format(now) === 'Friday';
+  const ready = mounted && !!times;
+  const friday =
+    mounted && new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: tz }).format(now) === 'Friday';
   const next = times ? getCurrentAndNextPrayer(times, now) : null;
-  const minutesToNext = next ? Math.max(0, Math.round((next.nextTime.getTime() - now.getTime()) / 60_000)) : 0;
+  const minsToNext = next ? Math.max(0, Math.round((next.nextTime.getTime() - now.getTime()) / 60_000)) : 0;
+  const nameOf = (m: Moment) => (m === 'dhuhr' && friday ? 'Jumuʿah' : LABEL[m]);
+  const nextName = next ? nameOf(next.next as Moment) : '';
+  const t = (m: Moment) => (times ? formatTime(times[m], tz) : '');
   const dateLine = mounted
     ? `${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(now)}, ${getHijriDayMonthYear(now, tz)}`
     : '';
+
+  // The day line runs from half an hour before Fajr to an hour after Isha.
+  const span = times ? { start: times.fajr.getTime() - 30 * 60_000, end: times.isha.getTime() + 60 * 60_000 } : null;
+  const pos = (d: Date) => (span ? Math.min(1, Math.max(0, (d.getTime() - span.start) / (span.end - span.start))) : 0);
+  const nowPos = pos(now);
+  const stateOf = (m: Moment): 'next' | 'done' | 'later' =>
+    !ready ? 'later' : next?.next === m ? 'next' : times![m].getTime() <= now.getTime() ? 'done' : 'later';
 
   return (
     <SiteShell active="home" dark={dark} onToggleDark={toggleDark}>
       <PWAProvider dark={dark} />
 
-      {/* Hero */}
-      <section className={`${SITE_WRAP} grid items-start gap-10 pt-10 md:pt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-16 lg:pt-20`}>
-        <div className="lg:pt-10">
-          <h1 className="text-[44px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink md:text-[68px] lg:text-[80px] lg:leading-[0.98]">
-            Prayer times, the Qur’an and your adhkār, in one app.
-          </h1>
-          <p className="mt-4 max-w-[34ch] text-[18px] leading-relaxed text-ink-2 md:mt-6 md:text-[21px]">
-            Free, without ads, and it works offline. On your phone, and in any browser.
-          </p>
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row md:mt-8">
-            <Link
-              href="/download"
-              className="inline-flex h-14 items-center justify-center rounded-[var(--radius-button)] bg-tint px-6 text-[17px] font-semibold text-on-tint no-underline"
-            >
-              Install on your phone
-            </Link>
-            <Link
-              href="/today"
-              className="inline-flex h-14 items-center justify-center rounded-[var(--radius-button)] bg-tint-soft px-6 text-[17px] font-semibold text-tint no-underline"
-            >
-              Use it in your browser
-            </Link>
-          </div>
-        </div>
-        <div className="relative flex h-[470px] justify-center overflow-hidden md:h-[600px]">
-          <Phone
-            src="/site/today-light.webp"
-            alt="Today in Dhikrly: the next prayer, a countdown and the day’s prayers"
-            priority
-            className="relative z-[1] w-[260px] md:w-[270px]"
-          />
-          <Phone
-            src="/site/today-dark.webp"
-            alt=""
-            priority
-            className="-ml-20 mt-20 hidden w-[270px] sm:block"
-          />
-        </div>
-      </section>
-
-      {/* Today's times */}
-      <section aria-labelledby="today-times" className={`${SITE_WRAP} pt-12 md:pt-24`}>
-        <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between md:gap-8">
-          <h2 id="today-times" className="text-[30px] font-extrabold leading-[1.1] tracking-[-0.035em] md:text-[44px]">
-            {location ? `Today in ${location.city}` : 'Today'}
-          </h2>
-          <p suppressHydrationWarning className="text-[15px] text-ink-2 md:text-right md:text-[17px]">
-            {dateLine}
-            {dateLine && '. '}
-            <button
-              type="button"
-              onClick={useMyLocation}
-              disabled={locating}
-              className="cursor-pointer font-semibold text-tint disabled:text-ink-3"
-            >
-              {locating ? 'Finding you…' : 'Use my location'}
-            </button>
-          </p>
-        </div>
+      {/* Hero: the visitor's next prayer, and their day as a line. */}
+      <section className={`${SITE_WRAP} pt-8 md:pt-14`} aria-labelledby="home-title">
+        <p suppressHydrationWarning className="min-h-[1.5em] text-[15px] text-ink-2 md:text-[17px]">
+          {location && mounted ? `${location.city}, ${dateLine}. ` : ''}
+          <button
+            type="button"
+            onClick={useMyLocation}
+            disabled={locating}
+            className="cursor-pointer font-semibold text-tint disabled:text-ink-3"
+          >
+            {locating ? 'Finding you…' : 'Use my location'}
+          </button>
+        </p>
         {locationNote && (
-          <p role="status" className="mt-2 text-[15px] text-ink-2">
+          <p role="status" className="mt-1 text-[15px] text-ink-2">
             {locationNote}
           </p>
         )}
-        <ol className="mt-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {BAND.map((key) => {
-            const isNext = next?.next === key;
-            const time = times ? splitTime(formatTime(times[key], tz)) : null;
+
+        <div className="mt-4 min-h-[170px] md:mt-6 md:min-h-[300px]" aria-live="polite">
+          {ready && next && (
+            <>
+              <p key={nextName} className="text-[96px] font-extrabold leading-[0.9] tracking-[-0.06em] text-ink md:text-[200px] lg:text-[232px]">
+                <Words text={nextName} />
+              </p>
+              <p className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.03em] text-tint md:mt-5 md:text-[56px]">
+                <span key={minsToNext} className="num-roll">
+                  {untilWords(minsToNext)}
+                </span>
+                <span className="ml-3 text-[17px] font-medium tracking-normal text-ink-2 md:text-[22px]">
+                  at {formatTime(next.nextTime, tz)}
+                </span>
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* The day as a line, with now on it. */}
+        <div className="relative mt-12 pb-[86px] md:mt-16 md:pb-14" aria-hidden="true">
+          <div className="h-[2px] rounded-full bg-line-2" />
+          {ready && (
+            <>
+              <div className="bar-fill absolute left-0 top-0 h-[2px] rounded-full bg-ink" style={{ width: `${nowPos * 100}%` }} />
+              {LINE.map((m, idx) => {
+                const s = stateOf(m);
+                // On narrow screens alternate label rows so close times don't collide.
+                const low = idx % 2 === 1;
+                return (
+                  <div key={m} className="absolute top-0" style={{ left: `${pos(times![m]) * 100}%` }}>
+                    <Marker state={m === 'sunrise' && s === 'later' ? 'later' : s} className="absolute -left-[6px] -top-[5px] h-3 w-3 !rounded-[4px]" />
+                    <span
+                      className={`absolute -translate-x-1/2 whitespace-nowrap text-center text-[11px] leading-tight md:top-4 md:text-[14px] ${low ? 'top-[46px]' : 'top-4'} ${
+                        s === 'next' ? 'font-semibold text-tint' : m === 'sunrise' ? 'text-ink-3' : 'text-ink-2'
+                      } ${m === 'sunrise' ? 'hidden sm:block' : ''}`}
+                    >
+                      {nameOf(m)}
+                      <span className="block tabular-nums">{t(m).replace(/ [AP]M$/, '')}</span>
+                    </span>
+                  </div>
+                );
+              })}
+              <div className="absolute top-0" style={{ left: `${nowPos * 100}%` }}>
+                <span className="now-dot absolute -left-[9px] -top-[8px] block h-[18px] w-[18px] rounded-full border-[3px] border-bg bg-tint" />
+                <span className="absolute -top-9 -translate-x-1/2 whitespace-nowrap rounded-full bg-tint px-2 py-0.5 text-[11px] font-semibold text-on-tint md:text-[12px]">
+                  Now
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-16 md:pt-10">
+          <h1 id="home-title" className="max-w-[22ch] text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink md:text-[36px]">
+            Dhikrly keeps your prayers, the Qur’an and your adhkār in one quiet app.
+          </h1>
+          <div>
+            <p className="text-[16px] leading-relaxed text-ink-2 md:text-[17px]">
+              Free, without ads, and it works offline. On your phone and in any browser.
+            </p>
+            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+              <Link href="/today" className={primaryLink}>
+                Open Dhikrly
+              </Link>
+              <Link href="/download" className={`${primaryLink} !bg-tint-soft !text-tint`}>
+                Install on your phone
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* The day, chapter by chapter, on a line down the page. */}
+      <section id="features" aria-label="What Dhikrly does through the day" className={`${SITE_WRAP} scroll-mt-24 pt-20 md:pt-32`}>
+        <ol className="relative">
+          <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-2 w-[2px] bg-line md:left-[9px]" />
+          {CHAPTERS.map((c, i) => {
+            const s = stateOf(c.at);
             return (
-              <li
-                key={key}
-                className={`px-4 py-4 md:py-5 ${isNext ? 'border-t-[3px] border-tint bg-tint-soft' : 'border-t border-ink'}`}
-              >
-                <p className={`text-[14px] font-medium ${isNext ? 'text-tint' : 'text-ink-2'}`}>
-                  {bandLabel(key, friday)}
-                  {isNext && <>, next in {formatCountdown(minutesToNext)}</>}
-                </p>
-                <p
-                  suppressHydrationWarning
-                  className={`s-number mt-1 text-[34px] leading-[1.1] md:text-[40px] ${key === 'sunrise' ? 'text-ink-3' : 'text-ink'}`}
-                >
-                  {time ? time.clock : '–'}
-                  {time && <span className="ml-1 text-[14px] font-medium tracking-normal text-ink-2">{time.meridiem}</span>}
-                </p>
+              <li key={c.at} className={`reveal relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
+                <Marker state={s} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
+                <div className="max-w-[560px] lg:pt-1">
+                  <p suppressHydrationWarning className={`text-[15px] font-semibold md:text-[17px] ${s === 'next' ? 'text-tint' : 'text-ink-2'}`}>
+                    {c.lead}
+                    {ready && (
+                      <span className="tabular-nums">
+                        {c.at === 'maghrib' ? `, until ${t('maghrib')}` : `, from ${t(c.at)}`}
+                      </span>
+                    )}
+                  </p>
+                  <h2 className="mt-2 text-[32px] font-extrabold leading-[1.04] tracking-[-0.04em] text-ink md:text-[56px]">{c.title}</h2>
+                  <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">{c.body}</p>
+                </div>
+                <div className="flex h-[420px] justify-center overflow-hidden rounded-[28px] bg-alt pt-9 md:h-[520px] lg:w-[460px] md:pt-12">
+                  <Phone src={c.src} alt={c.alt} />
+                </div>
               </li>
             );
           })}
+
+          {/* Night: what Dhikrly doesn't do, said plainly. */}
+          <li className="reveal relative mt-20 pl-10 md:mt-32 md:pl-16">
+            <Marker state={stateOf('isha')} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
+            <p suppressHydrationWarning className="text-[15px] font-semibold text-ink-2 md:text-[17px]">
+              After Isha{ready && <span className="tabular-nums">, from {t('isha')}</span>}
+            </p>
+            <h2 className="mt-2 max-w-[18ch] text-[32px] font-extrabold leading-[1.04] tracking-[-0.04em] text-ink md:text-[56px]">
+              Your prayers stay between you and Allah.
+            </h2>
+            <dl className="mt-8 grid max-w-[920px] gap-x-10 gap-y-6 md:grid-cols-3">
+              {[
+                ['No ads', 'Not now, and none planned.'],
+                ['Nothing watched', 'What you read, count and pray isn’t sent anywhere unless you sign in to sync.'],
+                ['Free for everyone', 'Prayer, the Qur’an and adhkār are never behind a paywall. People who can give keep it running.'],
+              ].map(([k, v]) => (
+                <div key={k} className="border-t border-ink pt-3">
+                  <dt className="text-[17px] font-bold text-ink">{k}</dt>
+                  <dd className="mt-1 text-[16px] leading-relaxed text-ink-2">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+              <Link href="/privacy-policy" className="font-semibold text-tint">
+                Read the privacy policy
+              </Link>
+              <Link href="/pro" className="font-semibold text-tint">
+                Support Dhikrly
+              </Link>
+            </p>
+          </li>
         </ol>
-        <p className="mt-3 text-[14px] text-ink-2">
-          Worked out on your device. In the app you can pick your city, method and Asr reckoning.
-        </p>
       </section>
 
-      {/* Features */}
-      <section id="features" aria-label="What Dhikrly does" className="scroll-mt-24">
-        {FEATURES.map((f, i) => (
-          <div
-            key={f.title}
-            className={`${SITE_WRAP} grid items-center gap-7 pt-16 md:pt-28 lg:grid-cols-2 lg:gap-20`}
-          >
-            <div className={i % 2 === 1 ? 'lg:order-2' : ''}>
-              <div className="flex h-[440px] justify-center overflow-hidden rounded-[28px] bg-alt pt-10 md:h-[560px] md:pt-14">
-                <Phone src={f.src} alt={f.alt} />
-              </div>
-            </div>
-            <div className={i % 2 === 1 ? 'lg:order-1' : ''}>
-              <h2 className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] md:text-[52px] md:leading-[1.04]">
-                {f.title}
-              </h2>
-              <p className="mt-3 max-w-[44ch] text-[17px] leading-relaxed text-ink-2 md:mt-5 md:text-[20px]">
-                {f.body}
-              </p>
-            </div>
-          </div>
-        ))}
-        <p className={`${SITE_WRAP} mt-4 text-[14px] text-ink-3`}>
-          Screens are from the app. The counts on them are examples.
-        </p>
-      </section>
-
-      {/* Privacy */}
-      <section aria-labelledby="privacy" className="mx-auto mt-16 w-full max-w-[1280px] md:mt-28 md:px-10 lg:px-20">
-        <div className="bg-ink px-5 py-10 text-bg md:rounded-[32px] md:px-16 md:py-16">
-          <h2 id="privacy" className="max-w-[20ch] text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] md:text-[52px]">
-            Your prayers are between you and Allah. The app keeps it that way.
+      {/* Close on the last third of the night. */}
+      <section className={`${SITE_WRAP} reveal pt-24 md:pt-36`} aria-labelledby="last-third">
+        <div className="rounded-[32px] bg-alt px-6 py-12 md:px-16 md:py-20">
+          <p suppressHydrationWarning className="text-[15px] font-semibold text-ink-2 md:text-[17px]">
+            {ready && location ? `Tonight in ${location.city}` : 'Tonight'}
+          </p>
+          <h2 id="last-third" suppressHydrationWarning className="mt-2 max-w-[20ch] text-[36px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink md:text-[72px]">
+            {ready ? (
+              <>
+                The last third of the night begins at{' '}
+                <span className="text-tint">{formatTime(times!.lastThirdOfNight, tz)}</span>.
+              </>
+            ) : (
+              'The last third of the night.'
+            )}
           </h2>
-          <div className="mt-7 grid gap-5 md:mt-12 md:grid-cols-3 md:gap-10">
-            {PRIVACY.map(([title, body]) => (
-              <div key={title} className="border-t border-bg/30 pt-3.5">
-                <p className="text-[19px] font-bold">{title}</p>
-                <p className="mt-1.5 text-[16px] leading-relaxed text-bg/75">{body}</p>
-              </div>
-            ))}
-          </div>
-          <Link href="/privacy-policy" className="mt-8 inline-block text-[16px] font-semibold text-bg underline underline-offset-4">
-            Read the privacy policy
-          </Link>
-        </div>
-      </section>
-
-      {/* Price */}
-      <section aria-labelledby="price" className={`${SITE_WRAP} pt-16 md:pt-28`}>
-        <h2 id="price" className="text-[30px] font-extrabold leading-[1.08] tracking-[-0.04em] md:text-[52px]">
-          Free, and it stays free.
-        </h2>
-        <p className="mt-3 max-w-[56ch] text-[16px] leading-relaxed text-ink-2 md:text-[19px]">
-          Prayer, the Qur’an and adhkār are never behind a paywall. If you can give, your gift pays for what it costs to run.
-        </p>
-        <div className="mt-7 grid gap-10 md:mt-11 md:grid-cols-2 md:gap-16">
-          <div className="border-t border-ink pt-5">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-[28px] font-extrabold tracking-[-0.03em]">Free</h3>
-              <span className="text-[18px] font-semibold">For everyone</span>
-            </div>
-            <ul className="mt-2">
-              {FREE.map((item) => (
-                <li key={item} className="border-b border-line py-3 text-[16.5px] leading-snug">{item}</li>
-              ))}
-            </ul>
-            <Link
-              href="/today"
-              className="mt-5 inline-flex h-11 items-center rounded-[var(--radius-button)] bg-tint-soft px-[18px] text-[15px] font-semibold text-tint no-underline"
-            >
-              Start using Dhikrly
+          <p className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">
+            Dhikrly knows the time wherever you are, and keeps the next thing to remember close.
+          </p>
+          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+            <Link href="/today" className={primaryLink}>
+              Open Dhikrly
             </Link>
-          </div>
-          <div className="border-t-[3px] border-tint pt-5">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-[28px] font-extrabold tracking-[-0.03em]">Support</h3>
-              <span className="text-[18px] font-semibold text-tint">Any amount</span>
-            </div>
-            <ul className="mt-2">
-              {SUPPORT.map((item) => (
-                <li key={item} className="border-b border-line py-3 text-[16.5px] leading-snug">{item}</li>
-              ))}
-            </ul>
-            <Link
-              href="/pro"
-              className="mt-5 inline-flex h-11 items-center rounded-[var(--radius-button)] bg-tint px-[18px] text-[15px] font-semibold text-on-tint no-underline"
-            >
-              Support Dhikrly
+            <Link href="/download" className={`${primaryLink} !bg-bg !text-tint`}>
+              Install on your phone
             </Link>
           </div>
         </div>
-        <p className="mt-5 text-[15px] text-ink-2">
-          Can’t give? Use it anyway, and keep us in your duʿāʾ.
+        <p className="mt-4 text-[14px] text-ink-3">
+          Screens are from the app, and the counts on them are examples. Times are worked out on your device.
         </p>
       </section>
     </SiteShell>

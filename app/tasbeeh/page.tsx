@@ -246,7 +246,6 @@ export default function TasbeehPage() {
     { label: '1000', value: 1000 },
     { label: 'No limit', value: 0 },
   ];
-  const progress = target > 0 ? Math.min(100, (count / target) * 100) : 0;
 
   return (
     <AppShell active="tasbeeh" dark={dark} onToggleDark={() => setDark((v) => !v)}>
@@ -272,22 +271,40 @@ export default function TasbeehPage() {
           type="button"
           onClick={handleIncrement}
           aria-label={target > 0 ? `Count. ${count} of ${target}` : `Count. ${count}`}
-          className="mt-8 flex h-[250px] w-[250px] flex-col items-center justify-center rounded-full bg-alt shadow-[inset_0_0_0_8px_var(--tint-soft)] transition-transform active:scale-[0.98] motion-reduce:transition-none"
+          className="relative mt-8 flex h-[250px] w-[250px] flex-col items-center justify-center rounded-full bg-alt"
         >
+          {/* Ring fills as the count nears the goal. */}
+          <svg className="pointer-events-none absolute inset-0" viewBox="0 0 250 250" aria-hidden="true">
+            <circle cx="125" cy="125" r="119" fill="none" stroke="var(--tint-soft)" strokeWidth="8" />
+            {target > 0 && (
+              <circle
+                cx="125"
+                cy="125"
+                r="119"
+                fill="none"
+                stroke="var(--tint)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="100"
+                strokeDashoffset={100 - Math.min(100, (count / target) * 100)}
+                transform="rotate(-90 125 125)"
+                className="ring-fill"
+              />
+            )}
+          </svg>
+          {count > 0 && <span key={count} aria-hidden="true" className="tap-pulse" />}
           <span className="s-number text-[104px]" aria-live="polite">
-            {count}
+            <span key={count} className={count > 0 ? 'num-bump' : undefined}>
+              {count}
+            </span>
           </span>
           <span className="text-[15px] font-medium text-ink-2">
             {completedCelebration ? 'Done' : target > 0 ? `of ${target}` : 'no limit'}
           </span>
         </button>
 
-        {target > 0 && (
-          <div className="mt-6 h-1.5 w-full max-w-[320px] rounded-full bg-fill" aria-hidden="true">
-            <div className="h-1.5 rounded-full bg-tint" style={{ width: `${progress}%` }} />
-          </div>
-        )}
-        <p className="m-0 mt-3 text-[14px] text-ink-2">
+        <p className="m-0 mt-5 text-[14px] text-ink-2">
           Tap the circle, or press Space.{rounds > 0 ? ` ${rounds} ${rounds === 1 ? 'round' : 'rounds'} done.` : ''}
         </p>
 

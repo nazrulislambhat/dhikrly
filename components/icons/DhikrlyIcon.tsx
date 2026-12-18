@@ -24,7 +24,28 @@ export type DhikrlyIconName =
   | 'more'
   | 'search'
   | 'salawat'
-  | 'kahf';
+  | 'kahf'
+  | 'masjid'
+  | 'qada'
+  | 'fast'
+  | 'tadabbur'
+  | 'library'
+  | 'names'
+  | 'duas'
+  | 'crescent'
+  | 'kaaba'
+  | 'zakat'
+  | 'halal'
+  | 'insights'
+  | 'ambient'
+  | 'settings'
+  | 'log'
+  | 'qibla'
+  | 'bell'
+  | 'contrast'
+  | 'archive'
+  | 'key'
+  | 'leaf';
 
 const PATHS: Record<DhikrlyIconName, ReactNode> = {
   // Dawn: light on the horizon, the sun not yet up.
@@ -174,6 +195,169 @@ const PATHS: Record<DhikrlyIconName, ReactNode> = {
       <path d="M9 20.5v-4.5a3 3 0 0 1 6 0v4.5" />
     </>
   ),
+  // Masjid: a dome and minaret over a doorway.
+  masjid: (
+    <>
+      <path d="M3 20.5h18" />
+      <path d="M6 20.5v-7h11v7" />
+      <path d="M6 13.5a5.5 5.5 0 0 1 11 0" />
+      <path d="M11.5 8V6.2" />
+      <path d="M10 20.5v-3a1.5 1.5 0 0 1 3 0v3" />
+      <path d="M19.5 20.5V9.5l.75-1.5.75 1.5v11" />
+    </>
+  ),
+  // Qaḍāʾ: a tally being worked down.
+  qada: (
+    <>
+      <path d="M5 5v14M9 5v14M13 5v14M17 5v14" />
+      <path d="M3 15.5 20 9" />
+    </>
+  ),
+  // Fasting: a date and the thin crescent that ends the day.
+  fast: (
+    <>
+      <path d="M16.5 3.5a7.5 7.5 0 1 0 4 11.6A6 6 0 0 1 16.5 3.5Z" />
+      <ellipse cx="9" cy="16" rx="2.2" ry="3.4" transform="rotate(-35 9 16)" />
+    </>
+  ),
+  // Tadabbur: an open book with a mark of reflection over it.
+  tadabbur: (
+    <>
+      <path d="M3 7.5c3-1.3 6-1.1 9 .8 3-1.9 6-2.1 9-.8V19c-3-1.3-6-1.1-9 .8-3-1.9-6-2.1-9-.8V7.5Z" />
+      <path d="M12 8.3v11.5" />
+      <path d="M12 2.5v2M9 3.4l.8 1.4M15 3.4l-.8 1.4" />
+    </>
+  ),
+  // Library: three spines on a shelf, one leaning.
+  library: (
+    <>
+      <path d="M3 20.5h18" />
+      <path d="M5 20.5V6h3v14.5M9.5 20.5V4h3v16.5" />
+      <path d="m14.5 7.2 2.9-.8 3.6 13.4-2.9.8z" />
+    </>
+  ),
+  // 99 Names: a ring of beads around a point of light.
+  names: (
+    <>
+      <circle cx="12" cy="12" r="8" strokeDasharray="0.1 3.1" strokeWidth="2.6" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </>
+  ),
+  // Duʿāʾ: a page with written lines and a folded corner.
+  duas: (
+    <>
+      <path d="M6 3.5h8.5L18 7v13.5H6z" />
+      <path d="M14.5 3.5V7H18" />
+      <path d="M9 11h6M9 14h6M9 17h3.5" />
+    </>
+  ),
+  // Ramaḍān: crescent and a hanging lantern.
+  crescent: (
+    <>
+      <path d="M13 3.5a8.5 8.5 0 1 0 7.5 12.4A6.8 6.8 0 0 1 13 3.5Z" />
+      <path d="M18 3v3M16.5 6h3l.5 1.5-.5 3h-3l-.5-3z" />
+    </>
+  ),
+  // Ḥajj and ʿUmrah: the Kaʿbah with its band.
+  kaaba: (
+    <>
+      <path d="M4 8.5 12 5l8 3.5v10L12 21l-8-2.5z" />
+      <path d="M4 8.5 12 12l8-3.5M12 12v9" />
+      <path d="M4 11.5 12 15l8-3.5" />
+    </>
+  ),
+  // Zakāt: coins stacked, one given away.
+  zakat: (
+    <>
+      <ellipse cx="9" cy="17" rx="5" ry="2" />
+      <path d="M4 17v-3c0-1.1 2.2-2 5-2s5 .9 5 2v3" />
+      <path d="M4 14c0 1.1 2.2 2 5 2s5-.9 5-2" />
+      <circle cx="17.5" cy="7.5" r="3" />
+      <path d="M17.5 13.5v-3" />
+    </>
+  ),
+  // Halal scanner: a barcode inside scan corners.
+  halal: (
+    <>
+      <path d="M3 8V4.5h3.5M17.5 4.5H21V8M21 16v3.5h-3.5M6.5 19.5H3V16" />
+      <path d="M7.5 8v8M10 8v8M12.5 8v8M16.5 8v8M14.5 8v5" />
+    </>
+  ),
+  // Insights: weekly bars with the latest one taller.
+  insights: (
+    <>
+      <path d="M3 20.5h18" />
+      <path d="M6 20.5v-5M10 20.5v-8M14 20.5v-6M18 20.5V7" />
+    </>
+  ),
+  // Ambient: sound rising and falling.
+  ambient: (
+    <>
+      <path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2M21 12h.01" />
+    </>
+  ),
+  // Settings: three sliders.
+  settings: (
+    <>
+      <path d="M4 7h8M16 7h4M4 12h3M11 12h9M4 17h11M19 17h1" />
+      <circle cx="14" cy="7" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="17" cy="17" r="2" />
+    </>
+  ),
+  // Prayer log: a calendar page with days marked.
+  log: (
+    <>
+      <rect x="4" y="5" width="16" height="15.5" rx="2.5" />
+      <path d="M4 9.5h16M8.5 3v4M15.5 3v4" />
+      <path d="m8.5 14.2 1.8 1.8 3.4-3.6" />
+    </>
+  ),
+  // Qibla: a needle pointing to a small Kaʿbah.
+  qibla: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m12 12 3.5-6" />
+      <rect x="14.4" y="3.3" width="3" height="3" rx=".5" />
+      <circle cx="12" cy="12" r="1.2" />
+    </>
+  ),
+  // Reminders: a bell with its clapper.
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
+  // Appearance: a circle half light, half dark.
+  contrast: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  // Data: a box of kept things.
+  archive: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="4.5" rx="1.2" />
+      <path d="M5 9v9.5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V9" />
+      <path d="M10 13h4" />
+    </>
+  ),
+  // Account: a key.
+  key: (
+    <>
+      <circle cx="8" cy="12" r="4" />
+      <path d="M12 12h8.5M17.5 12v3M20.5 12v2.5" />
+    </>
+  ),
+  // About: a single leaf.
+  leaf: (
+    <>
+      <path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14Z" />
+      <path d="M5 19 13 11" />
+    </>
+  ),
 };
 
 export function DhikrlyIcon({ name, size = 24, strokeWidth = 1.75, className }: { name: DhikrlyIconName; size?: number; strokeWidth?: number; className?: string }) {
@@ -214,11 +398,12 @@ export function StateIcon({ name, state, label }: { name: DhikrlyIconName; state
     <span
       role="img"
       aria-label={label ?? STATE_LABEL[state]}
-      className={cx('relative grid h-10 w-10 place-items-center rounded-[12px]', STATE_STYLE[state])}
+      data-state={state}
+      className={cx('state-tile relative grid h-10 w-10 shrink-0 place-items-center rounded-[12px]', STATE_STYLE[state])}
     >
       <DhikrlyIcon name={name} size={22} />
       {state === 'done' && (
-        <span className="absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-bg bg-tint">
+        <span className="state-badge absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-full border-2 border-bg bg-tint">
           <svg width="9" height="8" viewBox="0 0 12 10" aria-hidden="true">
             <path d="M1.5 5.2l3 3 6-6.5" fill="none" stroke="var(--on-tint)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -235,3 +420,37 @@ export const PRAYER_ICON: Record<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', 
   maghrib: 'maghrib',
   isha: 'isha',
 };
+
+/** Icon for each tool, keyed by its route section. Used on the More page and in search. */
+export const TOOL_ICON: Record<string, DhikrlyIconName> = {
+  today: 'today',
+  salah: 'mat',
+  'salah-log': 'log',
+  qibla: 'qibla',
+  qada: 'qada',
+  masjids: 'masjid',
+  sunnah: 'fast',
+  quran: 'book',
+  tadabbur: 'tadabbur',
+  books: 'library',
+  adhkar: 'beads',
+  'adhkar-library': 'duas',
+  tasbeeh: 'beads',
+  names: 'names',
+  ramadan: 'crescent',
+  umrah: 'kaaba',
+  zakat: 'zakat',
+  halal: 'halal',
+  insights: 'insights',
+  ambient: 'ambient',
+  settings: 'settings',
+};
+
+/** A tool's icon on a quiet tile, the same size as a StateIcon. */
+export function ToolIcon({ name, className }: { name: DhikrlyIconName; className?: string }) {
+  return (
+    <span aria-hidden="true" className={cx('grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-alt text-ink', className)}>
+      <DhikrlyIcon name={name} size={22} />
+    </span>
+  );
+}

@@ -15,14 +15,14 @@
 | **3** | **Overusing eyebrows** | Tiny tracked-out uppercase labels above every heading. | No uppercase labels anywhere. A small sentence-case label is allowed only when it names what the block is (*"Next prayer"*, *"Pray"* as a sidebar group). Never above a page title or a hero. |
 | **4** | **Cream backgrounds** | Generic beige off-white (`#F4F1EA`, `#F7F4EB`) on every page. | Pages are white (`--bg`), cards a cool grey (`--alt`), dark mode near-black (`#0E1116`). Never warm the ground towards beige. |
 | **5** | **One italic word in the headline** | One word set in italic serif for emphasis. | Headings use one weight and style throughout. No italic emphasis inside a heading. |
-| **6** | **Sparkle icons** | ✨ / Lucide `Sparkles` on features, menus and badges. | **Prohibited.** The only icons are the five navigation icons. No sparkles for Ambient, Pro or “new” features. |
+| **6** | **Sparkle icons** | ✨ / Lucide `Sparkles` on features, menus and badges. | **Prohibited.** Icons come only from the Dhikrly set (`components/icons/`): navigation, tool tiles and state tiles. No sparkles for Ambient, Pro or “new” features. |
 | **7** | **Everything in a card** | Every text block, quote and stat in a rounded bordered box. | Lists are full-width rows with hairlines. A card is used for one thing per screen at most (the next prayer, continue reading, a total). Never a card inside a card. Long reading sits on the page. |
 | **8** | **The word "quiet"** | *"quiet luxury"*, *"quiet power"*. | **Blacklisted:** quiet, calm, serene, peaceful, elevate, journey, seamless, effortless, unlock. Say what the thing does: *"Prayer times for your city, with your masjid's jamāʿah"*, *"Works without signal"*. |
 | **9** | **Numbered sections** | `01.` `02.` `03.` on unrelated feature blocks. | Numbers only for real sequences: the five prayers in order, ʿUmrah and Ḥajj steps, onboarding steps, verse numbers, tasbīḥ counts. Never on feature grids, design options or marketing sections. |
 | **10** | **Pulsing green dots** | Animated “live” dots on static things. | Nothing pulses. The next prayer is a ringed circle and a countdown in text. A live state (sync, audio playing) is a label or a progress bar. |
 | **11** | **Blurry glows behind the hero** | Radial gradient blobs with no light source. | No glows, orbs, gradients or patterns. Surfaces are flat. |
 | **12** | **Instrument Serif** | The default faux-editorial serif. | **Inter** for all interface text, **Amiri** for Qur’an, adhkār and duʿāʾ. No other families. |
-| **13** | **Coloured left borders** | `border-l-4` accent strips on cards. | No accent strips. State is a `StatusDot`, a tint-soft row background, or a 2.5px tint underline on tabs. |
+| **13** | **Coloured left borders** | `border-l-4` accent strips on cards. | No accent strips. State is a `StateIcon` or `Mark`, a tint-soft row background, or a 2.5px tint underline on tabs. |
 | **14** | **Three icon cards in a row** | 3-column grid of icon + title + two sentences. | The website must not use this . Show features as real app screens, a single full-width feature, or a list with one live example (today's prayer times for the visitor's city). |
 | **15** | **Pills above the headline** | Badge pill (*"New"*, *"v2 live"*) above the `<h1>`. | Nothing above a headline. Version and "new" notices go in the roadmap page or a dismissible row in Today, not in the hero. |
 | **16** | **The word "real"** | *"real results"*, *"for real people"*. | Banned in copy. Name the thing: *"Times calculated with the Muslim World League method"*, *"120 duʿāʾ with their sources"*. |
@@ -41,7 +41,7 @@
 | **22** | **No placeholder Arabic** | No lorem ipsum in Arabic, no Qur'an text as filler, background texture or decoration behind UI. Mockups use the real text they will ship with. |
 | **23** | **One transliteration style** | Macrons and dots everywhere: Ṣalāh, Adhkār, Duʿāʾ, Qaḍāʾ, Ramaḍān, Tasbīḥ. Same spelling in the app, the website and the store listing. |
 | **24** | **No guilt, no gamification** | No streak flames, leaderboards, badges or "you broke your streak". Missed prayers are shown plainly (garnet outline) with the way to make them up. Notifications inform; they do not shame. |
-| **25** | **No emoji** | No emoji in the UI, notifications, store listing or social posts. | Words, or a navigation icon where one is needed. |
+| **25** | **No emoji** | No emoji in the UI, notifications, store listing or social posts. | Words, or an icon from the Dhikrly set where one is needed. |
 | **26** | **Geometry and plants, not figures** | Illustrations and icons use geometric patterns, plants and objects (mat, lantern, compass, book stand). No people, faces or animals. |
 | **27** | **Dates that depend on the moon are estimates** | Islamic dates that depend on moon sighting (Ramaḍān, ʿĪd, Ḥajj days) say *"about"* or *"expected"* and name the source. Never a confident countdown to an unconfirmed date. |
 | **28** | **Times show their method** | Prayer times always show the city and the calculation method, and the method can be changed in one tap. |

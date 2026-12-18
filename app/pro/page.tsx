@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 interface ProFeature {
@@ -195,7 +195,7 @@ export default function DhikrlyProPage() {
                   'Works completely offline',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
-                    <KhatamStar state="prayed" size={16} />
+                    <Mark state="prayed" size={16} />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -224,7 +224,7 @@ export default function DhikrlyProPage() {
                   'Supports ongoing native apps',
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
-                    <KhatamStar state="next" size={16} />
+                    <Mark state="next" size={16} />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -304,7 +304,7 @@ export default function DhikrlyProPage() {
                       <ul className="space-y-1.5 pt-2 border-t border-hairline text-xs text-ink-2">
                         {feature.highlights.map((h, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <KhatamStar state="qibla" size={14} className="mt-0.5 shrink-0" />
+                            <Mark state="qibla" size={14} className="mt-0.5 shrink-0" />
                             <span>{h}</span>
                           </li>
                         ))}

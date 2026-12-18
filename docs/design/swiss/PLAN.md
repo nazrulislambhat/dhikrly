@@ -60,14 +60,12 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - Legacy `z-*` classes restyled to the Swiss primitives so screens not yet rebuilt match. Phase 6 removes them.
 - Done early from phase 4: `StateIcon` in Today, Prayer times, Adhkār sets and the prayer log.
 
-### Phase 4: custom icons and the pill bar
-- Finish `DhikrlyIcon` (drafted: fajr, sunrise, dhuhr, asr, maghrib, isha, night, mat, book, beads, hands, wake, sleep, compass, kahf, salawat, today, more, search) and add one icon per remaining tool (masjids, fasts, names, tadabbur, books, ramadan, hajj, zakat, halal, insights, ambient, settings).
-- `StateIcon` is in place in Today, Prayer times, Adhkār sets and the prayer log (done in phase 3). Remove `StatusDot`.
-- Navigation icons in AppShell come from the same set.
-- Pill bar: done in phase 3.
-- Search (Ctrl K), theme and account move to the pill’s Search item and the More page.
-- An icon sheet at `docs/design/swiss/icons.png` and a short README in `components/icons/`.
-- Update AGENTS.md: icons rule and StateIcon instead of StatusDot.
+### Phase 4: custom icons — done
+- `DhikrlyIcon` covers every tool (masjid, qaḍāʾ, fasts, tadabbur, library, 99 Names, duʿāʾ, Ramaḍān, Kaʿbah, zakāt, halal, insights, ambient, settings, log, qibla, bell and more). Sheet: `icons.png`. Rules: `components/icons/README.md`.
+- `ToolIcon` and `TOOL_ICON` put the tool icons on the More page and in Search.
+- `StatusDot` removed; `StateIcon` everywhere, `Mark` for small markers and numbers.
+- AGENTS.md and design rules updated.
+- Still to do in phase 7: Lucide icons inside older tool screens (about 40 files).
 
 ### Phase 5: website — done
 - Landing page (`/`) as in `07-landing-desktop.png` and `08-landing-mobile.png`: hero with real app screens (`public/site/`), today’s times for the visitor’s city with “Use my location”, three feature spreads, privacy band, a Free and Support section that matches how Dhikrly is actually funded (no made-up Pro price), footer.
@@ -76,10 +74,14 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - Link preview and social banners regenerated in the Swiss look (`public/social/dhikrly-*.png`).
 - Still Zellige inside: the bodies of the about, pro, download and contact pages and the install prompt. Phase 6 covers them.
 
-### Phase 6: remaining tools and modals
-- Masjids, Sunnah fasts, 99 Names, Tadabbur, Books, Ramaḍān, Ḥajj and ʿUmrah, Zakāt, Halal scanner, Insights, Ambient: TopBar, Tabs, rows, cards and state icons; no Zellige stars or patterns.
-- Modals onto `Sheet`: sign in, command palette, onboarding, Pro, add duʿāʾ, notifications, Qur’an tracker and offline packages.
-- Delete `components/zellige/` and `app/zellige/` once nothing imports them.
+### Phase 6: remaining tools and modals — done
+- `components/zellige` and `app/zellige` deleted. The old class and variable names live on in `app/swiss/compat.css` and `compat-theme.css`, drawn in the Swiss look, until each screen is rebuilt on the primitives.
+- `KhatamStar` replaced by `Mark` in all 39 files; the patterned blocks are grey cards.
+- Tool screens share the TopBar title size and side margins.
+- Every modal opens as a bottom sheet on phones (handle, slide up) and a centred card on wider screens.
+- Settings rebuilt: a live preview of today’s times that rolls as you change the method or Asr, section headings with icons, theme picker with drawings of each theme, Arabic size with a live sample.
+- Homepage rebuilt around the visitor’s own day: next prayer, the day as a line with now on it, then Fajr to the last third of the night.
+- Motion: `app/swiss/motion.css` (press, sliding pill and tab underline, ticks drawing, numbers rolling, tasbīḥ ring and pulse, sheets, title and word reveals, scroll reveals on the website). All off under reduced motion.
 
 ### Phase 7: audit, tests and release
 - Slop audit across the repo (see `.agents/rules/design-rules.md`): interpuncts in UI copy, arrows on buttons, uppercase labels, sparkles, pulsing dots, glows, gradients, lucide imports, hard-coded colours.

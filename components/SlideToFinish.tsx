@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface SlideToFinishProps {
   completed: boolean;
@@ -52,7 +52,7 @@ export default function SlideToFinish({
         aria-label={`${completedLabel}. Tap to undo.`}
         className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-hairline bg-cobalt-soft px-3 text-xs font-medium text-ink transition active:scale-[0.99] cursor-pointer"
       >
-        <KhatamStar state="prayed" size={16} />
+        <Mark state="prayed" size={16} />
         <span>{completedLabel} · Tap to undo</span>
       </button>
     );
@@ -117,7 +117,7 @@ export default function SlideToFinish({
         style={{ left: `${maxOffset * progress / 100 + 4}px` }}
       >
         {progress >= FINISH_THRESHOLD
-          ? <KhatamStar state="brand" size={16} />
+          ? <Mark state="brand" size={16} />
           : <ChevronRight className="h-4 w-4" />}
       </span>
     </div>

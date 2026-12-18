@@ -140,9 +140,9 @@ function QuranTrackerModalContent({
     'border-hairline bg-page text-ink placeholder-ink-3 focus:border-cobalt';
 
   return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-3 sm:p-4 bg-black/50">
+    <div className="fixed inset-0 z-[9990] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]">
       <div
-        className={`w-full max-w-xl max-h-[92vh] flex flex-col rounded-[22px] border overflow-hidden ${modalBg}`}
+        className={`w-full max-w-xl max-h-[92vh] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] border-0 overflow-hidden ${modalBg}`}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-inherit px-5 py-4 shrink-0">

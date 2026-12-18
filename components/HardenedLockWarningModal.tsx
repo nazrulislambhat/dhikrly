@@ -57,12 +57,12 @@ export default function HardenedLockWarningModal({
       aria-modal="true"
       aria-labelledby="hardened-warning-title"
       data-theme={isDarkMode ? 'night' : 'glaze'}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto ${
+      className={`fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-black/75 backdrop-blur-sm overflow-y-auto ${
         isDarkMode ? 'dark' : ''
       }`}
     >
       <div
-        className="relative w-full max-w-lg max-h-[min(90dvh,42rem)] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden my-auto"
+        className="relative w-full max-w-lg max-h-[min(90dvh,42rem)] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg text-ink shadow-dialog overflow-hidden my-auto"
       >
         {/* Header with Sanctuary Shield Emblem */}
         <div className="shrink-0 flex items-center justify-between gap-3 p-4 sm:p-5 border-b border-hairline">

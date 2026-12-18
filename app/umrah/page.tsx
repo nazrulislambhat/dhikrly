@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck, playComplete } from '@/lib/sounds';
 import {
@@ -202,10 +202,10 @@ export default function UmrahPage() {
           {/* Header (Mockup 16-umrah) */}
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Ḥajj and ‘Umrah
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Count your ṭawāf and sa‘ī and follow every rite
               </p>
             </div>
@@ -237,7 +237,7 @@ export default function UmrahPage() {
             {/* Left: Patterned Circuit Stage */}
             <section
               aria-label={counterMode === 'tawaf' ? 'Tawaf circuit counter' : 'Sai lap counter'}
-              className="lg:col-span-7 rounded-[22px] border border-hairline z-pattern-glaze p-6 sm:p-8 flex flex-col items-center text-center space-y-6"
+              className="lg:col-span-7 rounded-[22px] border border-hairline bg-alt p-6 sm:p-8 flex flex-col items-center text-center space-y-6"
             >
               <div className="space-y-1">
                 <h2 className="font-display text-[24px] sm:text-[28px] font-bold text-ink">
@@ -278,7 +278,7 @@ export default function UmrahPage() {
                       style={{ transform: `translate(${x}px, ${y}px)` }}
                       className="absolute flex items-center justify-center"
                     >
-                      <KhatamStar state={state} size={36} />
+                      <Mark state={state} size={36} />
                       <span
                         className={`pointer-events-none absolute text-[12px] font-bold tabular-nums ${
                           state === 'prayed'
@@ -359,7 +359,7 @@ export default function UmrahPage() {
                         className="z-row w-full py-3 text-left hover:bg-tile-alt rounded-[10px] px-1.5 cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <KhatamStar
+                          <Mark
                             state={isDone ? 'prayed' : isNow ? 'next' : 'later'}
                             size={16}
                             className="shrink-0"

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -195,10 +195,10 @@ export default function NamesPage() {
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header */}
           <header>
-            <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               The 99 Names
             </h1>
-            <p className="mt-1.5 text-[14px] text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Learn the Names of Allah with meanings and recitation
             </p>
           </header>
@@ -273,8 +273,8 @@ export default function NamesPage() {
 
           {/* Mobile Single-Name Pattern Stage (Mockup 12-names phone) */}
           <section className="md:hidden space-y-4" aria-label="Single name study card">
-            <div className="relative overflow-hidden rounded-[22px] z-pattern-cobalt p-6">
-              <div className="mx-auto rounded-[18px] bg-cobalt-deep p-[7px]">
+            <div className="relative overflow-hidden rounded-[22px] bg-alt p-6">
+              <div className="mx-auto rounded-[18px]">
                 <div className="rounded-[12px] bg-tile px-5 py-6 text-center space-y-2">
                   <div className="text-[12px] font-semibold text-ink-3 tabular-nums">
                     {currentStudyName.number} of 99
@@ -343,7 +343,7 @@ export default function NamesPage() {
           {/* 99 Names Grid (Desktop 6 columns, compact on mobile below study card) */}
           {filteredNames.length === 0 ? (
             <div className="z-tile p-8 text-center space-y-2">
-              <KhatamStar state="later" size={24} className="mx-auto" />
+              <Mark state="later" size={24} className="mx-auto" />
               <p className="font-display text-[17px] font-bold text-ink">No matching names</p>
               <p className="text-[13px] text-ink-2">Try another spelling or switch back to All 99.</p>
             </div>
@@ -377,7 +377,7 @@ export default function NamesPage() {
                       </span>
                       <div className="flex items-center gap-1">
                         {isLearned && (
-                          <KhatamStar state={isActive ? 'next' : 'prayed'} size={12} />
+                          <Mark state={isActive ? 'next' : 'prayed'} size={12} />
                         )}
                         <button
                           type="button"

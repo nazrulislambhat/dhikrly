@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar, ZelligeDiamond } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -233,10 +233,10 @@ export default function SunnahPage() {
           {/* Header (Mockup 10-sunnah) */}
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Sunnah
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Small acts of the Prophet ﷺ through the day
               </p>
             </div>
@@ -281,7 +281,7 @@ export default function SunnahPage() {
                         className="flex flex-1 items-center gap-3 text-left cursor-pointer min-w-0"
                         aria-pressed={done}
                       >
-                        <KhatamStar state={done ? 'prayed' : 'later'} size={18} className="shrink-0" />
+                        <Mark state={done ? 'prayed' : 'later'} size={18} className="shrink-0" />
                         <span className="text-[14px] font-medium text-ink truncate">{label}</span>
                       </button>
                       <button
@@ -339,11 +339,11 @@ export default function SunnahPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline text-[12px] text-ink-2">
                   <span className="inline-flex items-center gap-1.5">
-                    <ZelligeDiamond tone="saffron" size={10} />
+                    <Mark state="brand" size={14} />
                     <span>Monday or Thursday</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <ZelligeDiamond tone="mint" size={10} />
+                    <Mark state="brand" size={14} />
                     <span>White days, 13–15 {whiteMonthName}</span>
                   </span>
                 </div>

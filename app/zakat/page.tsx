@@ -100,10 +100,10 @@ export default function ZakatPage() {
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Zakāt calculator
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Check your wealth against the nisāb and work out what is due
               </p>
             </div>
@@ -254,14 +254,14 @@ export default function ZakatPage() {
 
             {/* Right summary column */}
             <aside className="lg:col-span-5 space-y-4">
-              <section className="rounded-[22px] z-pattern-soft p-6 text-white space-y-1.5">
-                <div className="text-[13px] font-semibold text-white/85">
+              <section className="rounded-[var(--radius-card)] bg-alt p-6 text-ink space-y-1.5">
+                <div className="text-[13px] font-semibold text-ink-2">
                   Zakāt due, {yearType === 'lunar' ? '2.5%' : '2.577%'}
                 </div>
                 <div className="font-display text-[40px] sm:text-[46px] font-bold leading-none tabular-nums">
                   {formatMoney(zakatOwed)}
                 </div>
-                <div className="text-[13px] text-white/85 pt-1 tabular-nums">
+                <div className="text-[13px] text-ink-2 pt-1 tabular-nums">
                   on {formatMoney(netZakatableWealth)} of zakatable wealth
                 </div>
               </section>

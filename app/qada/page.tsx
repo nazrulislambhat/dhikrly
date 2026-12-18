@@ -131,7 +131,7 @@ export default function QadaPage() {
         <>
           <Card className="mt-1">
             <div className="text-[13px] font-medium text-ink-2">To make up</div>
-            <BigNumber tint size={54} className="mt-1">
+            <BigNumber tint size={54} className="mt-1" rollKey={totalRemaining}>
               {totalRemaining.toLocaleString('en-GB')}
             </BigNumber>
             <p className="m-0 mt-2 text-[14.5px] text-ink-2">
@@ -155,7 +155,9 @@ export default function QadaPage() {
               <RoundButton aria-label={`Made up one ${p.name}`} disabled={state[p.key] <= 0} onClick={() => updateCount(p.key, -1)}>
                 −
               </RoundButton>
-              <span className="tabular w-[64px] text-center text-[19px] font-bold">{state[p.key]}</span>
+              <span className="tabular w-[64px] text-center text-[19px] font-bold">
+                <span key={state[p.key]} className="num-roll">{state[p.key]}</span>
+              </span>
               <RoundButton aria-label={`Add one owed ${p.name}`} onClick={() => updateCount(p.key, 1)}>
                 +
               </RoundButton>
