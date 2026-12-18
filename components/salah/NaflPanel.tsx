@@ -1,7 +1,7 @@
 'use client';
 
 import type { DayLog } from '@/types/salah';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface NaflPanelProps {
   nafl: DayLog['nafl'];
@@ -18,11 +18,11 @@ const NAFL = [
 export default function NaflPanel({ nafl, onToggle }: NaflPanelProps) {
   return (
     <div className="z-tile p-4 sm:p-5">
-      <h3 className="mb-3 font-display text-base font-semibold text-ink">
+      <h3 className="mb-3 font-sans text-base font-semibold text-ink">
         Nafl prayers
       </h3>
 
-      <div className="divide-y divide-hairline">
+      <div className="divide-y divide-line">
         {NAFL.map((n) => {
           const checked = Boolean(nafl[n.key]);
           return (
@@ -31,10 +31,10 @@ export default function NaflPanel({ nafl, onToggle }: NaflPanelProps) {
               type="button"
               onClick={() => onToggle(n.key)}
               className={`flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors cursor-pointer first:pt-1 last:pb-1 ${
-                checked ? 'bg-cobalt-soft/60 rounded-[10px]' : 'hover:bg-page/60 rounded-[10px]'
+                checked ? 'bg-tint-soft/60 rounded-[10px]' : 'hover:bg-bg/60 rounded-[10px]'
               }`}
             >
-              <KhatamStar state={checked ? 'prayed' : 'later'} size={18} />
+              <Mark state={checked ? 'prayed' : 'later'} size={18} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-2">
                   <span className={`text-sm ${checked ? 'font-medium text-ink' : 'text-ink-2'}`}>

@@ -403,7 +403,7 @@ export async function analyzeProductByBarcode(barcode: string): Promise<Analyzed
 
   // 2. Scan ingredients text for keywords
   const lowerIngredients = ingredientsText.toLowerCase();
-  for (const [key, info] of Object.entries(COMMON_ADDITIVES)) {
+  for (const info of Object.values(COMMON_ADDITIVES)) {
     if (!foundCodes.has(info.code)) {
       const searchTerms = [
         info.code.toLowerCase(),

@@ -76,13 +76,13 @@ export default function MissedDayRecovery({
       role="dialog"
       aria-modal="true"
       aria-label="Missed Days"
-      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center bg-[var(--cobalt-deep)]/45"
+      className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center bg-[var(--ink)]/45"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-ink shadow-dialog">
+      <div className="w-full max-w-sm rounded-[22px] border border-line bg-alt p-6 text-ink shadow-dialog">
         <div className="mb-1 flex items-start justify-between gap-2">
           <div>
-            <h2 className="font-display text-lg font-bold text-ink">
+            <h2 className="font-sans text-lg font-bold text-ink">
               Missed Days
             </h2>
             <p className="mt-0.5 text-[12px] text-ink-2">
@@ -93,7 +93,7 @@ export default function MissedDayRecovery({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer"
           >
             ✕
           </button>
@@ -109,8 +109,8 @@ export default function MissedDayRecovery({
                 key={day.key}
                 className={`flex items-center justify-between rounded-[16px] border px-4 py-3 transition-colors ${
                   isRecovered
-                    ? 'border-cobalt/35 bg-cobalt-soft'
-                    : 'border-hairline bg-page'
+                    ? 'border-tint/35 bg-tint-soft'
+                    : 'border-line bg-bg'
                 }`}
               >
                 <div>
@@ -122,7 +122,7 @@ export default function MissedDayRecovery({
                       ? 'Marked complete'
                       : day.pct === 0
                         ? 'No du‘ā’s recorded'
-                        : `${day.cnt} / ${total} du‘ā’s · ${day.pct}%`}
+                        : `${day.cnt} / ${total} du‘ā’s, ${day.pct}%`}
                   </p>
                 </div>
 
@@ -131,7 +131,7 @@ export default function MissedDayRecovery({
                     type="button"
                     onClick={() => handleRecover(day.key)}
                     disabled={isRecovering}
-                    className="rounded-full bg-cobalt px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-cobalt-deep cursor-pointer disabled:opacity-50"
+                    className="rounded-full bg-tint px-3.5 py-1.5 text-[11px] font-bold text-on-tint hover:bg-tint cursor-pointer disabled:opacity-50"
                   >
                     {isRecovering ? 'Saving…' : 'Mark Done'}
                   </button>
@@ -148,7 +148,7 @@ export default function MissedDayRecovery({
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full rounded-full border border-hairline bg-page py-2 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
+          className="mt-4 w-full rounded-full border border-line bg-bg py-2 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
         >
           Dismiss
         </button>

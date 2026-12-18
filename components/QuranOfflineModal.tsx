@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { HardDrive, X } from 'lucide-react';
+import { HardDrive, X } from '@/components/icons/glyphs';
 import { isOfflineQuranEnabled, type QuranEdition } from '@/lib/quran';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 
@@ -64,7 +64,7 @@ export default function QuranOfflineModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/50"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="offline-quran-modal-title"
@@ -74,17 +74,17 @@ export default function QuranOfflineModal({
         }
       }}
     >
-      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col rounded-[22px] border border-hairline bg-tile text-ink shadow-dialog overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[88svh] sm:max-h-[90vh] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg text-ink shadow-dialog overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-3.5 sm:px-5 sm:py-4 bg-page shrink-0">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 sm:px-5 sm:py-4 bg-bg shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-tint-soft text-tint">
               <HardDrive className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <h2
                 id="offline-quran-modal-title"
-                className="text-base sm:text-lg font-bold font-display text-ink truncate"
+                className="text-base sm:text-lg font-bold font-sans text-ink truncate"
               >
                 Offline Qur’an &amp; Audio Packages
               </h2>
@@ -97,7 +97,7 @@ export default function QuranOfflineModal({
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-hairline bg-tile text-ink-2 hover:text-ink transition cursor-pointer"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] border border-line bg-alt text-ink-2 hover:text-ink transition cursor-pointer"
             aria-label="Close offline manager"
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -121,7 +121,7 @@ export default function QuranOfflineModal({
         </div>
 
         {/* Footer */}
-        <div className="border-t border-hairline px-4 py-3 sm:px-5 bg-page flex items-center justify-between gap-3 text-xs text-ink-2 shrink-0">
+        <div className="border-t border-line px-4 py-3 sm:px-5 bg-bg flex items-center justify-between gap-3 text-xs text-ink-2 shrink-0">
           <span>Stored locally in IndexedDB &amp; CacheStorage for offline travel.</span>
           <button
             type="button"

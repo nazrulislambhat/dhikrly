@@ -1,9 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import Link from 'next/link';
-import { RotateCcw, Home } from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Button, ButtonLink } from '@/components/ui';
 
 export default function ErrorBoundary({
   error,
@@ -17,55 +15,32 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-page text-ink flex items-center justify-center p-4">
-      <div className="z-tile w-full max-w-lg p-6 sm:p-8 text-center space-y-6">
-        <div className="mx-auto grid place-items-center">
-          <KhatamStar state="missed" size={44} />
+    <main className="flex min-h-dvh items-center bg-bg text-ink">
+      <div className="mx-auto w-full max-w-[560px] px-[var(--gutter)] py-12">
+        <h1 className="text-[32px] font-extrabold leading-[1.08] tracking-[-0.035em] md:text-[40px]">
+          This screen stopped working.
+        </h1>
+        <p className="mt-3 text-[17px] leading-relaxed text-ink-2">
+          Your prayers, bookmarks and settings are safe on this device. Try again, and if it keeps
+          happening, tell us what you were doing so we can fix it.
+        </p>
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+          <Button size="lg" onClick={() => reset()}>
+            Try again
+          </Button>
+          <ButtonLink href="/today" variant="soft" size="lg">
+            Go to Today
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="quiet" size="lg">
+            Report it
+          </ButtonLink>
         </div>
-
-        <div className="space-y-1.5">
-          <p className="font-quran text-2xl text-ink" dir="rtl" lang="ar">
-            حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ
-          </p>
-          <p className="text-xs text-ink-2">
-            “Sufficient for us is Allah, and He is the best Disposer of affairs.” (Āl ‘Imrān 3:173)
-          </p>
-        </div>
-
-        <div className="space-y-1.5">
-          <h1 className="font-display text-2xl font-bold text-ink">
-            Something went wrong
-          </h1>
-          <p className="text-sm text-ink-2 max-w-md mx-auto leading-relaxed">
-            Your prayers, bookmarks, and settings remain safe on this device.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="z-pill z-pill-primary w-full sm:w-auto h-11 px-5 text-xs justify-center"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Try again</span>
-          </button>
-
-          <Link
-            href="/"
-            className="z-pill z-pill-ghost w-full sm:w-auto h-11 px-5 text-xs justify-center"
-          >
-            <Home className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Today</span>
-          </Link>
-        </div>
-
         {error?.digest && (
-          <p className="text-[11px] text-ink-3 font-mono">
-            Error digest: {error.digest}
+          <p className="mt-8 text-[13px] text-ink-3">
+            Reference for the report: <span className="tabular-nums">{error.digest}</span>
           </p>
         )}
       </div>
-    </div>
+    </main>
   );
 }

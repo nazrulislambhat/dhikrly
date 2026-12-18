@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { Copy, Pause, Play, Search, Volume2 } from 'lucide-react';
+import { Copy, Pause, Play, Search, Volume2 } from '@/components/icons/glyphs';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -108,24 +108,24 @@ export default function TadabburPage() {
         {/* Header */}
         <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
               Tadabbur
             </h1>
-            <p className="mt-1 text-sm text-ink-2">
+            <p className="mt-0.5 text-[13.5px] text-ink-2">
               Du‘ā’ and verses for how you feel
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-[14px] border border-hairline bg-tile p-1 self-start md:self-auto shrink-0">
+          <div className="inline-flex items-center gap-1 rounded-[14px] border border-line bg-alt p-1 self-start md:self-auto shrink-0">
             <span className="text-xs text-ink-3 px-2 font-medium flex items-center gap-1">
-              <Volume2 className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+              <Volume2 className="h-3.5 w-3.5 text-tint" aria-hidden="true" />
               <span>Voice</span>
             </span>
             <button
               type="button"
               onClick={() => handleVoiceChange('male')}
               className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                voiceGender === 'male' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
+                voiceGender === 'male' ? 'bg-tint text-on-tint' : 'text-ink-2 hover:text-ink'
               }`}
             >
               Male
@@ -134,7 +134,7 @@ export default function TadabburPage() {
               type="button"
               onClick={() => handleVoiceChange('female')}
               className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                voiceGender === 'female' ? 'bg-cobalt text-white' : 'text-ink-2 hover:text-ink'
+                voiceGender === 'female' ? 'bg-tint text-on-tint' : 'text-ink-2 hover:text-ink'
               }`}
             >
               Female
@@ -143,9 +143,9 @@ export default function TadabburPage() {
         </header>
 
         {/* Patterned Feeling Picker Card (matching 07-tadabbur mockup) */}
-        <section className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 mb-6 text-center">
+        <section className="rounded-[22px] bg-alt border border-line p-6 sm:p-8 mb-6 text-center">
           <div className="z-tile mx-auto max-w-3xl p-5 sm:p-6">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
+            <h2 className="font-sans text-2xl sm:text-3xl font-bold text-ink">
               What is your heart carrying today?
             </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-ink-2">
@@ -176,7 +176,7 @@ export default function TadabburPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search by need or feeling…"
-                className="w-full rounded-[14px] border border-hairline bg-page pl-10 pr-4 py-2.5 text-xs sm:text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+                className="w-full rounded-[14px] border border-line bg-bg pl-10 pr-4 py-2.5 text-xs sm:text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint"
               />
             </div>
           </div>
@@ -192,13 +192,13 @@ export default function TadabburPage() {
               <div
                 key={dua.id}
                 className={`z-tile p-5 sm:p-6 flex flex-col justify-between transition-colors ${
-                  isPlaying ? 'border-cobalt' : ''
+                  isPlaying ? 'border-tint' : ''
                 }`}
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-full bg-cobalt-soft px-2.5 py-0.5 font-medium text-cobalt">
+                      <span className="rounded-full bg-tint-soft px-2.5 py-0.5 font-medium text-tint">
                         {dua.emotionLabel}
                       </span>
                       <span className="text-ink-3">{dua.hadithReference}</span>
@@ -228,22 +228,22 @@ export default function TadabburPage() {
                       <button
                         type="button"
                         onClick={() => handleCopy(dua)}
-                        className="grid h-8 w-8 place-items-center rounded-[10px] border border-hairline bg-page text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="grid h-8 w-8 place-items-center rounded-[10px] border border-line bg-bg text-ink-2 hover:text-tint cursor-pointer"
                         title="Copy du‘ā’"
                         aria-label="Copy du‘ā’"
                       >
-                        {isCopied ? <KhatamStar state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+                        {isCopied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   </div>
 
-                  <h3 className="font-display text-lg font-semibold text-ink">
+                  <h3 className="font-sans text-lg font-semibold text-ink">
                     {dua.title}
                   </h3>
                   <p className="mt-1 text-xs text-ink-3 italic">{dua.context}</p>
 
                   {/* Amiri Script */}
-                  <div className="my-4 rounded-[16px] bg-page border border-hairline p-4 sm:p-5">
+                  <div className="my-4 rounded-[16px] bg-bg border border-line p-4 sm:p-5">
                     <p
                       className="font-quran text-2xl sm:text-[26px] text-ink leading-[2.2] text-right select-text"
                       dir="rtl"
@@ -253,7 +253,7 @@ export default function TadabburPage() {
                     </p>
                   </div>
 
-                  <p className="text-xs italic text-cobalt leading-relaxed">
+                  <p className="text-xs italic text-tint leading-relaxed">
                     {dua.transliteration}
                   </p>
                   <p className="mt-2 text-sm text-ink leading-relaxed">
@@ -261,12 +261,12 @@ export default function TadabburPage() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-[12px] bg-page border border-hairline p-3">
-                    <strong className="block font-semibold text-cobalt mb-0.5">Virtue</strong>
+                <div className="mt-4 pt-3 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="rounded-[12px] bg-bg border border-line p-3">
+                    <strong className="block font-semibold text-tint mb-0.5">Virtue</strong>
                     <span className="text-ink-2 leading-relaxed">{dua.virtue}</span>
                   </div>
-                  <div className="rounded-[12px] bg-page border border-hairline p-3">
+                  <div className="rounded-[12px] bg-bg border border-line p-3">
                     <strong className="block font-semibold text-ink mb-0.5">Practice</strong>
                     <span className="text-ink-2 leading-relaxed">{dua.actionTip}</span>
                   </div>

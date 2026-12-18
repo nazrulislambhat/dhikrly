@@ -1,9 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons/glyphs';
 import type { Dua, Category } from '@/types';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 interface AddDuaModalProps {
   dark: boolean;
@@ -85,21 +84,20 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
   };
 
   const inputClass =
-    'w-full rounded-[14px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt';
+    'w-full rounded-[14px] border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint';
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Add custom du'ā"
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg p-6 shadow-dialog">
         <div className="mb-5 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <KhatamStar state="next" size={20} />
-            <h2 className="font-display text-lg font-semibold text-ink">
+            <h2 className="font-sans text-lg font-semibold text-ink">
               Add your own du‘ā’
             </h2>
           </div>
@@ -107,7 +105,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -123,7 +121,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
               placeholder="e.g. Before eating"
               className={inputClass}
             />
-            {errors.title && <p className="text-xs text-garnet mt-1">{errors.title}</p>}
+            {errors.title && <p className="text-xs text-danger mt-1">{errors.title}</p>}
           </div>
 
           <div>
@@ -148,7 +146,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
               dir="rtl"
               className={`${inputClass} font-quran text-lg resize-none leading-loose`}
             />
-            {errors.ar && <p className="text-xs text-garnet mt-1">{errors.ar}</p>}
+            {errors.ar && <p className="text-xs text-danger mt-1">{errors.ar}</p>}
           </div>
 
           <div>
@@ -160,7 +158,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
               placeholder="O Allah…"
               className={`${inputClass} resize-none`}
             />
-            {errors.en && <p className="text-xs text-garnet mt-1">{errors.en}</p>}
+            {errors.en && <p className="text-xs text-danger mt-1">{errors.en}</p>}
           </div>
 
           <div>
@@ -195,8 +193,8 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
                   onClick={() => setForm((p) => ({ ...p, category: key }))}
                   className={`flex-1 rounded-[12px] border py-2 text-xs font-medium transition-colors cursor-pointer ${
                     form.category === key
-                      ? 'border-cobalt bg-cobalt text-white'
-                      : 'border-hairline bg-page text-ink-2 hover:text-ink'
+                      ? 'border-tint bg-tint text-on-tint'
+                      : 'border-line bg-bg text-ink-2 hover:text-ink'
                   }`}
                 >
                   {label}
@@ -219,7 +217,7 @@ export default function AddDuaModal({ onAdd, onClose }: AddDuaModalProps) {
                 </button>
               ))}
             </div>
-            {errors.sessions && <p className="text-xs text-garnet mt-1">{errors.sessions}</p>}
+            {errors.sessions && <p className="text-xs text-danger mt-1">{errors.sessions}</p>}
           </div>
 
           <div className="flex items-center justify-between pt-2">

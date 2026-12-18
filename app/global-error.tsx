@@ -1,7 +1,23 @@
 'use client';
 
 import { useEffect } from 'react';
-import { RotateCcw, Home } from 'lucide-react';
+
+/*
+ * Shown when the root layout itself fails, so the app's stylesheet and fonts
+ * may be missing. The Swiss token values are repeated here on purpose.
+ */
+const CSS = `
+:root{--bg:#fff;--ink:#121a2b;--ink-2:#5f6777;--tint:#2b3fd6;--on-tint:#fff;--tint-soft:#eef0fd}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--ink:#eef0f5;--ink-2:#9aa1b1;--tint:#8291ff;--on-tint:#0e1116;--tint-soft:#1d2350}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;align-items:center;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.w{width:100%;max-width:560px;margin:0 auto;padding:48px 20px}
+h1{margin:0;font-size:34px;line-height:1.08;font-weight:800;letter-spacing:-.035em}
+p{margin:12px 0 0;font-size:17px;line-height:1.55;color:var(--ink-2)}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+button{height:56px;padding:0 24px;border:0;border-radius:14px;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.p{background:var(--tint);color:var(--on-tint)}.s{background:var(--tint-soft);color:var(--tint)}
+`;
 
 export default function GlobalError({
   error,
@@ -16,48 +32,29 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#EEF2FB] text-[#0E1F4D] flex items-center justify-center p-4 font-sans antialiased">
-        <div className="w-full max-w-lg rounded-[22px] border border-[#0E1F4D]/12 bg-white p-6 sm:p-8 text-center space-y-6">
-          <div className="space-y-1.5">
-            <p className="font-serif text-2xl text-[#0E1F4D]" dir="rtl" lang="ar">
-              حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ
-            </p>
-            <p className="text-xs text-[#42527A]">
-              “Sufficient for us is Allah, and He is the best Disposer of affairs.” (Āl ‘Imrān 3:173)
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight text-[#0E1F4D]">
-              Application error
-            </h1>
-            <p className="text-sm text-[#42527A] max-w-md mx-auto leading-relaxed">
-              Your local records remain safely stored on your device.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => reset()}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#204BB3] hover:bg-[#193A8E] text-white px-5 py-3 text-xs font-semibold cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Restart app</span>
+      <head>
+        <title>Dhikrly couldn’t start</title>
+        <style>{CSS}</style>
+      </head>
+      <body>
+        <main className="w">
+          <h1>Dhikrly couldn’t start.</h1>
+          <p>Your prayers, bookmarks and settings are safe on this device. Restarting usually fixes it.</p>
+          <div className="b">
+            <button type="button" className="p" onClick={() => reset()}>
+              Restart Dhikrly
             </button>
-
             <button
               type="button"
+              className="s"
               onClick={() => {
-                window.location.href = '/';
+                window.location.href = '/today';
               }}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#0E1F4D]/15 bg-white hover:bg-[#EEF2FB] px-5 py-3 text-xs font-semibold text-[#0E1F4D] cursor-pointer"
             >
-              <Home className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Return home</span>
+              Go to Today
             </button>
           </div>
-        </div>
+        </main>
       </body>
     </html>
   );

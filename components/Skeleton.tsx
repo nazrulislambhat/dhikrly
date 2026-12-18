@@ -14,7 +14,7 @@ export function Skeleton({ className = '', ...props }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-shimmer rounded-xl bg-stone-200/70 dark:bg-stone-800/60 ${className}`}
+      className={`animate-shimmer rounded-xl bg-fill/70 dark:bg-alt/60 ${className}`}
       {...props}
     />
   );
@@ -40,7 +40,7 @@ export function PrayerCardSkeleton() {
   return (
     <div className="space-y-4">
       {/* Next prayer countdown banner skeleton */}
-      <div className="relative min-h-36 overflow-hidden rounded-2xl border border-[var(--app-line)] bg-stone-100/60 p-6 dark:bg-white/[0.03]">
+      <div className="relative min-h-36 overflow-hidden rounded-2xl border border-[var(--line)] bg-alt/60 p-6 dark:bg-white/[0.03]">
         <div className="flex items-center justify-between">
           <div className="space-y-2.5">
             <Skeleton className="h-3.5 w-24 rounded-full" />
@@ -59,7 +59,7 @@ export function PrayerCardSkeleton() {
         {[1, 2, 3, 4, 5].map((i) => (
           <div
             key={i}
-            className="flex items-center justify-between rounded-2xl border border-[var(--app-line)] bg-stone-50/70 p-4 dark:bg-white/[0.02]"
+            className="flex items-center justify-between rounded-2xl border border-[var(--line)] bg-alt/70 p-4 dark:bg-white/[0.02]"
           >
             <div className="flex items-center gap-3.5">
               <Skeleton className="h-6 w-6 rounded-lg" />
@@ -88,10 +88,10 @@ export function AyahReaderSkeleton({ count = 4 }: { count?: number }) {
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}
-          className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
+          className="rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-xs"
         >
           {/* Card Top: verse badge & audio control skeleton */}
-          <div className="flex items-center justify-between border-b border-[var(--app-line)] pb-4">
+          <div className="flex items-center justify-between border-b border-[var(--line)] pb-4">
             <div className="flex items-center gap-2">
               <Skeleton className="h-7 w-16 rounded-full" />
               <Skeleton className="h-7 w-20 rounded-full" />
@@ -110,7 +110,7 @@ export function AyahReaderSkeleton({ count = 4 }: { count?: number }) {
           </div>
 
           {/* Translation Lines */}
-          <div className="space-y-2 pt-2 border-t border-[var(--app-line)]">
+          <div className="space-y-2 pt-2 border-t border-[var(--line)]">
             <Skeleton className="h-4 w-full rounded-lg" />
             <Skeleton className="h-4 w-3/4 rounded-lg" />
           </div>
@@ -125,9 +125,9 @@ export function AyahReaderSkeleton({ count = 4 }: { count?: number }) {
  */
 export function MushafPageSkeleton() {
   return (
-    <div className="mx-auto min-h-[min(72vh,58rem)] w-[min(100%,44rem)] rounded-[1.35rem] border border-[var(--app-line)] bg-stone-50/50 p-6 sm:p-12 dark:bg-[#17251f]/60 shadow-md">
+    <div className="mx-auto min-h-[min(72vh,58rem)] w-[min(100%,44rem)] rounded-[1.35rem] border border-[var(--line)] bg-alt/50 p-6 sm:p-12 dark:bg-[#17251f]/60 shadow-md">
       {/* Surah Header Banner placeholder */}
-      <div className="mx-auto mb-8 flex h-14 max-w-sm items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-50/40 p-2 dark:bg-emerald-950/20">
+      <div className="mx-auto mb-8 flex h-14 max-w-sm items-center justify-center rounded-2xl border border-tint/20 bg-tint-soft/40 p-2 dark:bg-tint-soft/20">
         <Skeleton className="h-6 w-48 rounded-lg" />
       </div>
 
@@ -166,7 +166,7 @@ export function AdhkarCardSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
+          className="rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-xs"
         >
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="space-y-1.5">
@@ -186,7 +186,7 @@ export function AdhkarCardSkeleton({ count = 3 }: { count?: number }) {
             <Skeleton className="h-3.5 w-3/4 rounded-md" />
           </div>
 
-          <div className="pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
+          <div className="pt-4 border-t border-[var(--line)] flex items-center justify-between">
             <Skeleton className="h-4 w-24 rounded-md" />
             <Skeleton className="h-8 w-28 rounded-2xl" />
           </div>
@@ -201,8 +201,8 @@ export function AdhkarCardSkeleton({ count = 3 }: { count?: number }) {
  */
 export function HalalScannerSkeleton() {
   return (
-    <div className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-sm animate-pulse">
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[var(--app-line)]">
+    <div className="rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-sm animate-pulse">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-6 border-b border-[var(--line)]">
         <div className="space-y-2">
           <Skeleton className="h-3 w-32 rounded-full" />
           <Skeleton className="h-7 w-64 rounded-xl" />
@@ -220,7 +220,7 @@ export function HalalScannerSkeleton() {
         </div>
       </div>
 
-      <div className="space-y-2 pt-4 border-t border-[var(--app-line)]">
+      <div className="space-y-2 pt-4 border-t border-[var(--line)]">
         <Skeleton className="h-4 w-full rounded-lg" />
         <Skeleton className="h-4 w-5/6 rounded-lg" />
       </div>
@@ -237,7 +237,7 @@ export function SunnahCardSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="rounded-3xl border border-[var(--app-line)] bg-[var(--app-surface)] p-6 shadow-xs"
+          className="rounded-3xl border border-[var(--line)] bg-[var(--alt)] p-6 shadow-xs"
         >
           <div className="flex items-start justify-between gap-4 mb-4">
             <div className="space-y-2">
@@ -252,12 +252,12 @@ export function SunnahCardSkeleton({ count = 3 }: { count?: number }) {
             <Skeleton className="h-3.5 w-4/5 rounded-md" />
           </div>
 
-          <div className="rounded-2xl border border-[var(--app-line)] bg-emerald-500/5 p-3.5 space-y-2">
+          <div className="rounded-2xl border border-[var(--line)] bg-tint/5 p-3.5 space-y-2">
             <Skeleton className="h-3.5 w-36 rounded-md" />
             <Skeleton className="h-3 w-full rounded-sm" />
           </div>
 
-          <div className="mt-4 pt-4 border-t border-[var(--app-line)] flex items-center justify-between">
+          <div className="mt-4 pt-4 border-t border-[var(--line)] flex items-center justify-between">
             <Skeleton className="h-8 w-28 rounded-xl" />
             <Skeleton className="h-8 w-32 rounded-xl" />
           </div>
@@ -272,7 +272,7 @@ export function SunnahCardSkeleton({ count = 3 }: { count?: number }) {
  */
 export function StatCardSkeleton() {
   return (
-    <div className="rounded-2xl border border-[var(--app-line)] bg-[var(--app-surface)] p-4 shadow-xs">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--alt)] p-4 shadow-xs">
       <div className="flex items-center justify-between">
         <Skeleton className="h-3.5 w-20 rounded-md" />
         <Skeleton className="h-6 w-6 rounded-lg" />

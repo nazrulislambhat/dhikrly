@@ -17,7 +17,7 @@ export function usePro() {
   const [status, setStatus] = useState<ProStatus>(getProStatus());
 
   useEffect(() => {
-    setStatus(getProStatus());
+    queueMicrotask(() => setStatus(getProStatus()));
     const handleUpdate = () => setStatus(getProStatus());
     window.addEventListener('dhikrly:pro-updated', handleUpdate);
     return () => window.removeEventListener('dhikrly:pro-updated', handleUpdate);

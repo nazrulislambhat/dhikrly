@@ -7,13 +7,10 @@ import {
   CalendarCheck,
   CircleDot,
   Clock3,
-  Coffee,
   Compass,
-  Crown,
   Headphones,
   HeartHandshake,
   Landmark,
-  Layers,
   LineChart,
   MoonStar,
   Scale,
@@ -23,10 +20,15 @@ import {
   UserRound,
   X,
   ArrowRight,
-  Command,
   Smartphone,
-  Download,
-} from 'lucide-react';
+  } from '@/components/icons/glyphs';
+import { TOOL_ICON, ToolIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
+
+/** The Dhikrly icon for a route, falling back to the search glyph. */
+function iconForHref(href: string): DhikrlyIconName {
+  const key = href.replace(/^\//, '').split(/[?#]/)[0].replace('/', '-') || 'adhkar';
+  return TOOL_ICON[key] ?? 'search';
+}
 
 interface CommandItem {
   id: string;
@@ -166,7 +168,7 @@ const COMMAND_ITEMS: CommandItem[] = [
   {
     id: 'zakat',
     title: 'Zakāt & Nisāb Calculator',
-    subtitle: 'Real-time gold & silver rates with multi-asset wealth assessment',
+    subtitle: 'Gold and silver rates, and what is due on what you own',
     category: 'Seasons',
     href: '/zakat',
     Icon: Scale,
@@ -220,7 +222,7 @@ const COMMAND_ITEMS: CommandItem[] = [
   {
     id: 'download',
     title: 'Download App & Install PWA',
-    subtitle: 'iOS, Android & macOS coming soon · Instant PWA live now',
+    subtitle: 'iOS, Android & macOS coming soon, Instant PWA live now',
     category: 'Account',
     href: '/download',
     Icon: Smartphone,
@@ -245,11 +247,13 @@ export default function CommandPaletteModal({
 
   // Focus input when opened
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    queueMicrotask(() => {
       setQuery('');
       setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    });
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
   }, [isOpen]);
 
   const filteredItems = useMemo(() => {
@@ -295,20 +299,20 @@ export default function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--cobalt-deep)]/40"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--ink)]/40"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label="Quick Command Search"
     >
       <div
-        className="relative w-full max-w-2xl overflow-hidden rounded-[22px] border border-line bg-bg-tile text-ink"
+        className="relative w-full max-w-2xl overflow-hidden rounded-[22px] border border-line bg-alt text-ink"
         style={{ boxShadow: 'var(--shadow-dialog)' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search Input Bar */}
         <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <Search className="h-5 w-5 text-cobalt shrink-0" strokeWidth={2} />
+          <Search className="h-5 w-5 text-tint shrink-0" strokeWidth={2} />
           <input
             ref={inputRef}
             type="text"
@@ -318,7 +322,7 @@ export default function CommandPaletteModal({
               setSelectedIndex(0);
             }}
             placeholder="Search Dhikrly tools, surahs, prayers, or adhkār..."
-            className="w-full bg-transparent text-[15px] font-normal text-ink px-2 outline-none placeholder:text-ink-subtle rounded-full"
+            className="w-full bg-transparent text-[15px] font-normal text-ink px-2 outline-none placeholder:text-ink-2 rounded-full"
             aria-label="Search Dhikrly command palette"
           />
           {query && (
@@ -326,12 +330,12 @@ export default function CommandPaletteModal({
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="grid min-h-[var(--tap-min)] min-w-[var(--tap-min)] place-items-center text-ink-subtle hover:text-ink border-0 bg-transparent cursor-pointer"
+              className="grid min-h-[44px] min-w-[44px] place-items-center text-ink-2 hover:text-ink border-0 bg-transparent cursor-pointer"
             >
               <X className="h-4 w-4" strokeWidth={2} />
             </button>
           )}
-          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-bg-sunken px-2.5 py-1 text-[12px] font-medium text-ink-subtle ">
+          <span className="hidden sm:inline-flex items-center gap-1 rounded-[10px] border border-line bg-fill px-2.5 py-1 text-[12px] font-medium text-ink-2 ">
             ESC
           </span>
         </div>
@@ -340,11 +344,11 @@ export default function CommandPaletteModal({
         <div className="max-h-[60vh] overflow-y-auto px-4 py-2">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center">
-              <Search className="mx-auto h-7 w-7 text-ink-subtle" strokeWidth={2} />
-              <p className="mt-2 font-display text-[20px] font-semibold text-ink">
+              <Search className="mx-auto h-7 w-7 text-ink-2" strokeWidth={2} />
+              <p className="mt-2 font-sans text-[20px] font-semibold text-ink">
                 No matching tools found
               </p>
-              <p className="mt-1 text-[14px] text-ink-subtle">
+              <p className="mt-1 text-[14px] text-ink-2">
                 Try searching for &quot;Morning adhkar&quot;, &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;
               </p>
             </div>
@@ -362,37 +366,32 @@ export default function CommandPaletteModal({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex w-full items-center gap-3.5 rounded-[14px] px-3.5 py-3 text-left cursor-pointer border-0 transition-colors ${
                     isSelected
-                      ? 'bg-cobalt-soft text-ink'
-                      : 'bg-transparent text-ink hover:bg-bg-sunken'
+                      ? 'bg-tint-soft text-ink'
+                      : 'bg-transparent text-ink hover:bg-fill'
                   }`}
                 >
-                  <span
-                    className={`grid h-10 w-10 shrink-0 place-items-center rounded-[10px] ${
-                      isSelected
-                        ? 'bg-cobalt text-on-cobalt'
-                        : 'bg-bg-sunken text-cobalt'
-                    }`}
-                  >
-                    <item.Icon className="h-5 w-5" />
-                  </span>
+                  <ToolIcon
+                    name={iconForHref(item.href)}
+                    className={isSelected ? '!bg-tint !text-on-tint' : '!bg-bg'}
+                  />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[15px] font-medium text-ink truncate">
                         {item.title}
                       </span>
-                      <span className="rounded-pill bg-bg-sunken px-2.5 py-0.5 text-[11px] font-medium text-ink-subtle">
+                      <span className="rounded-full bg-fill px-2.5 py-0.5 text-[11px] font-medium text-ink-2">
                         {item.category}
                       </span>
                     </div>
-                    <p className="text-[13px] text-ink-subtle truncate mt-0.5 m-0">
+                    <p className="text-[13px] text-ink-2 truncate mt-0.5 m-0">
                       {item.subtitle}
                     </p>
                   </div>
 
                   <ArrowRight
                     className={`h-4 w-4 shrink-0 ${
-                      isSelected ? 'text-cobalt' : 'opacity-0'
+                      isSelected ? 'text-tint' : 'opacity-0'
                     }`}
                     strokeWidth={2}
                   />
@@ -403,13 +402,13 @@ export default function CommandPaletteModal({
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-line bg-bg-sunken px-5 py-3 text-[12px] text-ink-subtle">
+        <div className="flex items-center justify-between border-t border-line bg-fill px-5 py-3 text-[12px] text-ink-2">
           <div className="flex items-center gap-2">
             <span>Navigate with</span>
-            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↑</span>
-            <span className="rounded-[6px] border border-line bg-bg-tile px-1.5 py-0.5 text-[11px]">↓</span>
+            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">↑</span>
+            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">↓</span>
             <span>and</span>
-            <span className="rounded-[6px] border border-line bg-bg-tile px-2 py-0.5 text-[11px]">↵ Enter</span>
+            <span className="rounded-[6px] border border-line bg-alt px-2 py-0.5 text-[11px]">↵ Enter</span>
           </div>
           <span>Search Dhikrly</span>
         </div>

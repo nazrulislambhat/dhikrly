@@ -95,15 +95,15 @@ export default function ZakatPage() {
   ];
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="zakat" dark={dark} onToggleDark={() => setDark((v) => !v)}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Zakāt calculator
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Check your wealth against the nisāb and work out what is due
               </p>
             </div>
@@ -120,7 +120,7 @@ export default function ZakatPage() {
                   setGoldPriceOverride(null);
                   setSilverPriceOverride(null);
                 }}
-                className="rounded-full border border-hairline bg-tile px-3.5 py-1.5 text-[13px] font-semibold text-ink outline-none focus:border-cobalt"
+                className="rounded-full border border-line bg-alt px-3.5 py-1.5 text-[13px] font-semibold text-ink outline-none focus:border-tint"
               >
                 {Object.values(CURRENCIES).map((c) => (
                   <option key={c.code} value={c.code}>
@@ -136,7 +136,7 @@ export default function ZakatPage() {
             {/* Left inputs tile */}
             <section className="lg:col-span-7 z-tile p-5 sm:p-6 space-y-5">
               <div>
-                <h2 className="font-display text-[20px] font-bold text-ink">
+                <h2 className="font-sans text-[20px] font-bold text-ink">
                   What you own, held for one lunar year
                 </h2>
                 <p className="text-[13px] text-ink-2 mt-0.5">
@@ -167,22 +167,22 @@ export default function ZakatPage() {
                           f.setter(e.target.value === '' ? '' : Math.max(0, Number(e.target.value)))
                         }
                         placeholder={f.placeholder}
-                        className="w-full rounded-[12px] border border-hairline bg-tile-alt pl-10 pr-3.5 py-2.5 text-right text-[14px] font-bold tabular-nums text-ink outline-none focus:border-cobalt"
+                        className="w-full rounded-[12px] border border-line bg-fill pl-10 pr-3.5 py-2.5 text-right text-[14px] font-bold tabular-nums text-ink outline-none focus:border-tint"
                       />
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+              <div className="pt-3 border-t border-line flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setNisabStandard('silver')}
                     className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
                       nisabStandard === 'silver'
-                        ? 'bg-cobalt text-white'
-                        : 'border border-hairline bg-tile text-ink'
+                        ? 'bg-tint text-on-tint'
+                        : 'border border-line bg-alt text-ink'
                     }`}
                   >
                     Nisāb by silver
@@ -192,8 +192,8 @@ export default function ZakatPage() {
                     onClick={() => setNisabStandard('gold')}
                     className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
                       nisabStandard === 'gold'
-                        ? 'bg-cobalt text-white'
-                        : 'border border-hairline bg-tile text-ink'
+                        ? 'bg-tint text-on-tint'
+                        : 'border border-line bg-alt text-ink'
                     }`}
                   >
                     Nisāb by gold
@@ -203,14 +203,14 @@ export default function ZakatPage() {
                 <button
                   type="button"
                   onClick={() => setShowRates((v) => !v)}
-                  className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer"
+                  className="text-[12px] font-semibold text-tint hover:underline cursor-pointer"
                 >
                   {showRates ? 'Hide metal rates' : 'Edit gold & silver rate'}
                 </button>
               </div>
 
               {showRates && (
-                <div className="rounded-[14px] bg-tile-alt border border-hairline p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px]">
+                <div className="rounded-[14px] bg-fill border border-line p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px]">
                   <div>
                     <label className="block font-semibold text-ink-2 mb-1">
                       Gold ({curr.code}/g)
@@ -221,7 +221,7 @@ export default function ZakatPage() {
                       step="any"
                       value={goldPrice}
                       onChange={(e) => setGoldPriceOverride(Math.max(0, Number(e.target.value)))}
-                      className="w-full rounded-[10px] border border-hairline bg-tile px-3 py-1.5 font-bold text-ink"
+                      className="w-full rounded-[10px] border border-line bg-alt px-3 py-1.5 font-bold text-ink"
                     />
                   </div>
                   <div>
@@ -234,7 +234,7 @@ export default function ZakatPage() {
                       step="any"
                       value={silverPrice}
                       onChange={(e) => setSilverPriceOverride(Math.max(0, Number(e.target.value)))}
-                      className="w-full rounded-[10px] border border-hairline bg-tile px-3 py-1.5 font-bold text-ink"
+                      className="w-full rounded-[10px] border border-line bg-alt px-3 py-1.5 font-bold text-ink"
                     />
                   </div>
                   <div>
@@ -242,7 +242,7 @@ export default function ZakatPage() {
                     <select
                       value={yearType}
                       onChange={(e) => setYearType(e.target.value as 'lunar' | 'solar')}
-                      className="w-full rounded-[10px] border border-hairline bg-tile px-3 py-1.5 font-bold text-ink"
+                      className="w-full rounded-[10px] border border-line bg-alt px-3 py-1.5 font-bold text-ink"
                     >
                       <option value="lunar">Lunar (2.5%)</option>
                       <option value="solar">Solar (2.577%)</option>
@@ -254,19 +254,19 @@ export default function ZakatPage() {
 
             {/* Right summary column */}
             <aside className="lg:col-span-5 space-y-4">
-              <section className="rounded-[22px] z-pattern-soft p-6 text-white space-y-1.5">
-                <div className="text-[13px] font-semibold text-white/85">
+              <section className="rounded-[var(--radius-card)] bg-alt p-6 text-ink space-y-1.5">
+                <div className="text-[13px] font-semibold text-ink-2">
                   Zakāt due, {yearType === 'lunar' ? '2.5%' : '2.577%'}
                 </div>
-                <div className="font-display text-[40px] sm:text-[46px] font-bold leading-none tabular-nums">
+                <div className="font-sans text-[40px] sm:text-[46px] font-bold leading-none tabular-nums">
                   {formatMoney(zakatOwed)}
                 </div>
-                <div className="text-[13px] text-white/85 pt-1 tabular-nums">
+                <div className="text-[13px] text-ink-2 pt-1 tabular-nums">
                   on {formatMoney(netZakatableWealth)} of zakatable wealth
                 </div>
               </section>
 
-              <section className="z-tile p-5 divide-y divide-hairline">
+              <section className="z-tile p-5 divide-y divide-line">
                 <div className="z-row py-3">
                   <span className="text-[13px] text-ink-2">
                     Nisāb today ({nisabStandard === 'silver' ? '612.36 g silver' : '87.48 g gold'})
@@ -279,7 +279,7 @@ export default function ZakatPage() {
                   <span className="text-[13px] text-ink-2">Your wealth is above nisāb</span>
                   <span
                     className={`text-[14px] font-bold ${
-                      isZakatDue ? 'text-mint-ink' : 'text-ink-3'
+                      isZakatDue ? 'text-tint' : 'text-ink-3'
                     }`}
                   >
                     {isZakatDue ? 'Yes' : 'No'}
@@ -293,7 +293,7 @@ export default function ZakatPage() {
                 </div>
               </section>
 
-              <div className="rounded-[18px] bg-saffron-soft border border-saffron/40 p-4 text-[13px] text-ink leading-relaxed">
+              <div className="rounded-[18px] bg-tint-soft border border-tint/40 p-4 text-[13px] text-ink leading-relaxed">
                 This is an estimate. For shares, property and business stock, ask a scholar you trust.
               </div>
             </aside>

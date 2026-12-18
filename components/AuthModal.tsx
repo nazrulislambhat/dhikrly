@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X } from '@/components/icons/glyphs';
 import { useAuth } from '@/hooks/useAuth';
 import { hasSupabaseConfig } from '@/lib/supabase';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
 
 type AuthView = 'signin' | 'signup' | 'reset';
 
@@ -109,28 +108,27 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
       role="dialog"
       aria-modal="true"
       aria-label={TITLE[view]}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50"
+      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] bg-bg p-6 shadow-dialog">
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
-            <KhatamStar state="next" size={26} className="mb-3" />
-            <h2 className="font-display text-2xl font-bold text-ink">{TITLE[view]}</h2>
+            <h2 className="font-sans text-2xl font-bold text-ink">{TITLE[view]}</h2>
             <p className="mt-1 text-xs text-ink-2 leading-relaxed">{SUBTITLE[view]}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer shrink-0"
+            className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {!hasSupabaseConfig && (
-          <div className="mb-4 rounded-[14px] border border-saffron/45 bg-saffron-soft p-3 text-xs text-ink leading-relaxed">
+          <div className="mb-4 rounded-[14px] border border-tint/45 bg-tint-soft p-3 text-xs text-ink leading-relaxed">
             <p className="font-semibold mb-0.5">Cloud sync setup required</p>
             Add Supabase credentials in <code className="font-mono">.env.local</code> to enable cloud sync.
           </div>
@@ -149,9 +147,9 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
             </button>
 
             <div className="mb-4 flex items-center gap-3 text-ink-3">
-              <div className="flex-1 border-t border-hairline" />
-              <span className="text-[11px] uppercase tracking-wider">or</span>
-              <div className="flex-1 border-t border-hairline" />
+              <div className="flex-1 border-t border-line" />
+              <span className="text-[11px] ">or</span>
+              <div className="flex-1 border-t border-line" />
             </div>
           </>
         )}
@@ -165,7 +163,7 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
             onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
             placeholder="you@example.com"
             autoComplete="email"
-            className="w-full rounded-[12px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+            className="w-full rounded-[12px] border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint"
           />
         </div>
 
@@ -179,7 +177,7 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
               onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
               placeholder={view === 'signup' ? 'Min. 8 characters' : '••••••••'}
               autoComplete={view === 'signup' ? 'new-password' : 'current-password'}
-              className="w-full rounded-[12px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+              className="w-full rounded-[12px] border border-line bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint"
             />
             {view === 'signin' && (
               <button
@@ -188,7 +186,7 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
                   setView('reset');
                   clearMessages();
                 }}
-                className="mt-1.5 text-xs text-cobalt hover:underline cursor-pointer"
+                className="mt-1.5 text-xs text-tint hover:underline cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -197,12 +195,12 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
         )}
 
         {error && (
-          <div className="mb-3 rounded-[12px] border border-garnet/35 bg-garnet-soft px-3 py-2 text-xs text-garnet">
+          <div className="mb-3 rounded-[12px] border border-danger/35 bg-danger-soft px-3 py-2 text-xs text-danger">
             {error}
           </div>
         )}
         {success && (
-          <div className="mb-3 rounded-[12px] border border-mint/45 bg-cobalt-soft px-3 py-2 text-xs text-mint-ink">
+          <div className="mb-3 rounded-[12px] border border-tint/45 bg-tint-soft px-3 py-2 text-xs text-tint">
             {success}
           </div>
         )}
@@ -231,7 +229,7 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
                   setView('signup');
                   clearMessages();
                 }}
-                className="text-cobalt font-medium hover:underline cursor-pointer"
+                className="text-tint font-medium hover:underline cursor-pointer"
               >
                 Create account
               </button>
@@ -242,7 +240,7 @@ export default function AuthModal({ initialView = 'signin', onClose }: AuthModal
                   setView('signin');
                   clearMessages();
                 }}
-                className="text-cobalt font-medium hover:underline cursor-pointer"
+                className="text-tint font-medium hover:underline cursor-pointer"
               >
                 Back to sign in
               </button>

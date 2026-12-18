@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck, playComplete } from '@/lib/sounds';
 import {
@@ -196,26 +196,26 @@ export default function UmrahPage() {
   const allComplete = completedCount >= 7;
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="umrah" dark={dark} onToggleDark={handleToggleDark}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header (Mockup 16-umrah) */}
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Ḥajj and ‘Umrah
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Count your ṭawāf and sa‘ī and follow every rite
               </p>
             </div>
 
-            <div className="inline-flex rounded-full border border-hairline bg-tile p-1 gap-1">
+            <div className="inline-flex rounded-full border border-line bg-alt p-1 gap-1">
               <button
                 type="button"
                 onClick={() => setCounterMode('tawaf')}
                 className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'tawaf' ? 'bg-cobalt text-white' : 'text-ink-2'
+                  counterMode === 'tawaf' ? 'bg-tint text-on-tint' : 'text-ink-2'
                 }`}
               >
                 Ṭawāf ({tawafCircuit}/7)
@@ -224,7 +224,7 @@ export default function UmrahPage() {
                 type="button"
                 onClick={() => setCounterMode('sai')}
                 className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'sai' ? 'bg-cobalt text-white' : 'text-ink-2'
+                  counterMode === 'sai' ? 'bg-tint text-on-tint' : 'text-ink-2'
                 }`}
               >
                 Sa‘ī ({saiLap}/7)
@@ -237,10 +237,10 @@ export default function UmrahPage() {
             {/* Left: Patterned Circuit Stage */}
             <section
               aria-label={counterMode === 'tawaf' ? 'Tawaf circuit counter' : 'Sai lap counter'}
-              className="lg:col-span-7 rounded-[22px] border border-hairline z-pattern-glaze p-6 sm:p-8 flex flex-col items-center text-center space-y-6"
+              className="lg:col-span-7 rounded-[22px] border border-line bg-alt p-6 sm:p-8 flex flex-col items-center text-center space-y-6"
             >
               <div className="space-y-1">
-                <h2 className="font-display text-[24px] sm:text-[28px] font-bold text-ink">
+                <h2 className="font-sans text-[24px] sm:text-[28px] font-bold text-ink">
                   {counterMode === 'tawaf'
                     ? allComplete
                       ? 'Ṭawāf complete (7 of 7)'
@@ -278,13 +278,13 @@ export default function UmrahPage() {
                       style={{ transform: `translate(${x}px, ${y}px)` }}
                       className="absolute flex items-center justify-center"
                     >
-                      <KhatamStar state={state} size={36} />
+                      <Mark state={state} size={36} />
                       <span
                         className={`pointer-events-none absolute text-[12px] font-bold tabular-nums ${
                           state === 'prayed'
                             ? 'text-white'
                             : state === 'next'
-                              ? 'text-on-saffron'
+                              ? 'text-on-tint'
                               : 'text-ink-2'
                         }`}
                       >
@@ -298,12 +298,12 @@ export default function UmrahPage() {
                 {counterMode === 'tawaf' ? (
                   <div
                     aria-hidden="true"
-                    className="h-[78px] w-[78px] rounded-[14px] bg-cobalt-deep border-b-[6px] border-saffron"
+                    className="h-[78px] w-[78px] rounded-[14px] bg-tint border-b-[6px] border-tint"
                   />
                 ) : (
-                  <div className="rounded-[14px] bg-cobalt-deep px-4 py-3 text-white text-center">
+                  <div className="rounded-[14px] bg-tint px-4 py-3 text-on-tint text-center">
                     <div className="text-[11px] text-white/75">Ṣafā ↔ Marwah</div>
-                    <div className="font-display text-[20px] font-bold tabular-nums">
+                    <div className="font-sans text-[20px] font-bold tabular-nums">
                       {completedCount} / 7
                     </div>
                   </div>
@@ -316,14 +316,14 @@ export default function UmrahPage() {
                   type="button"
                   onClick={counterMode === 'tawaf' ? handleUndoTawaf : handleUndoSai}
                   disabled={completedCount === 0}
-                  className="rounded-full border border-hairline bg-tile px-5 py-2.5 text-[14px] font-semibold text-ink hover:bg-tile-alt disabled:opacity-45 cursor-pointer"
+                  className="rounded-full border border-line bg-alt px-5 py-2.5 text-[14px] font-semibold text-ink hover:bg-fill disabled:opacity-45 cursor-pointer"
                 >
                   Undo
                 </button>
                 <button
                   type="button"
                   onClick={counterMode === 'tawaf' ? handleIncrementTawaf : handleIncrementSai}
-                  className="flex-1 rounded-full bg-cobalt px-6 py-2.5 text-[14px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                  className="flex-1 rounded-full bg-tint px-6 py-2.5 text-[14px] font-bold text-on-tint hover:bg-tint cursor-pointer"
                 >
                   {allComplete
                     ? 'Start new 7 circuits'
@@ -337,10 +337,10 @@ export default function UmrahPage() {
             {/* Right: Rites of Umrah + Talbiyah */}
             <aside className="lg:col-span-5 space-y-4">
               <section className="z-tile p-5 space-y-2" aria-labelledby="rites-heading">
-                <h2 id="rites-heading" className="font-display text-[19px] font-bold text-ink mb-2">
+                <h2 id="rites-heading" className="font-sans text-[19px] font-bold text-ink mb-2">
                   Rites of ‘Umrah
                 </h2>
-                <div className="divide-y divide-hairline">
+                <div className="divide-y divide-line">
                   {RITE_SUMMARY.map((rite, idx) => {
                     const step = PILGRIMAGE_STEPS.find((s) => s.id === rite.id) ?? PILGRIMAGE_STEPS[idx];
                     const isDone =
@@ -356,10 +356,10 @@ export default function UmrahPage() {
                         key={rite.id}
                         type="button"
                         onClick={() => step && setSelectedStep(step)}
-                        className="z-row w-full py-3 text-left hover:bg-tile-alt rounded-[10px] px-1.5 cursor-pointer"
+                        className="z-row w-full py-3 text-left hover:bg-fill rounded-[10px] px-1.5 cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <KhatamStar
+                          <Mark
                             state={isDone ? 'prayed' : isNow ? 'next' : 'later'}
                             size={16}
                             className="shrink-0"
@@ -378,7 +378,7 @@ export default function UmrahPage() {
               </section>
 
               {/* Talbiyah Saffron Card */}
-              <section className="rounded-[22px] bg-saffron-soft border border-saffron/40 p-5 space-y-3">
+              <section className="rounded-[22px] bg-tint-soft border border-tint/40 p-5 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[12px] font-semibold text-ink-2">Talbiyah</span>
@@ -395,14 +395,14 @@ export default function UmrahPage() {
                   <button
                     type="button"
                     onClick={handleCopyTalbiyah}
-                    className="text-[13px] font-bold text-cobalt hover:underline cursor-pointer"
+                    className="text-[13px] font-bold text-tint hover:underline cursor-pointer"
                   >
                     {copiedText ? 'Talbiyah copied' : 'Copy the full talbiyah'}
                   </button>
                   <button
                     type="button"
                     onClick={() => (isTalbiyahPlaying ? stopTalbiyahAudio() : playTalbiyahAudio())}
-                    className="rounded-full bg-cobalt px-3.5 py-1 text-[12px] font-bold text-white cursor-pointer"
+                    className="rounded-full bg-tint px-3.5 py-1 text-[12px] font-bold text-on-tint cursor-pointer"
                   >
                     {isTalbiyahPlaying ? 'Pause audio' : 'Listen'}
                   </button>
@@ -415,7 +415,7 @@ export default function UmrahPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <article className="z-tile p-5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-[17px] font-bold text-ink">{TAWAF_DUA_YAMANI.title}</h2>
+                <h2 className="font-sans text-[17px] font-bold text-ink">{TAWAF_DUA_YAMANI.title}</h2>
                 <span className="text-[11px] text-ink-3">{TAWAF_DUA_YAMANI.reference}</span>
               </div>
               <p dir="rtl" lang="ar" className="font-quran text-[22px] leading-loose text-ink text-right">
@@ -427,7 +427,7 @@ export default function UmrahPage() {
 
             <article className="z-tile p-5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-[17px] font-bold text-ink">{SAFA_MARWAH_DUA.title}</h2>
+                <h2 className="font-sans text-[17px] font-bold text-ink">{SAFA_MARWAH_DUA.title}</h2>
                 <span className="text-[11px] text-ink-3">{SAFA_MARWAH_DUA.reference}</span>
               </div>
               <p dir="rtl" lang="ar" className="font-quran text-[20px] leading-loose text-ink text-right">
@@ -445,19 +445,19 @@ export default function UmrahPage() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="umrah-step-heading"
-                className="relative z-10 w-full max-w-lg rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog space-y-4 max-h-[85dvh] overflow-y-auto"
+                className="relative z-10 w-full max-w-lg rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4 max-h-[85dvh] overflow-y-auto"
               >
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-line">
                   <div>
-                    <span className="z-eyebrow text-cobalt">{selectedStep.location}</span>
-                    <h2 id="umrah-step-heading" className="font-display text-[20px] font-bold text-ink mt-1">
+                    <span className="z-eyebrow text-tint">{selectedStep.location}</span>
+                    <h2 id="umrah-step-heading" className="font-sans text-[20px] font-bold text-ink mt-1">
                       {selectedStep.title}
                     </h2>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedStep(null)}
-                    className="rounded-full border border-hairline px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
+                    className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
                   >
                     Close
                   </button>
@@ -466,7 +466,7 @@ export default function UmrahPage() {
                 <p className="text-[14px] text-ink-2 leading-relaxed">{selectedStep.desc}</p>
 
                 {selectedStep.arabicText && (
-                  <div className="rounded-[16px] bg-tile-alt border border-hairline p-4 space-y-2">
+                  <div className="rounded-[16px] bg-fill border border-line p-4 space-y-2">
                     <p dir="rtl" lang="ar" className="font-quran text-[22px] leading-loose text-ink text-right">
                       {selectedStep.arabicText}
                     </p>
@@ -480,7 +480,7 @@ export default function UmrahPage() {
                 )}
 
                 {selectedStep.ruleWarning && (
-                  <div className="rounded-[14px] bg-saffron-soft border border-saffron/40 p-3.5 text-[13px] text-ink">
+                  <div className="rounded-[14px] bg-tint-soft border border-tint/40 p-3.5 text-[13px] text-ink">
                     {selectedStep.ruleWarning}
                   </div>
                 )}

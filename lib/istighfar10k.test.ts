@@ -19,7 +19,6 @@ import {
   resetIstighfar10kCache,
   sanitizeHardenedLockState,
   sanitizeIstighfar10kState,
-  saveHardenedLockState,
   saveIstighfar10kState,
   setIstighfar10kFormula,
   startHardenedLock,

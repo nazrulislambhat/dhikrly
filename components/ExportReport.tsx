@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { load, STORAGE_KEY, STREAK_KEY } from '@/lib/storage';
-import { getTodayKey, formatDateLabel } from '@/lib/dates';
+import { formatDateLabel } from '@/lib/dates';
 import type { Dua, Streak } from '@/types';
 
 interface ExportReportProps {
@@ -23,12 +23,10 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
       const days = range === 'weekly' ? 7 : 30;
       const allData = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {});
       const streak = load<Streak>(STREAK_KEY, { current: 0, best: 0, lastComplete: '' });
-      const today = getTodayKey();
       const total = duas.length;
 
       // Build day-by-day data
       const dayRows: { key: string; label: string; cnt: number; pct: number }[] = [];
-      let totalCompleted = 0;
       let perfectDays = 0;
 
       for (let i = days - 1; i >= 0; i--) {
@@ -37,7 +35,6 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
         const dayData = allData[key] ?? {};
         const cnt = Object.values(dayData).filter(Boolean).length;
         const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
-        totalCompleted += cnt;
         if (pct === 100) perfectDays++;
         dayRows.push({ key, label: formatDateLabel(key), cnt, pct });
       }
@@ -80,12 +77,12 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
   .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 32px; }
   .stat { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 14px 12px; text-align: center; }
   .stat-val { font-size: 26px; font-weight: 300; color: #1B3FA0; line-height: 1; }
-  .stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: #5A6787; margin-top: 4px; }
-  .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; color: #5A6787; margin-bottom: 10px; }
+  .stat-label { font-size: 9px; text-transform: ; letter-spacing: 0.12em; color: #5A6787; margin-top: 4px; }
+  .section-title { font-size: 11px; text-transform: ; letter-spacing: 0.16em; color: #5A6787; margin-bottom: 10px; }
   .chart-wrap { background: #FFFFFF; border: 1px solid #DCE3F3; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
   svg { display: block; width: 100%; height: 80px; }
   table { width: 100%; border-collapse: collapse; background: #FFFFFF; border-radius: 12px; overflow: hidden; border: 1px solid #DCE3F3; margin-bottom: 24px; }
-  th { background: #DCE5FA; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #1B3FA0; font-weight: 600; }
+  th { background: #DCE5FA; text-align: left; padding: 10px 14px; font-size: 10px; text-transform: ; letter-spacing: 0.1em; color: #1B3FA0; font-weight: 600; }
   td { padding: 9px 14px; font-size: 13px; border-bottom: 1px solid #DCE3F3; color: #0E1F4D; }
   tr:last-child td { border-bottom: none; }
   .badge { display: inline-block; border-radius: 999px; padding: 2px 8px; font-size: 10px; font-weight: 600; }
@@ -101,7 +98,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
 </head>
 <body>
 <h1>Daily Adhkār Report</h1>
-<p class="subtitle">${range === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'} · Generated ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
+<p class="subtitle">${range === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}, Generated ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p>
 
 <div class="stats-grid">
   <div class="stat"><div class="stat-val">${avgPct}%</div><div class="stat-label">Avg Daily</div></div>
@@ -161,7 +158,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
 
 <footer>
   <p style="font-family:'Noto Naskh Arabic',serif;font-size:16px;color:#1B3FA0;direction:rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
-  <p style="margin-top:6px">Progress saved locally · Adhkār Tracker</p>
+  <p style="margin-top:6px">Progress saved locally, Adhkār Tracker</p>
 </footer>
 
 <script>window.onload = () => window.print();</script>
@@ -183,19 +180,19 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
       role="dialog"
       aria-modal="true"
       aria-label="Export Progress Report"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--cobalt-deep)]/45"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--ink)]/45"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="w-full max-w-sm rounded-[22px] border border-hairline bg-tile p-6 text-ink shadow-dialog">
+      <div className="w-full max-w-sm rounded-[22px] border border-line bg-alt p-6 text-ink shadow-dialog">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-ink">
+          <h2 className="font-sans text-lg font-bold text-ink">
             Export Progress Report
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="grid h-8 w-8 place-items-center rounded-full bg-page text-ink-2 hover:text-ink cursor-pointer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-bg text-ink-2 hover:text-ink cursor-pointer"
           >
             ✕
           </button>
@@ -214,8 +211,8 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
               onClick={() => setRange(r)}
               className={`rounded-[16px] border py-3 px-3 text-[13px] font-semibold transition-colors cursor-pointer ${
                 range === r
-                  ? 'border-cobalt bg-cobalt-soft text-cobalt'
-                  : 'border-hairline bg-page text-ink-2 hover:text-ink'
+                  ? 'border-tint bg-tint-soft text-tint'
+                  : 'border-line bg-bg text-ink-2 hover:text-ink'
               }`}
             >
               {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
@@ -227,7 +224,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 rounded-full border border-hairline bg-page py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
+            className="flex-1 rounded-full border border-line bg-bg py-2.5 text-sm font-medium text-ink-2 hover:text-ink cursor-pointer"
           >
             Cancel
           </button>
@@ -235,7 +232,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
             type="button"
             onClick={generateReport}
             disabled={generating}
-            className="flex-1 rounded-full bg-cobalt py-2.5 text-sm font-bold text-white hover:bg-cobalt-deep cursor-pointer disabled:opacity-60"
+            className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer disabled:opacity-60"
           >
             {generating ? 'Generating…' : 'Export PDF'}
           </button>

@@ -1,48 +1,33 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Info, LocateFixed } from 'lucide-react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { BigNumber, Button, Row, SectionHead, TopBar } from '@/components/ui';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
 import type { SalahLocation } from '@/types/salah';
 import {
   calculateDistanceToKaaba,
   calculateQiblaBearing,
-  getCompassDirection,
   POPULAR_CITIES,
   type CityPreset,
 } from '@/lib/qibla';
 import { playCheck } from '@/lib/sounds';
 
 export default function QiblaPage() {
-  const [dark, setDark] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
-      : false,
-  );
+  const [dark, setDark] = useState<boolean>(false);
 
-  const [location, setLocation] = useState<SalahLocation>(() => {
-    const saved = getSalahSettings().location;
-    if (saved) return saved;
-    return {
-      lat: 51.5074,
-      lng: -0.1278,
-      city: 'London',
-      country: 'UK',
-      timezone: 'Europe/London',
-    };
+  const [location, setLocation] = useState<SalahLocation>({
+    lat: 51.5074,
+    lng: -0.1278,
+    city: 'London',
+    country: 'UK',
+    timezone: 'Europe/London',
   });
 
   const [heading, setHeading] = useState<number>(0);
   const [deviceSensorActive, setDeviceSensorActive] = useState<boolean>(false);
-  const [permissionRequired, setPermissionRequired] = useState<boolean>(() =>
-    typeof window !== 'undefined' &&
-    'DeviceOrientationEvent' in window &&
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    typeof (DeviceOrientationEvent as any).requestPermission === 'function',
-  );
+  const [permissionRequired, setPermissionRequired] = useState<boolean>(false);
   const [manualHeading, setManualHeading] = useState<number>(0);
   const [gpsLoading, setGpsLoading] = useState<boolean>(false);
   const [isAligned, setIsAligned] = useState<boolean>(false);
@@ -51,6 +36,20 @@ export default function QiblaPage() {
   const currentContinuousHeadingRef = useRef<number>(0);
   const dialRef = useRef<HTMLDivElement>(null);
   const needleRef = useRef<HTMLDivElement>(null);
+
+  // Device-dependent values are read after mount so the server and client render the same page.
+  useEffect(() => {
+    queueMicrotask(() => {
+      setDark(load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark);
+      const saved = getSalahSettings().location;
+      if (saved) setLocation(saved);
+      setPermissionRequired(
+        'DeviceOrientationEvent' in window &&
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          typeof (DeviceOrientationEvent as any).requestPermission === 'function',
+      );
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -64,12 +63,8 @@ export default function QiblaPage() {
     return calculateDistanceToKaaba(location.lat, location.lng);
   }, [location]);
 
-  const cardinal = useMemo(() => {
-    return getCompassDirection(qiblaBearing);
-  }, [qiblaBearing]);
 
   const currentHeading = deviceSensorActive ? heading : manualHeading;
-  const qiblaRelativeAngle = (qiblaBearing - currentHeading + 360) % 360;
 
   const hasVibratedRef = useRef(false);
   useEffect(() => {
@@ -222,250 +217,106 @@ export default function QiblaPage() {
     saveSalahSettings({ ...s, location: newLoc });
   };
 
-  const strokeColor = dark ? '#84A4FF' : '#204BB3';
-  const tileBg = dark ? '#112047' : '#FFFFFF';
+  const signed = ((qiblaBearing - currentHeading + 540) % 360) - 180;
+  const turn = Math.round(Math.abs(signed));
+  const instruction = !deviceSensorActive
+    ? `Face ${Math.round(qiblaBearing)}° from north.`
+    : isAligned || turn <= 2
+      ? 'You are facing the qibla.'
+      : `Turn ${turn}° ${signed < 0 ? 'left' : 'right'}.`;
+
+  const ticks = Array.from({ length: 72 }, (_, k) => k * 5);
 
   return (
     <AppShell active="qibla" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <div className="z-content-wrap py-6 sm:py-8">
-        {/* Header */}
-        <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
-              Qibla
-            </h1>
-            <p className="mt-1 text-sm text-ink-2">
-              Direction of the Ka‘bah from {location.city || 'your location'}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={detectLocation}
-            disabled={gpsLoading}
-            className="z-pill z-pill-ghost h-10 text-xs self-start md:self-auto"
-          >
-            <LocateFixed className={`h-4 w-4 text-cobalt ${gpsLoading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>{gpsLoading ? 'Locating…' : 'Use current location'}</span>
+      <TopBar
+        title="Qibla"
+        subtitle={`${location.city} to Makkah, ${distance.km.toLocaleString('en-GB')} km`}
+        action={
+          <button type="button" onClick={detectLocation} disabled={gpsLoading} className="text-tint disabled:opacity-50">
+            {gpsLoading ? 'Locating…' : 'Use my location'}
           </button>
-        </header>
+        }
+      />
 
-        {permissionRequired && (
-          <div className="mb-6 z-tile p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-cobalt/40">
-            <div className="text-xs">
-              <strong className="text-ink font-semibold block">Enable compass sensor</strong>
-              <p className="text-ink-2 mt-0.5">
-                Allow motion sensor access so the Qibla dial turns with your phone.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={requestIosSensor}
-              className="z-pill z-pill-primary h-9 px-4 text-xs shrink-0"
-            >
-              Allow sensor
-            </button>
-          </div>
-        )}
-
-        {/* Main 2-column layout matching 09-qibla mockup */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start mb-8">
-          {/* Zellige Patterned 8-Point Star Compass */}
-          <section className="lg:col-span-7 rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-10 flex flex-col items-center justify-center relative">
-            <div className="relative my-2 grid h-72 w-72 sm:h-96 sm:w-96 place-items-center select-none">
-              {/* Outer degree tick marks */}
-              <svg viewBox="0 0 260 260" className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true">
-                {Array.from({ length: 24 }, (_, i) => {
-                  const angle = (i * 15 * Math.PI) / 180;
-                  const r1 = i % 6 === 0 ? 114 : 117;
-                  const r2 = 123;
-                  return (
-                    <line
-                      key={i}
-                      x1={130 + r1 * Math.sin(angle)}
-                      y1={130 - r1 * Math.cos(angle)}
-                      x2={130 + r2 * Math.sin(angle)}
-                      y2={130 - r2 * Math.cos(angle)}
-                      stroke={strokeColor}
-                      strokeOpacity={i % 6 === 0 ? 0.65 : 0.3}
-                      strokeWidth={i % 6 === 0 ? 1.8 : 1.2}
-                    />
-                  );
-                })}
-              </svg>
-
-              {/* Rotating 8-Point Star Compass Dial */}
-              <div
-                ref={dialRef}
-                className="absolute inset-4 flex items-center justify-center will-change-transform"
-                style={{ transform: `rotate(${-currentHeading}deg)` }}
-              >
-                <svg viewBox="0 0 200 200" className="h-full w-full" aria-hidden="true">
-                  <g stroke={strokeColor} strokeWidth="2.2" strokeLinejoin="miter" fill={tileBg}>
-                    <rect x="34" y="34" width="132" height="132" />
-                    <rect x="34" y="34" width="132" height="132" transform="rotate(45 100 100)" />
-                  </g>
-                  <g fill={tileBg}>
-                    <rect x="35.5" y="35.5" width="129" height="129" />
-                    <rect x="35.5" y="35.5" width="129" height="129" transform="rotate(45 100 100)" />
-                  </g>
-                </svg>
-
-                {/* Cardinal Points inside star */}
-                <span className="absolute top-[15%] font-display text-sm font-bold text-ink">N</span>
-                <span className="absolute bottom-[15%] font-display text-sm font-bold text-ink-2">S</span>
-                <span className="absolute right-[15%] font-display text-sm font-bold text-ink-2">E</span>
-                <span className="absolute left-[15%] font-display text-sm font-bold text-ink-2">W</span>
-
-                {/* Ka'bah Square Marker at Qibla bearing */}
-                <div
-                  className="absolute inset-0 flex items-start justify-center"
-                  style={{ transform: `rotate(${qiblaBearing}deg)` }}
-                >
-                  <div
-                    className={`-mt-1 h-7 w-7 rounded-[6px] border-2 border-saffron transition-colors ${
-                      isAligned ? 'bg-mint' : 'bg-cobalt-deep'
-                    }`}
-                    title="Ka‘bah direction"
-                  />
-                </div>
-              </div>
-
-              {/* Central Cobalt Needle & Saffron Center */}
-              <div
-                ref={needleRef}
-                className="relative z-20 flex h-56 w-8 items-center justify-center will-change-transform pointer-events-none"
-                style={{ transform: `rotate(${qiblaRelativeAngle}deg)` }}
-              >
-                <svg viewBox="0 0 40 200" className="h-full w-full" aria-hidden="true">
-                  <polygon points="20,24 11,100 29,100" fill={isAligned ? 'var(--mint)' : strokeColor} />
-                  <circle cx="20" cy="100" r="9" fill="#F5B400" />
-                </svg>
-              </div>
-            </div>
-
-            <div className="mt-4 text-center">
-              <p className="font-display text-2xl font-bold text-ink tabular-nums">
-                {qiblaBearing}° from north
-              </p>
-              <p className="mt-0.5 text-xs text-ink-2">
-                {deviceSensorActive
-                  ? 'Turn until the square points to the top'
-                  : 'Move the dial below to preview heading'}
-              </p>
-            </div>
-
-            {isAligned && (
-              <div className="mt-4 rounded-[18px] bg-mint px-5 py-3 text-center text-white">
-                <p className="font-display text-lg font-bold">You’re within 2°</p>
-                <p className="text-xs text-white/90">Keep your phone flat and away from metal.</p>
-              </div>
-            )}
-
-            {!deviceSensorActive && (
-              <div className="w-full max-w-xs mt-5 flex items-center gap-3">
-                <span className="text-xs text-ink-3 tabular-nums">0°</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="359"
-                  value={manualHeading}
-                  onChange={(e) => setManualHeading(parseInt(e.target.value, 10))}
-                  className="flex-1 h-1.5 accent-cobalt cursor-pointer rounded-lg bg-page"
-                  aria-label="Rotate compass heading"
-                />
-                <span className="text-xs text-ink-3 tabular-nums">360°</span>
-              </div>
-            )}
-          </section>
-
-          {/* Right Info Column matching 09-qibla mockup */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Solid Cobalt Bearing Card */}
-            <section className="rounded-[22px] bg-cobalt text-white p-6">
-              <p className="text-xs text-white/75">From {location.city || 'your location'}</p>
-              <h2 className="mt-1.5 font-display text-3xl font-bold leading-tight text-white">
-                Face {qiblaBearing}°, {cardinal.en}
-              </h2>
-              <p className="mt-2 text-xs sm:text-sm text-white/85 leading-relaxed">
-                On your phone, the square turns mint when you face the Ka‘bah.
-              </p>
-            </section>
-
-            {/* Details Rows Tile */}
-            <section className="z-tile p-5 divide-y divide-hairline text-sm">
-              <div className="flex items-center justify-between py-2.5 first:pt-0">
-                <span className="text-ink-2">Your location</span>
-                <span className="font-semibold text-ink">
-                  {location.city}{location.country ? `, ${location.country}` : ''}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-2.5">
-                <span className="text-ink-2">Distance to Makkah</span>
-                <span className="font-semibold text-ink tabular-nums">
-                  {distance.km.toLocaleString()} km
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-2.5">
-                <span className="text-ink-2">Direction</span>
-                <span className="font-semibold text-ink tabular-nums">
-                  {qiblaBearing}°, {cardinal.en}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-2.5 last:pb-0">
-                <span className="text-ink-2">Compass sensor</span>
-                <span className="font-semibold text-ink">
-                  {deviceSensorActive ? 'Active' : 'Desktop preview'}
-                </span>
-              </div>
-            </section>
-
-            {!deviceSensorActive && (
-              <div className="z-tile p-4 flex items-start gap-3">
-                <KhatamStar state="next" size={20} className="mt-0.5 shrink-0" />
-                <div className="text-xs text-ink-2 leading-relaxed">
-                  <strong className="text-ink block font-semibold">No compass on this computer</strong>
-                  Open Dhikrly on your phone for live sensor rotation, or face {qiblaBearing}° ({cardinal.en}) using landmarks.
-                </div>
-              </div>
-            )}
-
-            {/* City Selector Tile */}
-            <section className="z-tile p-5">
-              <h3 className="font-display text-base font-semibold text-ink mb-3">
-                Switch city
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
-                {POPULAR_CITIES.map((c) => {
-                  const isCur = location.city?.includes(c.name);
-                  return (
-                    <button
-                      key={c.name}
-                      type="button"
-                      onClick={() => handleCitySelect(c)}
-                      className={`text-left p-2.5 rounded-[12px] border text-xs transition-colors cursor-pointer ${
-                        isCur
-                          ? 'border-cobalt bg-cobalt-soft font-semibold text-ink'
-                          : 'border-hairline bg-page text-ink hover:border-cobalt/40'
-                      }`}
-                    >
-                      <span className="block font-medium truncate">{c.name}</span>
-                      <span className="block text-[10px] text-ink-3 truncate">{c.country}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className="z-tile p-4 flex items-start gap-3">
-              <Info className="h-4 w-4 text-cobalt shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs leading-relaxed text-ink-2">
-                <strong className="text-ink">Tip:</strong> Hold your phone flat and away from magnets or metal tables. Move it in a figure-8 to calibrate.
-              </p>
-            </section>
-          </div>
-        </div>
+      <div className="text-center">
+        <BigNumber tint size={60} className="inline-block">
+          {Math.round(qiblaBearing)}°
+        </BigNumber>
       </div>
+
+      <div className="relative mx-auto mt-3 mb-5 aspect-square w-[300px] max-w-full overflow-hidden" aria-hidden="true">
+        <div ref={dialRef} className="absolute inset-0 rounded-full bg-alt will-change-transform">
+          <svg viewBox="0 0 300 300" className="h-full w-full">
+            {ticks.map((a) => {
+              const big = a % 90 === 0;
+              const mid = a % 10 === 0;
+              const r1 = 132;
+              const r2 = big ? 112 : mid ? 120 : 125;
+              const rad = (a * Math.PI) / 180;
+              return (
+                <line
+                  key={a}
+                  x1={(150 + r1 * Math.sin(rad)).toFixed(2)}
+                  y1={(150 - r1 * Math.cos(rad)).toFixed(2)}
+                  x2={(150 + r2 * Math.sin(rad)).toFixed(2)}
+                  y2={(150 - r2 * Math.cos(rad)).toFixed(2)}
+                  stroke="var(--ink-3)"
+                  strokeWidth={big ? 2 : 1}
+                />
+              );
+            })}
+            <text x="150" y="44" textAnchor="middle" fontSize="13" fontWeight="600" fill="var(--ink-2)">N</text>
+          </svg>
+        </div>
+        <div ref={needleRef} className="absolute inset-0 will-change-transform">
+          <div className="absolute left-1/2 top-[38px] h-[112px] w-[6px] -translate-x-1/2 rounded-full bg-tint" />
+        </div>
+        <div className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink" />
+        <div className="absolute left-1/2 -top-1 h-0 w-0 -translate-x-1/2 border-x-[7px] border-b-[12px] border-x-transparent border-b-ink" />
+      </div>
+
+      <p className="m-0 px-[var(--gutter)] text-center text-[20px] font-bold" aria-live="polite">{instruction}</p>
+      <p className="m-0 mt-1.5 px-[var(--gutter)] text-center text-[14px] text-ink-2">
+        {deviceSensorActive ? 'Hold the phone flat, away from metal.' : 'The dial turns with your phone’s compass where it has one.'}
+      </p>
+
+      {permissionRequired && !deviceSensorActive && (
+        <div className="mx-[var(--gutter)] mt-4 md:mx-8">
+          <Button block size="lg" onClick={requestIosSensor}>
+            Use the compass
+          </Button>
+        </div>
+      )}
+
+      {!deviceSensorActive && (
+        <div className="mx-[var(--gutter)] mt-5 md:mx-8">
+          <label htmlFor="manual-heading" className="text-[13px] font-semibold text-ink-2">
+            Which way you face: {manualHeading}°
+          </label>
+          <input
+            id="manual-heading"
+            type="range"
+            min={0}
+            max={359}
+            value={manualHeading}
+            onChange={(e) => setManualHeading(parseInt(e.target.value, 10))}
+            className="mt-2 w-full accent-[var(--tint)]"
+          />
+        </div>
+      )}
+
+      <SectionHead>Other cities</SectionHead>
+      {POPULAR_CITIES.map((c) => (
+        <Row
+          key={c.name}
+          title={c.name}
+          sub={c.country}
+          detail={`${Math.round(calculateQiblaBearing(c.lat, c.lng))}°`}
+          emphasis={c.name === location.city}
+          onClick={() => handleCitySelect(c)}
+        />
+      ))}
     </AppShell>
   );
 }

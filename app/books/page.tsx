@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import {
   SUNNI_FIQH_BOOKS,
   type FiqhBook,
@@ -30,12 +30,12 @@ const LEVEL_TABS: { key: StudyLevel; label: string }[] = [
 ];
 
 const COVER_PALETTES = [
-  { bg: 'bg-cobalt', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-mint', star: 'bg-white/25', metaCls: 'text-on-saffron/90', titleCls: 'text-white text-[20px]' },
-  { bg: 'bg-saffron', star: 'bg-black/10', metaCls: 'text-on-saffron/90', titleCls: 'text-on-saffron text-[17px]' },
-  { bg: 'bg-cobalt-deep', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-garnet', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-cobalt', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-on-tint/90', titleCls: 'text-white text-[20px]' },
+  { bg: 'bg-tint', star: 'bg-black/10', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-danger', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
 ];
 
 const BOOKSTORES = [
@@ -111,15 +111,15 @@ export default function FiqhBooksPage() {
   }, [selectedMadhhab, selectedLevel, savedOnly, savedBookIds, searchQuery]);
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="books" dark={dark} onToggleDark={handleToggleDark}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
+              <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
                 Books
               </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
+              <p className="mt-0.5 text-[13.5px] text-ink-2">
                 Classical Sunni fiqh collections in Arabic and English
               </p>
             </div>
@@ -130,7 +130,7 @@ export default function FiqhBooksPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search titles, authors, topics…"
               aria-label="Search books"
-              className="w-full sm:w-[260px] rounded-full border border-hairline bg-tile px-4 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
+              className="w-full sm:w-[260px] rounded-full border border-line bg-alt px-4 py-2 text-[13px] text-ink outline-none focus:border-tint"
             />
           </header>
 
@@ -148,7 +148,7 @@ export default function FiqhBooksPage() {
                       setSelectedMadhhab(tab.key);
                     }}
                     className={`z-chip cursor-pointer ${
-                      active ? 'bg-cobalt text-white border-cobalt' : ''
+                      active ? 'bg-tint text-on-tint border-tint' : ''
                     }`}
                   >
                     {tab.label}
@@ -159,7 +159,7 @@ export default function FiqhBooksPage() {
                 type="button"
                 onClick={() => setSavedOnly((v) => !v)}
                 className={`z-chip cursor-pointer ${
-                  savedOnly ? 'bg-cobalt text-white border-cobalt' : ''
+                  savedOnly ? 'bg-tint text-on-tint border-tint' : ''
                 }`}
               >
                 Saved ({savedBookIds.length})
@@ -173,7 +173,7 @@ export default function FiqhBooksPage() {
                   type="button"
                   onClick={() => setSelectedLevel(lvl.key)}
                   className={`z-chip cursor-pointer ${
-                    selectedLevel === lvl.key ? 'bg-cobalt-soft text-cobalt border-cobalt/40' : ''
+                    selectedLevel === lvl.key ? 'bg-tint-soft text-tint border-tint/40' : ''
                   }`}
                 >
                   {lvl.label}
@@ -187,7 +187,7 @@ export default function FiqhBooksPage() {
             <div className="flex items-center gap-4 min-w-0">
               <div
                 aria-hidden="true"
-                className="relative h-[64px] w-[52px] shrink-0 overflow-hidden rounded-[12px] bg-cobalt p-2 flex items-end"
+                className="relative h-[64px] w-[52px] shrink-0 overflow-hidden rounded-[12px] bg-tint p-2 flex items-end"
               >
                 <div className="absolute -right-4 top-2 h-9 w-9 rotate-45 rounded-[4px] bg-white/25" />
                 <span className="relative text-[9px] font-bold text-white leading-tight line-clamp-2">
@@ -196,18 +196,18 @@ export default function FiqhBooksPage() {
               </div>
               <div className="min-w-0">
                 <div className="text-[12px] text-ink-3 font-medium">Selected manual</div>
-                <h2 className="font-display text-[19px] font-bold text-ink truncate">
+                <h2 className="font-sans text-[19px] font-bold text-ink truncate">
                   {activeBook.titleEnglish}
                 </h2>
                 <p className="text-[13px] text-ink-2 truncate">
-                  {activeBook.author} · {activeBook.level}
+                  {activeBook.author}, {activeBook.level}
                 </p>
               </div>
             </div>
             <button
               type="button"
               onClick={() => setDetailBook(activeBook)}
-              className="rounded-full bg-cobalt px-5 py-2.5 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer shrink-0"
+              className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0"
             >
               Read summary
             </button>
@@ -216,8 +216,8 @@ export default function FiqhBooksPage() {
           {/* 6-column Flat Cover Tiles Grid */}
           {filteredBooks.length === 0 ? (
             <div className="z-tile p-8 text-center space-y-2">
-              <KhatamStar state="later" size={24} className="mx-auto" />
-              <p className="font-display text-[17px] font-bold text-ink">No matching books</p>
+              <Mark state="later" size={24} className="mx-auto" />
+              <p className="font-sans text-[17px] font-bold text-ink">No matching books</p>
               <p className="text-[13px] text-ink-2">Clear the filter to see all manuals.</p>
             </div>
           ) : (
@@ -238,31 +238,23 @@ export default function FiqhBooksPage() {
                       }}
                       className={`group relative w-full aspect-[4/5] overflow-hidden rounded-[22px] ${palette.bg} p-4 text-left flex flex-col justify-between cursor-pointer`}
                     >
-                      {/* Cut-in 8-point geometric star watermark */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 top-6 h-32 w-32 flex items-center justify-center"
-                      >
-                        <div className={`h-24 w-24 rounded-[14px] ${palette.star}`} />
-                        <div className={`absolute h-24 w-24 rotate-45 rounded-[14px] ${palette.star}`} />
-                      </div>
 
                       <div className="relative z-10 flex items-center justify-between">
                         <span className={`text-[11px] font-bold ${palette.metaCls}`}>
                           {book.deathYearAH} AH
                         </span>
-                        {isSaved && <KhatamStar state="next" size={14} />}
+                        {isSaved && <Mark state="next" size={14} />}
                       </div>
 
                       <div className="relative z-10">
-                        <span className={`font-display font-bold leading-snug block ${palette.titleCls}`}>
+                        <span className={`font-sans font-bold leading-snug block ${palette.titleCls}`}>
                           {book.titleEnglish.split('(')[0].trim()}
                         </span>
                       </div>
                     </button>
 
                     <div>
-                      <h3 className="font-display text-[14px] font-bold text-ink leading-snug">
+                      <h3 className="font-sans text-[14px] font-bold text-ink leading-snug">
                         {book.titleEnglish.split('(')[0].trim()}
                       </h3>
                       <p className="text-[12px] text-ink-3 truncate">{book.author}</p>
@@ -278,7 +270,7 @@ export default function FiqhBooksPage() {
 
           {/* Trusted Publishers & Bookstores */}
           <section className="z-tile p-5 space-y-3" aria-labelledby="publishers-heading">
-            <h2 id="publishers-heading" className="font-display text-[18px] font-bold text-ink">
+            <h2 id="publishers-heading" className="font-sans text-[18px] font-bold text-ink">
               Traditional publishers and bookstores
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
@@ -288,9 +280,9 @@ export default function FiqhBooksPage() {
                   href={store.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-[14px] border border-hairline bg-tile-alt p-3.5 hover:bg-cobalt-soft no-underline block"
+                  className="rounded-[14px] border border-line bg-fill p-3.5 hover:bg-tint-soft no-underline block"
                 >
-                  <div className="font-display text-[14px] font-bold text-ink">{store.name}</div>
+                  <div className="font-sans text-[14px] font-bold text-ink">{store.name}</div>
                   <div className="text-[12px] text-ink-3 mt-0.5">{store.region}</div>
                 </a>
               ))}
@@ -305,14 +297,14 @@ export default function FiqhBooksPage() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="book-detail-heading"
-                className="relative z-10 w-full max-w-lg rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog space-y-4 max-h-[85dvh] overflow-y-auto"
+                className="relative z-10 w-full max-w-lg rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4 max-h-[85dvh] overflow-y-auto"
               >
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-hairline">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-line">
                   <div>
-                    <span className="z-eyebrow text-cobalt">
-                      {detailBook.madhhab} · {detailBook.level}
+                    <span className="z-eyebrow text-tint">
+                      {detailBook.madhhab}, {detailBook.level}
                     </span>
-                    <h2 id="book-detail-heading" className="font-display text-[20px] font-bold text-ink mt-1">
+                    <h2 id="book-detail-heading" className="font-sans text-[20px] font-bold text-ink mt-1">
                       {detailBook.titleEnglish}
                     </h2>
                     <p dir="rtl" lang="ar" className="font-quran text-[18px] text-ink-2 mt-0.5">
@@ -322,7 +314,7 @@ export default function FiqhBooksPage() {
                   <button
                     type="button"
                     onClick={() => setDetailBook(null)}
-                    className="rounded-full border border-hairline px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
+                    className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
                   >
                     Close
                   </button>
@@ -330,13 +322,13 @@ export default function FiqhBooksPage() {
 
                 <p className="text-[13px] text-ink-2 leading-relaxed">{detailBook.description}</p>
 
-                <div className="rounded-[14px] bg-cobalt-soft p-3.5 text-[13px] text-ink">
+                <div className="rounded-[14px] bg-tint-soft p-3.5 text-[13px] text-ink">
                   <strong>Why study this text:</strong> {detailBook.whyEssential}
                 </div>
 
                 {detailBook.buyLinks.length > 0 && (
                   <div className="space-y-2">
-                    <div className="text-[12px] font-bold uppercase tracking-wider text-ink-3">
+                    <div className="text-[12px] font-bold text-ink-3">
                       Editions & bookstores
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -346,20 +338,20 @@ export default function FiqhBooksPage() {
                           href={b.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-hairline bg-tile-alt px-3.5 py-1.5 text-[12px] font-semibold text-cobalt no-underline hover:bg-cobalt-soft"
+                          className="rounded-full border border-line bg-fill px-3.5 py-1.5 text-[12px] font-semibold text-tint no-underline hover:bg-tint-soft"
                         >
-                          {b.storeName} →
+                          {b.storeName}
                         </a>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-hairline">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-line">
                   <button
                     type="button"
                     onClick={() => handleCopyBook(detailBook)}
-                    className="rounded-full border border-hairline px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
+                    className="rounded-full border border-line px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
                   >
                     {copiedId === detailBook.id ? 'Copied' : 'Copy citation'}
                   </button>
@@ -368,8 +360,8 @@ export default function FiqhBooksPage() {
                     onClick={() => toggleSaveBook(detailBook.id)}
                     className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
                       savedBookIds.includes(detailBook.id)
-                        ? 'bg-cobalt-soft text-cobalt'
-                        : 'bg-cobalt text-white'
+                        ? 'bg-tint-soft text-tint'
+                        : 'bg-tint text-on-tint'
                     }`}
                   >
                     {savedBookIds.includes(detailBook.id) ? 'Saved to list' : 'Save to reading list'}

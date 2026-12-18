@@ -73,7 +73,7 @@ export function useUserProfile(): UserProfileData {
   }, [user]);
 
   useEffect(() => {
-    refreshProfile();
+    queueMicrotask(refreshProfile);
     const handleUpdate = () => refreshProfile();
     window.addEventListener('dhikrly:profile-updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);

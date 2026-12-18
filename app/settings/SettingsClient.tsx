@@ -15,7 +15,11 @@ import NotificationSettings from '@/components/NotificationSettings';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
 import QuranOfflineModal from '@/components/QuranOfflineModal';
 import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Button, Tabs, TopBar } from '@/components/ui';
+import { SetupPreview } from '@/components/settings/SetupPreview';
+import { SettingsHead } from '@/components/settings/SettingsHead';
+import { ACCENT_EVENT, ACCENTS, DEFAULT_ACCENT as DEFAULT_ACCENT_ID, getAccent, setAccent, type AccentId } from '@/lib/accent';
+import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import {
   formatBytes,
   offlineDownloadManager,
@@ -27,10 +31,6 @@ import {
   getSalahSettings,
   saveSalahSettings,
 } from '@/lib/salahStorage';
-import {
-  getSidebarFollowsTime,
-  setSidebarFollowsTime as persistSidebarFollowsTime,
-} from '@/lib/dayPeriod';
 import {
   load,
   NOTIFICATION_KEY,
@@ -170,8 +170,20 @@ export type SettingsTab =
 
 const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
 
+const NAV_ICON: Record<string, DhikrlyIconName> = {
+  all: 'settings',
+  prayer: 'mat',
+  notifications: 'bell',
+  appearance: 'contrast',
+  quran: 'book',
+  'offline-quran': 'book',
+  data: 'archive',
+  profile: 'key',
+  about: 'leaf',
+};
+
 const NAV_ITEMS: Array<{ id: SettingsTab; label: string }> = [
-  { id: 'all', label: 'All settings' },
+  { id: 'all', label: 'All' },
   { id: 'prayer', label: 'Prayer times' },
   { id: 'notifications', label: 'Notifications' },
   { id: 'appearance', label: 'Appearance' },
@@ -229,9 +241,6 @@ export default function SettingsClient({
   const [sound, setSound] = useState<boolean>(
     () =>
       load<{ sound?: boolean }>(SETTINGS_KEY, { sound: true }).sound ?? true,
-  );
-  const [sidebarFollowsTime, setSidebarFollowsTime] = useState<boolean>(() =>
-    getSidebarFollowsTime(),
   );
   const [salahSettings, setSalahSettings] = useState<SalahSettings>(() =>
     getSalahSettings(),
@@ -591,7 +600,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.5.0',
+        version: '2.6.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -784,81 +793,71 @@ export default function SettingsClient({
     setTimeout(() => window.location.reload(), 900);
   };
 
+  const [accent, setAccentState] = useState<AccentId>(() => getAccent());
+  useEffect(() => {
+    // The account's accent can arrive after sign-in; follow it.
+    const follow = (e: Event) => setAccentState((e as CustomEvent<AccentId>).detail);
+    window.addEventListener(ACCENT_EVENT, follow);
+    return () => window.removeEventListener(ACCENT_EVENT, follow);
+  }, []);
   const show = (tab: SettingsTab) => activeTab === 'all' || activeTab === tab;
   const locationDisplay = salahSettings.location?.city
     ? `${salahSettings.location.city}${salahSettings.location.country ? `, ${salahSettings.location.country}` : ''}`
     : effectiveProfile.city || 'Not set';
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell
         active="settings"
         dark={dark}
         onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}
       >
-        <main className="z-content-wrap py-4 sm:py-6 space-y-5">
-          {/* Header (Mockup 21-settings) */}
-          <header className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
-                Settings
-              </h1>
-              <p className="mt-1.5 text-[14px] text-ink-2">
-                {user ? `Signed in as ${user.email}` : 'Saved on this device'}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => void handleProfileSave()}
-              disabled={isSaving}
-              className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer transition-colors ${
-                hasUnsavedChanges
-                  ? 'bg-cobalt text-white hover:bg-cobalt-deep'
-                  : 'border border-hairline bg-tile text-ink-2 hover:bg-cobalt-soft'
-              }`}
-            >
-              {isSaving
-                ? 'Saving…'
-                : hasUnsavedChanges
-                  ? 'Save changes'
-                  : 'Saved'}
-            </button>
-          </header>
+        <main className="px-[var(--gutter)] pb-6 space-y-5">
+          <TopBar
+            title="Settings"
+            subtitle={user ? `Signed in as ${user.email}` : 'Saved on this device'}
+            action={
+              <Button
+                variant={hasUnsavedChanges ? 'primary' : 'quiet'}
+                onClick={() => void handleProfileSave()}
+                disabled={isSaving || !hasUnsavedChanges}
+              >
+                {isSaving ? 'Saving…' : hasUnsavedChanges ? 'Save changes' : 'Saved'}
+              </Button>
+            }
+          />
 
           {statusMessage && (
-            <div className="rounded-[16px] bg-cobalt-soft border border-cobalt/35 px-4 py-3 text-[13px] font-semibold text-cobalt flex items-center gap-2">
-              <KhatamStar state="qibla" size={16} />
+            <div role="status" className="rounded-[14px] bg-tint-soft px-4 py-3 text-[14px] font-medium text-tint">
               <span>{statusMessage}</span>
             </div>
           )}
 
           {errorMessage && (
-            <div className="rounded-[16px] bg-garnet-soft border border-garnet/35 px-4 py-3 text-[13px] font-semibold text-garnet">
+            <div role="alert" className="rounded-[14px] bg-danger-soft px-4 py-3 text-[14px] font-medium text-danger">
               {errorMessage}
             </div>
           )}
 
-          {/* Mobile Section Pills */}
-          <nav
-            className="flex lg:hidden gap-1.5 overflow-x-scroll pb-2 no-scrollbar"
-            aria-label="Settings categories"
-          >
-            {NAV_ITEMS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`z-chip shrink-0 cursor-pointer ${
-                  activeTab === item.id
-                    ? 'bg-cobalt text-white border-cobalt'
-                    : ''
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
+          {(activeTab === 'all' || activeTab === 'prayer') && (
+            <SetupPreview
+              location={salahSettings.location}
+              calcMethod={salahSettings.calcMethod}
+              asrMethod={salahSettings.asrMethod}
+              onChangeCity={handleDetectLocation}
+              locating={isLocating}
+            />
+          )}
+
+          {/* Sections: underline tabs on phones, a list with icons on desktop. */}
+          <div className="-mx-[var(--gutter)] lg:hidden">
+            <Tabs
+              label="Settings sections"
+              value={activeTab}
+              onChange={(v) => setActiveTab(v as SettingsTab)}
+              items={NAV_ITEMS.map((item) => ({ value: item.id, label: item.label }))}
+            />
+          </div>
 
           {/* Desktop 2-column Settings Layout (Left Rail + Grouped White Tiles) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -879,12 +878,14 @@ export default function SettingsClient({
                         : undefined
                     }
                     onClick={() => setActiveTab(item.id)}
-                    className={`w-full rounded-[12px] px-4 py-2.5 text-left text-[14px] font-medium cursor-pointer transition-colors ${
+                    aria-current={active ? 'true' : undefined}
+                    className={`flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-[15px] font-medium cursor-pointer transition-colors ${
                       active
-                        ? 'bg-cobalt-soft text-cobalt font-semibold'
-                        : 'text-ink-2 hover:bg-tile hover:text-ink'
+                        ? 'bg-tint-soft text-tint font-semibold'
+                        : 'text-ink-2 hover:bg-alt hover:text-ink'
                     }`}
                   >
+                    <DhikrlyIcon name={NAV_ICON[item.id] ?? 'settings'} size={20} />
                     {item.label}
                   </button>
                 );
@@ -905,11 +906,11 @@ export default function SettingsClient({
                   className="z-tile p-5 sm:p-6 space-y-5"
                   aria-labelledby="offline-quran-settings-heading"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
                     <div>
                       <h2
                         id="offline-quran-settings-heading"
-                        className="font-display text-[20px] font-bold text-ink"
+                        className="text-[17px] font-bold text-ink"
                       >
                         Offline Qur’an &amp; Storage Inspector
                       </h2>
@@ -920,9 +921,9 @@ export default function SettingsClient({
                     </div>
                     <Link
                       href="/quran"
-                      className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[12px] font-bold text-cobalt no-underline hover:bg-cobalt-soft"
+                      className="rounded-full border border-line bg-fill px-4 py-2 text-[12px] font-bold text-tint no-underline hover:bg-tint-soft"
                     >
-                      Open reader →
+                      Open reader
                     </Link>
                   </div>
 
@@ -949,31 +950,24 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="prayer-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="prayer-heading"
-                      className="font-display text-[19px] font-bold text-ink"
-                    >
-                      Prayer times
-                    </h2>
-                    <Link
-                      href="/salah"
-                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
-                    >
-                      Schedule →
-                    </Link>
-                  </div>
+                  <SettingsHead
+                    id="prayer-heading"
+                    icon="mat"
+                    title="Prayer times"
+                    description="Where you are and how your times are worked out."
+                    action={<Link href="/salah" className="no-underline">Timetable</Link>}
+                  />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">Location</span>
                       <button
                         type="button"
                         onClick={handleDetectLocation}
                         disabled={isLocating}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
-                        {isLocating ? 'Detecting…' : `${locationDisplay} ›`}
+                        {isLocating ? 'Detecting…' : mounted ? locationDisplay : ''}
                       </button>
                     </div>
 
@@ -999,13 +993,13 @@ export default function SettingsClient({
                             return updated;
                           });
                         }}
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[190px] truncate"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {CALC_METHODS.map((m) => (
                           <option
                             key={m.id}
                             value={m.id}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {m.label}
                           </option>
@@ -1015,7 +1009,7 @@ export default function SettingsClient({
 
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">‘Asr</span>
-                      <div className="inline-flex rounded-[10px] bg-tile-alt p-0.5 text-[12px]">
+                      <div className="inline-flex rounded-[10px] bg-fill p-0.5 text-[12px]">
                         {(['Standard', 'Hanafi'] as const).map((m) => (
                           <button
                             key={m}
@@ -1024,7 +1018,7 @@ export default function SettingsClient({
                             className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
                               salahSettings.asrMethod === m ||
                               effectiveProfile.madhhab === m
-                                ? 'bg-cobalt text-white'
+                                ? 'bg-tint text-on-tint'
                                 : 'text-ink-2'
                             }`}
                           >
@@ -1073,8 +1067,8 @@ export default function SettingsClient({
                             }
                             className={`rounded-[8px] px-2 py-1 text-[12px] font-semibold cursor-pointer ${
                               effectiveProfile.hijriOffset === offset
-                                ? 'bg-cobalt text-white'
-                                : 'bg-tile-alt text-ink-2'
+                                ? 'bg-tint text-on-tint'
+                                : 'bg-fill text-ink-2'
                             }`}
                           >
                             {offset === 0
@@ -1096,23 +1090,19 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="notifications-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="notifications-heading"
-                      className="font-display text-[19px] font-bold text-ink"
-                    >
-                      Notifications
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setShowNotifications(true)}
-                      className="text-[12px] font-semibold text-cobalt hover:underline cursor-pointer"
-                    >
-                      Configure ›
-                    </button>
-                  </div>
+                  <SettingsHead
+                    id="notifications-heading"
+                    icon="bell"
+                    title="Reminders"
+                    description="Which prayers and readings this device reminds you of."
+                    action={
+                      <button type="button" onClick={() => setShowNotifications(true)} className="cursor-pointer">
+                        Choose
+                      </button>
+                    }
+                  />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">
                         Push schedule
@@ -1120,9 +1110,9 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => setShowNotifications(true)}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
-                        {loadReminderSummary()} ›
+                        {loadReminderSummary()}
                       </button>
                     </div>
 
@@ -1144,16 +1134,16 @@ export default function SettingsClient({
                         }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
-                        <option value={0} className="bg-tile text-ink">
+                        <option value={0} className="bg-alt text-ink">
                           At adhān
                         </option>
-                        <option value={5} className="bg-tile text-ink">
+                        <option value={5} className="bg-alt text-ink">
                           5 min
                         </option>
-                        <option value={10} className="bg-tile text-ink">
+                        <option value={10} className="bg-alt text-ink">
                           10 min
                         </option>
-                        <option value={15} className="bg-tile text-ink">
+                        <option value={15} className="bg-alt text-ink">
                           15 min
                         </option>
                       </select>
@@ -1206,71 +1196,120 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-1"
                   aria-labelledby="appearance-heading"
                 >
-                  <h2
+                  <SettingsHead
                     id="appearance-heading"
-                    className="font-display text-[19px] font-bold text-ink mb-2"
-                  >
-                    Appearance
-                  </h2>
+                    icon="contrast"
+                    title="Look and feel"
+                    description="Light or dark, your accent colour, the size of Arabic, and how taps feel."
+                  />
 
-                  <div className="divide-y divide-hairline">
-                    <div className="z-row py-3">
-                      <span className="text-[14px] text-ink">Theme</span>
-                      <div className="inline-flex rounded-[12px] bg-tile-alt p-1 text-[12px]">
+                  <div className="divide-y divide-line">
+                    <div className="py-3">
+                      <p className="text-[15px] text-ink">Theme</p>
+                      <div className="mt-3 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Theme">
                         {(
                           [
-                            ['glaze', 'Glaze'],
-                            ['night', 'Night'],
-                            ['system', 'System'],
+                            ['glaze', 'Light'],
+                            ['night', 'Dark'],
+                            ['system', 'Match device'],
                           ] as const
-                        ).map(([id, label]) => (
-                          <button
-                            key={id}
-                            type="button"
-                            onClick={() => applyThemePreference(id)}
-                            className={`rounded-[9px] px-3 py-1 font-semibold cursor-pointer ${
-                              themePref === id
-                                ? 'bg-tile text-ink shadow-xs'
-                                : 'text-ink-2 hover:text-ink'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
+                        ).map(([id, label]) => {
+                          const on = mounted ? themePref === id : id === 'glaze';
+                          return (
+                            <button
+                              key={id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              onClick={() => applyThemePreference(id)}
+                              className="group cursor-pointer text-center"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`relative block aspect-[4/5] overflow-hidden rounded-[14px] transition-shadow ${
+                                  on ? 'shadow-[0_0_0_2.5px_var(--tint)]' : 'shadow-[0_0_0_1px_var(--line-2)]'
+                                }`}
+                              >
+                                <ThemeThumb mode={id} />
+                              </span>
+                              <span className={`mt-1.5 block text-[13.5px] ${on ? 'font-semibold text-tint' : 'text-ink-2'}`}>
+                                {label}
+                              </span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    <div className="z-row py-3">
-                      <label
-                        htmlFor="arabic-size-select"
-                        className="text-[14px] text-ink"
+                    <div className="py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p id="accent-label" className="text-[15px] text-ink">Accent colour</p>
+                        <p className="text-[13.5px] text-ink-2">{mounted ? ACCENTS.find((a) => a.id === accent)?.label : ''}</p>
+                      </div>
+                      <p className="mt-0.5 text-[13.5px] text-ink-2">
+                        Used for buttons, the next prayer and the page you are on. Signed in, it follows you to your other devices.
+                      </p>
+                      <div className="mt-3 grid grid-cols-8 gap-2" role="radiogroup" aria-labelledby="accent-label">
+                        {ACCENTS.map((a) => {
+                          const on = mounted ? accent === a.id : a.id === DEFAULT_ACCENT_ID;
+                          return (
+                            <button
+                              key={a.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              aria-label={a.id === DEFAULT_ACCENT_ID ? `${a.label} (default)` : a.label}
+                              onClick={() => {
+                                setAccentState(a.id);
+                                setAccent(a.id);
+                              }}
+                              className="accent-swatch relative grid aspect-square min-h-[36px] cursor-pointer place-items-center rounded-[12px]"
+                              style={{ background: mounted && dark ? a.dark : a.light }}
+                            >
+                              {on && (
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                                  <path className="mark-tick" d="M3.5 8.4l3 3 6-6.6" stroke={mounted && dark ? '#0e1116' : '#ffffff'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              )}
+                              {on && <span aria-hidden="true" className="absolute -inset-[4px] rounded-[15px] shadow-[0_0_0_2px_var(--tint)]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="py-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[15px] text-ink">Arabic text size</span>
+                        <div className="z-seg text-[13px]" role="group" aria-label="Arabic text size">
+                          {(
+                            [
+                              [28, 'S'],
+                              [32, 'M'],
+                              [38, 'L'],
+                              [44, 'XL'],
+                            ] as const
+                          ).map(([size, label]) => (
+                            <button
+                              key={size}
+                              type="button"
+                              aria-pressed={(effectiveProfile.arabicFontSize || 32) === size}
+                              aria-label={`${label === 'S' ? 'Small' : label === 'M' ? 'Medium' : label === 'L' ? 'Large' : 'Extra large'} Arabic`}
+                              onClick={() => updateProfileField('arabicFontSize', size)}
+                              className="cursor-pointer !px-3"
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <p
+                        dir="rtl"
+                        lang="ar"
+                        className="mt-3 overflow-hidden rounded-[14px] bg-bg px-4 py-3 text-center font-quran leading-[1.9] text-ink transition-[font-size] duration-300"
+                        style={{ fontSize: Math.round((effectiveProfile.arabicFontSize || 32) * 0.82) }}
                       >
-                        Arabic text size
-                      </label>
-                      <select
-                        id="arabic-size-select"
-                        value={effectiveProfile.arabicFontSize || 32}
-                        onChange={(e) =>
-                          updateProfileField(
-                            'arabicFontSize',
-                            Number(e.target.value),
-                          )
-                        }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
-                      >
-                        <option value={28} className="bg-tile text-ink">
-                          Standard
-                        </option>
-                        <option value={32} className="bg-tile text-ink">
-                          Balanced
-                        </option>
-                        <option value={38} className="bg-tile text-ink">
-                          Large
-                        </option>
-                        <option value={44} className="bg-tile text-ink">
-                          Magnified
-                        </option>
-                      </select>
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                      </p>
                     </div>
 
                     <div className="z-row py-3">
@@ -1304,28 +1343,6 @@ export default function SettingsClient({
                       />
                     </div>
 
-                    <div className="z-row py-3">
-                      <div>
-                        <div className="text-[14px] text-ink">
-                          Sidebar follows the time
-                        </div>
-                        <div className="text-[11px] text-ink-3">
-                          Desktop sidebar and phone header match the part of the day
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-label="Sidebar follows the time"
-                        aria-checked={mounted ? sidebarFollowsTime : true}
-                        onClick={() => {
-                          const next = !sidebarFollowsTime;
-                          setSidebarFollowsTime(next);
-                          persistSidebarFollowsTime(next);
-                        }}
-                        className="z-tog cursor-pointer"
-                      />
-                    </div>
                   </div>
                 </section>
               )}
@@ -1336,14 +1353,14 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-2"
                   aria-labelledby="data-heading"
                 >
-                  <h2
+                  <SettingsHead
                     id="data-heading"
-                    className="font-display text-[19px] font-bold text-ink mb-2"
-                  >
-                    Data
-                  </h2>
+                    icon="archive"
+                    title="Your data"
+                    description="What is kept on this device, and a copy you can take with you."
+                  />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     {OFFLINE_QURAN_ENABLED && (
                       <div className="z-row py-3">
                         <span className="text-[14px] text-ink">
@@ -1352,11 +1369,11 @@ export default function SettingsClient({
                         <button
                           type="button"
                           onClick={() => setActiveTab('offline-quran')}
-                          className="text-[13px] font-medium text-cobalt hover:underline cursor-pointer"
+                          className="text-[13px] font-medium text-tint hover:underline cursor-pointer"
                         >
                           {offlineStorage
-                            ? `${formatBytes(offlineStorage.totalOfflineQuranBytes)} saved ›`
-                            : 'Manage Qur’an pack ›'}
+                            ? `${formatBytes(offlineStorage.totalOfflineQuranBytes)} saved`
+                            : 'Manage Qur’an pack'}
                         </button>
                       </div>
                     )}
@@ -1382,11 +1399,11 @@ export default function SettingsClient({
                         type="button"
                         onClick={handleExportData}
                         disabled={isExporting}
-                        className="text-[13px] font-semibold text-cobalt hover:underline cursor-pointer"
+                        className="text-[13px] font-semibold text-tint hover:underline cursor-pointer"
                       >
                         {isExporting
                           ? 'Exporting…'
-                          : `JSON (${storageStats.approxKb} KB) ›`}
+                          : `JSON (${storageStats.approxKb} KB)`}
                       </button>
                     </div>
 
@@ -1397,9 +1414,9 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => importInputRef.current?.click()}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
-                        Import JSON ›
+                        Import JSON
                       </button>
                       <input
                         ref={importInputRef}
@@ -1423,7 +1440,7 @@ export default function SettingsClient({
                     <button
                       type="button"
                       onClick={handleResetData}
-                      className="text-garnet hover:underline cursor-pointer"
+                      className="text-danger hover:underline cursor-pointer"
                     >
                       Reset local data
                     </button>
@@ -1437,22 +1454,15 @@ export default function SettingsClient({
                   className="z-tile p-5 space-y-2"
                   aria-labelledby="quran-heading"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <h2
-                      id="quran-heading"
-                      className="font-display text-[19px] font-bold text-ink"
-                    >
-                      Qur’an &amp; Ḥifẓ
-                    </h2>
-                    <Link
-                      href="/quran"
-                      className="text-[12px] font-semibold text-cobalt no-underline hover:underline"
-                    >
-                      Open reader →
-                    </Link>
-                  </div>
+                  <SettingsHead
+                    id="quran-heading"
+                    icon="book"
+                    title="Qur’an and ḥifẓ"
+                    description="Translation, reciter and how the reader behaves."
+                    action={<Link href="/quran" className="no-underline">Open</Link>}
+                  />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <label
                         htmlFor="reciter-select"
@@ -1466,13 +1476,13 @@ export default function SettingsClient({
                         onChange={(e) =>
                           updateProfileField('quranReciter', e.target.value)
                         }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[200px]"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {RECITERS_LIST.map((r) => (
                           <option
                             key={r.id}
                             value={r.id}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {r.name}
                           </option>
@@ -1540,7 +1550,7 @@ export default function SettingsClient({
                           <option
                             key={v}
                             value={v}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {v} āyāt
                           </option>
@@ -1559,7 +1569,7 @@ export default function SettingsClient({
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-11 w-11 rounded-full bg-saffron text-on-saffron flex items-center justify-center font-display font-bold text-[16px] overflow-hidden shrink-0">
+                      <div className="h-12 w-12 rounded-[14px] bg-tint text-on-tint flex items-center justify-center font-bold text-[18px] overflow-hidden shrink-0">
                         {effectiveProfile.avatarUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -1574,7 +1584,7 @@ export default function SettingsClient({
                       <div>
                         <h2
                           id="identity-heading"
-                          className="font-display text-[17px] font-bold text-ink"
+                          className="text-[18px] font-bold tracking-[-0.015em] text-ink"
                         >
                           {effectiveProfile.displayName || 'Your account'}
                         </h2>
@@ -1594,7 +1604,7 @@ export default function SettingsClient({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-full border border-hairline bg-tile-alt px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-cobalt-soft cursor-pointer"
+                      className="rounded-full border border-line bg-fill px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-tint-soft cursor-pointer"
                     >
                       Photo
                     </button>
@@ -1609,7 +1619,7 @@ export default function SettingsClient({
                       }
                       placeholder="Display name"
                       aria-label="Display name"
-                      className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[14px] text-ink outline-none focus:border-cobalt"
+                      className="w-full rounded-[12px] border border-line bg-fill px-3.5 py-2 text-[14px] text-ink outline-none focus:border-tint"
                     />
                     <input
                       type="text"
@@ -1619,24 +1629,24 @@ export default function SettingsClient({
                       }
                       placeholder="Your personal niyyah"
                       aria-label="Personal niyyah"
-                      className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
+                      className="w-full rounded-[12px] border border-line bg-fill px-3.5 py-2 text-[13px] text-ink outline-none focus:border-tint"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
                     {user ? (
                       <>
                         <button
                           type="button"
                           onClick={() => void signOut()}
-                          className="rounded-full border border-hairline px-4 py-1.5 text-[12px] font-semibold text-ink cursor-pointer"
+                          className="rounded-full border border-line px-4 py-1.5 text-[12px] font-semibold text-ink cursor-pointer"
                         >
                           Sign out
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowDeleteConfirm(true)}
-                          className="text-[12px] font-semibold text-garnet hover:underline cursor-pointer"
+                          className="text-[12px] font-semibold text-danger hover:underline cursor-pointer"
                         >
                           Delete account
                         </button>
@@ -1645,7 +1655,7 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => setShowAuth(true)}
-                        className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                        className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer"
                       >
                         Sign in to sync
                       </button>
@@ -1662,28 +1672,24 @@ export default function SettingsClient({
                     aria-labelledby="about-dhikrly-heading"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h2
+                      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+                        <SettingsHead
                           id="about-dhikrly-heading"
-                          className="font-display text-[19px] font-bold text-ink"
-                        >
-                          About Dhikrly
-                        </h2>
-                        <p className="text-[13px] text-ink-2 mt-0.5">
-                          Free, private, ad-free worship companion. Sustained by
-                          voluntary donations.
-                        </p>
+                          icon="leaf"
+                          title="About Dhikrly"
+                          description="Free, private and without ads. Kept running by people who give."
+                        />
                       </div>
                       <button
                         type="button"
                         onClick={() => setShowProModal(true)}
-                        className="rounded-full bg-saffron px-4 py-2 text-[13px] font-bold text-on-saffron cursor-pointer"
+                        className="z-pill z-pill-primary cursor-pointer"
                       >
                         We work on donations
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline text-[13px]">
+                    <div className="flex flex-wrap gap-2 pt-3 border-t border-line text-[13px]">
                       <Link href="/download" className="z-chip no-underline">
                         Install app
                       </Link>
@@ -1714,10 +1720,10 @@ export default function SettingsClient({
           aria-labelledby="delete-account-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog text-ink space-y-4">
+          <div className="w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog text-ink space-y-4">
             <h3
               id="delete-account-title"
-              className="font-display text-lg font-bold text-garnet"
+              className="font-sans text-lg font-bold text-danger"
             >
               Delete account and cloud data
             </h3>
@@ -1730,7 +1736,7 @@ export default function SettingsClient({
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={() => setShowDeleteConfirm(false)}
-                className="rounded-full border border-hairline px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
+                className="rounded-full border border-line px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
               >
                 Cancel
               </button>
@@ -1738,7 +1744,7 @@ export default function SettingsClient({
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={handleDeleteAccount}
-                className="rounded-full bg-garnet px-4 py-2 text-[13px] font-bold text-white cursor-pointer disabled:opacity-50"
+                className="rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer disabled:opacity-50"
               >
                 {isDeletingAccount ? 'Deleting…' : 'Delete permanently'}
               </button>
@@ -1789,4 +1795,32 @@ function loadReminderSummary() {
   if (settings.morningEnabled) return 'Morning active';
   if (settings.eveningEnabled) return 'Evening active';
   return 'Reminders off';
+}
+
+/** A tiny drawing of a screen in each theme, for the theme picker. */
+function ThemeThumb({ mode }: { mode: 'glaze' | 'night' | 'system' }) {
+  const light = { bg: '#ffffff', card: '#f4f5f8', ink: '#121a2b', line: '#e6e8ee', tint: '#2b3fd6' };
+  const dark = { bg: '#0e1116', card: '#171b22', ink: '#eef0f5', line: '#252a33', tint: '#8291ff' };
+  const screen = (c: typeof light) => (
+    <span className="absolute inset-0 flex flex-col gap-[7%] p-[12%]" style={{ background: c.bg }}>
+      <span className="block h-[7%] w-[55%] rounded-full" style={{ background: c.ink }} />
+      <span className="block flex-[0_0_32%] rounded-[8px] p-[9%]" style={{ background: c.card }}>
+        <span className="block h-[34%] w-[60%] rounded-full" style={{ background: c.tint }} />
+      </span>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="block h-[5%] w-full rounded-full" style={{ background: c.line }} />
+      ))}
+    </span>
+  );
+  if (mode === 'system') {
+    return (
+      <>
+        {screen(light)}
+        <span className="absolute inset-0" style={{ clipPath: 'polygon(100% 0, 100% 100%, 0 100%)' }}>
+          {screen(dark)}
+        </span>
+      </>
+    );
+  }
+  return screen(mode === 'night' ? dark : light);
 }

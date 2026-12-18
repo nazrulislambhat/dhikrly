@@ -24,7 +24,7 @@ export default function ThemeSync() {
         }
         root.style.colorScheme = isDark ? 'dark' : 'light';
 
-        const themeColor = isDark ? '#0b1633' : '#eef2fb';
+        const themeColor = isDark ? '#0e1116' : '#ffffff';
         document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
           el.setAttribute('content', themeColor);
         });

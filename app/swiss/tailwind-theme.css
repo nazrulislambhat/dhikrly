@@ -1,0 +1,19 @@
+/* Tailwind v4 names for the Swiss tokens: bg-bg, bg-alt, bg-fill, border-line, text-ink-2, bg-tint, text-on-tint … */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-alt: var(--alt);
+  --color-fill: var(--fill);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-tint: var(--tint);
+  --color-on-tint: var(--on-tint);
+  --color-tint-soft: var(--tint-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-sans);
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+}

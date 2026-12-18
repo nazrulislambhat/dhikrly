@@ -14,7 +14,7 @@ export function useStreak(done: number, total: number) {
   // Load and sanitize on mount / day change
   useEffect(() => {
     const loaded = load<Streak>(STREAK_KEY, DEFAULT_STREAK);
-    setStreakState(sanitizeStreak(loaded, today));
+    queueMicrotask(() => setStreakState(sanitizeStreak(loaded, today)));
   }, [today]);
 
   // Dynamically react to sync updates from Supabase or storage updates
@@ -29,7 +29,7 @@ export function useStreak(done: number, total: number) {
 
   useEffect(() => {
     if (done === total && total > 0 && prevDone.current < total) {
-      setStreakState((s) => {
+      queueMicrotask(() => setStreakState((s) => {
         if (s.lastComplete === today) return s;
         const yesterday = new Date(Date.now() - 86_400_000)
           .toISOString()
@@ -39,7 +39,7 @@ export function useStreak(done: number, total: number) {
         const next: Streak = { current, best, lastComplete: today };
         save(STREAK_KEY, next);
         return next;
-      });
+      }));
     }
     prevDone.current = done;
   }, [done, total, today]);

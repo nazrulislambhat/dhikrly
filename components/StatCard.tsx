@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, CheckCircle2, Clock3, Flame, Heart } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock3, Flame, Heart } from '@/components/icons/glyphs';
 import type { Accent } from '@/types';
 
 interface StatCardProps {
@@ -25,31 +25,31 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
       case 'green':
         return {
           icon: dark
-            ? 'text-primary bg-primary-light border border-primary/30'
-            : 'text-primary bg-primary-subtle border border-primary/20',
-          val: 'text-primary',
+            ? 'text-tint bg-tint-soft border border-tint/30'
+            : 'text-tint bg-fill border border-tint/20',
+          val: 'text-tint',
         };
       case 'gold':
       case 'amber':
         return {
           icon: dark
-            ? 'text-link bg-link-light border border-link/30'
-            : 'text-link bg-link-light border border-link/25',
-          val: 'text-link',
+            ? 'text-tint bg-tint-soft border border-tint/30'
+            : 'text-tint bg-tint-soft border border-tint/25',
+          val: 'text-tint',
         };
       case 'purple':
         return {
           icon: dark
-            ? 'text-purple-300 bg-purple-500/20 border border-purple-500/30'
-            : 'text-purple-800 bg-purple-50 border border-purple-500/20',
-          val: dark ? 'text-purple-300' : 'text-purple-700',
+            ? 'text-tint bg-tint/20 border border-tint/30'
+            : 'text-ink bg-tint-soft border border-tint/20',
+          val: dark ? 'text-tint' : 'text-tint',
         };
       default:
         return {
           icon: dark
-            ? 'text-stone-300 bg-white/5 border border-white/10'
-            : 'text-stone-700 bg-stone-100 border border-stone-200',
-          val: dark ? 'text-stone-100' : 'text-stone-800',
+            ? 'text-ink-3 bg-white/5 border border-white/10'
+            : 'text-ink bg-alt border border-line',
+          val: dark ? 'text-ink-3' : 'text-ink',
         };
     }
   };
@@ -58,7 +58,7 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
 
   return (
     <div
-      className="group relative overflow-hidden rounded-2xl border border-border bg-surface/90 backdrop-blur-md p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40 shadow-xs"
+      className="group relative overflow-hidden rounded-2xl border border-line bg-alt/90 backdrop-blur-md p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-tint/40 shadow-xs"
     >
       <div className="flex items-center justify-between gap-2">
         <span
@@ -69,14 +69,14 @@ export default function StatCard({ label, value, dark, accent }: StatCardProps) 
         </span>
         <span
           suppressHydrationWarning
-          className={`font-display text-2xl font-extrabold tracking-tight tabular-nums ${styles.val}`}
+          className={`font-sans text-2xl font-extrabold tracking-tight tabular-nums ${styles.val}`}
         >
           {value}
         </span>
       </div>
       <div
-        className={`mt-2 text-[10px] font-extrabold uppercase tracking-wider ${
-          dark ? 'text-stone-400' : 'text-stone-500'
+        className={`mt-2 text-[10px] font-extrabold ${
+          dark ? 'text-ink-3' : 'text-ink-2'
         }`}
       >
         {label}

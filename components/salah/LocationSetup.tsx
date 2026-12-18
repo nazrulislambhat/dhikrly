@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, LocateFixed, Search } from 'lucide-react';
+import { ArrowRight, LocateFixed, Search } from '@/components/icons/glyphs';
 import type { SalahLocation } from '@/types/salah';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 
 interface LocationSetupProps {
   dark: boolean;
@@ -119,9 +119,9 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
     <div className="z-content-wrap flex flex-col items-center justify-start py-10">
       <div className="flex w-full max-w-md flex-col items-center">
         <div className="mb-4">
-        <KhatamStar state="next" size={40} />
+        <Mark state="next" size={40} />
       </div>
-      <h1 className="font-display text-2xl font-bold text-ink">
+      <h1 className="font-sans text-2xl font-bold text-ink">
         Set your location
       </h1>
       <p className="mt-1.5 mb-6 text-center text-sm text-ink-2">
@@ -139,7 +139,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
       </button>
 
       {error && (
-        <p className="mb-4 text-center text-xs text-garnet">{error}</p>
+        <p className="mb-4 text-center text-xs text-danger">{error}</p>
       )}
 
       <label className="relative mb-3 w-full max-w-sm">
@@ -150,7 +150,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
           aria-label="Search cities"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          className="min-h-11 w-full rounded-[14px] border border-hairline bg-tile pl-10 pr-4 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+          className="min-h-11 w-full rounded-[14px] border border-line bg-alt pl-10 pr-4 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-tint"
         />
       </label>
 
@@ -160,7 +160,7 @@ export default function LocationSetup({ onLocation }: LocationSetupProps) {
             key={`${city.city}-${city.country}`}
             type="button"
             onClick={() => onLocation(city)}
-            className="z-tile flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:border-cobalt cursor-pointer"
+            className="z-tile flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:border-tint cursor-pointer"
           >
             <div>
               <p className="text-sm font-medium text-ink">{city.city}</p>

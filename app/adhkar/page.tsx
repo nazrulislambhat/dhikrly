@@ -2,17 +2,13 @@
 
 import Link from 'next/link';
 import {
-  Bell,
   Clock3,
   Heart,
   RotateCcw,
   Search,
   Star,
-  Volume2,
-  VolumeX,
   X,
-} from 'lucide-react';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+} from '@/components/icons/glyphs';
 import {
   useState,
   useEffect,
@@ -23,6 +19,16 @@ import {
 import DUAS_JSON from '@/data/duas.json';
 import type { Dua, CatEntry, Streak, NotifSettings } from '@/types';
 import AppShell from '@/components/AppShell';
+import { Row, SectionHead, Tabs, Toggle, TopBar } from '@/components/ui';
+import { StateIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
+
+const SET_ICON: Record<string, DhikrlyIconName> = {
+  morning: 'sunrise',
+  evening: 'maghrib',
+  'after-prayer': 'mat',
+  'before-sleep': 'sleep',
+  'waking-up': 'wake',
+};
 import {
   load,
   save,
@@ -419,17 +425,17 @@ export default function DuasTracker() {
   const morningSet = setSummaries[0];
   const headerSubtitle =
     morningSet && morningSet.done === morningSet.total && morningSet.total > 0
-      ? 'Morning done today · Evening opens at ‘Aṣr'
+      ? 'Morning done today. Evening opens at Asr.'
       : done > 0
-        ? `${done} of ${total} readings completed today`
-        : 'Daily adhkār and authentic prophetical supplications';
+        ? `${done} of ${total} readings done today`
+        : 'Morning, evening, sleep and after prayer';
 
   return (
-    <div className="min-h-dvh bg-page text-ink antialiased overflow-x-hidden">
+    <div className="min-h-dvh bg-bg text-ink antialiased overflow-x-hidden">
       <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((value) => !value)}>
 
         {toast !== null && (
-          <div className="fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-cobalt bg-cobalt px-5 py-2.5 text-[14px] font-medium text-white shadow-dialog">
+          <div className="fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-tint bg-tint px-5 py-2.5 text-[14px] font-medium text-on-tint shadow-dialog">
             {toast}
           </div>
         )}
@@ -463,76 +469,62 @@ export default function DuasTracker() {
           soundEnabled={soundEnabled}
         />
 
-        <main className="z-content-wrap py-5 sm:py-7 space-y-5">
-          <JumuahBanner dark={dark} />
+        <TopBar
+          title="Adhkār"
+          subtitle={<span suppressHydrationWarning>{headerSubtitle}</span>}
+          action={
+            <button type="button" onClick={() => setActiveModal('notifications')}>
+              Reminders
+            </button>
+          }
+        />
+        <Tabs
+          label="Adhkār view"
+          value={activePillarTab}
+          onChange={(v) => {
+            setActivePillarTab(v);
+            if (typeof window !== 'undefined') window.location.hash = v === 'daily' ? '#daily-adhkar' : '#istighfar-10k';
+          }}
+          items={[
+            { value: 'daily', label: 'Daily' },
+            { value: 'istighfar', label: '10k Istighfār' },
+          ]}
+        />
 
-          {/* Clean Zellige Header matching 04-adhkar mockup */}
-          <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <h1 className="font-display text-[32px] sm:text-[40px] font-bold tracking-tight text-ink leading-none">
-                Adhkār
-              </h1>
-              <p suppressHydrationWarning className="mt-1.5 text-[14px] text-ink-2">
-                {headerSubtitle}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="z-seg" role="group" aria-label="Adhkār view">
-                <button
-                  type="button"
-                  data-testid="pillar-tab-daily"
-                  aria-pressed={activePillarTab === 'daily'}
-                  onClick={() => {
-                    setActivePillarTab('daily');
-                    if (typeof window !== 'undefined') window.location.hash = '#daily-adhkar';
+        {activePillarTab === 'daily' && (
+          <>
+            <SectionHead>Sets</SectionHead>
+            {setSummaries.map((setItem) => {
+              const completed = setItem.done === setItem.total && setItem.total > 0;
+              return (
+                <Row
+                  key={setItem.id}
+                  title={setItem.title}
+                  sub={`${setItem.items.length} ${setItem.items.length === 1 ? 'reading' : 'readings'}. ${setItem.subtitle}`}
+                  detail={<span suppressHydrationWarning>{setItem.done} of {setItem.total}</span>}
+                  leading={<StateIcon name={SET_ICON[setItem.id] ?? 'hands'} state={completed ? 'done' : setItem.done > 0 ? 'next' : 'later'} label={`${setItem.title}, ${setItem.done} of ${setItem.total}`} />}
+                  onClick={() => handleStartFocusFlow(undefined, setItem.items)}
+                />
+              );
+            })}
+            <SectionHead>Your duʿāʾ</SectionHead>
+            <Row title="Add a duʿāʾ" sub="One you want to keep reading, with its meaning" leading={<StateIcon name="hands" state="later" label="Add" />} onClick={() => setActiveModal('addDua')} />
+            <Row title="Duʿāʾ library" leading={<StateIcon name="book" state="later" label="Library" />} href="/adhkar/library" />
+            <Row
+              title="Sound"
+              trailing={
+                <Toggle
+                  checked={soundEnabled}
+                  label="Sound"
+                  onChange={(v) => {
+                    setSoundEnabled(v);
+                    if (v) playCheck();
                   }}
-                >
-                  Daily sets
-                </button>
-                <button
-                  type="button"
-                  data-testid="pillar-tab-istighfar"
-                  aria-pressed={activePillarTab === 'istighfar'}
-                  onClick={() => {
-                    setActivePillarTab('istighfar');
-                    if (typeof window !== 'undefined') window.location.hash = '#istighfar-10k';
-                  }}
-                >
-                  10k Istighfār
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSoundEnabled((s) => {
-                    const nextVal = !s;
-                    if (nextVal) playCheck();
-                    return nextVal;
-                  });
-                }}
-                aria-pressed={soundEnabled}
-                aria-label={soundEnabled ? 'Sound Enabled' : 'Sound Muted'}
-                className="z-chip cursor-pointer"
-              >
-                {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{soundEnabled ? 'Sound' : 'Muted'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveModal('notifications')}
-                aria-label="Notification Reminders"
-                className="z-chip cursor-pointer"
-              >
-                <Bell className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Reminders</span>
-              </button>
-
-              {authLoading ? (
-                <div className="h-9 w-24 animate-pulse rounded-full bg-sunken shrink-0" />
-              ) : user ? (
+                />
+              }
+            />
+            {authLoading ? null : user ? (
+              <Row title="Sync" sub="Your readings sync to your account" trailing={
                 <UserMenu
                   user={user}
                   dark={dark}
@@ -544,17 +536,15 @@ export default function DuasTracker() {
                     showToast('Signed out.');
                   }}
                 />
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setActiveModal('auth')}
-                  className="z-pill z-pill-primary h-9 px-4 text-[13px]"
-                >
-                  Sync
-                </button>
-              )}
-            </div>
-          </header>
+              } />
+            ) : (
+              <Row title="Sign in to sync" sub="Keep your readings on every device" onClick={() => setActiveModal('auth')} />
+            )}
+          </>
+        )}
+
+        <main className="z-content-wrap py-5 sm:py-7 space-y-5">
+          <JumuahBanner dark={dark} />
 
           {activePillarTab === 'istighfar' ? (
             <div className="pb-6">
@@ -562,95 +552,23 @@ export default function DuasTracker() {
             </div>
           ) : (
             <div className="space-y-5" id="daily-adhkar">
-              {/* 3×2 Category Set Tiles matching 04-adhkar mockup */}
-              <section
-                aria-label="Adhkār sets"
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
-              >
-                {setSummaries.map((setItem) => {
-                  const completed = setItem.done === setItem.total && setItem.total > 0;
-                  return (
-                    <button
-                      key={setItem.id}
-                      type="button"
-                      onClick={() => handleStartFocusFlow(undefined, setItem.items)}
-                      className="z-tile p-5 text-left flex flex-col justify-between gap-4 hover:border-cobalt transition-colors cursor-pointer"
-                    >
-                      <div className="space-y-3">
-                        <KhatamStar state={setItem.star} size={28} />
-                        <div>
-                          <h2 className="font-display text-[20px] font-bold text-ink leading-snug">
-                            {setItem.title}
-                          </h2>
-                          <p className="mt-1 text-[13px] text-ink-2">
-                            {setItem.items.length} {setItem.items.length === 1 ? 'reading' : 'readings'} · {setItem.subtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <div className="z-bar flex-1">
-                          <span
-                            suppressHydrationWarning
-                            style={{
-                              width: `${setItem.pct}%`,
-                              background: completed ? 'var(--mint)' : 'var(--cobalt)',
-                            }}
-                          />
-                        </div>
-                        <span suppressHydrationWarning className="text-[12px] font-semibold text-ink-2 tabular-nums">
-                          {setItem.done}/{setItem.total}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </section>
-
-              {/* Bottom "Your own du‘ā’" tile matching 04-adhkar mockup */}
-              <section className="z-tile p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                  <KhatamStar state="next" size={28} />
-                  <div>
-                    <h2 className="font-display text-[17px] font-bold text-ink">
-                      Your own du‘ā’
-                    </h2>
-                    <p className="text-[13px] text-ink-2 mt-0.5">
-                      Add a du‘ā’ you want to keep reading, with its meaning.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setActiveModal('addDua')}
-                    className="z-pill z-pill-outline h-10 px-4 text-[13px]"
-                  >
-                    Add a du‘ā’
-                  </button>
-                  <Link href="/adhkar/library" className="z-pill z-pill-primary h-10 px-4 text-[13px]">
-                    Open the library
-                  </Link>
-                </div>
-              </section>
-
               {/* Individual Readings & Companion Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pt-2">
                 <section className="lg:col-span-8 min-w-0 space-y-4" aria-label="Daily readings">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-[20px] font-bold text-ink">
+                      <h2 className="font-sans text-[20px] font-bold text-ink">
                         All daily readings
                       </h2>
                       <p suppressHydrationWarning className="text-[13px] text-ink-2">
-                        {done} of {total} completed today · {pending} remaining
+                        {done} of {total} done today, {pending} to go
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       {nextPrayerInfo && (
-                        <Link href="/salah" className="z-chip no-underline hover:border-cobalt">
-                          <Clock3 className="h-3.5 w-3.5 text-cobalt" />
-                          <span>{nextPrayerInfo.name} · {nextPrayerInfo.timeStr}</span>
+                        <Link href="/salah" className="z-chip no-underline hover:border-tint">
+                          <Clock3 className="h-3.5 w-3.5 text-tint" />
+                          <span>{nextPrayerInfo.name} at {nextPrayerInfo.timeStr}</span>
                         </Link>
                       )}
                       <button
@@ -674,7 +592,7 @@ export default function DuasTracker() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         aria-label="Search remembrances"
-                        className="h-10 w-full rounded-full border border-hairline bg-tile pl-10 pr-9 text-[13px] text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+                        className="h-10 w-full rounded-full border border-line bg-alt pl-10 pr-9 text-[13px] text-ink placeholder:text-ink-3 outline-none focus:border-tint"
                       />
                       {search && (
                         <button
@@ -694,7 +612,7 @@ export default function DuasTracker() {
                       aria-pressed={priOnly}
                       className="z-chip cursor-pointer"
                     >
-                      <Star className={`h-3.5 w-3.5 ${priOnly ? 'fill-current text-saffron' : ''}`} />
+                      <Star className={`h-3.5 w-3.5 ${priOnly ? 'fill-current text-tint' : ''}`} />
                       <span>Essential</span>
                     </button>
                   </div>
@@ -724,7 +642,7 @@ export default function DuasTracker() {
                   {filtered.length === 0 ? (
                     <div className="z-tile p-10 text-center space-y-2">
                       <Heart className="mx-auto h-7 w-7 text-ink-3" />
-                      <h3 className="font-display text-[17px] font-bold text-ink">
+                      <h3 className="font-sans text-[17px] font-bold text-ink">
                         No matching readings
                       </h3>
                       <p className="text-[13px] text-ink-2">
@@ -764,8 +682,8 @@ export default function DuasTracker() {
                 <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20" aria-label="Daily progress summary">
                   <section className="z-tile p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display text-[17px] font-bold text-ink">Today&apos;s devotion</h3>
-                      <span suppressHydrationWarning className="text-[14px] font-bold text-cobalt tabular-nums">
+                      <h3 className="font-sans text-[17px] font-bold text-ink">Today&apos;s devotion</h3>
+                      <span suppressHydrationWarning className="text-[14px] font-bold text-tint tabular-nums">
                         {pct}%
                       </span>
                     </div>
@@ -774,14 +692,14 @@ export default function DuasTracker() {
                         suppressHydrationWarning
                         style={{
                           width: `${pct}%`,
-                          background: pct === 100 ? 'var(--mint)' : 'var(--cobalt)',
+                          background: pct === 100 ? 'var(--tint)' : 'var(--tint)',
                         }}
                       />
                     </div>
                     <p suppressHydrationWarning className="text-[13px] text-ink-2">
                       {done === total && total > 0
                         ? 'All daily readings complete. BārakAllāhu fīk.'
-                        : `${done} of ${total} finished · ${streak.current}d steady`}
+                        : `${done} of ${total} finished, ${streak.current}d steady`}
                     </p>
                   </section>
 
@@ -793,13 +711,13 @@ export default function DuasTracker() {
                       type="button"
                       onClick={() => setShowHeatmap((v) => !v)}
                       aria-expanded={showHeatmap}
-                      className="flex min-h-12 w-full items-center justify-between px-5 text-[13px] font-bold text-ink hover:bg-cobalt-soft/40 cursor-pointer"
+                      className="flex min-h-12 w-full items-center justify-between px-5 text-[13px] font-bold text-ink hover:bg-tint-soft/40 cursor-pointer"
                     >
                       <span>{showHeatmap ? 'Hide 365-day map' : '365-day consistency map'}</span>
-                      <span className="text-cobalt font-bold">{showHeatmap ? '−' : '+'}</span>
+                      <span className="text-tint font-bold">{showHeatmap ? '−' : '+'}</span>
                     </button>
                     {showHeatmap && (
-                      <div className="p-4 border-t border-hairline">
+                      <div className="p-4 border-t border-line">
                         <StreakHeatmap dark={dark} total={total} />
                       </div>
                     )}

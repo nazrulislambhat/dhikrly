@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from '@/components/icons/glyphs';
 import AppShell from '@/components/AppShell';
-import { KhatamStar } from '@/components/zellige/KhatamStar';
+import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   updateMediaMetadata,
@@ -108,8 +108,9 @@ export default function AmbientPage() {
     };
   }, [isPlaying, dark]);
 
+  const timerActive = timerRemaining !== null;
   useEffect(() => {
-    if (timerRemaining === null) {
+    if (!timerActive) {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
       return;
     }
@@ -131,7 +132,7 @@ export default function AmbientPage() {
     return () => {
       if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
     };
-  }, [timerRemaining !== null]);
+  }, [timerActive]);
 
   useEffect(() => {
     if (!breathingActive) return;
@@ -265,26 +266,26 @@ export default function AmbientPage() {
   };
 
   const currentPresetName =
-    AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Rain & quiet courtyard';
+    AMBIENT_PRESETS.find((p) => p.id === activePreset)?.name || 'Rain and courtyard';
 
   return (
     <AppShell active="ambient" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <div className="z-content-wrap py-6 sm:py-8">
         {/* Header */}
         <header className="mb-6">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+          <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
             Ambient
           </h1>
-          <p className="mt-1 text-sm text-ink-2">
-            Calm sound for Qur’ān, tahajjud, and quiet focus
+          <p className="mt-0.5 text-[13.5px] text-ink-2">
+            Calm sound for the Qur’an, tahajjud and focus
           </p>
         </header>
 
         {/* Hero Patterned Star Player + Presets List (matching 20-ambient mockup) */}
         <section className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-4 mb-6">
           {/* Zellige Pattern Star Console */}
-          <div className="rounded-[22px] z-pattern-glaze border border-hairline p-6 sm:p-8 flex flex-col items-center justify-between text-center min-h-[26rem]">
-            <div className="w-full h-10 rounded-[12px] bg-tile/70 border border-hairline overflow-hidden flex items-center px-3">
+          <div className="rounded-[22px] bg-alt border border-line p-6 sm:p-8 flex flex-col items-center justify-between text-center min-h-[26rem]">
+            <div className="w-full h-10 rounded-[12px] bg-alt/70 border border-line overflow-hidden flex items-center px-3">
               <canvas ref={canvasRef} width={480} height={36} className="w-full h-full" />
             </div>
 
@@ -292,22 +293,22 @@ export default function AmbientPage() {
               <button
                 type="button"
                 onClick={togglePlay}
-                className="transition-transform active:scale-95 cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-saffron"
+                className="transition-transform active:scale-95 cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-tint"
                 aria-label={isPlaying ? 'Pause soundscape' : 'Start soundscape'}
               >
-                <KhatamStar state="prayed" size={184}>
+                <Mark state="prayed" size={184}>
                   <div className="flex flex-col items-center justify-center text-white px-2 select-none">
                     <span className="text-[11px] font-medium text-white/80 truncate max-w-[120px]">
                       {currentPresetName}
                     </span>
-                    <span className="mt-1 font-display text-3xl font-bold tabular-nums leading-none">
+                    <span className="mt-1 font-sans text-3xl font-bold tabular-nums leading-none">
                       {timerRemaining !== null ? formatTimer(timerRemaining) : isPlaying ? 'On' : 'Ready'}
                     </span>
                     <span className="mt-1 text-[11px] text-white/75">
                       {timerRemaining !== null ? 'left' : isPlaying ? 'playing' : 'tap to start'}
                     </span>
                   </div>
-                </KhatamStar>
+                </Mark>
               </button>
             </div>
 
@@ -322,7 +323,7 @@ export default function AmbientPage() {
               <button
                 type="button"
                 onClick={togglePlay}
-                className="z-pill bg-saffron text-on-saffron h-10 px-6 text-xs font-semibold"
+                className="z-pill bg-tint text-on-tint h-10 px-6 text-xs font-semibold"
               >
                 {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 <span>{isPlaying ? 'Pause' : 'Play'}</span>
@@ -340,10 +341,10 @@ export default function AmbientPage() {
           {/* Right Presets & Master Volume Tile */}
           <div className="z-tile p-5 flex flex-col justify-between gap-4">
             <div>
-              <h2 className="font-display text-base font-semibold text-ink mb-3">
+              <h2 className="font-sans text-base font-semibold text-ink mb-3">
                 Soundscapes
               </h2>
-              <div className="divide-y divide-hairline">
+              <div className="divide-y divide-line">
                 {AMBIENT_PRESETS.map((preset) => {
                   const isSelected = activePreset === preset.id;
                   return (
@@ -353,12 +354,12 @@ export default function AmbientPage() {
                       onClick={() => applyPreset(preset)}
                       className="z-row w-full text-left cursor-pointer hover:opacity-80 transition-opacity"
                     >
-                      <KhatamStar state={isSelected ? 'next' : 'later'} size={18} />
+                      <Mark state={isSelected ? 'next' : 'later'} size={18} />
                       <div className="min-w-0 flex-1">
                         <span className="block font-medium text-ink truncate">{preset.name}</span>
                         <span className="block text-xs text-ink-3 truncate">{preset.description}</span>
                       </div>
-                      <span className="arabic-ui text-xs text-cobalt shrink-0" dir="rtl" lang="ar">
+                      <span className="arabic-ui text-xs text-tint shrink-0" dir="rtl" lang="ar">
                         {preset.nameAr}
                       </span>
                     </button>
@@ -367,9 +368,9 @@ export default function AmbientPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-hairline flex items-center justify-between gap-3">
+            <div className="pt-3 border-t border-line flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-ink-2">
-                {masterVolume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-cobalt" />}
+                {masterVolume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-tint" />}
                 <span>Volume ({Math.round(masterVolume * 100)}%)</span>
               </div>
               <input
@@ -379,7 +380,7 @@ export default function AmbientPage() {
                 step="0.02"
                 value={masterVolume}
                 onChange={(e) => handleMasterVolumeChange(parseFloat(e.target.value))}
-                className="h-1.5 w-32 accent-cobalt cursor-pointer"
+                className="h-1.5 w-32 accent-tint cursor-pointer"
                 aria-label="Master volume"
               />
             </div>
@@ -389,7 +390,7 @@ export default function AmbientPage() {
         {/* Individual Sound Mixers */}
         <section className="mb-6">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-semibold text-ink">
+            <h2 className="font-sans text-lg font-semibold text-ink">
               Mix layers
             </h2>
             <button
@@ -403,7 +404,7 @@ export default function AmbientPage() {
                 setVolumes(muted as Record<AmbientTrackId, number>);
                 setActivePreset(null);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-cobalt hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-tint hover:underline cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Mute all</span>
@@ -418,16 +419,16 @@ export default function AmbientPage() {
                 <div
                   key={track.id}
                   className={`z-tile p-5 flex flex-col justify-between ${
-                    isActive ? 'border-cobalt/45' : ''
+                    isActive ? 'border-tint/45' : ''
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex items-center gap-2.5">
-                        <KhatamStar state={isActive ? 'prayed' : 'later'} size={18} />
+                        <Mark state={isActive ? 'prayed' : 'later'} size={18} />
                         <div>
-                          <h3 className="font-display text-sm font-semibold text-ink">{track.name}</h3>
-                          <p className="arabic-ui text-xs text-cobalt" dir="rtl" lang="ar">
+                          <h3 className="font-sans text-sm font-semibold text-ink">{track.name}</h3>
+                          <p className="arabic-ui text-xs text-tint" dir="rtl" lang="ar">
                             {track.nameAr}
                           </p>
                         </div>
@@ -447,7 +448,7 @@ export default function AmbientPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3 pt-3 border-t border-hairline">
+                  <div className="flex items-center gap-3 pt-3 border-t border-line">
                     <VolumeX
                       className="h-3.5 w-3.5 text-ink-3 cursor-pointer"
                       onClick={() => handleTrackVolumeChange(track.id, 0)}
@@ -459,11 +460,11 @@ export default function AmbientPage() {
                       step="0.02"
                       value={volume}
                       onChange={(e) => handleTrackVolumeChange(track.id, parseFloat(e.target.value))}
-                      className="h-1.5 flex-1 accent-cobalt cursor-pointer"
+                      className="h-1.5 flex-1 accent-tint cursor-pointer"
                       aria-label={`${track.name} volume`}
                     />
                     <Volume2
-                      className="h-3.5 w-3.5 text-cobalt cursor-pointer"
+                      className="h-3.5 w-3.5 text-tint cursor-pointer"
                       onClick={() => handleTrackVolumeChange(track.id, track.defaultVolume)}
                     />
                   </div>
@@ -478,7 +479,7 @@ export default function AmbientPage() {
           <section className="z-tile p-6 flex flex-col items-center justify-between">
             <div className="w-full flex items-center justify-between mb-4">
               <div>
-                <h2 className="font-display text-base font-semibold text-ink">Dhikr breathing pacer</h2>
+                <h2 className="font-sans text-base font-semibold text-ink">Dhikr breathing pacer</h2>
                 <p className="text-xs text-ink-3">Steady rhythm for calm presence</p>
               </div>
               <button
@@ -500,9 +501,9 @@ export default function AmbientPage() {
                       : 'scale-95'
                 }`}
               >
-                <KhatamStar state="prayed" size={148}>
+                <Mark state="prayed" size={148}>
                   <div className="text-center text-white px-2">
-                    <span className="block text-[11px] uppercase tracking-wider text-white/75">
+                    <span className="block text-[11px] text-white/75">
                       {breathPhase === 'inhale' && 'Inhale'}
                       {breathPhase === 'hold' && 'Hold'}
                       {breathPhase === 'exhale' && 'Exhale'}
@@ -513,28 +514,28 @@ export default function AmbientPage() {
                       {breathPhase === 'exhale' && 'اللَّهُ أَكْبَرُ'}
                     </span>
                   </div>
-                </KhatamStar>
+                </Mark>
               </div>
             </div>
 
             <p className="text-xs text-ink-3 text-center">
-              {breathCount} cycles · Inhale Subḥān Allāh, hold Al-ḥamdu lillāh, exhale Allāhu akbar
+              {breathCount} cycles, Inhale Subḥān Allāh, hold Al-ḥamdu lillāh, exhale Allāhu akbar
             </p>
           </section>
 
           <section className="z-tile p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1.5">
-                <Timer className="h-4 w-4 text-cobalt" aria-hidden="true" />
-                <h2 className="font-display text-base font-semibold text-ink">Sleep &amp; focus timer</h2>
+                <Timer className="h-4 w-4 text-tint" aria-hidden="true" />
+                <h2 className="font-sans text-base font-semibold text-ink">Sleep &amp; focus timer</h2>
               </div>
               <p className="text-xs text-ink-2">
                 Set a gentle chime when your session finishes.
               </p>
 
               {timerRemaining !== null ? (
-                <div className="my-6 rounded-[18px] bg-page border border-hairline p-5 text-center">
-                  <span className="font-display text-3xl font-bold tabular-nums text-cobalt">
+                <div className="my-6 rounded-[18px] bg-bg border border-line p-5 text-center">
+                  <span className="font-sans text-3xl font-bold tabular-nums text-tint">
                     {formatTimer(timerRemaining)}
                   </span>
                   <span className="block text-xs text-ink-3 mt-1">
@@ -555,7 +556,7 @@ export default function AmbientPage() {
                       key={p.label}
                       type="button"
                       onClick={() => setTimerRemaining(p.seconds)}
-                      className="rounded-[12px] border border-hairline bg-page py-2.5 text-xs font-medium text-ink hover:border-cobalt transition-colors cursor-pointer"
+                      className="rounded-[12px] border border-line bg-bg py-2.5 text-xs font-medium text-ink hover:border-tint transition-colors cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -564,7 +565,7 @@ export default function AmbientPage() {
               )}
             </div>
 
-            <div className="rounded-[14px] border border-hairline bg-page p-3 text-xs text-ink-2 leading-relaxed">
+            <div className="rounded-[14px] border border-line bg-bg p-3 text-xs text-ink-2 leading-relaxed">
               Generated locally with Web Audio synthesis — works completely offline with zero audio downloads.
             </div>
           </section>
