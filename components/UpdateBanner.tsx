@@ -326,7 +326,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer"
+                className="s-btn s-btn--primary flex-1 py-2.5 text-sm"
               >
                 Update Now
               </button>

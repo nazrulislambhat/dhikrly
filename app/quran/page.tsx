@@ -2640,7 +2640,7 @@ export default function QuranPage() {
                                       <button
                                         type="button"
                                         onClick={() => toggleRevealVerse(surahNumber, verse.number)}
-                                        className="inline-flex items-center gap-1 rounded-[10px] border border-dashed border-tint/40 bg-tint-soft px-3 py-1 font-sans text-xs font-semibold text-tint cursor-pointer"
+                                        className="s-btn s-btn--secondary inline-flex items-center gap-1 px-3 py-1 font-sans text-xs"
                                       >
                                         <Eye className="h-3.5 w-3.5 shrink-0" />
                                         <span>Ayah {surahNumber}:{verse.number}, Tap to reveal</span>

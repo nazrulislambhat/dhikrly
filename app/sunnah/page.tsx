@@ -374,7 +374,7 @@ export default function SunnahPage() {
                     <button
                       type="button"
                       onClick={() => handlePlaySunnah(selectedItem)}
-                      className="rounded-full bg-tint px-3.5 py-1.5 text-[12px] font-bold text-on-tint cursor-pointer shrink-0"
+                      className="s-btn s-btn--primary px-3.5 py-1.5 text-[12px] shrink-0"
                     >
                       {isPlaying && currentSunnah.id === selectedItem.id ? 'Pause' : 'Listen'}
                     </button>
@@ -423,7 +423,7 @@ export default function SunnahPage() {
                       <button
                         type="button"
                         onClick={() => handlePlaySunnah(currentSunnah)}
-                        className="rounded-full bg-tint px-4 py-1.5 text-[12px] font-bold text-on-tint cursor-pointer"
+                        className="s-btn s-btn--primary px-4 py-1.5 text-[12px]"
                       >
                         {isPlaying ? 'Pause' : 'Play'}
                       </button>

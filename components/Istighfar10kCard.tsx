@@ -208,7 +208,7 @@ export default function Istighfar10kCard({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-tint/30 bg-tint-soft px-3.5 text-xs font-bold text-tint hover:bg-tint/20 transition-all cursor-pointer shadow-xs whitespace-nowrap"
+              className="s-btn s-btn--secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Full Focus Mode</span>

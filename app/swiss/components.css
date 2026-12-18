@@ -15,19 +15,103 @@
 .z-row:last-child { border-bottom: 0; }
 
 /* Buttons. Primary is the tint; ghost is a grey fill; outline is tint on tint-soft. */
-.z-pill, .z-btn {
+/* Buttons: block shadow with a horizon.
+   A solid block sits behind the button and a short line sits under the word.
+   Hover lifts the button off its block and stretches the line; pressing lands
+   it flat on the block and a half sun rises behind the word. */
+.s-btn, .z-pill, .z-btn {
+  --btn-edge: var(--ink);
+  --btn-line: var(--tint);
+  --btn-sun: var(--tint-soft);
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-button);
-  font: 600 15px/1 var(--font-sans); letter-spacing: -0.005em; white-space: nowrap;
-  background: var(--fill); color: var(--ink); cursor: pointer;
+  min-height: 44px; padding: 0 20px 3px; border: 2px solid var(--btn-edge); border-radius: var(--radius-button);
+  font: 700 15px/1 var(--font-sans); letter-spacing: -0.005em; white-space: nowrap;
+  background: var(--bg); color: var(--ink); cursor: pointer;
+  box-shadow: 4px 4px 0 var(--btn-edge);
+  transition: transform .14s ease-out, box-shadow .14s ease-out, color .14s ease-out;
+  -webkit-tap-highlight-color: transparent;
 }
-.z-pill-primary, .z-btn--primary, .z-pill-saffron { background: var(--tint); color: var(--on-tint); }
-.z-pill-primary:hover, .z-btn--primary:hover, .z-pill-saffron:hover { filter: brightness(1.06); }
-.z-pill-ghost, .z-btn--ghost { background: var(--fill); color: var(--ink); }
-.z-pill-ghost:hover, .z-btn--ghost:hover { background: var(--tint-soft); color: var(--tint); }
-.z-pill-outline, .z-btn--outline { background: var(--tint-soft); color: var(--tint); }
-.z-btn--danger { background: var(--danger); color: #fff; }
-.z-pill[disabled], .z-btn[disabled] { background: var(--fill); color: var(--ink-3); cursor: not-allowed; }
+/* The line */
+.s-btn::after, .z-pill::after, .z-btn::after {
+  content: ""; position: absolute; left: 50%; bottom: 6px; height: 3px; width: 20px;
+  border-radius: 2px; background: var(--btn-line); transform: translateX(-50%);
+  transition: width .2s ease-out; pointer-events: none;
+}
+/* The half sun */
+.s-btn::before, .z-pill::before, .z-btn::before {
+  content: ""; position: absolute; left: 50%; bottom: 7px; width: 0; height: 0;
+  border-radius: 999px 999px 0 0; background: var(--btn-sun); transform: translateX(-50%);
+  z-index: -1; transition: width .18s ease-out, height .18s ease-out; pointer-events: none;
+}
+@media (hover: hover) {
+  .s-btn:hover, .z-pill:hover, .z-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--btn-edge); }
+  .s-btn:hover::after, .z-pill:hover::after, .z-btn:hover::after { width: calc(100% - 32px); }
+}
+.s-btn:active, .z-pill:active, .z-btn:active,
+.s-btn[aria-pressed="true"]:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--btn-edge); }
+.s-btn:active::after, .z-pill:active::after, .z-btn:active::after { width: calc(100% - 32px); }
+.s-btn:active::before, .z-pill:active::before, .z-btn:active::before { width: 84px; height: 42px; }
+
+/* Primary: the main action on a screen */
+.s-btn--primary, .z-pill-primary, .z-btn--primary, .z-pill-saffron {
+  --btn-line: var(--on-tint); --btn-sun: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  background: var(--tint); color: var(--on-tint);
+}
+.s-btn--primary::after, .z-pill-primary::after, .z-btn--primary::after, .z-pill-saffron::after { opacity: .75; }
+/* Secondary: every other button */
+.s-btn--secondary, .z-pill-ghost, .z-btn--ghost, .z-pill-outline, .z-btn--outline { background: var(--bg); color: var(--ink); }
+.s-btn--secondary:active, .z-pill-ghost:active, .z-btn--ghost:active, .z-pill-outline:active, .z-btn--outline:active { color: var(--tint); }
+/* Danger: reset and delete */
+.s-btn--danger, .z-btn--danger {
+  --btn-edge: var(--danger); --btn-line: var(--danger); --btn-sun: var(--danger-soft);
+  background: var(--bg); color: var(--danger);
+}
+/* Icon-only buttons keep the block but drop the line */
+.s-btn:has(> svg:only-child)::after, .z-pill:has(> svg:only-child)::after, .z-btn:has(> svg:only-child)::after { display: none; }
+.s-btn:has(> svg:only-child), .z-pill:has(> svg:only-child), .z-btn:has(> svg:only-child) { padding: 0 12px; }
+
+.s-btn:disabled, .s-btn[aria-disabled="true"], .z-pill[disabled], .z-btn[disabled] {
+  background: var(--fill); color: var(--ink-3); border-color: var(--line); box-shadow: none; transform: none; cursor: not-allowed;
+}
+.s-btn:disabled::after, .z-pill[disabled]::after, .z-btn[disabled]::after,
+.s-btn:disabled::before, .z-pill[disabled]::before, .z-btn[disabled]::before { display: none; }
+
+/* Quiet: text buttons and links. No box; the line carries the block. */
+.s-quiet, .topbar-action > a, .topbar-action > button {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px 6px; border: 0; background: none;
+  font: 700 15px/1 var(--font-sans); color: var(--ink); text-decoration: none; cursor: pointer;
+  transition: color .14s ease-out; -webkit-tap-highlight-color: transparent;
+}
+.s-quiet::after, .topbar-action > a::after, .topbar-action > button::after {
+  content: ""; position: absolute; left: 50%; bottom: 8px; height: 3px; width: 18px; border-radius: 2px;
+  background: var(--tint); box-shadow: 2px 2px 0 var(--ink); transform: translateX(-50%);
+  transition: width .2s ease-out, transform .14s ease-out, box-shadow .14s ease-out; pointer-events: none;
+}
+.s-quiet::before, .topbar-action > a::before, .topbar-action > button::before {
+  content: ""; position: absolute; left: 50%; bottom: 11px; width: 0; height: 0;
+  border-radius: 999px 999px 0 0; background: var(--tint-soft); transform: translateX(-50%);
+  z-index: -1; transition: width .18s ease-out, height .18s ease-out; pointer-events: none;
+}
+@media (hover: hover) {
+  .s-quiet:hover::after, .topbar-action > a:hover::after, .topbar-action > button:hover::after {
+    width: 100%; transform: translate(calc(-50% - 1px), -1px); box-shadow: 3px 3px 0 var(--ink);
+  }
+}
+.s-quiet:active, .topbar-action > a:active, .topbar-action > button:active { color: var(--tint); }
+.s-quiet:active::after, .topbar-action > a:active::after, .topbar-action > button:active::after {
+  width: 100%; transform: translate(calc(-50% + 2px), 2px); box-shadow: 0 0 0 var(--ink);
+}
+.s-quiet:active::before, .topbar-action > a:active::before, .topbar-action > button:active::before { width: 72px; height: 36px; }
+
+.s-btn:focus-visible, .s-quiet:focus-visible, .topbar-action > :focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-btn, .z-pill, .z-btn, .s-quiet, .topbar-action > *,
+  .s-btn::before, .s-btn::after, .z-pill::before, .z-pill::after, .z-btn::before, .z-btn::after,
+  .s-quiet::before, .s-quiet::after, .topbar-action > *::before, .topbar-action > *::after { transition: none; }
+}
 
 /* Chips: a choice among a few. Chosen is ink on white, or white on ink in dark. */
 .z-chip {

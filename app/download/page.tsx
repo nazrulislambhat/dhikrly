@@ -273,7 +273,7 @@ export default function DownloadPage() {
             </div>
             <Link
               href="/"
-              className="rounded-full bg-tint px-3.5 py-1.5 text-[12px] font-bold text-on-tint no-underline hover:bg-tint"
+              className="s-btn s-btn--primary px-3.5 py-1.5 text-[12px] no-underline"
             >
               Open Today
             </Link>
@@ -294,7 +294,7 @@ export default function DownloadPage() {
               <button
                 type="button"
                 onClick={() => handleTriggerInstall('android')}
-                className="w-full rounded-full bg-tint px-4 py-2.5 text-[13px] font-bold text-on-tint transition-colors hover:bg-tint cursor-pointer"
+                className="s-btn s-btn--primary w-full px-4 py-2.5 text-[13px]"
               >
                 Install the app
               </button>
@@ -315,7 +315,7 @@ export default function DownloadPage() {
                   setSelectedGuideOverride('ios');
                   document.getElementById('install-guide-section')?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="w-full rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint transition-colors hover:bg-tint-soft cursor-pointer"
+                className="s-btn s-btn--secondary w-full px-4 py-2.5 text-[13px]"
               >
                 Show me how
               </button>
@@ -333,7 +333,7 @@ export default function DownloadPage() {
               <button
                 type="button"
                 onClick={() => handleTriggerInstall('desktop')}
-                className="w-full rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint transition-colors hover:bg-tint-soft cursor-pointer"
+                className="s-btn s-btn--secondary w-full px-4 py-2.5 text-[13px]"
               >
                 Install the app
               </button>
@@ -350,7 +350,7 @@ export default function DownloadPage() {
               </div>
               <Link
                 href="/salah"
-                className="inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-tint px-4 py-2.5 text-[13px] font-bold text-tint no-underline transition-colors hover:bg-tint-soft"
+                className="s-btn s-btn--secondary inline-flex w-full items-center justify-center px-4 py-2.5 text-[13px] no-underline"
               >
                 Start for free
               </Link>
@@ -525,7 +525,7 @@ export default function DownloadPage() {
                     <button
                       type="submit"
                       disabled={waitlistLoading}
-                      className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0 disabled:opacity-60"
+                      className="s-btn s-btn--primary px-5 py-2.5 text-[13px] shrink-0"
                     >
                       {waitlistLoading ? 'Saving…' : 'Notify me'}
                     </button>

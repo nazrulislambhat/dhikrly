@@ -5,17 +5,17 @@ import { cx } from './cx';
 type Variant = 'primary' | 'soft' | 'quiet' | 'danger';
 type Size = 'md' | 'lg';
 
+// Styles live in app/swiss/components.css (block shadow with a horizon).
 const styles: Record<Variant, string> = {
-  primary: 'bg-tint text-on-tint hover:opacity-90',
-  soft: 'bg-tint-soft text-tint hover:bg-fill',
-  quiet: 'bg-transparent text-tint hover:bg-tint-soft',
-  danger: 'bg-danger-soft text-danger hover:opacity-90',
+  primary: 's-btn s-btn--primary',
+  soft: 's-btn s-btn--secondary',
+  quiet: 's-quiet',
+  danger: 's-btn s-btn--danger',
 };
 
 function classes(variant: Variant, size: Size, block?: boolean, extra?: string) {
   return cx(
-    'inline-flex items-center justify-center rounded-[var(--radius-button)] font-semibold transition-opacity disabled:opacity-40',
-    size === 'lg' ? 'h-[52px] px-6 text-[16px]' : 'h-11 px-[18px] text-[15px]',
+    variant !== 'quiet' && (size === 'lg' ? 'min-h-[52px] px-6 text-[16px]' : 'min-h-11 text-[15px]'),
     block && 'w-full',
     styles[variant],
     extra,

@@ -1509,7 +1509,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                 <div className="flex items-center gap-3 shrink-0 flex-wrap">
                   <Link
                     href="/adhkar#istighfar-10k"
-                    className="inline-flex items-center gap-2 rounded-full bg-tint px-5 py-2.5 text-xs font-bold text-on-tint hover:bg-tint no-underline"
+                    className="s-btn s-btn--primary inline-flex items-center gap-2 px-5 py-2.5 text-xs no-underline"
                   >
                     <span>Open Adhkār Sanctuary</span>
                     <ChevronRight className="h-4 w-4" />

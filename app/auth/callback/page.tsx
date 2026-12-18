@@ -71,7 +71,7 @@ function CallbackHandler() {
         </div>
         <button
           onClick={() => router.replace('/')}
-          className="mt-2 w-full py-2.5 px-4 rounded-xl bg-tint text-on-tint text-xs font-bold hover:bg-tint transition-colors"
+          className="s-btn s-btn--primary mt-2 w-full py-2.5 px-4 text-xs"
         >
           Return Home
         </button>

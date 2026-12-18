@@ -116,7 +116,7 @@ export default function PWAProvider({
           <button
             type="button"
             onClick={handleInstall}
-            className="h-11 flex-1 cursor-pointer rounded-[var(--radius-button)] bg-tint text-[15px] font-semibold text-on-tint"
+            className="s-btn s-btn--primary h-11 flex-1 text-[15px]"
           >
             Install
           </button>

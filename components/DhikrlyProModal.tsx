@@ -107,7 +107,7 @@ export default function DhikrlyProModal({
                 href="https://buymeacoffee.com/nazrulislambhat"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-tint hover:brightness-95 px-5 py-2.5 text-xs font-bold text-on-tint transition-all no-underline cursor-pointer"
+                className="s-btn s-btn--primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs no-underline"
               >
                 <Coffee className="h-4 w-4 shrink-0" />
                 <span>Support via Buy Me a Coffee</span>

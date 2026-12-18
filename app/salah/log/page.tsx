@@ -774,7 +774,7 @@ export default function SalahPage() {
                                     setEditingMasjidIdForModal(undefined);
                                     setShowLocalMasjidModal(true);
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-[12px] border border-line px-2.5 py-1 text-xs font-medium text-tint hover:bg-tint-soft transition-colors cursor-pointer"
+                                  className="s-btn s-btn--secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs"
                                 >
                                   <Plus className="h-3 w-3" />
                                   <span>Add</span>

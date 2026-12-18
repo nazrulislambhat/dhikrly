@@ -18,9 +18,10 @@ button:not(:disabled), a[href], [role='switch'], .z-chip, .z-pill, .z-btn, .pres
   transition-duration: var(--dur-press), var(--dur-state), var(--dur-state), var(--dur-state), var(--dur-state), var(--dur-state), var(--dur-state);
   transition-timing-function: var(--ease-out);
 }
-button:not(:disabled):active, .z-chip:active, .z-pill:active, .z-btn:active, .press:active, a.press:active {
+button:not(:disabled):not(.s-btn):not(.z-pill):not(.z-btn):active, .z-chip:active, .press:not(.s-btn):active, a.press:not(.s-btn):active {
   transform: scale(0.97);
 }
+/* Block buttons (.s-btn, .z-pill) land on their block instead; see components.css. */
 /* Rows press darker rather than shrinking, so lists don't jiggle. */
 .row-press:active, a.row-press:active, button.row-press:active { background-color: var(--fill); transform: none; }
 .row-press .state-tile, .row-press [data-chevron] { transition: transform var(--dur-state) var(--ease-out); }

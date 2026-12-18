@@ -207,7 +207,7 @@ export default function FiqhBooksPage() {
             <button
               type="button"
               onClick={() => setDetailBook(activeBook)}
-              className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0"
+              className="s-btn s-btn--primary px-5 py-2.5 text-[13px] shrink-0"
             >
               Read summary
             </button>
@@ -338,7 +338,7 @@ export default function FiqhBooksPage() {
                           href={b.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-line bg-fill px-3.5 py-1.5 text-[12px] font-semibold text-tint no-underline hover:bg-tint-soft"
+                          className="s-btn s-btn--secondary bg-fill px-3.5 py-1.5 text-[12px] no-underline"
                         >
                           {b.storeName}
                         </a>
