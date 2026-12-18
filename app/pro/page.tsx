@@ -11,9 +11,8 @@ import {
   Scale,
   Users,
 } from 'lucide-react';
-import { PublicShell } from '@/components/zellige/PublicShell';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import DhikrlyProModal from '@/components/DhikrlyProModal';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -168,9 +167,9 @@ export default function DhikrlyProPage() {
   };
 
   return (
-    <PublicShell active="pro" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="pro" dark={dark} onToggleDark={handleToggleDark}>
       {/* HeroPanel matching 23-pro mockup */}
-      <HeroPanel
+      <PageHead
         fullBleed
         title="Dhikrly Pro"
         subtitle="The core of Dhikrly is free and stays free. Community support pays for sync servers, offline audio delivery, and new features."
@@ -350,6 +349,6 @@ export default function DhikrlyProPage() {
           </section>
         </main>
       {showModal && <DhikrlyProModal dark={dark} onClose={() => setShowModal(false)} />}
-    </PublicShell>
+    </SiteShell>
   );
 }

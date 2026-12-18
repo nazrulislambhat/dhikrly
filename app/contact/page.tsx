@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Copy, Send } from 'lucide-react';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -91,9 +90,9 @@ export default function ContactPage() {
     'w-full rounded-[14px] border border-hairline bg-page px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 outline-none focus:border-cobalt';
 
   return (
-    <PublicShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="contact" dark={dark} onToggleDark={handleToggleDark}>
       {/* HeroPanel matching 25-contact mockup */}
-      <HeroPanel
+      <PageHead
         fullBleed
         title="Contact us"
         subtitle="We read every message. Corrections to Arabic text or sources are checked carefully before anything changes."
@@ -234,6 +233,6 @@ export default function ContactPage() {
           </aside>
         </section>
       </main>
-    </PublicShell>
+    </SiteShell>
   );
 }
