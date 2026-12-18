@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Mail } from 'lucide-react';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -48,8 +47,8 @@ export default function CareersPage() {
   };
 
   return (
-    <PublicShell active="careers" dark={dark} onToggleDark={handleToggleDark}>
-      <HeroPanel
+    <SiteShell active="careers" dark={dark} onToggleDark={handleToggleDark}>
+      <PageHead
         fullBleed
         title="Careers at StackNothing LLC"
         subtitle="Dhikrly is built with care by StackNothing LLC. See open roles, engineering work, and ways to build alongside us."
@@ -122,6 +121,6 @@ export default function CareersPage() {
           </Link>
         </section>
       </main>
-    </PublicShell>
+    </SiteShell>
   );
 }

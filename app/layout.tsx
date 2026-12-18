@@ -35,10 +35,10 @@ export const metadata: Metadata = {
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
     images: [
       {
-        url: '/social/dhikrly-zellige-link-preview-og-1200x630.png',
+        url: '/social/dhikrly-link-preview-og-1200x630.png',
         width: 1200,
         height: 630,
-        alt: 'Dhikrly — Prayer times, Adhkār, and Qur’an',
+        alt: 'Dhikrly: prayer times, the Qur’an and adhkār in one app',
       },
     ],
   },
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     title: "Dhikrly — Adhkār, Qur’an & Ṣalāh",
     description:
       'Read and listen to the Quran, track daily remembrances and supplications, and keep a record of your prayers.',
-    images: ['/social/dhikrly-zellige-link-preview-og-1200x630.png'],
+    images: ['/social/dhikrly-link-preview-og-1200x630.png'],
   },
 };
 

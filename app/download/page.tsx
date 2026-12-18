@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -267,8 +266,8 @@ export default function DownloadPage() {
   };
 
   return (
-    <PublicShell active="download" dark={dark} onToggleDark={handleToggleDark}>
-      <HeroPanel
+    <SiteShell active="download" dark={dark} onToggleDark={handleToggleDark}>
+      <PageHead
         fullBleed
         title="Get Dhikrly"
         subtitle="One app for every device. Install it once and it keeps working without internet."
@@ -575,6 +574,6 @@ export default function DownloadPage() {
             </div>
           </section>
         </main>
-    </PublicShell>
+    </SiteShell>
   );
 }

@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -175,8 +174,8 @@ export default function EngineeringPipelinePage() {
   );
 
   return (
-    <PublicShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <HeroPanel
+    <SiteShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <PageHead
         fullBleed
         title="What we're building"
         subtitle="Our roadmap and the technology behind Dhikrly, in the open."
@@ -303,6 +302,6 @@ export default function EngineeringPipelinePage() {
             </div>
           </div>
         </main>
-    </PublicShell>
+    </SiteShell>
   );
 }

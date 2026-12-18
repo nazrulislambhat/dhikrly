@@ -69,11 +69,12 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - An icon sheet at `docs/design/swiss/icons.png` and a short README in `components/icons/`.
 - Update AGENTS.md: icons rule and StateIcon instead of StatusDot.
 
-### Phase 5: website
-- Landing page (`/`) as in `07-landing-desktop.png` and `08-landing-mobile.png`: hero with real app screens, today’s times for the visitor’s city, three feature spreads, privacy band, pricing, footer.
-- New public header and footer replacing `PublicShell`; about, pro, download, contact, careers, tech, pipeline, privacy and terms on it.
-- Error and not-found pages.
-- Open graph and social images regenerated in the Swiss look.
+### Phase 5: website — done
+- Landing page (`/`) as in `07-landing-desktop.png` and `08-landing-mobile.png`: hero with real app screens (`public/site/`), today’s times for the visitor’s city with “Use my location”, three feature spreads, privacy band, a Free and Support section that matches how Dhikrly is actually funded (no made-up Pro price), footer.
+- `components/site/SiteShell.tsx` (header, footer, `PageHead`) replaces `PublicShell` and `HeroPanel` on about, pro, download, contact, careers, tech, pipeline, privacy and terms.
+- Not-found, error and global-error pages rewritten. Global error repeats the token values because the stylesheet may not have loaded.
+- Link preview and social banners regenerated in the Swiss look (`public/social/dhikrly-*.png`).
+- Still Zellige inside: the bodies of the about, pro, download and contact pages and the install prompt. Phase 6 covers them.
 
 ### Phase 6: remaining tools and modals
 - Masjids, Sunnah fasts, 99 Names, Tadabbur, Books, Ramaḍān, Ḥajj and ʿUmrah, Zakāt, Halal scanner, Insights, Ambient: TopBar, Tabs, rows, cards and state icons; no Zellige stars or patterns.

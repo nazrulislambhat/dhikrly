@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { PublicShell } from '@/components/zellige/PublicShell';
+import { SiteShell } from '@/components/site/SiteShell';
 
 export interface LegalSection {
   id: string;
@@ -44,7 +44,7 @@ export default function LegalLayout({
   }, [dark]);
 
   return (
-    <PublicShell active="legal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <SiteShell active="legal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <main className="z-content-wrap py-8 sm:py-12">
         <div
           className={
@@ -105,6 +105,6 @@ export default function LegalLayout({
           </div>
         </div>
       </main>
-    </PublicShell>
+    </SiteShell>
   );
 }

@@ -3,8 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Clock3, Heart, Mail } from 'lucide-react';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -28,9 +27,9 @@ export default function AboutPage() {
   };
 
   return (
-    <PublicShell active="about" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="about" dark={dark} onToggleDark={handleToggleDark}>
       {/* HeroPanel matching 24-about mockup */}
-      <HeroPanel
+      <PageHead
         fullBleed
         title="Why we made Dhikrly"
         subtitle="Accurate, private, and quiet — built for daily prayer, authentic adhkār, and the Holy Qur’ān without clutter."
@@ -131,6 +130,6 @@ export default function AboutPage() {
             </div>
           </section>
         </main>
-    </PublicShell>
+    </SiteShell>
   );
 }

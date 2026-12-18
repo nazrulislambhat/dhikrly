@@ -29,6 +29,7 @@
   --danger: #c0262d;
   --danger-soft: #fbe9ea;
   --scrim: rgba(10, 12, 18, 0.45);
+  --device: #16181d;
 }
 [data-theme="night"],
 [data-theme="dark"],
@@ -47,6 +48,7 @@ html.dark {
   --danger: #ff7b7f;
   --danger-soft: #3a1618;
   --scrim: rgba(0, 0, 0, 0.6);
+  --device: #2a2f3a;
 }
 
 /* Older Zellige names, pointed at the Swiss tokens. */
@@ -179,3 +181,8 @@ body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); 
 /* Star badges become plain numbers. */
 .z-star > svg { display: none; }
 .z-star { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Website pages share the site width and margins (see SITE_WRAP). */
+#site-main .z-content-wrap { max-width: 1280px; padding-left: 20px; padding-right: 20px; }
+@media (min-width: 768px) { #site-main .z-content-wrap { padding-left: 40px; padding-right: 40px; } }
+@media (min-width: 1024px) { #site-main .z-content-wrap { padding-left: 80px; padding-right: 80px; } }

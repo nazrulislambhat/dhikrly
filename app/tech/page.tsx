@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { PublicShell } from '@/components/zellige/PublicShell';
-import { HeroPanel } from '@/components/zellige/HeroPanel';
+import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { KhatamStar } from '@/components/zellige/KhatamStar';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
@@ -176,8 +175,8 @@ export default function TechStackPage() {
   );
 
   return (
-    <PublicShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
-      <HeroPanel
+    <SiteShell active="tech" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+      <PageHead
         fullBleed
         title="Under the hood"
         subtitle="Every open-source library, astronomical formula, audio engine, and API powering Dhikrly."
@@ -331,6 +330,6 @@ export default function TechStackPage() {
             </div>
           </div>
         </main>
-    </PublicShell>
+    </SiteShell>
   );
 }
