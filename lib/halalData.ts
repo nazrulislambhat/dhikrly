@@ -365,35 +365,37 @@ export interface AnalyzedProduct {
   flaggedAdditives: AdditiveInfo[];
   overallStatus: HalalStatus;
   statusSummary: string;
+  /** Where the product came from: a database, or a list the person typed. */
+  source?: 'openfoodfacts' | 'upcitemdb' | 'typed';
+  /** The product is known but no database holds its ingredient list. */
+  noIngredients?: boolean;
 }
 
-export async function analyzeProductByBarcode(barcode: string): Promise<AnalyzedProduct> {
-  const cleanBarcode = barcode.trim();
-  const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(cleanBarcode)}.json`;
-
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`OpenFoodFacts request failed (${response.status})`);
+/** No database holds this barcode. The page asks for the ingredient list instead. */
+export class ProductNotFoundError extends Error {
+  constructor(public barcode: string) {
+    super('No product database has this barcode yet. Type or paste the ingredient list from the pack to check it.');
+    this.name = 'ProductNotFoundError';
   }
+}
 
-  const json = await response.json();
-  if (json.status !== 1 || !json.product) {
-    throw new Error('Product not found in international database.');
-  }
-
-  const p = json.product;
-  const productName = p.product_name || p.product_name_en || 'Unknown Product';
-  const brand = p.brands || '';
-  const imageUrl = p.image_front_small_url || p.image_url;
-  const ingredientsText: string = p.ingredients_text || p.ingredients_text_en || '';
-  const additivesOriginalTags: string[] = p.additives_original_tags || p.additives_tags || [];
-
+/** Check an ingredient list (and any additive tags) against the additive list. */
+export function analyzeIngredients(input: {
+  barcode?: string;
+  name?: string;
+  brand?: string;
+  imageUrl?: string;
+  ingredientsText?: string;
+  additiveTags?: string[];
+  source?: AnalyzedProduct['source'];
+}): AnalyzedProduct {
+  const ingredientsText = (input.ingredientsText ?? '').trim();
   const flagged: AdditiveInfo[] = [];
   const foundCodes = new Set<string>();
 
-  // 1. Check tagged additives
-  for (const tag of additivesOriginalTags) {
-    const code = tag.replace(/^en:/, '').toLowerCase();
+  // 1. Additive tags from the database (en:e471 and the like)
+  for (const tag of input.additiveTags ?? []) {
+    const code = tag.replace(/^[a-z]{2}:/, '').toLowerCase();
     const info = lookupAdditive(code);
     if (info && !foundCodes.has(info.code)) {
       flagged.push(info);
@@ -401,50 +403,77 @@ export async function analyzeProductByBarcode(barcode: string): Promise<Analyzed
     }
   }
 
-  // 2. Scan ingredients text for keywords
-  const lowerIngredients = ingredientsText.toLowerCase();
+  // 2. E-numbers and names in the text. E-numbers are matched as whole codes,
+  //    with or without a space or dash ("E 471", "E-471", "INS 471").
+  const lower = ingredientsText.toLowerCase();
+  const compact = lower.replace(/\b(?:e|ins)[\s-]*(\d{3,4}[a-z]?)\b/g, 'e$1');
   for (const info of Object.values(COMMON_ADDITIVES)) {
-    if (!foundCodes.has(info.code)) {
-      const searchTerms = [
-        info.code.toLowerCase(),
-        ...info.name.toLowerCase().split('/'),
-      ].map((s) => s.trim());
-
-      for (const term of searchTerms) {
-        if (term.length > 2 && lowerIngredients.includes(term)) {
-          flagged.push(info);
-          foundCodes.add(info.code);
-          break;
-        }
-      }
+    if (foundCodes.has(info.code)) continue;
+    const code = info.code.toLowerCase();
+    const codeHit = new RegExp(`\\b${code}\\b`).test(compact);
+    const nameHit = info.name
+      .toLowerCase()
+      .split('/')
+      .map((t) => t.replace(/\(.*?\)/g, '').trim())
+      .some((t) => t.length > 3 && lower.includes(t));
+    if (codeHit || nameHit) {
+      flagged.push(info);
+      foundCodes.add(info.code);
     }
   }
 
-  // 3. Determine overall status
+  const noIngredients = !ingredientsText && (input.additiveTags ?? []).length === 0;
+
   let overallStatus: HalalStatus = 'halal';
-  let statusSummary = 'No doubtful or prohibited additives detected in ingredients list.';
-
-  const hasHaram = flagged.some((f) => f.status === 'haram');
-  const hasMushbooh = flagged.some((f) => f.status === 'mushbooh');
-
-  if (hasHaram) {
+  let statusSummary = 'No doubtful or prohibited additives found in the ingredient list.';
+  const haram = flagged.filter((f) => f.status === 'haram');
+  const mushbooh = flagged.filter((f) => f.status === 'mushbooh');
+  if (haram.length) {
     overallStatus = 'haram';
-    const haramItems = flagged.filter((f) => f.status === 'haram').map((f) => f.name).join(', ');
-    statusSummary = `Contains Haram / prohibited ingredient(s): ${haramItems}`;
-  } else if (hasMushbooh) {
+    statusSummary = `Contains prohibited ingredients: ${haram.map((f) => f.name).join(', ')}.`;
+  } else if (mushbooh.length) {
     overallStatus = 'mushbooh';
-    const mushboohItems = flagged.filter((f) => f.status === 'mushbooh').map((f) => f.name).join(', ');
-    statusSummary = `Contains doubtful (Mushbooh) ingredient(s): ${mushboohItems}. Verify Halal certification.`;
+    statusSummary = `Contains doubtful ingredients: ${mushbooh.map((f) => f.name).join(', ')}. Check for a halal certificate or ask the maker.`;
+  } else if (noIngredients) {
+    overallStatus = 'mushbooh';
+    statusSummary = 'We know this product, but no database has its ingredient list. Type or paste it from the pack to check it.';
   }
 
   return {
-    barcode: cleanBarcode,
-    name: productName,
-    brand,
-    imageUrl,
+    barcode: input.barcode ?? '',
+    name: input.name || 'Your ingredient list',
+    brand: input.brand,
+    imageUrl: input.imageUrl,
     ingredientsText,
     flaggedAdditives: flagged,
     overallStatus,
     statusSummary,
+    source: input.source,
+    noIngredients,
   };
+}
+
+/** Look a barcode up through /api/halal and check what it contains. */
+export async function analyzeProductByBarcode(barcode: string): Promise<AnalyzedProduct> {
+  const clean = barcode.trim();
+  let res: Response;
+  try {
+    res = await fetch(`/api/halal?barcode=${encodeURIComponent(clean)}`);
+  } catch {
+    throw new Error('Could not reach the product databases. Check your connection and try again.');
+  }
+  const json = (await res.json().catch(() => null)) as
+    | { found?: boolean; error?: string; barcode?: string; source?: AnalyzedProduct['source']; name?: string; brand?: string; imageUrl?: string; ingredientsText?: string; additiveTags?: string[] }
+    | null;
+  if (!res.ok) throw new Error(json?.error ?? 'Product lookup failed. Try again in a moment.');
+  if (!json?.found) throw new ProductNotFoundError(json?.barcode ?? clean);
+  return analyzeIngredients({
+    barcode: json.barcode ?? clean,
+    name: json.name,
+    brand: json.brand,
+    imageUrl: json.imageUrl,
+    ingredientsText: json.ingredientsText,
+    additiveTags: json.additiveTags,
+    source: json.source,
+  });
 }

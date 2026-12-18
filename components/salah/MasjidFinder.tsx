@@ -31,10 +31,13 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     const dxKm = (masjid.lng - location.lng) * 111.32 * Math.cos((location.lat * Math.PI) / 180);
     const dyKm = (location.lat - masjid.lat) * 110.574;
     return {
-      x: Math.max(9, Math.min(91, 50 + (dxKm / 3) * 38)),
-      y: Math.max(12, Math.min(88, 50 + (dyKm / 3) * 38)),
+      x: Math.max(9, Math.min(91, 50 + (dxKm / scaleKm) * 38)),
+      y: Math.max(12, Math.min(88, 50 + (dyKm / scaleKm) * 38)),
     };
   };
+
+  // Fit the map to the farthest masjid shown.
+  const scaleKm = Math.max(0.5, ...masjids.map((m) => m.distance));
 
   const searchMasjids = async () => {
     if (!location) return;
@@ -43,7 +46,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/masjids?lat=${location.lat}&lng=${location.lng}&radius=3`);
+      const res = await fetch(`/api/masjids?lat=${location.lat}&lng=${location.lng}&min=10`);
       if (!res.ok) throw new Error('Failed to fetch masjids');
       const data = await res.json();
 
@@ -59,7 +62,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
         .slice(0, 10);
 
       setMasjids(results);
-      if (results.length === 0) setError('No masjids found within 3 km.');
+      if (results.length === 0) setError('No masjids found nearby.');
     } catch {
       setError('Could not search for masjids. Check your connection.');
     } finally {

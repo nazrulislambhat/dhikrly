@@ -233,73 +233,83 @@ describe('/api/masjids route & filtering', () => {
       expect(data.error).toContain('Invalid');
     });
 
-    it('returns ONLY authentic Muslim masjids and zero non-Muslim places', async () => {
+    const node = (id: number, lat: number, lon: number, tags: Record<string, string>) => ({ type: 'node', id, lat, lon, tags });
+    const ok = (body: unknown) => Promise.resolve({ ok: true, json: async () => body });
+
+    it('returns only Muslim places, nearest first', async () => {
+      const originalFetch = global.fetch;
+      try {
+        global.fetch = vi.fn().mockImplementation((url: string) =>
+          url.includes('overpass')
+            ? ok({
+                elements: [
+                  node(3, 28.63, 77.21, { amenity: 'place_of_worship', religion: 'muslim', name: 'Far Masjid' }),
+                  node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' }),
+                  node(2, 28.615, 77.21, { amenity: 'place_of_worship', religion: 'hindu', name: 'Hanuman Temple' }),
+                ],
+              })
+            : ok([]),
+        ) as unknown as typeof fetch;
+        const res = await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'));
+        const data = await res.json();
+        expect(data.masjids.map((m: { name: string }) => m.name)).toEqual(['Jama Masjid', 'Far Masjid']);
+        expect(data.source).toBe('overpass');
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
+    it('widens the search until it has at least min masjids', async () => {
+      const originalFetch = global.fetch;
+      const radii: number[] = [];
+      try {
+        global.fetch = vi.fn().mockImplementation((url: string, init?: { body?: string }) => {
+          const r = Number(/around%3A(\d+)/.exec(init?.body ?? '')?.[1] ?? 0);
+          radii.push(r);
+          // 1 masjid per km of radius, spread east of the user
+          const n = Math.round(r / 1000);
+          return ok({
+            elements: Array.from({ length: n }, (_, k) =>
+              node(100 + k, 12.97, 77.59 + (k + 0.5) * 0.0089, { amenity: 'place_of_worship', religion: 'muslim', name: `M${k}` }),
+            ),
+          });
+        }) as unknown as typeof fetch;
+        const data = await (await GET(new Request('http://localhost/api/masjids?lat=12.97&lng=77.59&min=8'))).json();
+        expect(radii).toEqual([2000, 5000, 10000]);
+        expect(data.count).toBeGreaterThanOrEqual(8);
+        expect(data.radiusKm).toBe(10);
+        const d = data.masjids.map((m: { distance: number }) => m.distance);
+        expect([...d].sort((a, b) => a - b)).toEqual(d);
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
+    it('falls back to Nominatim when Overpass is down', async () => {
       const originalFetch = global.fetch;
       try {
         global.fetch = vi.fn().mockImplementation((url: string) => {
-          if (typeof url === 'string' && url.includes('nominatim.openstreetmap.org')) {
-            return Promise.resolve({
-              ok: true,
-              json: async () => [
-                {
-                  place_id: 101,
-                  osm_id: 201,
-                  osm_type: 'node',
-                  lat: '28.6140',
-                  lon: '77.2091',
-                  class: 'amenity',
-                  type: 'place_of_worship',
-                  name: 'Jama Masjid Delhi',
-                  tags: { religion: 'muslim', amenity: 'place_of_worship' },
-                  extratags: { religion: 'muslim', female: 'yes', wudu: 'yes' },
-                },
-                {
-                  place_id: 102,
-                  osm_id: 202,
-                  osm_type: 'node',
-                  lat: '28.6150',
-                  lon: '77.2100',
-                  class: 'amenity',
-                  type: 'place_of_worship',
-                  name: 'Hanuman Temple',
-                  tags: { religion: 'hindu', amenity: 'place_of_worship' },
-                },
-              ],
-            });
-          }
-          return Promise.resolve({
-            ok: true,
-            json: async () => ({ elements: [] }),
-          });
+          if (url.includes('overpass') || url.includes('mail.ru')) return Promise.resolve({ ok: false, json: async () => ({}) });
+          return ok([
+            { place_id: 1, osm_id: 9, osm_type: 'node', lat: '28.6141', lon: '77.2091', class: 'amenity', type: 'place_of_worship', name: 'Jama Masjid', extratags: { religion: 'muslim' } },
+          ]);
         }) as unknown as typeof fetch;
-        // Delhi coordinates: 28.6139, 77.2090
-        const req = new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&radius=5');
-        const res = await GET(req);
-        expect(res.status).toBe(200);
-        const data = await res.json();
-        expect(Array.isArray(data.masjids)).toBe(true);
-        expect(data.count).toBeGreaterThan(0);
+        const data = await (await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'))).json();
+        expect(data.source).toBe('nominatim');
+        expect(data.masjids[0].name).toBe('Jama Masjid');
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
 
-        // Verify that NO returned masjid contains non-Muslim temple/mandir/church terms
-        const forbiddenTerms = [
-          'mandir',
-          'temple',
-          'church',
-          'gurdwara',
-          'cathedral',
-          'ashram',
-          'shri ram',
-          'hanuman',
-          'shiva',
-          'durga',
-        ];
-
-        for (const masjid of data.masjids) {
-          const nameLower = masjid.name.toLowerCase();
-          for (const term of forbiddenTerms) {
-            expect(nameLower).not.toContain(term);
-          }
-        }
+    it('does not invent facilities', async () => {
+      const originalFetch = global.fetch;
+      try {
+        global.fetch = vi.fn().mockImplementation(() =>
+          ok({ elements: [node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' })] }),
+        ) as unknown as typeof fetch;
+        const data = await (await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'))).json();
+        expect(data.masjids[0].facilities).toEqual([]);
       } finally {
         global.fetch = originalFetch;
       }
