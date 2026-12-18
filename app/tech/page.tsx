@@ -49,12 +49,12 @@ const TECH_STACK: TechItem[] = [
     badge: 'Language',
   },
   {
-    name: 'Zellige Design System',
+    name: 'Swiss design system',
     category: 'core',
     role: 'Styling & Tokens',
     description:
-      'Flat glazed surfaces, Glaze and Night themes, Amiri Qur’anic typography, and khātam geometry.',
-    specs: 'Tailwind v4, CSS tokens, Glaze & Night themes',
+      'One accent colour on ink and white, Inter for the interface, Amiri for the Qur’an, and our own icon set.',
+    specs: 'Tailwind v4, CSS tokens, light and dark themes, 8 accents',
     badge: 'Design System',
   },
   {
@@ -202,7 +202,7 @@ export default function TechStackPage() {
               {
                 title: 'Frontend & PWA',
                 state: 'prayed' as const,
-                desc: 'Next.js, React 19, TypeScript, Zellige CSS tokens, and service worker offline caching.',
+                desc: 'Next.js, React 19, TypeScript, Swiss CSS tokens, and service worker offline caching.',
               },
               {
                 title: 'Audio & Solar Engine',

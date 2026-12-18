@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   RotateCcw,
@@ -352,7 +353,7 @@ export default function Istighfar10kModal({
 
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <>
       <div
         role="dialog"
@@ -904,6 +905,7 @@ export default function Istighfar10kModal({
         currentCount={state.count}
         target={state.target}
       />
-    </>
+    </>,
+    document.body,
   );
 }

@@ -27,6 +27,8 @@ const BOARD_COLUMNS = [
       'Offline Qur’an pack',
       'Live Today cards',
       '10,000 Istighfār tracker',
+      'Swiss redesign and Horizon icon',
+      'Accent colours',
     ],
   },
   {
@@ -35,7 +37,6 @@ const BOARD_COLUMNS = [
     state: 'next' as const,
     items: [
       'Encrypted sync',
-      'Zellige redesign',
       'Urdu translation',
     ],
   },

@@ -272,8 +272,11 @@ test.describe('Muṣḥaf reader fixes', () => {
     const activeMushafSection = page.locator('section[aria-label^="Mushaf page "]');
     const sectionHeightBefore = await activeMushafSection.evaluate((el) => el.getBoundingClientRect().height);
     expect(sectionHeightBefore).toBeGreaterThanOrEqual(420);
-    await page.getByLabel('Next Mushaf page').click();
+    // Short pages are grouped so at least 10 āyāt show; page 2 (5 āyāt) joins page 3.
     await expect(page.getByText('Al-Baqarah English verse 6.')).toBeVisible();
+    await page.getByLabel('Next Mushaf page').click();
+    await expect(page.getByLabel('Mushaf page number')).toHaveValue('4');
+    await expect(page.getByText('Page 4 English translation for verse 1.').first()).toBeVisible();
     const sectionHeightAfter = await activeMushafSection.evaluate((el) => el.getBoundingClientRect().height);
     expect(sectionHeightAfter).toBeGreaterThanOrEqual(420);
   });

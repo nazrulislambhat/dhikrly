@@ -447,7 +447,7 @@ test.describe('Offline Qur’an Download Package & Storage Manager E2E', () => {
     // Switch to Surah 108 while completely offline!
     await page.getByTestId('surah-index-item-108').click();
     await expect(page.getByRole('heading', { name: 'Al-Kawthar' })).toBeVisible();
-    await expect(page.getByTestId('active-surah-offline-badge')).toHaveText(/Offline Ready/);
+    await expect(page.getByTestId('active-surah-offline-badge')).toHaveText(/Saved offline/);
     await expect(page.getByText('إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ')).toBeVisible();
     await expect(
       page.getByText('Indeed, We have granted you, [O Muhammad], al-Kawthar.'),
