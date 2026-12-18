@@ -1,12 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { formatTimeString } from '@/lib/prayerTimes';
 import {
   getPlannedAzanList,
   getAzanFiredToday,
   markAzanFired,
-  checkAndFireAzanNotifications,
-  AZAN_NOTIF_FIRED_PREFIX,
-} from '@/lib/azanNotificationService';
+  } from '@/lib/azanNotificationService';
 import type { LocalMasjidSettings } from '@/types/salah';
 
 describe('formatTimeString', () => {

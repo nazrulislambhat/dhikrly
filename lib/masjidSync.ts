@@ -1,5 +1,5 @@
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
-import type { LocalMasjidItem, PrayerName } from '@/types/salah';
+import type { LocalMasjidItem } from '@/types/salah';
 import { MAX_LOCAL_MASJIDS, PRAYERS } from '@/types/salah';
 import {
   getLocalMasjidsList,

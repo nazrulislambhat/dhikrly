@@ -1,6 +1,28 @@
 {
-  "current": "2.5.0",
+  "current": "2.6.0",
   "releases": [
+    {
+      "version": "2.6.0",
+      "date": "2026-12-18",
+      "title": "A new look, the Horizon icon and accent colours",
+      "added": [
+        "A new design across the app and website: one accent colour on ink and white, Inter for the interface, Amiri for the Qur’an, and our own icon set",
+        "Navigation is one floating bar at the bottom on every screen size",
+        "The Horizon icon, with new app icons, favicons, social images and wallpapers for phones, tablets and computers",
+        "Accent colour in Settings, Appearance: blue by default, or teal, green, plum, rose, amber, gold or graphite. Signed in, it follows you to your other devices",
+        "Settings shows today’s prayer times for your city and method, and they change as you change the settings",
+        "The homepage shows your day: the next prayer, a line from Fajr to Isha with now on it, and the night prayers"
+      ],
+      "improved": [
+        "Without a saved city, times now follow your time zone’s main city instead of Makkah, with a link to set your own",
+        "Pages no longer scroll sideways on narrow phones",
+        "Motion is short and follows what you tap, and it is off when your device asks for reduced motion",
+        "The 10,000 Istighfār focus screen fills the whole window on computers"
+      ],
+      "removed": [
+        "The Zellige patterns, the time-of-day sidebar and the decorative glows"
+      ]
+    },
     {
       "version": "2.5.0",
       "date": "2026-12-16",
@@ -274,7 +296,9 @@
         "Bottom navigation now includes a dedicated History tab",
         "Audio playback now prefers an Arabic reciter voice for a more natural recitation"
       ],
-      "removed": ["Removed the old tasbih counter section from the main screen"]
+      "removed": [
+        "Removed the old tasbih counter section from the main screen"
+      ]
     },
     {
       "version": "1.4.1",
@@ -284,7 +308,9 @@
         "Fixed Sync issue with dua & salah data",
         "Added few more duas to the list"
       ],
-      "improved": ["Sync now covers both adhkār and salah data"],
+      "improved": [
+        "Sync now covers both adhkār and salah data"
+      ],
       "removed": []
     },
     {

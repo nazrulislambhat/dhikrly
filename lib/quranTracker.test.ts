@@ -4,7 +4,6 @@ import {
   TOTAL_QURAN_SURAHS,
   TOTAL_QURAN_AYAHS,
   getQuranTrackerData,
-  saveQuranTrackerData,
   addReadingLog,
   deleteReadingLog,
   toggleSurahCompleted,

@@ -18,7 +18,7 @@ import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 import { Button, Tabs, TopBar } from '@/components/ui';
 import { SetupPreview } from '@/components/settings/SetupPreview';
 import { SettingsHead } from '@/components/settings/SettingsHead';
-import { ACCENTS, DEFAULT_ACCENT as DEFAULT_ACCENT_ID, getAccent, setAccent, type AccentId } from '@/lib/accent';
+import { ACCENT_EVENT, ACCENTS, DEFAULT_ACCENT as DEFAULT_ACCENT_ID, getAccent, setAccent, type AccentId } from '@/lib/accent';
 import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import {
   formatBytes,
@@ -600,7 +600,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.5.0',
+        version: '2.6.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -794,13 +794,19 @@ export default function SettingsClient({
   };
 
   const [accent, setAccentState] = useState<AccentId>(() => getAccent());
+  useEffect(() => {
+    // The account's accent can arrive after sign-in; follow it.
+    const follow = (e: Event) => setAccentState((e as CustomEvent<AccentId>).detail);
+    window.addEventListener(ACCENT_EVENT, follow);
+    return () => window.removeEventListener(ACCENT_EVENT, follow);
+  }, []);
   const show = (tab: SettingsTab) => activeTab === 'all' || activeTab === tab;
   const locationDisplay = salahSettings.location?.city
     ? `${salahSettings.location.city}${salahSettings.location.country ? `, ${salahSettings.location.country}` : ''}`
     : effectiveProfile.city || 'Not set';
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell
         active="settings"
         dark={dark}
@@ -900,7 +906,7 @@ export default function SettingsClient({
                   className="z-tile p-5 sm:p-6 space-y-5"
                   aria-labelledby="offline-quran-settings-heading"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-hairline">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
                     <div>
                       <h2
                         id="offline-quran-settings-heading"
@@ -915,7 +921,7 @@ export default function SettingsClient({
                     </div>
                     <Link
                       href="/quran"
-                      className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[12px] font-bold text-cobalt no-underline hover:bg-cobalt-soft"
+                      className="rounded-full border border-line bg-fill px-4 py-2 text-[12px] font-bold text-tint no-underline hover:bg-tint-soft"
                     >
                       Open reader
                     </Link>
@@ -952,14 +958,14 @@ export default function SettingsClient({
                     action={<Link href="/salah" className="no-underline">Timetable</Link>}
                   />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">Location</span>
                       <button
                         type="button"
                         onClick={handleDetectLocation}
                         disabled={isLocating}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
                         {isLocating ? 'Detecting…' : mounted ? locationDisplay : ''}
                       </button>
@@ -987,13 +993,13 @@ export default function SettingsClient({
                             return updated;
                           });
                         }}
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[190px] truncate"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {CALC_METHODS.map((m) => (
                           <option
                             key={m.id}
                             value={m.id}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {m.label}
                           </option>
@@ -1003,7 +1009,7 @@ export default function SettingsClient({
 
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">‘Asr</span>
-                      <div className="inline-flex rounded-[10px] bg-tile-alt p-0.5 text-[12px]">
+                      <div className="inline-flex rounded-[10px] bg-fill p-0.5 text-[12px]">
                         {(['Standard', 'Hanafi'] as const).map((m) => (
                           <button
                             key={m}
@@ -1012,7 +1018,7 @@ export default function SettingsClient({
                             className={`rounded-[8px] px-2.5 py-1 font-medium cursor-pointer ${
                               salahSettings.asrMethod === m ||
                               effectiveProfile.madhhab === m
-                                ? 'bg-cobalt text-white'
+                                ? 'bg-tint text-on-tint'
                                 : 'text-ink-2'
                             }`}
                           >
@@ -1061,8 +1067,8 @@ export default function SettingsClient({
                             }
                             className={`rounded-[8px] px-2 py-1 text-[12px] font-semibold cursor-pointer ${
                               effectiveProfile.hijriOffset === offset
-                                ? 'bg-cobalt text-white'
-                                : 'bg-tile-alt text-ink-2'
+                                ? 'bg-tint text-on-tint'
+                                : 'bg-fill text-ink-2'
                             }`}
                           >
                             {offset === 0
@@ -1096,7 +1102,7 @@ export default function SettingsClient({
                     }
                   />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <span className="text-[14px] text-ink">
                         Push schedule
@@ -1104,7 +1110,7 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => setShowNotifications(true)}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
                         {loadReminderSummary()}
                       </button>
@@ -1128,16 +1134,16 @@ export default function SettingsClient({
                         }
                         className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
-                        <option value={0} className="bg-tile text-ink">
+                        <option value={0} className="bg-alt text-ink">
                           At adhān
                         </option>
-                        <option value={5} className="bg-tile text-ink">
+                        <option value={5} className="bg-alt text-ink">
                           5 min
                         </option>
-                        <option value={10} className="bg-tile text-ink">
+                        <option value={10} className="bg-alt text-ink">
                           10 min
                         </option>
-                        <option value={15} className="bg-tile text-ink">
+                        <option value={15} className="bg-alt text-ink">
                           15 min
                         </option>
                       </select>
@@ -1197,7 +1203,7 @@ export default function SettingsClient({
                     description="Light or dark, your accent colour, the size of Arabic, and how taps feel."
                   />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="py-3">
                       <p className="text-[15px] text-ink">Theme</p>
                       <div className="mt-3 grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Theme">
@@ -1241,7 +1247,7 @@ export default function SettingsClient({
                         <p className="text-[13.5px] text-ink-2">{mounted ? ACCENTS.find((a) => a.id === accent)?.label : ''}</p>
                       </div>
                       <p className="mt-0.5 text-[13.5px] text-ink-2">
-                        Used for buttons, the next prayer and the page you are on.
+                        Used for buttons, the next prayer and the page you are on. Signed in, it follows you to your other devices.
                       </p>
                       <div className="mt-3 grid grid-cols-8 gap-2" role="radiogroup" aria-labelledby="accent-label">
                         {ACCENTS.map((a) => {
@@ -1354,7 +1360,7 @@ export default function SettingsClient({
                     description="What is kept on this device, and a copy you can take with you."
                   />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     {OFFLINE_QURAN_ENABLED && (
                       <div className="z-row py-3">
                         <span className="text-[14px] text-ink">
@@ -1363,7 +1369,7 @@ export default function SettingsClient({
                         <button
                           type="button"
                           onClick={() => setActiveTab('offline-quran')}
-                          className="text-[13px] font-medium text-cobalt hover:underline cursor-pointer"
+                          className="text-[13px] font-medium text-tint hover:underline cursor-pointer"
                         >
                           {offlineStorage
                             ? `${formatBytes(offlineStorage.totalOfflineQuranBytes)} saved`
@@ -1393,7 +1399,7 @@ export default function SettingsClient({
                         type="button"
                         onClick={handleExportData}
                         disabled={isExporting}
-                        className="text-[13px] font-semibold text-cobalt hover:underline cursor-pointer"
+                        className="text-[13px] font-semibold text-tint hover:underline cursor-pointer"
                       >
                         {isExporting
                           ? 'Exporting…'
@@ -1408,7 +1414,7 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => importInputRef.current?.click()}
-                        className="text-[13px] font-medium text-ink-2 hover:text-cobalt cursor-pointer"
+                        className="text-[13px] font-medium text-ink-2 hover:text-tint cursor-pointer"
                       >
                         Import JSON
                       </button>
@@ -1434,7 +1440,7 @@ export default function SettingsClient({
                     <button
                       type="button"
                       onClick={handleResetData}
-                      className="text-garnet hover:underline cursor-pointer"
+                      className="text-danger hover:underline cursor-pointer"
                     >
                       Reset local data
                     </button>
@@ -1456,7 +1462,7 @@ export default function SettingsClient({
                     action={<Link href="/quran" className="no-underline">Open</Link>}
                   />
 
-                  <div className="divide-y divide-hairline">
+                  <div className="divide-y divide-line">
                     <div className="z-row py-3">
                       <label
                         htmlFor="reciter-select"
@@ -1470,13 +1476,13 @@ export default function SettingsClient({
                         onChange={(e) =>
                           updateProfileField('quranReciter', e.target.value)
                         }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer max-w-[200px]"
+                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {RECITERS_LIST.map((r) => (
                           <option
                             key={r.id}
                             value={r.id}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {r.name}
                           </option>
@@ -1544,7 +1550,7 @@ export default function SettingsClient({
                           <option
                             key={v}
                             value={v}
-                            className="bg-tile text-ink"
+                            className="bg-alt text-ink"
                           >
                             {v} āyāt
                           </option>
@@ -1598,7 +1604,7 @@ export default function SettingsClient({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-full border border-hairline bg-tile-alt px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-cobalt-soft cursor-pointer"
+                      className="rounded-full border border-line bg-fill px-3 py-1.5 text-[12px] font-semibold text-ink hover:bg-tint-soft cursor-pointer"
                     >
                       Photo
                     </button>
@@ -1613,7 +1619,7 @@ export default function SettingsClient({
                       }
                       placeholder="Display name"
                       aria-label="Display name"
-                      className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[14px] text-ink outline-none focus:border-cobalt"
+                      className="w-full rounded-[12px] border border-line bg-fill px-3.5 py-2 text-[14px] text-ink outline-none focus:border-tint"
                     />
                     <input
                       type="text"
@@ -1623,24 +1629,24 @@ export default function SettingsClient({
                       }
                       placeholder="Your personal niyyah"
                       aria-label="Personal niyyah"
-                      className="w-full rounded-[12px] border border-hairline bg-tile-alt px-3.5 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
+                      className="w-full rounded-[12px] border border-line bg-fill px-3.5 py-2 text-[13px] text-ink outline-none focus:border-tint"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
                     {user ? (
                       <>
                         <button
                           type="button"
                           onClick={() => void signOut()}
-                          className="rounded-full border border-hairline px-4 py-1.5 text-[12px] font-semibold text-ink cursor-pointer"
+                          className="rounded-full border border-line px-4 py-1.5 text-[12px] font-semibold text-ink cursor-pointer"
                         >
                           Sign out
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowDeleteConfirm(true)}
-                          className="text-[12px] font-semibold text-garnet hover:underline cursor-pointer"
+                          className="text-[12px] font-semibold text-danger hover:underline cursor-pointer"
                         >
                           Delete account
                         </button>
@@ -1649,7 +1655,7 @@ export default function SettingsClient({
                       <button
                         type="button"
                         onClick={() => setShowAuth(true)}
-                        className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                        className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer"
                       >
                         Sign in to sync
                       </button>
@@ -1683,7 +1689,7 @@ export default function SettingsClient({
                       </button>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline text-[13px]">
+                    <div className="flex flex-wrap gap-2 pt-3 border-t border-line text-[13px]">
                       <Link href="/download" className="z-chip no-underline">
                         Install app
                       </Link>
@@ -1714,10 +1720,10 @@ export default function SettingsClient({
           aria-labelledby="delete-account-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
         >
-          <div className="w-full max-w-md rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog text-ink space-y-4">
+          <div className="w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog text-ink space-y-4">
             <h3
               id="delete-account-title"
-              className="font-display text-lg font-bold text-garnet"
+              className="font-sans text-lg font-bold text-danger"
             >
               Delete account and cloud data
             </h3>
@@ -1730,7 +1736,7 @@ export default function SettingsClient({
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={() => setShowDeleteConfirm(false)}
-                className="rounded-full border border-hairline px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
+                className="rounded-full border border-line px-4 py-2 text-[13px] font-semibold text-ink cursor-pointer"
               >
                 Cancel
               </button>
@@ -1738,7 +1744,7 @@ export default function SettingsClient({
                 type="button"
                 disabled={isDeletingAccount}
                 onClick={handleDeleteAccount}
-                className="rounded-full bg-garnet px-4 py-2 text-[13px] font-bold text-white cursor-pointer disabled:opacity-50"
+                className="rounded-full bg-danger px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer disabled:opacity-50"
               >
                 {isDeletingAccount ? 'Deleting…' : 'Delete permanently'}
               </button>

@@ -18,8 +18,8 @@ import {
   Plus,
   RefreshCw,
   Save,
-} from 'lucide-react';
-import { getHijriDate, getTodayKey, formatSafeDate } from '@/lib/dates';
+} from '@/components/icons/glyphs';
+import { getTodayKey, formatSafeDate } from '@/lib/dates';
 import {
   getSalahSettings,
   saveSalahSettings,
@@ -57,7 +57,6 @@ import NaflPanel from '@/components/salah/NaflPanel';
 import InsightsDashboard from '@/components/salah/InsightsDashboard';
 import SalahHeatmap from '@/components/salah/SalahHeatmap';
 import MasjidFinder from '@/components/salah/MasjidFinder';
-import UserMenu from '@/components/UserMenu';
 import AuthModal from '@/components/AuthModal';
 import { PrayerCardSkeleton } from '@/components/Skeleton';
 import { Mark } from '@/components/ui/Mark';
@@ -133,7 +132,7 @@ export default function SalahPage() {
     updateTahajjud,
     toggleNafl,
   } = useSalahLog(selectedDate);
-  const { user, loading: authLoading, signOut } = useAuth();
+  const { user } = useAuth();
   const { times, loading: timesLoading } = usePrayerTimes(
     settings.location,
     settings.calcMethod,
@@ -183,7 +182,6 @@ export default function SalahPage() {
   const {
     status: syncStatus,
     manualSync,
-    lastSyncedAt,
   } = useSalahSync({
     user,
     today: selectedDate,
@@ -256,7 +254,7 @@ export default function SalahPage() {
         type="button"
         onClick={handleSaveAndSync}
         disabled={isSaving}
-        className={`z-pill ${saveSuccess ? 'bg-mint text-cobalt-deep' : 'z-pill-primary'} ${
+        className={`z-pill ${saveSuccess ? 'bg-tint text-tint' : 'z-pill-primary'} ${
           isSm ? 'h-9 px-3.5 text-xs' : 'h-10 px-4 text-xs'
         } disabled:opacity-60 ${className}`}
         aria-label="Save and sync Nimaz log"
@@ -363,7 +361,7 @@ export default function SalahPage() {
 
   if (!mounted) {
     return (
-      <div className="min-h-screen bg-page text-ink">
+      <div className="min-h-screen bg-bg text-ink">
         <AppShell
           active="salah"
           dark={dark}
@@ -387,7 +385,7 @@ export default function SalahPage() {
 
   if (!settings.location) {
     return (
-      <div className="min-h-screen bg-page text-ink">
+      <div className="min-h-screen bg-bg text-ink">
         <AppShell
           active="salah"
           dark={dark}
@@ -416,7 +414,7 @@ export default function SalahPage() {
   const fardPct = Math.round((fardDone / 5) * 100);
 
   return (
-    <div className="min-h-screen bg-page text-ink">
+    <div className="min-h-screen bg-bg text-ink">
       {showAuthModal && (
         <AuthModal dark={dark} onClose={() => setShowAuthModal(false)} />
       )}
@@ -526,7 +524,7 @@ export default function SalahPage() {
                   <button
                     type="button"
                     onClick={goToPreviousDay}
-                    className="grid h-9 w-9 place-items-center rounded-[12px] border border-hairline bg-page text-ink hover:border-cobalt/40 transition-colors shrink-0 cursor-pointer"
+                    className="grid h-9 w-9 place-items-center rounded-[12px] border border-line bg-bg text-ink hover:border-tint/40 transition-colors shrink-0 cursor-pointer"
                     aria-label="Previous day"
                     title="Previous day"
                   >
@@ -537,12 +535,12 @@ export default function SalahPage() {
                     <div
                       className={`flex items-center justify-center sm:justify-start gap-2 rounded-[12px] border px-3.5 py-2 min-w-0 ${
                         !isToday
-                          ? 'border-saffron/50 bg-saffron-soft text-ink font-semibold'
-                          : 'border-hairline bg-page text-ink'
+                          ? 'border-tint/50 bg-tint-soft text-ink font-semibold'
+                          : 'border-line bg-bg text-ink'
                       }`}
                     >
                       <Calendar
-                        className="h-4 w-4 shrink-0 text-cobalt"
+                        className="h-4 w-4 shrink-0 text-tint"
                         aria-hidden="true"
                       />
                       <span
@@ -550,9 +548,9 @@ export default function SalahPage() {
                         className="text-xs sm:text-sm font-medium truncate"
                       >
                         {isToday
-                          ? `Today · ${formatSafeDate(today, { weekday: 'short', month: 'short', day: 'numeric' }, today)}`
+                          ? `Today, ${formatSafeDate(today, { weekday: 'short', month: 'short', day: 'numeric' }, today)}`
                           : isYesterday
-                            ? `Yesterday · ${formatSafeDate(yesterdayStr, { weekday: 'short', month: 'short', day: 'numeric' }, yesterdayStr)}`
+                            ? `Yesterday, ${formatSafeDate(yesterdayStr, { weekday: 'short', month: 'short', day: 'numeric' }, yesterdayStr)}`
                             : formatSafeDate(
                                 selectedDate,
                                 {
@@ -592,8 +590,8 @@ export default function SalahPage() {
                     disabled={isToday}
                     className={`grid h-9 w-9 place-items-center rounded-[12px] border transition-colors shrink-0 ${
                       isToday
-                        ? 'cursor-not-allowed opacity-35 border-transparent bg-page'
-                        : 'border-hairline bg-page text-ink hover:border-cobalt/40 cursor-pointer'
+                        ? 'cursor-not-allowed opacity-35 border-transparent bg-bg'
+                        : 'border-line bg-bg text-ink hover:border-tint/40 cursor-pointer'
                     }`}
                     aria-label="Next day"
                     title={isToday ? 'Today is the latest date' : 'Next day'}
@@ -649,7 +647,7 @@ export default function SalahPage() {
                           <>
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div className="flex items-center gap-3">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-tint-soft text-tint">
                                   <Landmark
                                     className="h-5 w-5"
                                     aria-hidden="true"
@@ -657,7 +655,7 @@ export default function SalahPage() {
                                 </span>
                                 <div>
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="font-display text-base font-semibold text-ink">
+                                    <h2 className="font-sans text-base font-semibold text-ink">
                                       {selectedMasjidTab === 'all'
                                         ? 'Local masjid times'
                                         : currentTabMasjid?.name ||
@@ -685,14 +683,14 @@ export default function SalahPage() {
                                           {tabTimingsCount} timings active
                                         </span>
                                         {tabPlannedAzanCount > 0 ? (
-                                          <span className="inline-flex items-center gap-1 font-medium text-cobalt">
+                                          <span className="inline-flex items-center gap-1 font-medium text-tint">
                                             <Bell className="h-3 w-3" />
                                             <span>
                                               {tabPlannedAzanCount} adhān alerts
                                             </span>
                                           </span>
                                         ) : (
-                                          <span>· No adhān alerts</span>
+                                          <span>, No adhān alerts</span>
                                         )}
                                       </>
                                     )}
@@ -735,14 +733,14 @@ export default function SalahPage() {
                               </div>
                             </div>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-3 border-t border-hairline">
+                            <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-3 border-t border-line">
                               <button
                                 type="button"
                                 onClick={() => setSelectedMasjidTab('all')}
                                 className={`rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                   selectedMasjidTab === 'all'
-                                    ? 'bg-cobalt text-white'
-                                    : 'bg-page text-ink-2 hover:text-ink'
+                                    ? 'bg-tint text-on-tint'
+                                    : 'bg-bg text-ink-2 hover:text-ink'
                                 }`}
                               >
                                 All ({masjidsList.length})
@@ -758,8 +756,8 @@ export default function SalahPage() {
                                   }}
                                   className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1 text-xs font-medium transition-colors cursor-pointer ${
                                     selectedMasjidTab === m.id
-                                      ? 'bg-cobalt text-white'
-                                      : 'bg-page text-ink-2 hover:text-ink'
+                                      ? 'bg-tint text-on-tint'
+                                      : 'bg-bg text-ink-2 hover:text-ink'
                                   }`}
                                 >
                                   <span className="truncate max-w-[120px]">
@@ -776,7 +774,7 @@ export default function SalahPage() {
                                     setEditingMasjidIdForModal(undefined);
                                     setShowLocalMasjidModal(true);
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-[12px] border border-hairline px-2.5 py-1 text-xs font-medium text-cobalt hover:bg-cobalt-soft transition-colors cursor-pointer"
+                                  className="inline-flex items-center gap-1 rounded-[12px] border border-line px-2.5 py-1 text-xs font-medium text-tint hover:bg-tint-soft transition-colors cursor-pointer"
                                 >
                                   <Plus className="h-3 w-3" />
                                   <span>Add</span>
@@ -785,11 +783,11 @@ export default function SalahPage() {
                             </div>
 
                             {selectedMasjidTab === 'all' ? (
-                              <div className="mt-3 space-y-2 border-t border-hairline pt-3">
+                              <div className="mt-3 space-y-2 border-t border-line pt-3">
                                 {masjidsList.map((m) => (
                                   <div
                                     key={m.id}
-                                    className="rounded-[14px] p-3 border border-hairline bg-page"
+                                    className="rounded-[14px] p-3 border border-line bg-bg"
                                   >
                                     <div className="flex items-center justify-between gap-2 mb-2">
                                       <div className="flex items-center gap-2">
@@ -797,12 +795,12 @@ export default function SalahPage() {
                                           {m.name}
                                         </span>
                                         {m.label && (
-                                          <span className="rounded-[8px] bg-cobalt-soft px-1.5 py-0.2 text-[10px] font-medium text-cobalt">
+                                          <span className="rounded-[8px] bg-tint-soft px-1.5 py-0.2 text-[10px] font-medium text-tint">
                                             {m.label}
                                           </span>
                                         )}
                                         {m.id === activeMasjid.id && (
-                                          <span className="text-[11px] font-medium text-mint-ink">
+                                          <span className="text-[11px] font-medium text-tint">
                                             Primary
                                           </span>
                                         )}
@@ -814,7 +812,7 @@ export default function SalahPage() {
                                           setEditingMasjidIdForModal(m.id);
                                           setShowLocalMasjidModal(true);
                                         }}
-                                        className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+                                        className="text-xs font-medium text-tint hover:underline cursor-pointer"
                                       >
                                         Edit
                                       </button>
@@ -826,7 +824,7 @@ export default function SalahPage() {
                                         return (
                                           <div
                                             key={p}
-                                            className="rounded-[10px] bg-tile border border-hairline p-1.5 text-[11px]"
+                                            className="rounded-[10px] bg-alt border border-line p-1.5 text-[11px]"
                                           >
                                             <div className="font-semibold text-ink">
                                               {PRAYER_LABELS[p].en.slice(0, 3)}
@@ -836,7 +834,7 @@ export default function SalahPage() {
                                                 ? formatTimeString(t.azanTime)
                                                 : '—'}
                                             </div>
-                                            <div className="font-semibold text-mint-ink text-[10px] tabular-nums truncate">
+                                            <div className="font-semibold text-tint text-[10px] tabular-nums truncate">
                                               {t?.iqamahTime
                                                 ? formatTimeString(t.iqamahTime)
                                                 : '—'}
@@ -849,13 +847,13 @@ export default function SalahPage() {
                                 ))}
                               </div>
                             ) : (
-                              <div className="mt-3 grid grid-cols-5 gap-1.5 border-t border-hairline pt-3 text-center">
+                              <div className="mt-3 grid grid-cols-5 gap-1.5 border-t border-line pt-3 text-center">
                                 {PRAYERS.map((p) => {
                                   const t = currentTabMasjid?.timings?.[p];
                                   return (
                                     <div
                                       key={p}
-                                      className="rounded-[12px] bg-page border border-hairline p-2"
+                                      className="rounded-[12px] bg-bg border border-line p-2"
                                     >
                                       <div className="text-xs font-semibold text-ink">
                                         {PRAYER_LABELS[p].en.slice(0, 3)}
@@ -871,7 +869,7 @@ export default function SalahPage() {
                                       <div className="mt-0.5 text-[10px] text-ink-3">
                                         Jamā‘ah
                                       </div>
-                                      <div className="text-xs font-semibold tabular-nums text-mint-ink truncate">
+                                      <div className="text-xs font-semibold tabular-nums text-tint truncate">
                                         {t?.iqamahTime
                                           ? formatTimeString(t.iqamahTime)
                                           : '—'}
@@ -994,12 +992,12 @@ export default function SalahPage() {
                       ].map((item) => (
                         <div
                           key={item.label}
-                          className="rounded-[14px] bg-page border border-hairline px-3.5 py-2.5"
+                          className="rounded-[14px] bg-bg border border-line px-3.5 py-2.5"
                         >
                           <p className="text-xs text-ink-3">{item.label}</p>
                           <p
                             suppressHydrationWarning
-                            className="mt-0.5 font-display text-sm sm:text-base font-bold tabular-nums text-ink"
+                            className="mt-0.5 font-sans text-sm sm:text-base font-bold tabular-nums text-ink"
                           >
                             {item.value}
                           </p>
@@ -1011,7 +1009,7 @@ export default function SalahPage() {
                   {/* Save & Sync Footer */}
                   <div className="z-tile flex flex-col sm:flex-row items-center justify-between gap-3.5 p-4 sm:p-5">
                     <div className="flex items-center gap-3 w-full sm:w-auto">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-tint-soft text-tint">
                         <Save className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div>
@@ -1066,7 +1064,7 @@ export default function SalahPage() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h2 className="font-display text-base font-semibold text-ink">
+                        <h2 className="font-sans text-base font-semibold text-ink">
                           Today’s stars
                         </h2>
                         <p className="mt-0.5 text-xs text-ink-3">
@@ -1076,7 +1074,7 @@ export default function SalahPage() {
                       <button
                         type="button"
                         onClick={() => setActiveTab('insights')}
-                        className="text-xs font-medium text-cobalt hover:underline cursor-pointer"
+                        className="text-xs font-medium text-tint hover:underline cursor-pointer"
                       >
                         Insights
                       </button>
@@ -1138,10 +1136,10 @@ export default function SalahPage() {
 
                   {/* Options Toggles */}
                   <div className="z-tile p-5">
-                    <h3 className="font-display text-base font-semibold text-ink mb-3">
+                    <h3 className="font-sans text-base font-semibold text-ink mb-3">
                       Options
                     </h3>
-                    <div className="divide-y divide-hairline">
+                    <div className="divide-y divide-line">
                       {[
                         {
                           key: 'trackSunnah' as const,
@@ -1262,10 +1260,10 @@ export default function SalahPage() {
           )}
 
           {/* Footer */}
-          <footer className="mt-8 border-t border-hairline pt-4 text-center">
+          <footer className="mt-8 border-t border-line pt-4 text-center">
             <p className="text-xs text-ink-3">
               {user
-                ? `${syncStatus === 'synced' ? 'Synced' : syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'offline' ? 'Offline' : 'Retry pending'} · ${user.email}`
+                ? `${syncStatus === 'synced' ? 'Synced' : syncStatus === 'syncing' ? 'Syncing…' : syncStatus === 'offline' ? 'Offline' : 'Retry pending'}, ${user.email}`
                 : 'Saved on this device'}
             </p>
           </footer>

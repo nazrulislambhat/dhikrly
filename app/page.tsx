@@ -89,29 +89,6 @@ function Phone({ src, alt }: { src: string; alt: string }) {
   );
 }
 
-/** Adds .is-in to each .reveal the first time it scrolls into view. */
-function useReveal() {
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal'));
-    if (typeof IntersectionObserver === 'undefined') {
-      els.forEach((el) => el.classList.add('is-in'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
-          }
-        }),
-      { rootMargin: '0px 0px -12% 0px' },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
-
 function untilWords(mins: number) {
   if (mins < 1) return 'now';
   const h = Math.floor(mins / 60);
@@ -143,7 +120,6 @@ export default function HomePage() {
   const [now, setNow] = useState(() => new Date());
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState('');
-  useReveal();
 
   const showTimesFor = useCallback((loc: SalahLocation) => {
     const settings = getSalahSettings();
@@ -308,7 +284,7 @@ export default function HomePage() {
 
         <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-16 md:pt-10">
           <h1 id="home-title" className="max-w-[22ch] text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink md:text-[36px]">
-            Dhikrly keeps your prayers, the Qur’an and your adhkār in one quiet app.
+            Dhikrly keeps your prayers, the Qur’an and your adhkār in one calm app.
           </h1>
           <div>
             <p className="text-[16px] leading-relaxed text-ink-2 md:text-[17px]">
@@ -333,7 +309,7 @@ export default function HomePage() {
           {CHAPTERS.map((c, i) => {
             const s = stateOf(c.at);
             return (
-              <li key={c.at} className={`reveal relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
+              <li key={c.at} className={`relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
                 <Marker state={s} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
                 <div className="max-w-[560px] lg:pt-1">
                   <p suppressHydrationWarning className={`text-[15px] font-semibold md:text-[17px] ${s === 'next' ? 'text-tint' : 'text-ink-2'}`}>
@@ -355,7 +331,7 @@ export default function HomePage() {
           })}
 
           {/* Night: what Dhikrly doesn't do, said plainly. */}
-          <li className="reveal relative mt-20 pl-10 md:mt-32 md:pl-16">
+          <li className="relative mt-20 pl-10 md:mt-32 md:pl-16">
             <Marker state={stateOf('isha')} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
             <p suppressHydrationWarning className="text-[15px] font-semibold text-ink-2 md:text-[17px]">
               After Isha{ready && <span className="tabular-nums">, from {t('isha')}</span>}
@@ -388,7 +364,7 @@ export default function HomePage() {
       </section>
 
       {/* Close on the last third of the night. */}
-      <section className={`${SITE_WRAP} reveal pt-24 md:pt-36`} aria-labelledby="last-third">
+      <section className={`${SITE_WRAP} pt-24 md:pt-36`} aria-labelledby="last-third">
         <div className="rounded-[32px] bg-alt px-6 py-12 md:px-16 md:py-20">
           <p suppressHydrationWarning className="text-[15px] font-semibold text-ink-2 md:text-[17px]">
             {ready && location ? `Tonight in ${location.city}` : 'Tonight'}

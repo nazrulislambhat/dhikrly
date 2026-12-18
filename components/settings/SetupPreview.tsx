@@ -73,14 +73,14 @@ export function SetupPreview({
         {mounted ? (location?.city ?? 'Choose a city') : '\u00a0'}
       </p>
 
-      <ol className="mt-5 grid grid-cols-5 gap-2 md:gap-4">
+      <ol className="mt-5 grid grid-cols-5 gap-1.5 sm:gap-2 md:gap-4">
         {ROW.map(({ key, label }) => {
           const value = times?.[key] instanceof Date ? formatTime(times[key] as Date, location?.timezone) : '–';
           const [clock, meridiem] = value.split(' ');
           return (
             <li key={key} className="min-w-0 border-t border-bg/25 pt-2.5">
               <p className="truncate text-[12.5px] font-medium opacity-70 md:text-[14px]">{label}</p>
-              <p suppressHydrationWarning className="s-number mt-0.5 overflow-hidden text-[19px] leading-tight md:text-[30px]">
+              <p suppressHydrationWarning className="s-number mt-0.5 overflow-hidden text-[clamp(15px,5vw,19px)] leading-tight md:text-[30px]">
                 <span key={value} className="num-roll">
                   {clock}
                 </span>

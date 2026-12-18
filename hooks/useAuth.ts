@@ -19,7 +19,7 @@ export function useAuth() {
 
   useEffect(() => {
     if (!hasSupabaseConfig) {
-      setState({ user: null, session: null, loading: false });
+      queueMicrotask(() => setState({ user: null, session: null, loading: false }));
       return;
     }
 

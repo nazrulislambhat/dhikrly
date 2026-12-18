@@ -44,7 +44,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'عصافير الفجر',
     description: 'Peaceful morning birdsong and awakening dawn aura',
     icon: 'Bird',
-    color: 'from-cobalt-soft to-saffron-soft',
+    color: 'from-tint-soft to-tint-soft',
     defaultVolume: 0.5,
   },
   {
@@ -53,7 +53,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'سكينة الليل',
     description: '432Hz deep harmonic meditative warmth for Tahajjud',
     icon: 'Moon',
-    color: 'from-cobalt-deep/20 to-saffron/15',
+    color: 'from-tint/20 to-tint/15',
     defaultVolume: 0.45,
   },
   {
@@ -62,7 +62,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'أنهار الجنة',
     description: 'Gentle babbling brook and pure cascading waters',
     icon: 'Waves',
-    color: 'from-cobalt-soft to-page',
+    color: 'from-tint-soft to-bg',
     defaultVolume: 0.5,
   },
   {
@@ -71,7 +71,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'رنين السكينة',
     description: 'Soft harmonic pentatonic chimes resonating gently',
     icon: 'Heart',
-    color: 'from-yellow-500/20 to-amber-500/10',
+    color: 'from-tint/20 to-tint/10',
     defaultVolume: 0.4,
   },
   {
@@ -80,7 +80,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'نسيم الصحراء',
     description: 'Calm, soothing breeze across the sand dunes',
     icon: 'Wind',
-    color: 'from-cobalt-soft to-cobalt/10',
+    color: 'from-tint-soft to-tint/10',
     defaultVolume: 0.5,
   },
   {
@@ -89,7 +89,7 @@ export const AMBIENT_TRACKS: AmbientTrackConfig[] = [
     nameAr: 'تركيز الحفظ',
     description: 'Smooth brown noise for deep Quran memorization',
     icon: 'Brain',
-    color: 'from-sunken to-cobalt-soft',
+    color: 'from-fill to-tint-soft',
     defaultVolume: 0.4,
   },
 ];
@@ -433,7 +433,7 @@ class ProceduralSoundEngine {
           if (!currentGain || currentGain.gain.value <= 0.01) return;
 
           const numChirps = Math.floor(Math.random() * 3) + 2;
-          let startTime = this.ctx.currentTime;
+          const startTime = this.ctx.currentTime;
           const base = 2400 + Math.random() * 800;
 
           for (let i = 0; i < numChirps; i++) {

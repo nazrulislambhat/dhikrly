@@ -24,7 +24,7 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     await expect(istighfarSection).toBeHidden();
 
     // Click 10k Istighfār Pillar Tab to reveal sanctuary
-    const istighfarPillar = page.getByTestId('pillar-tab-istighfar');
+    const istighfarPillar = page.getByRole('tab', { name: '10k Istighfār' });
     await expect(istighfarPillar).toBeVisible();
     await istighfarPillar.click();
 
@@ -161,7 +161,7 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
 
     // Reveal 10k section if needed
-    const istighfarPillar = page.getByTestId('pillar-tab-istighfar');
+    const istighfarPillar = page.getByRole('tab', { name: '10k Istighfār' });
     await istighfarPillar.click();
     const istighfarCard = page.getByTestId('istighfar-10k-card');
     await expect(istighfarCard).toBeVisible();
@@ -362,7 +362,7 @@ test.describe('10,000 Istighfār Sanctuary & Virtues Feature', () => {
     expect(isDark).toBe(true);
 
     // Reveal 10k Istighfār Pillar tab
-    const istighfarPillar = page.getByTestId('pillar-tab-istighfar');
+    const istighfarPillar = page.getByRole('tab', { name: '10k Istighfār' });
     await istighfarPillar.click();
 
     // Verify 10k card in dark mode

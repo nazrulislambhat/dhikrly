@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SalahLocation } from '@/types/salah';
-import { Compass, Landmark, LocateFixed, Navigation } from 'lucide-react';
+import { Compass, Landmark, LocateFixed, Navigation } from '@/components/icons/glyphs';
 import { Mark } from '@/components/ui/Mark';
 
 interface Masjid {
@@ -80,7 +80,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     <div className="z-tile p-4 sm:p-6 min-w-0 max-w-full overflow-hidden">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-semibold text-ink">
+          <h3 className="font-sans text-lg font-semibold text-ink">
             Masjids near you
           </h3>
           <p className="mt-0.5 text-xs text-ink-3">
@@ -105,27 +105,27 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
       )}
 
       {error && (
-        <p role="status" className="mb-4 rounded-[14px] border border-garnet/30 bg-garnet-soft px-3.5 py-2.5 text-xs text-garnet">
+        <p role="status" className="mb-4 rounded-[14px] border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-xs text-danger">
           {error}
         </p>
       )}
 
       {/* Flat tile map matching Zellige 13-masjids mockup */}
       <div
-        className="relative mb-4 h-64 sm:h-80 overflow-hidden rounded-[22px] border border-hairline bg-cobalt-soft"
+        className="relative mb-4 h-64 sm:h-80 overflow-hidden rounded-[22px] border border-line bg-tint-soft"
         role="img"
         aria-label={masjids.length ? `Map showing your location and ${masjids.length} nearby masjids` : 'Map preview for nearby masjids'}
       >
         <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-3 p-4 opacity-80" aria-hidden="true">
-          <div className="rounded-[14px] bg-tile" />
-          <div className="rounded-[14px] bg-tile col-span-2" />
-          <div className="rounded-[14px] bg-tile" />
-          <div className="rounded-[14px] bg-tile" />
-          <div className="rounded-[14px] bg-tile" />
-          <div className="rounded-[14px] bg-tile" />
-          <div className="rounded-[14px] bg-tile row-span-2" />
-          <div className="rounded-[14px] bg-tile col-span-2" />
-          <div className="rounded-[14px] bg-tile" />
+          <div className="rounded-[14px] bg-alt" />
+          <div className="rounded-[14px] bg-alt col-span-2" />
+          <div className="rounded-[14px] bg-alt" />
+          <div className="rounded-[14px] bg-alt" />
+          <div className="rounded-[14px] bg-alt" />
+          <div className="rounded-[14px] bg-alt" />
+          <div className="rounded-[14px] bg-alt row-span-2" />
+          <div className="rounded-[14px] bg-alt col-span-2" />
+          <div className="rounded-[14px] bg-alt" />
         </div>
 
         {/* User star pin */}
@@ -146,7 +146,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
               key={masjid.placeId}
               className="absolute -translate-x-1/2 -translate-y-1/2 grid place-items-center"
               style={{ left: `${point.x}%`, top: `${point.y}%` }}
-              title={`${masjid.name} · ${masjid.distance.toFixed(1)} km`}
+              title={`${masjid.name}, ${masjid.distance.toFixed(1)} km`}
               aria-label={`${idx + 1}. ${masjid.name}, ${masjid.distance.toFixed(1)} km`}
             >
               <Mark state="prayed" size={28}>
@@ -156,7 +156,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
           );
         })}
 
-        <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-hairline bg-tile px-3 py-1.5 text-xs font-medium text-ink">
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-line bg-alt px-3 py-1.5 text-xs font-medium text-ink">
           <Mark state="qibla" size={14} />
           <span>{masjids.length ? `${masjids.length} masjids within 3 km` : 'Area within 3 km'}</span>
         </div>
@@ -167,7 +167,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
       )}
 
       {!loading && masjids.length > 0 && (
-        <div className="divide-y divide-hairline">
+        <div className="divide-y divide-line">
           {masjids.map((m, idx) => (
             <div
               key={m.placeId}

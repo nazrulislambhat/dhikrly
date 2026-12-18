@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from '@/components/icons/glyphs';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
 
 const STACKNOTHING_CAREERS_URL = 'https://stacknothing.com/careers';
 
@@ -18,7 +17,7 @@ const VALUES = [
   {
     star: 'next' as const,
     title: 'Calm, deliberate craft',
-    desc: 'We design quiet tools without ads, dark patterns, or gamification noise—treating every screen like an architectural tile.',
+    desc: 'We build calm tools without ads, dark patterns or gamification.',
   },
   {
     star: 'qibla' as const,
@@ -28,26 +27,11 @@ const VALUES = [
 ];
 
 export default function CareersPage() {
-  const [dark, setDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark ||
-      document.documentElement.classList.contains('dark')
-    );
-  });
+  const [dark, toggleDark] = useTheme();
 
-  const handleToggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle('dark', next);
-      const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
-      save(SETTINGS_KEY, { ...existing, dark: next });
-      return next;
-    });
-  };
 
   return (
-    <SiteShell active="careers" dark={dark} onToggleDark={handleToggleDark}>
+    <SiteShell active="careers" dark={dark} onToggleDark={toggleDark}>
       <PageHead
         fullBleed
         title="Careers at StackNothing LLC"
@@ -58,8 +42,8 @@ export default function CareersPage() {
         <section className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-5 items-start">
           <div className="z-tile p-6 sm:p-8 space-y-5">
             <div className="space-y-2">
-              <span className="z-eyebrow text-cobalt">Open Roles · StackNothing LLC</span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink leading-tight">
+              <span className="z-eyebrow text-tint">Open Roles, StackNothing LLC</span>
+              <h2 className="font-sans text-2xl sm:text-3xl font-bold text-ink leading-tight">
                 Build software people rely on every day
               </h2>
             </div>
@@ -73,9 +57,9 @@ export default function CareersPage() {
                 href={STACKNOTHING_CAREERS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="z-pill z-pill-primary h-11 px-6 text-xs sm:text-sm no-underline"
+                className="z-pill z-pill-primary h-auto min-h-11 whitespace-normal px-6 py-2.5 text-center text-[15px] no-underline"
               >
-                <span>View open roles at stacknothing.com/careers</span>
+                <span>View open roles</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <Link href="/about" className="z-pill z-pill-ghost h-11 px-5 text-xs sm:text-sm no-underline">
@@ -89,7 +73,7 @@ export default function CareersPage() {
               <div key={val.title} className="z-tile p-5 flex items-start gap-3.5">
                 <Mark state={val.star} size={22} className="mt-0.5 shrink-0" />
                 <div>
-                  <h3 className="font-display text-base font-semibold text-ink">{val.title}</h3>
+                  <h3 className="font-sans text-base font-semibold text-ink">{val.title}</h3>
                   <p className="mt-1 text-xs sm:text-sm text-ink-2 leading-relaxed">{val.desc}</p>
                 </div>
               </div>
@@ -99,7 +83,7 @@ export default function CareersPage() {
 
         <section className="z-tile p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
-            <h2 className="font-display text-lg font-semibold text-ink">
+            <h2 className="font-sans text-lg font-semibold text-ink">
               Questions or spontaneous introductions
             </h2>
             <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
@@ -108,7 +92,7 @@ export default function CareersPage() {
                 href={STACKNOTHING_CAREERS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-cobalt hover:underline"
+                className="font-semibold text-tint hover:underline"
               >
                 stacknothing.com/careers
               </a>

@@ -79,34 +79,36 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
       totalFardCount: fardSum,
       activeDays: daysWithPrayers,
     };
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [WEEKS, dataVersion, mounted]);
 
   const color = (cell: HeatmapCell) => {
-    if (cell.isFuture || cell.score === 0) return dark ? 'bg-[#172959]' : 'bg-cobalt-soft';
+    if (cell.isFuture || cell.score === 0) return dark ? 'bg-[#172959]' : 'bg-tint-soft';
     if (cell.score < 0.4) return dark ? 'bg-[#29448C]' : 'bg-[#BDD0FA]';
     if (cell.score < 0.8) return dark ? 'bg-[#466DF2]' : 'bg-[#7498ED]';
     if (cell.score < 1) return dark ? 'bg-[#6F93FF]' : 'bg-[#3A64CA]';
-    return 'bg-cobalt';
+    return 'bg-tint';
   };
 
   return (
     <div suppressHydrationWarning className="z-tile p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-sm font-semibold text-ink">
-            Prayers kept · {rangeMode === '1y' ? 'Last 52 weeks' : 'Last 16 weeks'}
+          <h3 className="font-sans text-sm font-semibold text-ink">
+            Prayers kept, {rangeMode === '1y' ? 'Last 52 weeks' : 'Last 16 weeks'}
           </h3>
           <p suppressHydrationWarning className="text-xs text-ink-3 mt-0.5">
             {mounted ? totalFardCount : 0} prayers recorded across {mounted ? activeDays : 0} days
           </p>
         </div>
 
-        <div className="inline-flex rounded-[12px] p-1 border border-hairline bg-page text-xs font-medium">
+        <div className="inline-flex rounded-[12px] p-1 border border-line bg-bg text-xs font-medium">
           <button
             type="button"
             onClick={() => setRangeMode('16w')}
             className={`px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer ${
-              rangeMode === '16w' ? 'bg-tile text-cobalt font-semibold' : 'text-ink-2 hover:text-ink'
+              rangeMode === '16w' ? 'bg-alt text-tint font-semibold' : 'text-ink-2 hover:text-ink'
             }`}
           >
             16 weeks
@@ -115,7 +117,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
             type="button"
             onClick={() => setRangeMode('1y')}
             className={`px-2.5 py-1 rounded-[8px] transition-colors cursor-pointer ${
-              rangeMode === '1y' ? 'bg-tile text-cobalt font-semibold' : 'text-ink-2 hover:text-ink'
+              rangeMode === '1y' ? 'bg-alt text-tint font-semibold' : 'text-ink-2 hover:text-ink'
             }`}
           >
             Full year
@@ -154,7 +156,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
                   <div
                     key={cell.date}
                     className={`h-3 w-full cursor-pointer rounded-[3px] transition-transform hover:scale-125 ${color(cell)} ${
-                      cell.isToday ? 'ring-2 ring-saffron' : ''
+                      cell.isToday ? 'ring-2 ring-tint' : ''
                     }`}
                     onMouseEnter={() => setTooltip(cell)}
                     onMouseLeave={() => setTooltip(null)}
@@ -165,12 +167,12 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
           </div>
 
           {tooltip && (
-            <div className="mt-2.5 rounded-[12px] border border-hairline bg-page px-3 py-2 text-xs text-ink">
+            <div className="mt-2.5 rounded-[12px] border border-line bg-bg px-3 py-2 text-xs text-ink">
               <span className="font-semibold">{tooltip.date}</span>
-              {' · '}
+              {', '}
               {tooltip.fard === 0
                 ? 'No prayers recorded'
-                : `${tooltip.fard}/5 prayers · ${Math.round(tooltip.score * 100)}%`}
+                : `${tooltip.fard}/5 prayers, ${Math.round(tooltip.score * 100)}%`}
             </div>
           )}
 
@@ -178,11 +180,11 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
             <span>Less</span>
             <div className="flex items-center gap-1.5">
               <span>0/5</span>
-              <span className={`h-3 w-3 rounded-[3px] ${dark ? 'bg-[#172959]' : 'bg-cobalt-soft'}`} />
+              <span className={`h-3 w-3 rounded-[3px] ${dark ? 'bg-[#172959]' : 'bg-tint-soft'}`} />
               <span className={`h-3 w-3 rounded-[3px] ${dark ? 'bg-[#29448C]' : 'bg-[#BDD0FA]'}`} />
               <span className={`h-3 w-3 rounded-[3px] ${dark ? 'bg-[#466DF2]' : 'bg-[#7498ED]'}`} />
               <span className={`h-3 w-3 rounded-[3px] ${dark ? 'bg-[#6F93FF]' : 'bg-[#3A64CA]'}`} />
-              <span className="h-3 w-3 rounded-[3px] bg-cobalt" />
+              <span className="h-3 w-3 rounded-[3px] bg-tint" />
               <span>5/5</span>
             </div>
           </div>

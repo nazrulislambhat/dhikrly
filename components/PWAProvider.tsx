@@ -2,9 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
-import { Mark } from '@/components/ui/Mark';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -85,48 +83,42 @@ export default function PWAProvider({
       {children}
       <div
         role="dialog"
-        aria-label="Install Dhikrly web app"
-        className={`fixed left-1/2 z-[9998] w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-[22px] border border-hairline bg-tile text-ink p-4 shadow-dialog ${
+        aria-label="Install Dhikrly"
+        className={`sheet-panel fixed left-1/2 z-[9998] w-[calc(100%-24px)] max-w-[400px] -translate-x-1/2 rounded-[var(--radius-card)] bg-bg p-5 text-ink shadow-[var(--shadow-dialog)] ring-1 ring-line ${
           hasTabBar
-            ? 'bottom-[calc(5.5rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6'
-            : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))] min-[900px]:bottom-6'
+            ? 'bottom-[calc(96px+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(16px+env(safe-area-inset-bottom))]'
         }`}
       >
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-cobalt-soft text-cobalt">
-            <Mark state="next" size={20} />
-          </div>
+        <div className="flex items-start gap-3.5">
+          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] bg-tint">
+            <svg viewBox="10 34 80 46" width="34" height="20">
+              <path d="M24 64a26 26 0 0 1 52 0Z" fill="var(--on-tint)" />
+              <path d="M14 64H86" stroke="var(--on-tint)" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round" />
+              <path d="M30 76H70" stroke="var(--on-tint)" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round" />
+            </svg>
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[15px] font-bold text-ink leading-tight">
-              Install Dhikrly
-            </p>
-            <p className="mt-1 text-[12px] text-ink-2 leading-snug">
-              Add to your home screen for offline Qur’ān access and prayer reminders.
+            <p className="text-[17px] font-bold leading-tight">Install Dhikrly</p>
+            <p className="mt-1 text-[14.5px] leading-snug text-ink-2">
+              Open it from your home screen, read the Qur’an offline and get prayer reminders.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={dismissPrompt}
-            aria-label="Dismiss install prompt"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-page text-ink-3 hover:text-ink cursor-pointer"
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
         </div>
-        <div className="mt-3.5 flex gap-2">
+        <div className="mt-4 flex gap-2">
           <button
             type="button"
             onClick={dismissPrompt}
-            className="z-pill z-pill-outline flex-1 h-9 justify-center text-[12px] cursor-pointer"
+            className="h-11 flex-1 cursor-pointer rounded-[var(--radius-button)] bg-fill text-[15px] font-semibold text-ink"
           >
             Not now
           </button>
           <button
             type="button"
             onClick={handleInstall}
-            className="z-pill z-pill-primary flex-1 h-9 justify-center text-[12px] cursor-pointer"
+            className="h-11 flex-1 cursor-pointer rounded-[var(--radius-button)] bg-tint text-[15px] font-semibold text-on-tint"
           >
-            Install app
+            Install
           </button>
         </div>
       </div>

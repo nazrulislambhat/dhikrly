@@ -280,6 +280,8 @@ export function useSalahSync({
     if (finalStatus === 'synced') {
       setLastSyncedAt(Date.now());
     }
+    // Keyed to the day; log.date follows today.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [today]);
 
   useEffect(() => {

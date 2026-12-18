@@ -112,8 +112,8 @@ export default function NamesPage() {
 
       updateMediaMetadata({
         title: `${item.transliteration} (${item.meaning})`,
-        artist: `${item.nameAr} · Asmāʾ Allāh al-Ḥusnā`,
-        album: 'The 99 Names · Dhikrly',
+        artist: `${item.nameAr}, Asmāʾ Allāh al-Ḥusnā`,
+        album: 'The 99 Names, Dhikrly',
         artwork: [
           { src: '/app-icons/pwa/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/app-icons/pwa/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -190,7 +190,7 @@ export default function NamesPage() {
     DIVINE_NAMES[Math.min(Math.max(activeIndex, 0), DIVINE_NAMES.length - 1)] ?? DIVINE_NAMES[0];
 
   return (
-    <div className="min-h-dvh bg-page text-ink">
+    <div className="min-h-dvh bg-bg text-ink">
       <AppShell active="names" dark={dark} onToggleDark={handleToggleDark}>
         <main className="z-content-wrap py-4 sm:py-6 space-y-5">
           {/* Header */}
@@ -212,13 +212,13 @@ export default function NamesPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search a name or meaning"
                 aria-label="Search a name or meaning"
-                className="w-full sm:w-[240px] rounded-full border border-hairline bg-tile px-4 py-2 text-[13px] text-ink outline-none focus:border-cobalt"
+                className="w-full sm:w-[240px] rounded-full border border-line bg-alt px-4 py-2 text-[13px] text-ink outline-none focus:border-tint"
               />
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
                 className={`z-chip cursor-pointer ${
-                  filterMode === 'all' ? 'bg-cobalt text-white border-cobalt' : ''
+                  filterMode === 'all' ? 'bg-tint text-on-tint border-tint' : ''
                 }`}
               >
                 All 99
@@ -227,7 +227,7 @@ export default function NamesPage() {
                 type="button"
                 onClick={() => setFilterMode('learned')}
                 className={`z-chip cursor-pointer ${
-                  filterMode === 'learned' ? 'bg-cobalt text-white border-cobalt' : ''
+                  filterMode === 'learned' ? 'bg-tint text-on-tint border-tint' : ''
                 }`}
               >
                 Learned {memorizedCount}
@@ -236,7 +236,7 @@ export default function NamesPage() {
                 type="button"
                 onClick={() => setFilterMode('favorites')}
                 className={`z-chip cursor-pointer ${
-                  filterMode === 'favorites' ? 'bg-cobalt text-white border-cobalt' : ''
+                  filterMode === 'favorites' ? 'bg-tint text-on-tint border-tint' : ''
                 }`}
               >
                 Favourites{favCount > 0 ? ` ${favCount}` : ''}
@@ -253,7 +253,7 @@ export default function NamesPage() {
                     playNameAudio(currentStudyName, true);
                   }
                 }}
-                className="rounded-full border-[1.5px] border-cobalt px-4 py-2 text-[13px] font-bold text-cobalt hover:bg-cobalt-soft cursor-pointer"
+                className="rounded-full border-[1.5px] border-tint px-4 py-2 text-[13px] font-bold text-tint hover:bg-tint-soft cursor-pointer"
               >
                 {isContinuousTour ? 'Pause audio' : 'Listen to all'}
               </button>
@@ -262,8 +262,8 @@ export default function NamesPage() {
                 onClick={() => setDailyThreeMode((v) => !v)}
                 className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
                   dailyThreeMode
-                    ? 'bg-saffron text-on-saffron'
-                    : 'bg-cobalt text-white hover:bg-cobalt-deep'
+                    ? 'bg-tint text-on-tint'
+                    : 'bg-tint text-on-tint hover:bg-tint'
                 }`}
               >
                 {dailyThreeMode ? 'Show all names' : 'Learn 3 a day'}
@@ -275,14 +275,14 @@ export default function NamesPage() {
           <section className="md:hidden space-y-4" aria-label="Single name study card">
             <div className="relative overflow-hidden rounded-[22px] bg-alt p-6">
               <div className="mx-auto rounded-[18px]">
-                <div className="rounded-[12px] bg-tile px-5 py-6 text-center space-y-2">
+                <div className="rounded-[12px] bg-alt px-5 py-6 text-center space-y-2">
                   <div className="text-[12px] font-semibold text-ink-3 tabular-nums">
                     {currentStudyName.number} of 99
                   </div>
                   <p dir="rtl" lang="ar" className="font-quran text-[42px] leading-[1.45] text-ink">
                     {currentStudyName.nameAr}
                   </p>
-                  <div className="font-display text-[20px] font-bold text-ink">
+                  <div className="font-sans text-[20px] font-bold text-ink">
                     {currentStudyName.transliteration}
                   </div>
                   <div className="text-[13px] text-ink-2">{currentStudyName.meaning}</div>
@@ -298,7 +298,7 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => playNameAudio(currentStudyName)}
-                className="flex-1 rounded-full border-[1.5px] border-cobalt py-2.5 text-[13px] font-bold text-cobalt cursor-pointer"
+                className="flex-1 rounded-full border-[1.5px] border-tint py-2.5 text-[13px] font-bold text-tint cursor-pointer"
               >
                 {playingNumber === currentStudyName.number ? 'Playing…' : 'Listen'}
               </button>
@@ -307,8 +307,8 @@ export default function NamesPage() {
                 onClick={() => toggleMemorized(currentStudyName.number)}
                 className={`flex-1 rounded-full py-2.5 text-[13px] font-bold cursor-pointer ${
                   memorized[currentStudyName.number]
-                    ? 'bg-cobalt-soft text-cobalt'
-                    : 'bg-cobalt text-white'
+                    ? 'bg-tint-soft text-tint'
+                    : 'bg-tint text-on-tint'
                 }`}
               >
                 {memorized[currentStudyName.number] ? 'Learned' : 'Mark as learned'}
@@ -319,7 +319,7 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => setActiveIndex((i) => (i - 1 + 99) % 99)}
-                className="font-semibold text-cobalt cursor-pointer"
+                className="font-semibold text-tint cursor-pointer"
               >
                 ← Previous
               </button>
@@ -333,9 +333,9 @@ export default function NamesPage() {
               <button
                 type="button"
                 onClick={() => setActiveIndex((i) => (i + 1) % 99)}
-                className="font-semibold text-cobalt cursor-pointer"
+                className="font-semibold text-tint cursor-pointer"
               >
-                Next →
+                Next
               </button>
             </div>
           </section>
@@ -344,7 +344,7 @@ export default function NamesPage() {
           {filteredNames.length === 0 ? (
             <div className="z-tile p-8 text-center space-y-2">
               <Mark state="later" size={24} className="mx-auto" />
-              <p className="font-display text-[17px] font-bold text-ink">No matching names</p>
+              <p className="font-sans text-[17px] font-bold text-ink">No matching names</p>
               <p className="text-[13px] text-ink-2">Try another spelling or switch back to All 99.</p>
             </div>
           ) : (
@@ -367,8 +367,8 @@ export default function NamesPage() {
                     }}
                     className={`rounded-[22px] border p-4 text-center cursor-pointer transition-colors flex flex-col justify-between min-h-[156px] ${
                       isActive
-                        ? 'bg-cobalt text-white border-cobalt'
-                        : 'bg-tile text-ink border-hairline hover:bg-tile-alt'
+                        ? 'bg-tint text-on-tint border-tint'
+                        : 'bg-alt text-ink border-line hover:bg-fill'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] tabular-nums">
@@ -386,11 +386,11 @@ export default function NamesPage() {
                           className={`text-[12px] cursor-pointer px-1 ${
                             isFav
                               ? isActive
-                                ? 'text-saffron font-bold'
-                                : 'text-cobalt font-bold'
+                                ? 'text-tint font-bold'
+                                : 'text-tint font-bold'
                               : isActive
                                 ? 'text-white/50 hover:text-white'
-                                : 'text-ink-3 hover:text-cobalt'
+                                : 'text-ink-3 hover:text-tint'
                           }`}
                         >
                           {isFav ? '★' : '☆'}
@@ -410,7 +410,7 @@ export default function NamesPage() {
 
                     <div>
                       <h2
-                        className={`font-display text-[14px] font-bold ${
+                        className={`font-sans text-[14px] font-bold ${
                           isActive ? 'text-white' : 'text-ink'
                         }`}
                       >
@@ -438,16 +438,16 @@ export default function NamesPage() {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="name-detail-heading"
-                className="relative z-10 w-full max-w-lg rounded-[22px] border border-hairline bg-tile p-6 shadow-dialog space-y-4"
+                className="relative z-10 w-full max-w-lg rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4"
               >
-                <div className="flex items-center justify-between pb-3 border-b border-hairline">
+                <div className="flex items-center justify-between pb-3 border-b border-line">
                   <span className="text-[12px] font-semibold text-ink-3">
-                    {detailName.number} of 99 · {detailName.category}
+                    {detailName.number} of 99, {detailName.category}
                   </span>
                   <button
                     type="button"
                     onClick={() => setDetailName(null)}
-                    className="rounded-full border border-hairline px-3 py-1 text-[12px] font-semibold text-ink hover:bg-tile-alt cursor-pointer"
+                    className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink hover:bg-fill cursor-pointer"
                   >
                     Close
                   </button>
@@ -457,15 +457,15 @@ export default function NamesPage() {
                   <p dir="rtl" lang="ar" className="font-quran text-[46px] leading-[1.4] text-ink">
                     {detailName.nameAr}
                   </p>
-                  <h2 id="name-detail-heading" className="font-display text-[22px] font-bold text-ink">
+                  <h2 id="name-detail-heading" className="font-sans text-[22px] font-bold text-ink">
                     {detailName.transliteration}
                   </h2>
-                  <p className="text-[14px] font-semibold text-cobalt">{detailName.meaning}</p>
+                  <p className="text-[14px] font-semibold text-tint">{detailName.meaning}</p>
                 </div>
 
-                <div className="rounded-[16px] bg-tile-alt border border-hairline p-4 space-y-2 text-[13px] text-ink-2 leading-relaxed">
+                <div className="rounded-[16px] bg-fill border border-line p-4 space-y-2 text-[13px] text-ink-2 leading-relaxed">
                   <p>{detailName.explanation}</p>
-                  <p className="pt-2 border-t border-hairline text-ink">
+                  <p className="pt-2 border-t border-line text-ink">
                     {detailName.reflection}
                   </p>
                   <p className="text-[12px] font-semibold text-ink-3">
@@ -477,7 +477,7 @@ export default function NamesPage() {
                   <button
                     type="button"
                     onClick={() => playNameAudio(detailName)}
-                    className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white hover:bg-cobalt-deep cursor-pointer"
+                    className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer"
                   >
                     {playingNumber === detailName.number ? 'Playing…' : 'Listen'}
                   </button>
@@ -486,7 +486,7 @@ export default function NamesPage() {
                     <button
                       type="button"
                       onClick={() => toggleFavorite(detailName.number)}
-                      className="rounded-full border border-hairline bg-tile-alt px-3.5 py-2 text-[13px] font-semibold text-ink cursor-pointer"
+                      className="rounded-full border border-line bg-fill px-3.5 py-2 text-[13px] font-semibold text-ink cursor-pointer"
                     >
                       {favorites[detailName.number] ? 'Favourited' : 'Favourite'}
                     </button>
@@ -495,8 +495,8 @@ export default function NamesPage() {
                       onClick={() => toggleMemorized(detailName.number)}
                       className={`rounded-full px-4 py-2 text-[13px] font-bold cursor-pointer ${
                         memorized[detailName.number]
-                          ? 'bg-cobalt-soft text-cobalt'
-                          : 'border-[1.5px] border-cobalt text-cobalt'
+                          ? 'bg-tint-soft text-tint'
+                          : 'border-[1.5px] border-tint text-tint'
                       }`}
                     >
                       {memorized[detailName.number] ? 'Learned' : 'Mark as learned'}

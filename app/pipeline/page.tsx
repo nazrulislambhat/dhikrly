@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
@@ -26,6 +27,8 @@ const BOARD_COLUMNS = [
       'Offline Qur’an pack',
       'Live Today cards',
       '10,000 Istighfār tracker',
+      'Swiss redesign and Horizon icon',
+      'Accent colours',
     ],
   },
   {
@@ -34,7 +37,6 @@ const BOARD_COLUMNS = [
     state: 'next' as const,
     items: [
       'Encrypted sync',
-      'Zellige redesign',
       'Urdu translation',
     ],
   },
@@ -69,7 +71,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'SwiftUI and WidgetKit crafted for daily worship.',
     description:
       'Pure native Swift client with lock screen prayer countdowns, Dynamic Island ifṭār timer, and Apple Watch digital crown tasbīḥ.',
-    specs: 'Swift 6 · SwiftUI · ActivityKit · WatchConnectivity',
+    specs: 'Swift 6, SwiftUI, ActivityKit, WatchConnectivity',
     highlights: [
       'Lock Screen WidgetKit and Dynamic Island live timers.',
       'Apple Watch digital crown haptic tasbīḥ companion.',
@@ -84,7 +86,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'Kotlin Compose with exact adhān alarms.',
     description:
       'Native Android client built with Jetpack Compose, reliable exact alarms for prayer alerts, and a standalone Wear OS tasbīḥ tile.',
-    specs: 'Kotlin · Jetpack Compose · ExactAlarmManager · Wear OS',
+    specs: 'Kotlin, Jetpack Compose, ExactAlarmManager, Wear OS',
     highlights: [
       'Exact alarm triggers unaffected by background battery limits.',
       'Glance home screen widgets synced with daily progress.',
@@ -99,7 +101,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'Lightweight menu bar prayer and adhkār companion.',
     description:
       'Native AppKit menu bar indicator showing live prayer countdowns and keyboard-shortcut adhkār recall without opening a browser tab.',
-    specs: 'Swift / AppKit · MenuBarExtra · UserNotifications',
+    specs: 'Swift / AppKit, MenuBarExtra, UserNotifications',
     highlights: [
       'Always-visible menu bar countdown to next prayer.',
       'Global shortcut for instant morning and evening adhkār.',
@@ -114,7 +116,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'Low-latency prayer, masjid, and sync edge cluster.',
     description:
       'Purpose-built Go and Rust services replacing cold serverless calls with persistent Redis caches and PostgreSQL Timescale storage.',
-    specs: 'Go 1.24 / Rust · gRPC & HTTP/3 · PostgreSQL · Redis',
+    specs: 'Go 1.24 / Rust, gRPC & HTTP/3, PostgreSQL, Redis',
     highlights: [
       'Sub-10ms global prayer time and solar math queries.',
       'Zero cold starts with persistent worker pools.',
@@ -129,7 +131,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'Ephemeral Arabic recitation recognition with zero audio retention.',
     description:
       'Dedicated inference workers evaluate recitation flow and verse recall in memory and discard audio frames immediately.',
-    specs: 'Whisper v3 · ONNX Runtime · Zero retention',
+    specs: 'Whisper v3, ONNX Runtime, Zero retention',
     highlights: [
       'Sub-150ms alignment for Tadrij ayāh hiding mode.',
       'Arabic hesitation and word recall cues.',
@@ -144,7 +146,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
     tagline: 'End-to-end encrypted spiritual logs before sync.',
     description:
       'Private du‘ā’ notes and prayer logs are encrypted on-device with Web Crypto AES-256-GCM before leaving your phone or computer.',
-    specs: 'Web Crypto API · AES-256-GCM · PBKDF2',
+    specs: 'Web Crypto API, AES-256-GCM, PBKDF2',
     highlights: [
       'Client-side envelope encryption before upload.',
       'Server stores only ciphertext you control.',
@@ -154,9 +156,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
 ];
 
 export default function EngineeringPipelinePage() {
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
+  const [dark, toggleDark] = useTheme();
   const [filter, setFilter] = useState<string>('all');
 
   useEffect(() => {
@@ -174,7 +174,7 @@ export default function EngineeringPipelinePage() {
   );
 
   return (
-    <SiteShell active="pipeline" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <SiteShell active="pipeline" dark={dark} onToggleDark={toggleDark}>
       <PageHead
         fullBleed
         title="What we're building"
@@ -183,21 +183,21 @@ export default function EngineeringPipelinePage() {
       <main className="z-content-wrap py-6 sm:py-8 space-y-5">
 
           {/* 4-column Roadmap Board (Mockup 28-roadmap) */}
-          <section aria-label="Roadmap board" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <section aria-label="Roadmap board" className="grid [&>*]:min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {BOARD_COLUMNS.map((col) => (
               <div
                 key={col.key}
-                className="rounded-[22px] border border-hairline bg-cobalt-soft p-4 space-y-3"
+                className="rounded-[22px] border border-line bg-tint-soft p-4 space-y-3"
               >
                 <div className="flex items-center gap-2 px-1">
                   <Mark state={col.state} size={16} />
-                  <h2 className="font-display text-[15px] font-bold text-ink">{col.title}</h2>
+                  <h2 className="font-sans text-[15px] font-bold text-ink">{col.title}</h2>
                 </div>
                 <div className="space-y-2">
                   {col.items.map((item) => (
                     <div
                       key={item}
-                      className="rounded-[14px] border border-hairline bg-tile px-3.5 py-2.5 text-[13px] font-semibold text-ink"
+                      className="rounded-[14px] border border-line bg-alt px-3.5 py-2.5 text-[13px] font-semibold text-ink"
                     >
                       {item}
                     </div>
@@ -211,8 +211,8 @@ export default function EngineeringPipelinePage() {
           <section className="z-tile p-5 sm:p-6 space-y-5" aria-labelledby="architecture-items-title">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="z-eyebrow text-cobalt">Architecture specifications</span>
-                <h2 id="architecture-items-title" className="font-display text-[20px] font-bold text-ink mt-1">
+                <span className="z-eyebrow text-tint">Architecture specifications</span>
+                <h2 id="architecture-items-title" className="font-sans text-[20px] font-bold text-ink mt-1">
                   Engineering milestones in detail
                 </h2>
               </div>
@@ -233,7 +233,7 @@ export default function EngineeringPipelinePage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(tab.id)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-cobalt text-white border-cobalt' : ''}`}
+                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
                     >
                       {tab.label}
                     </button>
@@ -242,26 +242,26 @@ export default function EngineeringPipelinePage() {
               </div>
             </div>
 
-            <div className="grid gap-3 md:grid-cols-2 sm:gap-4">
+            <div className="grid [&>*]:min-w-0 gap-3 md:grid-cols-2 sm:gap-4">
               {filteredItems.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-[16px] border border-hairline bg-tile-alt p-5 flex flex-col justify-between gap-4"
+                  className="rounded-[16px] border border-line bg-fill p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-cobalt">
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-tint">
                         <Mark state="prayed" size={12} />
                         {item.status}
                       </span>
                       <span className="font-mono text-[11px] text-ink-3 truncate">{item.category}</span>
                     </div>
                     <div>
-                      <h3 className="font-display text-[17px] font-bold text-ink">{item.title}</h3>
+                      <h3 className="font-sans text-[17px] font-bold text-ink">{item.title}</h3>
                       <p className="mt-1 text-[13px] font-medium text-ink-2">{item.tagline}</p>
                     </div>
                     <p className="text-[13px] text-ink-2 leading-relaxed">{item.description}</p>
-                    <ul className="space-y-1.5 pt-2 border-t border-hairline text-[12px] text-ink-2">
+                    <ul className="space-y-1.5 pt-2 border-t border-line text-[12px] text-ink-2">
                       {item.highlights.map((h) => (
                         <li key={h} className="flex items-start gap-2">
                           <Mark state="qibla" size={11} className="mt-1 shrink-0" />
@@ -270,7 +270,7 @@ export default function EngineeringPipelinePage() {
                       ))}
                     </ul>
                   </div>
-                  <div className="pt-2 border-t border-hairline font-mono text-[11px] text-ink-3 truncate" title={item.specs}>
+                  <div className="pt-2 border-t border-line font-mono text-[11px] text-ink-3 truncate" title={item.specs}>
                     {item.specs}
                   </div>
                 </article>
@@ -281,7 +281,7 @@ export default function EngineeringPipelinePage() {
           {/* Bottom links */}
           <div className="z-tile p-5 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="font-display text-[17px] font-bold text-ink">Explore what powers Dhikrly today</h2>
+              <h2 className="font-sans text-[17px] font-bold text-ink">Explore what powers Dhikrly today</h2>
               <p className="text-[13px] text-ink-2 mt-0.5">
                 Inspect every open-source library, API, and local-first storage layer.
               </p>
@@ -289,13 +289,13 @@ export default function EngineeringPipelinePage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/tech"
-                className="rounded-full bg-cobalt px-4 py-2 text-[13px] font-bold text-white no-underline hover:bg-cobalt-deep"
+                className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint no-underline hover:bg-tint"
               >
                 View live tech stack
               </Link>
               <Link
                 href="/contact"
-                className="rounded-full border border-hairline bg-tile-alt px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-cobalt-soft"
+                className="rounded-full border border-line bg-fill px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-tint-soft"
               >
                 Get in touch
               </Link>

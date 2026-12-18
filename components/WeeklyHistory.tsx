@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { load, STORAGE_KEY } from '@/lib/storage';
 import { getTodayKey } from '@/lib/dates';
 import type { HistoryDay } from '@/types';
-import { Calendar, Flame } from 'lucide-react';
+import { Calendar, Flame } from '@/components/icons/glyphs';
 
 interface WeeklyHistoryProps {
   dark: boolean;
@@ -19,7 +19,7 @@ export default function WeeklyHistory({
 }: WeeklyHistoryProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const today = getTodayKey();
@@ -36,7 +36,7 @@ export default function WeeklyHistory({
       ? load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {})
       : {};
     return Array.from({ length: 7 }).map((_, i) => {
-      const d = new Date(Date.now() - (6 - i) * 86_400_000);
+      const d = new Date(Date.parse(`${today}T12:00:00Z`) - (6 - i) * 86_400_000);
       const key = d.toISOString().slice(0, 10);
       const cnt = Object.values(allData[key] ?? {}).filter(Boolean).length;
       return {
@@ -46,6 +46,8 @@ export default function WeeklyHistory({
         isToday: key === today,
       };
     });
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted, today, total, dataVersion]);
 
   return (
@@ -53,18 +55,18 @@ export default function WeeklyHistory({
       className={`rounded-2xl border p-4.5 transition-all duration-200 ${
         dark
           ? 'border-white/[0.08] bg-[#111e1a]/90 backdrop-blur-md'
-          : 'border-stone-200/90 bg-white shadow-xs'
+          : 'border-line/90 bg-white shadow-xs'
       }`}
       suppressHydrationWarning
     >
       <div className="flex items-center justify-between gap-2 mb-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--app-ink)]">
-          <Calendar className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+        <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink)]">
+          <Calendar className="h-3.5 w-3.5 text-tint dark:text-tint" />
           <span>Weekly Consistency</span>
         </div>
         <div
           suppressHydrationWarning
-          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300 bg-amber-500/10"
+          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-tint dark:text-tint bg-tint/10"
         >
           <Flame className="h-3 w-3" />
           <span>Best: {mounted ? streakBest : 0}d</span>
@@ -79,7 +81,7 @@ export default function WeeklyHistory({
             title={`${h.label}: ${h.pct}% completed`}
           >
             {/* Tooltip on hover */}
-            <div className="absolute -top-7 hidden group-hover:flex items-center justify-center rounded-md bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 px-1.5 py-0.5 text-[9px] font-bold shadow-md z-10 whitespace-nowrap">
+            <div className="absolute -top-7 hidden group-hover:flex items-center justify-center rounded-md bg-alt text-white dark:bg-alt dark:text-ink px-1.5 py-0.5 text-[9px] font-bold shadow-md z-10 whitespace-nowrap">
               {h.pct}%
             </div>
 
@@ -93,9 +95,9 @@ export default function WeeklyHistory({
               <div
                 className={`w-full absolute bottom-0 rounded-full transition-all duration-500 ${
                   h.pct === 100
-                    ? 'bg-gradient-to-t from-emerald-600 to-emerald-400'
+                    ? 'bg-gradient-to-t from-tint to-tint'
                     : h.pct > 0
-                      ? 'bg-gradient-to-t from-amber-600 to-amber-400'
+                      ? 'bg-gradient-to-t from-tint to-tint'
                       : 'bg-transparent'
                 }`}
                 style={{ height: `${Math.max(h.pct > 0 ? 6 : 0, (h.pct / 100) * 42)}px` }}
@@ -106,10 +108,10 @@ export default function WeeklyHistory({
             <span
               className={`text-[10px] font-semibold tracking-tight transition-colors ${
                 h.isToday
-                  ? 'text-emerald-700 dark:text-emerald-400 font-bold'
+                  ? 'text-tint dark:text-tint font-bold'
                   : dark
-                    ? 'text-stone-400'
-                    : 'text-stone-500'
+                    ? 'text-ink-3'
+                    : 'text-ink-2'
               }`}
             >
               {h.isToday ? 'Today' : h.label}

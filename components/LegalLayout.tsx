@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { useTheme } from '@/hooks/useTheme';
 import { SiteShell } from '@/components/site/SiteShell';
 
 export interface LegalSection {
@@ -24,13 +25,7 @@ export default function LegalLayout({
   sections = [],
   children,
 }: LegalLayoutProps) {
-  const [dark, setDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark ||
-      document.documentElement.classList.contains('dark')
-    );
-  });
+  const [dark, toggleDark] = useTheme();
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
 
   useEffect(() => {
@@ -44,7 +39,7 @@ export default function LegalLayout({
   }, [dark]);
 
   return (
-    <SiteShell active="legal" dark={dark} onToggleDark={() => setDark((v) => !v)}>
+    <SiteShell active="legal" dark={dark} onToggleDark={toggleDark}>
       <main className="z-content-wrap py-8 sm:py-12">
         <div
           className={
@@ -70,8 +65,8 @@ export default function LegalLayout({
                       onClick={() => setActiveId(sec.id)}
                       className={`rounded-[10px] px-3 py-2 text-[13px] whitespace-nowrap transition-colors no-underline ${
                         isActive
-                          ? 'bg-cobalt-soft font-semibold text-cobalt'
-                          : 'font-medium text-ink-2 hover:bg-tile hover:text-ink'
+                          ? 'bg-tint-soft font-semibold text-tint'
+                          : 'font-medium text-ink-2 hover:bg-alt hover:text-ink'
                       }`}
                     >
                       {sec.label}
@@ -93,13 +88,13 @@ export default function LegalLayout({
               </h1>
 
               {/* Saffron "In short" summary banner matching 27-legal mockup */}
-              <div className="mt-5 rounded-[18px] bg-saffron-soft border border-saffron/35 p-4 sm:p-5 text-sm text-ink leading-relaxed">
+              <div className="mt-5 rounded-[18px] bg-tint-soft border border-tint/35 p-4 sm:p-5 text-sm text-ink leading-relaxed">
                 <strong className="font-semibold">In short: </strong>
                 {subtitle}
               </div>
             </header>
 
-            <article className="w-full max-w-none [&_h2]:scroll-mt-24 [&_h2]:mb-3 [&_h2]:mt-8 first:[&_h2]:mt-0 [&_h2]:font-display [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-sm sm:[&_p]:text-[15px] [&_p]:leading-[1.75] [&_p]:text-ink-2 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-sm sm:[&_ul_li]:text-[15px] [&_ul_li]:leading-[1.75] [&_ul_li]:text-ink-2 [&_a]:text-cobalt [&_a]:underline [&_a]:underline-offset-2">
+            <article className="w-full max-w-none [&_h2]:scroll-mt-24 [&_h2]:mb-3 [&_h2]:mt-8 first:[&_h2]:mt-0 [&_h2]:font-sans [&_h2]:text-xl sm:[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:font-sans [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_p]:mb-4 [&_p]:text-sm sm:[&_p]:text-[15px] [&_p]:leading-[1.75] [&_p]:text-ink-2 [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ul_li]:mb-2 [&_ul_li]:text-sm sm:[&_ul_li]:text-[15px] [&_ul_li]:leading-[1.75] [&_ul_li]:text-ink-2 [&_a]:text-tint [&_a]:underline [&_a]:underline-offset-2">
               {children}
             </article>
           </div>

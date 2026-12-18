@@ -8,7 +8,7 @@ import {
   Search,
   Star,
   X,
-} from 'lucide-react';
+} from '@/components/icons/glyphs';
 import {
   useState,
   useEffect,
@@ -431,11 +431,11 @@ export default function DuasTracker() {
         : 'Morning, evening, sleep and after prayer';
 
   return (
-    <div className="min-h-dvh bg-page text-ink antialiased overflow-x-hidden">
+    <div className="min-h-dvh bg-bg text-ink antialiased overflow-x-hidden">
       <AppShell active="adhkar" dark={dark} onToggleDark={() => setDark((value) => !value)}>
 
         {toast !== null && (
-          <div className="fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-cobalt bg-cobalt px-5 py-2.5 text-[14px] font-medium text-white shadow-dialog">
+          <div className="fixed left-1/2 top-6 z-[9999] -translate-x-1/2 rounded-[14px] border border-tint bg-tint px-5 py-2.5 text-[14px] font-medium text-on-tint shadow-dialog">
             {toast}
           </div>
         )}
@@ -557,7 +557,7 @@ export default function DuasTracker() {
                 <section className="lg:col-span-8 min-w-0 space-y-4" aria-label="Daily readings">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="font-display text-[20px] font-bold text-ink">
+                      <h2 className="font-sans text-[20px] font-bold text-ink">
                         All daily readings
                       </h2>
                       <p suppressHydrationWarning className="text-[13px] text-ink-2">
@@ -566,8 +566,8 @@ export default function DuasTracker() {
                     </div>
                     <div className="flex items-center gap-2">
                       {nextPrayerInfo && (
-                        <Link href="/salah" className="z-chip no-underline hover:border-cobalt">
-                          <Clock3 className="h-3.5 w-3.5 text-cobalt" />
+                        <Link href="/salah" className="z-chip no-underline hover:border-tint">
+                          <Clock3 className="h-3.5 w-3.5 text-tint" />
                           <span>{nextPrayerInfo.name} at {nextPrayerInfo.timeStr}</span>
                         </Link>
                       )}
@@ -592,7 +592,7 @@ export default function DuasTracker() {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         aria-label="Search remembrances"
-                        className="h-10 w-full rounded-full border border-hairline bg-tile pl-10 pr-9 text-[13px] text-ink placeholder:text-ink-3 outline-none focus:border-cobalt"
+                        className="h-10 w-full rounded-full border border-line bg-alt pl-10 pr-9 text-[13px] text-ink placeholder:text-ink-3 outline-none focus:border-tint"
                       />
                       {search && (
                         <button
@@ -612,7 +612,7 @@ export default function DuasTracker() {
                       aria-pressed={priOnly}
                       className="z-chip cursor-pointer"
                     >
-                      <Star className={`h-3.5 w-3.5 ${priOnly ? 'fill-current text-saffron' : ''}`} />
+                      <Star className={`h-3.5 w-3.5 ${priOnly ? 'fill-current text-tint' : ''}`} />
                       <span>Essential</span>
                     </button>
                   </div>
@@ -642,7 +642,7 @@ export default function DuasTracker() {
                   {filtered.length === 0 ? (
                     <div className="z-tile p-10 text-center space-y-2">
                       <Heart className="mx-auto h-7 w-7 text-ink-3" />
-                      <h3 className="font-display text-[17px] font-bold text-ink">
+                      <h3 className="font-sans text-[17px] font-bold text-ink">
                         No matching readings
                       </h3>
                       <p className="text-[13px] text-ink-2">
@@ -682,8 +682,8 @@ export default function DuasTracker() {
                 <aside className="lg:col-span-4 space-y-4 lg:sticky lg:top-20" aria-label="Daily progress summary">
                   <section className="z-tile p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-display text-[17px] font-bold text-ink">Today&apos;s devotion</h3>
-                      <span suppressHydrationWarning className="text-[14px] font-bold text-cobalt tabular-nums">
+                      <h3 className="font-sans text-[17px] font-bold text-ink">Today&apos;s devotion</h3>
+                      <span suppressHydrationWarning className="text-[14px] font-bold text-tint tabular-nums">
                         {pct}%
                       </span>
                     </div>
@@ -692,14 +692,14 @@ export default function DuasTracker() {
                         suppressHydrationWarning
                         style={{
                           width: `${pct}%`,
-                          background: pct === 100 ? 'var(--mint)' : 'var(--cobalt)',
+                          background: pct === 100 ? 'var(--tint)' : 'var(--tint)',
                         }}
                       />
                     </div>
                     <p suppressHydrationWarning className="text-[13px] text-ink-2">
                       {done === total && total > 0
                         ? 'All daily readings complete. BārakAllāhu fīk.'
-                        : `${done} of ${total} finished · ${streak.current}d steady`}
+                        : `${done} of ${total} finished, ${streak.current}d steady`}
                     </p>
                   </section>
 
@@ -711,13 +711,13 @@ export default function DuasTracker() {
                       type="button"
                       onClick={() => setShowHeatmap((v) => !v)}
                       aria-expanded={showHeatmap}
-                      className="flex min-h-12 w-full items-center justify-between px-5 text-[13px] font-bold text-ink hover:bg-cobalt-soft/40 cursor-pointer"
+                      className="flex min-h-12 w-full items-center justify-between px-5 text-[13px] font-bold text-ink hover:bg-tint-soft/40 cursor-pointer"
                     >
                       <span>{showHeatmap ? 'Hide 365-day map' : '365-day consistency map'}</span>
-                      <span className="text-cobalt font-bold">{showHeatmap ? '−' : '+'}</span>
+                      <span className="text-tint font-bold">{showHeatmap ? '−' : '+'}</span>
                     </button>
                     {showHeatmap && (
-                      <div className="p-4 border-t border-hairline">
+                      <div className="p-4 border-t border-line">
                         <StreakHeatmap dark={dark} total={total} />
                       </div>
                     )}

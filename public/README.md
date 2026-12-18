@@ -22,4 +22,8 @@ social/            profile-picture/ (blue and dark; 4096, 1024, 400; safe for ci
                    X header 1500x500, LinkedIn banner 1584x396 and company cover 1128x191,
                    Facebook cover 1640x624, YouTube banner 2560x1440 (words inside the
                    1546x423 safe area), Google Play feature graphic 1024x500, link preview 1200x630
-wallpapers/        Still the earlier Zellige set; not yet redrawn
+wallpapers/        Horizon in four colours: blue, paper, night and black (for OLED screens).
+                   phone/ (iPhone Pro and Pro Max, Android FHD and QHD), tablet/ (iPad
+                   portrait and landscape), desktop/ (1080p, 1440p, 4K, MacBook Pro 16,
+                   ultrawide). The horizon sits below the clock and above the dock.
+                   Redraw with: python3 scripts/horizon-wallpapers.py (needs cairocffi)

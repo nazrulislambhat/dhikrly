@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { mergeLocalMasjids } from './masjidSync';
 import type { LocalMasjidItem } from '@/types/salah';
 import { MAX_LOCAL_MASJIDS } from '@/types/salah';

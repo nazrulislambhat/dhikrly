@@ -7,20 +7,20 @@ interface SessionPillProps {
 
 const SESSION_CLASSES: Record<string, { dark: string; light: string }> = {
   Morning: {
-    dark: 'bg-amber-400/10 text-amber-300',
-    light: 'bg-amber-100 text-amber-700',
+    dark: 'bg-tint/10 text-tint',
+    light: 'bg-tint-soft text-tint',
   },
   Evening: {
-    dark: 'bg-violet-400/10 text-violet-300',
-    light: 'bg-violet-100 text-violet-700',
+    dark: 'bg-tint/10 text-tint',
+    light: 'bg-tint-soft text-tint',
   },
   'After Ṣalāh': {
-    dark: 'bg-emerald-400/10 text-emerald-300',
-    light: 'bg-emerald-100 text-emerald-700',
+    dark: 'bg-tint/10 text-tint',
+    light: 'bg-tint-soft text-tint',
   },
   Anytime: {
-    dark: 'bg-stone-400/10 text-stone-400',
-    light: 'bg-stone-100 text-stone-500',
+    dark: 'bg-ink-3/10 text-ink-3',
+    light: 'bg-alt text-ink-2',
   },
 };
 

@@ -1,7 +1,7 @@
 {
   "name": "dhikrly",
   "productName": "Dhikrly",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -19,7 +19,6 @@
     "@zxing/library": "^0.21.3",
     "adhan": "^4.4.3",
     "idb-keyval": "^6.3.0",
-    "lucide-react": "^1.54.0",
     "next": "16.1.7",
     "postcss": "^8.5.8",
     "react": "19.2.3",

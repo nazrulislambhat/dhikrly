@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/icons/glyphs';
 import { Mark } from '@/components/ui/Mark';
 
 interface SlideToFinishProps {
@@ -17,7 +17,7 @@ const KNOB_SIZE = 38;
 
 export default function SlideToFinish({
   completed,
-  dark,
+  dark: _dark,
   label,
   completedLabel,
   onFinish,
@@ -50,10 +50,10 @@ export default function SlideToFinish({
         type="button"
         onClick={onFinish}
         aria-label={`${completedLabel}. Tap to undo.`}
-        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-hairline bg-cobalt-soft px-3 text-xs font-medium text-ink transition active:scale-[0.99] cursor-pointer"
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-line bg-tint-soft px-3 text-xs font-medium text-ink transition active:scale-[0.99] cursor-pointer"
       >
         <Mark state="prayed" size={16} />
-        <span>{completedLabel} · Tap to undo</span>
+        <span>{completedLabel}, Tap to undo</span>
       </button>
     );
   }
@@ -103,17 +103,17 @@ export default function SlideToFinish({
           setProgress(0);
         }
       }}
-      className="relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden rounded-[14px] border border-hairline bg-page px-12 text-xs font-medium text-ink-2 outline-none transition active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-saffron focus-visible:outline-offset-2"
+      className="relative flex h-12 w-full cursor-grab touch-pan-y select-none items-center justify-center overflow-hidden rounded-[14px] border border-line bg-bg px-12 text-xs font-medium text-ink-2 outline-none transition active:cursor-grabbing focus-visible:outline-3 focus-visible:outline-tint focus-visible:outline-offset-2"
     >
       <span className="pointer-events-none relative z-10 truncate max-w-full px-2">{label}</span>
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 rounded-[14px] bg-cobalt-soft transition-[width]"
+        className="absolute inset-y-0 left-0 rounded-[14px] bg-tint-soft transition-[width]"
         style={{ width: `${Math.min(100, progress)}%` }}
       />
       <span
         aria-hidden="true"
-        className="absolute top-1 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-cobalt text-white transition-colors"
+        className="absolute top-1 grid h-[38px] w-[38px] place-items-center rounded-[10px] bg-tint text-on-tint transition-colors"
         style={{ left: `${maxOffset * progress / 100 + 4}px` }}
       >
         {progress >= FINISH_THRESHOLD

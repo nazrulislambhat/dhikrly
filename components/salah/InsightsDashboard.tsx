@@ -108,6 +108,8 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
       insights: list,
       stats: { avg30, avg7, perfect30, fajrOnTime30 },
     };
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dataVersion]);
 
   const axisColor = dark ? '#7E95CE' : '#7382A6';
@@ -125,7 +127,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
           { label: 'All-five days', value: stats.perfect30 },
         ].map((s) => (
           <div key={s.label} suppressHydrationWarning className="z-tile p-4 text-center">
-            <div suppressHydrationWarning className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-ink">
+            <div suppressHydrationWarning className="font-sans text-2xl sm:text-3xl font-bold tabular-nums text-ink">
               {s.value}
             </div>
             <div className="mt-1 text-xs text-ink-3">{s.label}</div>
@@ -136,7 +138,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
       {/* Weekly bar chart */}
       <div className="z-tile p-5">
         <div className="mb-4">
-          <h2 className="font-display text-base font-semibold text-ink">This week</h2>
+          <h2 className="font-sans text-base font-semibold text-ink">This week</h2>
           <p className="mt-0.5 text-xs text-ink-3">Daily prayers recorded</p>
         </div>
         <div className="h-40 w-full">
@@ -172,7 +174,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full rounded-[14px] bg-page animate-pulse" />
+            <div className="h-full w-full rounded-[14px] bg-bg animate-pulse" />
           )}
         </div>
       </div>
@@ -180,7 +182,7 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
       {/* 30-day area chart */}
       <div className="z-tile p-5">
         <div className="mb-3">
-          <h2 className="font-display text-base font-semibold text-ink">Prayer rhythm</h2>
+          <h2 className="font-sans text-base font-semibold text-ink">Prayer rhythm</h2>
           <p className="mt-0.5 text-xs text-ink-3">Consistency across the last 30 days</p>
         </div>
         <div className="h-44 w-full">
@@ -212,15 +214,15 @@ export default function InsightsDashboard({ dark }: InsightsDashboardProps) {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="h-full w-full rounded-[14px] bg-page animate-pulse" />
+            <div className="h-full w-full rounded-[14px] bg-bg animate-pulse" />
           )}
         </div>
       </div>
 
       {/* Insights list */}
       <div className="z-tile p-5">
-        <h3 className="font-display text-base font-semibold text-ink mb-3">Notes</h3>
-        <div className="divide-y divide-hairline">
+        <h3 className="font-sans text-base font-semibold text-ink mb-3">Notes</h3>
+        <div className="divide-y divide-line">
           {insights.map((ins) => (
             <div key={ins.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
               <Mark state={ins.star} size={18} className="mt-0.5 shrink-0" />

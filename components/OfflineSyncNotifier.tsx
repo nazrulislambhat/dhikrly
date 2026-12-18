@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { WifiOff, RefreshCw } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { WifiOff, RefreshCw } from '@/components/icons/glyphs';
 import { Mark } from '@/components/ui/Mark';
 
 export default function OfflineSyncNotifier() {
@@ -14,7 +14,7 @@ export default function OfflineSyncNotifier() {
 
     // Initial state check
     const online = navigator.onLine;
-    setIsOffline(!online);
+    queueMicrotask(() => setIsOffline(!online));
 
     const handleOffline = () => {
       setIsOffline(true);
@@ -95,7 +95,7 @@ export default function OfflineSyncNotifier() {
         aria-label="Cloud sync complete"
         className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-saffron/45 bg-cobalt-deep text-white shadow-dialog px-3.5 py-1.5 text-xs font-medium">
+        <div className="inline-flex items-center gap-2 rounded-full border border-tint/45 bg-tint text-on-tint shadow-dialog px-3.5 py-1.5 text-xs font-medium">
           <Mark state="qibla" size={14} />
           <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
           <span className="text-white/75 text-[11px] whitespace-nowrap">• All data synced</span>
@@ -121,11 +121,11 @@ export default function OfflineSyncNotifier() {
         aria-label="Synchronizing offline data"
         className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-saffron/45 bg-cobalt-deep text-white shadow-dialog px-3.5 py-1.5 text-xs font-medium">
-          <RefreshCw className="h-3.5 w-3.5 text-saffron animate-spin shrink-0" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-tint/45 bg-tint text-on-tint shadow-dialog px-3.5 py-1.5 text-xs font-medium">
+          <RefreshCw className="h-3.5 w-3.5 text-tint animate-spin shrink-0" />
           <span className="font-semibold whitespace-nowrap">Connection Restored</span>
           <span className="text-white/80 text-[11px] hidden sm:inline">• Syncing with cloud…</span>
-          <span className="rounded-full bg-saffron text-on-saffron text-[10px] font-mono px-1.5 py-0.5 font-bold shrink-0">
+          <span className="rounded-full bg-tint text-on-tint text-[10px] font-mono px-1.5 py-0.5 font-bold shrink-0">
             SYNCING
           </span>
         </div>
@@ -141,9 +141,9 @@ export default function OfflineSyncNotifier() {
       aria-label="Offline Mode Active"
       className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100%-1.5rem)] animate-in fade-in slide-in-from-top-2 duration-300 pointer-events-auto"
     >
-      <div className="inline-flex items-center gap-2 rounded-full border border-saffron/45 bg-cobalt-deep text-white shadow-dialog px-3.5 py-1.5 text-xs font-medium">
-        <span className="h-2 w-2 rounded-full bg-saffron animate-pulse shrink-0" />
-        <WifiOff className="h-3.5 w-3.5 text-saffron shrink-0" />
+      <div className="inline-flex items-center gap-2 rounded-full border border-tint/45 bg-tint text-on-tint shadow-dialog px-3.5 py-1.5 text-xs font-medium">
+        <span className="h-2 w-2 rounded-full bg-tint animate-pulse shrink-0" />
+        <WifiOff className="h-3.5 w-3.5 text-tint shrink-0" />
         <span className="font-semibold whitespace-nowrap">Offline</span>
         <span className="text-white/80 text-[11px] whitespace-nowrap">• Will sync once online</span>
         <button

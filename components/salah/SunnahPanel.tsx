@@ -17,15 +17,15 @@ export default function SunnahPanel({ sunnah, onToggle }: SunnahPanelProps) {
   return (
     <div className="z-tile p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-display text-base font-semibold text-ink">
+        <h3 className="font-sans text-base font-semibold text-ink">
           Sunnah prayers
         </h3>
-        <span className={`text-xs font-medium tabular-nums ${done === total ? 'text-mint-ink' : 'text-ink-3'}`}>
+        <span className={`text-xs font-medium tabular-nums ${done === total ? 'text-tint' : 'text-ink-3'}`}>
           {done} of {total}
         </span>
       </div>
 
-      <div className="divide-y divide-hairline">
+      <div className="divide-y divide-line">
         {SUNNAH_DEF.map((s) => {
           const checked = Boolean(sunnah[s.key]);
           return (
@@ -34,7 +34,7 @@ export default function SunnahPanel({ sunnah, onToggle }: SunnahPanelProps) {
               type="button"
               onClick={() => onToggle(s.key)}
               className={`flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors cursor-pointer first:pt-1 last:pb-1 ${
-                checked ? 'bg-cobalt-soft/60 rounded-[10px]' : 'hover:bg-page/60 rounded-[10px]'
+                checked ? 'bg-tint-soft/60 rounded-[10px]' : 'hover:bg-bg/60 rounded-[10px]'
               }`}
             >
               <Mark state={checked ? 'prayed' : 'later'} size={18} />

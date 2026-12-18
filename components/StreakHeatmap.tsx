@@ -15,7 +15,7 @@ const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   const [rangeMode, setRangeMode] = useState<'1y' | '16w'>('1y');
@@ -109,25 +109,27 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
       totalActiveDays: activeDaysCount,
       yearCompletionRate: completionRate,
     };
-  }, [total, WEEKS, dataVersion]);
+  // dataVersion re-reads storage after a sync event.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, total, WEEKS, dataVersion]);
 
   const getCellColor = (cell: HeatmapCell) => {
     if (cell.isFuture) {
-      return dark ? 'bg-stone-800/40' : 'bg-stone-100/80';
+      return dark ? 'bg-alt/40' : 'bg-alt/80';
     }
     if (cell.pct === 0) {
-      return dark ? 'bg-stone-800' : 'bg-stone-100';
+      return dark ? 'bg-alt' : 'bg-alt';
     }
     if (cell.pct < 40) {
-      return dark ? 'bg-amber-900/60' : 'bg-amber-100';
+      return dark ? 'bg-tint-soft/60' : 'bg-tint-soft';
     }
     if (cell.pct < 70) {
-      return dark ? 'bg-amber-600/50' : 'bg-amber-300';
+      return dark ? 'bg-tint/50' : 'bg-tint-soft';
     }
     if (cell.pct < 100) {
-      return dark ? 'bg-emerald-700/60' : 'bg-emerald-300';
+      return dark ? 'bg-tint-soft/60' : 'bg-tint-soft';
     }
-    return dark ? 'bg-emerald-500' : 'bg-emerald-500';
+    return dark ? 'bg-tint' : 'bg-tint';
   };
 
   const card = dark
@@ -139,21 +141,21 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p
-            className={`text-[10px] uppercase tracking-widest ${
-              dark ? 'text-stone-400' : 'text-stone-500'
+            className={`text-[10px] ${
+              dark ? 'text-ink-3' : 'text-ink-2'
             } font-bold`}
           >
-            Completion Heatmap · {rangeMode === '1y' ? 'Past 52 Weeks (Full Year)' : 'Past 16 Weeks'}
+            Completion Heatmap, {rangeMode === '1y' ? 'Past 52 Weeks (Full Year)' : 'Past 16 Weeks'}
           </p>
-          <p suppressHydrationWarning className="text-[11px] text-[var(--app-muted)] mt-0.5">
-            {mounted ? totalActiveDays : 0} active days recorded · avg {mounted ? yearCompletionRate : 0}% adherence
+          <p suppressHydrationWarning className="text-[11px] text-[var(--ink-2)] mt-0.5">
+            {mounted ? totalActiveDays : 0} active days recorded, avg {mounted ? yearCompletionRate : 0}% adherence
           </p>
         </div>
 
         {/* Range Selector */}
         <div
           className={`inline-flex rounded-xl p-0.5 border text-xs font-semibold ${
-            dark ? 'border-white/10 bg-white/5' : 'border-stone-200 bg-stone-100'
+            dark ? 'border-white/10 bg-white/5' : 'border-line bg-alt'
           }`}
         >
           <button
@@ -161,8 +163,8 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
             onClick={() => setRangeMode('16w')}
             className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
               rangeMode === '16w'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
+                : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
             }`}
           >
             16 Wks
@@ -172,8 +174,8 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
             onClick={() => setRangeMode('1y')}
             className={`px-2.5 py-1 rounded-lg transition-all text-[11px] ${
               rangeMode === '1y'
-                ? 'bg-emerald-800 text-white dark:bg-emerald-400 dark:text-emerald-950 shadow-xs'
-                : 'text-[var(--app-muted)] hover:text-[var(--app-ink)]'
+                ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink shadow-xs'
+                : 'text-[var(--ink-2)] hover:text-[var(--ink)]'
             }`}
           >
             Full Year (365d)
@@ -191,7 +193,7 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
                 <div
                   key={col}
                   className={`flex-1 text-[8px] font-medium truncate ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
+                    dark ? 'text-ink-2' : 'text-ink-3'
                   }`}
                 >
                   {label?.label ?? ''}
@@ -208,7 +210,7 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
                 <div
                   key={d}
                   className={`flex h-3 items-center justify-end text-[7px] font-medium ${
-                    dark ? 'text-stone-500' : 'text-stone-400'
+                    dark ? 'text-ink-2' : 'text-ink-3'
                   } ${i % 2 === 0 ? 'opacity-0' : ''}`}
                 >
                   {d}
@@ -226,7 +228,7 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
                       cell,
                     )} ${
                       cell.isToday
-                        ? 'ring-1 ring-amber-400 ring-offset-1 ring-offset-surface'
+                        ? 'ring-1 ring-tint ring-offset-1 ring-offset-bg'
                         : ''
                     }`}
                     onMouseEnter={() =>
@@ -248,29 +250,29 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
             <div
               className={`mt-2.5 rounded-lg border px-3 py-2 text-[11px] ${
                 dark
-                  ? 'border-white/10 bg-white/5 text-stone-200'
-                  : 'border-black/10 bg-stone-50 text-stone-700'
+                  ? 'border-white/10 bg-white/5 text-ink-3'
+                  : 'border-black/10 bg-alt text-ink'
               }`}
             >
               <span className="font-bold">{tooltip.key}</span>
-              {' · '}
+              {', '}
               {tooltip.pct === 0
                 ? 'No adhkār recorded'
-                : `${tooltip.cnt} / ${total} adhkār · ${tooltip.pct}% completed`}
+                : `${tooltip.cnt} / ${total} adhkār, ${tooltip.pct}% completed`}
             </div>
           )}
 
           {/* Legend */}
-          <div className="mt-3 flex items-center justify-between text-[10px] text-[var(--app-muted)]">
+          <div className="mt-3 flex items-center justify-between text-[10px] text-[var(--ink-2)]">
             <span>Scroll horizontally to view past months</span>
             <div className="flex items-center gap-1.5">
               <span>Less</span>
               {[
-                dark ? 'bg-stone-800' : 'bg-stone-100',
-                dark ? 'bg-amber-900/60' : 'bg-amber-100',
-                dark ? 'bg-amber-600/50' : 'bg-amber-300',
-                dark ? 'bg-emerald-700/60' : 'bg-emerald-300',
-                dark ? 'bg-emerald-500' : 'bg-emerald-500',
+                dark ? 'bg-alt' : 'bg-alt',
+                dark ? 'bg-tint-soft/60' : 'bg-tint-soft',
+                dark ? 'bg-tint/50' : 'bg-tint-soft',
+                dark ? 'bg-tint-soft/60' : 'bg-tint-soft',
+                dark ? 'bg-tint' : 'bg-tint',
               ].map((cls, i) => (
                 <div key={i} className={`h-3 w-3 rounded-[2px] ${cls}`} />
               ))}
