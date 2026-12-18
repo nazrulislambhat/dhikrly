@@ -18,6 +18,7 @@ import OfflineQuranManager from '@/components/offline/OfflineQuranManager';
 import { Button, Tabs, TopBar } from '@/components/ui';
 import { SetupPreview } from '@/components/settings/SetupPreview';
 import { SettingsHead } from '@/components/settings/SettingsHead';
+import { ACCENTS, DEFAULT_ACCENT as DEFAULT_ACCENT_ID, getAccent, setAccent, type AccentId } from '@/lib/accent';
 import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import {
   formatBytes,
@@ -792,6 +793,7 @@ export default function SettingsClient({
     setTimeout(() => window.location.reload(), 900);
   };
 
+  const [accent, setAccentState] = useState<AccentId>(() => getAccent());
   const show = (tab: SettingsTab) => activeTab === 'all' || activeTab === tab;
   const locationDisplay = salahSettings.location?.city
     ? `${salahSettings.location.city}${salahSettings.location.country ? `, ${salahSettings.location.country}` : ''}`
@@ -1192,7 +1194,7 @@ export default function SettingsClient({
                     id="appearance-heading"
                     icon="contrast"
                     title="Look and feel"
-                    description="Light or dark, the size of Arabic, and how taps feel."
+                    description="Light or dark, your accent colour, the size of Arabic, and how taps feel."
                   />
 
                   <div className="divide-y divide-hairline">
@@ -1233,6 +1235,42 @@ export default function SettingsClient({
                       </div>
                     </div>
 
+                    <div className="py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p id="accent-label" className="text-[15px] text-ink">Accent colour</p>
+                        <p className="text-[13.5px] text-ink-2">{mounted ? ACCENTS.find((a) => a.id === accent)?.label : ''}</p>
+                      </div>
+                      <p className="mt-0.5 text-[13.5px] text-ink-2">
+                        Used for buttons, the next prayer and the page you are on.
+                      </p>
+                      <div className="mt-3 grid grid-cols-8 gap-2" role="radiogroup" aria-labelledby="accent-label">
+                        {ACCENTS.map((a) => {
+                          const on = mounted ? accent === a.id : a.id === DEFAULT_ACCENT_ID;
+                          return (
+                            <button
+                              key={a.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={on}
+                              aria-label={a.id === DEFAULT_ACCENT_ID ? `${a.label} (default)` : a.label}
+                              onClick={() => {
+                                setAccentState(a.id);
+                                setAccent(a.id);
+                              }}
+                              className="accent-swatch relative grid aspect-square min-h-[36px] cursor-pointer place-items-center rounded-[12px]"
+                              style={{ background: mounted && dark ? a.dark : a.light }}
+                            >
+                              {on && (
+                                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+                                  <path className="mark-tick" d="M3.5 8.4l3 3 6-6.6" stroke={mounted && dark ? '#0e1116' : '#ffffff'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              )}
+                              {on && <span aria-hidden="true" className="absolute -inset-[4px] rounded-[15px] shadow-[0_0_0_2px_var(--tint)]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
                     <div className="py-3">
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-[15px] text-ink">Arabic text size</span>
