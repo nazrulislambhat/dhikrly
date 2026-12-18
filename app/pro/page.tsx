@@ -25,6 +25,11 @@ const SUPPORT = [
 /** What support pays for. Status is plain: live now, or being built. */
 const WORK: { title: string; status: 'Live' | 'Being built'; body: string }[] = [
   {
+    title: 'Halal scanner',
+    status: 'Live',
+    body: 'Scan a barcode, upload a photo or type an E-number, and see which additives are plant based, which come from insects or animals, and which to ask the maker about.',
+  },
+  {
     title: 'Sync across devices',
     status: 'Live',
     body: 'Prayers, bookmarks and notes on your phone and your computer, still working offline first.',

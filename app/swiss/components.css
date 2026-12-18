@@ -246,3 +246,22 @@ input[type="checkbox"]:not([role="switch"]):disabled { border-color: var(--line-
 @media (hover: hover) { .s-opt:not(.is-on):hover { color: var(--ink); background: var(--line); } }
 .s-opt.is-on, .z-chip.is-on, .z-chip[aria-pressed="true"], .z-seg button[aria-pressed="true"] { background: var(--tint-soft); color: var(--tint); box-shadow: inset 0 0 0 2px var(--tint); font-weight: 600; }
 .s-opt:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+/* A tint panel (camera viewport, big colour cards). Inside it the roles swap:
+   the panel colour becomes the background and on-tint becomes the ink, so
+   buttons, text and lines keep their contrast in every theme and accent. */
+.tint-panel { --pa: var(--tint); --pi: var(--on-tint); background: var(--pa); color: var(--pi); }
+.tint-panel > * {
+  --bg: var(--pa);
+  --ink: var(--pi);
+  --ink-2: color-mix(in srgb, var(--pi) 86%, var(--pa));
+  --ink-3: color-mix(in srgb, var(--pi) 78%, var(--pa));
+  --tint: var(--pi);
+  --tint-soft: color-mix(in srgb, var(--pi) 16%, var(--pa));
+  --alt: color-mix(in srgb, var(--pi) 10%, var(--pa));
+  --fill: color-mix(in srgb, var(--pi) 14%, var(--pa));
+  --line: color-mix(in srgb, var(--pi) 28%, var(--pa));
+  --line-2: color-mix(in srgb, var(--pi) 40%, var(--pa));
+}
+.tint-panel .s-btn, .tint-panel .z-pill { --btn-edge: color-mix(in srgb, #0a0c12 80%, var(--pa)); }
+.tint-panel .s-btn--primary, .tint-panel .z-pill-primary { background: var(--pi); color: var(--pa); --btn-line: var(--pa); --btn-sun: color-mix(in srgb, var(--pa) 16%, transparent); }

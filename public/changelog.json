@@ -1,6 +1,22 @@
 {
-  "current": "2.7.0",
+  "current": "2.7.1",
   "releases": [
+    {
+      "version": "2.7.1",
+      "date": "2026-12-18",
+      "title": "Easier to read, and the Halal scanner on the homepage",
+      "added": [
+        "The homepage introduces the Halal scanner, part of Dhikrly Pro, with a sample scan",
+        "More has a separate Your app panel for dark mode, settings, installing, support and about"
+      ],
+      "improved": [
+        "Grey text is darker in light mode and lighter in dark mode, so sources, hints and labels pass the contrast guidelines",
+        "The Jumuʿah card on Adhkār is readable again in both themes",
+        "The Halal scanner's camera frame and buttons stand out on the blue panel",
+        "Buttons on the Adhkār cards wrap on narrow phones"
+      ],
+      "removed": []
+    },
     {
       "version": "2.7.0",
       "date": "2026-12-18",

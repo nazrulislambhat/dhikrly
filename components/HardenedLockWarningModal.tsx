@@ -97,7 +97,7 @@ export default function HardenedLockWarningModal({
 
         {/* Scrollable Explanatory Content */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 text-xs text-ink-2 leading-relaxed">
-          <div className="rounded-[16px] border border-tint/45 bg-tint-soft p-3.5 space-y-1 text-on-tint">
+          <div className="rounded-[16px] border border-tint/45 bg-tint-soft p-3.5 space-y-1 text-tint">
             <h3 className="font-bold text-xs flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>Device Locked, No In-App Exit Option</span>

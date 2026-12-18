@@ -31,12 +31,12 @@ const LEVEL_TABS: { key: StudyLevel; label: string }[] = [
 ];
 
 const COVER_PALETTES = [
-  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-on-tint/90', titleCls: 'text-white text-[20px]' },
+  { bg: 'bg-tint', star: 'bg-on-tint/25', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-on-tint/25', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[20px]' },
   { bg: 'bg-tint', star: 'bg-black/10', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[17px]' },
-  { bg: 'bg-tint', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-danger', star: 'bg-white/20', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
-  { bg: 'bg-tint', star: 'bg-white/25', metaCls: 'text-white/90', titleCls: 'text-white text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-on-tint/20', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[17px]' },
+  { bg: 'bg-ink', star: 'bg-bg/20', metaCls: 'text-bg/90', titleCls: 'text-bg text-[17px]' },
+  { bg: 'bg-tint', star: 'bg-on-tint/25', metaCls: 'text-on-tint/90', titleCls: 'text-on-tint text-[17px]' },
 ];
 
 const BOOKSTORES = [
@@ -184,8 +184,8 @@ export default function FiqhBooksPage() {
                 aria-hidden="true"
                 className="relative h-[64px] w-[52px] shrink-0 overflow-hidden rounded-[12px] bg-tint p-2 flex items-end"
               >
-                <div className="absolute -right-4 top-2 h-9 w-9 rotate-45 rounded-[4px] bg-white/25" />
-                <span className="relative text-[9px] font-bold text-white leading-tight line-clamp-2">
+                <div className="absolute -right-4 top-2 h-9 w-9 rotate-45 rounded-[4px] bg-on-tint/25" />
+                <span className="relative text-[9px] font-bold text-on-tint leading-tight line-clamp-2">
                   {activeBook.madhhab}
                 </span>
               </div>

@@ -311,7 +311,7 @@ export default function HalalScannerPage() {
             {/* Dark camera viewport */}
             <section
               aria-label="Barcode camera scanner"
-              className="lg:col-span-6 relative rounded-[22px] bg-tint text-on-tint overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
+              className="tint-panel lg:col-span-6 relative rounded-[22px] overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
             >
               {/* Always mounted so the stream has an element to attach to when the camera starts. */}
               <video
@@ -324,7 +324,7 @@ export default function HalalScannerPage() {
                 }`}
               />
 
-              <div className="relative z-10 text-[13px] font-medium text-white/90">
+              <div className="relative z-10 text-[13px] font-medium text-on-tint/90">
                 {cameraLoading
                   ? 'Starting camera…'
                   : isScanning
@@ -348,7 +348,7 @@ export default function HalalScannerPage() {
                         setFacingMode(next);
                         startCameraScanner(next);
                       }}
-                      className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                      className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                     >
                       Flip camera
                     </button>
@@ -364,7 +364,7 @@ export default function HalalScannerPage() {
                   <button
                     type="button"
                     onClick={() => startCameraScanner('environment')}
-                    className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                    className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                   >
                     Start camera
                   </button>
@@ -372,7 +372,7 @@ export default function HalalScannerPage() {
 
                 <label
                   htmlFor="barcode-file-upload"
-                  className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                  className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                 >
                   Upload photo
                 </label>

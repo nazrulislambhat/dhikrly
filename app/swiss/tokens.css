@@ -21,8 +21,8 @@
   --line: #e6e8ee;
   --line-2: #cfd3dc;
   --ink: #121a2b;
-  --ink-2: #5f6777;
-  --ink-3: #a3a8b5;
+  --ink-2: #555c6c;
+  --ink-3: #646b7b;
   --tint: #2b3fd6;
   --on-tint: #ffffff;
   --tint-soft: #eef0fd;
@@ -40,8 +40,8 @@ html.dark {
   --line: #252a33;
   --line-2: #353b47;
   --ink: #eef0f5;
-  --ink-2: #9aa1b1;
-  --ink-3: #5b6170;
+  --ink-2: #b3b9c6;
+  --ink-3: #8e95a4;
   --tint: #8291ff;
   --on-tint: #0e1116;
   --tint-soft: #1d2350;

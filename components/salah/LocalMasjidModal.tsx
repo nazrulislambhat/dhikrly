@@ -483,7 +483,7 @@ export default function LocalMasjidModal({
                     onClick={() => updateCurrentMasjid({ label: lbl })}
                     className={`rounded-lg px-2 py-0.5 text-[11px] font-medium transition ${
                       currentEditingMasjid.label === lbl
-                        ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink'
+                        ? 'bg-tint-soft text-tint'
                         : dark
                           ? 'bg-white/5 text-ink-3 hover:bg-white/10'
                           : 'bg-alt text-ink-2 hover:bg-fill'

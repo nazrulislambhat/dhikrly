@@ -177,7 +177,7 @@ export default function UserMenu({
 
           {/* Sync status & Manual Sync Button */}
           {!hasSupabaseConfig ? (
-            <div className="mb-2 rounded-[12px] bg-tint-soft px-3 py-2 text-[10px] text-on-tint">
+            <div className="mb-2 rounded-[12px] bg-tint-soft px-3 py-2 text-[10px] text-tint">
               <div className="flex items-center gap-1.5 font-medium mb-0.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-on-tint" />
                 Local Mode

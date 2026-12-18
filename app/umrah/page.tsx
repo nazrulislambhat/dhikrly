@@ -278,7 +278,7 @@ export default function UmrahPage() {
                       <span
                         className={`pointer-events-none absolute text-[12px] font-bold tabular-nums ${
                           state === 'prayed'
-                            ? 'text-white'
+                            ? 'text-on-tint'
                             : state === 'next'
                               ? 'text-on-tint'
                               : 'text-ink-2'
@@ -298,7 +298,7 @@ export default function UmrahPage() {
                   />
                 ) : (
                   <div className="rounded-[14px] bg-tint px-4 py-3 text-on-tint text-center">
-                    <div className="text-[11px] text-white/75">Ṣafā ↔ Marwah</div>
+                    <div className="text-[11px] text-on-tint/75">Ṣafā ↔ Marwah</div>
                     <div className="font-sans text-[20px] font-bold tabular-nums">
                       {completedCount} / 7
                     </div>

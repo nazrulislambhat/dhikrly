@@ -97,12 +97,12 @@ export default function OfflineSyncNotifier() {
       >
         <div className="inline-flex items-center gap-2 rounded-full border border-tint/45 bg-tint text-on-tint shadow-dialog px-3.5 py-1.5 text-xs font-medium">
           <Mark state="qibla" size={14} />
-          <span className="font-semibold text-white whitespace-nowrap">Back Online</span>
-          <span className="text-white/75 text-[11px] whitespace-nowrap">• All data synced</span>
+          <span className="font-semibold text-on-tint whitespace-nowrap">Back Online</span>
+          <span className="text-on-tint/75 text-[11px] whitespace-nowrap">• All data synced</span>
           <button
             type="button"
             onClick={() => setJustSynced(false)}
-            className="text-[11px] text-white/75 hover:text-white transition ml-1 shrink-0 cursor-pointer"
+            className="text-[11px] text-on-tint/75 hover:text-on-tint transition ml-1 shrink-0 cursor-pointer"
             title="Dismiss"
           >
             ✕
@@ -124,7 +124,7 @@ export default function OfflineSyncNotifier() {
         <div className="inline-flex items-center gap-2 rounded-full border border-tint/45 bg-tint text-on-tint shadow-dialog px-3.5 py-1.5 text-xs font-medium">
           <RefreshCw className="h-3.5 w-3.5 text-tint animate-spin shrink-0" />
           <span className="font-semibold whitespace-nowrap">Connection Restored</span>
-          <span className="text-white/80 text-[11px] hidden sm:inline">• Syncing with cloud…</span>
+          <span className="text-on-tint/80 text-[11px] hidden sm:inline">• Syncing with cloud…</span>
           <span className="rounded-full bg-tint text-on-tint text-[10px] font-mono px-1.5 py-0.5 font-bold shrink-0">
             SYNCING
           </span>
@@ -145,11 +145,11 @@ export default function OfflineSyncNotifier() {
         <span className="h-2 w-2 rounded-full bg-tint animate-pulse shrink-0" />
         <WifiOff className="h-3.5 w-3.5 text-tint shrink-0" />
         <span className="font-semibold whitespace-nowrap">Offline</span>
-        <span className="text-white/80 text-[11px] whitespace-nowrap">• Will sync once online</span>
+        <span className="text-on-tint/80 text-[11px] whitespace-nowrap">• Will sync once online</span>
         <button
           type="button"
           onClick={handleManualCheck}
-          className="inline-flex items-center gap-1 text-[11px] text-white/80 hover:text-white transition ml-1 shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] text-on-tint/80 hover:text-on-tint transition ml-1 shrink-0 cursor-pointer"
           title="Check connection"
         >
           <RefreshCw className="h-2.5 w-2.5" />

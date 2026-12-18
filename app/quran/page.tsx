@@ -2642,7 +2642,7 @@ export default function QuranPage() {
                                             aria-label={`Play ${verse.surahName ?? 'surah'} verse ${verse.number}`}
                                             className={`mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums cursor-pointer ${
                                               isActiveAyah
-                                                ? 'bg-tint text-on-tint'
+                                                ? 'bg-tint text-tint'
                                                 : 'bg-tint-soft text-tint hover:bg-tint hover:text-on-tint'
                                             }`}
                                           >
@@ -2666,7 +2666,7 @@ export default function QuranPage() {
                                                 title="Tap for root meaning & pronunciation"
                                                 className={`inline-block cursor-pointer rounded-[6px] px-0.5 hover:bg-tint-soft ${
                                                   isActiveAyah && activeWordIndex === wordIndex && activeAudio
-                                                    ? 'bg-tint text-on-tint'
+                                                    ? 'bg-tint text-tint'
                                                     : ''
                                                 }`}
                                               >
@@ -2932,7 +2932,7 @@ export default function QuranPage() {
                                   title="Tap for root meaning & pronunciation"
                                   className={`cursor-pointer rounded-[6px] px-1 hover:bg-tint-soft ${
                                     isActiveAyah && activeWordIndex === index && activeAudio
-                                      ? 'bg-tint text-on-tint'
+                                      ? 'bg-tint text-tint'
                                       : ''
                                   }`}
                                 >
@@ -3353,17 +3353,17 @@ export default function QuranPage() {
               }}
             />
             <div className="col-span-1 grid min-w-0 gap-0.5 min-[900px]:col-span-1">
-              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-xs sm:text-sm font-semibold text-white">
+              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-xs sm:text-sm font-semibold text-on-tint">
                 {surahs.find((item) => item.number === activeSurah)?.englishName ?? 'The Noble Qur’ān'}
               </span>
-              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-white/75">
+              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-on-tint/75">
                 Verse {activeAyah}, {reciters.find((item) => item.identifier === settings.reciter)?.englishName ?? 'Selected reciter'}
               </span>
             </div>
-            <label className="col-span-1 flex items-center justify-self-end gap-1.5 whitespace-nowrap text-[11px] text-white/75 min-[900px]:col-span-1 min-[900px]:justify-self-start">
+            <label className="col-span-1 flex items-center justify-self-end gap-1.5 whitespace-nowrap text-[11px] text-on-tint/75 min-[900px]:col-span-1 min-[900px]:justify-self-start">
               <span className="hidden sm:inline">Speed</span>
               <select
-                className="min-h-8 rounded-[10px] border border-white/20 bg-tint px-2 text-xs text-on-tint"
+                className="min-h-8 rounded-[10px] border border-on-tint/20 bg-tint px-2 text-xs text-on-tint"
                 aria-label="Playback speed"
                 value={settings.playbackRate}
                 onChange={(event) => updateSetting('playbackRate', Number(event.target.value))}
@@ -3394,7 +3394,7 @@ export default function QuranPage() {
               </button>
               <button
                 type="button"
-                className="grid h-9 w-9 place-items-center rounded-full text-white disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                className="grid h-9 w-9 place-items-center rounded-full text-on-tint disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                 aria-label="Previous verse"
                 onClick={() => playAdjacentVerse(-1)}
                 disabled={playbackVerseIndex <= 0}
@@ -3419,7 +3419,7 @@ export default function QuranPage() {
               </button>
               <button
                 type="button"
-                className="grid h-9 w-9 place-items-center rounded-full text-white disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
+                className="grid h-9 w-9 place-items-center rounded-full text-on-tint disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
                 aria-label="Next verse"
                 onClick={() => playAdjacentVerse(1)}
                 disabled={playbackVerseIndex < 0 || playbackVerseIndex >= playbackVerses.length - 1}
@@ -3427,7 +3427,7 @@ export default function QuranPage() {
                 <SkipForward className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-[11px] tabular-nums text-white/75 min-[900px]:col-span-1">
+            <div className="col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-[11px] tabular-nums text-on-tint/75 min-[900px]:col-span-1">
               <span>{formatTime(playbackTime)}</span>
               <input
                 className="w-full cursor-pointer accent-tint disabled:cursor-wait"

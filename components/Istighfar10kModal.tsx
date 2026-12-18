@@ -370,7 +370,7 @@ export default function Istighfar10kModal({
             <span
               className={`grid h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-[12px] shrink-0 ${
                 lockStatus.isLocked
-                  ? 'bg-tint-soft text-on-tint border border-tint/45'
+                  ? 'bg-tint-soft text-tint border border-tint/45'
                   : 'bg-tint-soft text-tint'
               }`}
             >
@@ -419,7 +419,7 @@ export default function Istighfar10kModal({
             {lockStatus.isLocked ? (
               <div
                 data-testid="hardened-locked-indicator"
-                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-[12px] border border-tint/55 bg-tint-soft px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-on-tint select-none shrink-0"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-[12px] border border-tint/55 bg-tint-soft px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-tint select-none shrink-0"
               >
                 <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Locked (No Exit)</span>
@@ -448,8 +448,8 @@ export default function Istighfar10kModal({
                 <Clock className="h-3.5 w-3.5 text-tint" />
                 {formatCountdown(lockStatus.remainingMs)} remaining
               </span>
-              <span className="text-white/40 hidden sm:inline">|</span>
-              <span className="text-white/80 font-medium text-[11px] sm:text-xs hidden md:inline">
+              <span className="text-on-tint/40 hidden sm:inline">|</span>
+              <span className="text-on-tint/80 font-medium text-[11px] sm:text-xs hidden md:inline">
                 Elapsed: {formatDuration(lockStatus.elapsedMs)} (2h max)
               </span>
             </div>
@@ -458,7 +458,7 @@ export default function Istighfar10kModal({
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wide ${
                   lockStatus.isPastMinDuration
-                    ? 'bg-tint text-on-tint border border-white/25'
+                    ? 'bg-tint text-on-tint border border-on-tint/25'
                     : 'bg-tint/20 text-tint border border-tint/40'
                 }`}
               >
@@ -582,12 +582,12 @@ export default function Istighfar10kModal({
               data-testid="hardened-timeout-screen"
               className="z-tile border border-tint/45 p-6 sm:p-10 text-center space-y-6"
             >
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-tint-soft text-on-tint border border-tint/45">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-[20px] bg-tint-soft text-tint border border-tint/45">
                 <Clock className="h-9 w-9" aria-hidden="true" />
               </div>
 
               <div className="space-y-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-xs font-bold text-on-tint">
+                <span className="inline-flex items-center gap-1 rounded-full bg-tint px-3 py-1 text-xs font-bold text-tint">
                   2-Hour Sanctuary Window Concluded
                 </span>
                 <h3 className="font-sans text-2xl sm:text-3xl font-bold text-ink tracking-tight">
