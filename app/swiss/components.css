@@ -15,27 +15,111 @@
 .z-row:last-child { border-bottom: 0; }
 
 /* Buttons. Primary is the tint; ghost is a grey fill; outline is tint on tint-soft. */
-.z-pill, .z-btn {
+/* Buttons: block shadow with a horizon.
+   A solid block sits behind the button and a short line sits under the word.
+   Hover lifts the button off its block and stretches the line; pressing lands
+   it flat on the block and a half sun rises behind the word. */
+.s-btn, .z-pill, .z-btn {
+  --btn-edge: var(--ink);
+  --btn-line: var(--tint);
+  --btn-sun: var(--tint-soft);
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-button);
-  font: 600 15px/1 var(--font-sans); letter-spacing: -0.005em; white-space: nowrap;
-  background: var(--fill); color: var(--ink); cursor: pointer;
+  min-height: 44px; padding: 0 20px 3px; border: 2px solid var(--btn-edge); border-radius: var(--radius-button);
+  font: 700 15px/1 var(--font-sans); letter-spacing: -0.005em; white-space: nowrap;
+  background: var(--bg); color: var(--ink); cursor: pointer;
+  box-shadow: 4px 4px 0 var(--btn-edge);
+  transition: transform .14s ease-out, box-shadow .14s ease-out, color .14s ease-out;
+  -webkit-tap-highlight-color: transparent;
 }
-.z-pill-primary, .z-btn--primary, .z-pill-saffron { background: var(--tint); color: var(--on-tint); }
-.z-pill-primary:hover, .z-btn--primary:hover, .z-pill-saffron:hover { filter: brightness(1.06); }
-.z-pill-ghost, .z-btn--ghost { background: var(--fill); color: var(--ink); }
-.z-pill-ghost:hover, .z-btn--ghost:hover { background: var(--tint-soft); color: var(--tint); }
-.z-pill-outline, .z-btn--outline { background: var(--tint-soft); color: var(--tint); }
-.z-btn--danger { background: var(--danger); color: #fff; }
-.z-pill[disabled], .z-btn[disabled] { background: var(--fill); color: var(--ink-3); cursor: not-allowed; }
+/* The line */
+.s-btn::after, .z-pill::after, .z-btn::after {
+  content: ""; position: absolute; left: 50%; bottom: 6px; height: 3px; width: 20px;
+  border-radius: 2px; background: var(--btn-line); transform: translateX(-50%);
+  transition: width .2s ease-out; pointer-events: none;
+}
+/* The half sun */
+.s-btn::before, .z-pill::before, .z-btn::before {
+  content: ""; position: absolute; left: 50%; bottom: 7px; width: 0; height: 0;
+  border-radius: 999px 999px 0 0; background: var(--btn-sun); transform: translateX(-50%);
+  z-index: -1; transition: width .18s ease-out, height .18s ease-out; pointer-events: none;
+}
+@media (hover: hover) {
+  .s-btn:hover, .z-pill:hover, .z-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--btn-edge); }
+  .s-btn:hover::after, .z-pill:hover::after, .z-btn:hover::after { width: calc(100% - 32px); }
+}
+.s-btn:active, .z-pill:active, .z-btn:active,
+.s-btn[aria-pressed="true"]:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--btn-edge); }
+.s-btn:active::after, .z-pill:active::after, .z-btn:active::after { width: calc(100% - 32px); }
+.s-btn:active::before, .z-pill:active::before, .z-btn:active::before { width: 84px; height: 42px; }
 
-/* Chips: a choice among a few. Chosen is ink on white, or white on ink in dark. */
+/* Primary: the main action on a screen */
+.s-btn--primary, .z-pill-primary, .z-btn--primary, .z-pill-saffron {
+  --btn-line: var(--on-tint); --btn-sun: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  background: var(--tint); color: var(--on-tint);
+}
+.s-btn--primary::after, .z-pill-primary::after, .z-btn--primary::after, .z-pill-saffron::after { opacity: .75; }
+/* Secondary: every other button */
+.s-btn--secondary, .z-pill-ghost, .z-btn--ghost, .z-pill-outline, .z-btn--outline { background: var(--bg); color: var(--ink); }
+.s-btn--secondary:active, .z-pill-ghost:active, .z-btn--ghost:active, .z-pill-outline:active, .z-btn--outline:active { color: var(--tint); }
+/* Danger: reset and delete */
+.s-btn--danger, .z-btn--danger {
+  --btn-edge: var(--danger); --btn-line: var(--danger); --btn-sun: var(--danger-soft);
+  background: var(--bg); color: var(--danger);
+}
+/* Icon-only buttons keep the block but drop the line */
+.s-btn:has(> svg:only-child)::after, .z-pill:has(> svg:only-child)::after, .z-btn:has(> svg:only-child)::after { display: none; }
+.s-btn:has(> svg:only-child), .z-pill:has(> svg:only-child), .z-btn:has(> svg:only-child) { padding: 0 12px; }
+
+.s-btn:disabled, .s-btn[aria-disabled="true"], .z-pill[disabled], .z-btn[disabled] {
+  background: var(--fill); color: var(--ink-3); border-color: var(--line); box-shadow: none; transform: none; cursor: not-allowed;
+}
+.s-btn:disabled::after, .z-pill[disabled]::after, .z-btn[disabled]::after,
+.s-btn:disabled::before, .z-pill[disabled]::before, .z-btn[disabled]::before { display: none; }
+
+/* Quiet: text buttons and links. No box; the line carries the block. */
+.s-quiet, .topbar-action > a, .topbar-action > button {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 4px 6px; border: 0; background: none;
+  font: 700 15px/1 var(--font-sans); color: var(--ink); text-decoration: none; cursor: pointer;
+  transition: color .14s ease-out; -webkit-tap-highlight-color: transparent;
+}
+.s-quiet::after, .topbar-action > a::after, .topbar-action > button::after {
+  content: ""; position: absolute; left: 50%; bottom: 8px; height: 3px; width: 18px; border-radius: 2px;
+  background: var(--tint); box-shadow: 2px 2px 0 var(--ink); transform: translateX(-50%);
+  transition: width .2s ease-out, transform .14s ease-out, box-shadow .14s ease-out; pointer-events: none;
+}
+.s-quiet::before, .topbar-action > a::before, .topbar-action > button::before {
+  content: ""; position: absolute; left: 50%; bottom: 11px; width: 0; height: 0;
+  border-radius: 999px 999px 0 0; background: var(--tint-soft); transform: translateX(-50%);
+  z-index: -1; transition: width .18s ease-out, height .18s ease-out; pointer-events: none;
+}
+@media (hover: hover) {
+  .s-quiet:hover::after, .topbar-action > a:hover::after, .topbar-action > button:hover::after {
+    width: 100%; transform: translate(calc(-50% - 1px), -1px); box-shadow: 3px 3px 0 var(--ink);
+  }
+}
+.s-quiet:active, .topbar-action > a:active, .topbar-action > button:active { color: var(--tint); }
+.s-quiet:active::after, .topbar-action > a:active::after, .topbar-action > button:active::after {
+  width: 100%; transform: translate(calc(-50% + 2px), 2px); box-shadow: 0 0 0 var(--ink);
+}
+.s-quiet:active::before, .topbar-action > a:active::before, .topbar-action > button:active::before { width: 72px; height: 36px; }
+
+.s-btn:focus-visible, .s-quiet:focus-visible, .topbar-action > :focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-btn, .z-pill, .z-btn, .s-quiet, .topbar-action > *,
+  .s-btn::before, .s-btn::after, .z-pill::before, .z-pill::after, .z-btn::before, .z-btn::after,
+  .s-quiet::before, .s-quiet::after, .topbar-action > *::before, .topbar-action > *::after { transition: none; }
+}
+
+/* Chips: a choice among a few. Chosen is tint on soft tint with a tint ring (see .s-opt). */
 .z-chip {
   display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px;
   border: 0; border-radius: 999px; background: var(--fill); color: var(--ink-2);
   font: 500 14px var(--font-sans); white-space: nowrap; cursor: pointer;
 }
-.z-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
 
 /* Switch. */
 .z-tog { position: relative; flex: none; width: 50px; height: 30px; border: 0; border-radius: 999px; background: var(--line-2); cursor: pointer; }
@@ -53,7 +137,7 @@
 /* Segmented control. */
 .z-seg { display: inline-flex; gap: 2px; padding: 4px; border-radius: 12px; background: var(--fill); }
 .z-seg button { padding: 8px 14px; border: 0; border-radius: 9px; background: none; font: 500 14px var(--font-sans); color: var(--ink-2); cursor: pointer; }
-.z-seg button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 2px rgba(10, 12, 18, 0.12); }
+
 
 /* Field with a label. */
 .z-field { display: flex; flex-direction: column; gap: 6px; }
@@ -85,3 +169,80 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 1024px) { #site-main .z-content-wrap { padding-left: 80px; padding-right: 80px; } }
 #app-main .z-content-wrap { max-width: none; padding-left: var(--gutter); padding-right: var(--gutter); }
 @media (min-width: 768px) { #app-main .z-content-wrap { padding-left: 32px; padding-right: 32px; } }
+
+/* Checkbox: drawn like the buttons. A tile on a solid block with a horizon line
+   inside; checked, it lands on the block, fills with tint, a half sun rises and
+   a tick draws in. Used by <Check>, <Mark> and every native checkbox. */
+.s-check {
+  --s: 22px;
+  --edge: var(--ink);
+  --drop: max(1.5px, calc(var(--s) * 0.09));
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-grid; place-items: center; flex: none;
+  width: var(--s); height: var(--s);
+  border: max(1.5px, calc(var(--s) * 0.08)) solid var(--edge);
+  border-radius: calc(var(--s) * 0.3);
+  background: var(--bg); color: var(--on-tint);
+  box-shadow: var(--drop) var(--drop) 0 var(--edge);
+  transition: transform .14s ease-out, box-shadow .14s ease-out, background-color .14s ease-out;
+}
+.s-check::after {
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--s) * 0.16);
+  width: calc(var(--s) * 0.34); height: max(1.5px, calc(var(--s) * 0.09)); border-radius: 2px;
+  background: var(--tint); transform: translateX(-50%);
+}
+.s-check::before {
+  content: ""; position: absolute; left: 50%; bottom: calc(var(--s) * 0.1); width: 0; height: 0;
+  border-radius: 999px 999px 0 0; background: color-mix(in srgb, var(--on-tint) 24%, transparent);
+  transform: translateX(-50%); z-index: -1; transition: width .2s ease-out, height .2s ease-out;
+}
+.s-check[data-on] { background: var(--tint); transform: translate(var(--drop), var(--drop)); box-shadow: 0 0 0 var(--edge); }
+.s-check[data-on]::after { display: none; }
+.s-check[data-on]::before { width: calc(var(--s) * 0.72); height: calc(var(--s) * 0.36); }
+.s-check[data-next] { --edge: var(--tint); background: var(--tint-soft); }
+.s-check[data-missed] { --edge: var(--danger); background: var(--danger-soft); }
+.s-check[data-missed]::after { background: var(--danger); width: calc(var(--s) * 0.46); bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+.s-check svg { position: relative; z-index: 1; }
+
+/* Native checkboxes get the same drawing. */
+input[type="checkbox"]:not([role="switch"]) {
+  -webkit-appearance: none; appearance: none; margin: 0; flex: none;
+  width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 6px;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--tint), var(--tint));
+  background-size: 7px 2px; background-position: 50% 76%; background-repeat: no-repeat;
+  box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+  transition: transform .14s ease-out, box-shadow .14s ease-out, background-color .14s ease-out;
+}
+input[type="checkbox"]:not([role="switch"]):checked {
+  background-color: var(--tint);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size: 13px 13px; background-position: center;
+  transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink);
+}
+:is(html.dark, [data-theme="night"], [data-theme="dark"]) input[type="checkbox"]:not([role="switch"]):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='%230e1116' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+input[type="checkbox"]:not([role="switch"]):focus-visible { outline: 2px solid var(--tint); outline-offset: 3px; }
+input[type="checkbox"]:not([role="switch"]):disabled { border-color: var(--line-2); box-shadow: none; background-color: var(--fill); }
+
+/* On/off buttons: when on, the button stays landed on its block with the sun up. */
+.s-btn.is-on, .s-btn[aria-pressed="true"] {
+  transform: translate(4px, 4px); box-shadow: 0 0 0 var(--btn-edge);
+  background: var(--tint-soft); color: var(--tint);
+}
+.s-btn.is-on::after, .s-btn[aria-pressed="true"]::after { width: calc(100% - 32px); background: var(--tint); opacity: 1; }
+.s-btn.is-on::before, .s-btn[aria-pressed="true"]::before { width: 84px; height: 42px; background: color-mix(in srgb, var(--tint) 14%, transparent); }
+@media (hover: hover) {
+  .s-btn.is-on:hover, .s-btn[aria-pressed="true"]:hover { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--btn-edge); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-check, .s-check::before, input[type="checkbox"] { transition: none; }
+}
+
+/* One "chosen" look for every choice: chips and option buttons alike. */
+.s-opt { background: var(--fill); color: var(--ink-2); transition: background-color .14s ease-out, color .14s ease-out, box-shadow .14s ease-out; cursor: pointer; }
+@media (hover: hover) { .s-opt:not(.is-on):hover { color: var(--ink); background: var(--line); } }
+.s-opt.is-on, .z-chip.is-on, .z-chip[aria-pressed="true"], .z-seg button[aria-pressed="true"] { background: var(--tint-soft); color: var(--tint); box-shadow: inset 0 0 0 2px var(--tint); font-weight: 600; }
+.s-opt:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }

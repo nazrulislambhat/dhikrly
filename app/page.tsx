@@ -109,8 +109,8 @@ function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; c
   );
 }
 
-const primaryLink =
-  'press inline-flex h-[52px] items-center justify-center rounded-[var(--radius-button)] bg-tint px-6 text-[16px] font-semibold text-on-tint no-underline';
+const primaryLink = 's-btn s-btn--primary min-h-[52px] px-6 no-underline';
+const secondaryLink = 's-btn s-btn--secondary min-h-[52px] px-6 no-underline';
 
 export default function HomePage() {
   const [dark, setDark] = useState(false);
@@ -294,7 +294,7 @@ export default function HomePage() {
               <Link href="/today" className={primaryLink}>
                 Open Dhikrly
               </Link>
-              <Link href="/download" className={`${primaryLink} !bg-tint-soft !text-tint`}>
+              <Link href="/download" className={secondaryLink}>
                 Install on your phone
               </Link>
             </div>
@@ -386,7 +386,7 @@ export default function HomePage() {
             <Link href="/today" className={primaryLink}>
               Open Dhikrly
             </Link>
-            <Link href="/download" className={`${primaryLink} !bg-bg !text-tint`}>
+            <Link href="/download" className={secondaryLink}>
               Install on your phone
             </Link>
           </div>

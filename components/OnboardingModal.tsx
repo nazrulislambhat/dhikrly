@@ -212,11 +212,7 @@ export default function OnboardingModal({
                         key={`${city.city}-${city.country}`}
                         type="button"
                         onClick={() => setSelectedLocation(city)}
-                        className={`flex items-center justify-between p-2.5 rounded-[12px] border text-left text-xs transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-tint bg-tint-soft font-semibold text-ink'
-                            : 'border-line bg-bg text-ink-2 hover:text-ink'
-                        }`}
+                        className={`s-opt flex items-center justify-between p-2.5 rounded-[12px] border text-left text-xs ${isSelected ? 'is-on' : ''}`}
                       >
                         <span className="truncate">{city.city}</span>
                         {isSelected && <Mark state="prayed" size={14} className="shrink-0 ml-1" />}
@@ -236,11 +232,7 @@ export default function OnboardingModal({
                   <button
                     type="button"
                     onClick={() => setAsrMethod('Standard')}
-                    className={`p-3.5 rounded-[14px] border text-left transition-colors cursor-pointer ${
-                      asrMethod === 'Standard'
-                        ? 'border-tint bg-tint-soft text-ink'
-                        : 'border-line bg-bg text-ink-2'
-                    }`}
+                    className={`s-opt p-3.5 rounded-[14px] border text-left ${asrMethod === 'Standard' ? 'is-on' : ''}`}
                   >
                     <p className="font-semibold text-sm text-ink">Standard</p>
                     <p className="text-xs text-ink-3 mt-0.5">Shāfi‘ī, Mālikī, Ḥanbalī</p>
@@ -249,11 +241,7 @@ export default function OnboardingModal({
                   <button
                     type="button"
                     onClick={() => setAsrMethod('Hanafi')}
-                    className={`p-3.5 rounded-[14px] border text-left transition-colors cursor-pointer ${
-                      asrMethod === 'Hanafi'
-                        ? 'border-tint bg-tint-soft text-ink'
-                        : 'border-line bg-bg text-ink-2'
-                    }`}
+                    className={`s-opt p-3.5 rounded-[14px] border text-left ${asrMethod === 'Hanafi' ? 'is-on' : ''}`}
                   >
                     <p className="font-semibold text-sm text-ink">Ḥanafī</p>
                     <p className="text-xs text-ink-3 mt-0.5">Later ‘Asr time</p>
@@ -273,11 +261,7 @@ export default function OnboardingModal({
                         key={m.id}
                         type="button"
                         onClick={() => setCalcMethod(m.id)}
-                        className={`w-full flex items-center gap-3 p-3 rounded-[14px] border text-left text-xs transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'border-tint bg-tint-soft text-ink'
-                            : 'border-line bg-bg text-ink-2 hover:text-ink'
-                        }`}
+                        className={`s-opt w-full flex items-center gap-3 p-3 rounded-[14px] border text-left text-xs ${isSelected ? 'is-on' : ''}`}
                       >
                         <Mark state={isSelected ? 'prayed' : 'later'} size={18} />
                         <div className="min-w-0 flex-1">

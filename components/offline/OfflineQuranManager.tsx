@@ -349,7 +349,7 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 type="button"
                 onClick={() => onResumeJob(jobId)}
                 aria-label={`Resume download of ${surahEnglishName}`}
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-tint px-3 text-xs font-bold text-on-tint hover:bg-tint transition-colors cursor-pointer shrink-0"
+                className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 text-xs shrink-0"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
@@ -392,7 +392,7 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
                 <button
                   type="button"
                   onClick={() => onSurahSelect(surahNumber)}
-                  className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-xl border border-tint/30 bg-tint/10 px-2.5 sm:px-3 text-xs font-bold text-tint hover:bg-tint/20 transition-colors cursor-pointer shrink-0"
+                  className="s-btn s-btn--secondary inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-2.5 sm:px-3 text-xs shrink-0"
                 >
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Read</span>
@@ -416,7 +416,7 @@ const OfflineSurahRow = memo(function OfflineSurahRow({
               data-testid={`download-surah-${surahNumber}`}
               onClick={() => onQueueSurah(surahNumber)}
               aria-label={`Download ${surahEnglishName} offline`}
-              className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-tint px-3 text-xs font-bold text-on-tint shadow-2xs hover:bg-tint transition-colors cursor-pointer shrink-0"
+              className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 text-xs shrink-0"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Download</span>
@@ -517,7 +517,7 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
               <button
                 type="button"
                 onClick={() => onResumeJob(jobId)}
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-tint px-3 text-xs font-bold text-on-tint cursor-pointer shrink-0"
+                className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 text-xs shrink-0"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Resume</span>
@@ -549,7 +549,7 @@ const OfflineJuzRow = memo(function OfflineJuzRow({
                 type="button"
                 data-testid={`download-juz-${juzNumber}`}
                 onClick={() => onQueueJuz(juzNumber)}
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl bg-tint px-3 text-xs font-bold text-on-tint shadow-2xs hover:bg-tint transition-colors cursor-pointer shrink-0"
+                className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap px-3 text-xs shrink-0"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{state === 'update_available' ? 'Update Juz' : 'Download Juz'}</span>
@@ -983,7 +983,7 @@ export default function OfflineQuranManager({
             <button
               type="button"
               onClick={handleDownloadJumuahPack}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-tint/30 bg-tint/10 px-3.5 text-xs font-bold text-tint hover:bg-tint/20 transition cursor-pointer"
+              className="s-btn s-btn--secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 text-xs"
             >
               <Layers className="h-4 w-4" aria-hidden="true" />
               <span>Jumu‘ah Pack (~12 MB)</span>
@@ -1006,7 +1006,7 @@ export default function OfflineQuranManager({
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.pauseJob(activeAllJob.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl border border-tint/40 bg-tint/10 px-3.5 text-xs font-bold text-tint hover:bg-tint/20 transition cursor-pointer"
+                        className="s-btn s-btn--secondary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums px-3.5 text-xs"
                       >
                         <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Pause Full Qur’an ({activeAllJob.percent}%)</span>
@@ -1015,7 +1015,7 @@ export default function OfflineQuranManager({
                       <button
                         type="button"
                         onClick={() => offlineDownloadManager.resumeJob(activeAllJob.id)}
-                        className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums rounded-xl bg-tint px-3.5 text-xs font-bold text-on-tint hover:bg-tint transition cursor-pointer"
+                        className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap tabular-nums px-3.5 text-xs"
                       >
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Resume Full Qur’an ({activeAllJob.percent}%)</span>
@@ -1037,7 +1037,7 @@ export default function OfflineQuranManager({
                   type="button"
                   onClick={() => setConfirmDownloadAll(true)}
                   data-testid="download-all-trigger"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-tint px-3.5 text-xs font-bold text-on-tint shadow-xs hover:bg-tint transition cursor-pointer"
+                  className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 px-3.5 text-xs"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   <span>Download All ({formatBytes(estimatedFullQuranBytes, 0)})</span>
@@ -1075,7 +1075,7 @@ export default function OfflineQuranManager({
             <button
               type="button"
               onClick={handleConfirmDownloadAll}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-tint px-4 text-xs font-bold text-on-tint hover:bg-tint transition cursor-pointer"
+              className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1.5 px-4 text-xs"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Confirm &amp; Start Queue</span>
@@ -1453,7 +1453,7 @@ export default function OfflineQuranManager({
                       type="button"
                       onClick={() => offlineDownloadManager.resumeJob(job.id)}
                       aria-label={`Resume ${job.label}`}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-tint px-3 text-xs font-bold text-on-tint hover:bg-tint cursor-pointer"
+                      className="s-btn s-btn--primary inline-flex min-h-11 items-center gap-1 px-3 text-xs"
                     >
                       <Play className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Resume</span>

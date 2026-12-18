@@ -343,7 +343,7 @@ function QuranTrackerModalContent({
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-2xl bg-tint hover:bg-tint-soft active:scale-95 py-3 text-xs font-bold text-on-tint shadow-md transition-all flex items-center justify-center gap-2"
+                className="s-btn s-btn--primary w-full py-3 text-xs flex items-center justify-center gap-2"
               >
                 <Plus className="h-4 w-4" />
                 <span>Save Reading ({toAyah - fromAyah + 1} Ayahs)</span>
@@ -369,14 +369,14 @@ function QuranTrackerModalContent({
                 <button
                   type="button"
                   onClick={handleBatchCheckFirst5}
-                  className="rounded-xl border border-tint/30 bg-tint/10 px-2.5 py-1 text-[11px] font-bold text-tint dark:text-tint hover:bg-tint/20 transition-colors"
+                  className="s-btn s-btn--secondary px-2.5 py-1 text-[11px] dark:text-tint"
                 >
                   + First 5 Surahs
                 </button>
                 <button
                   type="button"
                   onClick={handleBatchCheckJuz30}
-                  className="rounded-xl border border-tint/30 bg-tint/10 px-2.5 py-1 text-[11px] font-bold text-tint dark:text-tint hover:bg-tint/20 transition-colors"
+                  className="s-btn s-btn--secondary px-2.5 py-1 text-[11px] dark:text-tint"
                 >
                   + Juz 30 (Amma)
                 </button>
@@ -404,11 +404,7 @@ function QuranTrackerModalContent({
                     key={surah.number}
                     type="button"
                     onClick={() => handleToggleSurah(surah.number)}
-                    className={`flex items-center justify-between p-2.5 rounded-2xl border text-left transition-all ${
-                      isCompleted
-                        ? 'border-tint/40 bg-tint/10 text-ink dark:text-tint'
-                        : 'border-[var(--line)] bg-[var(--alt)] text-[var(--ink)] hover:border-tint/30'
-                    }`}
+                    className={`s-opt flex items-center justify-between p-2.5 rounded-2xl border text-left ${isCompleted ? 'is-on' : ''}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
@@ -444,7 +440,7 @@ function QuranTrackerModalContent({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-tint hover:bg-tint-soft px-4 py-1.5 text-xs font-bold text-on-tint transition-colors"
+                className="s-btn s-btn--primary px-4 py-1.5 text-xs"
               >
                 Done
               </button>

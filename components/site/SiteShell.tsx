@@ -134,7 +134,7 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
           </nav>
           <Link
             href="/today"
-            className="inline-flex h-11 items-center rounded-[var(--radius-button)] bg-tint px-[18px] text-[15px] font-semibold text-on-tint no-underline"
+            className="s-btn s-btn--primary inline-flex h-11 items-center px-[18px] text-[15px] no-underline"
           >
             Open app
           </Link>

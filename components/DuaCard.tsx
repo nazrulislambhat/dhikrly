@@ -13,6 +13,7 @@ import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
 import { Mark } from '@/components/ui/Mark';
+import { Check, Tick } from '@/components/ui/Check';
 
 interface DuaCardProps {
   dua: Dua;
@@ -180,11 +181,11 @@ export default function DuaCard({
             aria-label={copied ? 'Copied' : 'Copy text'}
             className={`grid h-8 w-8 place-items-center rounded-full border transition-colors cursor-pointer ${
               copied
-                ? 'border-tint bg-tint text-tint'
+                ? 'border-tint bg-tint-soft text-tint'
                 : 'border-line bg-bg text-ink-2 hover:text-tint'
             }`}
           >
-            {copied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Tick size={14} /> : <Copy className="h-3.5 w-3.5" />}
           </button>
 
           {onOpenFocus && (
@@ -288,7 +289,7 @@ export default function DuaCard({
               checked ? 'z-pill-ghost border-tint/40 text-tint' : 'z-pill-primary'
             }`}
           >
-            <Mark state={checked ? 'prayed' : 'brand'} size={14} />
+            <Check checked={checked} size={14} />
             <span>{checked ? 'Done' : targetCount > 1 ? 'Mark done' : 'Done'}</span>
           </button>
         </div>

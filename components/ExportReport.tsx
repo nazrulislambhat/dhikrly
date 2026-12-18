@@ -209,11 +209,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
               key={r}
               type="button"
               onClick={() => setRange(r)}
-              className={`rounded-[16px] border py-3 px-3 text-[13px] font-semibold transition-colors cursor-pointer ${
-                range === r
-                  ? 'border-tint bg-tint-soft text-tint'
-                  : 'border-line bg-bg text-ink-2 hover:text-ink'
-              }`}
+              className={`s-opt rounded-[16px] border py-3 px-3 text-[13px] font-semibold ${range === r ? 'is-on' : ''}`}
             >
               {r === 'weekly' ? 'Last 7 Days' : 'Last 30 Days'}
             </button>
@@ -232,7 +228,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
             type="button"
             onClick={generateReport}
             disabled={generating}
-            className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer disabled:opacity-60"
+            className="s-btn s-btn--primary flex-1 py-2.5 text-sm"
           >
             {generating ? 'Generating…' : 'Export PDF'}
           </button>

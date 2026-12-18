@@ -208,7 +208,7 @@ export default function Istighfar10kCard({
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-tint/30 bg-tint-soft px-3.5 text-xs font-bold text-tint hover:bg-tint/20 transition-all cursor-pointer shadow-xs whitespace-nowrap"
+              className="s-btn s-btn--secondary inline-flex min-h-11 items-center gap-1.5 px-3.5 text-xs whitespace-nowrap"
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Full Focus Mode</span>
@@ -405,11 +405,7 @@ export default function Istighfar10kCard({
                   type="button"
                   data-testid={`istighfar-step-${s}`}
                   onClick={() => setStep(s)}
-                  className={`rounded-[8px] px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer ${
-                    step === s
-                      ? 'bg-tint text-on-tint'
-                      : 'text-ink-2 hover:text-ink'
-                  }`}
+                  className={`s-opt rounded-[8px] px-2.5 py-1 text-xs font-bold ${step === s ? 'is-on' : ''}`}
                 >
                   +{s}
                 </button>
@@ -428,11 +424,7 @@ export default function Istighfar10kCard({
                 type="button"
                 onClick={() => setIstighfar10kFormula(formula.id)}
                 aria-pressed={isSelected}
-                className={`tap-bounce inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-all cursor-pointer ${
-                  isSelected
-                    ? 'border-tint bg-tint text-on-tint shadow-xs'
-                    : 'border-line bg-bg text-ink hover:border-tint/40'
-                }`}
+                className={`s-opt inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-xs font-bold ${isSelected ? 'is-on' : ''}`}
               >
                 <span>{formula.name}</span>
               </button>

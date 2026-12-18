@@ -101,7 +101,7 @@ export default function SupportPage() {
           </ul>
           <Link
             href="/today"
-            className="press mt-5 inline-flex h-12 items-center rounded-[var(--radius-button)] bg-tint-soft px-5 text-[16px] font-semibold text-tint no-underline"
+            className="s-btn s-btn--secondary mt-5 inline-flex h-12 items-center px-5 text-[16px] no-underline"
           >
             Start using Dhikrly
           </Link>
@@ -121,7 +121,7 @@ export default function SupportPage() {
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="press mt-5 inline-flex h-12 cursor-pointer items-center rounded-[var(--radius-button)] bg-tint px-5 text-[16px] font-semibold text-on-tint"
+            className="s-btn s-btn--primary mt-5 inline-flex h-12 items-center px-5 text-[16px]"
           >
             Give to Dhikrly
           </button>

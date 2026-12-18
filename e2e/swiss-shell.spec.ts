@@ -9,6 +9,17 @@ const BENGALURU = {
 };
 
 async function freshStart(page: Page, path: string) {
+  // The Next.js dev overlay badge sits over the bottom-left of the screen in dev runs.
+  await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' }).catch(() => {});
+  await page.addInitScript(() => {
+    const hide = () => {
+      const st = document.createElement('style');
+      st.textContent = 'nextjs-portal{display:none!important}';
+      document.documentElement.appendChild(st);
+    };
+    if (document.documentElement) hide();
+    else document.addEventListener('DOMContentLoaded', hide);
+  });
   await page.goto(path, { waitUntil: 'domcontentloaded' });
   await page.evaluate((loc) => {
     try {

@@ -259,7 +259,7 @@ export default function TechStackPage() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setFilter(t.id)}
-                      className={`z-chip cursor-pointer ${active ? 'bg-tint text-on-tint border-tint' : ''}`}
+                      className={`z-chip ${active ? 'is-on' : ''}`}
                     >
                       {t.label}
                     </button>
@@ -316,7 +316,7 @@ export default function TechStackPage() {
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/pipeline"
-                className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint no-underline hover:bg-tint"
+                className="s-btn s-btn--primary px-4 py-2 text-[13px] no-underline"
               >
                 Open roadmap board
               </Link>

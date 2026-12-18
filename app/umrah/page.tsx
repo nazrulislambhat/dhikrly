@@ -214,18 +214,14 @@ export default function UmrahPage() {
               <button
                 type="button"
                 onClick={() => setCounterMode('tawaf')}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'tawaf' ? 'bg-tint text-on-tint' : 'text-ink-2'
-                }`}
+                className={`s-opt rounded-full px-4 py-1.5 text-[13px] font-semibold ${counterMode === 'tawaf' ? 'is-on' : ''}`}
               >
                 Ṭawāf ({tawafCircuit}/7)
               </button>
               <button
                 type="button"
                 onClick={() => setCounterMode('sai')}
-                className={`rounded-full px-4 py-1.5 text-[13px] font-semibold cursor-pointer ${
-                  counterMode === 'sai' ? 'bg-tint text-on-tint' : 'text-ink-2'
-                }`}
+                className={`s-opt rounded-full px-4 py-1.5 text-[13px] font-semibold ${counterMode === 'sai' ? 'is-on' : ''}`}
               >
                 Sa‘ī ({saiLap}/7)
               </button>
@@ -323,7 +319,7 @@ export default function UmrahPage() {
                 <button
                   type="button"
                   onClick={counterMode === 'tawaf' ? handleIncrementTawaf : handleIncrementSai}
-                  className="flex-1 rounded-full bg-tint px-6 py-2.5 text-[14px] font-bold text-on-tint hover:bg-tint cursor-pointer"
+                  className="s-btn s-btn--primary flex-1 px-6 py-2.5 text-[14px]"
                 >
                   {allComplete
                     ? 'Start new 7 circuits'
@@ -402,7 +398,7 @@ export default function UmrahPage() {
                   <button
                     type="button"
                     onClick={() => (isTalbiyahPlaying ? stopTalbiyahAudio() : playTalbiyahAudio())}
-                    className="rounded-full bg-tint px-3.5 py-1 text-[12px] font-bold text-on-tint cursor-pointer"
+                    className="s-btn s-btn--primary px-3.5 py-1 text-[12px]"
                   >
                     {isTalbiyahPlaying ? 'Pause audio' : 'Listen'}
                   </button>

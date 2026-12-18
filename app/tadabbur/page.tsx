@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Copy, Pause, Play, Search, Volume2 } from '@/components/icons/glyphs';
 import AppShell from '@/components/AppShell';
-import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { playCheck } from '@/lib/sounds';
 import {
@@ -19,6 +18,7 @@ import {
   setVoiceGender,
   type VoiceGender,
 } from '@/lib/duaAudio';
+import { Tick } from '@/components/ui/Check';
 
 export default function TadabburPage() {
   const [dark, setDark] = useState<boolean>(() =>
@@ -124,18 +124,14 @@ export default function TadabburPage() {
             <button
               type="button"
               onClick={() => handleVoiceChange('male')}
-              className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                voiceGender === 'male' ? 'bg-tint text-on-tint' : 'text-ink-2 hover:text-ink'
-              }`}
+              className={`s-opt rounded-[10px] px-3 py-1.5 text-xs font-medium ${voiceGender === 'male' ? 'is-on' : ''}`}
             >
               Male
             </button>
             <button
               type="button"
               onClick={() => handleVoiceChange('female')}
-              className={`rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                voiceGender === 'female' ? 'bg-tint text-on-tint' : 'text-ink-2 hover:text-ink'
-              }`}
+              className={`s-opt rounded-[10px] px-3 py-1.5 text-xs font-medium ${voiceGender === 'female' ? 'is-on' : ''}`}
             >
               Female
             </button>
@@ -232,7 +228,7 @@ export default function TadabburPage() {
                         title="Copy du‘ā’"
                         aria-label="Copy du‘ā’"
                       >
-                        {isCopied ? <Mark state="qibla" size={14} /> : <Copy className="h-3.5 w-3.5" />}
+                        {isCopied ? <Tick size={14} /> : <Copy className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   </div>

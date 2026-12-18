@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import AppShell from '@/components/AppShell';
-import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
 import { getSalahSettings } from '@/lib/salahStorage';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
@@ -240,12 +239,11 @@ export default function RamadanPage() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-10 gap-1.5">
+              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
                 {Array.from({ length: 30 }, (_, idx) => {
                   const day = idx + 1;
                   const kept = Boolean(trackerData[day]?.fasted);
                   const isToday = day === selectedDay;
-                  const state = kept ? 'prayed' : isToday ? 'next' : 'later';
                   return (
                     <button
                       key={day}
@@ -255,20 +253,12 @@ export default function RamadanPage() {
                         handleToggleFastDay(day);
                       }}
                       aria-label={`Day ${day} ${kept ? 'fast kept' : 'mark fast'}`}
-                      className="relative flex items-center justify-center cursor-pointer"
+                      aria-pressed={kept}
+                      className={`s-opt grid h-9 place-items-center rounded-[10px] text-[12px] font-bold tabular-nums ${kept ? 'is-on' : ''} ${
+                        isToday && !kept ? 'shadow-[inset_0_0_0_2px_var(--ink)] text-ink' : ''
+                      }`}
                     >
-                      <Mark state={state} size={26} />
-                      <span
-                        className={`pointer-events-none absolute text-[10px] font-bold tabular-nums ${
-                          kept
-                            ? 'text-white'
-                            : isToday
-                              ? 'text-on-tint'
-                              : 'text-ink-2'
-                        }`}
-                      >
-                        {day}
-                      </span>
+                      {day}
                     </button>
                   );
                 })}
@@ -372,11 +362,7 @@ export default function RamadanPage() {
                       setSelectedDay(night);
                       setShowDayModal(true);
                     }}
-                    className={`rounded-[14px] py-3 px-2 text-center cursor-pointer transition-colors ${
-                      isOdd
-                        ? 'bg-tint text-on-tint'
-                        : 'bg-tint-soft text-ink hover:bg-tint hover:text-on-tint'
-                    }`}
+                    className={`s-opt rounded-[14px] py-3 px-2 text-center ${isOdd ? 'is-on' : ''}`}
                   >
                     <div className="font-sans text-[18px] font-bold tabular-nums">{night}</div>
                     <div className="text-[11px] font-medium mt-0.5">
@@ -415,11 +401,7 @@ export default function RamadanPage() {
                       key={juz}
                       type="button"
                       onClick={() => handleToggleJuz(juz)}
-                      className={`rounded-[12px] py-2 text-[12px] font-bold tabular-nums cursor-pointer ${
-                        done
-                          ? 'bg-tint text-on-tint'
-                          : 'bg-fill border border-line text-ink-2 hover:bg-tint-soft'
-                      }`}
+                      className={`s-opt rounded-[12px] py-2 text-[12px] font-bold tabular-nums ${done ? 'is-on' : ''}`}
                     >
                       {juz}
                     </button>
@@ -444,9 +426,7 @@ export default function RamadanPage() {
                       key={id}
                       type="button"
                       onClick={() => setActiveDuaTab(id)}
-                      className={`z-chip cursor-pointer ${
-                        activeDuaTab === id ? 'bg-tint text-on-tint border-tint' : ''
-                      }`}
+                      className={`z-chip ${activeDuaTab === id ? 'is-on' : ''}`}
                     >
                       {label}
                     </button>
@@ -540,7 +520,7 @@ export default function RamadanPage() {
                 <button
                   type="button"
                   onClick={() => setShowDayModal(false)}
-                  className="w-full rounded-full bg-tint py-2.5 text-[13px] font-bold text-on-tint cursor-pointer"
+                  className="s-btn s-btn--primary w-full py-2.5 text-[13px]"
                 >
                   Done
                 </button>

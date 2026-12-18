@@ -288,11 +288,7 @@ export default function SunnahPage() {
                         type="button"
                         onClick={() => setSelectedItem(item)}
                         aria-label={`Read source for ${label}`}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold shrink-0 cursor-pointer ${
-                          isFocused
-                            ? 'bg-tint text-on-tint'
-                            : 'text-ink-3 hover:text-tint'
-                        }`}
+                        className={`s-opt rounded-full px-2.5 py-1 text-[11px] font-semibold shrink-0 ${isFocused ? 'is-on' : ''}`}
                       >
                         Source
                       </button>
@@ -374,7 +370,7 @@ export default function SunnahPage() {
                     <button
                       type="button"
                       onClick={() => handlePlaySunnah(selectedItem)}
-                      className="rounded-full bg-tint px-3.5 py-1.5 text-[12px] font-bold text-on-tint cursor-pointer shrink-0"
+                      className="s-btn s-btn--primary px-3.5 py-1.5 text-[12px] shrink-0"
                     >
                       {isPlaying && currentSunnah.id === selectedItem.id ? 'Pause' : 'Listen'}
                     </button>
@@ -423,7 +419,7 @@ export default function SunnahPage() {
                       <button
                         type="button"
                         onClick={() => handlePlaySunnah(currentSunnah)}
-                        className="rounded-full bg-tint px-4 py-1.5 text-[12px] font-bold text-on-tint cursor-pointer"
+                        className="s-btn s-btn--primary px-4 py-1.5 text-[12px]"
                       >
                         {isPlaying ? 'Pause' : 'Play'}
                       </button>
@@ -494,9 +490,7 @@ export default function SunnahPage() {
                         key={cat.key}
                         type="button"
                         onClick={() => setActiveCategory(cat.key)}
-                        className={`z-chip cursor-pointer ${
-                          activeCategory === cat.key ? 'bg-tint text-on-tint border-tint' : ''
-                        }`}
+                        className={`z-chip ${activeCategory === cat.key ? 'is-on' : ''}`}
                       >
                         {cat.label}
                       </button>

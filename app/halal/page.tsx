@@ -387,7 +387,7 @@ export default function HalalScannerPage() {
                 <button
                   type="button"
                   onClick={() => lookupInputRef.current?.focus()}
-                  className="rounded-full bg-tint px-4 py-2 text-[13px] font-bold text-on-tint cursor-pointer"
+                  className="s-btn s-btn--primary px-4 py-2 text-[13px]"
                 >
                   Type an E-number
                 </button>
@@ -417,7 +417,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
-                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="brand" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
                         {analyzedProduct.overallStatus === 'halal'
@@ -466,7 +466,7 @@ export default function HalalScannerPage() {
                   </div>
 
                   <div className="rounded-[16px] bg-tint-soft border border-tint/40 p-3.5 flex items-start gap-3">
-                    <Mark state="next" size={20} className="shrink-0 mt-0.5" />
+                    <Mark state="brand" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">Check the source</div>
                       <p className="text-[12px] text-ink-2 mt-0.5">
@@ -519,7 +519,7 @@ export default function HalalScannerPage() {
                 <button
                   type="submit"
                   disabled={analyzing}
-                  className="rounded-full bg-tint px-5 py-2.5 text-[13px] font-bold text-on-tint hover:bg-tint cursor-pointer shrink-0 disabled:opacity-60"
+                  className="s-btn s-btn--primary px-5 py-2.5 text-[13px] shrink-0"
                 >
                   {analyzing ? 'Checking…' : 'Check product'}
                 </button>

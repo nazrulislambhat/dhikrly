@@ -2135,11 +2135,7 @@ export default function QuranPage() {
                             jumpToSurah(surah.number);
                             setSurahIndexOpen(false);
                           }}
-                          className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-[12px] text-left transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'bg-tint-soft text-tint'
-                              : 'hover:bg-bg text-ink'
-                          }`}
+                          className={`s-opt w-full flex items-center justify-between gap-2.5 px-2.5 py-2.5 rounded-[12px] text-left ${isSelected ? 'is-on' : ''}`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <NumberMark active={isSelected}>{surah.number}</NumberMark>
@@ -2252,11 +2248,7 @@ export default function QuranPage() {
                     <button
                       type="button"
                       aria-pressed={settings.viewMode === 'reader'}
-                      className={`min-h-9 rounded-[10px] px-3.5 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                        settings.viewMode === 'reader'
-                          ? 'bg-tint text-on-tint'
-                          : 'text-ink-2 hover:text-ink'
-                      }`}
+                      className={`s-opt min-h-9 rounded-[10px] px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 ${settings.viewMode === 'reader' ? 'is-on' : ''}`}
                       onClick={() => selectViewMode('reader')}
                     >
                       <BookOpenText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -2265,11 +2257,7 @@ export default function QuranPage() {
                     <button
                       type="button"
                       aria-pressed={settings.viewMode === 'mushaf'}
-                      className={`min-h-9 rounded-[10px] px-3.5 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                        settings.viewMode === 'mushaf'
-                          ? 'bg-tint text-on-tint'
-                          : 'text-ink-2 hover:text-ink'
-                      }`}
+                      className={`s-opt min-h-9 rounded-[10px] px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 ${settings.viewMode === 'mushaf' ? 'is-on' : ''}`}
                       onClick={() => selectViewMode('mushaf')}
                     >
                       <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -2640,7 +2628,7 @@ export default function QuranPage() {
                                       <button
                                         type="button"
                                         onClick={() => toggleRevealVerse(surahNumber, verse.number)}
-                                        className="inline-flex items-center gap-1 rounded-[10px] border border-dashed border-tint/40 bg-tint-soft px-3 py-1 font-sans text-xs font-semibold text-tint cursor-pointer"
+                                        className="s-btn s-btn--secondary inline-flex items-center gap-1 px-3 py-1 font-sans text-xs"
                                       >
                                         <Eye className="h-3.5 w-3.5 shrink-0" />
                                         <span>Ayah {surahNumber}:{verse.number}, Tap to reveal</span>
@@ -3388,11 +3376,7 @@ export default function QuranPage() {
             <div className="col-span-2 flex items-center justify-center gap-2 min-[900px]:col-span-1 min-[900px]:justify-start">
               <button
                 type="button"
-                className={`flex h-9 items-center gap-1 rounded-full px-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  settings.repeatVerse || repeatCountTarget > 1 || repeatCountTarget === -1 || rangeLoopActive
-                    ? 'bg-tint text-on-tint'
-                    : 'text-white/80 hover:text-white hover:bg-white/10'
-                }`}
+                className={`s-opt flex h-9 items-center gap-1 rounded-full px-2 text-xs font-semibold ${settings.repeatVerse || repeatCountTarget > 1 || repeatCountTarget === -1 || rangeLoopActive ? 'is-on' : ''}`}
                 aria-label="Loop & Repeat options"
                 title="Loop & Repeat options"
                 onClick={() => setRepeatModalOpen(true)}

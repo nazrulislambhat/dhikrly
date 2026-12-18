@@ -213,11 +213,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
                 <button
                   type="button"
                   onClick={handleStartUpdate}
-                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition-all active:scale-95 cursor-pointer ${
-                    dark
-                      ? 'bg-tint text-ink hover:bg-tint-soft'
-                      : 'bg-tint text-on-tint hover:bg-tint-soft shadow-xs'
-                  }`}
+                  className={`s-opt rounded-full px-3 py-1 text-[11px] font-bold ${dark ? 'is-on' : ''}`}
                 >
                   Update now
                 </button>
@@ -326,7 +322,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
               <button
                 type="button"
                 onClick={handleStartUpdate}
-                className="flex-1 rounded-full bg-tint py-2.5 text-sm font-bold text-on-tint hover:bg-tint cursor-pointer"
+                className="s-btn s-btn--primary flex-1 py-2.5 text-sm"
               >
                 Update Now
               </button>

@@ -131,7 +131,7 @@ export default function MissedDayRecovery({
                     type="button"
                     onClick={() => handleRecover(day.key)}
                     disabled={isRecovering}
-                    className="rounded-full bg-tint px-3.5 py-1.5 text-[11px] font-bold text-on-tint hover:bg-tint cursor-pointer disabled:opacity-50"
+                    className="s-btn s-btn--primary px-3.5 py-1.5 text-[11px]"
                   >
                     {isRecovering ? 'Saving…' : 'Mark Done'}
                   </button>
