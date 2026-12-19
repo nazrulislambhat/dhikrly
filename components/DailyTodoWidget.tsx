@@ -241,7 +241,7 @@ export default function DailyTodoWidget() {
           <Mark state={allCompleted ? 'qibla' : 'next'} size={24} />
           <div>
             <h2 className="font-sans text-[20px] leading-[1.25] font-semibold text-ink m-0">
-              Reminders &amp; goals
+              Daily goals
             </h2>
             <div className="flex items-center gap-1.5 text-[13px] text-ink-2">
               <span suppressHydrationWarning>{user ? 'Synced with account' : 'Saved on device'}</span>

@@ -8,14 +8,27 @@ interface TopBarProps {
   action?: ReactNode;
   /** Where the back control goes. Omit on top-level pages. */
   backHref?: string;
+  /** Back as an in-page action instead of a link. */
+  onBack?: () => void;
   backLabel?: string;
 }
 
 /** Page title bar. One title, an optional line under it, at most one action. */
-export function TopBar({ title, subtitle, action, backHref, backLabel = 'Back' }: TopBarProps) {
+export function TopBar({ title, subtitle, action, backHref, onBack, backLabel = 'Back' }: TopBarProps) {
+  const backClass = '-ml-2 grid h-10 w-10 place-items-center rounded-full text-ink hover:bg-fill';
+  const backIcon = (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
   return (
     <header className="flex items-center gap-3 px-[var(--gutter)] pt-5 pb-3 md:pt-8 md:px-8">
-      {backHref && (
+      {onBack && (
+        <button type="button" onClick={onBack} aria-label={backLabel} className={backClass}>
+          {backIcon}
+        </button>
+      )}
+      {!onBack && backHref && (
         <Link
           href={backHref}
           aria-label={backLabel}
