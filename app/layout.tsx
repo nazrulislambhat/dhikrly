@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import ThemeSync from '@/components/ThemeSync';
 import AccentSync from '@/components/AccentSync';
+import DeviceSync from '@/components/DeviceSync';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -98,6 +99,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         <ThemeSync />
         <AccentSync />
+        <DeviceSync />
         <OfflineSyncNotifier />
         {children}
         <SpeedInsights />
