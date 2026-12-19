@@ -21,8 +21,10 @@ const server = {
   sockets: [] as Array<(payload: { new: Row }) => void>,
   failPush: false,
   legacy: {} as Record<string, unknown[]>,
+  nudges: 0,
   reset() {
     this.legacy = {};
+    this.nudges = 0;
     this.ops = [];
     this.snapshots.clear();
     this.nextId = 1;
@@ -89,6 +91,10 @@ vi.mock('@/lib/supabase', () => ({
       const ch = {
         on: (_t: string, _f: unknown, cb: (p: { new: Row }) => void) => (server.sockets.push(cb), ch),
         subscribe: (cb?: (s: string) => void) => (cb?.('SUBSCRIBED'), ch),
+        send: async () => {
+          server.nudges += 1;
+          return 'ok';
+        },
       };
       return ch;
     },
@@ -274,5 +280,36 @@ describe('sync engine', () => {
     expect(localStorage.getItem(LIFETIME)).toBe('950');
     expect(server.snapshots.get('u1')?.state[ISTIGHFAR]).toMatchObject({ count: 1300 });
     expect(server.ops).toHaveLength(0);
+  });
+
+  it('sign-in dropping and coming back during the first join sends the catch-up once', async () => {
+    server.snapshots.set('u1', { user_id: 'u1', last_op_id: 0, state: { [ISTIGHFAR]: { count: 100 } } });
+    localStorage.setItem(ISTIGHFAR, JSON.stringify({ count: 2513 }));
+    const engine = await import('./engine');
+    engine.startSync('u1');
+    engine.stopSync();
+    engine.startSync('u1');
+    engine.stopSync();
+    engine.startSync('u1');
+    await settle(engine);
+    const mine = server.ops.filter((o) => o.device_id !== 'phone');
+    expect(mine.map((o) => [o.type, o.path.join('.'), o.value])).toEqual([['incr', 'count', 2413]]);
+  });
+
+  it('after sending, the other devices get one nudge rather than a message per row', async () => {
+    const engine = await import('./engine');
+    engine.startSync('u1');
+    await settle(engine);
+    for (let i = 1; i <= 20; i++) localStorage.setItem(LIFETIME, String(i));
+    await settle(engine);
+    expect(server.ops).toHaveLength(1);
+    expect(server.nudges).toBe(1);
+  });
+
+  it('gives the same id to the same catch-up, so a repeat is ignored', async () => {
+    const engine = await import('./engine');
+    expect(engine.stableId('a|b')).toBe(engine.stableId('a|b'));
+    expect(engine.stableId('a|b')).not.toBe(engine.stableId('a|c'));
+    expect(engine.stableId('x')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/);
   });
 });

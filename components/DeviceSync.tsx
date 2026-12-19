@@ -50,11 +50,16 @@ export default function DeviceSync() {
     clearStaleKeys();
   }, [pathname]);
 
+  // Sign-in can drop for a moment while a session refreshes or Google returns.
+  // Stop only if it stays signed out, so a flicker never restarts the sync.
   useEffect(() => {
-    if (!userId) {
-      stopSync();
-      return;
-    }
+    if (userId) return;
+    const t = window.setTimeout(stopSync, 3_000);
+    return () => window.clearTimeout(t);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
     try {
       lastReload = Number(sessionStorage.getItem('dhikrly_last_sync_reload')) || 0;
     } catch {

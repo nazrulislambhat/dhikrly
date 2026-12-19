@@ -5,10 +5,15 @@
  *    turned into small ops (see ops.ts), kept in a queue on the device.
  * 2. A quarter of a second later the queue is sent to the server, which numbers
  *    every op. Each op has its own id, so sending it twice never counts twice.
- * 3. Every open device keeps a websocket to Supabase Realtime. When a new op is
- *    saved for this person, the server pushes it to the others straight away;
- *    they fetch everything after the last number they have seen and apply it.
+ * 3. Every open device keeps a websocket to Supabase Realtime. After saving ops,
+ *    a device sends one "changed" nudge on the person's channel (as Todoist
+ *    sends "sync needed"); the others fetch everything after the last number
+ *    they have seen and apply it. One nudge per send, not one message per row.
  * 4. A new device starts from a snapshot of everything, then the ops after it.
+ * 5. Only one tab per device runs the sync (a Web Lock picks it). Other tabs add
+ *    their changes to the shared queue and refresh from storage events, so two
+ *    tabs never count the same change twice. The lock also means a device can
+ *    only ever join once, even if sign-in flickers.
  *
  * Pages keep reading and writing localStorage as they always have: writes to a
  * synced key are caught here and turned into ops, so no page needs to know.
@@ -57,6 +62,7 @@ const DEVICE_KEY = 'dhikrly_device_id_v1';
 const LAST_SYNC_KEY = 'dhikrly_last_sync_v2';
 const metaKey = (uid: string) => `dhikrly_sync_meta_v2_${uid}`;
 const queueKey = (uid: string) => `dhikrly_sync_queue_v2_${uid}`;
+const LIVE_KEY = 'dhikrly_sync_live_v2';
 
 const PUSH_DELAY_MS = 250;
 const PAGE = 1000;
@@ -74,22 +80,26 @@ interface Meta {
 
 let userId: string | null = null;
 let deviceId = '';
+/** Bumped on every start and stop, so work from an old session can tell it is stale. */
+let session = 0;
+let isLeader = false;
+let releaseLeader: (() => void) | null = null;
 let meta: Meta | null = null;
-let queue: SyncOp[] = [];
 let channel: RealtimeChannel | null = null;
 let applying = 0;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let pullTimer: ReturnType<typeof setTimeout> | null = null;
+let pollTimer: ReturnType<typeof setInterval> | null = null;
 let pushing: Promise<boolean> | null = null;
 let pulling: Promise<boolean> | null = null;
 let pullAgain = false;
-let joining: Promise<void> | null = null;
+let joining: Promise<boolean> | null = null;
 let pushFailed = false;
 let pullFailed = false;
 /**
- * Keys that changed from another device while the open page shows them, on a
- * page that reads them only when it opens. Until the page reloads, its writes to
- * these keys would put old numbers back, so they are undone instead.
+ * Keys that changed from another device or tab while the open page shows them,
+ * on a page that reads them only when it opens. Until the page reloads, its
+ * writes to these keys would put old numbers back, so they are undone instead.
  */
 const staleKeys = new Set<string>();
 let snapshot: SyncSnapshot = { status: 'synced', lastSyncAt: null, live: false };
@@ -118,11 +128,25 @@ function setStatus(patch: Partial<SyncSnapshot>) {
   listeners.forEach((fn) => fn());
 }
 
+function readNumber(key: string): number | null {
+  try {
+    const v = Number(localStorage.getItem(key));
+    return v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function refreshStatus() {
   if (!userId) return setStatus({ status: 'synced' });
   if (typeof navigator !== 'undefined' && !navigator.onLine) return setStatus({ status: 'offline' });
+  const waiting = readQueue().length > 0;
+  if (!isLeader) {
+    // Another tab runs the sync; this one reports what it can see.
+    return setStatus({ status: waiting ? 'syncing' : 'synced', lastSyncAt: readNumber(LAST_SYNC_KEY), live: localStorage.getItem(LIVE_KEY) === '1' });
+  }
   if (pushFailed || pullFailed) return setStatus({ status: 'error' });
-  if (queue.length > 0 || pushing || pulling || joining) return setStatus({ status: 'syncing' });
+  if (waiting || pushing || pulling || joining) return setStatus({ status: 'syncing' });
   const at = Date.now();
   try {
     localStorage.setItem(LAST_SYNC_KEY, String(at));
@@ -178,9 +202,14 @@ function localState(): Record<string, unknown> {
   return out;
 }
 
+/** This device has joined the account's log (in any tab). */
+function hasJoined(): boolean {
+  return !!userId && getRaw(metaKey(userId)) !== null;
+}
+
 function onLocalWrite(key: string, before: string | null, after: string | null) {
   // Before the first join, the join itself reads everything on the device.
-  if (!userId || !meta || applying > 0) return;
+  if (!userId || applying > 0 || !hasJoined()) return;
   const spec = specFor(key);
   if (!spec) return;
   if (staleKeys.has(key)) {
@@ -228,7 +257,7 @@ function unwatchStorage() {
   originalSet = originalRemove = originalGet = null;
 }
 
-/* ---------- queue ---------- */
+/* ---------- the shared queue ---------- */
 
 function newId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
@@ -238,13 +267,37 @@ function newId(): string {
   });
 }
 
-function saveQueue() {
+/** A UUID-shaped id that is always the same for the same text. */
+export function stableId(text: string): string {
+  let hex = '';
+  for (let seed = 0; seed < 4; seed++) {
+    let h = (0x811c9dc5 ^ (seed * 0x9e3779b9)) >>> 0;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    hex += h.toString(16).padStart(8, '0');
+  }
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+function readQueue(): SyncOp[] {
+  if (!userId) return [];
+  try {
+    const raw = getRaw(queueKey(userId));
+    return raw ? (JSON.parse(raw) as SyncOp[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeQueue(q: SyncOp[]) {
   if (!userId) return;
   try {
-    if (queue.length > 0) (originalSet ?? Storage.prototype.setItem).call(localStorage, queueKey(userId), JSON.stringify(queue));
+    if (q.length > 0) (originalSet ?? Storage.prototype.setItem).call(localStorage, queueKey(userId), JSON.stringify(q));
     else (originalRemove ?? Storage.prototype.removeItem).call(localStorage, queueKey(userId));
   } catch {
-    // Storage full: ops stay in memory until sent.
+    // Storage full: the change is on the device, and the next join finds it.
   }
 }
 
@@ -257,18 +310,19 @@ function saveMeta() {
   }
 }
 
-function enqueue(drafts: OpDraft[]) {
+function enqueue(drafts: OpDraft[], idFor?: (d: OpDraft, i: number) => string) {
   const at = new Date().toISOString();
-  for (const d of drafts) queue.push({ ...d, op_id: newId(), client_ts: at, device_id: deviceId });
-  queue = coalesce(queue);
-  saveQueue();
+  const q = readQueue();
+  drafts.forEach((d, i) => q.push({ ...d, op_id: idFor ? idFor(d, i) : newId(), client_ts: at, device_id: deviceId }));
+  writeQueue(coalesce(q));
   refreshStatus();
-  schedulePush();
+  if (isLeader) schedulePush();
 }
 
 /* ---------- server ---------- */
 
 function schedulePush(delay = PUSH_DELAY_MS) {
+  if (!isLeader) return;
   if (pushTimer) clearTimeout(pushTimer);
   pushTimer = setTimeout(() => {
     pushTimer = null;
@@ -277,6 +331,7 @@ function schedulePush(delay = PUSH_DELAY_MS) {
 }
 
 function schedulePull(delay = 0) {
+  if (!isLeader) return;
   if (pullTimer) clearTimeout(pullTimer);
   pullTimer = setTimeout(() => {
     pullTimer = null;
@@ -284,19 +339,30 @@ function schedulePull(delay = 0) {
   }, delay);
 }
 
+function nudgeOthers() {
+  if (!channel) return;
+  void channel.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now() } }).catch(() => {
+    // Others still catch up on their next check.
+  });
+}
+
 async function push(): Promise<boolean> {
-  if (!userId || joining) return false;
+  if (!userId || !isLeader || joining || !meta) return false;
   if (pushing) return pushing;
-  if (queue.length === 0) return true;
+  if (readQueue().length === 0) return true;
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
     refreshStatus();
     return false;
   }
   const uid = userId;
+  const mySession = session;
   pushing = (async () => {
+    let sent = 0;
     try {
-      while (queue.length > 0 && userId === uid) {
-        const batch = queue.slice(0, 500);
+      for (;;) {
+        if (session !== mySession) return false;
+        const batch = readQueue().slice(0, 500);
+        if (batch.length === 0) break;
         const rows = batch.map((op) => ({
           user_id: uid,
           op_id: op.op_id,
@@ -309,11 +375,16 @@ async function push(): Promise<boolean> {
         }));
         const { error } = await supabase.from('sync_ops').upsert(rows, { onConflict: 'user_id,op_id', ignoreDuplicates: true });
         if (error) throw new Error(error.message);
-        const sent = new Set(batch.map((o) => o.op_id));
-        queue = queue.filter((o) => !sent.has(o.op_id));
-        saveQueue();
+        const done = new Set(batch.map((o) => o.op_id));
+        writeQueue(readQueue().filter((o) => !done.has(o.op_id)));
+        sent += batch.length;
       }
       pushFailed = false;
+      if (sent > 0) {
+        nudgeOthers();
+        // Move the cursor past our own ops, in order.
+        schedulePull(300);
+      }
       return true;
     } catch (err) {
       console.warn('Sync: could not send changes yet:', err);
@@ -348,23 +419,24 @@ async function fetchOps(uid: string, after: number): Promise<SyncOp[]> {
 }
 
 async function pull(): Promise<boolean> {
-  if (!userId || !meta || joining) return false;
+  if (!userId || !isLeader || !meta || joining) return false;
   if (pulling) {
     pullAgain = true;
     return pulling;
   }
   const uid = userId;
+  const mySession = session;
   pulling = (async () => {
     try {
       const batch = (await fetchOps(uid, meta!.cursor)).filter((op) => specFor(op.key));
-      if (userId !== uid || !meta) return false;
+      if (session !== mySession || !meta) return false;
       if (batch.length > 0) {
         const keys = [...new Set(batch.map((o) => o.key))];
         // Taps still held in memory are saved (and become ops) before anything is applied.
         if (keys.includes(ISTIGHFAR_10K_STORAGE_KEY)) flushIstighfar10kState();
         const values: Record<string, unknown> = {};
         for (const k of keys) values[k] = readValue(k);
-        const changed = applyBatch(values, batch, deviceId, queue);
+        const changed = applyBatch(values, batch, deviceId, readQueue());
         for (const [k, v] of Object.entries(changed)) writeRemote(k, v);
         meta.cursor = Math.max(meta.cursor, ...batch.map((o) => o.id ?? 0));
         saveMeta();
@@ -412,7 +484,7 @@ function announce(keys: string[]) {
 
 /** Keep a compact copy now and then, so a new device does not replay the whole log. */
 async function maybeSnapshot() {
-  if (!userId || !meta || queue.length > 0) return;
+  if (!userId || !meta || !isLeader || readQueue().length > 0) return;
   if (meta.cursor - meta.snapshotAt < SNAPSHOT_EVERY) return;
   const at = meta.cursor;
   const { error } = await supabase
@@ -432,12 +504,16 @@ interface JoinSnapshot {
 /**
  * First start of this device for this account: take the account's copy, keep
  * anything this device has that the account does not, and send that as ops.
+ * Runs only in the tab holding the device's sync lock, so only once per device.
  */
-async function join(uid: string): Promise<void> {
+async function join(uid: string, mySession: number): Promise<boolean> {
+  // Taps still held in memory are saved first, so they are part of the picture.
+  flushIstighfar10kState();
   const snap = await supabase.from('sync_snapshots').select('last_op_id, state').eq('user_id', uid).maybeSingle();
   if (snap.error) throw new Error(snap.error.message);
   let base = snap.data as JoinSnapshot | null;
   let ops = await fetchOps(uid, base?.last_op_id ?? 0);
+  if (session !== mySession) return false;
 
   if (!base && ops.length === 0) {
     // The first device on the new sync. Bring in what the old sync kept on the
@@ -447,6 +523,7 @@ async function join(uid: string): Promise<void> {
       console.warn('Sync: could not read the old sync data:', err);
       return {} as Record<string, unknown>;
     });
+    if (session !== mySession) return false;
     const here = localState();
     const imported: string[] = [];
     for (const [key, value] of Object.entries(legacy)) {
@@ -459,6 +536,7 @@ async function join(uid: string): Promise<void> {
       }
     }
     announce(imported);
+    flushIstighfar10kState();
     const ins = await supabase
       .from('sync_snapshots')
       .upsert({ user_id: uid, last_op_id: 0, state: localState() }, { onConflict: 'user_id', ignoreDuplicates: true });
@@ -467,12 +545,12 @@ async function join(uid: string): Promise<void> {
     if (again.error) throw new Error(again.error.message);
     base = again.data as JoinSnapshot | null;
     ops = await fetchOps(uid, base?.last_op_id ?? 0);
+    if (session !== mySession) return false;
   }
 
   const server: Record<string, unknown> = { ...(base?.state ?? {}) };
   for (const op of ops) if (specFor(op.key)) server[op.key] = applyOp(server[op.key], op);
 
-  flushIstighfar10kState();
   const local = localState();
   const changedKeys: string[] = [];
   const drafts: OpDraft[] = [];
@@ -485,7 +563,10 @@ async function join(uid: string): Promise<void> {
       const current = readValue(key);
       const keep =
         spec.local && current && typeof current === 'object' && !Array.isArray(current) && merged && typeof merged === 'object'
-          ? { ...(merged as Record<string, unknown>), ...Object.fromEntries(spec.local.filter((p) => p in (current as object)).map((p) => [p, (current as Record<string, unknown>)[p]])) }
+          ? {
+              ...(merged as Record<string, unknown>),
+              ...Object.fromEntries(spec.local.filter((p) => p in (current as object)).map((p) => [p, (current as Record<string, unknown>)[p]])),
+            }
           : merged;
       writeRemote(key, keep);
       changedKeys.push(key);
@@ -493,10 +574,15 @@ async function join(uid: string): Promise<void> {
     drafts.push(...diffValue(key, server[key], merged, spec));
   }
 
-  meta = { cursor: Math.max(base?.last_op_id ?? 0, ...ops.map((o) => o.id ?? 0)), snapshotAt: base?.last_op_id ?? 0 };
+  const cursor = Math.max(base?.last_op_id ?? 0, ...ops.map((o) => o.id ?? 0));
+  meta = { cursor, snapshotAt: base?.last_op_id ?? 0 };
   saveMeta();
-  if (drafts.length > 0) enqueue(drafts);
+  // The same catch-up always gets the same ids, so sending it twice adds nothing.
+  if (drafts.length > 0) {
+    enqueue(drafts, (d, i) => stableId(`${deviceId}|join|${cursor}|${i}|${d.key}|${d.type}|${d.path.join('/')}|${JSON.stringify(d.value)}`));
+  }
   announce(changedKeys);
+  return true;
 }
 
 /* ---------- lifecycle ---------- */
@@ -507,91 +593,77 @@ function onWake() {
   schedulePush(0);
 }
 
-let pollTimer: ReturnType<typeof setInterval> | null = null;
+function onStorage(e: StorageEvent) {
+  if (!userId || e.storageArea !== localStorage || !e.key) return;
+  if (e.key === queueKey(userId)) {
+    // Another tab queued a change: the tab running the sync sends it.
+    if (isLeader) schedulePush();
+    refreshStatus();
+    return;
+  }
+  if (e.key === LAST_SYNC_KEY || e.key === LIVE_KEY) {
+    refreshStatus();
+    return;
+  }
+  // Another tab changed a synced key (from the account, or from the person):
+  // this tab's page needs to know too.
+  if (specFor(e.key)) announce([e.key]);
+}
 
-/** Start syncing for a signed-in person. Safe to call again for the same person. */
-export function startSync(uid: string): void {
-  if (typeof window === 'undefined' || !hasSupabaseConfig || !uid) return;
-  if (userId === uid) return;
-  stopSync();
-  userId = uid;
-  pushFailed = pullFailed = false;
+async function lead(uid: string, mySession: number) {
+  isLeader = true;
   try {
-    deviceId = localStorage.getItem(DEVICE_KEY) || '';
-    if (!deviceId) {
-      deviceId = newId();
-      localStorage.setItem(DEVICE_KEY, deviceId);
-    }
     const m = localStorage.getItem(metaKey(uid));
     meta = m ? (JSON.parse(m) as Meta) : null;
-    const q = localStorage.getItem(queueKey(uid));
-    queue = q ? (JSON.parse(q) as SyncOp[]) : [];
-    const last = Number(localStorage.getItem(LAST_SYNC_KEY));
-    setStatus({ lastSyncAt: last > 0 ? last : null });
   } catch {
-    deviceId = deviceId || newId();
     meta = null;
-    queue = [];
   }
-  watchStorage();
-
-  const begin = async () => {
-    if (!meta) {
-      joining = join(uid).catch((err) => {
-        console.warn('Sync: could not join yet:', err);
-        pullFailed = true;
-      });
-      refreshStatus();
-      await joining;
-      joining = null;
-      if (!meta) {
-        // Try again shortly; changes made meanwhile are picked up by the join.
-        setTimeout(() => {
-          if (userId === uid && !meta) {
-            userId = null;
-            startSync(uid);
-          }
-        }, 10_000);
-        refreshStatus();
-        return;
-      }
-    }
-    schedulePull(0);
-    schedulePush(0);
-  };
-  void begin();
 
   channel = supabase
-    .channel(`sync-ops-${uid}`)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sync_ops', filter: `user_id=eq.${uid}` }, (payload) => {
-      const row = payload.new as { device_id?: string };
-      if (row?.device_id === deviceId && queue.length === 0) {
-        // Our own op: still advance the cursor, but there is no hurry.
-        schedulePull(1_000);
-        return;
-      }
-      schedulePull(0);
-    })
+    .channel(`dhikrly-sync-ops-${uid}`, { config: { broadcast: { self: false } } })
+    .on('broadcast', { event: 'changed' }, () => schedulePull(0))
     .subscribe((state) => {
-      setStatus({ live: state === 'SUBSCRIBED' });
+      const live = state === 'SUBSCRIBED';
+      setStatus({ live });
+      try {
+        localStorage.setItem(LIVE_KEY, live ? '1' : '0');
+      } catch {
+        // Not critical.
+      }
       // After a reconnect, catch up on anything missed while the socket was down.
-      if (state === 'SUBSCRIBED') schedulePull(0);
+      if (live) schedulePull(0);
     });
 
   document.addEventListener('visibilitychange', onWake);
   window.addEventListener('focus', onWake);
   window.addEventListener('online', onWake);
-  window.addEventListener('offline', refreshStatus);
   pollTimer = setInterval(() => {
     if (document.visibilityState === 'visible') {
       schedulePull(0);
       schedulePush(0);
     }
   }, POLL_MS);
+
+  while (!meta && session === mySession) {
+    joining = join(uid, mySession).catch((err) => {
+      console.warn('Sync: could not join yet:', err);
+      pullFailed = true;
+      return false;
+    });
+    refreshStatus();
+    await joining;
+    joining = null;
+    refreshStatus();
+    if (!meta && session === mySession) await new Promise((r) => setTimeout(r, 10_000));
+  }
+  if (session !== mySession) return;
+  pullFailed = false;
+  schedulePull(0);
+  schedulePush(0);
 }
 
-export function stopSync(): void {
-  if (typeof window === 'undefined') return;
+function unlead() {
+  isLeader = false;
   if (channel) void supabase.removeChannel(channel);
   channel = null;
   if (pushTimer) clearTimeout(pushTimer);
@@ -601,17 +673,75 @@ export function stopSync(): void {
   document.removeEventListener('visibilitychange', onWake);
   window.removeEventListener('focus', onWake);
   window.removeEventListener('online', onWake);
+  meta = null;
+}
+
+/** Start syncing for a signed-in person. Safe to call again for the same person. */
+export function startSync(uid: string): void {
+  if (typeof window === 'undefined' || !hasSupabaseConfig || !uid) return;
+  if (userId === uid) return;
+  stopSync();
+  userId = uid;
+  session += 1;
+  const mySession = session;
+  pushFailed = pullFailed = false;
+  try {
+    deviceId = localStorage.getItem(DEVICE_KEY) || '';
+    if (!deviceId) {
+      deviceId = newId();
+      localStorage.setItem(DEVICE_KEY, deviceId);
+    }
+  } catch {
+    deviceId = deviceId || newId();
+  }
+  watchStorage();
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('offline', refreshStatus);
+  refreshStatus();
+
+  // One tab per device runs the sync. Others wait their turn, and take over if it closes.
+  const locks = typeof navigator !== 'undefined' ? (navigator as Navigator & { locks?: LockManager }).locks : undefined;
+  if (!locks) {
+    void lead(uid, mySession);
+    return;
+  }
+  void locks
+    .request(`dhikrly-sync-${uid}`, async () => {
+      if (session !== mySession) return;
+      await lead(uid, mySession);
+      if (session !== mySession) return;
+      await new Promise<void>((resolve) => {
+        releaseLeader = resolve;
+      });
+    })
+    .catch(() => {
+      // Locks unavailable (private mode in some browsers): run here.
+      if (session === mySession && !isLeader) void lead(uid, mySession);
+    });
+}
+
+export function stopSync(): void {
+  if (typeof window === 'undefined') return;
+  session += 1;
+  if (isLeader) unlead();
+  releaseLeader?.();
+  releaseLeader = null;
+  window.removeEventListener('storage', onStorage);
   window.removeEventListener('offline', refreshStatus);
   unwatchStorage();
   userId = null;
-  meta = null;
-  queue = [];
+  joining = null;
   setStatus({ status: 'synced', live: false });
 }
 
 /** Send anything waiting and fetch anything new. Resolves true when fully up to date. */
 export async function syncNow(): Promise<boolean> {
   if (!userId) return false;
+  // Another tab runs the sync for this device; it sends this tab's changes too.
+  if (!isLeader) {
+    refreshStatus();
+    return readQueue().length === 0;
+  }
   if (joining) await joining;
   const sent = await push();
   const fetched = await pull();
@@ -634,7 +764,6 @@ export function eraseThisDevice(keys: string[]): void {
   } finally {
     applying -= 1;
   }
-  queue = [];
   meta = null;
 }
 
