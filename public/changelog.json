@@ -11,7 +11,8 @@
       "improved": [
         "Qur’an progress made on this device is now saved to your account straight away, not only fetched from it",
         "Ticks made on another device appear on the Adhkār page without reopening it",
-        "When new numbers arrive for the page you are on, it refreshes only after you stop tapping for a few seconds"
+        "When new numbers arrive for the page you are on, it refreshes only after you stop tapping for a few seconds",
+        "On larger screens, search is now its own field in the bottom-right corner, apart from the navigation bar. Ctrl K (⌘ K on a Mac) still opens it"
       ],
       "removed": []
     },
