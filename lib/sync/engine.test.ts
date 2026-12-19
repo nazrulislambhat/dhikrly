@@ -312,4 +312,18 @@ describe('sync engine', () => {
     expect(engine.stableId('a|b')).not.toBe(engine.stableId('a|c'));
     expect(engine.stableId('x')).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/);
   });
+
+  it('a field set to null on another device ("not prayed") stays as null, not deleted', async () => {
+    localStorage.setItem('salah_log_v1', JSON.stringify({ d: { prayers: { fajr: 'prayed', dhuhr: null } } }));
+    const engine = await import('./engine');
+    engine.startSync('u1');
+    await settle(engine);
+    server.insertFromOtherDevice({ key: 'salah_log_v1', type: 'set', path: ['d', 'prayers', 'fajr'], value: null });
+    await settle(engine);
+    expect(JSON.parse(localStorage.getItem('salah_log_v1')!)).toEqual({ d: { prayers: { fajr: null, dhuhr: null } } });
+    // Saving the same day again sends nothing more.
+    localStorage.setItem('salah_log_v1', JSON.stringify({ d: { prayers: { fajr: null, dhuhr: null } } }));
+    await settle(engine);
+    expect(server.ops.filter((o) => o.device_id !== 'phone')).toHaveLength(0);
+  });
 });

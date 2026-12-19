@@ -53,9 +53,9 @@ export interface KeySpec {
 
 export const KEY_SPECS: KeySpec[] = [
   // Adhkār
-  { name: 'adhkar', key: 'duas_checked_v3', depth: 2, routes: ['/today'], event: 'dhikrly:adhkar-updated' },
+  { name: 'adhkar', key: 'duas_checked_v3', depth: 2, routes: [], event: 'dhikrly:adhkar-updated' },
   { name: 'custom-duas', key: 'duas_custom_v1', depth: 0, routes: ['/adhkar'] },
-  { name: 'streak', key: 'duas_streak_v3', depth: 1, routes: ['/today'], event: 'dhikrly:adhkar-updated' },
+  { name: 'streak', key: 'duas_streak_v3', depth: 1, routes: [], event: 'dhikrly:adhkar-updated' },
   {
     name: 'istighfar',
     key: 'dhikrly_10k_istighfar_v1',

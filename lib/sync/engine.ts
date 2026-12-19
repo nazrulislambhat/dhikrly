@@ -67,7 +67,9 @@ const LIVE_KEY = 'dhikrly_sync_live_v2';
 const PUSH_DELAY_MS = 250;
 const PAGE = 1000;
 const SNAPSHOT_EVERY = 500;
-const POLL_MS = 60_000;
+/** How often to check anyway: rarely while the live connection is up, often while it is down. */
+const POLL_LIVE_MS = 5_000;
+const POLL_OFFLINE_MS = 3_000;
 
 interface Meta {
   /** Number of the last op applied on this device. */
@@ -412,7 +414,8 @@ async function fetchOps(uid: string, after: number): Promise<SyncOp[]> {
       .limit(PAGE);
     if (error) throw new Error(error.message);
     const rows = (data ?? []) as SyncOp[];
-    for (const r of rows) out.push({ ...r, value: r.value === null ? undefined : r.value });
+    // A null value is real for 'set' ("not prayed"); other ops carry none.
+    for (const r of rows) out.push({ ...r, value: r.value === null && r.type !== 'set' ? undefined : r.value });
     if (rows.length < PAGE) return out;
     from = rows[rows.length - 1].id ?? from;
   }
@@ -637,12 +640,18 @@ async function lead(uid: string, mySession: number) {
   document.addEventListener('visibilitychange', onWake);
   window.addEventListener('focus', onWake);
   window.addEventListener('online', onWake);
+  window.addEventListener('pageshow', onWake);
+  // Mobile browsers drop websockets often; a nudge sent during a reconnect is lost.
+  // Checking every few seconds while the socket is down keeps changes within seconds.
+  let lastPoll = 0;
   pollTimer = setInterval(() => {
-    if (document.visibilityState === 'visible') {
-      schedulePull(0);
-      schedulePush(0);
-    }
-  }, POLL_MS);
+    if (document.visibilityState !== 'visible') return;
+    const every = snapshot.live ? POLL_LIVE_MS : POLL_OFFLINE_MS;
+    if (Date.now() - lastPoll < every) return;
+    lastPoll = Date.now();
+    schedulePull(0);
+    schedulePush(0);
+  }, 1_000);
 
   while (!meta && session === mySession) {
     joining = join(uid, mySession).catch((err) => {
@@ -673,6 +682,7 @@ function unlead() {
   document.removeEventListener('visibilitychange', onWake);
   window.removeEventListener('focus', onWake);
   window.removeEventListener('online', onWake);
+  window.removeEventListener('pageshow', onWake);
   meta = null;
 }
 
