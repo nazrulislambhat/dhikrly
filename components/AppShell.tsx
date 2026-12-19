@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
@@ -10,6 +10,9 @@ import AuthModal from '@/components/AuthModal';
 import { cx } from '@/components/ui';
 import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import { BOTTOM_TABS, bottomTabFor, type BottomTab } from '@/lib/navigation';
+
+/** The platform does not change while the page is open, so there is nothing to subscribe to. */
+const noSubscribe = () => () => {};
 
 const TAB_ICON: Record<BottomTab, DhikrlyIconName> = {
   today: 'today',
@@ -72,6 +75,11 @@ function normalize(active: AppSection): string {
 export default function AppShell({ active, dark, children }: AppShellProps) {
   useServiceWorker();
   const [showSearch, setShowSearch] = useState(false);
+  const searchKeys = useSyncExternalStore(
+    noSubscribe,
+    () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K'),
+    () => 'Ctrl K',
+  );
   const [showAuth, setShowAuth] = useState(false);
 
   const section = normalize(active);
@@ -149,51 +157,58 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
       <main id="app-main" className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]">{children}</main>
 
       {/* One floating pill for navigation on every screen size. */}
-      <nav
-        aria-label="Main"
-        className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-center px-3 pointer-events-none"
-      >
-        <div
-          ref={pillRef}
-          className="pointer-events-auto relative flex w-full max-w-[440px] items-stretch justify-between gap-1 rounded-full border border-line bg-bg p-1.5 shadow-[0_8px_30px_rgba(10,12,18,0.12)] md:w-auto md:max-w-none md:gap-1.5"
-        >
-          {indicator && (
-            <span
-              aria-hidden="true"
-              className={cx('absolute left-0 top-1.5 bottom-1.5 rounded-full bg-tint-soft', indicator.animate && 'pill-indicator')}
-              style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
-            />
-          )}
-          {BOTTOM_TABS.map((t) => {
-            const on = t.id === tab;
-            return (
-              <Link
-                key={t.id}
-                href={t.href}
-                data-tab={t.id}
-                aria-current={on ? 'page' : undefined}
-                className={cx(
-                  'pill-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] md:flex-none md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-[14px]',
-                  on ? 'font-semibold text-tint' : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
-                  on && !indicator && 'bg-tint-soft',
-                )}
-              >
-                <DhikrlyIcon name={TAB_ICON[t.id]} size={22} strokeWidth={on ? 2 : 1.75} />
-                <span>{t.label}</span>
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setShowSearch(true)}
-            aria-label="Search, Ctrl K"
-            className="hidden items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-medium text-ink-2 hover:bg-alt hover:text-ink md:flex"
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex items-center justify-center px-3">
+        <nav aria-label="Main" className="flex w-full justify-center md:w-auto">
+          <div
+            ref={pillRef}
+            className="pointer-events-auto relative flex w-full max-w-[440px] items-stretch justify-between gap-1 rounded-full border border-line bg-bg p-1.5 shadow-[0_8px_30px_rgba(10,12,18,0.12)] md:w-auto md:max-w-none md:gap-1.5"
           >
-            <DhikrlyIcon name="search" size={22} />
-            <span>Search</span>
-          </button>
-        </div>
-      </nav>
+            {indicator && (
+              <span
+                aria-hidden="true"
+                className={cx('absolute left-0 top-1.5 bottom-1.5 rounded-full bg-tint-soft', indicator.animate && 'pill-indicator')}
+                style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
+              />
+            )}
+            {BOTTOM_TABS.map((t) => {
+              const on = t.id === tab;
+              return (
+                <Link
+                  key={t.id}
+                  href={t.href}
+                  data-tab={t.id}
+                  aria-current={on ? 'page' : undefined}
+                  className={cx(
+                    'pill-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] md:flex-none md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-[14px]',
+                    on ? 'font-semibold text-tint' : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
+                    on && !indicator && 'bg-tint-soft',
+                  )}
+                >
+                  <DhikrlyIcon name={TAB_ICON[t.id]} size={22} strokeWidth={on ? 2 : 1.75} />
+                  <span>{t.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+
+      {/* Search is a field of its own in the corner, not a stop on the pill. Phones open it from the More page. */}
+      <button
+        type="button"
+        onClick={() => setShowSearch(true)}
+        aria-label={`Search, ${searchKeys}`}
+        aria-keyshortcuts="Control+K Meta+K"
+        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] right-6 z-40 hidden h-[54px] w-[200px] items-center gap-2.5 rounded-[var(--radius-card)] border border-line bg-bg pl-4 pr-2 text-left text-[14px] text-ink-3 shadow-[0_8px_30px_rgba(10,12,18,0.12)] hover:border-ink-3 hover:text-ink-2 lg:flex xl:w-[260px]"
+      >
+        <DhikrlyIcon name="search" size={18} />
+        <span className="min-w-0 flex-1 truncate">
+          Search<span className="hidden xl:inline"> Dhikrly</span>
+        </span>
+        <kbd className="shrink-0 rounded-[10px] border border-line bg-alt px-2 py-1 font-sans text-[12px] font-semibold text-ink-2">
+          {searchKeys}
+        </kbd>
+      </button>
     </div>
   );
 }
