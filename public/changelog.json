@@ -1,6 +1,21 @@
 {
-  "current": "2.8.1",
+  "current": "2.8.2",
   "releases": [
+    {
+      "version": "2.8.2",
+      "date": "2026-12-19",
+      "title": "A shorter, clearer roadmap",
+      "added": [
+        "Roadmap shows four numbered priorities: our own backend on Railway, reminders with the app closed, a native Android app, then a native iPhone app"
+      ],
+      "improved": [
+        "Each priority says why it comes where it does and what done looks like",
+        "Footer line now reads \"Engineered in Bengaluru.\""
+      ],
+      "removed": [
+        "Speculative roadmap items: macOS app, speech AI, zero-knowledge encryption and the Capacitor wrapper plan"
+      ]
+    },
     {
       "version": "2.8.1",
       "date": "2026-12-19",
