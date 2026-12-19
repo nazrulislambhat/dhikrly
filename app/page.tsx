@@ -85,7 +85,7 @@ function Words({ text }: { text: string }) {
 
 function Phone({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.16)] md:w-[290px]">
+    <div className="reveal-phone w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.16)] md:w-[290px]">
       <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 768px) 290px, 248px" className="block h-auto w-full rounded-[29px]" />
     </div>
   );
@@ -342,18 +342,18 @@ export default function HomePage() {
             </div>
 
             {/* A scan result, drawn from the scanner's own additive list. */}
-            <div aria-hidden="true" className="mx-auto w-full max-w-[400px] rounded-[28px] bg-alt p-4">
+            <div aria-hidden="true" className="reveal-scan mx-auto w-full max-w-[400px] rounded-[28px] bg-alt p-4">
               <div className="relative grid h-[150px] place-items-center rounded-[20px] border-2 border-line-2">
                 <div className="flex h-[62px] items-end gap-[3px]">
                   {[3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2, 3, 1, 2].map((w, i) => (
                     <span key={i} className="h-full bg-ink" style={{ width: w * 2 }} />
                   ))}
                 </div>
-                <span className="absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-ink opacity-80" />
+                <span className="reveal-scan-line absolute inset-x-6 top-1/2 h-[2px] -translate-y-1/2 bg-ink opacity-80" />
               </div>
               <ul className="mt-3 grid grid-cols-1 gap-2">
                 {HALAL_EXAMPLES.map((a) => (
-                  <li key={a.code} className="flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-bg px-4 py-3">
+                  <li key={a.code} className="reveal-scan-row flex min-w-0 items-center justify-between gap-3 rounded-[14px] bg-bg px-4 py-3">
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-bold text-ink">{a.code}</span>
                       <span className="block truncate text-[13px] text-ink-2">{a.name}</span>
@@ -374,10 +374,10 @@ export default function HomePage() {
           {CHAPTERS.map((c, i) => {
             const s = stateOf(c.at);
             return (
-              <li key={c.at} className={`relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
+              <li key={c.at} className={`reveal-chapter relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
                 <Marker state={s} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
                 <div className="max-w-[560px] lg:pt-1">
-                  <p suppressHydrationWarning className={`text-[15px] font-semibold md:text-[17px] ${s === 'next' ? 'text-tint' : 'text-ink-2'}`}>
+                  <p suppressHydrationWarning className={`reveal-lead text-[15px] font-semibold md:text-[17px] ${s === 'next' ? 'text-tint' : 'text-ink-2'}`}>
                     {c.lead}
                     {ready && (
                       <span className="tabular-nums">
@@ -410,17 +410,17 @@ export default function HomePage() {
                 ['Nothing watched', 'What you read, count and pray isn’t sent anywhere unless you sign in to sync.'],
                 ['Free for everyone', 'Prayer, the Qur’an and adhkār are never behind a paywall. People who can give keep it running.'],
               ].map(([k, v]) => (
-                <div key={k} className="border-t border-ink pt-3">
+                <div key={k} className="reveal-rule border-t border-ink pt-3">
                   <dt className="text-[17px] font-bold text-ink">{k}</dt>
                   <dd className="mt-1 text-[16px] leading-relaxed text-ink-2">{v}</dd>
                 </div>
               ))}
             </dl>
             <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-              <Link href="/privacy-policy" className="font-semibold text-tint">
+              <Link href="/privacy-policy" className="reveal-link font-semibold text-tint no-underline">
                 Read the privacy policy
               </Link>
-              <Link href="/pro" className="font-semibold text-tint">
+              <Link href="/pro" className="reveal-link font-semibold text-tint no-underline">
                 Support Dhikrly
               </Link>
             </p>
