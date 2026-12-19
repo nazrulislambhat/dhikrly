@@ -1,6 +1,18 @@
 {
-  "current": "2.10.3",
+  "current": "2.10.4",
   "releases": [
+    {
+      "version": "2.10.4",
+      "date": "2026-12-19",
+      "title": "The day line draws as you scroll",
+      "added": [
+        "On the home page, the line down the day draws itself as you scroll, and each part of the day settles into place as the line reaches it"
+      ],
+      "improved": [
+        "The new home page pictures now show everywhere, not an older saved copy"
+      ],
+      "removed": []
+    },
     {
       "version": "2.10.3",
       "date": "2026-12-19",
