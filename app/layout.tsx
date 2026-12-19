@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
-import HardenedLockEnforcer from '@/components/HardenedLockEnforcer';
 import ThemeSync from '@/components/ThemeSync';
 import AccentSync from '@/components/AccentSync';
 import './globals.css';
@@ -100,7 +99,6 @@ export default function RootLayout({
         <ThemeSync />
         <AccentSync />
         <OfflineSyncNotifier />
-        <HardenedLockEnforcer />
         {children}
         <SpeedInsights />
       </body>

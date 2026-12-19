@@ -1,6 +1,24 @@
 {
-  "current": "2.9.0",
+  "current": "2.10.0",
   "releases": [
+    {
+      "version": "2.10.0",
+      "date": "2026-12-19",
+      "title": "An easier reading screen and 10,000 Istighfār in sittings",
+      "added": [
+        "Reading screen: the counter stays on screen at the bottom, with Previous and Next beside it",
+        "Reading screen: Meaning and Latin are now buttons you can turn on and off, and a text size control sits beside them",
+        "Reading screen: each reading is sized to fit the screen, and your choices are remembered",
+        "10,000 Istighfār: start a sitting with a goal of 100, 500, 1,000, 3,000 or none, and end it whenever you like",
+        "10,000 Istighfār: Today and Towards 10,000 now show separately"
+      ],
+      "improved": [
+        "Your 10,000 count no longer jumps back to an old number after an undo or a reset on another device"
+      ],
+      "removed": [
+        "The two-hour 10,000 Istighfār lock. Anyone still locked is released, and their count is kept"
+      ]
+    },
     {
       "version": "2.9.0",
       "date": "2026-12-19",
