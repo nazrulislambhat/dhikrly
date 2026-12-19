@@ -5,7 +5,7 @@
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
 > Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and instant cross-device sync.
 
-**Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web & Installable PWA · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
+**Live App:** [https://dhikrly.com](https://dhikrly.com) | **Platform:** Web and installable PWA (Android and iOS apps coming soon) | **Pricing:** Free and ad-free (Ṣadaqah Jāriyah)
 
 ---
 
@@ -105,13 +105,12 @@
 - **Immersive Soundscapes**: Rain on masjid dome, desert night breeze, Makkah courtyard ambience, and dhikr breathing pacer.
 
 ### 👤 12. Personalized Profile & Settings (`/settings`)
-- **Islamic Avatar Motifs**: Choose from 8 motifs (Hilāl 🌙, Qur’an 📖, Tasbīḥ 📿, Masjid 🕌, Fanous 🕯️, Olive 🌿, Rub al-Hizb ۞, Ka’bah 🕋) with 6 color accents.
 - **Spiritual Aspiration (Niyyah)**: Set your personal spiritual goal with inspiring presets.
 - **Madhhab Preference**: Standard (Shāfi‘ī, Mālikī, Ḥanbalī) vs Ḥanafī vs Ja‘farī.
 - **GPS City Auto-Detection**: Instant reverse-geocoding of city/country via browser geolocation.
 - **Daily Targets**: Set daily dhikr targets (33, 100, 300, 500, 1000) and daily Qur'an verse goals.
 - **Hijri Moon Sighting Adjustment**: Offset calendar by $\pm 2$ days with live preview of today's Islamic date.
-- **Data Sovereignty & JSON Export**: 1-click download of all user logs, bookmarks, and streaks as an encrypted JSON backup.
+- **JSON Export**: Download all your logs, bookmarks and streaks as a JSON backup file.
 
 ### 🔔 13. Web Push Notifications & Background Service
 - **Serverless Scheduled Cron**: Background push notifications deliver authentic morning and evening adhkār at customized times even when the browser or app is closed.
@@ -130,13 +129,11 @@
 ### 📜 16. Changelog (`/changelog`)
 - Every release with what was added, improved and removed, linked from the footer.
 
-### 🍏 17. Native macOS Desktop App (`.dmg`)
-- **Apple Silicon Native**: Built specifically for Apple Silicon (M1, M2, M3, M4) with Universal macOS 11+ compatibility.
-- **In-Process Server Execution**: Next.js standalone server runs in-process on Electron's libuv loop in ~48ms with zero terminal popups or bouncing dock icons.
-- **Metal GPU Hardware Acceleration**: Butter-smooth 60+ FPS navigation, fluid animations, and reduced memory pressure.
-- **In-App Google OAuth**: Smooth authentication sheet with Chrome User-Agent and client-side PKCE session preservation.
-- **Origin-Pinned Persistence**: Server pinned to `127.0.0.1:39482` so all prayers, adhkār counts, and settings persist across restarts.
-- **Native macOS Menu & Shortcuts**: Clean "Dhikrly" menu, `Cmd+,` for Settings, and draggable macOS title bar with native window traffic lights.
+### 📿 17. Tasbīḥ, the 99 Names, Sunnah and Books
+- **Tasbīḥ (`/tasbeeh`)**: A tap counter with rounds, a lifetime total, after-prayer tasbīḥ and a choice of bead style.
+- **The 99 Names (`/names`)**: Arabic with transliteration and meaning, listening, favourites and a learn-three-a-day mode.
+- **Sunnah (`/sunnah`)**: A daily checklist of Sunnah acts.
+- **Books (`/books`)**: A reading library with saved books.
 
 ---
 
@@ -144,17 +141,18 @@
 
 | Category | Technology |
 |---|---|
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, Server & Client Components) |
-| **Desktop Runtime** | [Electron 45](https://www.electronjs.org/) + [electron-builder](https://www.electron.build/) (Apple Silicon arm64 DMG) |
+| **Framework** | [Next.js 16](https://nextjs.org/) (App Router) with [React 19](https://react.dev/) |
 | **Language** | [TypeScript](https://www.typescriptlang.org/) (Strict typing) |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) with CSS custom properties |
-| **Icons** | [Lucide React](https://lucide.dev/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) with the Swiss design tokens in `app/swiss/tokens.css` |
+| **Icons** | Dhikrly's own icon set in `components/icons/` |
 | **Prayer Calculations** | [adhan](https://github.com/batoulapps/adhan-js) |
 | **Analytics & Charts** | [Recharts](https://recharts.org/) |
 | **Backend & Sync** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime): change-log sync in `lib/sync/` |
 | **Push Notifications** | [web-push](https://github.com/web-push-libs/web-push) + Vercel Cron |
-| **Barcode Scanning** | Native Web `BarcodeDetector` API + [OpenFoodFacts API](https://world.openfoodfacts.org/) |
-| **Testing** | [Vitest](https://vitest.dev/) |
+| **Barcode Scanning** | Web `BarcodeDetector` API with [ZXing](https://github.com/zxing-js/library) as a fallback, plus the [OpenFoodFacts API](https://world.openfoodfacts.org/) |
+| **Testing** | [Vitest](https://vitest.dev/) for unit tests, [Playwright](https://playwright.dev/) for browser tests |
+| **Monitoring** | [Sentry](https://sentry.io/) error reports and [Vercel Speed Insights](https://vercel.com/docs/speed-insights) |
+| **Hosting** | [Vercel](https://vercel.com/) |
 | **Typography** | Inter for the interface, Amiri for Qur'an, adhkār and duʿāʾ |
 
 ---
@@ -185,17 +183,13 @@ dhikrly/
 │       ├── cron/notifications/      # Scheduled Push Notification Runner
 │       ├── push/                    # Web Push Subscribe / Unsubscribe
 │       └── quran/                   # Qur'an Proxy & Data Provider
-├── electron/
-│   ├── main.js                      # In-process Next.js launcher & macOS window manager
-│   └── preload.js                   # Secure context bridge exposing desktop status
-├── build/
-│   └── icon.icns                    # Multi-resolution Apple ICNS icon (16x16 to 1024x1024)
 ├── scripts/
-│   ├── build-desktop.sh             # Automated Next standalone & DMG build pipeline
-│   └── after-pack.js                # electron-builder hook preserving standalone node_modules
+│   ├── backup-db.sh                 # Database backup (npm run backup:db)
+│   └── sync-two-devices.mjs         # Two-device sync check against a fake Supabase
 ├── components/
-│   ├── AppShell.tsx                 # Navigation Shell, Drawer & Header
-│   ├── MacAppBanner.tsx             # Temporary macOS .dmg announcement banner
+│   ├── AppShell.tsx                 # App shell with the floating navigation pill and search
+│   ├── ui/                          # Swiss design primitives (TopBar, Row, Card, Button, ...)
+│   ├── icons/                       # Dhikrly icon set
 │   ├── JumuahBanner.tsx             # Jumu'ah Checklist & Kahf Reminders
 │   ├── QuranWordModal.tsx           # Word-by-Word Translation & Audio Modal
 │   ├── QuranLoopModal.tsx           # Audio Repeat & Range Looping Modal
@@ -225,7 +219,6 @@ dhikrly/
 └── public/
     ├── sw.js                        # PWA Service Worker (Cache-first/Network-first)
     ├── manifest.json                # PWA Manifest
-    ├── downloads/                   # Pre-built downloadable DMG distribution
     └── changelog.json               # In-App Update Changelog & Release Feed
 ```
 
@@ -234,8 +227,8 @@ dhikrly/
 ## 🚀 Getting Started
 
 ### 1. Prerequisites
-- **Node.js** 18.18+ or 20+
-- **npm** 9+ or **pnpm**
+- **Node.js** 20.9 or newer (required by Next.js 16)
+- **npm** 10 or newer
 
 ### 2. Installation
 ```bash
@@ -245,7 +238,7 @@ npm install
 ```
 
 ### 3. Environment Configuration
-Create a `.env.local` file based on `.env.example`:
+Create a `.env.local` file based on `.env.local.example`:
 ```bash
 # Supabase (Required for cloud sync & authentication)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
@@ -272,8 +265,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ### 5. Running Tests & Type Checks
 ```bash
-npm run type-check   # Validate TypeScript types
-npm test             # Run Vitest test suite
+npm run type-check      # TypeScript
+npm run lint            # ESLint
+npm test                # Vitest unit tests
+npx playwright test     # Browser tests (starts or reuses a dev server on port 3100)
 ```
 
 ---
@@ -292,170 +287,16 @@ Dhikrly uses a non-destructive, normalized database architecture. To enable cros
 
 Dhikrly is built from the ground up as a **Progressive Web App**:
 - **Offline First**: All 114 Surahs, adhkār collections, and E-number dictionaries are stored locally.
-- **Installable**: Installable on iOS (Safari *Add to Home Screen*), Android (Chrome install banner), and desktop Chrome/Edge.
+- **Installable**: On iOS (Safari, *Add to Home Screen*), Android (Chrome install prompt) and desktop Chrome or Edge, which covers Windows and Mac. Native Android and iOS apps are coming soon (see `/download`).
 - **Service Worker Lifecycle**: Automatically notifies users via an in-app banner whenever a new release is deployed, enabling instant updates without hard-refreshing.
-
----
-
-## 🍏 Native macOS Desktop App (.dmg)
-
-Dhikrly is distributed as a high-performance, native macOS application packaged inside a standalone `.dmg` installer for Apple Silicon (M1/M2/M3/M4) running macOS 11+ (Big Sur through macOS Sequoia).
-
----
-
-### 1. Where Are DMG Downloads Hosted? (GitHub Releases)
-
-Because Git repositories enforce a strict **100 MB per-file limit** (`git push` will fail if compiled binaries are committed), compiled `.dmg` files (~215 MB) are kept in [`.gitignore`](.gitignore) and hosted on **GitHub Releases**:
-
-| Storage Layer | Size Limit | Bandwidth / Cost | Purpose |
-| :--- | :--- | :--- | :--- |
-| **Git Repository** | 100 MB hard limit | ❌ Blocked on push | Source code only. `.dmg` and `dist/` are git-ignored. |
-| **GitHub Releases** | **2 GB per file** | **100% Free & Unlimited** | Houses `.dmg` installers and `latest-mac.yml` manifests on GitHub's fast CDN. |
-| **Next.js Web Redirect** | N/A | Zero server load | [`next.config.js`](next.config.js) automatically redirects `/downloads/Dhikrly-macOS.dmg` to the latest GitHub Release asset. |
-
-Visitors downloading from [dhikrly.com/download](https://dhikrly.com/download) receive fast, CDN-cached downloads directly from GitHub without burdening your web server or Vercel bandwidth.
-
----
-
-### 2. ⚡ Fully Automated Releases (GitHub Actions CI/CD)
-
-You don't need to build `.dmg` installers on your local machine. Every release can be built and published automatically in the cloud via [`.github/workflows/release-desktop.yml`](.github/workflows/release-desktop.yml).
-
-#### Option A: Release via Git Tag (Standard)
-```bash
-# 1. Update version in package.json if needed (e.g. 2.4.1)
-# 2. Commit and push your changes to develop/main
-git add .
-git commit -m "feat: release v2.4.1"
-git push origin develop
-
-# 3. Create and push a version tag
-git tag v2.4.1
-git push origin v2.4.1
-```
-
-#### Option B: Release via 1-Click in GitHub Web UI
-1. Open your repository on GitHub.
-2. Go to the **Actions** tab.
-3. In the left sidebar, click **Build & Release macOS App**.
-4. Click **Run workflow** (it will auto-detect the version tag from `package.json` or you can enter a custom tag).
-
-#### What the Cloud Pipeline Executes:
-1. Spawns an official Apple Silicon runner (`macos-14`).
-2. Installs dependencies with `npm ci`.
-3. Runs `npm run build:desktop` (Next.js standalone build + Electron packaging).
-4. Generates both the versioned installer (`Dhikrly-2.4.1-arm64.dmg`) and a universal alias (`Dhikrly-macOS.dmg`).
-5. Publishes a new **GitHub Release** attaching:
-   - `Dhikrly-2.4.1-arm64.dmg`
-   - `Dhikrly-macOS.dmg` (for permanent website download links)
-   - `latest-mac.yml` (update manifest for the auto-updater)
-   - `Dhikrly-*.dmg.blockmap` (differential updates)
-
----
-
-### 3. 🔄 In-App Auto-Updater (`electron-updater`)
-
-Dhikrly macOS features a seamless background auto-updater:
-- **Automatic Check**: On launch, the app queries GitHub Releases for updates based on the configured repository in [`electron-builder.json`](electron-builder.json).
-- **Silent Download**: If a newer version exists, it downloads the lightweight differential blockmap in the background without interrupting your worship or dhikr.
-- **1-Click Restart**: Once downloaded, an unobtrusive banner notifies the user with release notes and a **"Restart & Update"** button that quits the app, installs the new version, and relaunches automatically.
-
----
-
-### 4. 🛠️ Local DMG Creation & Testing (Manual)
-
-If you want to build and test the macOS `.dmg` locally on your Mac:
-
-#### Prerequisites
-- macOS running on Apple Silicon (M1/M2/M3/M4) or Intel.
-- Node.js 18.18+ or 20+.
-- Xcode Command Line Tools installed (`xcode-select --install`).
-
-#### Build Commands
-```bash
-# Full automated pipeline: builds standalone Next.js & creates the DMG
-npm run build:desktop
-
-# Or use the shorthand alias:
-npm run build:dmg
-```
-
-#### Local Pipeline Breakdown:
-1. **Next.js Standalone Build**: Runs `next build` with `output: 'standalone'` enabled.
-2. **Asset Synchronization**: Copies `.next/static/` and `public/` into `.next/standalone/`.
-3. **App Icons Generation**: Uses macOS native `sips` and `iconutil` to generate high-resolution multi-scale icons (`build/icon.icns` and `electron/assets/tray-icon.png`).
-4. **Electron Packaging**: Runs `npx electron-builder --mac dmg --arm64`.
-5. **Standalone Preservation**: Executes [`scripts/after-pack.js`](scripts/after-pack.js) to guarantee standalone `node_modules` remain intact within the `.app` bundle.
-6. **Output**: The ready-to-use `.dmg` is generated in `dist/` (e.g. `dist/Dhikrly-2.4.1-arm64.dmg`).
-
-#### Testing the Local DMG
-1. Double-click the generated `.dmg` in `dist/`.
-2. Drag **Dhikrly** into your **Applications** folder.
-3. Launch Dhikrly from Applications or Spotlight.
-4. *(If macOS Gatekeeper flags an unnotarized local build, simply right-click the app in Applications and click **Open**, or run: `xattr -cr /Applications/Dhikrly.app`)*.
-
----
-
-### 5. Local Desktop Development Mode
-
-To develop the desktop shell with live hot-reloading:
-
-```bash
-# Terminal 1: Start Next.js development server
-npm run dev
-
-# Terminal 2: Launch the Electron container pointing to local dev
-npm run electron:dev
-```
-
----
-
-### 6. Desktop Architecture & Performance Engineering
-
-- **In-Process Server Execution (Zero Bouncing Dock Icon)**:
-  Instead of spawning a background shell or separate Node binary with `child_process.spawn()` (which triggers macOS LaunchServices to display an uninitialized terminal icon bouncing in the Dock), Next.js's standalone `server.js` is loaded directly in-process on Electron's libuv event loop using `require()`. Startup takes ~48ms with zero terminal popups.
-
-- **Apple Silicon Metal Hardware Acceleration (Zero Lag)**:
-  Chromium GPU flags (`--enable-features=Metal,CanvasOopRasterization`, `--ignore-gpu-blocklist`, `--enable-zero-copy`) and disabled background timer throttling (`--disable-renderer-backgrounding`, `--disable-background-timer-throttling`) ensure butter-smooth 60+ FPS navigation, fluid animations, and immediate audio playback. Duplicate service workers on localhost are bypassed to eliminate disk caching contention.
-
-- **Clean Menu Bar & Branding**:
-  Next.js's default server renaming behavior is intercepted by freezing `process.title = 'Dhikrly'` via `Object.defineProperty`. The macOS top menu bar cleanly displays **Dhikrly**, with native keyboard shortcuts (`Cmd+,` for Settings, `Cmd+R` for reload, and `Cmd+Q` to quit).
-
-- **RFC 8252-Compliant System Browser Google OAuth & Protocol Return (`dhikrly://`)**:
-  Google strictly blocks embedded Electron webviews with *"Couldn’t sign you in: This browser or app may not be secure"*. Dhikrly natively routes Google authentication to your default system browser (Safari, Chrome, Arc, etc.) via `shell.openExternal`. Upon successful sign-in, the browser automatically hands off the authentication code back to the native Dhikrly macOS app using the registered `dhikrly://auth/callback` custom URL scheme and local loopback handoff bridge, instantly bringing Dhikrly back into focus and establishing your session.
-
-- **Origin-Pinned Persistence (`127.0.0.1:39482`)**:
-  Local storage and IndexedDB caches are strictly origin- and port-scoped. By pinning the server to port `39482`, all prayer logs, adhkār counters, audio bookmarks, and custom du'as persist reliably across launches.
-
----
-
-### 7. Background Notifications & Menu Bar Operation
-
-- **Will notifications work when the app window is closed?**
-  **Yes!** On macOS, closing the window (clicking the red "X" or pressing `Cmd+W`) hides the window instead of destroying the process. Dhikrly continues running quietly in the background macOS Menu Bar (<0.1% CPU), keeping all prayer schedulers and dhikr timers active.
-
-- **Native macOS Menu Bar Status Item (Tray)**:
-  A discreet Dhikrly icon sits in the macOS Menu Bar. Left-click toggles the main window, and right-click reveals quick controls:
-  - Quick link to **Prayer & Adhan Times**
-  - **Notification Settings**
-  - **Start at Login** (starts silently in the background on Mac boot)
-  - **Test macOS Notification** (1-click verification)
-  - **Check for Updates**
-  - **Quit Dhikrly** (`Cmd+Q`)
-
-- **Launch at Mac Startup**:
-  Configured with `openAsHidden: true`. When you turn on or log in to your Mac, Dhikrly starts quietly in the background without getting in your way, so you never miss an Adhan or Morning/Evening Dhikr reminder even after a reboot.
-
-- **Native macOS Notification Center & Permissions**:
-  All alerts are dispatched via macOS `UNUserNotificationCenter` with authentic chimes, high-resolution brand icons, and 1-click notification routing back into the app. Location permissions for prayer calculations are automatically handled with native macOS permission prompts.
 
 ---
 
 ## 🔒 Data Privacy & Sovereignty
 
-- **No Third-Party Trackers**: Dhikrly does not track, monetize, or sell user data.
+- **No ads, no selling data**: Dhikrly does not show ads or sell user data. Sentry receives error reports and Vercel Speed Insights measures page speed, to keep the app working well.
 - **Local-First Storage**: All worship logs, prayer counters, and notes reside on your device. When you sign in, changes are also kept in your account so your devices stay in step; each account can only read and add its own data (Row-Level Security).
-- **Full JSON Export**: Easily export your entire spiritual history in open JSON format anytime from **Settings → Data Sovereignty**.
+- **Full JSON Export**: Export your history as a JSON file anytime from **Settings**.
 
 ---
 
