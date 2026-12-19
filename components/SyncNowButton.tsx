@@ -1,8 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ACCOUNT_SYNC_EVENT, LAST_SYNC_KEY, syncAccount } from '@/lib/accountSync';
-import { SYNC_REQUEST_EVENT } from '@/components/DeviceSync';
+import { useSync } from '@/hooks/useSync';
 
 function ago(at: number | null, now: number): string {
   if (!at) return 'Not synced on this device yet';
@@ -14,41 +13,41 @@ function ago(at: number | null, now: number): string {
   return h < 24 ? `Synced ${h} hr ago` : 'Synced over a day ago';
 }
 
-/** Fetches the latest from the account now, and says when this device last synced. */
-export default function SyncNowButton({ userId }: { userId: string }) {
-  const [last, setLast] = useState<number | null>(null);
+/** Says how this device stands with the account, and syncs on demand. */
+export default function SyncNowButton() {
+  const { status, lastSyncedAt, live, manualSync } = useSync();
   const [now, setNow] = useState(() => Date.now());
-  const [state, setState] = useState<'idle' | 'syncing' | 'failed'>('idle');
+  const [pressed, setPressed] = useState(false);
 
   useEffect(() => {
-    const read = () => {
-      const v = Number(localStorage.getItem(LAST_SYNC_KEY));
-      setLast(Number.isFinite(v) && v > 0 ? v : null);
-      setNow(Date.now());
-    };
-    queueMicrotask(read);
     const tick = window.setInterval(() => setNow(Date.now()), 30_000);
-    window.addEventListener(ACCOUNT_SYNC_EVENT, read);
-    return () => {
-      window.clearInterval(tick);
-      window.removeEventListener(ACCOUNT_SYNC_EVENT, read);
-    };
+    return () => window.clearInterval(tick);
   }, []);
 
   const press = async () => {
-    setState('syncing');
-    // Pages with their own sync (Adhkār, Ṣalāh) flush theirs too.
-    window.dispatchEvent(new Event(SYNC_REQUEST_EVENT));
-    const res = await syncAccount(userId);
-    setState(res.ok ? 'idle' : 'failed');
+    setPressed(true);
+    await manualSync();
+    setNow(Date.now());
+    setPressed(false);
   };
+
+  const text =
+    status === 'offline'
+      ? 'Offline. Changes are kept here and sent when you are back.'
+      : status === 'error'
+        ? 'Could not sync. Check your connection.'
+        : status === 'syncing' || pressed
+          ? 'Syncing'
+          : live
+            ? `Live. ${ago(lastSyncedAt, now)}`
+            : ago(lastSyncedAt, now);
 
   return (
     <div className="flex items-center gap-3">
       <span className="text-right text-[12.5px] text-ink-2" aria-live="polite">
-        {state === 'syncing' ? 'Syncing' : state === 'failed' ? 'Could not sync. Check your connection.' : ago(last, now)}
+        {text}
       </span>
-      <button type="button" onClick={press} disabled={state === 'syncing'} className="s-btn s-btn--secondary shrink-0 px-4 text-[14px]">
+      <button type="button" onClick={press} disabled={pressed} className="s-btn s-btn--secondary shrink-0 px-4 text-[14px]">
         Sync now
       </button>
     </div>

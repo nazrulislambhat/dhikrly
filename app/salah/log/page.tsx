@@ -45,7 +45,7 @@ import { hasSupabaseConfig } from '@/lib/supabase';
 
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
 import { useSalahLog } from '@/hooks/useSalahLog';
-import { useSalahSync } from '@/hooks/useSalahSync';
+import { useSync } from '@/hooks/useSync';
 import { useAuth } from '@/hooks/useAuth';
 
 import LocationSetup from '@/components/salah/LocationSetup';
@@ -67,7 +67,6 @@ import type {
   PrayerStatus,
   SalahLocation,
   SalahSettings,
-  DayLog,
   LocalMasjidSettings,
   LocalMasjidItem,
 } from '@/types/salah';
@@ -125,8 +124,6 @@ export default function SalahPage() {
 
   const {
     log,
-    setLog,
-    localRevision,
     updatePrayer,
     toggleSunnah,
     updateTahajjud,
@@ -162,34 +159,8 @@ export default function SalahPage() {
     setSelectedDate(today);
   }, [today]);
 
-  const handlePullComplete = useCallback(
-    (logs: DayLog[]) => {
-      const activeLog = logs.find((l) => l.date === selectedDate);
-      if (activeLog) setLog(activeLog);
-    },
-    [selectedDate, setLog],
-  );
-
-  const handleRemoteLogUpdate = useCallback(
-    (remoteLog: DayLog) => {
-      if (remoteLog.date === selectedDate) {
-        setLog(remoteLog);
-      }
-    },
-    [selectedDate, setLog],
-  );
-
-  const {
-    status: syncStatus,
-    manualSync,
-  } = useSalahSync({
-    user,
-    today: selectedDate,
-    log,
-    localRevision,
-    onPullComplete: handlePullComplete,
-    onRemoteLogUpdate: handleRemoteLogUpdate,
-  });
+  // Logs from other devices arrive through the account sync; useSalahLog listens for them.
+  const { status: syncStatus, manualSync } = useSync();
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);

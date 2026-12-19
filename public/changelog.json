@@ -1,6 +1,27 @@
 {
-  "current": "2.11.3",
+  "current": "2.12.0",
   "releases": [
+    {
+      "version": "2.12.0",
+      "date": "2026-12-19",
+      "title": "Sync rebuilt to work like Todoist",
+      "added": [
+        "Every change is now sent as its own small step and pushed to your other devices over a live connection, usually within a second",
+        "Changes made offline wait on the device and go out as soon as you are back online",
+        "Prayer logs now sync through the same system as everything else",
+        "The Sync now panel on the More page says when this device is connected live"
+      ],
+      "improved": [
+        "Counting on two devices at once now adds both counts, for 10,000 Istighfār, tasbīḥ and Qaḍāʾ",
+        "Unticking an adhkār, removing a saved book or un-memorising a Name now reaches your other devices too",
+        "Lists such as finished sūrahs keep items added on either device",
+        "Reset local data on the Settings page now resets only this device; your account keeps its copy",
+        "A page that was open while another device changed its numbers can no longer save old numbers over them"
+      ],
+      "removed": [
+        "The old per-page sync for Adhkār and Ṣalāh and the 30-second check, replaced by the new sync"
+      ]
+    },
     {
       "version": "2.11.3",
       "date": "2026-12-19",

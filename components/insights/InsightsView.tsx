@@ -36,10 +36,8 @@ import AppShell from '@/components/AppShell';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import { Mark } from '@/components/ui/Mark';
 import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { computeDayScore, getRecentLogs, isPrayed, saveAllLogs, normalizeDayLog } from '@/lib/salahStorage';
+import { computeDayScore, getRecentLogs, isPrayed } from '@/lib/salahStorage';
 import { formatSafeDate } from '@/lib/dates';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase, hasSupabaseConfig } from '@/lib/supabase';
 import {
   ALL_SURAHS,
   computeQuranStats,
@@ -50,17 +48,14 @@ import {
 } from '@/lib/quranTracker';
 import {
   loadIstighfar10kState,
-  saveIstighfar10kState,
   incrementIstighfar10k,
-  pullIstighfar10kFromSupabase,
-  mergeIstighfar10kState,
   ISTIGHFAR_MILESTONES,
   ISTIGHFAR_VIRTUES,
   ISTIGHFAR_FORMULAS,
   type Istighfar10kState,
 } from '@/lib/istighfar10k';
 import { playBeadClick, playComplete } from '@/lib/sounds';
-import type { DayLog, PrayerName } from '@/types/salah';
+import type { PrayerName } from '@/types/salah';
 import { PRAYERS, PRAYER_LABELS } from '@/types/salah';
 
 type TimeRange = '7' | '30' | '90';
@@ -79,7 +74,6 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
     () => false,
   );
   const [dataVersion, setDataVersion] = useState<number>(0);
-  const { user } = useAuth();
 
   const [dark, setDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -129,48 +123,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
     };
   }, []);
 
-  // Sync latest account data from Supabase if logged in
-  useEffect(() => {
-    if (!user || !hasSupabaseConfig) return;
-    let cancelled = false;
-
-    async function pullAccountData() {
-      try {
-        const [salahRes, remoteIstighfar] = await Promise.all([
-          supabase
-            .from('salah_progress')
-            .select('date, log')
-            .eq('user_id', user!.id)
-            .order('date', { ascending: false })
-            .limit(365),
-          pullIstighfar10kFromSupabase(user!.id),
-        ]);
-
-        if (!salahRes.error && salahRes.data && salahRes.data.length > 0 && !cancelled) {
-          const dict: Record<string, DayLog> = {};
-          for (const row of salahRes.data) {
-            if (row.date && row.log && typeof row.log === 'object') {
-              dict[row.date] = normalizeDayLog(row.log as Partial<DayLog>, row.date);
-            }
-          }
-          saveAllLogs(dict);
-        }
-
-        if (remoteIstighfar && !cancelled) {
-          const merged = mergeIstighfar10kState(loadIstighfar10kState(), remoteIstighfar);
-          saveIstighfar10kState(merged);
-          setIstighfarState(merged);
-        }
-      } catch (err) {
-        console.warn('Could not sync insights account data:', err);
-      }
-    }
-
-    void pullAccountData();
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
+  // Data from other devices arrives through the account sync; the listeners above refresh this view.
 
   const daysCount = parseInt(timeRange, 10);
 
