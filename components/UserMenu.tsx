@@ -251,29 +251,15 @@ export default function UserMenu({
 
               {syncStatus === 'error' && (
                 <button
-                  onClick={() => {
-                    try {
-                      const keys = Object.keys(localStorage);
-                      for (const k of keys) {
-                        if (
-                          k.startsWith('adhkar_sync_queue') ||
-                          k.startsWith('salah_sync_queue')
-                        ) {
-                          localStorage.removeItem(k);
-                        }
-                      }
-                      window.location.reload();
-                    } catch (e) {
-                      console.error(e);
-                    }
-                  }}
+                  // Changes wait safely on this device; reloading reconnects and sends them.
+                  onClick={() => window.location.reload()}
                   className={`w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-center text-[10px] font-medium transition-colors ${
                     dark
                       ? 'bg-danger/15 text-danger hover:bg-danger/25'
                       : 'bg-danger-soft text-danger hover:bg-danger-soft'
                   }`}
                 >
-                  Reset Sync Queue & Reload
+                  Reload and retry
                 </button>
               )}
             </div>

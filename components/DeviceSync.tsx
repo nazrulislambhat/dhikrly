@@ -3,32 +3,20 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { pageUsesGroups, SYNC_GROUPS } from '@/lib/deviceSync';
-import { pageNeedsReload, syncAccount } from '@/lib/accountSync';
-import { joinSyncChannel, watchLocalChanges } from '@/lib/realtimeSync';
-import { ISTIGHFAR_10K_STORAGE_KEY } from '@/lib/istighfar10k';
-import { QURAN_TRACKER_STORAGE_KEY } from '@/lib/quranTracker';
+import { clearStaleKeys, routesFor, startSync, stopSync, SYNC_APPLIED_EVENT, SYNC_STALE_EVENT } from '@/lib/sync/engine';
 
-const EVERY_MS = 30_000;
-/** How long after a change on this device it is saved to the account. */
-const PUSH_DELAY_MS = 500;
-export const SYNC_REQUEST_EVENT = 'dhikrly:sync-requested';
-
-const TRACKED_KEYS = new Set<string>([
-  ...Object.values(SYNC_GROUPS).flatMap((g) => g.keys),
-  ISTIGHFAR_10K_STORAGE_KEY,
-  QURAN_TRACKER_STORAGE_KEY,
-]);
-const TRACKED_PREFIXES = Object.values(SYNC_GROUPS).flatMap((g) => g.prefixes ?? []);
-const isTracked = (key: string) => TRACKED_KEYS.has(key) || TRACKED_PREFIXES.some((p) => key.startsWith(p));
-
-/* Pages read their numbers when they open, so new numbers from the account need a reload.
-   It waits until the person has been idle a few seconds, and happens at most every 30 seconds. */
+/* Most pages update live when a change arrives from another device. A few read
+   their data only when they open; those reload once the person has been idle a
+   few seconds, at most every 30 seconds. */
 let lastInteraction = 0;
 let lastReload = 0;
-function reloadWhenIdle() {
+function reloadWhenIdle(immediately = false) {
   const tryReload = () => {
     const now = Date.now();
+    if (immediately) {
+      window.location.reload();
+      return;
+    }
     const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
     if (now - lastReload < 30_000) return;
     if (document.visibilityState === 'visible' && (typing || now - lastInteraction < 4_000)) {
@@ -46,12 +34,12 @@ function reloadWhenIdle() {
   tryReload();
 }
 
+const onPage = (path: string, route: string) => path === route || path.startsWith(`${route}/`);
+
 /**
- * Keeps every open device in step with the signed-in account, within a second
- * or two: a change here is saved half a second later and the other devices are
- * told at once; a nudge from another device fetches at once. Also runs on sign-in,
- * every 30 seconds while visible, on focus, on page change, when back online and
- * when the person presses Sync now. Renders nothing.
+ * Runs the account sync (lib/sync/engine.ts) for the signed-in person on every
+ * page: changes go out within a quarter of a second, and changes from other
+ * devices arrive over a live connection. Renders nothing.
  */
 export default function DeviceSync() {
   const { user } = useAuth();
@@ -59,64 +47,42 @@ export default function DeviceSync() {
   const userId = user?.id ?? null;
 
   useEffect(() => {
-    if (!userId) return;
-    let stopped = false;
+    clearStaleKeys();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!userId) {
+      stopSync();
+      return;
+    }
     try {
       lastReload = Number(sessionStorage.getItem('dhikrly_last_sync_reload')) || 0;
     } catch {
       lastReload = 0;
     }
+    startSync(userId);
 
-    const run = async () => {
-      const { changed } = await syncAccount(userId);
-      if (stopped || changed.length === 0) return;
+    const onApplied = (e: Event) => {
+      const keys = (e as CustomEvent<{ keys: string[] }>).detail?.keys ?? [];
       const path = window.location.pathname;
-      if (pageUsesGroups(path, changed) || pageNeedsReload(path, changed)) reloadWhenIdle();
+      if (routesFor(keys).some((r) => onPage(path, r))) reloadWhenIdle();
     };
-
-    // Local changes: save them half a second after the last one.
-    let pushTimer: number | null = null;
-    const schedulePush = () => {
-      if (pushTimer) window.clearTimeout(pushTimer);
-      pushTimer = window.setTimeout(() => void run(), PUSH_DELAY_MS);
-    };
-    const stopWatching = watchLocalChanges(isTracked, schedulePush);
-
-    // Changes from another device: fetch at once.
-    const leave = joinSyncChannel(userId, () => void run());
-
+    // The page tried to save over newer numbers from another device: show them now.
+    const onStale = () => reloadWhenIdle(true);
     const markInteraction = () => {
       lastInteraction = Date.now();
     };
-    void run();
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void run();
-    }, EVERY_MS);
-    const onWake = () => void run();
-    document.addEventListener('visibilitychange', onWake);
-    window.addEventListener('focus', onWake);
-    window.addEventListener('online', onWake);
-    window.addEventListener(SYNC_REQUEST_EVENT, onWake);
+    window.addEventListener(SYNC_APPLIED_EVENT, onApplied);
+    window.addEventListener(SYNC_STALE_EVENT, onStale);
     window.addEventListener('pointerdown', markInteraction, { passive: true });
     window.addEventListener('keydown', markInteraction);
     return () => {
-      stopped = true;
-      stopWatching();
-      if (pushTimer) window.clearTimeout(pushTimer);
-      leave();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onWake);
-      window.removeEventListener('focus', onWake);
-      window.removeEventListener('online', onWake);
-      window.removeEventListener(SYNC_REQUEST_EVENT, onWake);
+      window.removeEventListener(SYNC_APPLIED_EVENT, onApplied);
+      window.removeEventListener(SYNC_STALE_EVENT, onStale);
       window.removeEventListener('pointerdown', markInteraction);
       window.removeEventListener('keydown', markInteraction);
     };
   }, [userId]);
-
-  useEffect(() => {
-    if (userId) void syncAccount(userId);
-  }, [pathname, userId]);
 
   return null;
 }

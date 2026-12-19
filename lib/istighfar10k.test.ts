@@ -7,9 +7,6 @@ import {
   ISTIGHFAR_VIRTUES,
   incrementIstighfar10k,
   loadIstighfar10kState,
-  mergeIstighfar10kState,
-  pushIstighfar10kToSupabase,
-  pullIstighfar10kFromSupabase,
   releaseLegacyLock,
   resetIstighfar10k,
   resetIstighfar10kCache,
@@ -175,60 +172,6 @@ describe('lib/istighfar10k', () => {
       1000, 2500, 5000, 7500, 10000,
     ]);
     expect(ISTIGHFAR_FORMULAS.length).toBe(3);
-  });
-
-  it('a device that has never counted takes the account count (the PC case)', () => {
-    const freshPc = { ...DEFAULT_ISTIGHFAR_10K_STATE };
-    const phone = {
-      ...DEFAULT_ISTIGHFAR_10K_STATE,
-      count: 1300,
-      dailyHistory: { '2026-12-19': 1300 },
-      lastUpdated: '2026-12-19T06:00:00.000Z',
-      countUpdatedAt: '2026-12-19T06:00:00.000Z',
-    };
-    expect(mergeIstighfar10kState(freshPc, phone).count).toBe(1300);
-    expect(mergeIstighfar10kState(phone, freshPc).count).toBe(1300);
-  });
-
-  it('a zero pushed by the old bug does not beat real progress', () => {
-    const phone = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 1300, lastUpdated: '2026-12-19T06:00:00.000Z', countUpdatedAt: null };
-    const zeroFromPc = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 0, lastUpdated: '2026-12-19T09:00:00.000Z', countUpdatedAt: null };
-    expect(mergeIstighfar10kState(phone, zeroFromPc).count).toBe(1300);
-  });
-
-  it('the later count wins once both devices have counted', () => {
-    const a = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 500, countUpdatedAt: '2026-12-19T06:00:00.000Z' };
-    const b = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 800, countUpdatedAt: '2026-12-19T07:00:00.000Z' };
-    expect(mergeIstighfar10kState(a, b).count).toBe(800);
-    expect(mergeIstighfar10kState(b, a).count).toBe(800);
-  });
-
-  it('keeps every day from both sides', () => {
-    const a = { ...DEFAULT_ISTIGHFAR_10K_STATE, dailyHistory: { '2026-12-18': 200 } };
-    const b = { ...DEFAULT_ISTIGHFAR_10K_STATE, dailyHistory: { '2026-12-19': 300, '2026-12-18': 100 } };
-    const m = mergeIstighfar10kState(a, b);
-    expect(m.dailyHistory).toEqual({ '2026-12-18': 200, '2026-12-19': 300 });
-  });
-
-  it('handles push and pull gracefully when unconfigured or offline', async () => {
-    const pushResult = await pushIstighfar10kToSupabase('test-user-id', DEFAULT_ISTIGHFAR_10K_STATE);
-    expect(typeof pushResult).toBe('boolean');
-
-    const pullResult = await pullIstighfar10kFromSupabase('test-user-id');
-    expect(pullResult === null || typeof pullResult === 'object').toBe(true);
-  });
-
-  it('a reset sticks against an older, larger count', () => {
-    const local = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 0, countUpdatedAt: '2026-12-19T10:00:00.000Z' };
-    const staleRemote = {
-      ...DEFAULT_ISTIGHFAR_10K_STATE,
-      count: 1300,
-      dailyHistory: { '2026-12-18': 1300 },
-      countUpdatedAt: '2026-12-18T20:00:00.000Z',
-    };
-    const merged = mergeIstighfar10kState(local, staleRemote);
-    expect(merged.count).toBe(0);
-    expect(merged.dailyHistory['2026-12-18']).toBe(1300);
   });
 
   it('releases the old two-hour lock left in storage', () => {

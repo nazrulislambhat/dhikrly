@@ -9,7 +9,7 @@ import {
   useRef,
 } from 'react';
 import DUAS_JSON from '@/data/duas.json';
-import type { Dua, CatEntry, Streak, NotifSettings } from '@/types';
+import type { Dua, CatEntry, NotifSettings } from '@/types';
 import AppShell from '@/components/AppShell';
 import { BigNumber, Row, SectionHead, Sheet, Tabs, Toggle, TopBar } from '@/components/ui';
 import { NowPanel, ReadingRow, SetTile, WeeksStrip } from '@/components/adhkar/SessionParts';
@@ -48,6 +48,7 @@ import { useStreak } from '@/hooks/useStreak';
 import { useToast } from '@/hooks/useToast';
 import { useAuth } from '@/hooks/useAuth';
 import { useSync } from '@/hooks/useSync';
+import { SYNC_APPLIED_EVENT } from '@/lib/sync/engine';
 import { loadSalah } from '@/lib/salahStorage';
 import { calculatePrayerTimes, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
 import type { SalahSettings } from '@/types/salah';
@@ -173,83 +174,32 @@ export default function DuasTracker() {
     reset,
     done,
     today,
-    localRevision,
   } = useChecked(allDuas.length, {
     onCompleteAll: handleAllCompleted,
   });
   const streak = useStreak(done, allDuas.length);
   const { user, loading: authLoading, signOut } = useAuth();
 
-  const handlePullComplete = useCallback(
-    (data: {
-      checkedByDate: Record<string, Record<string, boolean>>;
-      customDuas: Dua[];
-      streak: Streak;
-    }) => {
-      if (data.customDuas.length > 0) {
-        setCustomDuas(data.customDuas);
-        save(CUSTOM_DUAS_KEY, data.customDuas);
-      }
+  const { status: syncStatus, manualSync, lastSyncedAt } = useSync();
 
-      const localAll = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {});
-      const mergedByDate: Record<string, Record<string, boolean>> = {
-        ...data.checkedByDate,
-        ...localAll,
-      };
-
-      const todayRemote = data.checkedByDate[today];
-      if (todayRemote) {
-        const resolvedToday = {
-          ...todayRemote,
-          ...(localRevision.current > 0 ? checked : {}),
-        };
-        mergedByDate[today] = resolvedToday;
-        setChecked(resolvedToday);
-      }
-      save(STORAGE_KEY, mergedByDate);
-
-      if (data.streak && streak.setStreak) {
-        streak.setStreak(data.streak);
-      }
-
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('dhikrly:adhkar-updated'));
-      }
-    },
-    [today, checked, localRevision, setChecked, streak],
-  );
-
-  const handleRemoteCheckedUpdate = useCallback(
-    (remoteChecked: Record<string, boolean>) => {
-      setChecked(remoteChecked);
-    },
-    [setChecked],
-  );
-
-  const {
-    status: syncStatus,
-    manualSync,
-    lastSyncedAt,
-  } = useSync({
-    user,
-    today,
-    checked,
-    localRevision,
-    customDuas,
-    streak,
-    onPullComplete: handlePullComplete,
-    onRemoteCheckedUpdate: handleRemoteCheckedUpdate,
-  });
-
-  // Ticks that another device made arrive through the account sync: show them here at once.
+  // Changes from other devices arrive through the account sync and are written to
+  // storage; show them here at once. Today's ticks are replaced whole, so a tick
+  // removed on another device is removed here too.
   useEffect(() => {
-    const onUpdated = () => {
+    const onTicks = () => {
       const day = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {})[today] ?? {};
-      const added = Object.keys(day).filter((id) => day[id] === true && !checked[id]);
-      if (added.length > 0) setChecked({ ...checked, ...Object.fromEntries(added.map((id) => [id, true])) });
+      if (JSON.stringify(day) !== JSON.stringify(checked)) setChecked(day);
     };
-    window.addEventListener('dhikrly:adhkar-updated', onUpdated);
-    return () => window.removeEventListener('dhikrly:adhkar-updated', onUpdated);
+    const onApplied = (e: Event) => {
+      const keys = (e as CustomEvent<{ keys: string[] }>).detail?.keys ?? [];
+      if (keys.includes(CUSTOM_DUAS_KEY)) setCustomDuas(load<Dua[]>(CUSTOM_DUAS_KEY, []));
+    };
+    window.addEventListener('dhikrly:adhkar-updated', onTicks);
+    window.addEventListener(SYNC_APPLIED_EVENT, onApplied);
+    return () => {
+      window.removeEventListener('dhikrly:adhkar-updated', onTicks);
+      window.removeEventListener(SYNC_APPLIED_EVENT, onApplied);
+    };
   }, [checked, today, setChecked]);
 
   const [filter, setFilter] = useState('all');

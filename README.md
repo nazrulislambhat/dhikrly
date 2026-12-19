@@ -274,7 +274,7 @@ npm test             # Run Vitest test suite
 
 Dhikrly uses a non-destructive, normalized database architecture. To enable cross-device sync:
 1. In your Supabase Dashboard, go to the **SQL Editor**.
-2. Run `supabase-schema.sql` to initialize user profile metadata, `practice_entries`, and notification subscriptions.
+2. Run `supabase-schema.sql` to initialize user profile metadata, `practice_entries`, and notification subscriptions, then the files in `supabase-migrations/` in date order (`20261219_sync_ops.sql` adds the change-log sync and must be in the `supabase_realtime` publication).
 3. Enable **Email** and **Google** providers under **Authentication → Providers**.
 4. In **Settings → Notification Settings**, a 1-click SQL migration button is provided to inspect or verify database tables.
 
