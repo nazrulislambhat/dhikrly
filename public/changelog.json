@@ -1,6 +1,16 @@
 {
-  "current": "2.10.2",
+  "current": "2.10.3",
   "releases": [
+    {
+      "version": "2.10.3",
+      "date": "2026-12-19",
+      "title": "Home page pictures match the app",
+      "added": [],
+      "improved": [
+        "The home page shows the new reading screen, Qaḍāʾ and Today screens as they look now"
+      ],
+      "removed": []
+    },
     {
       "version": "2.10.2",
       "date": "2026-12-19",
