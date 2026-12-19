@@ -2,7 +2,7 @@
 
 import { COMMON_ADDITIVES, type HalalStatus } from '@/lib/halalData';
 import { Tick } from '@/components/ui/Check';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import PWAProvider from '@/components/PWAProvider';
@@ -39,7 +39,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'After Fajr',
     title: 'The morning adhkār, one at a time.',
     body: 'Each reading shows its Arabic and its meaning. Tap the circle as you recite and Dhikrly keeps count, so your eyes can stay on the words.',
-    src: '/site/adhkar.webp',
+    src: '/site/adhkar-2.webp',
     alt: 'The adhkār reader in Dhikrly, with the Arabic, its meaning and a round counter',
   },
   {
@@ -55,7 +55,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'If one was missed',
     title: 'Make it up, one prayer at a time.',
     body: 'Note what you owe once. Add one each time you pray it, and Dhikrly shows the date you will finish at the pace you choose.',
-    src: '/site/qada.webp',
+    src: '/site/qada-2.webp',
     alt: 'The qaḍāʾ tracker in Dhikrly, with prayers owed and a finish date',
   },
   {
@@ -63,7 +63,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'On Fridays',
     title: 'Sūrat al-Kahf, remembered for you.',
     body: 'Today shows the next prayer, how long until it, and the prayers you have kept. On Fridays it adds al-Kahf and the ṣalawāt until the sun sets.',
-    src: '/site/today-light.webp',
+    src: '/site/today-light-2.webp',
     alt: 'Today in Dhikrly: the next prayer, a countdown and the day’s prayers',
   },
 ];
@@ -111,6 +111,50 @@ function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; c
   );
 }
 
+/**
+ * The day line down the features section draws itself as you scroll, and each
+ * moment's square lands as the line reaches it. Writes straight to the DOM, so
+ * scrolling never re-renders the page. Off under reduced motion: the line is drawn.
+ */
+function useDayRail() {
+  const ref = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const items = Array.from(list.querySelectorAll<HTMLElement>(':scope > li'));
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      list.style.setProperty('--rail', '1');
+      items.forEach((li) => li.setAttribute('data-passed', ''));
+      return;
+    }
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const box = list.getBoundingClientRect();
+      // The pen sits a little below the middle of the screen.
+      const pen = window.innerHeight * 0.6 - box.top;
+      const progress = Math.min(1, Math.max(0, pen / box.height));
+      list.style.setProperty('--rail', progress.toFixed(4));
+      for (const li of items) {
+        if (li.offsetTop + 8 <= pen) li.setAttribute('data-passed', '');
+        else li.removeAttribute('data-passed');
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return ref;
+}
+
 const HALAL_EXAMPLES = [COMMON_ADDITIVES.e322, COMMON_ADDITIVES.e471, COMMON_ADDITIVES.e120];
 const VERDICT: Record<HalalStatus, string> = { halal: 'Usually plant', mushbooh: 'Ask the maker', haram: 'Insect or harām' };
 
@@ -118,6 +162,7 @@ const primaryLink = 's-btn s-btn--primary min-h-[52px] px-6 no-underline';
 const secondaryLink = 's-btn s-btn--secondary min-h-[52px] px-6 no-underline';
 
 export default function HomePage() {
+  const railRef = useDayRail();
   const [dark, setDark] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [location, setLocation] = useState<SalahLocation | null>(null);
@@ -369,13 +414,14 @@ export default function HomePage() {
 
       {/* The day, chapter by chapter, on a line down the page. */}
       <section id="features" aria-label="What Dhikrly does through the day" className={`${SITE_WRAP} scroll-mt-24 pt-20 md:pt-32`}>
-        <ol className="relative">
+        <ol ref={railRef} className="day-rail relative">
           <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-2 w-[2px] bg-line md:left-[9px]" />
+          <span aria-hidden="true" className="day-rail-fill absolute bottom-0 left-[7px] top-2 w-[2px] bg-ink md:left-[9px]" />
           {CHAPTERS.map((c, i) => {
             const s = stateOf(c.at);
             return (
               <li key={c.at} className={`reveal-chapter relative grid gap-8 pl-10 md:pl-16 lg:grid-cols-[1fr_auto] lg:gap-20 ${i > 0 ? 'mt-20 md:mt-32' : ''}`}>
-                <Marker state={s} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
+                <Marker state={s} className="rail-marker absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
                 <div className="max-w-[560px] lg:pt-1">
                   <p suppressHydrationWarning className={`reveal-lead text-[15px] font-semibold md:text-[17px] ${s === 'next' ? 'text-tint' : 'text-ink-2'}`}>
                     {c.lead}
@@ -397,7 +443,7 @@ export default function HomePage() {
 
           {/* Night: what Dhikrly doesn't do, said plainly. */}
           <li className="relative mt-20 pl-10 md:mt-32 md:pl-16">
-            <Marker state={stateOf('isha')} className="absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
+            <Marker state={stateOf('isha')} className="rail-marker absolute left-0 top-1.5 h-4 w-4 md:h-5 md:w-5" />
             <p suppressHydrationWarning className="text-[15px] font-semibold text-ink-2 md:text-[17px]">
               After Isha{ready && <span className="tabular-nums">, from {t('isha')}</span>}
             </p>
