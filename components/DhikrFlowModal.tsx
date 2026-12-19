@@ -428,7 +428,7 @@ function DhikrFlowModalInner({
                     aria-label={`Complete All (${targetCount}×)`}
                     className="s-quiet text-[13px]"
                   >
-                    Complete all
+                    Complete all ({targetCount}×)
                   </button>
                 )}
               </div>
