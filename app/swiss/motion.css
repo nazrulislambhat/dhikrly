@@ -164,6 +164,11 @@ button:not(:disabled):not(.s-btn):not(.z-pill):not(.z-btn):active, .z-chip:activ
 }
 @keyframes scan-row { from { transform: translateX(-10px); opacity: 0.4; } to { transform: none; opacity: 1; } }
 
+/* Homepage: the day line draws as you scroll; each moment's square lands as the line reaches it. */
+.day-rail-fill { transform-origin: top; transform: scaleY(var(--rail, 0)); will-change: transform; }
+.day-rail .rail-marker { transform: scale(0.7); transition: transform var(--dur-state) var(--ease-spring); }
+.day-rail > li[data-passed] .rail-marker { transform: scale(1); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
