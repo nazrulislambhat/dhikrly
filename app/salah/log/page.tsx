@@ -254,7 +254,7 @@ export default function SalahPage() {
         type="button"
         onClick={handleSaveAndSync}
         disabled={isSaving}
-        className={`z-pill ${saveSuccess ? 'bg-tint text-tint' : 'z-pill-primary'} ${
+        className={`z-pill ${saveSuccess ? 'bg-tint text-on-tint' : 'z-pill-primary'} ${
           isSm ? 'h-9 px-3.5 text-xs' : 'h-10 px-4 text-xs'
         } disabled:opacity-60 ${className}`}
         aria-label="Save and sync Nimaz log"
