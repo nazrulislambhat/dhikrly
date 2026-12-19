@@ -157,7 +157,7 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
       <main id="app-main" className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]">{children}</main>
 
       {/* One floating pill for navigation on every screen size. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex items-center justify-center px-3">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-3 px-3">
         <nav aria-label="Main" className="flex w-full justify-center md:w-auto">
           <div
             ref={pillRef}
@@ -191,24 +191,21 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
             })}
           </div>
         </nav>
+        {/* Search sits beside the pill as its own field: squarer corners and hint text, so it never reads as a sixth screen. Phones open it from More. */}
+        <button
+          type="button"
+          onClick={() => setShowSearch(true)}
+          aria-label={`Search, ${searchKeys}`}
+          aria-keyshortcuts="Control+K Meta+K"
+          className="pointer-events-auto hidden h-[56px] shrink-0 items-center gap-2.5 rounded-[var(--radius-button)] border border-line bg-alt pl-4 pr-2 text-[14px] text-ink-2 shadow-[0_8px_30px_rgba(10,12,18,0.12)] hover:border-ink-3 hover:text-ink md:flex"
+        >
+          <DhikrlyIcon name="search" size={18} />
+          <span>Search</span>
+          <kbd className="rounded-[var(--radius-sm)] border border-line bg-bg px-2 py-1 font-sans text-[12px] font-semibold text-ink-2">
+            {searchKeys}
+          </kbd>
+        </button>
       </div>
-
-      {/* Search is a field of its own in the corner, not a stop on the pill. Phones open it from the More page. */}
-      <button
-        type="button"
-        onClick={() => setShowSearch(true)}
-        aria-label={`Search, ${searchKeys}`}
-        aria-keyshortcuts="Control+K Meta+K"
-        className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] right-6 z-40 hidden h-[54px] w-[200px] items-center gap-2.5 rounded-[var(--radius-card)] border border-line bg-bg pl-4 pr-2 text-left text-[14px] text-ink-3 shadow-[0_8px_30px_rgba(10,12,18,0.12)] hover:border-ink-3 hover:text-ink-2 lg:flex xl:w-[260px]"
-      >
-        <DhikrlyIcon name="search" size={18} />
-        <span className="min-w-0 flex-1 truncate">
-          Search<span className="hidden xl:inline"> Dhikrly</span>
-        </span>
-        <kbd className="shrink-0 rounded-[10px] border border-line bg-alt px-2 py-1 font-sans text-[12px] font-semibold text-ink-2">
-          {searchKeys}
-        </kbd>
-      </button>
     </div>
   );
 }
