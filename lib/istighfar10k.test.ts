@@ -177,35 +177,37 @@ describe('lib/istighfar10k', () => {
     expect(ISTIGHFAR_FORMULAS.length).toBe(3);
   });
 
-  it('merges local and remote states, newest count first', () => {
-    const local = {
+  it('a device that has never counted takes the account count (the PC case)', () => {
+    const freshPc = { ...DEFAULT_ISTIGHFAR_10K_STATE };
+    const phone = {
       ...DEFAULT_ISTIGHFAR_10K_STATE,
-      count: 2400,
-      completedRounds: 1,
-      dailyHistory: { '2026-11-20': 400, '2026-11-21': 2000 },
-      selectedFormulaId: 'astaghfirullah',
-      lastUpdated: '2026-11-21T08:00:00.000Z',
+      count: 1300,
+      dailyHistory: { '2026-12-19': 1300 },
+      lastUpdated: '2026-12-19T06:00:00.000Z',
+      countUpdatedAt: '2026-12-19T06:00:00.000Z',
     };
+    expect(mergeIstighfar10kState(freshPc, phone).count).toBe(1300);
+    expect(mergeIstighfar10kState(phone, freshPc).count).toBe(1300);
+  });
 
-    const remote = {
-      ...DEFAULT_ISTIGHFAR_10K_STATE,
-      count: 3500,
-      completedRounds: 1,
-      dailyHistory: { '2026-11-20': 500, '2026-11-19': 3000 },
-      selectedFormulaId: 'wa-atubu-ilayh',
-      lastUpdated: '2026-11-21T09:00:00.000Z',
-    };
+  it('a zero pushed by the old bug does not beat real progress', () => {
+    const phone = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 1300, lastUpdated: '2026-12-19T06:00:00.000Z', countUpdatedAt: null };
+    const zeroFromPc = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 0, lastUpdated: '2026-12-19T09:00:00.000Z', countUpdatedAt: null };
+    expect(mergeIstighfar10kState(phone, zeroFromPc).count).toBe(1300);
+  });
 
-    const merged = mergeIstighfar10kState(local, remote);
-    // Remote is newer, so its count wins
-    expect(merged.count).toBe(3500);
-    expect(merged.completedRounds).toBe(1);
-    // Days from both are kept; the newer state wins a shared day
-    expect(merged.dailyHistory['2026-11-19']).toBe(3000);
-    expect(merged.dailyHistory['2026-11-20']).toBe(500);
-    expect(merged.dailyHistory['2026-11-21']).toBe(2000);
-    // Formula from later timestamp
-    expect(merged.selectedFormulaId).toBe('wa-atubu-ilayh');
+  it('the later count wins once both devices have counted', () => {
+    const a = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 500, countUpdatedAt: '2026-12-19T06:00:00.000Z' };
+    const b = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 800, countUpdatedAt: '2026-12-19T07:00:00.000Z' };
+    expect(mergeIstighfar10kState(a, b).count).toBe(800);
+    expect(mergeIstighfar10kState(b, a).count).toBe(800);
+  });
+
+  it('keeps every day from both sides', () => {
+    const a = { ...DEFAULT_ISTIGHFAR_10K_STATE, dailyHistory: { '2026-12-18': 200 } };
+    const b = { ...DEFAULT_ISTIGHFAR_10K_STATE, dailyHistory: { '2026-12-19': 300, '2026-12-18': 100 } };
+    const m = mergeIstighfar10kState(a, b);
+    expect(m.dailyHistory).toEqual({ '2026-12-18': 200, '2026-12-19': 300 });
   });
 
   it('handles push and pull gracefully when unconfigured or offline', async () => {
@@ -216,18 +218,13 @@ describe('lib/istighfar10k', () => {
     expect(pullResult === null || typeof pullResult === 'object').toBe(true);
   });
 
-  it('does not bring back an older, larger count after an undo or reset', () => {
-    const local = {
-      ...DEFAULT_ISTIGHFAR_10K_STATE,
-      count: 0,
-      dailyHistory: { '2026-12-19': 0 },
-      lastUpdated: '2026-12-19T10:00:00.000Z',
-    };
+  it('a reset sticks against an older, larger count', () => {
+    const local = { ...DEFAULT_ISTIGHFAR_10K_STATE, count: 0, countUpdatedAt: '2026-12-19T10:00:00.000Z' };
     const staleRemote = {
       ...DEFAULT_ISTIGHFAR_10K_STATE,
       count: 1300,
       dailyHistory: { '2026-12-18': 1300 },
-      lastUpdated: '2026-12-18T20:00:00.000Z',
+      countUpdatedAt: '2026-12-18T20:00:00.000Z',
     };
     const merged = mergeIstighfar10kState(local, staleRemote);
     expect(merged.count).toBe(0);

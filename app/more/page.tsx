@@ -3,6 +3,7 @@
 import AppShell from '@/components/AppShell';
 import { Row, Toggle, TopBar } from '@/components/ui';
 import { useAuth } from '@/hooks/useAuth';
+import SyncNowButton from '@/components/SyncNowButton';
 import { useTheme } from '@/hooks/useTheme';
 import { NAV_GROUPS } from '@/lib/navigation';
 import Link from 'next/link';
@@ -95,14 +96,16 @@ export default function MorePage() {
 
       {/* The app itself, set apart from the tools above: one grey panel. */}
       <section aria-labelledby="app-settings" className="mx-[var(--gutter)] mt-8 mb-6 rounded-[var(--radius-card)] bg-alt p-4 md:mx-8 md:p-5">
-        <div className="flex items-center justify-between gap-3 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
           <div>
             <h2 id="app-settings" className="m-0 text-[17px] font-bold text-ink">Your app</h2>
             <p className="m-0 mt-0.5 text-[13px] text-ink-2">
               {user ? `Synced as ${user.email ?? 'your account'}` : 'Saved on this device'}
             </p>
           </div>
-          {!user && (
+          {user ? (
+            <SyncNowButton userId={user.id} />
+          ) : (
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('dhikrly:open-auth'))}

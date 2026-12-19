@@ -3,14 +3,18 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { pageUsesGroups, syncDeviceData } from '@/lib/deviceSync';
+import { pageUsesGroups } from '@/lib/deviceSync';
+import { pageNeedsReload, syncAccount } from '@/lib/accountSync';
 
 const EVERY_MS = 30_000;
 const RELOADED_KEY = 'dhikrly_device_sync_reloaded';
+export const SYNC_REQUEST_EVENT = 'dhikrly:sync-requested';
 
 /**
- * Keeps tasbīḥ, qaḍāʾ, the 99 Names, Sunnah, Ramaḍān, saved items and reminder
- * settings in step with the signed-in account. Renders nothing.
+ * Keeps this device in step with the signed-in account on every page: adhkār
+ * ticks, 10,000 Istighfār, the Qur'an tracker and the device-only features.
+ * Runs on sign-in, every 30 seconds while visible, on focus, on page change,
+ * when back online and when the person presses Sync now. Renders nothing.
  */
 export default function DeviceSync() {
   const { user } = useAuth();
@@ -22,11 +26,12 @@ export default function DeviceSync() {
     let stopped = false;
 
     const run = async (first: boolean) => {
-      const changed = await syncDeviceData(userId);
+      const { changed } = await syncAccount(userId);
       if (stopped || !first || changed.length === 0) return;
       // The open page read its numbers before the account's arrived: show the new ones, once.
       try {
-        if (pageUsesGroups(window.location.pathname, changed) && !sessionStorage.getItem(RELOADED_KEY)) {
+        const path = window.location.pathname;
+        if ((pageUsesGroups(path, changed) || pageNeedsReload(path, changed)) && !sessionStorage.getItem(RELOADED_KEY)) {
           sessionStorage.setItem(RELOADED_KEY, '1');
           window.location.reload();
         }
@@ -39,23 +44,24 @@ export default function DeviceSync() {
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') void run(false);
     }, EVERY_MS);
-    const onHide = () => {
-      if (document.visibilityState === 'hidden') void run(false);
-    };
-    const onOnline = () => void run(false);
-    document.addEventListener('visibilitychange', onHide);
-    window.addEventListener('online', onOnline);
+    const onVisibility = () => void run(false);
+    const onRequest = () => void run(true);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onVisibility);
+    window.addEventListener('online', onVisibility);
+    window.addEventListener(SYNC_REQUEST_EVENT, onRequest);
     return () => {
       stopped = true;
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onHide);
-      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onVisibility);
+      window.removeEventListener('online', onVisibility);
+      window.removeEventListener(SYNC_REQUEST_EVENT, onRequest);
     };
   }, [userId]);
 
-  // Leaving a page is a natural moment to save what was just changed on it.
   useEffect(() => {
-    if (userId) void syncDeviceData(userId);
+    if (userId) void syncAccount(userId);
   }, [pathname, userId]);
 
   return null;

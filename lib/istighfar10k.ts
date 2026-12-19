@@ -165,6 +165,11 @@ export interface Istighfar10kState {
   history: number[]; // stack of recent deltas for undo
   lastUpdated: string;
   completedAt: string | null;
+  /**
+   * When the count last changed because the person counted, undid or reset.
+   * null on a device that has never counted, so it never wins a sync over real progress.
+   */
+  countUpdatedAt: string | null;
 }
 
 export const DEFAULT_ISTIGHFAR_10K_STATE: Istighfar10kState = {
@@ -174,8 +179,9 @@ export const DEFAULT_ISTIGHFAR_10K_STATE: Istighfar10kState = {
   selectedFormulaId: 'astaghfirullah',
   dailyHistory: {},
   history: [],
-  lastUpdated: new Date().toISOString(),
+  lastUpdated: '1970-01-01T00:00:00.000Z',
   completedAt: null,
+  countUpdatedAt: null,
 };
 
 function getTodayKey(): string {
@@ -218,8 +224,10 @@ export function sanitizeIstighfar10kState(raw: unknown): Istighfar10kState {
     selectedFormulaId: formulaId,
     dailyHistory,
     history,
-    lastUpdated: typeof obj.lastUpdated === 'string' ? obj.lastUpdated : new Date().toISOString(),
+    lastUpdated: typeof obj.lastUpdated === 'string' ? obj.lastUpdated : DEFAULT_ISTIGHFAR_10K_STATE.lastUpdated,
     completedAt: typeof obj.completedAt === 'string' ? obj.completedAt : null,
+    countUpdatedAt:
+      typeof obj.countUpdatedAt === 'string' && !Number.isNaN(Date.parse(obj.countUpdatedAt)) ? obj.countUpdatedAt : null,
   };
 }
 
@@ -341,6 +349,7 @@ export function incrementIstighfar10k(delta: number): {
     },
     history: [...current.history, safeDelta].slice(-30),
     lastUpdated: new Date().toISOString(),
+    countUpdatedAt: new Date().toISOString(),
     completedAt,
   };
 
@@ -383,6 +392,7 @@ export function undoIstighfar10k(): Istighfar10kState {
     history: nextHistory,
     completedAt: newCount >= current.target ? current.completedAt : null,
     lastUpdated: new Date().toISOString(),
+    countUpdatedAt: new Date().toISOString(),
   };
 
   return saveIstighfar10kState(nextState);
@@ -396,6 +406,7 @@ export function resetIstighfar10k(): Istighfar10kState {
     history: [],
     completedAt: null,
     lastUpdated: new Date().toISOString(),
+    countUpdatedAt: new Date().toISOString(),
   };
   return saveIstighfar10kState(nextState);
 }
@@ -445,27 +456,34 @@ export function mergeIstighfar10kState(
   const cleanRemote = sanitizeIstighfar10kState(remote);
   const cleanLocal = sanitizeIstighfar10kState(local);
 
-  // The newest state wins for the running count, so an undo or a reset on one device is not
-  // undone by an older, larger number from another device or from the server.
-  const remoteNewer =
-    new Date(cleanRemote.lastUpdated).getTime() > new Date(cleanLocal.lastUpdated).getTime();
-  const newest = remoteNewer ? cleanRemote : cleanLocal;
-  const count = newest.count;
-  const completedRounds = Math.max(cleanLocal.completedRounds, cleanRemote.completedRounds);
+  // Which side's count wins:
+  // - both have counted on this version: the later count, undo or reset wins, so a reset sticks;
+  // - only one has: that one, so a device that never counted can't wipe real progress;
+  // - neither (older data): the larger count, as before.
+  const la = cleanLocal.countUpdatedAt ? Date.parse(cleanLocal.countUpdatedAt) : null;
+  const ra = cleanRemote.countUpdatedAt ? Date.parse(cleanRemote.countUpdatedAt) : null;
+  let remoteWins: boolean;
+  if (la !== null && ra !== null) remoteWins = ra > la;
+  else if (la !== null || ra !== null) remoteWins = ra !== null;
+  else remoteWins = cleanRemote.count > cleanLocal.count;
+  const winner = remoteWins ? cleanRemote : cleanLocal;
 
-  const older = remoteNewer ? cleanLocal : cleanRemote;
-  const mergedDailyHistory: Record<string, number> = { ...older.dailyHistory, ...newest.dailyHistory };
-  const selectedFormulaId = newest.selectedFormulaId;
+  const mergedDailyHistory: Record<string, number> = { ...cleanRemote.dailyHistory };
+  for (const [date, val] of Object.entries(cleanLocal.dailyHistory)) {
+    mergedDailyHistory[date] = Math.max(mergedDailyHistory[date] || 0, val);
+  }
+  const formulaFromRemote = Date.parse(cleanRemote.lastUpdated) > Date.parse(cleanLocal.lastUpdated);
 
   return {
-    count,
+    count: winner.count,
     target: ISTIGHFAR_TARGET,
-    completedRounds,
-    selectedFormulaId,
+    completedRounds: Math.max(cleanLocal.completedRounds, cleanRemote.completedRounds),
+    selectedFormulaId: formulaFromRemote ? cleanRemote.selectedFormulaId : cleanLocal.selectedFormulaId,
     dailyHistory: mergedDailyHistory,
-    history: newest === cleanLocal ? cleanLocal.history : [],
-    lastUpdated: newest.lastUpdated,
-    completedAt: newest.completedAt,
+    history: remoteWins ? [] : cleanLocal.history,
+    lastUpdated: formulaFromRemote ? cleanRemote.lastUpdated : cleanLocal.lastUpdated,
+    completedAt: winner.completedAt,
+    countUpdatedAt: winner.countUpdatedAt,
   };
 }
 
