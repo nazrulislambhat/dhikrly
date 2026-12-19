@@ -1,6 +1,20 @@
 {
-  "current": "2.8.0",
+  "current": "2.8.1",
   "releases": [
+    {
+      "version": "2.8.1",
+      "date": "2026-12-19",
+      "title": "The roadmap, updated",
+      "added": [
+        "The roadmap page shows the plan in order: reminders that work with the app closed, a backend built to grow, iPhone and Android apps, and one release for all three"
+      ],
+      "improved": [
+        "The roadmap board lists what shipped this month and what we are building now"
+      ],
+      "removed": [
+        "Separate Swift and Kotlin apps and a Go and Rust gateway from the roadmap, replaced by one app for web, iPhone and Android"
+      ]
+    },
     {
       "version": "2.8.0",
       "date": "2026-12-19",
