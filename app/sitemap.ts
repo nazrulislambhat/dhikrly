@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/pro', priority: 0.7, changeFrequency: 'weekly' },
     { path: '/download', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/about', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/changelog', priority: 0.5, changeFrequency: 'weekly' },
     { path: '/privacy-policy', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/contact', priority: 0.5, changeFrequency: 'monthly' },

@@ -1,6 +1,17 @@
 {
-  "current": "2.10.0",
+  "current": "2.10.1",
   "releases": [
+    {
+      "version": "2.10.1",
+      "date": "2026-12-19",
+      "title": "A changelog page",
+      "added": [
+        "A Changelog page lists every version with what was added, improved and removed, and can show one kind at a time",
+        "Changelog is linked from the footer on every website page"
+      ],
+      "improved": [],
+      "removed": []
+    },
     {
       "version": "2.10.0",
       "date": "2026-12-19",
