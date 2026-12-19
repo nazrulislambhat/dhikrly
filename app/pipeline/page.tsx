@@ -29,6 +29,8 @@ const BOARD_COLUMNS = [
       '10,000 Istighfār tracker',
       'Swiss redesign and Horizon icon',
       'Accent colours',
+      'Halal scanner with ingredient check',
+      'Nearest masjids, closest first',
     ],
   },
   {
@@ -36,7 +38,8 @@ const BOARD_COLUMNS = [
     title: 'Building now',
     state: 'next' as const,
     items: [
-      'Encrypted sync',
+      'Reminders that arrive with the app closed',
+      'Supabase Pro and a versioned API',
       'Urdu translation',
     ],
   },
@@ -45,7 +48,8 @@ const BOARD_COLUMNS = [
     title: 'Next',
     state: 'prayed' as const,
     items: [
-      'Native Android and Wear OS app',
+      'iPhone and Android apps',
+      'Website releases reach the apps the same day',
       'Ḥifẓ coach',
       'Masjid jamā‘ah from imams',
     ],
@@ -55,44 +59,85 @@ const BOARD_COLUMNS = [
     title: 'Later',
     state: 'later' as const,
     items: [
-      'Native iPhone and Apple Watch app',
+      'Encrypted sync',
+      'Apple Watch and Wear OS',
       'Family groups',
-      'Go and Rust gateway',
     ],
+  },
+];
+
+/** The four phases from the technical plan, in order. Each starts when the one before it passes its check. */
+const PHASES = [
+  {
+    title: 'Reminders that work with the app closed',
+    body: 'The server plans each device’s prayer and adhkār reminders 48 hours ahead and sends them the minute they are due, through Web Push.',
+    done: 'Reminders arrive with Dhikrly closed on Android, on a computer and on an iPhone that added it to the Home Screen.',
+  },
+  {
+    title: 'A backend built to grow',
+    body: 'Supabase Pro with connection pooling and indexes, migrations run from the repository, and a versioned API between the apps and the database.',
+    done: 'New features use the API instead of tables, and a backup restores cleanly.',
+  },
+  {
+    title: 'iPhone and Android apps',
+    body: 'The same app in a native shell, with reminders and the adhān scheduled on the phone, a home screen widget for the next prayer, a native Qibla compass and haptic tasbīḥ.',
+    done: 'Test builds on TestFlight and Google Play pass a week of daily use.',
+  },
+  {
+    title: 'One release for web, iPhone and Android',
+    body: 'Every website release is sent to the installed apps as a live update, with automatic rollback. Only changes to native code wait for store review.',
+    done: 'One website release reaches both store apps as a live update.',
   },
 ];
 
 const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
   {
-    id: 'ios_native',
-    category: 'mobile',
-    title: 'Native iOS, iPadOS & watchOS App',
-    status: 'UI Prototyping',
-    tagline: 'SwiftUI and WidgetKit crafted for daily worship.',
+    id: 'reminders',
+    category: 'backend',
+    title: 'Reminders that arrive with the app closed',
+    status: 'Building now',
+    tagline: 'Prayer and adhkār reminders planned on the server and sent the minute they are due.',
     description:
-      'Pure native Swift client with lock screen prayer countdowns, Dynamic Island ifṭār timer, and Apple Watch digital crown tasbīḥ.',
-    specs: 'Swift 6, SwiftUI, ActivityKit, WatchConnectivity',
+      'Each device saves its place, calculation method and reminder choices. The server works out the next 48 hours of reminders with the same prayer-time library the app uses, and a worker sends what is due every minute.',
+    specs: 'Postgres queue, pg_cron, Web Push (VAPID), APNs, FCM',
     highlights: [
-      'Lock Screen WidgetKit and Dynamic Island live timers.',
-      'Apple Watch digital crown haptic tasbīḥ companion.',
-      'Background silent audio for uninterrupted recitation.',
+      'Works with Dhikrly closed, on phones and computers.',
+      'Reminders expire after 30 minutes, so a late phone never shows a stale Fajr.',
+      'Dead subscriptions are removed automatically.',
     ],
   },
   {
-    id: 'android_native',
-    category: 'mobile',
-    title: 'Native Android & Wear OS App',
-    status: 'Architecture Design',
-    tagline: 'Kotlin Compose with exact adhān alarms.',
+    id: 'backend_growth',
+    category: 'backend',
+    title: 'A backend built to grow',
+    status: 'Building now',
+    tagline: 'Postgres on Supabase Pro, with a versioned API in front.',
     description:
-      'Native Android client built with Jetpack Compose, reliable exact alarms for prayer alerts, and a standalone Wear OS tasbīḥ tile.',
-    specs: 'Kotlin, Jetpack Compose, ExactAlarmManager, Wear OS',
+      'Server code connects through a pooler, every per-user table is indexed, and migrations run from the repository. Apps talk to a versioned API instead of tables, so the database can change without breaking installed apps.',
+    specs: 'Supabase Pro, Supavisor pooler, /api/v1, migrations in CI',
     highlights: [
-      'Exact alarm triggers unaffected by background battery limits.',
-      'Glance home screen widgets synced with daily progress.',
-      'Standalone Wear OS tasbīḥ counter and prayer tile.',
+      'No pausing, daily backups, room for 100,000 monthly users.',
+      'One data layer, so the database can move later without a rewrite.',
+      'Backups kept in our own storage and test-restored.',
     ],
   },
+  {
+    id: 'mobile_apps',
+    category: 'mobile',
+    title: 'iPhone and Android apps',
+    status: 'Next',
+    tagline: 'One codebase: every website release reaches the apps the same day.',
+    description:
+      'The Dhikrly web app runs inside a native shell with its files bundled, so it works offline. Website releases arrive as live updates; native features go through store review.',
+    specs: 'Capacitor, live updates, StoreKit and Play Billing through RevenueCat',
+    highlights: [
+      'Prayer reminders and the adhān scheduled on the phone, even offline.',
+      'Home screen widget with the next prayer.',
+      'Native compass for Qibla and haptics for the tasbīḥ.',
+    ],
+  },
+
+
   {
     id: 'macos_native',
     category: 'mobile',
@@ -108,21 +153,7 @@ const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
       'Local audio engine for offline recitation.',
     ],
   },
-  {
-    id: 'go_rust_backend',
-    category: 'backend',
-    title: 'Go / Rust Dedicated API Gateway',
-    status: 'Specification Drafted',
-    tagline: 'Low-latency prayer, masjid, and sync edge cluster.',
-    description:
-      'Purpose-built Go and Rust services replacing cold serverless calls with persistent Redis caches and PostgreSQL Timescale storage.',
-    specs: 'Go 1.24 / Rust, gRPC & HTTP/3, PostgreSQL, Redis',
-    highlights: [
-      'Sub-10ms global prayer time and solar math queries.',
-      'Zero cold starts with persistent worker pools.',
-      'Spatial caching for worldwide masjid jamā‘ah timings.',
-    ],
-  },
+
   {
     id: 'whisper_ai',
     category: 'ai',
@@ -205,6 +236,29 @@ export default function EngineeringPipelinePage() {
                 </div>
               </div>
             ))}
+          </section>
+
+          {/* The plan, in order */}
+          <section className="z-tile p-5 sm:p-6" aria-labelledby="plan-title">
+            <h2 id="plan-title" className="font-sans text-[20px] font-bold text-ink">The plan, in order</h2>
+            <p className="mt-1 text-[13px] text-ink-2">Each step starts when the one before it passes its check.</p>
+            <ol className="mt-5 grid list-none gap-3 p-0 md:grid-cols-2 sm:gap-4">
+              {PHASES.map((phase, i) => (
+                <li key={phase.title} className="flex gap-4 rounded-[16px] bg-bg p-4 sm:p-5">
+                  <Mark state={i === 0 ? 'next' : 'later'} size={30}>
+                    {i + 1}
+                  </Mark>
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-[16px] font-bold leading-snug text-ink">{phase.title}</h3>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{phase.body}</p>
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-ink">
+                      <span className="font-semibold">Done when: </span>
+                      {phase.done}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </section>
 
           {/* Detailed Architecture Specifications */}
