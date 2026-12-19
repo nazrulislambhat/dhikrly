@@ -11,9 +11,21 @@
 
 ## 📸 App Screenshots
 
-### Desktop & Web Sanctuary
-| 🕌 Daily Ṣalāh Hub & Mosque Schedule | ⏱️ Live Desktop Sanctuary Workspace |
+### Desktop
+| Today | Adhkār |
 | :---: | :---: |
+| <img src="public/screenshots/desktop-today.webp" alt="Today: next prayer countdown and the day's prayers" width="540" /> | <img src="public/screenshots/desktop-adhkar.webp" alt="Adhkār: the set for now and today's sets" width="540" /> |
+
+| 10,000 Istighfār (dark) | Prayer times (dark) |
+| :---: | :---: |
+| <img src="public/screenshots/desktop-istighfar-10k.webp" alt="10,000 Istighfār with sittings and goals" width="540" /> | <img src="public/screenshots/desktop-prayer-times.webp" alt="Prayer times for the day" width="540" /> |
+
+### Mobile
+| Today | Adhkār | Prayer times (dark) | Tasbīḥ (dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="public/screenshots/mobile-today.webp" alt="Today on mobile" width="220" /> | <img src="public/screenshots/mobile-adhkar.webp" alt="Adhkār on mobile" width="220" /> | <img src="public/screenshots/mobile-prayer-times.webp" alt="Prayer times on mobile" width="220" /> | <img src="public/screenshots/mobile-tasbih.webp" alt="Tasbīḥ counter on mobile" width="220" /> |
+
+---: | :---: |
 | <img src="public/screenshots/desktop-salah-hub.png" alt="Daily Salah Hub" width="540" /> | <img src="public/screenshots/desktop-hero-sanctuary.png" alt="Live Desktop Sanctuary" width="540" /> |
 
 | 🎨 Theme Engine & Sanctuary Presets | 🔍 Halal Food & E-Number Scanner |
