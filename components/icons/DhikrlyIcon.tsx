@@ -41,6 +41,7 @@ export type DhikrlyIconName =
   | 'settings'
   | 'log'
   | 'qibla'
+  | 'bengaluru'
   | 'bell'
   | 'contrast'
   | 'archive'
@@ -314,6 +315,19 @@ const PATHS: Record<DhikrlyIconName, ReactNode> = {
     </>
   ),
   // Qibla: a needle pointing to a small Kaʿbah.
+  // Bengaluru: a domed civic hall with a colonnade, after the city's Vidhana Soudha.
+  bengaluru: (
+    <>
+      <path d="M2.5 20.5h19" />
+      <path d="M4.5 20.5v-6.5h15v6.5" />
+      <path d="M3.5 14h17" />
+      <path d="M8 20.5v-3.5M12 20.5v-3.5M16 20.5v-3.5" />
+      <path d="M9.25 14v-2.25h5.5V14" />
+      <path d="M9.75 11.75a2.25 2.25 0 0 1 4.5 0" />
+      <path d="M12 9.5V7.25" />
+      <path d="M5.25 14a1.25 1.25 0 0 1 2.5 0M16.25 14a1.25 1.25 0 0 1 2.5 0" />
+    </>
+  ),
   qibla: (
     <>
       <circle cx="12" cy="12" r="8.5" />
