@@ -1,6 +1,17 @@
 {
-  "current": "2.11.2",
+  "current": "2.11.3",
   "releases": [
+    {
+      "version": "2.11.3",
+      "date": "2026-12-19",
+      "title": "Search beside the navigation bar",
+      "added": [],
+      "improved": [
+        "On larger screens, search now sits right next to the navigation bar as its own grey field with squarer corners, instead of in the corner. Ctrl K (⌘ K on a Mac) still opens it",
+        "Tablets get the search field back beside the bar"
+      ],
+      "removed": []
+    },
     {
       "version": "2.11.2",
       "date": "2026-12-19",
