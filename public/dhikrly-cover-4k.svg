@@ -20,7 +20,7 @@
     <tspan x="220" y="1660">Changes sync within seconds</tspan>
   </text>
   <text x="220" y="1940" font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" font-size="54" font-weight="700" fill="#2b3fd6">dhikrly.com</text>
-  <text x="640" y="1940" font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" font-size="46" fill="#4a5160">Free, no ads. Web, PWA and macOS.</text>
+  <text x="640" y="1940" font-family="Helvetica Neue, Helvetica, Inter, Arial, sans-serif" font-size="46" fill="#4a5160">Free, no ads. On the web and as an app.</text>
   <!-- Desktop window -->
   <rect x="1638" y="418" width="2004" height="1318.0" rx="28" fill="#f3f4f7" stroke="#e4e6ec" stroke-width="4"/>
   <circle cx="1684" cy="452" r="11" fill="#e4e6ec"/><circle cx="1720" cy="452" r="11" fill="#e4e6ec"/><circle cx="1756" cy="452" r="11" fill="#e4e6ec"/>
