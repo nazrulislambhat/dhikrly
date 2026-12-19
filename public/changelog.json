@@ -1,6 +1,28 @@
 {
-  "current": "2.10.1",
+  "current": "2.10.3",
   "releases": [
+    {
+      "version": "2.10.3",
+      "date": "2026-12-19",
+      "title": "Home page pictures match the app",
+      "added": [],
+      "improved": [
+        "The home page shows the new reading screen, Qaḍāʾ and Today screens as they look now"
+      ],
+      "removed": []
+    },
+    {
+      "version": "2.10.2",
+      "date": "2026-12-19",
+      "title": "Hover details on the home page",
+      "added": [
+        "On a computer, hovering a part of the day lifts its phone to show more of the screen",
+        "Hovering the Halal scan sweeps the scan line and brings the results in one by one",
+        "The three promises draw their top line in the accent colour on hover, and text links draw their underline"
+      ],
+      "improved": [],
+      "removed": []
+    },
     {
       "version": "2.10.1",
       "date": "2026-12-19",

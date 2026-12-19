@@ -119,6 +119,51 @@ button:not(:disabled):not(.s-btn):not(.z-pill):not(.z-btn):active, .z-chip:activ
   50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--tint) 0%, transparent); }
 }
 
+/*
+ * Homepage hover reveals. Only on devices that really hover, so touch screens
+ * see everything as it is. Nothing is hidden until hover: hover adds, it never gates.
+ */
+@media (hover: hover) and (pointer: fine) {
+  /* Chapters: the phone rises to show more of the screen; the lead line takes the accent. */
+  .reveal-chapter .reveal-phone { transition: transform var(--dur-enter) var(--ease-out); }
+  .reveal-chapter:hover .reveal-phone { transform: translateY(-28px); }
+  .reveal-chapter .reveal-lead { transition: color var(--dur-state) var(--ease-out); }
+  .reveal-chapter:hover .reveal-lead { color: var(--tint); }
+
+  /* Halal card: the scan line sweeps once and the results settle in, one after another. */
+  .reveal-scan:hover .reveal-scan-line { animation: scan-sweep var(--dur-enter) var(--ease-in-out); }
+  .reveal-scan:hover .reveal-scan-row { animation: scan-row var(--dur-state) var(--ease-out) both; }
+  .reveal-scan:hover .reveal-scan-row:nth-child(2) { animation-delay: 60ms; }
+  .reveal-scan:hover .reveal-scan-row:nth-child(3) { animation-delay: 120ms; }
+  .reveal-scan:hover .reveal-scan-row:nth-child(4) { animation-delay: 180ms; }
+
+  /* Promises: the rule above each one draws across in the accent. */
+  .reveal-rule { position: relative; }
+  .reveal-rule::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 2px;
+    background: var(--tint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-enter) var(--ease-out);
+  }
+  .reveal-rule:hover::before { transform: scaleX(1); }
+
+  /* Text links: the underline draws in from the left. */
+  a.reveal-link { background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat; transition: background-size var(--dur-state) var(--ease-out); }
+  a.reveal-link:hover { background-size: 100% 2px; }
+}
+@keyframes scan-sweep {
+  0% { top: 12%; }
+  60% { top: 88%; }
+  100% { top: 50%; }
+}
+@keyframes scan-row { from { transform: translateX(-10px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;
@@ -127,4 +172,5 @@ button:not(:disabled):not(.s-btn):not(.z-pill):not(.z-btn):active, .z-chip:activ
     transition-duration: 1ms !important;
   }
   button:active, .z-chip:active, .z-pill:active, .press:active { transform: none; }
+  .reveal-chapter:hover .reveal-phone { transform: none; }
 }
