@@ -1,6 +1,17 @@
 {
-  "current": "2.10.4",
+  "current": "2.10.5",
   "releases": [
+    {
+      "version": "2.10.5",
+      "date": "2026-12-19",
+      "title": "A Bengaluru mark and native app badges",
+      "added": [
+        "A small drawing of a domed Bengaluru hall now sits next to Engineered in Bengaluru in the footer",
+        "The Download page shows Coming soon badges for the iPhone and Android apps, which lead to the waitlist"
+      ],
+      "improved": [],
+      "removed": []
+    },
     {
       "version": "2.10.4",
       "date": "2026-12-19",

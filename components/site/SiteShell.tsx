@@ -1,5 +1,6 @@
 'use client';
 
+import { DhikrlyIcon } from '@/components/icons/DhikrlyIcon';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -153,8 +154,9 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
               <HorizonMark />
               Dhikrly
             </p>
-            <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">
-              Engineered in Bengaluru.
+            <p className="mt-2 flex items-center gap-1.5 text-[15px] leading-relaxed text-ink-2">
+              Engineered in Bengaluru
+              <DhikrlyIcon name="bengaluru" size={20} className="-mt-0.5" />
             </p>
           </div>
           {FOOTER.map((col) => (
