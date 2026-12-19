@@ -41,8 +41,8 @@ import DhikrFlowModal from '@/components/DhikrFlowModal';
 import UserMenu from '@/components/UserMenu';
 import DailyTodoWidget from '@/components/DailyTodoWidget';
 import JumuahBanner from '@/components/JumuahBanner';
-import Istighfar10kCard from '@/components/Istighfar10kCard';
-import { checkHardenedLock, ISTIGHFAR_10K_EVENT, ISTIGHFAR_TARGET, loadIstighfar10kState } from '@/lib/istighfar10k';
+import Istighfar10k from '@/components/istighfar/Istighfar10k';
+import { ISTIGHFAR_10K_EVENT, ISTIGHFAR_TARGET, loadIstighfar10kState } from '@/lib/istighfar10k';
 import { useChecked } from '@/hooks/useChecked';
 import { useStreak } from '@/hooks/useStreak';
 import { useToast } from '@/hooks/useToast';
@@ -140,11 +140,6 @@ export default function DuasTracker() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const syncPillarTab = () => {
-      const lock = checkHardenedLock();
-      if (lock.isLocked || lock.reason === 'completed' || lock.reason === 'timeout') {
-        setActivePillarTab('istighfar');
-        return;
-      }
       if (window.location.hash === '#istighfar-10k' || window.location.search.includes('tab=istighfar')) {
         setActivePillarTab('istighfar');
         setView('home');
@@ -652,7 +647,7 @@ export default function DuasTracker() {
 
               {activePillarTab === 'istighfar' ? (
                 <div className="pb-6">
-                  <Istighfar10kCard dark={dark} soundEnabled={soundEnabled} />
+                  <Istighfar10k soundEnabled={soundEnabled} />
                 </div>
               ) : (
                 <div className="space-y-6" id="daily-adhkar">
