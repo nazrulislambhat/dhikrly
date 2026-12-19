@@ -10,6 +10,7 @@
  */
 
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
+import { announcePushed, withRemoteApply } from '@/lib/realtimeSync';
 
 export interface SyncGroup {
   keys: string[];
@@ -177,7 +178,9 @@ export async function syncDeviceData(userId: string): Promise<string[]> {
     const { sync } = await fetchRemote(userId);
     const result = reconcile(local, loadMeta(), sync, userId, Date.now());
 
-    for (const [name, data] of Object.entries(result.apply)) writeGroup(SYNC_GROUPS[name], data);
+    withRemoteApply(() => {
+      for (const [name, data] of Object.entries(result.apply)) writeGroup(SYNC_GROUPS[name], data);
+    });
 
     if (Object.keys(result.push).length > 0) {
       // Read again just before writing, so a change from another device in the meantime is kept.
@@ -196,6 +199,7 @@ export async function syncDeviceData(userId: string): Promise<string[]> {
         { onConflict: 'user_id' },
       );
       if (error) throw new Error(error.message);
+      announcePushed();
     }
 
     localStorage.setItem(META_KEY, JSON.stringify(result.meta));

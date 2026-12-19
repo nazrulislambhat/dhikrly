@@ -19,6 +19,7 @@ import {
   type Istighfar10kState,
 } from '@/lib/istighfar10k';
 import { mergeStreaks } from '@/lib/streak';
+import { announcePushed } from '@/lib/realtimeSync';
 import type { Dua, Streak } from '@/types';
 
 function isTableMissingError(err: unknown): boolean {
@@ -150,6 +151,7 @@ async function pushProgress(
         console.error('Could not sync adhkār daily_progress:', error.message);
         return false;
       }
+      announcePushed();
       return true;
     } catch (error) {
       console.error('Could not sync adhkār progress:', error);
@@ -214,6 +216,7 @@ async function pushStreak(userId: string, streak: Streak): Promise<boolean> {
       console.error('Could not sync adhkār streak & quran:', error.message);
       return false;
     }
+    announcePushed();
     return true;
   } catch (error) {
     console.error('Could not sync adhkār streak & quran:', error);

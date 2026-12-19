@@ -241,6 +241,17 @@ export default function DuasTracker() {
     onRemoteCheckedUpdate: handleRemoteCheckedUpdate,
   });
 
+  // Ticks that another device made arrive through the account sync: show them here at once.
+  useEffect(() => {
+    const onUpdated = () => {
+      const day = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {})[today] ?? {};
+      const added = Object.keys(day).filter((id) => day[id] === true && !checked[id]);
+      if (added.length > 0) setChecked({ ...checked, ...Object.fromEntries(added.map((id) => [id, true])) });
+    };
+    window.addEventListener('dhikrly:adhkar-updated', onUpdated);
+    return () => window.removeEventListener('dhikrly:adhkar-updated', onUpdated);
+  }, [checked, today, setChecked]);
+
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [priOnly, setPriOnly] = useState(false);
