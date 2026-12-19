@@ -1,6 +1,20 @@
 {
-  "current": "2.11.0",
+  "current": "2.11.1",
   "releases": [
+    {
+      "version": "2.11.1",
+      "date": "2026-12-19",
+      "title": "Progress shows on every device",
+      "added": [
+        "A Sync now button on the More page fetches the latest from your account and says when this device last synced"
+      ],
+      "improved": [
+        "A device that had never counted 10,000 Istighfār could overwrite the count from your other devices. It now takes the account’s count instead",
+        "Adhkār ticks, 10,000 Istighfār and Qur’an progress made on another device now arrive on any page, not only when the Adhkār page is open",
+        "Syncing also runs when you come back to the tab"
+      ],
+      "removed": []
+    },
     {
       "version": "2.11.0",
       "date": "2026-12-19",
