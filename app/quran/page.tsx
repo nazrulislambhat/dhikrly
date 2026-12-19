@@ -2642,7 +2642,7 @@ export default function QuranPage() {
                                             aria-label={`Play ${verse.surahName ?? 'surah'} verse ${verse.number}`}
                                             className={`mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums cursor-pointer ${
                                               isActiveAyah
-                                                ? 'bg-tint text-tint'
+                                                ? 'bg-tint text-on-tint'
                                                 : 'bg-tint-soft text-tint hover:bg-tint hover:text-on-tint'
                                             }`}
                                           >
@@ -2666,7 +2666,7 @@ export default function QuranPage() {
                                                 title="Tap for root meaning & pronunciation"
                                                 className={`inline-block cursor-pointer rounded-[6px] px-0.5 hover:bg-tint-soft ${
                                                   isActiveAyah && activeWordIndex === wordIndex && activeAudio
-                                                    ? 'bg-tint text-tint'
+                                                    ? 'bg-tint text-on-tint'
                                                     : ''
                                                 }`}
                                               >
@@ -2932,7 +2932,7 @@ export default function QuranPage() {
                                   title="Tap for root meaning & pronunciation"
                                   className={`cursor-pointer rounded-[6px] px-1 hover:bg-tint-soft ${
                                     isActiveAyah && activeWordIndex === index && activeAudio
-                                      ? 'bg-tint text-tint'
+                                      ? 'bg-tint text-on-tint'
                                       : ''
                                   }`}
                                 >
