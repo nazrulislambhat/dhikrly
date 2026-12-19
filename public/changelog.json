@@ -1,6 +1,17 @@
 {
-  "current": "2.12.0",
+  "current": "2.12.1",
   "releases": [
+    {
+      "version": "2.12.1",
+      "date": "2026-12-19",
+      "title": "Verse-end marks show properly",
+      "added": [],
+      "improved": [
+        "Qur’an readings in the adhkār, such as Sūrat al-Ikhlāṣ, al-Falaq and an-Nās, now show the verse-end mark instead of an empty box, in light and dark",
+        "Qur’an, adhkār and duʿāʾ now appear in Amiri on every device, as intended, instead of whatever Arabic font the device had"
+      ],
+      "removed": []
+    },
     {
       "version": "2.12.0",
       "date": "2026-12-19",
