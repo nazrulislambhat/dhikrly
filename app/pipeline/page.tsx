@@ -1,361 +1,169 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
 import { Mark } from '@/components/ui/Mark';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { Tick } from '@/components/ui/Check';
 
-interface ArchitectureItem {
-  id: string;
-  category: 'mobile' | 'backend' | 'ai' | 'security';
+interface Priority {
   title: string;
-  status: string;
-  tagline: string;
-  description: string;
-  specs: string;
-  highlights: string[];
+  when: string;
+  why: string;
+  parts: string[];
+  done: string;
 }
 
-const BOARD_COLUMNS = [
+/** What we build, in order. Each step starts when the one before it is done. */
+const PRIORITIES: Priority[] = [
   {
-    key: 'shipped',
-    title: 'Shipped',
-    state: 'qibla' as const,
-    items: [
-      'Offline Qur’an pack',
-      'Live Today cards',
-      '10,000 Istighfār tracker',
-      'Swiss redesign and Horizon icon',
-      'Accent colours',
-      'Halal scanner with ingredient check',
-      'Nearest masjids, closest first',
+    title: 'Our own backend on Railway',
+    when: 'Now',
+    why: 'Everything after this, the reminders and both native apps, talks to one API. Moving now, with no users to migrate, costs almost nothing.',
+    parts: [
+      'Postgres on Railway in place of Supabase',
+      'Sign-in with Better Auth: Google, and email with password',
+      'A versioned API, /api/v1, described in an OpenAPI file',
+      'Adhkār, duʿāʾ, the 99 Names and Sunnah lists as shared JSON',
     ],
+    done: 'The website runs entirely on Railway and Supabase is switched off.',
   },
   {
-    key: 'building',
-    title: 'Building now',
-    state: 'next' as const,
-    items: [
-      'Reminders that arrive with the app closed',
-      'Supabase Pro and a versioned API',
-      'Urdu translation',
-    ],
-  },
-  {
-    key: 'next',
-    title: 'Next',
-    state: 'prayed' as const,
-    items: [
-      'iPhone and Android apps',
-      'Website releases reach the apps the same day',
-      'Ḥifẓ coach',
-      'Masjid jamā‘ah from imams',
-    ],
-  },
-  {
-    key: 'later',
-    title: 'Later',
-    state: 'later' as const,
-    items: [
-      'Encrypted sync',
-      'Apple Watch and Wear OS',
-      'Family groups',
-    ],
-  },
-];
-
-/** The four phases from the technical plan, in order. Each starts when the one before it passes its check. */
-const PHASES = [
-  {
-    title: 'Reminders that work with the app closed',
-    body: 'The server plans each device’s prayer and adhkār reminders 48 hours ahead and sends them the minute they are due, through Web Push.',
-    done: 'Reminders arrive with Dhikrly closed on Android, on a computer and on an iPhone that added it to the Home Screen.',
-  },
-  {
-    title: 'A backend built to grow',
-    body: 'Supabase Pro with connection pooling and indexes, migrations run from the repository, and a versioned API between the apps and the database.',
-    done: 'New features use the API instead of tables, and a backup restores cleanly.',
-  },
-  {
-    title: 'iPhone and Android apps',
-    body: 'The same app in a native shell, with reminders and the adhān scheduled on the phone, a home screen widget for the next prayer, a native Qibla compass and haptic tasbīḥ.',
-    done: 'Test builds on TestFlight and Google Play pass a week of daily use.',
-  },
-  {
-    title: 'One release for web, iPhone and Android',
-    body: 'Every website release is sent to the installed apps as a live update, with automatic rollback. Only changes to native code wait for store review.',
-    done: 'One website release reaches both store apps as a live update.',
-  },
-];
-
-const ARCHITECTURE_PIPELINE: ArchitectureItem[] = [
-  {
-    id: 'reminders',
-    category: 'backend',
     title: 'Reminders that arrive with the app closed',
-    status: 'Building now',
-    tagline: 'Prayer and adhkār reminders planned on the server and sent the minute they are due.',
-    description:
-      'Each device saves its place, calculation method and reminder choices. The server works out the next 48 hours of reminders with the same prayer-time library the app uses, and a worker sends what is due every minute.',
-    specs: 'Postgres queue, pg_cron, Web Push (VAPID), APNs, FCM',
-    highlights: [
-      'Works with Dhikrly closed, on phones and computers.',
-      'Reminders expire after 30 minutes, so a late phone never shows a stale Fajr.',
-      'Dead subscriptions are removed automatically.',
+    when: 'Next',
+    why: 'Reminders are the reason people open Dhikrly every day, and today they only fire while a tab is open.',
+    parts: [
+      'A small worker on Railway that wakes every minute',
+      'Prayer and adhkār reminders through Web Push',
+      'Android, computers, and iPhones that added Dhikrly to the Home Screen',
     ],
+    done: 'Reminders arrive with Dhikrly closed on all three.',
   },
   {
-    id: 'backend_growth',
-    category: 'backend',
-    title: 'A backend built to grow',
-    status: 'Building now',
-    tagline: 'Postgres on Supabase Pro, with a versioned API in front.',
-    description:
-      'Server code connects through a pooler, every per-user table is indexed, and migrations run from the repository. Apps talk to a versioned API instead of tables, so the database can change without breaking installed apps.',
-    specs: 'Supabase Pro, Supavisor pooler, /api/v1, migrations in CI',
-    highlights: [
-      'No pausing, daily backups, room for 100,000 monthly users.',
-      'One data layer, so the database can move later without a rewrite.',
-      'Backups kept in our own storage and test-restored.',
+    title: 'Native Android app',
+    when: 'Then',
+    why: 'Most of the people we build for use Android, and Google Play costs a one-time fee.',
+    parts: [
+      'Kotlin and Jetpack Compose, in the same repository',
+      'Prayer reminders and the adhān scheduled on the phone, even offline',
+      'First version: Today, prayer times, adhkār, tasbīḥ, Qibla and the Qur’an',
     ],
+    done: 'The app is on Google Play.',
   },
   {
-    id: 'mobile_apps',
-    category: 'mobile',
-    title: 'iPhone and Android apps',
-    status: 'Next',
-    tagline: 'One codebase: every website release reaches the apps the same day.',
-    description:
-      'The Dhikrly web app runs inside a native shell with its files bundled, so it works offline. Website releases arrive as live updates; native features go through store review.',
-    specs: 'Capacitor, live updates, StoreKit and Play Billing through RevenueCat',
-    highlights: [
-      'Prayer reminders and the adhān scheduled on the phone, even offline.',
-      'Home screen widget with the next prayer.',
-      'Native compass for Qibla and haptics for the tasbīḥ.',
+    title: 'Native iPhone app',
+    when: 'When Android has users',
+    why: 'Same API and content as Android, so most of the thinking is already done.',
+    parts: [
+      'Swift and SwiftUI',
+      'Sign in with Apple, and in-app purchase for Dhikrly Pro',
+      'Reminders scheduled on the phone, like Android',
     ],
-  },
-
-
-  {
-    id: 'macos_native',
-    category: 'mobile',
-    title: 'Native macOS Desktop Companion',
-    status: 'In Evaluation',
-    tagline: 'Lightweight menu bar prayer and adhkār companion.',
-    description:
-      'Native AppKit menu bar indicator showing live prayer countdowns and keyboard-shortcut adhkār recall without opening a browser tab.',
-    specs: 'Swift / AppKit, MenuBarExtra, UserNotifications',
-    highlights: [
-      'Always-visible menu bar countdown to next prayer.',
-      'Global shortcut for instant morning and evening adhkār.',
-      'Local audio engine for offline recitation.',
-    ],
-  },
-
-  {
-    id: 'whisper_ai',
-    category: 'ai',
-    title: 'Whisper v3 Speech Inference Pods',
-    status: 'Benchmarking',
-    tagline: 'Ephemeral Arabic recitation recognition with zero audio retention.',
-    description:
-      'Dedicated inference workers evaluate recitation flow and verse recall in memory and discard audio frames immediately.',
-    specs: 'Whisper v3, ONNX Runtime, Zero retention',
-    highlights: [
-      'Sub-150ms alignment for Tadrij ayāh hiding mode.',
-      'Arabic hesitation and word recall cues.',
-      'Audio frames processed only in RAM, never saved.',
-    ],
-  },
-  {
-    id: 'zk_security',
-    category: 'security',
-    title: 'Zero-Knowledge Client Encryption',
-    status: 'Security Review',
-    tagline: 'End-to-end encrypted spiritual logs before sync.',
-    description:
-      'Private du‘ā’ notes and prayer logs are encrypted on-device with Web Crypto AES-256-GCM before leaving your phone or computer.',
-    specs: 'Web Crypto API, AES-256-GCM, PBKDF2',
-    highlights: [
-      'Client-side envelope encryption before upload.',
-      'Server stores only ciphertext you control.',
-      'Multi-device key pairing between trusted devices.',
-    ],
+    done: 'The app is on the App Store.',
   },
 ];
 
-export default function EngineeringPipelinePage() {
+const SHIPPED = [
+  'Halal scanner with ingredient check',
+  'Nearest masjids, closest first',
+  'Swiss redesign and Horizon icon',
+  'Accent colours',
+  'Offline Qur’an pack',
+  '10,000 Istighfār tracker',
+];
+
+const PARKED = ['Encrypted sync', 'Apple Watch and Wear OS', 'Family groups', 'Recitation feedback'];
+
+export default function PipelinePage() {
   const [dark, toggleDark] = useTheme();
-  const [filter, setFilter] = useState<string>('all');
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
-    const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
-      dark: false,
-      sound: true,
-    });
-    save(SETTINGS_KEY, { ...existing, dark });
-  }, [dark]);
-
-  const filteredItems = ARCHITECTURE_PIPELINE.filter((item) =>
-    filter === 'all' ? true : item.category === filter,
-  );
 
   return (
     <SiteShell active="pipeline" dark={dark} onToggleDark={toggleDark}>
       <PageHead
         fullBleed
         title="What we're building"
-        subtitle="Our roadmap and the technology behind Dhikrly, in the open."
+        subtitle="Four things, in order. Each one starts when the one before it is done."
       />
-      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
-
-          {/* 4-column Roadmap Board (Mockup 28-roadmap) */}
-          <section aria-label="Roadmap board" className="grid [&>*]:min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-            {BOARD_COLUMNS.map((col) => (
-              <div
-                key={col.key}
-                className="rounded-[22px] border border-line bg-tint-soft p-4 space-y-3"
-              >
-                <div className="flex items-center gap-2 px-1">
-                  <Mark state={col.state} size={16} />
-                  <h2 className="font-sans text-[15px] font-bold text-ink">{col.title}</h2>
-                </div>
-                <div className="space-y-2">
-                  {col.items.map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-[14px] border border-line bg-alt px-3.5 py-2.5 text-[13px] font-semibold text-ink"
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </section>
-
-          {/* The plan, in order */}
-          <section className="z-tile p-5 sm:p-6" aria-labelledby="plan-title">
-            <h2 id="plan-title" className="font-sans text-[20px] font-bold text-ink">The plan, in order</h2>
-            <p className="mt-1 text-[13px] text-ink-2">Each step starts when the one before it passes its check.</p>
-            <ol className="mt-5 grid list-none gap-3 p-0 md:grid-cols-2 sm:gap-4">
-              {PHASES.map((phase, i) => (
-                <li key={phase.title} className="flex gap-4 rounded-[16px] bg-bg p-4 sm:p-5">
-                  <Mark state={i === 0 ? 'next' : 'later'} size={30}>
+      <main className="z-content-wrap space-y-5 py-6 sm:py-8">
+        <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4" aria-label="Priorities">
+          {PRIORITIES.map((p, i) => (
+            <li key={p.title} className="z-tile p-5 sm:p-7">
+              <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-8">
+                <div className="flex gap-4">
+                  <Mark state={i === 0 ? 'next' : 'later'} size={40}>
                     {i + 1}
                   </Mark>
                   <div className="min-w-0">
-                    <h3 className="font-sans text-[16px] font-bold leading-snug text-ink">{phase.title}</h3>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-ink-2">{phase.body}</p>
-                    <p className="mt-2.5 text-[13px] leading-relaxed text-ink">
-                      <span className="font-semibold">Done when: </span>
-                      {phase.done}
-                    </p>
+                    <p className={`text-[13px] font-semibold ${i === 0 ? 'text-tint' : 'text-ink-2'}`}>{p.when}</p>
+                    <h2 className="mt-0.5 font-sans text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
+                      {p.title}
+                    </h2>
+                    <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{p.why}</p>
                   </div>
+                </div>
+                <div className="min-w-0 md:border-l md:border-line md:pl-8">
+                  <ul className="m-0 list-none space-y-2 p-0">
+                    {p.parts.map((part) => (
+                      <li key={part} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink">
+                        <Mark state="brand" size={14} className="mt-0.5" />
+                        <span>{part}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 border-t border-line pt-3 text-[14px] leading-relaxed text-ink">
+                    <span className="font-semibold">Done when: </span>
+                    {p.done}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
+          <section className="z-tile p-5 sm:p-6" aria-labelledby="shipped-title">
+            <h2 id="shipped-title" className="font-sans text-[17px] font-bold text-ink">
+              Shipped recently
+            </h2>
+            <ul className="m-0 mt-3 list-none space-y-2 p-0">
+              {SHIPPED.map((s) => (
+                <li key={s} className="flex items-center gap-2.5 text-[14px] text-ink">
+                  <Tick size={15} className="text-tint" />
+                  {s}
                 </li>
               ))}
-            </ol>
+            </ul>
           </section>
-
-          {/* Detailed Architecture Specifications */}
-          <section className="z-tile p-5 sm:p-6 space-y-5" aria-labelledby="architecture-items-title">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className="z-eyebrow text-tint">Architecture specifications</span>
-                <h2 id="architecture-items-title" className="font-sans text-[20px] font-bold text-ink mt-1">
-                  Engineering milestones in detail
-                </h2>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter subsystems">
-                {[
-                  { id: 'all', label: 'All' },
-                  { id: 'mobile', label: 'Native apps' },
-                  { id: 'backend', label: 'Backend' },
-                  { id: 'ai', label: 'Speech AI' },
-                  { id: 'security', label: 'Security' },
-                ].map((tab) => {
-                  const active = filter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setFilter(tab.id)}
-                      className={`z-chip ${active ? 'is-on' : ''}`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid [&>*]:min-w-0 gap-3 md:grid-cols-2 sm:gap-4">
-              {filteredItems.map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-[16px] border border-line bg-fill p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-tint">
-                        <Mark state="prayed" size={12} />
-                        {item.status}
-                      </span>
-                      <span className="font-mono text-[11px] text-ink-3 truncate">{item.category}</span>
-                    </div>
-                    <div>
-                      <h3 className="font-sans text-[17px] font-bold text-ink">{item.title}</h3>
-                      <p className="mt-1 text-[13px] font-medium text-ink-2">{item.tagline}</p>
-                    </div>
-                    <p className="text-[13px] text-ink-2 leading-relaxed">{item.description}</p>
-                    <ul className="space-y-1.5 pt-2 border-t border-line text-[12px] text-ink-2">
-                      {item.highlights.map((h) => (
-                        <li key={h} className="flex items-start gap-2">
-                          <Mark state="qibla" size={11} className="mt-1 shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="pt-2 border-t border-line font-mono text-[11px] text-ink-3 truncate" title={item.specs}>
-                    {item.specs}
-                  </div>
-                </article>
+          <section className="z-tile p-5 sm:p-6" aria-labelledby="parked-title">
+            <h2 id="parked-title" className="font-sans text-[17px] font-bold text-ink">
+              Parked for now
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-2">Ideas we like, not started until the four above are done.</p>
+            <ul className="m-0 mt-3 list-none space-y-2 p-0">
+              {PARKED.map((s) => (
+                <li key={s} className="text-[14px] text-ink-2">
+                  {s}
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
+        </div>
 
-          {/* Bottom links */}
-          <div className="z-tile p-5 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="font-sans text-[17px] font-bold text-ink">Explore what powers Dhikrly today</h2>
-              <p className="text-[13px] text-ink-2 mt-0.5">
-                Inspect every open-source library, API, and local-first storage layer.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/tech"
-                className="s-btn s-btn--primary px-4 py-2 text-[13px] no-underline"
-              >
-                View live tech stack
-              </Link>
-              <Link
-                href="/contact"
-                className="rounded-full border border-line bg-fill px-4 py-2 text-[13px] font-semibold text-ink no-underline hover:bg-tint-soft"
-              >
-                Get in touch
-              </Link>
-            </div>
+        <div className="z-tile flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <h2 className="font-sans text-[17px] font-bold text-ink">What runs Dhikrly today</h2>
+            <p className="mt-0.5 text-[13px] text-ink-2">Every library and service we use, and why.</p>
           </div>
-        </main>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/tech" className="s-btn s-btn--primary px-4 no-underline">
+              See the tech stack
+            </Link>
+            <Link href="/contact" className="s-quiet no-underline">
+              Get in touch
+            </Link>
+          </div>
+        </div>
+      </main>
     </SiteShell>
   );
 }
