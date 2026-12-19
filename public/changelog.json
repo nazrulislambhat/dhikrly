@@ -1,6 +1,18 @@
 {
-  "current": "2.10.5",
+  "current": "2.11.0",
   "releases": [
+    {
+      "version": "2.11.0",
+      "date": "2026-12-19",
+      "title": "More of your progress follows you",
+      "added": [
+        "When you are signed in, these now sync to your account: the tasbīḥ counter and lifetime count, the Qaḍāʾ tracker, memorised and favourite Names, Sunnah ticks, the Ramaḍān tracker and khatmah, saved books, duʿāʾ library marks, favourite masjids, and adhkār and Sunnah reminder settings"
+      ],
+      "improved": [
+        "If two devices change the same thing, the most recent change is kept"
+      ],
+      "removed": []
+    },
     {
       "version": "2.10.5",
       "date": "2026-12-19",
