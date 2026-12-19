@@ -104,7 +104,7 @@ export default function MorePage() {
             </p>
           </div>
           {user ? (
-            <SyncNowButton userId={user.id} />
+            <SyncNowButton />
           ) : (
             <button
               type="button"

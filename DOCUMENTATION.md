@@ -390,23 +390,21 @@ The resulting installer is output to `dist/Dhikrly-macOS.dmg`.
 ---
 
 ### 4.14 Cross-Device Cloud Synchronization Engine
-* **Hooks:** [`hooks/useSync.ts`](file:///Users/nazrul/code/dhikrly/hooks/useSync.ts), [`hooks/useSalahSync.ts`](file:///Users/nazrul/code/dhikrly/hooks/useSalahSync.ts)
+* **Code:** [`lib/sync/ops.ts`](lib/sync/ops.ts) (pure: ops, diff, merge), [`lib/sync/engine.ts`](lib/sync/engine.ts) (device: queue, push, pull, realtime), [`lib/sync/legacy.ts`](lib/sync/legacy.ts) (one-time import of the old tables), mounted app-wide by [`components/DeviceSync.tsx`](components/DeviceSync.tsx)
+* **Migration:** [`supabase-migrations/20261219_sync_ops.sql`](supabase-migrations/20261219_sync_ops.sql)
 
-#### Specifications & Workflows
-* **PostgreSQL Schema:** Row-Level Security (RLS) ensures users can strictly read and write rows where `auth.uid() = user_id`.
-* **Conflict-Free Granular Sync (`practice_entries`):** Rather than syncing a monolithic daily JSON blob that overwrites edits made on another device, Dhikrly diffs and syncs individual practice items:
-  ```sql
-  create table public.practice_entries (
-    user_id     uuid not null references auth.users(id) on delete cascade,
-    date        date not null,
-    area        text not null check (area in ('adhkar', 'salah')),
-    item_key    text not null,
-    value       jsonb not null,
-    updated_at  timestamptz not null default now(),
-    constraint practice_entries_user_item_unique unique (user_id, date, area, item_key)
-  );
-  ```
-* **Offline Queue Replay:** Mutations performed while offline are queued in `adhkar_sync_queue_v3` and automatically drained once connectivity returns.
+#### How it works (since 2.12.0)
+Sync works like Todoist's: a change log plus a websocket.
+
+1. **Ops.** Pages keep reading and writing localStorage. A write to a synced key is caught and diffed into small ops: `set`/`unset` a field (newest wins), `incr` a counter (taps on two devices both count), `add`/`del` an item in a list. Which key splits how is declared once in `KEY_SPECS`.
+2. **Queue.** Ops are saved on the device first (`dhikrly_sync_queue_v2_<user>`), so everything works offline, and sent 250 ms after the last change. Taps on one counter fold into one op. Each op has a client UUID, so a retry never counts twice.
+3. **Log.** `sync_ops` numbers every op. A device remembers the last number it applied (`dhikrly_sync_meta_v2_<user>`) and fetches only newer ones.
+4. **Live.** Each open device subscribes to Supabase Realtime inserts on `sync_ops` for its user. A new op from another device triggers an immediate fetch, so changes show within about a second. A 60-second check and wake/online events are the fallback.
+5. **Snapshots.** Every 500 ops a caught-up device writes `sync_snapshots`, so a new device starts from the snapshot rather than the whole log.
+6. **Joining.** A device's first start merges its own data with the account's (larger counters, every list item, the account's value otherwise) and sends what only it had. The very first device for an account also imports the old tables (`daily_progress`, `custom_duas`, `salah_progress`, `user_data`).
+7. **Stale pages.** Pages that read their data only when they open reload when a change for them arrives; until then their writes to that key are undone, so old numbers are never sent.
+
+Both tables use RLS: a user can only read and add their own rows. Ops are never edited.
 
 ---
 

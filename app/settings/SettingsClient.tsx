@@ -1,5 +1,6 @@
 'use client';
 
+import { eraseThisDevice } from '@/lib/sync/engine';
 import Link from 'next/link';
 import {
   useCallback,
@@ -600,7 +601,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.11.3',
+        version: '2.12.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -786,7 +787,8 @@ export default function SettingsClient({
       SETTINGS_KEY,
       'dhikrly_onboarding_completed_v1',
     ];
-    keys.forEach((k) => localStorage.removeItem(k));
+    // This device only: the account keeps its copy and sends it back on the next start.
+    eraseThisDevice(keys);
     setProfile(DEFAULT_PROFILE);
     setSalahSettings(DEFAULT_SALAH_SETTINGS);
     setStatusMessage('Local data reset.');

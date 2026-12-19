@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { WifiOff, RefreshCw } from '@/components/icons/glyphs';
 import { Mark } from '@/components/ui/Mark';
+import { syncNow } from '@/lib/sync/engine';
 
 export default function OfflineSyncNotifier() {
   const [isOffline, setIsOffline] = useState(false);
@@ -26,8 +27,8 @@ export default function OfflineSyncNotifier() {
       setIsOffline(false);
       setIsSyncing(true);
 
-      // Dispatch both the native online event and dhikrly custom sync trigger
-      window.dispatchEvent(new Event('dhikrly:sync-requested'));
+      // Send anything saved while offline and fetch what changed meanwhile.
+      void syncNow();
 
       // Allow 2.2 seconds for background queues to drain
       const timer = window.setTimeout(() => {
@@ -71,8 +72,7 @@ export default function OfflineSyncNotifier() {
     if (navigator.onLine) {
       setIsOffline(false);
       setIsSyncing(true);
-      window.dispatchEvent(new Event('online'));
-      window.dispatchEvent(new Event('dhikrly:sync-requested'));
+      void syncNow();
       setTimeout(() => {
         setIsSyncing(false);
         setJustSynced(true);
