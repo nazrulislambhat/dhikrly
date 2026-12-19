@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
 import { SiteShell, PageHead } from '@/components/site/SiteShell';
+import { StoreBadge } from '@/components/site/StoreBadge';
 import { Mark } from '@/components/ui/Mark';
 import { load, save } from '@/lib/storage';
 
@@ -290,6 +291,7 @@ export default function DownloadPage() {
                     Add to home screen from Chrome
                   </p>
                 </div>
+                <StoreBadge platform="android" />
               </div>
               <button
                 type="button"
@@ -308,6 +310,7 @@ export default function DownloadPage() {
                     Add to home screen from Safari
                   </p>
                 </div>
+                <StoreBadge platform="iphone" />
               </div>
               <button
                 type="button"
