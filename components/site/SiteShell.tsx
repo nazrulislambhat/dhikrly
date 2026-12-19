@@ -51,6 +51,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
       ['/pro', 'Support'],
       ['/download', 'Download'],
       ['/pipeline', 'Roadmap'],
+      ['/changelog', 'Changelog'],
       ['/tech', 'How it’s built'],
       ['/careers', 'Careers'],
       ['/contact', 'Contact'],
