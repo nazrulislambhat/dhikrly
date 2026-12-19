@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import type { Dua } from '@/types';
 import { speakArabicText, stopDuaAudio } from '@/lib/duaAudio';
 import { playCheck, playComplete } from '@/lib/sounds';
@@ -15,6 +15,31 @@ interface DhikrFlowModalProps {
   onToggle: (id: string, soundEnabled?: boolean) => void;
   dark: boolean;
   soundEnabled?: boolean;
+}
+
+/** Arabic sizes in px, largest first. Fit picks the largest that keeps the reading on screen. */
+const SIZES = [34, 31, 28, 25, 23, 21, 19];
+const PREFS_KEY = 'dhikrly_reader_prefs_v1';
+interface ReaderPrefs {
+  meaning: boolean;
+  latin: boolean;
+  /** null = fit to the screen; otherwise an index into SIZES. */
+  size: number | null;
+}
+function loadPrefs(): ReaderPrefs {
+  const base: ReaderPrefs = { meaning: true, latin: false, size: null };
+  if (typeof window === 'undefined') return base;
+  try {
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Partial<ReaderPrefs> | null;
+    if (!raw) return base;
+    return {
+      meaning: raw.meaning !== false,
+      latin: raw.latin === true,
+      size: typeof raw.size === 'number' && raw.size >= 0 && raw.size < SIZES.length ? raw.size : null,
+    };
+  } catch {
+    return base;
+  }
 }
 
 export default function DhikrFlowModal(props: DhikrFlowModalProps) {
@@ -34,8 +59,21 @@ function DhikrFlowModalInner({
     Math.max(0, Math.min(initialIndex, Math.max(0, duas.length - 1))),
   );
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const [showTransliteration, setShowTransliteration] = useState(true);
-  const [arabicFontSize, setArabicFontSize] = useState<'normal' | 'large' | 'huge'>('large');
+  const [prefs, setPrefs] = useState<ReaderPrefs>(loadPrefs);
+  const [fitPx, setFitPx] = useState(SIZES[2]);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const arabicRef = useRef<HTMLParagraphElement>(null);
+  const updatePrefs = useCallback((patch: Partial<ReaderPrefs>) => {
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+      } catch {
+        // Private mode: keep it for this session only.
+      }
+      return next;
+    });
+  }, []);
   const [isFinished, setIsFinished] = useState(false);
   const [sessionCounts, setSessionCounts] = useState<Record<string, number>>({});
 
@@ -190,15 +228,39 @@ function DhikrFlowModalInner({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleTap, handleNext, handlePrev, handleCompleteAll, isLargeCount, tapCount, targetCount, onClose]);
 
+  // Fit: try sizes from largest down until the whole reading fits its frame.
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const arabic = arabicRef.current;
+    if (!scroller || !arabic || prefs.size !== null) return;
+    const fit = () => {
+      let chosen = SIZES[SIZES.length - 1];
+      for (const px of SIZES) {
+        arabic.style.fontSize = `${px}px`;
+        if (scroller.scrollHeight <= scroller.clientHeight + 1) {
+          chosen = px;
+          break;
+        }
+      }
+      arabic.style.fontSize = `${chosen}px`;
+      setFitPx(chosen);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(scroller);
+    return () => ro.disconnect();
+  }, [currentIndex, prefs.size, prefs.meaning, prefs.latin, isFinished]);
+
+  const arabicPx = prefs.size === null ? fitPx : SIZES[prefs.size];
+  const sizeIndex = prefs.size ?? Math.max(0, SIZES.indexOf(fitPx));
+  const stepSize = (dir: 1 | -1) => {
+    // SIZES runs largest first, so a larger size is a smaller index.
+    const next = Math.min(SIZES.length - 1, Math.max(0, sizeIndex - dir));
+    updatePrefs({ size: next });
+  };
+
   const totalCompletedInRoutine = duas.filter((d) => !!checked[d.id]).length;
   const routinePct = Math.round(((currentIndex + 1) / (duas.length || 1)) * 100);
-
-  const arabicSizeClasses =
-    arabicFontSize === 'huge'
-      ? 'text-3xl sm:text-4xl leading-[2.3] sm:leading-[2.5]'
-      : arabicFontSize === 'large'
-        ? 'text-2xl sm:text-3xl leading-[2.15] sm:leading-[2.35]'
-        : 'text-xl sm:text-2xl leading-[2.0] sm:leading-[2.2]';
 
   return (
     <div
@@ -208,47 +270,71 @@ function DhikrFlowModalInner({
       className="fixed inset-0 z-50 flex items-stretch justify-center bg-[var(--scrim)] sm:items-center sm:p-4"
     >
       <div className="relative flex h-full w-full max-w-2xl flex-col overflow-hidden bg-bg sm:h-[92vh] sm:max-h-[860px] sm:rounded-[var(--radius-card)] sm:shadow-[var(--shadow-dialog)]">
-        <header className="shrink-0 px-[var(--gutter)] pt-[max(14px,env(safe-area-inset-top))] pb-3">
+        <header className="shrink-0 px-[var(--gutter)] pt-[max(14px,env(safe-area-inset-top))] pb-2">
           <div className="flex min-h-11 items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="text-[16px] font-semibold text-tint cursor-pointer"
-            >
+            <button type="button" onClick={onClose} className="s-quiet text-[16px]">
               Close
             </button>
             <span className="text-[15px] font-medium text-ink-2 tabular-nums">
               {duas.length > 0 ? `${currentIndex + 1} of ${duas.length}` : 'Adhkār'}
             </span>
-            <div className="flex items-center gap-4">
-              <button
-                type="button"
-                aria-pressed={showTransliteration}
-                onClick={() => setShowTransliteration((v) => !v)}
-                className={`text-[15px] font-semibold cursor-pointer ${showTransliteration ? 'text-tint' : 'text-ink-2'}`}
-              >
-                Latin
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setArabicFontSize((v) => (v === 'normal' ? 'large' : v === 'large' ? 'huge' : 'normal'))
-                }
-                aria-label={`Arabic text size: ${arabicFontSize}. Change size`}
-                className="text-[15px] font-semibold text-ink-2 cursor-pointer"
-              >
-                Size
-              </button>
-            </div>
+            <span className="w-[52px]" aria-hidden="true" />
           </div>
           <div className="mt-2 z-bar">
             <span style={{ width: `${routinePct}%` }} />
           </div>
+          {!isFinished && (
+            <div className="mt-3 flex items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={prefs.meaning}
+                onClick={() => updatePrefs({ meaning: !prefs.meaning })}
+                className={`z-chip ${prefs.meaning ? 'is-on' : ''}`}
+              >
+                Meaning
+              </button>
+              <button
+                type="button"
+                aria-pressed={prefs.latin}
+                onClick={() => updatePrefs({ latin: !prefs.latin })}
+                className={`z-chip ${prefs.latin ? 'is-on' : ''}`}
+              >
+                Latin
+              </button>
+              {prefs.size !== null && (
+                <button type="button" onClick={() => updatePrefs({ size: null })} className="z-chip">
+                  Fit
+                </button>
+              )}
+              <span className="flex-1" />
+              <div className="inline-flex items-center rounded-full border border-line" role="group" aria-label="Arabic text size">
+                <button
+                  type="button"
+                  onClick={() => stepSize(-1)}
+                  disabled={sizeIndex >= SIZES.length - 1}
+                  aria-label="Smaller Arabic text"
+                  className="grid h-10 w-11 place-items-center text-[13px] font-semibold text-ink disabled:text-ink-3"
+                >
+                  A
+                </button>
+                <span className="h-5 w-px bg-line" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={() => stepSize(1)}
+                  disabled={sizeIndex <= 0}
+                  aria-label="Larger Arabic text"
+                  className="grid h-10 w-11 place-items-center text-[19px] font-semibold text-ink disabled:text-ink-3"
+                >
+                  A
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
-        <div className="flex flex-1 flex-col items-center justify-between gap-6 overflow-y-auto px-[var(--gutter)] py-6">
-          {isFinished ? (
-            <div className="my-auto w-full max-w-md text-center">
+        {isFinished ? (
+          <div className="flex flex-1 items-center justify-center px-[var(--gutter)] py-6">
+            <div className="w-full max-w-md text-center">
               <h3 className="text-[28px] font-bold tracking-tight text-ink">Set complete</h3>
               <p className="mt-2 text-[16px] text-ink-2 leading-relaxed">
                 {totalCompletedInRoutine} of {duas.length} readings completed in this session.
@@ -266,98 +352,89 @@ function DhikrFlowModalInner({
                 <Button onClick={onClose}>Back to Adhkār</Button>
               </div>
             </div>
-          ) : currentDua ? (
-            <>
-              <div key={currentIndex} className="w-full text-fade">
-                <p className="text-[15px] font-semibold text-ink-2">{currentDua.title}</p>
-                <p
-                  className={`mt-4 text-right font-quran text-ink select-text ${arabicSizeClasses}`}
-                  dir="rtl"
-                  lang="ar"
-                  translate="no"
-                >
-                  {currentDua.ar}
-                </p>
-                {showTransliteration && currentDua.transliteration && (
-                  <p className="mt-4 text-[15px] italic text-ink-2 leading-relaxed">
-                    {currentDua.transliteration}
-                  </p>
-                )}
-                <p className="mt-3 text-[17px] text-ink leading-relaxed">{currentDua.en}</p>
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-[15px]">
-                  <span className="text-ink-2">
-                    Recite {targetCount} {targetCount === 1 ? 'time' : 'times'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleAudioToggle}
-                    className="font-semibold text-tint cursor-pointer"
+          </div>
+        ) : currentDua ? (
+          <>
+            <div className="relative min-h-0 flex-1">
+              <div ref={scrollerRef} className="h-full overflow-y-auto px-[var(--gutter)] pt-2 pb-6">
+                <div key={currentIndex} className="text-fade">
+                  <p className="text-[15px] font-semibold text-ink-2">{currentDua.title}</p>
+                  <p
+                    ref={arabicRef}
+                    className="mt-2 text-right font-quran leading-[1.95] text-ink select-text"
+                    style={{ fontSize: arabicPx }}
+                    dir="rtl"
+                    lang="ar"
+                    translate="no"
                   >
-                    {isAudioPlaying ? 'Stop audio' : 'Listen'}
-                  </button>
+                    {currentDua.ar}
+                  </p>
+                  {prefs.latin && currentDua.transliteration && (
+                    <p className="mt-3 text-[15px] italic text-ink-2 leading-relaxed">{currentDua.transliteration}</p>
+                  )}
+                  {prefs.meaning && <p className="mt-3 text-[16px] text-ink leading-relaxed">{currentDua.en}</p>}
+                  <div className="mt-3 flex items-center justify-between gap-3 text-[14px]">
+                    <span className="text-ink-2">{currentDua.count}</span>
+                    <button type="button" onClick={handleAudioToggle} className="s-quiet text-[14px]">
+                      {isAudioPlaying ? 'Stop' : 'Listen'}
+                    </button>
+                  </div>
                 </div>
               </div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[var(--bg)]" aria-hidden="true" />
+            </div>
 
-              <div className="flex flex-col items-center gap-3">
+            <footer className="shrink-0 border-t border-line px-[var(--gutter)] pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  disabled={currentIndex === 0}
+                  className="s-btn s-btn--secondary w-[104px] px-3 disabled:opacity-40"
+                >
+                  Previous
+                </button>
                 <button
                   type="button"
                   onClick={handleTap}
-                  className="relative grid h-[180px] w-[180px] place-items-center rounded-full bg-tint text-on-tint cursor-pointer"
-                  aria-label={`Count: ${tapCount} of ${targetCount}. Tap to count or press Spacebar`}
+                  className="relative grid h-[92px] w-[92px] flex-none place-items-center rounded-full bg-tint text-on-tint cursor-pointer"
+                  aria-label={`Count: ${tapCount} of ${targetCount}. Tap to count or press Space`}
                 >
                   {tapCount > 0 && <span key={tapCount} aria-hidden="true" className="tap-pulse" />}
-                  <span className="flex flex-col items-center select-none">
-                    <span className="s-number text-[56px]">
+                  <span className="flex flex-col items-center leading-none select-none">
+                    <span className="s-number text-[34px]">
                       <span key={tapCount} className={tapCount > 0 ? 'num-bump' : undefined}>
                         {tapCount}
                       </span>
                     </span>
-                    <span className="mt-1 text-[14px] font-medium opacity-80 tabular-nums">
-                      of {targetCount}
-                    </span>
+                    <span className="mt-1 text-[12px] font-medium opacity-85 tabular-nums">of {targetCount}</span>
                   </span>
                 </button>
-                <div className="flex flex-wrap items-center justify-center gap-4 text-[14px] text-ink-2">
-                  <span>Tap or press Space</span>
-                  {tapCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={handleResetCount}
-                      className="font-semibold text-tint cursor-pointer"
-                    >
-                      Reset
-                    </button>
-                  )}
-                  {isLargeCount && tapCount < targetCount && (
-                    <button
-                      type="button"
-                      onClick={handleCompleteAll}
-                      aria-label={`Complete All (${targetCount}×)`}
-                      className="font-semibold text-tint cursor-pointer"
-                    >
-                      Complete all ({targetCount}×)
-                    </button>
-                  )}
-                </div>
+                <button type="button" onClick={handleNext} className="s-btn s-btn--secondary w-[104px] px-3">
+                  {currentIndex < duas.length - 1 ? 'Next' : 'Finish'}
+                </button>
               </div>
-            </>
-          ) : null}
-        </div>
-
-        {!isFinished && currentDua && (
-          <footer className="flex shrink-0 items-center gap-3 border-t border-line px-[var(--gutter)] pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-            <Button variant="soft" onClick={handlePrev} disabled={currentIndex === 0}>
-              Previous
-            </Button>
-            <Button className="flex-1" onClick={handleTap}>
-              {tapCount >= targetCount
-                ? currentIndex < duas.length - 1
-                  ? 'Next reading'
-                  : 'Finish'
-                : 'Count'}
-            </Button>
-          </footer>
-        )}
+              <div className="mt-2 flex min-h-6 flex-wrap items-center justify-center gap-x-4 text-[13px] text-ink-2">
+                <span>{tapCount >= targetCount ? 'Done' : 'Tap to count'}</span>
+                {tapCount > 0 && (
+                  <button type="button" onClick={handleResetCount} className="s-quiet text-[13px]">
+                    Reset
+                  </button>
+                )}
+                {isLargeCount && tapCount < targetCount && (
+                  <button
+                    type="button"
+                    onClick={handleCompleteAll}
+                    aria-label={`Complete All (${targetCount}×)`}
+                    className="s-quiet text-[13px]"
+                  >
+                    Complete all
+                  </button>
+                )}
+              </div>
+            </footer>
+          </>
+        ) : null}
       </div>
     </div>
   );
