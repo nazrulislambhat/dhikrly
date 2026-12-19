@@ -20,6 +20,17 @@
       ]
     },
     {
+      "version": "2.8.3",
+      "date": "2026-12-19",
+      "title": "Readable word highlight in the Qur’an",
+      "added": [],
+      "improved": [
+        "The word being recited now shows in white on the accent colour, so it stays readable while it is highlighted",
+        "The playing verse number, the saved ṣalāh log button and the reminder save button get the same fix"
+      ],
+      "removed": []
+    },
+    {
       "version": "2.8.2",
       "date": "2026-12-19",
       "title": "A shorter, clearer roadmap",

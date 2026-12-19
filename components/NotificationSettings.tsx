@@ -512,7 +512,7 @@ export default function NotificationSettings({
             className={`flex-[2] rounded-full py-2.5 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
               status === 'saved'
                 ? 'bg-tint-soft text-tint border border-tint/35'
-                : 'bg-tint text-tint hover:bg-tint'
+                : 'bg-tint text-on-tint hover:bg-tint'
             }`}
           >
             {status === 'saving' || isLoading
