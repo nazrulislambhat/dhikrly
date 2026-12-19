@@ -10,10 +10,10 @@
 import { supabase, hasSupabaseConfig } from '@/lib/supabase';
 import { load, save, STORAGE_KEY } from '@/lib/storage';
 import { syncDeviceData } from '@/lib/deviceSync';
+import { announcePushed, withRemoteApply } from '@/lib/realtimeSync';
 import {
   loadIstighfar10kState,
   mergeIstighfar10kState,
-  pushIstighfar10kToSupabase,
   sanitizeIstighfar10kState,
   saveIstighfar10kState,
   type Istighfar10kState,
@@ -51,15 +51,29 @@ export function addRemoteTicks(
   return { merged, changed };
 }
 
+/** A tracker's content without its timestamp: what is worth comparing and pushing. */
+const quranContent = (q: QuranTrackerData | null | undefined) =>
+  q ? JSON.stringify({ s: [...(q.completedSurahs ?? [])].sort((x, y) => x - y), l: q.logs ?? [] }) : null;
+const quranHasProgress = (q: QuranTrackerData) => (q.completedSurahs?.length ?? 0) > 0 || (q.logs?.length ?? 0) > 0;
+
 const sameIstighfar = (a: Istighfar10kState, b: Istighfar10kState) =>
   a.count === b.count && a.countUpdatedAt === b.countUpdatedAt && JSON.stringify(a.dailyHistory) === JSON.stringify(b.dailyHistory);
 
 let running: Promise<AccountSyncResult> | null = null;
+let again = false;
 
+/** Runs one sync; a call while one is running queues exactly one more, so no change waits for the next timer. */
 export function syncAccount(userId: string): Promise<AccountSyncResult> {
-  if (running) return running;
+  if (running) {
+    again = true;
+    return running;
+  }
   running = run(userId).finally(() => {
     running = null;
+    if (again) {
+      again = false;
+      void syncAccount(userId);
+    }
   });
   return running;
 }
@@ -88,7 +102,7 @@ async function run(userId: string): Promise<AccountSyncResult> {
     const localAll = load<Record<string, Record<string, boolean>>>(STORAGE_KEY, {});
     const ticks = addRemoteTicks(localAll, (progress.data ?? []) as { date: string; checked: Record<string, boolean> | null }[]);
     if (ticks.changed) {
-      save(STORAGE_KEY, ticks.merged);
+      withRemoteApply(() => save(STORAGE_KEY, ticks.merged));
       changed.push('adhkar');
       window.dispatchEvent(new Event('dhikrly:adhkar-updated'));
     }
@@ -99,23 +113,35 @@ async function run(userId: string): Promise<AccountSyncResult> {
     const localIst = loadIstighfar10kState();
     const mergedIst = mergeIstighfar10kState(localIst, streak?.istighfar_10k ?? null);
     if (!sameIstighfar(localIst, mergedIst)) {
-      saveIstighfar10kState(mergedIst);
+      withRemoteApply(() => saveIstighfar10kState(mergedIst));
       changed.push('istighfar');
     }
     const remoteIst = streak?.istighfar_10k ? sanitizeIstighfar10kState(streak.istighfar_10k) : null;
-    const hasProgress = mergedIst.countUpdatedAt !== null || mergedIst.count > 0;
-    if (hasProgress && (!remoteIst || !sameIstighfar(mergedIst, remoteIst))) {
-      await pushIstighfar10kToSupabase(userId, mergedIst);
-    }
+    const istHasProgress = mergedIst.countUpdatedAt !== null || mergedIst.count > 0;
+    const pushIst = istHasProgress && (!remoteIst || !sameIstighfar(mergedIst, remoteIst));
 
-    // Qur'an tracker: pull only; the Adhkār page's sync pushes it with the streak.
-    if (streak?.quran_tracker) {
-      const localQ = getQuranTrackerData();
-      const mergedQ = mergeQuranTrackerData(localQ, streak.quran_tracker);
-      if (JSON.stringify(mergedQ) !== JSON.stringify(localQ)) {
-        saveQuranTrackerData(mergedQ);
-        changed.push('quran');
-      }
+    // Qur'an tracker, both ways.
+    const localQ = getQuranTrackerData();
+    const mergedQ = streak?.quran_tracker ? mergeQuranTrackerData(localQ, streak.quran_tracker) : localQ;
+    if (quranContent(mergedQ) !== quranContent(localQ)) {
+      withRemoteApply(() => saveQuranTrackerData(mergedQ));
+      changed.push('quran');
+    }
+    const pushQ = quranHasProgress(mergedQ) && quranContent(mergedQ) !== quranContent(streak?.quran_tracker);
+
+    if (pushIst || pushQ) {
+      // One read and one write for both, keeping the streak and anything else stored beside them.
+      const fresh = await supabase.from('user_data').select('streak').eq('user_id', userId).maybeSingle();
+      if (fresh.error) throw new Error(fresh.error.message);
+      const base = (fresh.data?.streak as Record<string, unknown> | null) ?? {};
+      const next: Record<string, unknown> = { ...base };
+      if (pushIst) next.istighfar_10k = mergedIst;
+      if (pushQ) next.quran_tracker = mergedQ;
+      const { error } = await supabase
+        .from('user_data')
+        .upsert({ user_id: userId, streak: next, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) throw new Error(error.message);
+      announcePushed();
     }
   } catch (err) {
     ok = false;
