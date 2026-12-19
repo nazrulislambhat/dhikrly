@@ -3,7 +3,7 @@
 ![Dhikrly Preview](https://raw.githubusercontent.com/nazrulislambhat/dhikrly/main/public/dhikrly-cover-4k.svg)
 
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**
-> Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and cross-device sync.
+> Complete with Adhkār, Ṣalāh, Qur’an reader & audio memorization tooling, Jumu'ah Mode, Zakāt & Nisāb calculator, Halal scanner, Qadā tracker, Qibla compass, and instant cross-device sync.
 
 **Live App:** [https://dhikrly.com](https://dhikrly.com) · **Platform:** Web & Installable PWA · **Pricing:** 100% Free & Ad-Free (Ṣadaqah Jāriyah)
 
@@ -20,22 +20,14 @@
 | :---: | :---: |
 | <img src="public/screenshots/desktop-istighfar-10k.webp" alt="10,000 Istighfār with sittings and goals" width="540" /> | <img src="public/screenshots/desktop-prayer-times.webp" alt="Prayer times for the day" width="540" /> |
 
+| Qaḍāʾ tracker | The 99 Names (dark) |
+| :---: | :---: |
+| <img src="public/screenshots/desktop-qada.webp" alt="Qaḍāʾ: prayers to make up, with a daily pace" width="540" /> | <img src="public/screenshots/desktop-99-names.webp" alt="The 99 Names with meanings, favourites and learning" width="540" /> |
+
 ### Mobile
 | Today | Adhkār | Prayer times (dark) | Tasbīḥ (dark) |
 | :---: | :---: | :---: | :---: |
 | <img src="public/screenshots/mobile-today.webp" alt="Today on mobile" width="220" /> | <img src="public/screenshots/mobile-adhkar.webp" alt="Adhkār on mobile" width="220" /> | <img src="public/screenshots/mobile-prayer-times.webp" alt="Prayer times on mobile" width="220" /> | <img src="public/screenshots/mobile-tasbih.webp" alt="Tasbīḥ counter on mobile" width="220" /> |
-
----: | :---: |
-| <img src="public/screenshots/desktop-salah-hub.png" alt="Daily Salah Hub" width="540" /> | <img src="public/screenshots/desktop-hero-sanctuary.png" alt="Live Desktop Sanctuary" width="540" /> |
-
-| 🎨 Theme Engine & Sanctuary Presets | 🔍 Halal Food & E-Number Scanner |
-| :---: | :---: |
-| <img src="public/screenshots/desktop-settings-theme.jpg" alt="Theme Engine and Presets" width="540" /> | <img src="public/screenshots/desktop-halal-scanner.jpg" alt="Halal Food Scanner" width="540" /> |
-
-### Mobile PWA (iOS & Android)
-| 🕌 Mobile Ṣalāh & Countdown | 📿 Daily Adhkār & Khushū' Flow | 🤲 Tactile Prayer Sliders |
-| :---: | :---: | :---: |
-| <img src="public/screenshots/mobile-salah-dashboard.jpg" alt="Mobile Salah Countdown" width="320" /> | <img src="public/screenshots/mobile-adhkar-flow.jpg" alt="Mobile Adhkar Flow" width="320" /> | <img src="public/screenshots/mobile-salah-prayers.png" alt="Mobile Prayer Cards" width="320" /> |
 
 ---
 
@@ -99,9 +91,10 @@
 - **Sunnah, Tahajjud & Nafl Tracking**: Track rawātib, night vigil, Ishraq, and Duha.
 - **Masjid Finder**: Locates nearby mosques using OpenStreetMap Overpass API without requiring private API keys.
 
-### 📿 9. Adhkār & Fortress of the Muslim (`/`, `/adhkar`)
-- **Curated Authentic Adhkār**: Morning, evening, before sleep, and after prayer supplications with Arabic, transliteration, and English meanings.
-- **Interactive Counters**: Tap to count with subtle haptic/audio feedback, streaks, and a 16-week completion heatmap.
+### 📿 9. Adhkār & Fortress of the Muslim (`/adhkar`)
+- **Sessions for the time of day**: Morning, evening, after-prayer and before-sleep sets, with the set for now at the top and every reading one tap away.
+- **Focused reader**: Arabic in Amiri with its meaning and named source, a counter docked at the bottom with Previous and Next, Meaning and Latin toggles, text size control and fit-to-screen.
+- **10,000 Istighfār**: Count in sittings with goals of 100, 500, 1,000 or 3,000, steps of +1, +10, +33 and +100, and daily totals.
 - **Custom Du'as**: Create and track your own personal supplications.
 
 ### 🌙 10. Ramadan Hub (`/ramadan`)
@@ -127,7 +120,17 @@
 ### 🌿 14. Custom 404 Experience (`app/not-found.tsx`)
 - Spiritually uplifting 404 error page featuring Surah Ad-Duha (93:7) with an interactive navigation recovery grid.
 
-### 🍏 15. Native macOS Desktop App (`.dmg`)
+### 🔄 15. Instant Cross-Device Sync
+- **Changes show on your other devices within a second or two** when you are signed in: adhkār, 10,000 Istighfār, the Qur'an tracker, prayer log, Qaḍāʾ, tasbīḥ, the 99 Names, Sunnah, Ramaḍān, saved items and reminder settings.
+- **Works like Todoist**: every change is saved on the device first, sent as a small numbered step, and other open devices are nudged over a live connection to fetch it.
+- **Offline-first**: changes made without a connection wait on the device and go out when it is back.
+- **Nothing lost when two devices are used at once**: counts from both are added together, and items added on either side are kept.
+- **Sync now** on the More page shows when this device last synced and whether it is connected live.
+
+### 📜 16. Changelog (`/changelog`)
+- Every release with what was added, improved and removed, linked from the footer.
+
+### 🍏 17. Native macOS Desktop App (`.dmg`)
 - **Apple Silicon Native**: Built specifically for Apple Silicon (M1, M2, M3, M4) with Universal macOS 11+ compatibility.
 - **In-Process Server Execution**: Next.js standalone server runs in-process on Electron's libuv loop in ~48ms with zero terminal popups or bouncing dock icons.
 - **Metal GPU Hardware Acceleration**: Butter-smooth 60+ FPS navigation, fluid animations, and reduced memory pressure.
@@ -148,11 +151,11 @@
 | **Icons** | [Lucide React](https://lucide.dev/) |
 | **Prayer Calculations** | [adhan](https://github.com/batoulapps/adhan-js) |
 | **Analytics & Charts** | [Recharts](https://recharts.org/) |
-| **Backend & Sync** | [Supabase](https://supabase.com/) (PostgreSQL & Row-Level Security) |
+| **Backend & Sync** | [Supabase](https://supabase.com/) (PostgreSQL, Row-Level Security, Realtime): change-log sync in `lib/sync/` |
 | **Push Notifications** | [web-push](https://github.com/web-push-libs/web-push) + Vercel Cron |
 | **Barcode Scanning** | Native Web `BarcodeDetector` API + [OpenFoodFacts API](https://world.openfoodfacts.org/) |
 | **Testing** | [Vitest](https://vitest.dev/) |
-| **Typography** | Noto Naskh Arabic, Crimson Pro, Inter |
+| **Typography** | Inter for the interface, Amiri for Qur'an, adhkār and duʿāʾ |
 
 ---
 
@@ -176,6 +179,7 @@ dhikrly/
 │   ├── download/page.tsx            # Download Hub & Platform Install Guides
 │   ├── auth/callback/page.tsx       # Supabase OAuth PKCE Exchange Handler
 │   ├── settings/page.tsx            # Profile, Madhhab, Targets & Export
+│   ├── changelog/page.tsx           # Release history from public/changelog.json
 │   ├── not-found.tsx                # Branded 404 Not Found Page
 │   └── api/
 │       ├── cron/notifications/      # Scheduled Push Notification Runner
@@ -197,12 +201,13 @@ dhikrly/
 │   ├── QuranLoopModal.tsx           # Audio Repeat & Range Looping Modal
 │   ├── QuranTrackerModal.tsx        # Qur'an Recitation Logging Modal
 │   ├── AuthModal.tsx                # Supabase Email & Google Sign-In
+│   ├── DeviceSync.tsx               # Runs the account sync on every page
+│   ├── SyncNowButton.tsx            # Sync status and manual sync on the More page
 │   ├── NotificationSettings.tsx     # Web Push Timing & Supabase SQL Helper
 │   └── UpdateBanner.tsx             # In-App Version Update Notification
 ├── hooks/
 │   ├── useAuth.ts                   # Supabase Session Management
-│   ├── useSync.ts                   # Resilient Non-Destructive Cloud Sync
-│   ├── useSalahSync.ts              # Prayer Progress Synchronization
+│   ├── useSync.ts                   # Sync status for the signed-in account
 │   ├── usePrayerTimes.ts            # Astronomical Calculation Hook
 │   └── useAppUpdate.ts              # Changelog & Update Notification Hook
 ├── lib/
@@ -213,6 +218,9 @@ dhikrly/
 │   ├── quranTracker.ts              # Khatm Progress & Reading Analytics
 │   ├── prayerTimes.ts               # Adhan.js Integration & Location Math
 │   ├── storage.ts                   # Resilient LocalStorage Helpers
+│   ├── sync/ops.ts                  # Change-log sync: ops, diff and merge rules per key
+│   ├── sync/engine.ts               # Queue, send, fetch, live nudges, one syncing tab per device
+│   ├── sync/legacy.ts               # One-time import from the old sync tables
 │   └── supabase.ts                  # Supabase Client Configuration
 └── public/
     ├── sw.js                        # PWA Service Worker (Cache-first/Network-first)
@@ -446,7 +454,7 @@ npm run electron:dev
 ## 🔒 Data Privacy & Sovereignty
 
 - **No Third-Party Trackers**: Dhikrly does not track, monetize, or sell user data.
-- **Local-First Storage**: All worship logs, prayer counters, and notes reside securely on your device.
+- **Local-First Storage**: All worship logs, prayer counters, and notes reside on your device. When you sign in, changes are also kept in your account so your devices stay in step; each account can only read and add its own data (Row-Level Security).
 - **Full JSON Export**: Easily export your entire spiritual history in open JSON format anytime from **Settings → Data Sovereignty**.
 
 ---
