@@ -118,11 +118,11 @@ export default function TasbihCounter() {
           className="transition-transform active:scale-95 cursor-pointer rounded-full"
         >
           <Mark state="prayed" size={142}>
-            <div className="flex flex-col items-center justify-center text-white select-none">
+            <div className="flex flex-col items-center justify-center text-on-tint select-none">
               <span className="font-sans text-3xl font-bold tabular-nums leading-none">
                 {count}
               </span>
-              <span className="mt-1 text-[11px] font-medium text-white/80 tabular-nums">
+              <span className="mt-1 text-[11px] font-medium text-on-tint/80 tabular-nums">
                 {target ? `of ${target}` : 'counts'}
               </span>
             </div>

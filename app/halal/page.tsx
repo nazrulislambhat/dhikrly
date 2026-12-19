@@ -6,7 +6,9 @@ import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import {
   COMMON_ADDITIVES,
+  analyzeIngredients,
   analyzeProductByBarcode,
+  ProductNotFoundError,
   lookupAdditive,
   type AdditiveInfo,
   type AnalyzedProduct,
@@ -28,6 +30,9 @@ export default function HalalScannerPage() {
   const [analyzedProduct, setAnalyzedProduct] = useState<AnalyzedProduct | null>(null);
   const [selectedAdditive, setSelectedAdditive] = useState<AdditiveInfo | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  // Barcode nobody knows, or a product without an ingredient list: ask for the list.
+  const [askIngredients, setAskIngredients] = useState<{ barcode: string; name?: string } | null>(null);
+  const [ingredientsDraft, setIngredientsDraft] = useState('');
 
   const [isScanning, setIsScanning] = useState(false);
   const [cameraLoading, setCameraLoading] = useState(false);
@@ -99,17 +104,39 @@ export default function HalalScannerPage() {
       return;
     }
     setErrorMsg('');
+    setAskIngredients(null);
     setAnalyzing(true);
     setAnalyzedProduct(null);
     try {
       const product = await analyzeProductByBarcode(code);
       setAnalyzedProduct(product);
+      if (product.noIngredients) setAskIngredients({ barcode: product.barcode, name: product.name });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Product lookup failed.';
-      setErrorMsg(message);
+      if (err instanceof ProductNotFoundError) {
+        setAskIngredients({ barcode: err.barcode });
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : 'Product lookup failed.');
+      }
     } finally {
       setAnalyzing(false);
     }
+  };
+
+  const handleCheckIngredients = () => {
+    const text = ingredientsDraft.trim();
+    if (text.length < 3) return;
+    const prev = analyzedProduct;
+    setAnalyzedProduct(
+      analyzeIngredients({
+        barcode: askIngredients?.barcode ?? prev?.barcode,
+        name: askIngredients?.name ?? prev?.name ?? 'Your ingredient list',
+        brand: prev?.brand,
+        imageUrl: prev?.imageUrl,
+        ingredientsText: text,
+        source: 'typed',
+      }),
+    );
+    setAskIngredients(null);
   };
 
   const startBarcodeDetection = async (video: HTMLVideoElement, stream: MediaStream) => {
@@ -311,7 +338,7 @@ export default function HalalScannerPage() {
             {/* Dark camera viewport */}
             <section
               aria-label="Barcode camera scanner"
-              className="lg:col-span-6 relative rounded-[22px] bg-tint text-on-tint overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
+              className="tint-panel lg:col-span-6 relative rounded-[22px] overflow-hidden min-h-[380px] p-5 flex flex-col justify-between"
             >
               {/* Always mounted so the stream has an element to attach to when the camera starts. */}
               <video
@@ -324,7 +351,7 @@ export default function HalalScannerPage() {
                 }`}
               />
 
-              <div className="relative z-10 text-[13px] font-medium text-white/90">
+              <div className="relative z-10 text-[13px] font-medium text-on-tint/90">
                 {cameraLoading
                   ? 'Starting camera…'
                   : isScanning
@@ -348,7 +375,7 @@ export default function HalalScannerPage() {
                         setFacingMode(next);
                         startCameraScanner(next);
                       }}
-                      className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                      className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                     >
                       Flip camera
                     </button>
@@ -364,7 +391,7 @@ export default function HalalScannerPage() {
                   <button
                     type="button"
                     onClick={() => startCameraScanner('environment')}
-                    className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                    className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                   >
                     Start camera
                   </button>
@@ -372,7 +399,7 @@ export default function HalalScannerPage() {
 
                 <label
                   htmlFor="barcode-file-upload"
-                  className="rounded-full bg-white/15 px-4 py-2 text-[13px] font-semibold text-white hover:bg-white/25 cursor-pointer"
+                  className="rounded-full bg-on-tint/15 px-4 py-2 text-[13px] font-semibold text-on-tint hover:bg-on-tint/25 cursor-pointer"
                 >
                   Upload photo
                 </label>
@@ -402,11 +429,58 @@ export default function HalalScannerPage() {
                 </div>
               )}
 
+              {askIngredients && (
+                <section className="z-tile p-5 space-y-3" aria-labelledby="ask-ingredients">
+                  <div>
+                    {askIngredients.barcode && (
+                      <span className="text-[12px] text-ink-3">Barcode {askIngredients.barcode}</span>
+                    )}
+                    <h2 id="ask-ingredients" className="font-sans text-[20px] font-bold text-ink mt-0.5">
+                      {!askIngredients.barcode
+                        ? 'Check an ingredient list'
+                        : askIngredients.name
+                          ? 'No ingredient list on record'
+                          : 'Not in the product databases yet'}
+                    </h2>
+                    <p className="text-[13px] text-ink-2 mt-1">
+                      {!askIngredients.barcode
+                        ? ''
+                        : askIngredients.name
+                          ? `We know ${askIngredients.name}, but not what is in it. `
+                          : 'Open Food Facts and UPCitemdb don’t have this barcode. '}
+                      Type or paste the ingredients from the pack and we’ll check every additive.
+                    </p>
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleCheckIngredients();
+                    }}
+                    className="space-y-2.5"
+                  >
+                    <label htmlFor="ingredients-text" className="sr-only">Ingredient list</label>
+                    <textarea
+                      id="ingredients-text"
+                      value={ingredientsDraft}
+                      onChange={(e) => setIngredientsDraft(e.target.value)}
+                      rows={4}
+                      placeholder="Sugar, wheat flour, palm oil, emulsifier (E471), colour (E120)…"
+                      className="w-full rounded-[12px] border border-line bg-bg px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-tint"
+                    />
+                    <button type="submit" disabled={ingredientsDraft.trim().length < 3} className="s-btn s-btn--primary px-5">
+                      Check ingredients
+                    </button>
+                  </form>
+                </section>
+              )}
+
               {analyzedProduct ? (
                 <section className="z-tile p-5 space-y-4">
                   <div>
                     <span className="text-[12px] text-ink-3">
-                      Scanned product, {analyzedProduct.barcode}
+                      {analyzedProduct.source === 'typed'
+                        ? analyzedProduct.barcode ? `Your list, barcode ${analyzedProduct.barcode}` : 'Your ingredient list'
+                        : `Barcode ${analyzedProduct.barcode}${analyzedProduct.source === 'openfoodfacts' ? ', from Open Food Facts' : analyzedProduct.source === 'upcitemdb' ? ', from UPCitemdb' : ''}`}
                     </span>
                     <h2 className="font-sans text-[22px] font-bold text-ink mt-0.5">
                       {analyzedProduct.name}
@@ -420,7 +494,9 @@ export default function HalalScannerPage() {
                     <Mark state="brand" size={20} className="shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[14px] font-bold text-ink">
-                        {analyzedProduct.overallStatus === 'halal'
+                        {analyzedProduct.noIngredients
+                          ? 'Ingredients needed'
+                          : analyzedProduct.overallStatus === 'halal'
                           ? 'No flagged harām additives'
                           : analyzedProduct.overallStatus === 'haram'
                             ? 'Prohibited ingredient detected'
@@ -429,7 +505,7 @@ export default function HalalScannerPage() {
                       <p className="text-[12px] text-ink-2 mt-0.5">
                         {analyzedProduct.flaggedAdditives.length > 0
                           ? `${analyzedProduct.flaggedAdditives.length} flagged additive(s) found.`
-                          : 'Ingredients matched against additive catalog.'}
+                          : analyzedProduct.statusSummary}
                       </p>
                     </div>
                   </div>
@@ -524,6 +600,17 @@ export default function HalalScannerPage() {
                   {analyzing ? 'Checking…' : 'Check product'}
                 </button>
               </form>
+              <button
+                type="button"
+                onClick={() => {
+                  setAnalyzedProduct(null);
+                  setErrorMsg('');
+                  setAskIngredients({ barcode: '' });
+                }}
+                className="s-quiet text-[14px]"
+              >
+                No barcode? Check an ingredient list
+              </button>
             </section>
 
             <section className="lg:col-span-7 z-tile p-5 space-y-3">

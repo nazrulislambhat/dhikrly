@@ -359,7 +359,7 @@ export default function NamesPage() {
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] tabular-nums">
-                      <span className={isActive ? 'text-white/80' : 'text-ink-3'}>
+                      <span className={isActive ? 'text-on-tint/80' : 'text-ink-3'}>
                         {item.number}
                       </span>
                       <div className="flex items-center gap-1">
@@ -372,7 +372,7 @@ export default function NamesPage() {
                           aria-label={isFav ? `Remove ${item.transliteration} from favourites` : `Favourite ${item.transliteration}`}
                           aria-pressed={isFav}
                           className={`-m-2 grid h-9 w-9 place-items-center rounded-full cursor-pointer transition-transform active:scale-90 ${
-                            isFav ? 'text-tint' : isActive ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-tint'
+                            isFav ? 'text-tint' : isActive ? 'text-on-tint/60 hover:text-on-tint' : 'text-ink-3 hover:text-tint'
                           }`}
                         >
                           <KeepIcon kept={isFav} size={18} />
@@ -384,7 +384,7 @@ export default function NamesPage() {
                       dir="rtl"
                       lang="ar"
                       className={`font-quran text-[30px] leading-[1.45] my-1 ${
-                        isActive ? 'text-white' : 'text-ink'
+                        isActive ? 'text-on-tint' : 'text-ink'
                       }`}
                     >
                       {item.nameAr}
@@ -393,14 +393,14 @@ export default function NamesPage() {
                     <div>
                       <h2
                         className={`font-sans text-[14px] font-bold ${
-                          isActive ? 'text-white' : 'text-ink'
+                          isActive ? 'text-on-tint' : 'text-ink'
                         }`}
                       >
                         {item.transliteration}
                       </h2>
                       <p
                         className={`mt-0.5 text-[11px] leading-snug ${
-                          isActive ? 'text-white/85' : 'text-ink-3'
+                          isActive ? 'text-on-tint/85' : 'text-ink-3'
                         }`}
                       >
                         {item.meaning}

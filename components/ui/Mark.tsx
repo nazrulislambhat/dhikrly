@@ -35,7 +35,7 @@ export function Mark({ state = 'later', size = 22, className = '', children, ...
       <span
         aria-hidden={hidden}
         className={`mark inline-grid shrink-0 place-items-center px-1 font-semibold tabular-nums ${
-          active ? 'bg-tint text-on-tint' : done ? 'bg-tint-soft text-tint' : 'bg-fill text-ink-2'
+          active || done ? 'bg-tint text-on-tint' : 'bg-fill text-ink-2'
         } ${className}`}
         style={{ minWidth: size, height: size, borderRadius: radius, fontSize: Math.max(10, Math.round(size * 0.46)) }}
       >

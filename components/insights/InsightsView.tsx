@@ -618,7 +618,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'quran' ? 'is-on' : ''}`}
             >
               <span>Qur’an &amp; Khatm</span>
-              <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
+              <span suppressHydrationWarning className="text-[11px] tabular-nums">
                 {quranStats.completedSurahsCount}/114
               </span>
             </button>
@@ -638,7 +638,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'istighfar' ? 'is-on' : ''}`}
             >
               <span>10k Istighfār</span>
-              <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
+              <span suppressHydrationWarning className="text-[11px] tabular-nums">
                 {istighfarState.count.toLocaleString()}/10k
               </span>
             </button>
@@ -649,7 +649,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
               className={`z-chip shrink-0 flex items-center gap-2 ${activeTab === 'milestones' ? 'is-on' : ''}`}
             >
               <span>Milestones</span>
-              <span suppressHydrationWarning className="text-[11px] opacity-80 tabular-nums">
+              <span suppressHydrationWarning className="text-[11px] tabular-nums">
                 {milestones.filter((m) => m.unlocked).length}/{milestones.length}
               </span>
             </button>
@@ -950,7 +950,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                   <button
                     type="button"
                     onClick={() => openLogModal(1)}
-                    className="inline-flex items-center gap-2 rounded-2xl bg-tint-soft px-5 py-3 text-xs font-bold text-on-tint shadow-md hover:bg-tint-soft transition-all dark:bg-tint dark:text-ink dark:hover:bg-tint-soft"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-tint-soft px-5 py-3 text-xs font-bold text-tint shadow-md hover:bg-tint-soft transition-all dark:hover:bg-tint-soft"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Log Reading Session</span>
@@ -1165,7 +1165,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                         <span
                           className={`grid h-6 w-6 place-items-center rounded-lg text-[10px] font-extrabold ${
                             isCompleted
-                              ? 'bg-tint-soft text-on-tint dark:bg-tint dark:text-ink'
+                              ? 'bg-tint-soft text-tint'
                               : 'bg-black/10 dark:bg-white/10 text-[var(--ink)]'
                           }`}
                         >
@@ -1229,7 +1229,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     <button
                       type="button"
                       onClick={() => openLogModal(1)}
-                      className="rounded-xl bg-tint-soft px-4 py-2 text-xs font-bold text-on-tint dark:bg-tint dark:text-ink"
+                      className="rounded-xl bg-tint-soft px-4 py-2 text-xs font-bold text-tint"
                     >
                       Log First Session
                     </button>
@@ -1648,7 +1648,7 @@ export function InsightsView({ initialTab = 'overview' }: { initialTab?: Insight
                     <span suppressHydrationWarning className="font-sans text-3xl sm:text-4xl font-bold tracking-tight tabular-nums my-0.5">
                       {istighfarState.count.toLocaleString()}
                     </span>
-                    <span className="text-[11px] font-semibold text-white/80">
+                    <span className="text-[11px] font-semibold text-on-tint/80">
                       of 10,000
                     </span>
                     <span className="mt-1 rounded-full bg-tint px-2.5 py-0.5 text-[10px] font-bold text-on-tint ">

@@ -92,7 +92,10 @@ export default function MasjidsPage() {
   const [isLiveGPS, setIsLiveGPS] = useState(false);
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [locatingGps, setLocatingGps] = useState(false);
-  const [radiusKm, setRadiusKm] = useState<number>(3);
+  /** Show only masjids within this many km; 0 shows every one found. */
+  const [radiusKm, setRadiusKm] = useState<number>(0);
+  /** How far the search had to go to find at least 30. */
+  const [searchedKm, setSearchedKm] = useState<number | null>(null);
   const [masjids, setMasjids] = useState<Masjid[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -126,38 +129,23 @@ export default function MasjidsPage() {
     document.documentElement.classList.toggle('dark', dark);
   }, [dark]);
 
-  const fetchNearbyMasjids = async (loc: SalahLocation, radius: number) => {
+  /** The 30 or more masjids nearest to a point, nearest first (the server widens its search until it has them). */
+  const fetchNearbyMasjids = async (loc: SalahLocation) => {
     setLoading(true);
     setError('');
-
     try {
-      const res = await fetch(`/api/masjids?lat=${loc.lat}&lng=${loc.lng}&radius=${radius}`);
-      if (!res.ok) throw new Error('Failed to fetch masjids');
-
+      const res = await fetch(`/api/masjids?lat=${loc.lat}&lng=${loc.lng}&min=30`);
+      if (!res.ok) throw new Error('the search service did not answer');
       const data = await res.json();
       const results: Masjid[] = data.masjids ?? [];
-
-      if (results.length === 0 && radius < 10) {
-        try {
-          const expRes = await fetch(`/api/masjids?lat=${loc.lat}&lng=${loc.lng}&radius=10`);
-          if (expRes.ok) {
-            const expData = await expRes.json();
-            if (Array.isArray(expData.masjids) && expData.masjids.length > 0) {
-              setRadiusKm(10);
-              setMasjids(expData.masjids);
-              return;
-            }
-          }
-        } catch {}
-      }
-
       setMasjids(results);
+      setSearchedKm(typeof data.radiusKm === 'number' ? data.radiusKm : null);
       if (results.length === 0) {
-        setError(`No masjids found within ${radius} km of ${loc.city || 'your area'}. Expand the search range or switch cities.`);
+        setError(`No masjids found within ${data.radiusKm ?? 50} km of ${loc.city || 'this spot'}. Try another city.`);
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error fetching masjids';
-      setError(`Could not load nearby masjids (${msg}).`);
+      const msg = err instanceof Error ? err.message : 'unknown error';
+      setError(`Could not load nearby masjids (${msg}). Check your connection and try again.`);
       setMasjids([]);
     } finally {
       setLoading(false);
@@ -172,7 +160,7 @@ export default function MasjidsPage() {
 
     setLocation(fallbackLoc);
     setIsLiveGPS(false);
-    void fetchNearbyMasjids(fallbackLoc, radiusKm);
+    void fetchNearbyMasjids(fallbackLoc);
 
     if (geoError?.code === 1) {
       setError(
@@ -189,7 +177,8 @@ export default function MasjidsPage() {
     }
   };
 
-  const detectExactLocation = () => {
+  /** Find the person's position. `persist` also makes it the city for prayer times (only when they tap the button). */
+  const detectExactLocation = (persist = true) => {
     if (typeof window === 'undefined' || !navigator.geolocation) {
       setError('Geolocation is not supported by your browser.');
       fallbackToCityPreset();
@@ -219,7 +208,7 @@ export default function MasjidsPage() {
         };
 
         setLocation(initialLoc);
-        void fetchNearbyMasjids(initialLoc, radiusKm);
+        void fetchNearbyMasjids(initialLoc);
 
         try {
           const revRes = await fetch(
@@ -252,8 +241,10 @@ export default function MasjidsPage() {
               timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
             };
             setLocation(refinedLoc);
-            const s = getSalahSettings();
-            saveSalahSettings({ ...s, location: refinedLoc });
+            if (persist) {
+              const s = getSalahSettings();
+              saveSalahSettings({ ...s, location: refinedLoc });
+            }
           }
         } catch {}
       },
@@ -271,25 +262,36 @@ export default function MasjidsPage() {
     );
   };
 
+  // Start from where the person is. If location is blocked or slow, use their saved city.
   useEffect(() => {
-    const saved = getSalahSettings().location;
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const initial = saved || PRESET_CITIES.find((c) => c.timezone === tz) || PRESET_CITIES[0];
-    setLocation(initial);
-    void fetchNearbyMasjids(initial, 3);
-  }, []);
-
-  const isFirstMount = useRef(true);
-  useEffect(() => {
-    if (isFirstMount.current) {
-      isFirstMount.current = false;
-      return;
+    let cancelled = false;
+    const startFromSaved = () => {
+      const saved = getSalahSettings().location;
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const initial = saved || PRESET_CITIES.find((c) => c.timezone === tz) || PRESET_CITIES[0];
+      setLocation(initial);
+      void fetchNearbyMasjids(initial);
+    };
+    const perms = typeof navigator !== 'undefined' ? navigator.permissions : undefined;
+    if (!navigator.geolocation) {
+      startFromSaved();
+    } else if (perms?.query) {
+      perms
+        .query({ name: 'geolocation' as PermissionName })
+        .then((p) => {
+          if (cancelled) return;
+          if (p.state === 'denied') startFromSaved();
+          else detectExactLocation(false);
+        })
+        .catch(() => !cancelled && detectExactLocation(false));
+    } else {
+      detectExactLocation(false);
     }
-    if (location && location.lat && location.lng) {
-      void fetchNearbyMasjids(location, radiusKm);
-    }
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [radiusKm]);
+  }, []);
 
   const toggleFavorite = (id: string) => {
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id];
@@ -411,7 +413,7 @@ export default function MasjidsPage() {
     setCityPickerOpen(false);
     setCitySearchResults([]);
     setCitySearchQuery('');
-    void fetchNearbyMasjids(cityLoc, radiusKm);
+    void fetchNearbyMasjids(cityLoc);
   };
 
   const filteredMasjids = useMemo(() => {
@@ -426,6 +428,7 @@ export default function MasjidsPage() {
         }
         if (activeFilter === 'favorites' && !favorites.includes(m.id)) return false;
         if (activeFilter === 'nearby' && m.distance > 1.5) return false;
+        if (radiusKm > 0 && m.distance > radiusKm) return false;
         if (selectedFacilities.length > 0) {
           const hasAll = selectedFacilities.every((fac) => m.facilities.includes(fac));
           if (!hasAll) return false;
@@ -438,11 +441,14 @@ export default function MasjidsPage() {
         if (sortBy === 'facilities') return b.facilities.length - a.facilities.length;
         return 0;
       });
-  }, [masjids, searchQuery, activeFilter, selectedFacilities, sortBy, favorites]);
+  }, [masjids, searchQuery, activeFilter, selectedFacilities, sortBy, favorites, radiusKm]);
+
+  // The map fits the twelve pins it shows.
+  const mapScaleKm = Math.max(0, ...filteredMasjids.slice(0, 12).map((m) => m.distance));
 
   const mapPoint = (m: Masjid) => {
     const rad = ((m.bearing - 90) * Math.PI) / 180;
-    const distRatio = Math.min(1, m.distance / Math.max(1, radiusKm));
+    const distRatio = Math.min(1, m.distance / Math.max(0.5, mapScaleKm));
     return {
       x: Math.max(10, Math.min(90, 50 + distRatio * 38 * Math.cos(rad))),
       y: Math.max(12, Math.min(88, 50 + distRatio * 38 * Math.sin(rad))),
@@ -466,7 +472,7 @@ export default function MasjidsPage() {
           <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
             <button
               type="button"
-              onClick={detectExactLocation}
+              onClick={() => detectExactLocation(true)}
               disabled={loading || locatingGps}
               className="z-pill z-pill-primary h-10 text-xs disabled:opacity-60"
             >
@@ -568,14 +574,14 @@ export default function MasjidsPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="inline-flex rounded-[12px] border border-line bg-bg p-0.5">
-                  {[1, 3, 5, 10, 25].map((r) => (
+                  {[0, 1, 3, 5, 10].map((r) => (
                     <button
                       key={r}
                       type="button"
                       onClick={() => setRadiusKm(r)}
                       className={`s-opt rounded-[9px] px-2.5 py-1 text-xs font-medium ${radiusKm === r ? 'is-on' : ''}`}
                     >
-                      {r} km
+                      {r === 0 ? 'All' : `${r} km`}
                     </button>
                   ))}
                 </div>
@@ -656,7 +662,7 @@ export default function MasjidsPage() {
             {loading && (
               <div className="z-tile p-4 flex items-center gap-2 text-xs text-ink-2">
                 <RefreshCw className="h-3.5 w-3.5 animate-spin text-tint" />
-                <span>Finding masjids within {radiusKm} km…</span>
+                <span>{locatingGps ? 'Finding where you are…' : 'Finding the nearest masjids…'}</span>
               </div>
             )}
           </div>
@@ -666,7 +672,7 @@ export default function MasjidsPage() {
             <div
               className="relative h-64 sm:h-80 overflow-hidden rounded-[18px] border border-line bg-tint-soft"
               role="img"
-              aria-label={`Map showing ${masjids.length} masjids within ${radiusKm} km`}
+              aria-label={`Map of the ${Math.min(12, filteredMasjids.length)} nearest masjids`}
             >
               <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-3 p-4 opacity-85" aria-hidden="true">
                 <div className="rounded-[14px] bg-alt" />
@@ -716,7 +722,8 @@ export default function MasjidsPage() {
 
               <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-line bg-alt px-3 py-1.5 text-xs font-medium text-ink">
                 <span>
-                  Showing <strong>{filteredMasjids.length}</strong> within {radiusKm} km
+                  <strong>{filteredMasjids.length}</strong> nearest first
+                  {radiusKm > 0 ? `, within ${radiusKm} km` : searchedKm ? `, searched ${searchedKm} km` : ''}
                 </span>
               </div>
             </div>
@@ -747,10 +754,10 @@ export default function MasjidsPage() {
               )}
               <button
                 type="button"
-                onClick={() => setRadiusKm(10)}
+                onClick={() => setRadiusKm(0)}
                 className="z-pill z-pill-ghost h-9 text-xs"
               >
-                Expand to 10 km
+                Show all distances
               </button>
               <button
                 type="button"

@@ -297,14 +297,14 @@ export default function AmbientPage() {
                 aria-label={isPlaying ? 'Pause soundscape' : 'Start soundscape'}
               >
                 <Mark state="prayed" size={184}>
-                  <div className="flex flex-col items-center justify-center text-white px-2 select-none">
-                    <span className="text-[11px] font-medium text-white/80 truncate max-w-[120px]">
+                  <div className="flex flex-col items-center justify-center text-on-tint px-2 select-none">
+                    <span className="text-[11px] font-medium text-on-tint/80 truncate max-w-[120px]">
                       {currentPresetName}
                     </span>
                     <span className="mt-1 font-sans text-3xl font-bold tabular-nums leading-none">
                       {timerRemaining !== null ? formatTimer(timerRemaining) : isPlaying ? 'On' : 'Ready'}
                     </span>
-                    <span className="mt-1 text-[11px] text-white/75">
+                    <span className="mt-1 text-[11px] text-on-tint/75">
                       {timerRemaining !== null ? 'left' : isPlaying ? 'playing' : 'tap to start'}
                     </span>
                   </div>
@@ -502,8 +502,8 @@ export default function AmbientPage() {
                 }`}
               >
                 <Mark state="prayed" size={148}>
-                  <div className="text-center text-white px-2">
-                    <span className="block text-[11px] text-white/75">
+                  <div className="text-center text-on-tint px-2">
+                    <span className="block text-[11px] text-on-tint/75">
                       {breathPhase === 'inhale' && 'Inhale'}
                       {breathPhase === 'hold' && 'Hold'}
                       {breathPhase === 'exhale' && 'Exhale'}
