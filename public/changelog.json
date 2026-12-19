@@ -9,7 +9,8 @@
         "Roadmap shows four numbered priorities: our own backend on Railway, reminders with the app closed, a native Android app, then a native iPhone app"
       ],
       "improved": [
-        "Each priority says why it comes where it does and what done looks like"
+        "Each priority says why it comes where it does and what done looks like",
+        "Footer line now reads \"Engineered in Bengaluru.\""
       ],
       "removed": [
         "Speculative roadmap items: macOS app, speech AI, zero-knowledge encryption and the Capacitor wrapper plan"

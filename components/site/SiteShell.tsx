@@ -153,7 +153,7 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
               Dhikrly
             </p>
             <p className="mt-2 max-w-[34ch] text-[15px] leading-relaxed text-ink-2">
-              Made in Bengaluru by Nazrul Islam. Every text is checked against its source.
+              Engineered in Bengaluru.
             </p>
           </div>
           {FOOTER.map((col) => (
