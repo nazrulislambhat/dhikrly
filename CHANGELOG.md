@@ -1,149 +1,173 @@
 # Changelog
 
-All notable changes to Dhikrly are documented in this file and synchronized with [`public/changelog.json`](file:///Users/nazrul/code/dhikrly/public/changelog.json).
+All notable changes to Dhikrly are documented in this file and kept in sync with [`public/changelog.json`](file:///Users/nazrul/code/dhikrly/public/changelog.json).
 
 ---
 
 ## [2.4.6] - 2026-11-23
 
 ### Added
-- **Live Sanctuary Daily Greeting & Quick-Habit Strip**: Context-aware time-of-day greeting ("Assalamu Alaikum", Hijri calendar date, user location) and 1-tap quick action habit pills (10k Istighfār challenge, Qibla compass, Daily Sunnah, Qur'an reading) on the home landing view.
-- **PWA Application Version in Footers**: Transparently displayed active release version (`v2.4.6`) across all core page footers (`/`, `/salah`, `/adhkar`, `/download`).
+- The home screen now greets you for the time of day with the Hijri date, your city and shortcuts to 10,000 Istighfār, Qibla, Sunnah fasts and the Qur’an.
+- Footers now show the version of the app you are using.
 
 ### Improved
-- **Sanctuary Organic Design System & Soft Radii**: Modernized design tokens across `app/globals.css` with softer radii hierarchy (`--radius-xs: 4px` through `--radius-3xl: 28px`), gentler border contrast (`#E0EDE0`), diffused multi-layered drop shadows, and `rounded-2xl` card surfaces (`DuaCard`, `MakroohTimesCard`, live prayer preview).
-- **Floating Glass Capsule Mobile Dock & Sanctuary Drawer**: Upgraded bottom navigation dock to a floating glass capsule (`rounded-full`, backdrop blur, active tab highlights) with subtle border glow, and expanded bottom drawer sheets with organic `rounded-t-[28px]` corners.
-- **Fixed PrayerCard Badge Clipping**: Resolved layout issue where `● Now` and `Next` prayer status badges were cut in half by card `overflow-hidden`; positioned badges cleanly inline in the prayer title header with rounded-full status pills and high-contrast touch targets.
+- Softer rounded cards and gentler borders across the app.
+- The bottom bar now floats as a capsule on phones, with taller sheets that slide up cleanly.
+- Fixed prayer status badges that were getting clipped inside prayer cards.
 
 ### Removed
-- **Removed High-Precision Runtime Badge**: Cleaned up the landing hero header by removing the `v2.4.5 · HIGH-PRECISION STANDALONE RUNTIME` badge chip to reduce visual clutter and emphasize the core sanctuary experience.
-- **Streamlined Download Hub Platform Messaging**: Replaced multi-platform development claims on the download hub with a clean `PWA Live Worldwide` status badge and PWA-focused copy.
+- The small status tag above the home page headline.
+- Unfinished platform claims on the Download page, so it focuses cleanly on installing the app today.
 
 ---
 
 ## [2.4.5] - 2026-11-09
 
 ### Added
-- **Offline Qur’an Full Download Package (V2)**: Download individual Surahs (`1–114`), Juz (`1–30`), or all 114 Surahs (6,236 Āyāt) per reciter with Uthmani text, translations, transliteration, and word-by-word metadata persisted in `IndexedDB` (`dhikrly_offline_quran_v2` via `idb-keyval`) and audio blobs stored in `CacheStorage` (`dhikrly-quran-audio-v2`).
-- **Resumable Download Queue & Integrity Checks**: Concurrency-limited download manager (`concurrency: 3`) with pause, resume, cancel, jittered exponential backoff, Background Fetch API support, chunked HTTP `Range` + `If-Range` fallback for Safari/Firefox/Electron, audio validation, and automatic V1 → V2 schema migration.
-- **Storage Inspector & Quota Guardrails**: Live `navigator.storage.estimate()` parity, `navigator.storage.persist()` eviction protection, per-reciter/per-Surah storage breakdown, cellular/`saveData` & low-space warnings, and 1-click single-Surah, reciter, and full purge.
-- **Comprehensive Offline Tests**: Added Vitest tests (`lib/offline/offline.test.ts`, `components/UpdateBanner.test.ts`) and desktop + mobile Playwright E2E coverage (`e2e/offline-quran.spec.ts`).
+- Download individual sūrahs, any juzʾ or all 114 sūrahs with Arabic text, translations, word-by-word meanings and audio for your chosen reciter.
+- Downloads run in a queue you can pause, resume or cancel, and pick up cleanly if your connection drops.
+- A storage view shows space used per reciter and per sūrah, warns when space or mobile data is tight, and lets you clear one sūrah, one reciter or everything.
+- Earlier offline downloads are brought over automatically without needing to download them again.
 
 ### Improved
-- **Randomized In-App Update Progress Bar**: Replaced predefined progress constants with randomized monotonic progress steps and jittered intervals in [`components/UpdateBanner.tsx`](file:///Users/nazrul/code/dhikrly/components/UpdateBanner.tsx).
-- **Zero-CLS Settings & Offline Audio Routing**: Eliminated layout shift on Settings tab switching (`?tab=offline-quran` SSR pre-selection), isolated modal/download state from chapter reloads, stabilized mobile Surah/Juz row heights across progress updates, and prioritized local `blob:` playback and offline Service Worker navigation routing.
-- **Electron & PWA Stability**: Enabled `persistent-storage` permissions in Electron (`electron/main.js`) and guarded `controllerchange` reloads against initial first-visit SW claims (`hooks/useAppUpdate.ts`).
+- The update progress bar now moves smoothly as a new version prepares.
+- Opening a Settings section directly no longer shifts the page, and offline sūrah rows stay steady while downloading.
+- Audio playback uses your saved offline recordings first, and keeps working without signal.
+- First-time visitors are no longer refreshed mid-visit when the app prepares offline storage.
 
 ---
 
 ## [2.4.4] - 2026-11-07
 
 ### Added
-- **Live Ṣalāh Timings & Precision Countdown**: Real-time astronomical prayer calculation across the home landing page and hero with current prayer indicator, live second-by-second countdown to next prayer, and active Makrooh alerts.
-- **Live Interface Preview Overhaul**: Added live 5-prayer astronomical timings, closest community mosque preview with upcoming Iqāmah/Azān schedule, daily refreshing Qur’an verse of Tadabbur, and daily refreshing Adhkār Du'ā with an integrated custom counter.
-- **Fast On-Device Interactive Tasbīḥ Counter**: Live hero preview widget featuring frequent adhkār dropdown (Subḥān Allāh, Al-ḥamdu lillāh, Allāhu Akbar, Astaghfirullāh, etc.), custom max count editor, and acoustic click feedback, starting from 0 with zero cloud overhead.
-- **Fiery Vermilion (`#FF3A20`) Live Accent Theme**: Added `#FF3A20` to selectable app accent palettes in Settings with real-time UI switching, root CSS variable updates, and anti-FOUC head bootstrap script.
-- **Compact Offline Floating Pill Notifier**: Ultra-compact floating glass pill with gold pulse dot and transparent 'Will sync once online' status, eliminating artificial queue counts.
-- **Prohibited / Makrooh Prayer Time Alert (`#FF3A20`)**: Dedicated fiery alert vermilion (`#FF3A20`) highlighting forbidden voluntary prayer windows (Sunrise, Midday Zawāl, Sunset) across Ṣalāh clocks and hero live interface previews.
-- **Enhanced Offline PWA Service Worker**: Pre-caches core application routes and employs cache-first strategy for immutable Next.js static chunks with offline fallback.
+- The home page now calculates today’s five prayers, highlights the current prayer, and counts down second by second to the next.
+- Home page previews show live local mosque prayer times, a daily verse for reflection and a daily duʿāʾ with a counter.
+- An interactive tasbīḥ counter on the home page with preset phrases, custom targets and click sounds.
+- A bright vermilion accent option in Settings.
+- A compact floating offline notice that lets you know your changes will sync once you are back online.
+- Alerts marking the three windows when voluntary prayer is discouraged: after sunrise, at midday and before sunset.
+- Core screens are saved on your device so the app still opens without internet.
 
 ### Improved
-- **Eliminated Mobile Horizontal Scroll on Ṣalāh Page**: Resolved viewport overflow on mobile viewports (<420px) across local masjid tables, prayer cards, date navigation picker, and Sunan checklist.
-- **Locked in Split Architectural Hero Layout**: Permanently set Split Architectural design as primary hero and purged temporary layout testing switcher.
-- **Harmonized Container Widths Across App Shell**: Aligned Terms of Service, Privacy Policy, Pro, and subpages to 72rem container width matching the landing page.
-- **Centered Sanctuary Redesign for About & Contact**: Refined editorial layout with interactive message dispatcher and quote cards.
-- **5-Color Coolors Palette Architecture**: Strictly standardized on `#073B3A` (Pine Teal), `#0B6E4F` (Forest Sanctuary), `#08A045` (Vivid Sunnah), `#6BBF59` (Apple Sage), and `#DDB771` (Antique Gold).
+- The Ṣalāh page no longer scrolls sideways on narrow phones.
+- Settled on one balanced layout for the top of the home page.
+- About, Contact, Terms, Privacy and Support pages now share the same reading width as the rest of the site.
+- A cleaner colour palette across the whole interface.
 
 ### Removed
-- Purged unused hero variations (`HeroCenteredSanctuary` and `HeroAtmosphericEditorial`).
+- Unused experimental layouts for the top of the home page.
 
 ---
 
 ## [2.4.3] - 2026-11-02
 
 ### Added
-- **Guided First-Run Onboarding Modal**: 2-step setup on first visit with GPS auto-detection, popular global Islamic hubs, Madhhab selection, and notification onboarding.
-- **GDPR & App Store Account Deletion**: Self-serve permanent account and cloud data deletion with confirmation modal and server-side cascade cleanup.
-- **Branded Next.js Error Boundaries**: Added `app/error.tsx` and `app/global-error.tsx` featuring Surah Ali 'Imran (3:173) with recovery navigation.
+- A quick two-step setup on your first visit to pick your city, madhhab and prayer reminders.
+- Delete your account and all synced data at any time from Settings.
+- Friendly recovery screens if a page runs into an unexpected problem.
+
+### Improved
+- Friday Jumuʿah banners now use your calculated local Dhuhr and late-afternoon prayer windows.
+- Export, import and reset backups now include Qaḍāʾ, Qur’an logs, daily reminders, tasbīḥ totals and supporter status.
+- The Support window clearly states that core worship tools stay free, with a 7-day trial and one-click cancellation.
 
 ---
 
 ## [2.4.2] - 2026-10-30
 
 ### Added
-- **Khushū‘ Flow Instant Batch Completion**: Added a 1-tap "Complete All" action button for high-count adhkār and du‘ās (100× and 1000×) on both the central Rosary disc and the quick-action pill strip.
-- **Dhikr Flow Keyboard Shortcut (<kbd>C</kbd>)**: Complete 100× and 1000× repetitions with a single key press without needing repeated taps.
-- **Authentic Apple Vector Branding**: Added pixel-perfect Apple vector icon component ([`components/AppleIcon.tsx`](file:///Users/nazrul/code/dhikrly/components/AppleIcon.tsx)) across macOS download banners, notification settings, and the multi-platform download hub.
+- For 100× and 1,000× remembrances, tap Complete All — or press the C key — to finish the whole set without tapping hundreds of times.
+- Added the Apple mark on Mac download banners and the Download page.
 
 ### Improved
-- **Settings Dynamic Island Floating Sync Pill**: Redesigned the bulky full-width sticky footer into a compact, responsive floating glass Dynamic Island pill centered at the viewport bottom with live saving spinner and mirrored desktop header status.
-- **Resolved Insights & Ṣalāh Analytics Crash**: Fixed client-side exception when clicking the "Ṣalāh Analytics" tab in `/insights` caused by unmounted state calculations and missing prayer labels (`PRAYER_LABELS[p]?.en` object child bug).
-- **Eliminated React Hydration Warnings**: Resolved 6 Next.js hydration mismatches on the Insights page with `suppressHydrationWarning` and safe client mount guards.
-- **Supabase Offline Safety & Token Refresh Silencing**: Disabled background token refresh, session persistence, and URL detection when Supabase is unconfigured, purging stale auth tokens and intercepting placeholder domain network calls (`net::ERR_NAME_NOT_RESOLVED` and `TypeError: Failed to fetch at installHook.js`).
-- **Data Robustness & Sanitization**: Guarded [`lib/salahStorage.ts`](file:///Users/nazrul/code/dhikrly/lib/salahStorage.ts) (`normalizeDayLog`) and [`lib/quranTracker.ts`](file:///Users/nazrul/code/dhikrly/lib/quranTracker.ts) (`computeQuranStats`) against null, corrupt, or undefined `localStorage` entries.
-- **React 19 Recharts Compatibility**: Overrode `react-is@^19.3.1` in package dependencies to prevent chart rendering failures under React 19.
-- **Service Worker Localhost Bypass**: Prevented service worker interference and offline caching on localhost and Next.js hot-reload chunks during local development.
+- Replaced the heavy bar at the bottom of Settings with a compact floating save pill.
+- Fixed a crash on the Insights page when opening the Ṣalāh tab.
+- Removed display flickers on Insights as well as false connection warnings when offline.
+- Protected saved prayer logs and Qur’an history against incomplete entries on older devices.
 
 ### Removed
-- Removed legacy full-width sticky footer bar in Settings in favor of the floating Dynamic Island sync pill.
+- The full-width save bar at the bottom of Settings.
 
 ---
 
 ## [2.4.1] - 2026-10-25
 
 ### Added
-- **Official Apple macOS Application (.dmg Installer)**: Standalone desktop release packaged with Electron and self-contained Next.js runtime, featuring native traffic lights, macOS application menus, and one-click drag-to-Applications installation.
-- **Direct In-App macOS Download Hub (`/download`)**: Upgraded the macOS card to provide immediate one-click `.dmg` downloading with interactive step-by-step setup guides.
-- **Native Window Drag Regions**: Smooth window repositioning with designated top-header drag region and non-drag interactive controls.
-- **Full Native Desktop Auto-Updater**: Background update downloader via `electron-updater` with Tray menu status, in-app update banner integration, and 1-click restart-and-install.
-- **Chrome on Android Theme Color**: Configured dual light/dark adaptive meta theme-color tags and pre-hydration matching to seamlessly tint the Android mobile address bar.
+- Dhikrly for Mac: installable desktop app with standard Mac window controls, menus and drag-to-Applications setup.
+- One-click Mac installer download and setup steps on the Download page.
+- Automatic background updates for the Mac app with a one-click restart button.
+- Android browser address bars now match light and dark mode automatically.
 
 ### Improved
-- **In-Process Server Architecture (Eliminated Bouncing Dock Terminal)**: Executed Next.js server directly in-process within Electron's main thread in 43ms, completely removing background child processes and eliminating the bouncing terminal Dock icon.
-- **macOS Metal & GPU Hardware Acceleration**: Enabled zero-copy GPU rasterization, Metal canvas acceleration, and 60/120 FPS ProMotion display optimization to eliminate interface lag.
-- **Compositor & Blur Layer Promotion**: Promoted frosted-glass navigation bars to dedicated GPU hardware layers using `transform: translateZ(0)` to eliminate scrolling stutter.
-- **System Default Browser Google OAuth & Deep Link Protocol Return (`dhikrly://`)**: Resolved Google's OAuth webview security blocker; authentication opens the system default browser, cleanly redirects back via `dhikrly://`, and completes PKCE session exchange into native app storage.
-- **Fixed macOS Notification Center & Authentic App Icon**: Packaged 512×512 PNG, registered `appUserModelId`, and auto-approved notification permissions for reliable alert display with the official mosque icon.
-- **macOS Native Geolocation & System Prompt**: Configured `NSLocationWhenInUseUsageDescription` in Info.plist for accurate prayer time location authorization.
-- **OS-Level macOS Detection for .dmg Announcement Banner**: Refined device detection to strictly display the Mac app banner on macOS desktop browsers while hiding on other platforms and inside the DMG itself.
-- **Restored Native macOS App Title & Settings Menu**: Removed `next-server (16.1.7)` title from top menu bar and added native "Settings…" (<kbd>⌘,</kbd>) shortcut.
-- **Persistent Local Storage & Dedicated Port**: Pinned desktop server to port 39482 for seamless data persistence across app restarts.
-- **Bypassed Service Worker in Desktop Mode**: Disabled PWA service worker caching on localhost to prevent proxy contention and request latency.
+- Removed the bouncing terminal icon when opening the Mac app so it starts cleanly in one window.
+- Smoother scrolling and sharper frosted bars in the Mac app.
+- Signing in with Google on Mac now opens your default browser and brings you straight back into Dhikrly once finished.
+- Fixed Mac desktop notifications to show alerts reliably with the Dhikrly icon.
+- Location permission prompts now appear properly in the Mac app so prayer times match your city.
+- The Mac app download banner now appears only on Mac browsers, never inside the desktop app or on phones.
+- Shows Dhikrly as the app name in the Mac menu bar with a standard Settings shortcut.
+- Your saved settings, prayer logs and sign-in stay intact each time you reopen the Mac app.
+
+### Removed
+- The old background helper used to start the Mac app.
 
 ---
 
 ## [2.4.0] - 2026-10-23
 
 ### Added
-- **Live App Accent Theme Engine**: Dynamic 6-color palette (Sacred Emerald, Sunset Amber, Oasis Teal, Sapphire Sky, Damask Rose, Night Amethyst) that updates CSS root variables in real time.
-- **User Profile Photo Fetch & Upload**: Google/OAuth avatar sync, client-side canvas compression (<35KB), and custom image URLs.
-- **Modern Monogram Initials Avatar**: Brand-accented monogram initials when no custom photo is provided.
-- **Qur’an Hifz Memorization Recall Mode**: Veiling toggle that blurs upcoming verses in the reader until tapped.
-- **Audio Repeat & Loop Presets**: Loop verses 1×, 3×, 5×, 10× for memorization review.
-- **Pre-Prayer Warning Timers**: Configure reminder alerts 5, 10, or 15 minutes before Azan time.
-- **Makrooh (Prohibited) Times Protection**: Alert guard against praying during forbidden windows (Sunrise, Zenith Zawāl, Sunset).
-- **Dhikr Ergonomics & Haptics**: Vibration intensity settings, acoustic bead clicks, and full-screen tap counter.
-- **Live Storage Diagnostics & Data Inspector**: Live counters for adhkār, streaks, bookmarks, prayer days, and byte usage.
-- **Complete JSON Backup Import & Restore**: Full data sovereignty for cross-device migration.
-- **Sunni Fiqh Library & Book Recommendations (`/books`)**: Curated jurisprudence works across the 4 Sunni Madhhabs with verified purchase links.
-- **Dedicated Multi-Platform Download & PWA Hub (`/download`)**: Showcase for native Apple iOS, Android, macOS, and PWA installation guides.
+- Six accent colours you can switch live across the app from Settings.
+- Profile photos synced from your sign-in, uploaded from your device or entered as an image link, with clean initials when no photo is set.
+- Memorisation recall mode in the Qur’an reader: hides upcoming verses until you tap them so you can test your memory.
+- Repeat any verse 1, 3, 5 or 10 times before moving to the next.
+- Pre-prayer reminder alerts 5, 10 or 15 minutes before the adhān.
+- Alerts warning against praying during forbidden times at sunrise, midday and sunset.
+- Tasbīḥ feedback choices: soft, crisp or deep vibration strength, bead sounds and a full-screen tap counter.
+- A storage summary in Settings showing how many prayers, adhkār, bookmarks and streaks are saved on your device.
+- Full backup export and restore so you can move your data between devices or keep a copy.
+- A Books page recommending classical and contemporary Sunni fiqh works across all four madhhabs by study level, with bookmarks and bookstore links.
+- A Download page explaining how to install Dhikrly on phones, tablets and computers, plus a waitlist for upcoming native apps.
+
+### Improved
+- The completion message on Adhkār now appears only when you tick the last remaining item, not when revisiting the page.
+- Reorganised Settings into clear tabs covering appearance, profile, Qur’an, prayer, dhikr, goals and storage.
+- Saved colours and dark mode load immediately when opening the app without flashing.
+- Save Settings from anywhere with Ctrl S (⌘ S on Mac).
+
+### Removed
+- The old preset avatar grid, replaced by your own photo or initials.
 
 ---
 
 ## [2.3.0] - 2026-10-16
 
 ### Added
-- **Dhikrly Pro Architecture & Modal**: Type-safe pro tiers, preview modal, Halal Khidmah covenant, and offline test voucher engine.
-- **Dhikrly Pro Feature Pipeline Hub (`/pro`)**: Comprehensive roadmap showcasing upcoming features.
-- **Makrooh (Prohibited) Prayer Clocks**: Shurūq, Zawāl, and Ghurūb times with live countdowns on the Salah tracker.
-- **Live Geolocation Nearby Masjid Finder (`/masjids`)**: GPS-powered mosque locator with interactive radar sweep and Google Maps navigation.
-- **Regional Purchasing Power Parity (PPP) Pricing**: Localized Indian Rupee (₹) pricing with automatic country detection.
+- Dhikrly Pro support tiers, a preview window, our Halal Khidmah pledge and test codes for previewing features.
+- A Pro roadmap page detailing planned tools such as memorisation help, encrypted backup, ambient reciters and Zakāt screening.
+- A test code playground directly on the Pro page and in Settings.
+- Countdowns for the three discouraged prayer times (sunrise, midday and sunset) on the Ṣalāh page.
+- Nearby Masjid Finder using your location to show mosques around you with map directions.
+- A stepped update progress bar inside the app update banner.
+- Localised Indian Rupee pricing alongside US Dollars with automatic region detection and a currency toggle.
+
+### Improved
+- Nearby Masjid Finder now features a directional radar view, compass bearings on each mosque card, facility filters and a city switcher.
+- A quick congregation logger lets you mark Fajr, Dhuhr, Asr, Maghrib or Isha right inside Masjid Finder.
+- Expanded mosque search coverage, removed duplicate entries, and added direct Apple Maps and Google Maps links.
+- Added the Pro page to the navigation menu.
+- Fixed a display mismatch on the Friday banner and updated Buy Me a Coffee support links across the site.
 
 ---
 
 ## [2.0.0] - 2026-10-16
 
 ### Added
-- **Offline Qur’an Catalog**: All 114 Surahs pre-bundled locally with instant search and multi-provider audio fallbacks.
-- **Cloud Sync**: Supabase PostgreSQL cloud sync with multi-device synchronization.
-- **Continuous 360° Qibla Compass**: Liquid EMA damping and tilt compensation.
+- All 114 sūrahs included offline with instant search.
+- Backup sources for Qur’an text, translation and audio so reading keeps working if one source is busy.
+- A Sync Now button in your account menu showing the last sync time.
+- Full 360-degree Qibla compass needle that turns smoothly toward Makkah.
+
+### Improved
+- Rebuilt cloud sync so your progress stays safe across devices without overwriting changes.
+- Removed compass jitter when turning past North on mobile phones.
+- Aligned reminder switches cleanly on narrow screens.

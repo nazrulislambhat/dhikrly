@@ -1,7 +1,10 @@
 'use client';
 
 import { COMMON_ADDITIVES, type HalalStatus } from '@/lib/halalData';
+import type { MasjidItem } from '@/lib/masjids/types';
+import { DhikrlyIcon } from '@/components/icons/DhikrlyIcon';
 import { Tick } from '@/components/ui/Check';
+import { Mark } from '@/components/ui/Mark';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -170,6 +173,9 @@ export default function HomePage() {
   const [now, setNow] = useState(() => new Date());
   const [locating, setLocating] = useState(false);
   const [locationNote, setLocationNote] = useState('');
+  const [nearbyMasjids, setNearbyMasjids] = useState<MasjidItem[]>([]);
+  const [masjidsLoading, setMasjidsLoading] = useState(true);
+  const [masjidsError, setMasjidsError] = useState(false);
 
   const showTimesFor = useCallback((loc: SalahLocation) => {
     const settings = getSalahSettings();
@@ -178,6 +184,31 @@ export default function HomePage() {
       .then(setTimes)
       .catch(() => setTimes(null));
   }, []);
+
+  useEffect(() => {
+    if (!mounted || !location) return;
+    const controller = new AbortController();
+    queueMicrotask(() => {
+      setMasjidsLoading(true);
+      setMasjidsError(false);
+    });
+    fetch(`/api/masjids?lat=${location.lat}&lng=${location.lng}&rad=10000&min=5&widen=1`, {
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { masjids?: MasjidItem[] };
+        setNearbyMasjids(Array.isArray(data.masjids) ? data.masjids.slice(0, 3) : []);
+        setMasjidsLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        setNearbyMasjids([]);
+        setMasjidsError(true);
+        setMasjidsLoading(false);
+      });
+    return () => controller.abort();
+  }, [mounted, location]);
 
   useEffect(() => {
     const saved = load<{ dark: boolean }>(SETTINGS_KEY, { dark: false });
@@ -348,9 +379,14 @@ export default function HomePage() {
                 Install on your phone
               </Link>
             </div>
-            <Link href="#halal" className="s-quiet mt-3 text-[15px] no-underline">
-              New in Dhikrly Pro: the Halal scanner
-            </Link>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+              <Link href="#halal" className="s-quiet text-[15px] no-underline">
+                New in Dhikrly Pro: the Halal scanner
+              </Link>
+              <Link href="#masjids" className="s-quiet text-[15px] no-underline">
+                Masjid finder nearby
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -407,6 +443,93 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Masjid finder: nearby mosques verified and sorted nearest first. */}
+      <section id="masjids" className={`${SITE_WRAP} scroll-mt-24 pt-12 md:pt-16`} aria-labelledby="masjid-finder">
+        <div className="rounded-[32px] bg-alt px-6 py-12 md:px-16 md:py-20">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-16 [&>*]:min-w-0">
+            <div>
+              <p className="text-[15px] font-semibold text-tint md:text-[17px]">
+                Masjid finder
+              </p>
+              <h2 id="masjid-finder" className="mt-3 max-w-[16ch] text-[36px] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink md:text-[64px]">
+                Find the nearest masjid wherever you land.
+              </h2>
+              <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-2 md:text-[19px]">
+                Searches Masjid Near Me and OpenStreetMap around your location, checks coordinates and radius limits, and lists verified mosques sorted nearest first.
+              </p>
+              <ul className="mt-6 grid max-w-[520px] gap-2.5 text-[16px] text-ink">
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-tint" />Straight-line distances sorted nearest first</li>
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-tint" />Combined results from Masjid Near Me and OpenStreetMap</li>
+                <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-tint" />Walking and driving directions in Google Maps or Apple Maps</li>
+              </ul>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/masjids" className={primaryLink}>
+                  Find masjids nearby
+                </Link>
+                <Link href="/salah" className="s-quiet text-[16px] text-ink no-underline">
+                  See prayer times
+                </Link>
+              </div>
+            </div>
+
+            <div className="mx-auto w-full max-w-[420px]">
+              <div className="flex items-center justify-between gap-3 px-1 pb-3">
+                <span className="flex items-center gap-2 text-[14px] font-semibold text-ink">
+                  <DhikrlyIcon name="masjid" size={18} className="text-tint" />
+                  <span suppressHydrationWarning>
+                    {ready && location ? `Nearest to ${location.city}` : 'Nearest masjids'}
+                  </span>
+                </span>
+                <span suppressHydrationWarning className="text-[13px] font-medium text-ink-2">
+                  {masjidsLoading ? 'Checking…' : nearbyMasjids.length > 0 ? 'Sorted by distance' : 'Live lookup'}
+                </span>
+              </div>
+
+              {masjidsLoading ? (
+                <ul className="grid grid-cols-1 gap-2.5" aria-hidden="true">
+                  {[0, 1, 2].map((slot) => (
+                    <li key={slot} className="flex items-center gap-3.5 rounded-[16px] bg-bg px-4 py-3.5">
+                      <span className="h-[26px] w-[26px] shrink-0 rounded-[8px] bg-fill" />
+                      <span className="min-w-0 flex-1 space-y-2">
+                        <span className="block h-3.5 w-3/4 rounded bg-fill" />
+                        <span className="block h-3 w-1/2 rounded bg-fill" />
+                      </span>
+                      <span className="h-3.5 w-12 shrink-0 rounded bg-fill" />
+                    </li>
+                  ))}
+                </ul>
+              ) : masjidsError || nearbyMasjids.length === 0 ? (
+                <div className="rounded-[16px] bg-bg px-5 py-6 text-[14px] leading-relaxed text-ink-2">
+                  Open the Masjid Finder to detect your location or choose a city and view nearby mosques on the map.
+                </div>
+              ) : (
+                <ul className="grid grid-cols-1 gap-2.5">
+                  {nearbyMasjids.map((m, idx) => (
+                    <li key={m.id} className="flex min-w-0 items-center gap-3.5 rounded-[16px] bg-bg px-4 py-3.5">
+                      <Mark size={26} state={idx === 0 ? 'next' : 'later'}>
+                        {idx + 1}
+                      </Mark>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-bold text-ink">{m.name}</span>
+                        <span className="block truncate text-[13px] text-ink-2">{m.address}</span>
+                      </span>
+                      <span className="shrink-0 text-right tabular-nums">
+                        <span className={`block text-[14px] font-bold ${idx === 0 ? 'text-tint' : 'text-ink'}`}>
+                          {m.distance < 1 ? `${m.distance.toFixed(2)} km` : `${m.distance.toFixed(1)} km`}
+                        </span>
+                        {m.cardinal && (
+                          <span className="block text-[12px] text-ink-2">{m.cardinal}</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
         </div>

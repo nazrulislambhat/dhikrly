@@ -43,6 +43,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
       ['/salah', 'Prayer times'],
       ['/quran', 'Qur’an'],
       ['/adhkar', 'Adhkār'],
+      ['/masjids', 'Masjid finder'],
       ['/qibla', 'Qibla'],
     ],
   },

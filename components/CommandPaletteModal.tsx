@@ -21,12 +21,17 @@ import {
   X,
   ArrowRight,
   Smartphone,
-  } from '@/components/icons/glyphs';
-import { TOOL_ICON, ToolIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
+} from '@/components/icons/glyphs';
+import {
+  TOOL_ICON,
+  ToolIcon,
+  type DhikrlyIconName,
+} from '@/components/icons/DhikrlyIcon';
 
 /** The Dhikrly icon for a route, falling back to the search glyph. */
 function iconForHref(href: string): DhikrlyIconName {
-  const key = href.replace(/^\//, '').split(/[?#]/)[0].replace('/', '-') || 'adhkar';
+  const key =
+    href.replace(/^\//, '').split(/[?#]/)[0].replace('/', '-') || 'adhkar';
   return TOOL_ICON[key] ?? 'search';
 }
 
@@ -49,7 +54,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Pillars',
     href: '/',
     Icon: Heart,
-    keywords: ['morning', 'evening', 'azkar', 'fortress', 'hisn', 'dua', 'supplication'],
+    keywords: [
+      'morning',
+      'evening',
+      'azkar',
+      'fortress',
+      'hisn',
+      'dua',
+      'supplication',
+    ],
   },
   {
     id: 'salah',
@@ -58,7 +71,17 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Pillars',
     href: '/salah',
     Icon: Clock3,
-    keywords: ['namaz', 'prayer', 'fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'azan', 'iqamah'],
+    keywords: [
+      'namaz',
+      'prayer',
+      'fajr',
+      'dhuhr',
+      'asr',
+      'maghrib',
+      'isha',
+      'azan',
+      'iqamah',
+    ],
   },
   {
     id: 'quran',
@@ -67,7 +90,16 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Pillars',
     href: '/quran',
     Icon: BookOpen,
-    keywords: ['surah', 'ayah', 'recitation', 'mushaf', 'khatam', 'fatiha', 'kahf', 'yasin'],
+    keywords: [
+      'surah',
+      'ayah',
+      'recitation',
+      'mushaf',
+      'khatam',
+      'fatiha',
+      'kahf',
+      'yasin',
+    ],
   },
   {
     id: 'tasbeeh',
@@ -76,7 +108,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Pillars',
     href: '/tasbeeh',
     Icon: CircleDot,
-    keywords: ['subhah', 'misbaha', 'dhikr', 'counter', 'subhanallah', 'salawat', 'astaghfirullah'],
+    keywords: [
+      'subhah',
+      'misbaha',
+      'dhikr',
+      'counter',
+      'subhanallah',
+      'salawat',
+      'astaghfirullah',
+    ],
   },
 
   // Deen Companions
@@ -105,7 +145,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Companions',
     href: '/halal',
     Icon: ShieldCheck,
-    keywords: ['food', 'scanner', 'barcode', 'e-numbers', 'ingredients', 'haram'],
+    keywords: [
+      'food',
+      'scanner',
+      'barcode',
+      'e-numbers',
+      'ingredients',
+      'haram',
+    ],
   },
   {
     id: 'qada',
@@ -134,7 +181,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Heart',
     href: '/tadabbur',
     Icon: BookOpen,
-    keywords: ['emotions', 'anxiety', 'sadness', 'depression', 'stress', 'healing', 'ruqyah'],
+    keywords: [
+      'emotions',
+      'anxiety',
+      'sadness',
+      'depression',
+      'stress',
+      'healing',
+      'ruqyah',
+    ],
   },
   {
     id: 'sunnah',
@@ -152,7 +207,18 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Heart',
     href: '/books',
     Icon: BookOpen,
-    keywords: ['books', 'fiqh', 'hanafi', 'shafii', 'maliki', 'hanbali', 'madhhab', 'jurisprudence', 'library', 'buy'],
+    keywords: [
+      'books',
+      'fiqh',
+      'hanafi',
+      'shafii',
+      'maliki',
+      'hanbali',
+      'madhhab',
+      'jurisprudence',
+      'library',
+      'buy',
+    ],
   },
 
   // Seasons & Obligation
@@ -163,7 +229,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Seasons',
     href: '/ramadan',
     Icon: MoonStar,
-    keywords: ['fasting', 'sawm', 'iftar', 'suhoor', 'tarawih', 'laylatul qadr'],
+    keywords: [
+      'fasting',
+      'sawm',
+      'iftar',
+      'suhoor',
+      'tarawih',
+      'laylatul qadr',
+    ],
   },
   {
     id: 'zakat',
@@ -172,7 +245,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Seasons',
     href: '/zakat',
     Icon: Scale,
-    keywords: ['charity', 'nisab', 'gold', 'silver', 'wealth', 'tax', 'sadaqah'],
+    keywords: [
+      'charity',
+      'nisab',
+      'gold',
+      'silver',
+      'wealth',
+      'tax',
+      'sadaqah',
+    ],
   },
   {
     id: 'umrah',
@@ -181,7 +262,15 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Seasons',
     href: '/umrah',
     Icon: Compass,
-    keywords: ['pilgrimage', 'tawaf', 'sai', 'safaa', 'marwah', 'talbiyah', 'ihram'],
+    keywords: [
+      'pilgrimage',
+      'tawaf',
+      'sai',
+      'safaa',
+      'marwah',
+      'talbiyah',
+      'ihram',
+    ],
   },
   {
     id: 'ambient',
@@ -190,7 +279,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Heart',
     href: '/ambient',
     Icon: Headphones,
-    keywords: ['sounds', 'meditation', 'breathing', 'relax', 'audio', 'soundscape'],
+    keywords: [
+      'sounds',
+      'meditation',
+      'breathing',
+      'relax',
+      'audio',
+      'soundscape',
+    ],
   },
   {
     id: 'insights',
@@ -208,7 +304,14 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Account',
     href: '/pro',
     Icon: HeartHandshake,
-    keywords: ['support', 'donation', 'waqf', 'khidmah', 'coffee', 'contribute'],
+    keywords: [
+      'support',
+      'donation',
+      'waqf',
+      'khidmah',
+      'coffee',
+      'contribute',
+    ],
   },
   {
     id: 'settings',
@@ -226,7 +329,18 @@ const COMMAND_ITEMS: CommandItem[] = [
     category: 'Account',
     href: '/download',
     Icon: Smartphone,
-    keywords: ['download', 'install', 'ios', 'android', 'mac', 'macos', 'pwa', 'iphone', 'playstore', 'appstore'],
+    keywords: [
+      'download',
+      'install',
+      'ios',
+      'android',
+      'mac',
+      'macos',
+      'pwa',
+      'iphone',
+      'playstore',
+      'appstore',
+    ],
   },
 ];
 
@@ -277,10 +391,16 @@ export default function CommandPaletteModal({
         onClose();
       } else if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev + 1) % Math.max(1, filteredItems.length));
+        setSelectedIndex(
+          (prev) => (prev + 1) % Math.max(1, filteredItems.length),
+        );
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % Math.max(1, filteredItems.length));
+        setSelectedIndex(
+          (prev) =>
+            (prev - 1 + filteredItems.length) %
+            Math.max(1, filteredItems.length),
+        );
       } else if (e.key === 'Enter') {
         e.preventDefault();
         const selected = filteredItems[selectedIndex];
@@ -349,7 +469,8 @@ export default function CommandPaletteModal({
                 No matching tools found
               </p>
               <p className="mt-1 text-[14px] text-ink-2">
-                Try searching for &quot;Morning adhkar&quot;, &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;
+                Try searching for &quot;Morning adhkar&quot;,
+                &quot;Qur&apos;an&quot;, &quot;Salah&quot;, or &quot;Qibla&quot;
               </p>
             </div>
           ) : (
@@ -401,12 +522,17 @@ export default function CommandPaletteModal({
         <div className="flex items-center justify-between border-t border-line bg-fill px-5 py-3 text-[12px] text-ink-2">
           <div className="flex items-center gap-2">
             <span>Navigate with</span>
-            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">↑</span>
-            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">↓</span>
+            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">
+              ↑
+            </span>
+            <span className="rounded-[6px] border border-line bg-alt px-1.5 py-0.5 text-[11px]">
+              ↓
+            </span>
             <span>and</span>
-            <span className="rounded-[6px] border border-line bg-alt px-2 py-0.5 text-[11px]">↵ Enter</span>
+            <span className="rounded-[6px] border border-line bg-alt px-2 py-0.5 text-[11px]">
+              ↵ Enter
+            </span>
           </div>
-          <span>Search Dhikrly</span>
         </div>
       </div>
     </div>
