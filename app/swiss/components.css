@@ -278,3 +278,63 @@ input[type="checkbox"]:not([role="switch"]):disabled { border-color: var(--line-
 .tool-tile:active .tool-tile-icon { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--ink); background: var(--tint-soft); color: var(--tint); }
 .tool-tile:focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tool-tile-icon, .tool-tile-label { transition: none; } }
+
+/* The Dhikrly mark: the D is the sun. Over 12 seconds it rises as a half sun at
+   dawn, stands up as the D for the day, and lies down to set at dusk; the sky
+   follows it. Every mark starts at midday, so the first thing you see is the D.
+   Off under reduced motion: then it is the plain D on the day sky. */
+@keyframes logo-sky {
+  0%, 6% { fill: var(--logo-night); }
+  16%, 26% { fill: var(--logo-dawn); }
+  40%, 60% { fill: var(--logo-day); }
+  72% { fill: var(--logo-dusk); }
+  84%, 100% { fill: var(--logo-night); }
+}
+@keyframes logo-sun {
+  0%, 6% { fill: var(--logo-sun-night); }
+  16%, 26% { fill: var(--logo-sun-dawn); }
+  40%, 60% { fill: var(--logo-sun-day); }
+  72% { fill: var(--logo-sun-dusk); }
+  84%, 100% { fill: var(--logo-sun-night); }
+}
+@keyframes logo-ink {
+  0%, 6% { stroke: var(--logo-sun-day); }
+  16%, 26% { stroke: var(--logo-dawn-ink); }
+  40%, 100% { stroke: var(--logo-sun-day); }
+}
+@keyframes logo-path {
+  0%, 6% { transform: translate(15px, 45px) rotate(-90deg); }
+  16% { transform: translate(15px, 28px) rotate(-90deg); }
+  26% { transform: translate(15px, 15px) rotate(-90deg); }
+  40%, 60% { transform: translate(0, 0) rotate(0deg); }
+  72% { transform: translate(15px, 15px) rotate(-90deg); }
+  84%, 100% { transform: translate(15px, 45px) rotate(-90deg); }
+}
+@keyframes logo-ground {
+  0%, 26% { transform: translateY(0); }
+  40%, 60% { transform: translateY(40px); }
+  72%, 100% { transform: translateY(0); }
+}
+@keyframes logo-horizon {
+  0%, 26% { opacity: 1; }
+  36%, 64% { opacity: 0; }
+  72%, 100% { opacity: 1; }
+}
+@keyframes logo-stars {
+  0%, 6% { opacity: 1; }
+  14%, 80% { opacity: 0; }
+  90%, 100% { opacity: 1; }
+}
+.dl-mark { display: block; flex: none; overflow: hidden; border-radius: 24%; }
+.dl-mark * { animation-duration: 12s; animation-iteration-count: infinite; animation-delay: -4.8s; }
+.dl-mark .dl-sky { animation-name: logo-sky; animation-timing-function: linear; }
+.dl-mark .dl-sun { transform-box: view-box; transform-origin: 35px 50px; animation-name: logo-path, logo-sun; animation-timing-function: ease-in-out, linear; }
+.dl-mark .dl-ground { animation-name: logo-ground, logo-sky; animation-timing-function: ease-in-out, linear; }
+.dl-mark .dl-horizon { animation-name: logo-horizon, logo-ink; animation-timing-function: linear; }
+.dl-mark .dl-stars { animation-name: logo-stars; animation-timing-function: linear; }
+.dl-mark[data-still] * { animation: none; }
+/* At night the sky is almost the dark page, so the tile keeps a hairline edge. */
+[data-theme='night'] .dl-mark, [data-theme='dark'] .dl-mark, html.dark .dl-mark { box-shadow: 0 0 0 1px var(--line-2); }
+@media (prefers-reduced-motion: reduce) {
+  .dl-mark * { animation: none !important; }
+}

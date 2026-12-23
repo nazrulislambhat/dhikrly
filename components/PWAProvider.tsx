@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
+import { DhikrlyMark } from '@/components/ui/Logo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -91,13 +92,7 @@ export default function PWAProvider({
         }`}
       >
         <div className="flex items-start gap-3.5">
-          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-[13px] bg-tint">
-            <svg viewBox="10 34 80 46" width="34" height="20">
-              <path d="M24 64a26 26 0 0 1 52 0Z" fill="var(--on-tint)" />
-              <path d="M14 64H86" stroke="var(--on-tint)" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round" />
-              <path d="M30 76H70" stroke="var(--on-tint)" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round" />
-            </svg>
-          </span>
+          <DhikrlyMark size={48} />
           <div className="min-w-0 flex-1">
             <p className="text-[17px] font-bold leading-tight">Install Dhikrly</p>
             <p className="mt-1 text-[14.5px] leading-snug text-ink-2">
