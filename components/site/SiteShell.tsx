@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import AuthModal from '@/components/AuthModal';
+import { DhikrlyLogo } from '@/components/ui/Logo';
 
 export type SitePage =
   | 'home'
@@ -68,17 +69,6 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
   },
 ];
 
-/** The Horizon mark: half a sun on the horizon. Uses the current accent. */
-function HorizonMark({ size = 30 }: { size?: number }) {
-  return (
-    <svg viewBox="10 34 80 46" width={size} height={(size * 46) / 80} aria-hidden="true" className="shrink-0">
-      <path d="M24 64a26 26 0 0 1 52 0Z" fill="var(--tint)" />
-      <path d="M14 64H86" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-      <path d="M30 76H70" stroke="var(--ink-3)" strokeWidth="6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** Public website frame: a plain header, the page, and a quiet footer. */
 export function SiteShell({ active, dark, footerFlush = false, children }: SiteShellProps) {
   const [authView, setAuthView] = useState<'signin' | 'signup' | null>(null);
@@ -108,9 +98,8 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
       </a>
       <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className={`${SITE_WRAP} flex h-16 items-center gap-8 md:h-[72px]`}>
-          <Link href="/" className="mr-auto flex items-center gap-2.5 text-[22px] font-extrabold tracking-[-0.03em] text-ink no-underline">
-            <HorizonMark />
-            Dhikrly
+          <Link href="/" aria-label="Dhikrly home" className="mr-auto flex items-center text-ink no-underline">
+            <DhikrlyLogo size={24} />
           </Link>
           <nav aria-label="Website" className="hidden items-center gap-8 md:flex">
             {NAV.map((item) => (
@@ -151,9 +140,8 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
       <footer className={`border-t border-line ${footerFlush ? 'mt-0' : 'mt-20 md:mt-28'}`}>
         <div className={`${SITE_WRAP} grid grid-cols-2 gap-8 py-10 md:grid-cols-[2fr_1fr_1fr_1fr] md:gap-10 md:py-14`}>
           <div className="col-span-2 md:col-span-1">
-            <p className="flex items-center gap-2.5 text-[22px] font-extrabold tracking-[-0.03em]">
-              <HorizonMark />
-              Dhikrly
+            <p className="text-ink">
+              <DhikrlyLogo size={24} />
             </p>
             <p className="mt-2 flex items-center gap-1.5 text-[15px] leading-relaxed text-ink-2">
               Engineered in Bengaluru

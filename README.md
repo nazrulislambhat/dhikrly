@@ -1,6 +1,6 @@
 # Dhikrly — ذِكْرلي
 
-![Dhikrly Preview](https://raw.githubusercontent.com/nazrulislambhat/dhikrly/main/public/wallpapers/blue/desktop/dhikrly-horizon-blue-desktop-4k-3840x2160.png)
+![Dhikrly Preview](https://raw.githubusercontent.com/nazrulislambhat/dhikrly/main/public/wallpapers/blue/desktop/dhikrly-sun-blue-desktop-4k-3840x2160.png)
 
 
 > **Modern Islamic Lifestyle, Worship & Mindfulness Web App & PWA.**

@@ -1,6 +1,22 @@
 {
-  "current": "2.12.1",
+  "current": "2.13.0",
   "releases": [
+    {
+      "version": "2.13.0",
+      "date": "2026-12-23",
+      "title": "A new mark: the D is the sun",
+      "added": [
+        "A new Dhikrly mark: the D is the sun. In the website’s header and footer it rises at dawn, stands up as the D for the day and sets at dusk, and it stays still if you have reduced motion turned on",
+        "A media kit with the mark at each time of day, the wordmark, the animated loop and wallpapers, in brand/dhikrly-media-kit.zip"
+      ],
+      "improved": [
+        "New app icons for the installed app, the home screen and the browser tab",
+        "New link previews and social graphics"
+      ],
+      "removed": [
+        "The Horizon mark and its wallpapers"
+      ]
+    },
     {
       "version": "2.12.1",
       "date": "2026-12-19",
