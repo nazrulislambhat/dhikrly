@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET } from './route';
 import { isMuslimPrayerSpace } from '@/lib/masjidFilter';
+import { clearMasjidDiscoveryCache } from '@/lib/masjids/cache';
 
 describe('/api/masjids route & filtering', () => {
   describe('isMuslimPrayerSpace filter unit tests', () => {
@@ -233,27 +234,44 @@ describe('/api/masjids route & filtering', () => {
       expect(data.error).toContain('Invalid');
     });
 
+    beforeEach(() => {
+      clearMasjidDiscoveryCache();
+    });
+
     const node = (id: number, lat: number, lon: number, tags: Record<string, string>) => ({ type: 'node', id, lat, lon, tags });
     const ok = (body: unknown) => Promise.resolve({ ok: true, json: async () => body });
+    const fail = (status = 502) => Promise.resolve({ ok: false, status, json: async () => ({}) });
 
     it('returns only Muslim places, nearest first', async () => {
       const originalFetch = global.fetch;
       try {
-        global.fetch = vi.fn().mockImplementation((url: string) =>
-          url.includes('overpass')
-            ? ok({
-                elements: [
-                  node(3, 28.63, 77.21, { amenity: 'place_of_worship', religion: 'muslim', name: 'Far Masjid' }),
-                  node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' }),
-                  node(2, 28.615, 77.21, { amenity: 'place_of_worship', religion: 'hindu', name: 'Hanuman Temple' }),
-                ],
-              })
-            : ok([]),
-        ) as unknown as typeof fetch;
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+          if (url.includes('masjidnear.me')) {
+            return ok([
+              {
+                _id: 'mnm1',
+                masjidName: 'Masjid Noor',
+                masjidAddress: { description: 'Chandni Chowk, Delhi' },
+                masjidLocation: { type: 'Point', coordinates: [77.2091, 28.6140] },
+                notMasjid: false,
+              },
+            ]);
+          }
+          if (url.includes('overpass')) {
+            return ok({
+              elements: [
+                node(3, 28.63, 77.21, { amenity: 'place_of_worship', religion: 'muslim', name: 'Far Masjid' }),
+                node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' }),
+                node(2, 28.615, 77.21, { amenity: 'place_of_worship', religion: 'hindu', name: 'Hanuman Temple' }),
+              ],
+            });
+          }
+          return ok([]);
+        }) as unknown as typeof fetch;
         const res = await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'));
         const data = await res.json();
-        expect(data.masjids.map((m: { name: string }) => m.name)).toEqual(['Jama Masjid', 'Far Masjid']);
-        expect(data.source).toBe('overpass');
+        expect(data.masjids.map((m: { name: string }) => m.name)).toEqual(['Masjid Noor', 'Jama Masjid', 'Far Masjid']);
+        expect(data.source).toBe('masjidnearme+overpass');
       } finally {
         global.fetch = originalFetch;
       }
@@ -264,10 +282,13 @@ describe('/api/masjids route & filtering', () => {
       const radii: number[] = [];
       try {
         global.fetch = vi.fn().mockImplementation((url: string, init?: { body?: string }) => {
+          if (url.includes('masjidnear.me')) return fail(503);
           const r = Number(/around%3A(\d+)/.exec(init?.body ?? '')?.[1] ?? 0);
-          radii.push(r);
-          // 1 masjid per km of radius, spread east of the user
-          const n = Math.round(r / 1000);
+          if (url.includes('overpass-api.de')) {
+            radii.push(r);
+          }
+          const radiusMeters = Number(/around%3A(\d+)/.exec(init?.body ?? '')?.[1] ?? 0);
+          const n = Math.round(radiusMeters / 1000);
           return ok({
             elements: Array.from({ length: n }, (_, k) =>
               node(100 + k, 12.97, 77.59 + (k + 0.5) * 0.0089, { amenity: 'place_of_worship', religion: 'muslim', name: `M${k}` }),
@@ -285,11 +306,13 @@ describe('/api/masjids route & filtering', () => {
       }
     });
 
-    it('falls back to Nominatim when Overpass is down', async () => {
+    it('falls back to Nominatim when Masjid Near Me and Overpass are down', async () => {
       const originalFetch = global.fetch;
       try {
         global.fetch = vi.fn().mockImplementation((url: string) => {
-          if (url.includes('overpass') || url.includes('mail.ru')) return Promise.resolve({ ok: false, json: async () => ({}) });
+          if (url.includes('masjidnear.me') || url.includes('overpass') || url.includes('mail.ru')) {
+            return fail(503);
+          }
           return ok([
             { place_id: 1, osm_id: 9, osm_type: 'node', lat: '28.6141', lon: '77.2091', class: 'amenity', type: 'place_of_worship', name: 'Jama Masjid', extratags: { religion: 'muslim' } },
           ]);
@@ -302,12 +325,28 @@ describe('/api/masjids route & filtering', () => {
       }
     });
 
+    it('returns structured 502 error without caching when all providers fail', async () => {
+      const originalFetch = global.fetch;
+      try {
+        global.fetch = vi.fn().mockImplementation(() => fail(503)) as unknown as typeof fetch;
+        const res = await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'));
+        expect(res.status).toBe(502);
+        expect(res.headers.get('Cache-Control')).toBe('no-store');
+        const data = await res.json();
+        expect(data.error).toBeDefined();
+        expect(data.masjids).toEqual([]);
+      } finally {
+        global.fetch = originalFetch;
+      }
+    });
+
     it('does not invent facilities', async () => {
       const originalFetch = global.fetch;
       try {
-        global.fetch = vi.fn().mockImplementation(() =>
-          ok({ elements: [node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' })] }),
-        ) as unknown as typeof fetch;
+        global.fetch = vi.fn().mockImplementation((url: string) => {
+          if (url.includes('masjidnear.me')) return fail(503);
+          return ok({ elements: [node(1, 28.6141, 77.2091, { amenity: 'place_of_worship', religion: 'muslim', name: 'Jama Masjid' })] });
+        }) as unknown as typeof fetch;
         const data = await (await GET(new Request('http://localhost/api/masjids?lat=28.6139&lng=77.2090&min=1'))).json();
         expect(data.masjids[0].facilities).toEqual([]);
       } finally {

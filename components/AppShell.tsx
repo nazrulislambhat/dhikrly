@@ -1,14 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { scheduleNotifications } from '@/components/NotificationSettings';
 import UpdateBanner from '@/components/UpdateBanner';
 import CommandPaletteModal from '@/components/CommandPaletteModal';
 import AuthModal from '@/components/AuthModal';
 import { cx } from '@/components/ui';
-import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
+import {
+  DhikrlyIcon,
+  type DhikrlyIconName,
+} from '@/components/icons/DhikrlyIcon';
 import { BOTTOM_TABS, bottomTabFor, type BottomTab } from '@/lib/navigation';
 
 /** The platform does not change while the page is open, so there is nothing to subscribe to. */
@@ -29,7 +38,8 @@ const TAB_ICON: Record<BottomTab, DhikrlyIconName> = {
  */
 let lastPillTab: BottomTab | null = null;
 
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const useIsoLayoutEffect =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 export type AppSection =
   | 'home'
@@ -77,7 +87,10 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
   const [showSearch, setShowSearch] = useState(false);
   const searchKeys = useSyncExternalStore(
     noSubscribe,
-    () => (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K'),
+    () =>
+      /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+        ? '⌘ K'
+        : 'Ctrl K',
     () => 'Ctrl K',
   );
   const [showAuth, setShowAuth] = useState(false);
@@ -117,13 +130,19 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
   }, []);
 
   const pillRef = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ x: number; w: number; animate: boolean } | null>(null);
+  const [indicator, setIndicator] = useState<{
+    x: number;
+    w: number;
+    animate: boolean;
+  } | null>(null);
 
   useIsoLayoutEffect(() => {
     const pill = pillRef.current;
     if (!pill) return;
     const measure = (id: BottomTab | null) => {
-      const el = id ? pill.querySelector<HTMLElement>(`[data-tab="${id}"]`) : null;
+      const el = id
+        ? pill.querySelector<HTMLElement>(`[data-tab="${id}"]`)
+        : null;
       return el ? { x: el.offsetLeft, w: el.offsetWidth } : null;
     };
     const target = measure(tab);
@@ -131,13 +150,16 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
       setIndicator(null);
       return;
     }
-    const from = lastPillTab && lastPillTab !== tab ? measure(lastPillTab) : null;
+    const from =
+      lastPillTab && lastPillTab !== tab ? measure(lastPillTab) : null;
     lastPillTab = tab;
     if (!from) {
       setIndicator({ ...target, animate: false });
     } else {
       setIndicator({ ...from, animate: false });
-      requestAnimationFrame(() => requestAnimationFrame(() => setIndicator({ ...target, animate: true })));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => setIndicator({ ...target, animate: true })),
+      );
     }
     const onResize = () => {
       const m = measure(tab);
@@ -150,11 +172,25 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
   return (
     <div className="min-h-dvh bg-bg text-ink">
       <UpdateBanner dark={dark} />
-      {showSearch && <CommandPaletteModal dark={dark} isOpen={showSearch} onClose={() => setShowSearch(false)} />}
+      {showSearch && (
+        <CommandPaletteModal
+          dark={dark}
+          isOpen={showSearch}
+          onClose={() => setShowSearch(false)}
+        />
+      )}
       {showAuth && <AuthModal dark={dark} onClose={() => setShowAuth(false)} />}
 
-      <header className="desktop-drag-header hidden h-8 [.desktop-app_&]:block" aria-hidden="true" />
-      <main id="app-main" className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]">{children}</main>
+      <header
+        className="desktop-drag-header hidden h-8 [.desktop-app_&]:block"
+        aria-hidden="true"
+      />
+      <main
+        id="app-main"
+        className="mx-auto w-full max-w-[1100px] pb-[calc(96px+env(safe-area-inset-bottom))]"
+      >
+        {children}
+      </main>
 
       {/* One floating pill for navigation on every screen size. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex items-center justify-center gap-3 px-3">
@@ -166,8 +202,14 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
             {indicator && (
               <span
                 aria-hidden="true"
-                className={cx('absolute left-0 top-1.5 bottom-1.5 rounded-full bg-tint-soft', indicator.animate && 'pill-indicator')}
-                style={{ width: indicator.w, transform: `translateX(${indicator.x}px)` }}
+                className={cx(
+                  'absolute left-0 top-1.5 bottom-1.5 rounded-full bg-tint-soft',
+                  indicator.animate && 'pill-indicator',
+                )}
+                style={{
+                  width: indicator.w,
+                  transform: `translateX(${indicator.x}px)`,
+                }}
               />
             )}
             {BOTTOM_TABS.map((t) => {
@@ -180,11 +222,17 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
                   aria-current={on ? 'page' : undefined}
                   className={cx(
                     'pill-item relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 text-[11px] md:flex-none md:flex-row md:gap-2 md:px-4 md:py-2.5 md:text-[14px]',
-                    on ? 'font-semibold text-tint' : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
+                    on
+                      ? 'font-semibold text-tint'
+                      : 'font-medium text-ink-2 hover:bg-alt hover:text-ink',
                     on && !indicator && 'bg-tint-soft',
                   )}
                 >
-                  <DhikrlyIcon name={TAB_ICON[t.id]} size={22} strokeWidth={on ? 2 : 1.75} />
+                  <DhikrlyIcon
+                    name={TAB_ICON[t.id]}
+                    size={22}
+                    strokeWidth={on ? 2 : 1.75}
+                  />
                   <span>{t.label}</span>
                 </Link>
               );
@@ -197,7 +245,7 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
           onClick={() => setShowSearch(true)}
           aria-label={`Search, ${searchKeys}`}
           aria-keyshortcuts="Control+K Meta+K"
-          className="pointer-events-auto hidden h-[56px] shrink-0 items-center gap-2.5 rounded-[var(--radius-button)] border border-line bg-alt pl-4 pr-2 text-[14px] text-ink-2 shadow-[0_8px_30px_rgba(10,12,18,0.12)] hover:border-ink-3 hover:text-ink md:flex"
+          className="pointer-events-auto hidden h-[56px] shrink-0 items-center gap-2.5 rounded-full border border-line bg-alt pl-4 pr-2 text-[14px] text-ink-2 shadow-[0_8px_30px_rgba(10,12,18,0.12)] hover:border-ink-3 hover:text-ink md:flex"
         >
           <DhikrlyIcon name="search" size={18} />
           <span>Search</span>
