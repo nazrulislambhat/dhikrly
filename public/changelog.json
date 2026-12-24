@@ -1,6 +1,14 @@
 {
-  "current": "2.13.1",
+  "current": "2.13.2",
   "releases": [
+    {
+      "version": "2.13.2",
+      "date": "2026-12-24",
+      "title": "Our email is nazrul@stacknothing.com again",
+      "improved": [
+        "You can reach us at nazrul@stacknothing.com again, on the Contact page, in the privacy policy and terms, and for CVs on the Careers page"
+      ]
+    },
     {
       "version": "2.13.1",
       "date": "2026-12-24",
