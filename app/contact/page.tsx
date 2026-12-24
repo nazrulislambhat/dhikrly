@@ -125,7 +125,7 @@ export default function ContactPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="nazrul@dhikrly.com"
                   className={inputCls}
                 />
               </div>
