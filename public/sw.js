@@ -3,7 +3,7 @@
    Strategy: Cache-first for static assets, network-first for pages
 ────────────────────────────────────────────────────────────── */
 
-const CACHE_NAME = 'dhikrly-v2.32';
+const CACHE_NAME = 'dhikrly-v2.33';
 const AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v2';
 const LEGACY_AUDIO_CACHE_NAME = 'dhikrly-quran-audio-v1';
 const PRESERVED_CACHES = new Set([CACHE_NAME, AUDIO_CACHE_NAME, LEGACY_AUDIO_CACHE_NAME]);

@@ -72,7 +72,7 @@ export async function GET(request: Request) {
 
   try {
     webpush.setVapidDetails(
-      process.env.VAPID_EMAIL ?? 'mailto:hello@dhikrly.app',
+      process.env.VAPID_EMAIL ?? 'mailto:nazrul@dhikrly.com',
       process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
       process.env.VAPID_PRIVATE_KEY,
     );

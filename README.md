@@ -249,7 +249,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 # Web Push VAPID (Generate via: npx web-push generate-vapid-keys)
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=your-public-key
 VAPID_PRIVATE_KEY=your-private-key
-VAPID_EMAIL=mailto:salam@dhikrly.com
+VAPID_EMAIL=mailto:nazrul@dhikrly.com
 
 # Cron Security (Random 32-byte secret)
 CRON_SECRET=your-secure-cron-secret
