@@ -32,7 +32,7 @@ export default function Privacy() {
         <a href="https://dhikrly.com">https://dhikrly.com</a>. We are an
         independent developer project. For any privacy-related questions, please
         contact us at{' '}
-        <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>.
+        <a href="mailto:nazrul@dhikrly.com">nazrul@dhikrly.com</a>.
       </p>
 
       <h2 id="collect">2. Information We Collect</h2>
@@ -149,7 +149,7 @@ export default function Privacy() {
       <p>
         You can delete your account and all associated data at any time by
         contacting us at{' '}
-        <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>.
+        <a href="mailto:nazrul@dhikrly.com">nazrul@dhikrly.com</a>.
       </p>
 
       <h2 id="rights">7. Your Rights</h2>
@@ -175,7 +175,7 @@ export default function Privacy() {
       </ul>
       <p>
         To exercise any of these rights, email us at{' '}
-        <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>. We
+        <a href="mailto:nazrul@dhikrly.com">nazrul@dhikrly.com</a>. We
         will respond within 30 days.
       </p>
 
@@ -206,7 +206,7 @@ export default function Privacy() {
       <h2 id="contact">11. Contact</h2>
       <p>
         For any privacy questions, data requests, or concerns, please contact us
-        at: <a href="mailto:nazrul@stacknothing.com">nazrul@stacknothing.com</a>
+        at: <a href="mailto:nazrul@dhikrly.com">nazrul@dhikrly.com</a>
       </p>
     </LegalLayout>
   );

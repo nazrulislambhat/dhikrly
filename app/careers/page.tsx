@@ -6,7 +6,7 @@ import { Mark } from '@/components/ui/Mark';
 import { ButtonLink } from '@/components/ui/Button';
 import { Bullet } from '@/components/ui/Check';
 
-const CAREERS_EMAIL = 'nazrul@stacknothing.com';
+const CAREERS_EMAIL = 'nazrul@dhikrly.com';
 
 const MAILTO = `mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent('CV for Dhikrly')}&body=${encodeURIComponent(
   'Assalamu Alaikum,\n\nI’d like to help build Dhikrly. My CV is attached.\n\nWhat I’ve built:\n\nWhat I’d like to work on:\n',
