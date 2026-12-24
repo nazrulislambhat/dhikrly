@@ -1,6 +1,17 @@
 {
-  "current": "2.13.0",
+  "current": "2.13.1",
   "releases": [
+    {
+      "version": "2.13.1",
+      "date": "2026-12-24",
+      "title": "A new contact address",
+      "improved": [
+        "You can now reach us at nazrul@nazrulislam.dev, on the Contact page and in the privacy policy and terms"
+      ],
+      "removed": [
+        "The Careers page. Old links to it now open About"
+      ]
+    },
     {
       "version": "2.13.0",
       "date": "2026-12-23",

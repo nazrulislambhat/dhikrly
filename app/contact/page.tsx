@@ -59,13 +59,13 @@ export default function ContactPage() {
 
   const handleCopyEmail = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText('nazrul@stacknothing.com');
+      navigator.clipboard.writeText('nazrul@nazrulislam.dev');
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     }
   };
 
-  const mailtoHref = `mailto:nazrul@stacknothing.com?subject=${encodeURIComponent(
+  const mailtoHref = `mailto:nazrul@nazrulislam.dev?subject=${encodeURIComponent(
     `${currentCategory.subjectPrefix} ${name ? `from ${name}` : ''}`.trim(),
   )}&body=${encodeURIComponent(
     `Assalamu Alaikum,\n\n${message || 'Message for Dhikrly:'}\n\nSender: ${name || 'Pilgrim'} ${email ? `(${email})` : ''}\nTopic: ${currentCategory.title}`,
@@ -198,7 +198,7 @@ export default function ContactPage() {
                 Email
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-tint font-mono">
-                nazrul@stacknothing.com
+                nazrul@nazrulislam.dev
               </p>
             </div>
 

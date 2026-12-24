@@ -31,7 +31,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/privacy-policy', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/terms', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/contact', priority: 0.5, changeFrequency: 'monthly' },
-    { path: '/careers', priority: 0.5, changeFrequency: 'monthly' },
     { path: '/tech', priority: 0.5, changeFrequency: 'monthly' },
   ];
 
