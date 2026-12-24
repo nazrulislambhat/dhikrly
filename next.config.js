@@ -54,11 +54,6 @@ const nextConfig = {
         destination: '/download',
         permanent: true,
       },
-      {
-        source: '/careers',
-        destination: '/about',
-        permanent: true,
-      },
     ];
   },
 

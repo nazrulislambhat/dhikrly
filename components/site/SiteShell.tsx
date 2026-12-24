@@ -15,6 +15,7 @@ export type SitePage =
   | 'download'
   | 'pipeline'
   | 'tech'
+  | 'careers'
   | 'legal';
 
 interface SiteShellProps {
@@ -55,6 +56,7 @@ const FOOTER: { title: string; links: [string, string][] }[] = [
       ['/pipeline', 'Roadmap'],
       ['/changelog', 'Changelog'],
       ['/tech', 'How it’s built'],
+      ['/careers', 'Careers'],
       ['/contact', 'Contact'],
     ],
   },

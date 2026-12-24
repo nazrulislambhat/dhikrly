@@ -6,10 +6,8 @@
       "date": "2026-12-24",
       "title": "A new contact address",
       "improved": [
-        "You can now reach us at nazrul@nazrulislam.dev, on the Contact page and in the privacy policy and terms"
-      ],
-      "removed": [
-        "The Careers page. Old links to it now open About"
+        "You can now reach us at nazrul@nazrulislam.dev, on the Contact page and in the privacy policy and terms",
+        "Careers now asks you to email your CV straight to nazrul@nazrulislam.dev"
       ]
     },
     {
