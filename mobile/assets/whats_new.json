@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.6.1",
+    "improved": [
+      "Settings are laid out in groups: Prayer, Reminders, Look and feel, and Offline and about, with the switches right in the list"
+    ]
+  },
+  {
     "version": "1.6.0",
     "added": [
       "Ramadan: suhoor and iftar times, a 30-day tracker for fasting, tarāwīḥ, Qur’an and ṣadaqah, the khatmah by juzʾ, and Ramadan’s duʿāʾ. It syncs with the website",
