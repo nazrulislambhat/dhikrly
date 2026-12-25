@@ -90,7 +90,7 @@ function Words({ text }: { text: string }) {
 
 function Phone({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="reveal-phone w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.16)] md:w-[290px]">
+    <div className="reveal-phone w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] md:w-[290px]">
       <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 768px) 290px, 248px" className="block h-auto w-full rounded-[29px]" />
     </div>
   );
@@ -110,7 +110,7 @@ function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; c
     <span
       aria-hidden="true"
       className={`block rounded-[5px] ${
-        state === 'next' ? 'bg-tint' : state === 'done' ? 'bg-ink' : 'bg-bg shadow-[inset_0_0_0_2px_var(--line-2)]'
+        state === 'next' ? 'bg-tint' : state === 'done' ? 'bg-ink' : 'bg-fill'
       } ${className}`}
     />
   );

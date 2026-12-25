@@ -17,8 +17,8 @@ Rules that are easy to get wrong:
 - State is a rounded-square tile (`StateIcon`, or `Mark` in dense lists): tint with a tick when done, tint ring when next, grey when not yet, red when missed. No radio circles.
 - Motion comes from `app/swiss/motion.css`: press, state change, numbers rolling, sheets rising, titles revealing. Keep it under 400ms, tied to what the person did, and make sure it is off under reduced motion. One orchestrated moment per screen at most.
 - Cards are grey on white, 20px corners, no shadow, never nested.
-- Checkboxes are `Check` (or `Mark` without a number): a tile on a block with a horizon line; checked, it lands, fills and ticks. Native checkboxes get the same look from CSS. Bullets are `Bullet`, favourites `KeepIcon`. Chosen options use `z-chip` or `s-opt` with `is-on`.
-- Buttons are block shadow with a horizon (rule 31): `Button`, or `s-btn s-btn--primary|secondary|danger`, and `s-quiet` for text buttons and TopBar actions. Don't hand-roll button colours.
+- Checkboxes are `Check` (or `Mark` without a number): a flat rounded square, grey when not yet, tint with a tick when done. Native checkboxes get the same look from CSS. Bullets are `Bullet`, favourites `KeepIcon`. Chosen options use `z-chip` or `s-opt` with `is-on`.
+- Buttons are flat, as in the Android app (rule 31): `Button`, or `s-btn s-btn--primary|secondary|danger`, and `s-quiet` for text buttons and TopBar actions. Don't hand-roll button colours.
 - Big figures use `BigNumber` or `.s-number` (heavy, tabular).
 - Light and dark both work: `data-theme="glaze"` and `data-theme="night"` (plus `.dark`).
 - Figures in the pictures are examples; use real data.
