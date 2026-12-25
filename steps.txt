@@ -1,0 +1,13 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Qur' at 101 626: alive
+tapped 'Dhikr' at 193 586: alive
+tapped 'More' at 258 586: alive
+tapped 'Today' at 62 586: alive
+tapped 'Qibla' at 246 626: alive
+after taps: alive
