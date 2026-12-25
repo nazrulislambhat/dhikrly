@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../services/feedback.dart';
 import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
@@ -96,7 +96,7 @@ class _AdhkarState extends State<_Adhkar> {
     final next = toggleChecked(widget.storage.read(adhkarCheckedKey), day, id);
     widget.storage.write(adhkarCheckedKey, next);
     final on = (next[day] as Map?)?[id] == true;
-    if (on) HapticFeedback.lightImpact();
+    if (on) AppFeedback.light();
     setState(() {});
   }
 
@@ -235,13 +235,13 @@ class _TasbihState extends State<_Tasbih> {
     // The lifetime total is a counter, so taps on two devices both count.
     widget.storage.write(tasbihLifetimeKey, _lifetime + 1);
     if (round) {
-      HapticFeedback.heavyImpact();
+      AppFeedback.heavy();
       _done = true;
       Future<void>.delayed(const Duration(milliseconds: 2200), () {
         if (mounted) setState(() => _done = false);
       });
     } else {
-      HapticFeedback.selectionClick();
+      AppFeedback.tap();
     }
     setState(() {});
   }

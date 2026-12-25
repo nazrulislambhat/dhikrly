@@ -38,6 +38,12 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 
   bool get _mine => _pb.surah == widget.surah;
   late String _reciter = chosenReciter(widget.storage);
+  Map<int, List<WordTiming>> _timings = const {};
+
+  Future<void> _loadTimings() async {
+    final t = await loadWordTimings(widget.storage, widget.surah, _reciter);
+    if (mounted) setState(() => _timings = t);
+  }
 
   Future<void> _chooseReciter() async {
     final c = context.colors;
@@ -122,6 +128,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
       if (a != null) audio[x.number] = a;
     }
     unawaited(_player.play(meta: _meta, audio: audio, reciter: reciterName(_reciter), from: verse));
+    unawaited(_loadTimings());
   }
 
   Future<void> _load() async {
@@ -339,6 +346,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                       surah: m.number,
                       verse: v,
                       reciting: _mine && _pb.verse == v.number,
+                      timings: _timings[v.number],
                       onPlay: v.audio == null ? null : () => _playFrom(v.number),
                     );
                   },
@@ -372,7 +380,9 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 }
 
 class _Verse extends StatelessWidget {
-  const _Verse({super.key, required this.surah, required this.verse, this.reciting = false, this.onPlay});
+  const _Verse({super.key, required this.surah, required this.verse, this.reciting = false, this.timings, this.onPlay});
+
+  final List<WordTiming>? timings;
 
   final int surah;
   final QuranVerse verse;
@@ -415,13 +425,16 @@ class _Verse extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              verse.arabic,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.right,
-              locale: const Locale('ar'),
-              style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: 28, height: 2.0),
-            ),
+            if (reciting)
+              _RecitedWords(surah: surah, verse: verse, timings: timings)
+            else
+              Text(
+                verse.arabic,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                locale: const Locale('ar'),
+                style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: 28, height: 2.0),
+              ),
             if (t != null && t.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(t, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13.5)),
@@ -450,6 +463,21 @@ class _MiniPlayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final v = playback.verse;
+    Widget icon(IconData i, String label, VoidCallback onTap, {bool on = false}) => Semantics(
+      button: true,
+      toggled: on ? true : null,
+      label: label,
+      excludeSemantics: true,
+      child: IconButton(
+        onPressed: withTap(onTap),
+        enableFeedback: false,
+        tooltip: label,
+        iconSize: 28,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        color: on ? c.tint : c.ink,
+        icon: Icon(i),
+      ),
+    );
     return Container(
       decoration: BoxDecoration(
         color: c.alt,
@@ -458,64 +486,130 @@ class _MiniPlayer extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 4),
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, 8, 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                v == null ? meta.englishName : '${meta.englishName}, verse $v of ${meta.numberOfAyahs}',
-                style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600, fontSize: 15),
-              ),
-              Text(
-                playback.loading ? 'Loading the recitation' : playback.reciter,
-                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
-              ),
-              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
-                    child: BlockButton(
-                      label: 'Back',
-                      kind: ButtonKind.secondary,
-                      onPressed: () => unawaited(player.previous()),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          v == null ? meta.englishName : '${meta.englishName}, verse $v of ${meta.numberOfAyahs}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600, fontSize: 15),
+                        ),
+                        Text(
+                          playback.loading ? 'Loading the recitation' : playback.reciter,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: BlockButton(
-                      label: playback.playing ? 'Pause' : 'Play',
-                      onPressed: () => unawaited(playback.playing ? player.pause() : player.resume()),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: BlockButton(
-                      label: 'Next',
-                      kind: ButtonKind.secondary,
-                      onPressed: () => unawaited(player.next()),
-                    ),
-                  ),
+                  icon(Icons.close_rounded, 'Stop recitation', () => unawaited(player.stop())),
                 ],
               ),
+              const SizedBox(height: 4),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  QuietButton(label: 'Speed ${_speed(playback.speed)}', onPressed: () => unawaited(player.nextSpeed())),
                   Semantics(
-                    toggled: playback.repeatVerse,
-                    child: QuietButton(
-                      label: playback.repeatVerse ? 'Repeating this verse' : 'Repeat verse',
-                      onPressed: () => unawaited(player.toggleRepeatVerse()),
+                    button: true,
+                    label: 'Speed ${_speed(playback.speed)}',
+                    excludeSemantics: true,
+                    child: SizedBox(
+                      width: 56,
+                      child: QuietButton(label: _speed(playback.speed), onPressed: () => unawaited(player.nextSpeed())),
                     ),
                   ),
-                  QuietButton(label: 'Stop', muted: true, onPressed: () => unawaited(player.stop())),
+                  icon(Icons.skip_previous_rounded, 'Previous verse', () => unawaited(player.previous())),
+                  Semantics(
+                    button: true,
+                    label: playback.playing ? 'Pause' : 'Play',
+                    excludeSemantics: true,
+                    child: SizedBox(
+                      width: 60,
+                      height: 60,
+                      child: IconButton.filled(
+                        onPressed: withTap(() => unawaited(playback.playing ? player.pause() : player.resume())),
+                        enableFeedback: false,
+                        iconSize: 34,
+                        style: IconButton.styleFrom(backgroundColor: c.tint, foregroundColor: c.onTint),
+                        icon: playback.loading
+                            ? SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(strokeWidth: 2.5, color: c.onTint),
+                              )
+                            : Icon(playback.playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                      ),
+                    ),
+                  ),
+                  icon(Icons.skip_next_rounded, 'Next verse', () => unawaited(player.next())),
+                  icon(
+                    Icons.repeat_one_rounded,
+                    playback.repeatVerse ? 'Repeating this verse' : 'Repeat this verse',
+                    () => unawaited(player.toggleRepeatVerse()),
+                    on: playback.repeatVerse,
+                  ),
                 ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The verse being recited, with the word being said in tint. Words are timed
+/// from Quran.com's word timings when the website has them, otherwise by
+/// their length.
+class _RecitedWords extends StatelessWidget {
+  const _RecitedWords({required this.surah, required this.verse, this.timings});
+
+  final int surah;
+  final QuranVerse verse;
+  final List<WordTiming>? timings;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final words = spokenWords(verse.arabic);
+    // Al-Fātiḥah apart, the first verse's text opens with the basmalah,
+    // which the word timings don't count.
+    final offset = verse.number == 1 && surah != 1 && words.isNotEmpty && words.first.startsWith('بِسْمِ') ? 4 : 0;
+    final style = DhikrlyType.quran.copyWith(color: c.ink, fontSize: 28, height: 2.0);
+    final player = QuranPlayer.instance;
+    return StreamBuilder<Duration>(
+      stream: player.position,
+      builder: (context, snap) {
+        final total = player.duration?.inMilliseconds ?? 0;
+        final pos = snap.data?.inMilliseconds ?? 0;
+        final ratio = total > 0 ? (pos + 150) / total : 0.0;
+        final at = wordAt(ratio, words, timings, offset: offset);
+        return Text.rich(
+          TextSpan(
+            children: [
+              for (final (i, w) in words.indexed)
+                TextSpan(
+                  text: i == words.length - 1 ? w : '$w ',
+                  style: i == at ? style.copyWith(color: c.tint) : null,
+                ),
+            ],
+          ),
+          textDirection: TextDirection.rtl,
+          textAlign: TextAlign.right,
+          locale: const Locale('ar'),
+          style: style,
+        );
+      },
     );
   }
 }

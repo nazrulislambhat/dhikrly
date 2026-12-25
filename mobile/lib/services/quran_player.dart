@@ -62,6 +62,10 @@ class QuranPlayer {
   QuranPlayback _last = const QuranPlayback();
 
   Stream<QuranPlayback> get changes => _state.stream;
+
+  /// Where the current verse's recitation is, for highlighting its words.
+  Stream<Duration> get position => _player.positionStream;
+  Duration? get duration => _player.duration;
   QuranPlayback get now => _last;
 
   void _emit() {

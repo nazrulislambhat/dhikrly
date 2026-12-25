@@ -11,6 +11,7 @@ import 'auth/session.dart';
 import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
+import 'services/feedback.dart';
 import 'services/problems.dart';
 import 'services/quran_offline.dart';
 import 'services/reminders.dart';
@@ -29,6 +30,7 @@ Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   Problems.attach(prefs);
+  AppFeedback.attach(prefs);
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     Problems.record(details.exception, details.stack);

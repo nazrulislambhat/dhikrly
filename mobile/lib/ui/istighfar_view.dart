@@ -1,7 +1,7 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../services/feedback.dart';
 import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
@@ -32,13 +32,13 @@ class _IstighfarViewState extends State<IstighfarView> {
     final before = _s;
     final next = before.add(n, DateTime.now());
     widget.storage.write(istighfarKey, next);
-    HapticFeedback.lightImpact();
+    AppFeedback.light();
     final after = IstighfarState.fromStored(next, formulaIds: _ids);
     final m = IstighfarState.passed(before.count, after.count, [for (final x in istighfarMilestones) x.count]);
     setState(() {});
     if (m != null && mounted) {
       final milestone = istighfarMilestones.firstWhere((x) => x.count == m);
-      HapticFeedback.mediumImpact();
+      AppFeedback.medium();
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(milestone.reflection)));
     }
   }

@@ -50,10 +50,10 @@ class AppearanceController extends ChangeNotifier {
 
   /// Whether to draw dark now, given the device's own brightness for "system".
   bool isDark(Brightness platform) => switch (_mode) {
-        AppearanceMode.light => false,
-        AppearanceMode.dark => true,
-        AppearanceMode.system => platform == Brightness.dark,
-      };
+    AppearanceMode.light => false,
+    AppearanceMode.dark => true,
+    AppearanceMode.system => platform == Brightness.dark,
+  };
 
   Map<String, Object?> _settings() {
     final v = _storage.read(settingsKey);

@@ -11,6 +11,7 @@ import 'placeholder_page.dart';
 import 'quran_page.dart';
 import 'update_sheet.dart';
 import 'today_page.dart';
+import 'widgets.dart';
 
 /// The app's frame: one floating pill at the bottom, as on the web (Today,
 /// Qur'an, Dhikr, More). Pages keep their place when you switch between them.
@@ -102,7 +103,7 @@ class _Pill extends StatelessWidget {
                   selected: i == index,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onSelect(i),
+                    onTap: withTap(() => onSelect(i)),
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero

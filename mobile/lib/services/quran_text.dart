@@ -72,3 +72,97 @@ bool chapterSaved(AppStorage storage, int surah) => storage.store.get(_cacheKey(
 
 /// Forgets the saved text of [surah].
 void forgetChapter(AppStorage storage, int surah) => storage.store.remove(_cacheKey(surah));
+
+/// A word's place in a verse's recitation: its position (1-based, as
+/// Quran.com counts words) and when it starts and ends, as fractions of the
+/// verse's audio. From the website's /api/quran?resource=segments.
+typedef WordTiming = ({int word, double from, double to});
+
+final _segmentMemo = <String, Map<int, List<WordTiming>>>{};
+
+/// The word timings of every verse in [surah] for [reciter]; empty when the
+/// website has none (then words are timed by their length).
+Future<Map<int, List<WordTiming>>> loadWordTimings(AppStorage storage, int surah, String reciter) async {
+  final key = 'dhikrly_quran_segments_${surah}_${reciter}_v1';
+  final memo = _segmentMemo[key];
+  if (memo != null) return memo;
+  Map<int, List<WordTiming>> parse(String body) {
+    final out = <int, List<WordTiming>>{};
+    final segs = (jsonDecode(body) as Map)['segments'];
+    if (segs is! Map) return out;
+    segs.forEach((k, v) {
+      final ayah = int.tryParse('$k');
+      if (ayah == null || v is! List) return;
+      out[ayah] = [
+        for (final t in v)
+          if (t is List && t.length >= 3 && t[0] is num && t[1] is num && t[2] is num)
+            (word: (t[0] as num).toInt(), from: (t[1] as num).toDouble(), to: (t[2] as num).toDouble()),
+      ];
+    });
+    return out;
+  }
+
+  final cached = storage.store.get(key);
+  if (cached != null) {
+    try {
+      return _segmentMemo[key] = parse(cached);
+    } catch (_) {}
+  }
+  try {
+    final res = await http
+        .get(Uri.parse('${Config.webBase}/api/quran?resource=segments&number=$surah&reciter=$reciter'))
+        .timeout(const Duration(seconds: 12));
+    if (res.statusCode != 200) return const {};
+    final parsed = parse(res.body);
+    if (parsed.isNotEmpty) storage.store.set(key, res.body);
+    return _segmentMemo[key] = parsed;
+  } catch (_) {
+    return const {};
+  }
+}
+
+final _verseEnd = RegExp(r'^[۝۞﴿﴾\d٠-٩۰-۹\s]+$');
+final _waqf = RegExp(r'^[\u0615-\u061E\u06D6-\u06ED]+$');
+
+/// A verse's Arabic as the words the reciter says (lib/quranWordSync.ts
+/// tokenizeArabicWords): stop marks stay with the word before them.
+List<String> spokenWords(String arabic) {
+  final words = <String>[];
+  for (final tok in arabic.trim().split(RegExp(r'\s+'))) {
+    if (tok.isEmpty || _verseEnd.hasMatch(tok)) continue;
+    if (_waqf.hasMatch(tok) && words.isNotEmpty) {
+      words[words.length - 1] = '${words.last} $tok';
+      continue;
+    }
+    words.add(tok);
+  }
+  return words;
+}
+
+/// Which word (0-based in [words]) is being said at [ratio] of the verse's
+/// audio: from [timings] when there are any, otherwise by each word's length.
+int wordAt(double ratio, List<String> words, List<WordTiming>? timings, {int offset = 0}) {
+  if (words.isEmpty) return 0;
+  if (timings != null && timings.isNotEmpty) {
+    var pos = timings.first.word;
+    for (final t in timings) {
+      if (ratio >= t.from && ratio <= t.to) {
+        pos = t.word;
+        break;
+      }
+      if (ratio >= t.from) pos = t.word;
+    }
+    return (pos - 1 + offset).clamp(0, words.length - 1);
+  }
+  final weights = [
+    for (final w in words) w.replaceAll(RegExp(r'[\u0610-\u061E\u064B-\u065F\u0670\u06D6-\u06ED\s]'), '').length + 1,
+  ];
+  final total = weights.fold(0, (a, b) => a + b);
+  final progress = ((ratio - 0.03) / 0.83).clamp(0.0, 0.9999) * total;
+  var acc = 0;
+  for (var i = 0; i < weights.length; i++) {
+    acc += weights[i];
+    if (progress < acc) return i;
+  }
+  return words.length - 1;
+}

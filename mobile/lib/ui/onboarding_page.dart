@@ -221,10 +221,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
           if (_results != null)
             for (final r in _results!)
               InkWell(
-                onTap: () {
+                enableFeedback: false,
+                onTap: withTap(() {
                   widget.today.setLocation(r);
                   _go(_Step.notifications);
-                },
+                }),
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 56),
                   padding: const EdgeInsets.symmetric(vertical: 10),

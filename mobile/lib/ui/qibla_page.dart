@@ -3,9 +3,9 @@ import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 
+import '../services/feedback.dart';
 import '../data/today_model.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -41,7 +41,7 @@ class _QiblaPageState extends State<QiblaPage> {
       final loc = widget.model.location;
       final bearing = calculateQiblaBearing(loc.lat, loc.lng);
       final aligned = qiblaInstruction(bearing, heading) == 'You are facing the qibla.';
-      if (aligned && !_aligned) HapticFeedback.mediumImpact();
+      if (aligned && !_aligned) AppFeedback.medium();
       setState(() {
         _heading = heading;
         _aligned = aligned;
