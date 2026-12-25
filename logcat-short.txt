@@ -1,0 +1,61 @@
+12-25 17:49:33.963   953   953 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 17:49:49.049  3290  3290 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:49:49.063  3290  3290 I AndroidRuntime: Using default boot image
+12-25 17:49:49.063  3290  3290 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:49:49.278  3290  3290 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-25 17:49:49.871  3290  3290 I AndroidRuntime: VM exiting with result code 0.
+12-25 17:49:51.589  3375  3564 D FlutterJNI: Beginning load of flutter...
+12-25 17:49:51.610  3375  3564 D FlutterJNI: flutter (null) was loaded normally!
+12-25 17:49:52.589  3375  3565 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+12-25 17:49:52.593  3375  3565 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+12-25 17:49:52.741  3375  3565 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+12-25 17:49:52.845  3375  3673 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-25 17:49:52.931  3375  3696 I flutter : The Dart VM service is listening on http://127.0.0.1:41135/v4I2O32UCNE=/
+12-25 17:49:53.880  3375  3375 D FlutterGeolocator: Attaching Geolocator to activity
+12-25 17:49:54.108  3375  3375 D FlutterRenderer: Width is zero. 0,0
+12-25 17:49:54.802  3375  3375 D FlutterRenderer: Width is zero. 0,0
+12-25 17:49:54.836  3375  3375 D FlutterJNI: Sending viewport metrics to the engine.
+12-25 17:49:55.206  3375  3375 D FlutterGeolocator: Creating service.
+12-25 17:49:55.210  3375  3375 D FlutterGeolocator: Binding to location service.
+12-25 17:49:55.610  3375  3375 I System.out: flutterEngine warmed up
+12-25 17:49:55.720  3375  3375 D FlutterGeolocator: Geolocator foreground service connected
+12-25 17:49:55.721  3375  3375 D FlutterGeolocator: Initializing Geolocator services
+12-25 17:49:55.721  3375  3375 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-25 17:49:55.739  3375  3375 D FlutterJNI: Sending viewport metrics to the engine.
+12-25 17:49:56.182  3375  3375 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+12-25 17:49:58.178  3375  3375 D FlutterJNI: Sending viewport metrics to the engine.
+12-25 17:50:05.297  4444  4444 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:05.321  4444  4444 I AndroidRuntime: Using default boot image
+12-25 17:50:05.321  4444  4444 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:05.624  4444  4444 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:07.338  4444  4444 D AndroidRuntime: Shutting down VM
+12-25 17:50:11.501  4607  4607 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:11.507  4607  4607 I AndroidRuntime: Using default boot image
+12-25 17:50:11.507  4607  4607 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:11.660  4607  4607 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:12.800  4607  4607 D AndroidRuntime: Shutting down VM
+12-25 17:50:17.182  4826  4826 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:17.209  4826  4826 I AndroidRuntime: Using default boot image
+12-25 17:50:17.211  4826  4826 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:17.472  4826  4826 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:18.622  4826  4826 D AndroidRuntime: Shutting down VM
+12-25 17:50:22.793  4980  4980 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:22.801  4980  4980 I AndroidRuntime: Using default boot image
+12-25 17:50:22.803  4980  4980 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:23.009  4980  4980 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:24.072  4980  4980 D AndroidRuntime: Shutting down VM
+12-25 17:50:31.280  5222  5222 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:31.290  5222  5222 I AndroidRuntime: Using default boot image
+12-25 17:50:31.290  5222  5222 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:31.470  5222  5222 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:32.642  5222  5222 D AndroidRuntime: Shutting down VM
+12-25 17:50:40.113  5309  5309 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:40.119  5309  5309 I AndroidRuntime: Using default boot image
+12-25 17:50:40.121  5309  5309 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:40.273  5309  5309 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:41.355  5309  5309 D AndroidRuntime: Shutting down VM
+12-25 17:50:48.435  5681  5681 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 17:50:48.443  5681  5681 I AndroidRuntime: Using default boot image
+12-25 17:50:48.443  5681  5681 I AndroidRuntime: Leaving lock profiling enabled
+12-25 17:50:48.578  5681  5681 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 17:50:49.636  5681  5681 D AndroidRuntime: Shutting down VM
