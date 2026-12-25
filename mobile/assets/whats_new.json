@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.5.1",
+    "fixed": [
+      "Turning on haptics made Dhikrly freeze and close on the next tap. Haptics now work, and stay off until you turn them on"
+    ]
+  },
+  {
     "version": "1.5.0",
     "added": [
       "A Prayer tab: mark each prayer as prayed, in jamāʿah, late or missed, and fill in days you missed",

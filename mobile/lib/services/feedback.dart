@@ -26,22 +26,22 @@ abstract final class AppFeedback {
 
   /// A button, chip, row or tile was tapped.
   static void tap() {
-    if (haptics) AppFeedback.tap();
+    if (haptics) HapticFeedback.selectionClick();
     if (sound) SystemSound.play(SystemSoundType.click);
   }
 
   /// A count, a tick, a prayer marked.
   static void light() {
-    if (haptics) AppFeedback.light();
+    if (haptics) HapticFeedback.lightImpact();
     if (sound) SystemSound.play(SystemSoundType.click);
   }
 
   /// A goal reached, a round finished.
   static void medium() {
-    if (haptics) AppFeedback.medium();
+    if (haptics) HapticFeedback.mediumImpact();
   }
 
   static void heavy() {
-    if (haptics) AppFeedback.heavy();
+    if (haptics) HapticFeedback.heavyImpact();
   }
 }
