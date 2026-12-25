@@ -391,9 +391,8 @@ class _Account extends StatelessWidget {
       return SettingsGroup(
         children: [
           SettingsRow(
-            leading: _Initial(letter: null, color: c),
-            title: 'Sign in',
-            sub: 'Keep your prayers, adhkār and settings the same here and on dhikrly.com',
+            title: 'Sync with dhikrly.com',
+            sub: 'Keep prayers, adhkār and settings the same everywhere',
             action: 'Sign in',
             onTap: signIn,
           ),
@@ -421,11 +420,11 @@ class _Account extends StatelessWidget {
   }
 }
 
-/// The account's first letter on a tint square, or a grey one when signed out.
+/// The account's first letter on a tint square.
 class _Initial extends StatelessWidget {
   const _Initial({required this.letter, required this.color});
 
-  final String? letter;
+  final String letter;
   final DhikrlyPalette color;
 
   @override
@@ -433,12 +432,9 @@ class _Initial extends StatelessWidget {
     width: 48,
     height: 48,
     alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: letter == null ? color.fill : color.tint,
-      borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
-    ),
+    decoration: BoxDecoration(color: color.tint, borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton)),
     child: Text(
-      letter ?? '',
+      letter,
       style: TextStyle(color: color.onTint, fontSize: 20, fontWeight: FontWeight.w700),
     ),
   );
