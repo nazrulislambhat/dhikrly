@@ -23,6 +23,9 @@ the root of this repo).
 - `lib/data/today_model.dart`: what Today shows, from `dhikrly_core`. Prayers
   ticked here are written to `salah_log_v1` and qaḍāʾ to
   `dhikrly_qada_tracker_v1`, the website's keys, so they sync both ways.
+- The masjid finder and the Qur'an reader call the website's own API
+  (`Config.webBase`), so the providers, filter and order, and the Qur'an
+  script and translation, are the website's.
 - `lib/services/`: what only the phone does. `reminders.dart` schedules prayer
   chimes and adhkār reminders with Android; `place.dart` is "Use my location";
   `phone.dart` talks to `MainActivity.kt` (the phone's time zone).
