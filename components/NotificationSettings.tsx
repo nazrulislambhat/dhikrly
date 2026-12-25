@@ -19,7 +19,7 @@ const DEFAULT_SETTINGS: NotifSettings = {
   morningEnabled: false,
   morningTime: '06:00',
   eveningEnabled: false,
-  eveningTime: '18:00',
+  eveningTime: '21:00',
 };
 
 const PUSH_MIGRATION_SQL = `-- ── Dhikrly Push Subscriptions Migration ──

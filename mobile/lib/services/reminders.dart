@@ -28,6 +28,24 @@ class Reminders extends ChangeNotifier {
     sound: RawResourceAndroidNotificationSound('adhan_chime'),
   );
 
+  /// The same, with the phone's own notification sound.
+  static const _prayerPhone = AndroidNotificationChannel(
+    'prayer_phone_sound',
+    'Prayer times (phone sound)',
+    description: 'When a prayer you chose begins. Plays the phone’s notification sound.',
+    importance: Importance.high,
+  );
+
+  static const _more = AndroidNotificationChannel(
+    'more_reminders',
+    'Al-Kahf, tahajjud, suhoor and iftar',
+    description: 'Sūrat al-Kahf on Friday, the last third of the night, and suhoor and iftar in Ramadan.',
+    importance: Importance.high,
+  );
+
+  /// Whether the prayer chime uses the phone's sound instead of the Dhikrly chime.
+  bool phoneSound = false;
+
   static const _adhkar = AndroidNotificationChannel(
     'adhkar',
     'Morning and evening adhkār',
@@ -43,6 +61,8 @@ class Reminders extends ChangeNotifier {
     try {
       await _android?.createNotificationChannel(_prayer);
       await _android?.createNotificationChannel(_adhkar);
+      await _android?.createNotificationChannel(_prayerPhone);
+      await _android?.createNotificationChannel(_more);
     } catch (e) {
       debugPrint('Could not make the notification channels: $e');
     }
@@ -85,7 +105,7 @@ class Reminders extends ChangeNotifier {
       while (_next != null) {
         final p = _next!;
         _next = null;
-        final sig = '$allowed$exact|${p.take(60).join('|')}';
+        final sig = '$allowed$exact$phoneSound|${p.take(60).join('|')}';
         if (sig == _scheduled) continue;
         try {
           await _reschedule(p);
@@ -104,7 +124,11 @@ class Reminders extends ChangeNotifier {
     await _plugin.cancelAllPendingNotifications();
     // Android keeps up to 500 alarms per app; two or three days is a few dozen.
     for (final r in plan.take(60)) {
-      final channel = r.kind == ReminderKind.prayer ? _prayer : _adhkar;
+      final channel = switch (r.kind) {
+        ReminderKind.prayer => phoneSound ? _prayerPhone : _prayer,
+        ReminderKind.morning || ReminderKind.evening => _adhkar,
+        _ => _more,
+      };
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,

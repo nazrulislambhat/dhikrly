@@ -2,6 +2,7 @@
 
 import 'core_test.dart' as core;
 import 'engine_test.dart' as engine;
+import 'daily_todos_test.dart' as daily;
 import 'dua_test.dart' as dua;
 import 'halal_test.dart' as halal;
 import 'seasons_test.dart' as seasons;
@@ -26,6 +27,7 @@ Future<void> main() async {
   seasons.run();
   salah.run();
   dua.run();
+  daily.run();
   juz.run();
   report();
 }

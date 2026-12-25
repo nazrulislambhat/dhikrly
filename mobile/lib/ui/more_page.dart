@@ -159,7 +159,7 @@ class MorePage extends StatelessWidget {
     final chimes = on.isEmpty
         ? 'Off'
         : on.length == PrayerName.values.length
-        ? 'All five, at the start time'
+        ? (t.extra.chimeBefore == 0 ? 'All five, at the start time' : 'All five, ${t.extra.chimeBefore} minutes before')
         : [
             for (final p in PrayerName.values)
               if (on.contains(p)) prayerLabel(p, friday: friday),
@@ -248,8 +248,8 @@ class MorePage extends StatelessWidget {
             ),
           ),
           SettingsRow(
-            title: 'Each prayer’s chime',
-            sub: 'Choose prayers one by one',
+            title: 'More reminders',
+            sub: 'Each prayer, al-Kahf, tahajjud, suhoor and iftar',
             action: 'Open',
             onTap: () => open(RemindersPage(model: t)),
           ),

@@ -6,6 +6,7 @@ import '../services/problems.dart';
 import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'daily_list_view.dart';
 import 'home_grid.dart';
 import 'prayer_settings_page.dart';
 import 'reminders_page.dart';
@@ -35,6 +36,7 @@ class TodayPage extends StatelessWidget {
           _NextPrayer(model: model),
           HomeGrid(model: model, applied: applied, onTab: onTab),
           _Prayers(model: model),
+          DailyListView(storage: model.storage),
           _Tools(model: model),
         ],
       ),
