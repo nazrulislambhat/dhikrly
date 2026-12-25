@@ -22,6 +22,17 @@ class RemindersPage extends StatelessWidget {
       builder: (context, _) {
         final c = context.colors;
         final a = model.adhkar;
+        final e = model.extra;
+        Widget chips<T>(List<(T, String)> choices, T value, ValueChanged<T> set) => Padding(
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 12, DhikrlyTokens.gutter, 4),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (v, label) in choices) OptionChip(label: label, selected: v == value, onTap: () => set(v)),
+            ],
+          ),
+        );
         final friday = model.isFridayNow;
         Future<void> turnOn(VoidCallback change) async {
           if (!r.allowed && !await r.askPermission()) await Phone.openSettings();
@@ -57,12 +68,21 @@ class RemindersPage extends StatelessWidget {
                 ),
                 semanticLabel: '${prayerLabel(p, friday: friday)} chime',
               ),
+            const SectionHead('The chime comes'),
+            chips<int>(
+              [for (final m in ExtraReminders.chimeChoices) (m, m == 0 ? 'At the time' : '$m min before')],
+              e.chimeBefore,
+              (v) => model.setExtraReminders(e.copyWith(chimeBefore: v)),
+            ),
+            const SectionHead('Sound'),
+            chips<bool>(
+              const [(false, 'Dhikrly chime'), (true, 'Phone’s sound')],
+              e.phoneSound,
+              (v) => model.setExtraReminders(e.copyWith(phoneSound: v)),
+            ),
             Padding(
               padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 0),
-              child: Text(
-                'Plays the Dhikrly chime. Set on this phone only.',
-                style: DhikrlyType.small.copyWith(color: c.ink2),
-              ),
+              child: Text('Set on this phone only.', style: DhikrlyType.small.copyWith(color: c.ink2)),
             ),
             const SectionHead('Adhkār'),
             _AdhkarRow(
@@ -87,6 +107,65 @@ class RemindersPage extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 0),
               child: Text(
                 'The same as in Settings on dhikrly.com when you’re signed in.',
+                style: DhikrlyType.small.copyWith(color: c.ink2),
+              ),
+            ),
+            const SectionHead('Friday and the night'),
+            _AdhkarRow(
+              title: 'Sūrat al-Kahf on Friday',
+              enabled: e.kahf,
+              time: e.kahfTime,
+              onToggle: (v) => v
+                  ? turnOn(() => model.setExtraReminders(e.copyWith(kahf: true)))
+                  : model.setExtraReminders(e.copyWith(kahf: false)),
+              onTime: (t) => model.setExtraReminders(e.copyWith(kahfTime: t)),
+            ),
+            RowTile(
+              title: 'Tahajjud',
+              sub: model.today?.lastThirdOfNight == null
+                  ? 'When the last third of the night begins'
+                  : 'When the last third of the night begins, tonight at ${formatClock(model.today!.lastThirdOfNight!.toLocal())}',
+              trailing: Toggle(
+                value: e.tahajjud,
+                onChanged: (v) => v
+                    ? turnOn(() => model.setExtraReminders(e.copyWith(tahajjud: true)))
+                    : model.setExtraReminders(e.copyWith(tahajjud: false)),
+              ),
+              semanticLabel: 'Tahajjud reminder, ${e.tahajjud ? 'on' : 'off'}',
+            ),
+            const SectionHead('Ramadan'),
+            RowTile(
+              title: 'Suhoor',
+              sub: '${e.suhoorBefore} minutes before Fajr',
+              trailing: Toggle(
+                value: e.suhoor,
+                onChanged: (v) => v
+                    ? turnOn(() => model.setExtraReminders(e.copyWith(suhoor: true)))
+                    : model.setExtraReminders(e.copyWith(suhoor: false)),
+              ),
+              semanticLabel: 'Suhoor reminder, ${e.suhoorBefore} minutes before Fajr, ${e.suhoor ? 'on' : 'off'}',
+            ),
+            if (e.suhoor)
+              chips<int>(
+                [for (final m in ExtraReminders.suhoorChoices) (m, '$m min')],
+                e.suhoorBefore,
+                (v) => model.setExtraReminders(e.copyWith(suhoorBefore: v)),
+              ),
+            RowTile(
+              title: 'Iftar',
+              sub: 'At Maghrib',
+              trailing: Toggle(
+                value: e.iftar,
+                onChanged: (v) => v
+                    ? turnOn(() => model.setExtraReminders(e.copyWith(iftar: true)))
+                    : model.setExtraReminders(e.copyWith(iftar: false)),
+              ),
+              semanticLabel: 'Iftar reminder, ${e.iftar ? 'on' : 'off'}',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 0),
+              child: Text(
+                'Only during Ramadan, by the Umm al-Qura calendar. Set on this phone only.',
                 style: DhikrlyType.small.copyWith(color: c.ink2),
               ),
             ),

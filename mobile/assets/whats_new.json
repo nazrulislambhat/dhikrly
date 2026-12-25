@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.7.0",
+    "added": [
+      "More reminders: Sūrat al-Kahf on Friday, the last third of the night for tahajjud, and suhoor and iftar in Ramadan",
+      "The prayer chime can come up to 30 minutes early, and play the phone’s own sound instead of the Dhikrly chime",
+      "Today’s list from the website, on Today: the daily practices and your own, synced with your account"
+    ],
+    "improved": [
+      "The evening adhkār reminder starts at 9:00 PM, as the morning one starts at 6:00 AM. You can still change both"
+    ]
+  },
+  {
     "version": "1.6.1",
     "improved": [
       "Settings are laid out in groups: Prayer, Reminders, Look and feel, and Offline and about, with the switches right in the list"

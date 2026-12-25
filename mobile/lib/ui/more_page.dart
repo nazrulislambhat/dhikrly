@@ -1,6 +1,7 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/feedback.dart';
 import '../auth/session.dart';
@@ -159,7 +160,7 @@ class MorePage extends StatelessWidget {
     final chimes = on.isEmpty
         ? 'Off'
         : on.length == PrayerName.values.length
-        ? 'All five, at the start time'
+        ? (t.extra.chimeBefore == 0 ? 'All five, at the start time' : 'All five, ${t.extra.chimeBefore} minutes before')
         : [
             for (final p in PrayerName.values)
               if (on.contains(p)) prayerLabel(p, friday: friday),
@@ -248,8 +249,8 @@ class MorePage extends StatelessWidget {
             ),
           ),
           SettingsRow(
-            title: 'Each prayer’s chime',
-            sub: 'Choose prayers one by one',
+            title: 'More reminders',
+            sub: 'Each prayer, al-Kahf, tahajjud, suhoor and iftar',
             action: 'Open',
             onTap: () => open(RemindersPage(model: t)),
           ),
@@ -415,6 +416,12 @@ class _Account extends StatelessWidget {
           ),
         ),
         SettingsRow(title: 'Sign out', action: 'Sign out', onTap: session.signOut),
+        SettingsRow(
+          title: 'Delete account',
+          sub: 'Removes your account and everything synced, on dhikrly.com',
+          action: 'Open',
+          onTap: () => launchUrl(Uri.parse('https://app.dhikrly.com/settings'), mode: LaunchMode.externalApplication),
+        ),
       ],
     );
   }

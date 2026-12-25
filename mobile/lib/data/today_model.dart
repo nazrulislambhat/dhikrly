@@ -39,6 +39,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   late QadaState qada;
   late PrayerAlerts alerts;
   late AdhkarReminders adhkar;
+  late ExtraReminders extra;
 
   /// The prayer just ticked from the hero, so it can offer Undo for a moment.
   PrayerName? justMarked;
@@ -63,6 +64,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     qada = QadaState.fromStored(storage.read(qadaKey), now: now);
     alerts = PrayerAlerts.fromStored(storage.read(prayerAlertsKey));
     adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
+    extra = ExtraReminders.fromStored(storage.read(extraRemindersKey));
     _timesFor = null;
     _advance(notify: false);
     notifyListeners();
@@ -188,6 +190,14 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  /// Al-Kahf, tahajjud, suhoor and iftar, and the chime's timing and sound.
+  void setExtraReminders(ExtraReminders next) {
+    storage.write(extraRemindersKey, next.toStored());
+    extra = ExtraReminders.fromStored(storage.read(extraRemindersKey));
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
   void setAdhkarReminders({bool? morningEnabled, String? morningTime, bool? eveningEnabled, String? eveningTime}) {
     storage.write(
       adhkarRemindersKey,
@@ -215,7 +225,10 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     _scheduleTimer = Timer(const Duration(milliseconds: 600), () async {
       _scheduleDone = null;
       try {
-        await reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
+        reminders.phoneSound = extra.phoneSound;
+        await reminders.reschedule(
+          planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar, extra: extra),
+        );
         // The home-screen widget gets the same times, three days ahead.
         final json = jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city));
         if (json != _widgetJson) {

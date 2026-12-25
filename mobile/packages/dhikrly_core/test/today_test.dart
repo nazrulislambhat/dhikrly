@@ -254,6 +254,68 @@ void run() {
           ).map((r) => r.id).toList();
       expect(ids(DateTime(2026, 12, 25, 1)).last, ids(DateTime(2026, 12, 25, 2)).last);
     });
+    test('the chime can come early', () {
+      final plan = planReminders(
+        now: DateTime(2026, 12, 24, 0, 1),
+        timesFor: timesFor,
+        alerts: PrayerAlerts.fromStored({'asr': true}),
+        adhkar: AdhkarReminders.fromStored(null),
+        extra: const ExtraReminders(chimeBefore: 10),
+        days: 0,
+      );
+      final asr = timesFor(DateTime(2026, 12, 24)).asr!;
+      expect(plan.single.at, asr.subtract(const Duration(minutes: 10)));
+      expect(plan.single.title, 'Asr in 10 minutes');
+    });
+    // Accra keeps UTC, so its local times read the same on any test machine.
+    DayPrayerTimes accra(DateTime d) => calculatePrayerTimes(
+        latitude: 5.6037,
+        longitude: -0.187,
+        date: CivilDate(d.year, d.month, d.day),
+        method: CalcMethod.muslimWorldLeague,
+        asrMethod: AsrMethod.standard);
+    test('al-Kahf on Fridays only, and tahajjud every night', () {
+      final plan = planReminders(
+        now: DateTime(2026, 12, 23, 12),
+        timesFor: accra,
+        alerts: PrayerAlerts.fromStored(null),
+        adhkar: AdhkarReminders.fromStored(null),
+        extra: const ExtraReminders(kahf: true, tahajjud: true),
+        days: 3,
+      );
+      final kahf = plan.where((r) => r.kind == ReminderKind.kahf).toList();
+      expect(kahf.length, 1);
+      expect(kahf.single.at, DateTime(2026, 12, 25, 10));
+      final nights = plan.where((r) => r.kind == ReminderKind.tahajjud).toList();
+      expect(nights.length, 3);
+      expectTrue(nights.every((r) => r.at.toLocal().hour < 6), reason: 'before dawn');
+      expect(plan.map((r) => r.id).toSet().length, plan.length, reason: 'distinct ids');
+    });
+    test('suhoor and iftar only in Ramadan', () {
+      List<PlannedReminder> on(DateTime now) => planReminders(
+            now: now,
+            timesFor: accra,
+            alerts: PrayerAlerts.fromStored(null),
+            adhkar: AdhkarReminders.fromStored(null),
+            extra: const ExtraReminders(suhoor: true, iftar: true, suhoorBefore: 45),
+            days: 0,
+          );
+      expect(on(DateTime(2026, 12, 25, 0, 1)).length, 0);
+      expect(isRamadanOn(DateTime(2027, 2, 20)), true);
+      final r = on(DateTime(2027, 2, 20, 0, 1));
+      expect(r.length, 2);
+      final t = accra(DateTime(2027, 2, 20));
+      expect(r.first.at, t.fajr!.subtract(const Duration(minutes: 45)));
+      expect(r.last.at, t.maghrib);
+    });
+    test('extra reminders round-trip and refuse odd values', () {
+      final e = ExtraReminders.fromStored({'kahf': true, 'chimeBefore': 7, 'suhoorBefore': 60});
+      expect(e.kahf, true);
+      expect(e.chimeBefore, 0);
+      expect(e.suhoorBefore, 60);
+      expect(ExtraReminders.fromStored(e.copyWith(phoneSound: true).toStored()).phoneSound, true);
+      expect(AdhkarReminders.fromStored(null).eveningTime, '21:00');
+    });
     test('website settings round-trip', () {
       final a = AdhkarReminders.fromStored({'morningEnabled': true, 'morningTime': 'bad', 'other': 1});
       expect(a.morningTime, '06:00');
