@@ -7,6 +7,8 @@ export 'src/civil_date.dart';
 export 'src/hijri.dart';
 export 'src/makrooh.dart';
 export 'src/prayer_day.dart';
+export 'src/practice.dart';
+export 'src/practice_data.dart';
 export 'src/qibla.dart';
 export 'src/reminders.dart';
 export 'src/today.dart';

@@ -2,6 +2,7 @@
 
 import 'core_test.dart' as core;
 import 'engine_test.dart' as engine;
+import 'practice_test.dart' as practice;
 import 'support.dart';
 import 'sync_parity_test.dart' as sync;
 import 'today_test.dart' as today;
@@ -13,5 +14,6 @@ Future<void> main() async {
   web.run();
   sync.run();
   today.run();
+  practice.run();
   report();
 }
