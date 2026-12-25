@@ -33,17 +33,30 @@ class _MasjidsPageState extends State<MasjidsPage> {
   String? _error;
   bool _loading = false;
   bool _exact = false;
+  bool _locating = false;
+  String? _here;
   late double _lat = widget.model.location.lat;
   late double _lng = widget.model.location.lng;
 
   @override
   void initState() {
     super.initState();
-    unawaited(_fetch());
+    unawaited(_start());
   }
 
-  String get _placeName =>
-      _exact ? 'your spot' : (widget.model.location.city.isEmpty ? 'this spot' : widget.model.location.city);
+  /// Where the phone is, when it says quickly; otherwise the saved city.
+  Future<void> _start() async {
+    if (await _locate(quiet: true)) return;
+    if (mounted) await _fetch();
+  }
+
+  String get _savedCity {
+    final l = widget.model.location;
+    return [l.city, l.country].where((s) => s.isNotEmpty).join(', ');
+  }
+
+  /// The place shown at the top: the named spot you are in, else the city.
+  String get _placeName => _exact ? (_here ?? 'your location') : (_savedCity.isEmpty ? 'this spot' : _savedCity);
 
   Future<void> _fetch() async {
     setState(() {
@@ -74,20 +87,52 @@ class _MasjidsPageState extends State<MasjidsPage> {
     }
   }
 
-  Future<void> _useExact() async {
-    setState(() => _loading = true);
+  /// Finds the phone, names the place, and searches around it. Returns false
+  /// when the position couldn't be had; [quiet] keeps that out of sight.
+  Future<bool> _locate({bool quiet = false}) async {
+    setState(() {
+      _locating = true;
+      _loading = true;
+      if (!quiet) _error = null;
+    });
     try {
       final p = await exactPosition();
-      _lat = p.lat;
-      _lng = p.lng;
-      _exact = true;
-      await _fetch();
-    } on PlaceError catch (e) {
+      if (!mounted) return true;
       setState(() {
-        _loading = false;
-        _error = e.message;
+        _lat = p.lat;
+        _lng = p.lng;
+        _exact = true;
+        _here = null;
+        _locating = false;
       });
+      unawaited(
+        nameOf(p.lat, p.lng).then((n) {
+          if (mounted && _lat == p.lat && _lng == p.lng) setState(() => _here = n);
+        }),
+      );
+      await _fetch();
+      return true;
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _locating = false;
+          _loading = false;
+          if (!quiet)
+            _error = e is PlaceError ? e.message : 'Couldn’t find your location. Showing masjids near $_savedCity.';
+        });
+      }
+      return false;
     }
+  }
+
+  void _useSavedCity() {
+    setState(() {
+      _exact = false;
+      _here = null;
+      _lat = widget.model.location.lat;
+      _lng = widget.model.location.lng;
+    });
+    unawaited(_fetch());
   }
 
   Future<void> _logJamah(Masjid m) async {
@@ -180,22 +225,29 @@ class _MasjidsPageState extends State<MasjidsPage> {
         : [...list.where((m) => saved.contains(m.id)), ...list.where((m) => !saved.contains(m.id))];
     return SubPage(
       title: 'Masjids',
-      subtitle: list == null || list.isEmpty
-          ? 'Near ${_placeName == 'your spot' ? 'you' : _placeName}'
-          : '${list.length} near ${_placeName == 'your spot' ? 'you' : _placeName}, within ${_radiusKm ?? 50} km',
+      subtitle: list == null || list.isEmpty || _loading
+          ? 'Near ${_exact ? 'you' : _placeName}'
+          : '${list.length} within ${_radiusKm ?? 50} km',
       children: [
+        RowTile(
+          title: _locating ? 'Finding you' : _placeName,
+          sub: _locating
+              ? 'Asking the phone where you are'
+              : _exact
+              ? 'Your location now'
+              : 'Your prayer-times city',
+          semanticLabel: _locating ? 'Finding your location' : 'Showing masjids near $_placeName',
+        ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: BlockButton(
-                  label: _exact ? 'Search again here' : 'Use exact location',
-                  kind: ButtonKind.secondary,
-                  onPressed: _loading ? null : (_exact ? _fetch : _useExact),
-                ),
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 8),
+          child: BlockButton(
+            label: _locating
+                ? 'Finding you'
+                : _exact
+                ? (_savedCity.isEmpty ? 'Search again here' : 'Use $_savedCity instead')
+                : 'Use my location',
+            kind: ButtonKind.secondary,
+            onPressed: _loading ? null : (_exact ? (_savedCity.isEmpty ? _fetch : _useSavedCity) : () => _locate()),
           ),
         ),
         if (_error != null)

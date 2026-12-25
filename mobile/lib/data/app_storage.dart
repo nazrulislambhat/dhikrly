@@ -27,9 +27,7 @@ class PrefsStore implements KeyValueStore {
 /// What screens read and write. Writes to a synced key go through the sync
 /// engine, which turns them into ops for the account's other devices.
 class AppStorage {
-  AppStorage(SharedPreferences prefs)
-      : store = PrefsStore(prefs),
-        _prefs = prefs;
+  AppStorage(SharedPreferences prefs) : store = PrefsStore(prefs), _prefs = prefs;
 
   final PrefsStore store;
   final SharedPreferences _prefs;
@@ -43,9 +41,12 @@ class AppStorage {
 
   /// The stored value parsed as the website would, or [undefined].
   Object? read(String key) {
-    final e = _engine;
-    if (e != null) return e.read(key);
     final spec = specFor(key);
+    final e = _engine;
+    // Only synced keys go through the engine: it returns other keys as raw
+    // text, which made settings such as the prayer-times location look unset
+    // while signed in.
+    if (e != null && spec != null) return e.read(key);
     final raw = _prefs.getString(key);
     if (spec != null) return parseStored(raw, spec);
     if (raw == null) return undefined;
