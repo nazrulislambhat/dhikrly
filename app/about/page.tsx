@@ -1,5 +1,6 @@
 'use client';
 
+import { appHref } from '@/lib/hosts';
 import Link from 'next/link';
 import { SiteShell, PageHead, SITE_WRAP } from '@/components/site/SiteShell';
 import { useTheme } from '@/hooks/useTheme';
@@ -91,10 +92,10 @@ export default function AboutPage() {
             if you want sync.
           </p>
           <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link href="/today" className={`${link} bg-tint text-on-tint`}>
+            <Link href={appHref('/today')} className={`${link} bg-tint text-on-tint`}>
               Open Dhikrly
             </Link>
-            <Link href="/adhkar" className={`${link} bg-fill text-ink`}>
+            <Link href={appHref('/adhkar')} className={`${link} bg-fill text-ink`}>
               Adhkār
             </Link>
           </div>

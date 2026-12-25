@@ -119,6 +119,14 @@ export default function AppShell({ active, dark, children }: AppShellProps) {
     };
     const onOpenSearch = () => setShowSearch(true);
     const onOpenAuth = () => setShowAuth(true);
+    // "Sign in" on the website comes here as ?signin=1.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('signin') === '1') {
+      params.delete('signin');
+      const rest = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+      queueMicrotask(() => setShowAuth(true));
+    }
     window.addEventListener('keydown', onKey);
     window.addEventListener('dhikrly:open-search', onOpenSearch);
     window.addEventListener('dhikrly:open-auth', onOpenAuth);

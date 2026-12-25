@@ -6,6 +6,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import AuthModal from '@/components/AuthModal';
 import { DhikrlyLogo } from '@/components/ui/Logo';
+import { APP_ORIGIN, SITE_ORIGIN, appHref } from '@/lib/hosts';
+
+/** Website and app on their own hosts (lib/hosts.ts). */
+const isSplit = Boolean(SITE_ORIGIN && APP_ORIGIN);
 
 export type SitePage =
   | 'home'
@@ -81,6 +85,10 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
 
   useEffect(() => {
     const open = (e: Event) => {
+      if (isSplit) {
+        window.location.href = appHref('/today?signin=1');
+        return;
+      }
       const detail = (e as CustomEvent<'signin' | 'signup'>).detail;
       setAuthView(detail === 'signup' ? 'signup' : 'signin');
     };
@@ -114,22 +122,28 @@ export function SiteShell({ active, dark, footerFlush = false, children }: SiteS
                 {item.label}
               </Link>
             ))}
-            {!user && (
-              <button
-                type="button"
-                onClick={() => setAuthView('signin')}
-                className="cursor-pointer text-[15px] font-medium text-ink-2 hover:text-ink"
-              >
-                Sign in
-              </button>
-            )}
+            {!user &&
+              (isSplit ? (
+                // Signing in belongs to the app's host, where the session is kept.
+                <a href={appHref('/today?signin=1')} className="text-[15px] font-medium text-ink-2 no-underline hover:text-ink">
+                  Sign in
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthView('signin')}
+                  className="cursor-pointer text-[15px] font-medium text-ink-2 hover:text-ink"
+                >
+                  Sign in
+                </button>
+              ))}
           </nav>
-          <Link
-            href="/today"
+          <a
+            href={appHref('/today')}
             className="s-btn s-btn--primary inline-flex h-11 items-center px-[18px] text-[15px] no-underline"
           >
             Open app
-          </Link>
+          </a>
         </div>
       </header>
 
