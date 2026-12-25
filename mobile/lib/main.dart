@@ -4,7 +4,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth/session.dart';
 import 'core/config.dart';
+import 'data/today_model.dart';
 import 'data/app_storage.dart';
+import 'services/reminders.dart';
 import 'theme/app_theme.dart';
 import 'theme/appearance.dart';
 import 'ui/shell.dart';
@@ -20,16 +22,23 @@ Future<void> main() async {
     session = AppSession(storage: storage, appearance: appearance);
     await session.start();
   }
-  runApp(DhikrlyApp(appearance: appearance, session: session));
+  final reminders = Reminders();
+  await reminders.init();
+  final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
+  await today.start();
+  runApp(DhikrlyApp(appearance: appearance, session: session, today: today));
 }
 
 class DhikrlyApp extends StatelessWidget {
-  const DhikrlyApp({super.key, required this.appearance, this.session});
+  const DhikrlyApp({super.key, required this.appearance, this.session, this.today});
 
   final AppearanceController appearance;
 
   /// Null in tests and builds without an account service.
   final AppSession? session;
+
+  /// Null in tests that only look at the frame.
+  final TodayModel? today;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +56,7 @@ class DhikrlyApp extends StatelessWidget {
           themeMode: mode,
           theme: buildTheme(dark: false, accent: appearance.accent),
           darkTheme: buildTheme(dark: true, accent: appearance.accent),
-          home: Shell(appearance: appearance, session: session),
+          home: Shell(appearance: appearance, session: session, today: today),
         );
       },
     );

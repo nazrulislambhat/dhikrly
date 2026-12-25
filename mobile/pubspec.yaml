@@ -10,8 +10,12 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.0.0
+  geolocator: ^14.2.0
+  http: ^1.2.0
   shared_preferences: ^2.5.5
   supabase_flutter: ^2.18.3
+  timezone: ">=0.11.0 <1.0.0"
   # Prayer times, makrooh, qibla and Hijri dates, the same as the website's.
   dhikrly_core:
     path: packages/dhikrly_core

@@ -4,6 +4,7 @@ import 'core_test.dart' as core;
 import 'engine_test.dart' as engine;
 import 'support.dart';
 import 'sync_parity_test.dart' as sync;
+import 'today_test.dart' as today;
 import 'web_parity_test.dart' as web;
 
 Future<void> main() async {
@@ -11,5 +12,6 @@ Future<void> main() async {
   await engine.runEngine();
   web.run();
   sync.run();
+  today.run();
   report();
 }

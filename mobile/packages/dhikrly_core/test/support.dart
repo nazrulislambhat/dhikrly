@@ -53,6 +53,16 @@ Map<String, Object?> loadWebFixtures() {
   throw StateError('No fixtures/web.json; run TZ=UTC node scripts/mobile/gen-core-fixtures.mjs');
 }
 
+/// Another recorded fixture by file name, such as today.json.
+Map<String, Object?> loadFixture(String name) {
+  final here = File.fromUri(Platform.script).parent.path;
+  for (final c in ['$here/fixtures/$name', 'test/fixtures/$name']) {
+    final f = File(c);
+    if (f.existsSync()) return jsonDecode(f.readAsStringSync()) as Map<String, Object?>;
+  }
+  throw StateError('No fixtures/$name');
+}
+
 /// An ISO string as JavaScript's toISOString writes it, or null.
 String? iso(DateTime? d) {
   if (d == null) return null;

@@ -13,6 +13,17 @@ website's answers.
 - `src/hijri.dart`: Umm al-Qura dates from `hijri_table.dart`, which
   `scripts/mobile/gen-hijri.mjs` makes from the same ICU data the website uses.
 
+## Today
+
+- `src/today.dart`: the salah log, row states, countdowns, the part of the day
+  and its sky, qaḍāʾ, and the saved or guessed location, from
+  `lib/todayView.ts`, `lib/dayPeriod.ts`, `lib/salahStorage.ts`,
+  `lib/qadaStorage.ts` and `lib/dailySanctuary.ts`. Day keys are the UTC date,
+  as the website's `getTodayKey()`, so both write to the same day.
+- `src/zone_cities.dart`: the city guessed from the time zone, generated from
+  the website by `scripts/mobile/gen-zone-cities.mjs`.
+- `src/reminders.dart`: which prayer chimes and adhkār reminders to schedule.
+
 ## Sync (`package:dhikrly_core/sync.dart`)
 
 - `src/sync/ops.dart`: a port of `lib/sync/ops.ts`: diff, apply, coalesce,
@@ -41,5 +52,8 @@ dates. Every answer must come out the same here.
 `test/fixtures/sync.json` holds what `lib/sync/ops.ts` answers for 1,000 diffs,
 1,000 join-merges, 120 queues and 120 batches of generated values, plus
 stableId and JSON text (`node scripts/mobile/gen-sync-fixtures.mjs`).
+`test/fixtures/today.json` holds the website's answers for countdowns, row
+states, day logs, qaḍāʾ, guessed cities and 384 moments of the day
+(`TZ=UTC node scripts/mobile/gen-today-fixtures.mjs`).
 `test/engine_test.dart` runs two devices against an in-memory server shaped
 like Supabase's tables and channel.

@@ -17,11 +17,24 @@ the root of this repo).
   between the app and the website.
 - `lib/theme/app_theme.dart`: the Swiss design as a Flutter theme. Screens read
   colours with `context.colors` and text styles from `DhikrlyType`.
-- `lib/ui/`: screens. `dhikrly_mark.dart` draws the D-sun mark.
+- `lib/ui/`: screens. `widgets.dart` holds the primitives (rows, section heads,
+  state tiles, buttons, big numbers); build screens from those.
+  `dhikrly_mark.dart` draws the D-sun mark.
+- `lib/data/today_model.dart`: what Today shows, from `dhikrly_core`. Prayers
+  ticked here are written to `salah_log_v1` and qaḍāʾ to
+  `dhikrly_qada_tracker_v1`, the website's keys, so they sync both ways.
+- `lib/services/`: what only the phone does. `reminders.dart` schedules prayer
+  chimes and adhkār reminders with Android; `place.dart` is "Use my location";
+  `phone.dart` talks to `MainActivity.kt` (the phone's time zone).
+- `android_overlay/`: copied into the generated `android/` folder:
+  `MainActivity.kt`, the status-bar D and the prayer chime
+  (`res/raw/adhan_chime.ogg`, the website's chime, made by
+  `tool/make_chime.py`).
 - `assets/fonts/`: Inter for everything, and Amiri for the Qur'an, adhkār and
   duʿāʾ. Both are under the SIL Open Font License.
 - `tool/setup_android.py`: sets up the `android/` folder that `flutter create`
-  generates: the app's name, permissions and the launcher icons, which come from
+  generates: the app's name, permissions, the reminder receivers, the files in
+  `android_overlay/`, and the launcher icons, which come from
   `public/app-icons/android`.
 
 ## Build
