@@ -139,6 +139,10 @@ m = insert(
         </intent>""",
 )
 m = swap(m, 'android:label="dhikrly"', 'android:label="Dhikrly"')
+# Google sign-in comes back through a link to this activity. singleTask brings
+# the open app forward and closes the browser tab above it, instead of
+# starting a second copy of the app on top.
+m = swap(m, 'android:launchMode="singleTop"', 'android:launchMode="singleTask"')
 m = insert(m, 'android:icon="@mipmap/ic_launcher"', '\n        android:roundIcon="@mipmap/ic_launcher_round"')
 path.write_text(m)
 

@@ -19,6 +19,22 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
+  bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Google sign-in finishes outside this page: when the account comes back
+    // signed in, close the form instead of leaving it showing.
+    widget.session.addListener(_closeWhenSignedIn);
+  }
+
+  void _closeWhenSignedIn() {
+    if (_closed || !mounted || !widget.session.signedIn) return;
+    _closed = true;
+    Navigator.of(context).maybePop();
+  }
+
   final _email = TextEditingController();
   final _password = TextEditingController();
   _Mode _mode = _Mode.signIn;
@@ -28,6 +44,7 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   void dispose() {
+    widget.session.removeListener(_closeWhenSignedIn);
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -52,7 +69,7 @@ class _SignInPageState extends State<SignInPage> {
       switch (_mode) {
         case _Mode.signIn:
           await widget.session.signIn(email, _password.text);
-          if (mounted) Navigator.of(context).pop();
+          _closeWhenSignedIn();
         case _Mode.signUp:
           final confirm = await widget.session.signUp(email, _password.text);
           if (confirm) {
