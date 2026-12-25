@@ -77,6 +77,74 @@ class IstighfarMilestone {
   final String reflection;
 }
 
+/// lib/ramadan.ts RamadanDua.
+class RamadanDua {
+  const RamadanDua({
+    required this.id,
+    required this.category,
+    required this.title,
+    required this.arabic,
+    required this.transliteration,
+    required this.meaning,
+    required this.reference,
+    required this.significance,
+  });
+
+  final String id;
+  final String category;
+  final String title;
+  final String arabic;
+  final String transliteration;
+  final String meaning;
+  final String reference;
+  final String significance;
+}
+
+/// lib/umrahData.ts PilgrimageStep.
+class UmrahStep {
+  const UmrahStep({
+    required this.id,
+    required this.number,
+    required this.title,
+    required this.titleAr,
+    required this.place,
+    required this.description,
+    required this.virtue,
+    this.arabic,
+    this.transliteration,
+    this.meaning,
+    this.warning,
+  });
+
+  final String id;
+  final int number;
+  final String title;
+  final String titleAr;
+  final String place;
+  final String description;
+  final String virtue;
+  final String? arabic;
+  final String? transliteration;
+  final String? meaning;
+  final String? warning;
+}
+
+class UmrahDua {
+  const UmrahDua({
+    required this.title,
+    required this.arabic,
+    required this.transliteration,
+    required this.meaning,
+    required this.reference,
+  });
+
+  final String title;
+  final String arabic;
+  final String transliteration;
+  final String meaning;
+  final String reference;
+}
+
 // ── Your own duʿāʾ (types/index.ts Dua, custom: true) ────────────────────────
 
 const customDuasKey = 'duas_custom_v1';

@@ -14,6 +14,9 @@ import '../theme/appearance.dart';
 import '../theme/tokens.dart';
 import 'books_page.dart';
 import 'downloads_page.dart';
+import 'ramadan_page.dart';
+import 'umrah_page.dart';
+import 'zakat_page.dart';
 import 'halal_page.dart';
 import 'dhikrly_mark.dart';
 import 'masjids_page.dart';
@@ -148,6 +151,17 @@ class MorePage extends StatelessWidget {
         title: 'Offline',
         sub: 'Save the Qur’an and its recitation to this phone',
         onTap: () => open(const DownloadsPage()),
+      ),
+      RowTile(
+        title: 'Ramadan',
+        sub: 'Suhoor and iftar, your fasts and the khatmah',
+        onTap: () => open(RamadanPage(model: t, applied: applied)),
+      ),
+      RowTile(title: 'Zakāt', sub: 'Check your wealth against the nisāb', onTap: () => open(const ZakatPage())),
+      RowTile(
+        title: 'ʿUmrah',
+        sub: 'The steps, their duʿāʾ and a counter',
+        onTap: () => open(UmrahPage(storage: t.storage)),
       ),
       RowTile(
         title: 'Books',
