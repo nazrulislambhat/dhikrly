@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -8,15 +9,27 @@ import 'auth/session.dart';
 import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
+import 'services/problems.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'theme/app_theme.dart';
 import 'theme/appearance.dart';
+import 'ui/onboarding_page.dart';
 import 'ui/shell.dart';
 
 Future<void> main() async {
+  // Errors are kept for "Report a problem" instead of being lost.
+  runZonedGuarded(() => unawaited(_start()), Problems.record);
+}
+
+Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+  Problems.attach(prefs);
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    Problems.record(details.exception, details.stack);
+  };
   final storage = AppStorage(prefs);
   final appearance = AppearanceController(storage);
   AppSession? session;
@@ -32,11 +45,32 @@ Future<void> main() async {
   // Copies from GitHub look for newer builds; the Play Store's updates itself.
   final updater = Config.selfUpdate ? Updater(prefs) : null;
   unawaited(updater?.start());
-  runApp(DhikrlyApp(appearance: appearance, session: session, today: today, updater: updater));
+  final onboarded = ValueNotifier(prefs.getBool(onboardedKey) ?? false);
+  runApp(
+    DhikrlyApp(
+      appearance: appearance,
+      session: session,
+      today: today,
+      updater: updater,
+      onboarded: onboarded,
+      onOnboarded: () {
+        prefs.setBool(onboardedKey, true);
+        onboarded.value = true;
+      },
+    ),
+  );
 }
 
 class DhikrlyApp extends StatelessWidget {
-  const DhikrlyApp({super.key, required this.appearance, this.session, this.today, this.updater});
+  const DhikrlyApp({
+    super.key,
+    required this.appearance,
+    this.session,
+    this.today,
+    this.updater,
+    this.onboarded,
+    this.onOnboarded,
+  });
 
   final AppearanceController appearance;
 
@@ -48,6 +82,10 @@ class DhikrlyApp extends StatelessWidget {
 
   /// Only in copies installed from GitHub.
   final Updater? updater;
+
+  /// False until the first-run steps (account, location, notifications) are done.
+  final ValueListenable<bool>? onboarded;
+  final VoidCallback? onOnboarded;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +103,12 @@ class DhikrlyApp extends StatelessWidget {
           themeMode: mode,
           theme: buildTheme(dark: false, accent: appearance.accent),
           darkTheme: buildTheme(dark: true, accent: appearance.accent),
-          home: Shell(appearance: appearance, session: session, today: today, updater: updater),
+          home: ValueListenableBuilder<bool>(
+            valueListenable: onboarded ?? const AlwaysStoppedAnimation(true),
+            builder: (context, done, _) => done || today == null
+                ? Shell(appearance: appearance, session: session, today: today, updater: updater)
+                : OnboardingPage(session: session, today: today!, onDone: onOnboarded ?? () {}),
+          ),
         );
       },
     );

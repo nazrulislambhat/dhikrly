@@ -1,5 +1,21 @@
 [
   {
+    "version": "1.1.0",
+    "added": [
+      "Everything on Today: the Qur’an, Qibla, masjids, halal check, adhkār, tasbīḥ, qaḍāʾ, the 99 Names and Sunnah as tiles you tap",
+      "A map of the masjids around you, numbered as in the list",
+      "Halal check: scan a barcode or paste the ingredients",
+      "A short welcome the first time: sign in, your location and prayer chimes",
+      "Report a problem in More, which sends the app’s recent errors by email"
+    ],
+    "improved": [
+      "Finding your location takes seconds, not minutes",
+      "Signing in starts sync once, even when Android sends the sign-in twice"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  {
     "version": "1.0.0",
     "added": [
       "Dhikrly on Android: Today with the sky for each part of the day, the five prayers to tick, qaḍāʾ and reminders",
