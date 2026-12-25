@@ -24,7 +24,7 @@ class HomeGrid extends StatelessWidget {
   final TodayModel model;
   final Stream<Set<String>>? applied;
 
-  /// Opens a tab: 1 Qur'an, 2 Dhikr.
+  /// Opens a tab: 1 Prayer, 2 Qur'an, 3 Dhikr.
   final ValueChanged<int>? onTab;
 
   @override
@@ -64,7 +64,7 @@ class HomeGrid extends StatelessWidget {
                     ? 'Arabic with its meaning'
                     : '${last.number}:${progress.lastAyah}${today > 0 ? ', $today read today' : ''}',
                 feature: true,
-                onTap: () => onTab?.call(1),
+                onTap: () => onTab?.call(2),
               ),
             ),
             (
@@ -108,7 +108,7 @@ class HomeGrid extends StatelessWidget {
                 icon: cat == 'morning' ? DhikrlyIconName.wake : DhikrlyIconName.sleep,
                 figure: '$adhkarDone/${dueAdhkar.length}',
                 line: 'read today',
-                onTap: () => onTab?.call(2),
+                onTap: () => onTab?.call(3),
               ),
             ),
             (

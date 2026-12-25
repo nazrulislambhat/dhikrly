@@ -96,6 +96,24 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get isFridayNow => now.weekday == DateTime.friday;
 
+  /// Your masjid (the chosen one of settings.localMasjids), or null.
+  Map<String, Object?>? get masjid {
+    final list = settings.raw['localMasjids'];
+    final masjids = list is List
+        ? list.whereType<Map>().map((m) => m.cast<String, Object?>()).toList()
+        : const <Map<String, Object?>>[];
+    if (masjids.isEmpty) return null;
+    final id = settings.raw['selectedMasjidId'];
+    return masjids.firstWhere((m) => m['id'] == id, orElse: () => masjids.first);
+  }
+
+  /// The iqamah time ("HH:mm") your masjid has for [p], if any.
+  String? iqamahOf(PrayerName p) {
+    final t = (masjid?['timings'] as Map?)?[p.name];
+    final v = t is Map ? t['iqamahTime'] : null;
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
   /// The active local masjid's Friday time, as the website reads it.
   String? _khutbahTime() {
     final raw = settings.raw;
@@ -137,6 +155,17 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void setLocation(SalahLocation l) => _saveSettings(settings.copyWith(location: l));
+
+  /// Saves the settings with some of the website's fields changed (such as
+  /// localMasjids and selectedMasjidId), keeping the rest.
+  void setSettingsFields(Map<String, Object?> fields) => _saveSettings({...settings.copyWith(), ...fields});
+
+  /// A day of the log changed (sunnah, nafl, tahajjud or a past prayer).
+  void saveLog(Map<String, Object?> logs) {
+    storage.write(salahLogKey, logs);
+    _advance();
+  }
+
   void setMethod(CalcMethod m) => _saveSettings(settings.copyWith(method: m));
   void setAsrMethod(AsrMethod m) => _saveSettings(settings.copyWith(asrMethod: m));
 

@@ -406,6 +406,8 @@ class _Prayers extends StatelessWidget {
         ? 'Prayed, tap to undo'
         : status == PrayerStatus.missed
         ? 'Missed, tap to mark'
+        : model.iqamahOf(p) != null
+        ? 'Iqamah ${clock24to12(model.iqamahOf(p)!)}'
         : null;
     final at = t.of(p);
     final stateWord = switch (state) {

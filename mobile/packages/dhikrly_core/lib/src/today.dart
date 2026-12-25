@@ -142,6 +142,15 @@ String formatClock(DateTime t) {
 }
 
 /// "5:12", as `formatShortClock`.
+/// "13:30" as "1:30 PM".
+String clock24to12(String hhmm) {
+  final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
+  if (m == null) return hhmm;
+  final h = int.parse(m[1]!);
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '$h12:${m[2]} ${h < 12 ? 'AM' : 'PM'}';
+}
+
 String formatShortClock(DateTime t) => formatClock(t).replaceFirst(RegExp(r'\s?(AM|PM)$'), '');
 
 String prayerLabel(PrayerName p, {bool friday = false}) => switch (p) {
