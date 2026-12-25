@@ -1,0 +1,63 @@
+name: Android app
+
+# Checks the Flutter app in mobile/ on every pull request that touches it, and
+# builds an APK you can install to try it. Releases and in-app updates come in a
+# later stage.
+on:
+  pull_request:
+    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["mobile/**", "public/app-icons/android/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The colours come from the website's tokens; stop if they have drifted.
+      - name: Colours match the website
+        working-directory: .
+        run: node scripts/mobile/gen-tokens.mjs --check
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Generate the Android project
+        run: |
+          flutter create --platforms=android --org com.stacknothing --project-name dhikrly .
+          rm -f test/widget_test.dart
+          python3 tool/setup_android.py
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --timeout 60s
+
+      - name: Build an APK to try
+        run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dhikrly-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
