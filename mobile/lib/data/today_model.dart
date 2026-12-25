@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/widgets.dart';
@@ -173,8 +174,11 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
-  Future<void> _schedule() =>
-      reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
+  Future<void> _schedule() async {
+    await reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
+    // The home-screen widget gets the same times, three days ahead.
+    await Phone.updateWidget(jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city)));
+  }
 
   // ── Keeping current ──────────────────────────────────────────────────────
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The opening screen before Android 12: the D-sun on the day sky (night sky in dark mode). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_background"/>
+    <item android:drawable="@drawable/splash_mark" android:gravity="center" android:width="132dp" android:height="132dp"/>
+</layer-list>

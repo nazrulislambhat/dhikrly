@@ -18,6 +18,10 @@ abstract final class Phone {
   /// The phone's time zone, such as Asia/Kolkata.
   static Future<String?> timeZone() => _ask<String>('timeZone');
 
+  /// Gives the home-screen widget the next days' prayer times (JSON from
+  /// dhikrly_core's widgetSchedule).
+  static Future<void> updateWidget(String json) => _ask<void>('updateWidget', json);
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

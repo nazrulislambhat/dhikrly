@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The D, the sun of the mark, as in components/ui/Logo.tsx: (35,20) to (35,80), radius 30. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="132dp" android:height="132dp"
+    android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="@color/splash_sun" android:pathData="M35,20A30,30 0,0 1,35 80Z"/>
+</vector>
