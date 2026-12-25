@@ -28,6 +28,16 @@ onboard() {
   tap_text "Get started"; tap_text "Start without an account"; tap_text "Not now, use"
   tap_text "Turn on prayer chimes"; sleep 3; tap_text "Allow"; sleep 3; shot onboarded
 }
+haptics() {
+  tap_text "More"; sleep 2
+  for i in 1 2 3 4 5 6; do adb shell input swipe 160 520 160 120 300; sleep 1; done
+  shot more-bottom
+  tap_text "Haptics"; sleep 2; shot haptics-on; echo "haptics on: $(alive)"
+  for t in "Today" "Qibla" "Dhikr" "Qur" "Prayer" "More" "Today"; do tap_text "$t"; done
+  for i in 1 2 3 4 5 6 7 8; do adb shell input tap 160 $((120 + i*55)); sleep 1; echo "tap $i: $(alive)"; done
+  sleep 8; shot after-haptics; echo "after haptics: $(alive)"
+  adb shell dumpsys window | grep -iE "Application Not Responding|isn.t responding" && echo "ANR dialog shown" || true
+}
 explore() {
   shot home
   for t in "Qur" "Dhikr" "More" "Today" "Qibla"; do tap_text "$t"; shot "$(echo $t | tr -dc a-zA-Z)"; done

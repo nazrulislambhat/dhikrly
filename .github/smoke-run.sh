@@ -6,7 +6,7 @@ if [ -f first.apk ]; then
   echo "== installing the older build first"; adb install -r -g first.apk; launch; onboard; explore
   echo "== updating"; adb install -r -g dhikrly.apk; launch; explore
 else
-  adb install -r -g dhikrly.apk; launch; onboard; explore
+  adb install -r -g dhikrly.apk; launch; onboard; explore; haptics
 fi
 } 2>&1 | tee steps.txt
 adb root >/dev/null 2>&1; sleep 3

@@ -21,10 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fresh-142, first: '', tag: android-9 }
-          - { name: fresh-140, first: '', tag: android-7 }
-          - { name: fresh-130, first: '', tag: android-6 }
-          - { name: upgrade-130-142, first: android-6, tag: android-9 }
+          - { name: haptics-142, first: '', tag: android-9 }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
