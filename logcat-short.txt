@@ -1,0 +1,109 @@
+12-25 15:54:31.471  2977  2985 W ziparchive: Unable to open '/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.dm': No such file or directory
+12-25 15:54:31.471  2977  2985 W ziparchive: Unable to open '/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.dm': No such file or directory
+12-25 15:54:31.484  2977  2985 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10:11:12 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk --oat-fd=8 --oat-location=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.4.2,app-version-code:9,art-version:340818082
+12-25 15:54:31.484  2977  2985 I artd    : Opened FDs: 7:/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk 8:/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/oat/x86_64/base.odex.460lF8.tmp 9:/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/oat/x86_64/base.vdex.vVU7ky.tmp 10:/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/oat/x86_64/base.odex.swap.UIZWUO.tmp 11:/system_ext/framework/androidx.window.sidecar.jar 12:/system_ext/framework/androidx.window.extensions.jar 
+12-25 15:54:31.546  2990  2990 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk --oat-fd=8 --oat-location=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.4.2,app-version-code:9,art-version:340818082
+12-25 15:54:31.546  2990  2990 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context-fds=11:12 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.4.2,app-version-code:9,art-version:340818082
+12-25 15:54:32.775   517   571 I ArtService: Dexopt result: [packageName = com.stacknothing.dhikrly] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=1292, dex2oatCpuTimeMillis=360, sizeBytes=4899356, sizeBeforeBytes=0}
+12-25 15:54:32.779   517   571 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.stacknothing.dhikrly token=1 restoreSet=0
+12-25 15:54:33.225  3187  3187 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:54:33.228  3187  3187 I AndroidRuntime: Using default boot image
+12-25 15:54:33.228  3187  3187 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:54:33.480   517   802 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.stacknothing.dhikrly, mAppProcessToken='null'}
+12-25 15:54:33.546   517   546 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.PrayerWidget} won't be persisted.
+12-25 15:54:33.605  3187  3187 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-25 15:54:33.606  3187  3187 W Monkey  : args: [-p, com.stacknothing.dhikrly, -c, android.intent.category.LAUNCHER, 1]
+12-25 15:54:33.607  3187  3187 W Monkey  :  arg: "com.stacknothing.dhikrly"
+12-25 15:54:33.608  3187  3187 W Monkey  : data="com.stacknothing.dhikrly"
+12-25 15:54:33.886   832   865 V WindowManagerShell: Transition requested: android.os.BinderProxy@9a1000 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.stacknothing.dhikrly/.MainActivity } baseActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} topActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} origActivity=null realActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} numActivities=1 lastActiveTime=39573 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2790039} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{aca67e com.stacknothing.dhikrly.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 15:54:33.887   517  1393 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.stacknothing.dhikrly/.MainActivity} with LAUNCH_SINGLE_TOP from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-25 15:54:33.917  3187  3187 I AndroidRuntime: VM exiting with result code 0.
+12-25 15:54:33.972   517   548 I ActivityManager: Start proc 3300:com.stacknothing.dhikrly/u0a192 for next-top-activity {com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity}
+12-25 15:54:33.975   517  1391 D CoreBackPreview: Window{b08aea5 u0 Splash Screen com.stacknothing.dhikrly}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e7a9021, mPriority=0, mIsAnimationCallback=false}
+12-25 15:54:34.129  3300  3300 I nothing.dhikrly: Using CollectorTypeCC GC.
+12-25 15:54:34.129  3300  3300 W nothing.dhikrly: Unexpected CPU variant for x86: x86_64.
+12-25 15:54:34.129  3300  3300 W nothing.dhikrly: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 15:54:34.134  3300  3300 E nothing.dhikrly: Not starting debugger since process cannot load the jdwp agent.
+12-25 15:54:34.264   517   536 V WindowManager: Sent Transition #6 createdAt=12-25 15:54:33.806 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.stacknothing.dhikrly/.MainActivity } baseActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} topActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} origActivity=null realActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} numActivities=1 lastActiveTime=39573 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3982178 Task{ee1eff3 #8 type=standard I=com.stacknothing.dhikrly/.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{cc90051 com.stacknothing.dhikrly.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-25 15:54:34.267   517   536 V WindowManager:     info={id=6 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{3982178 Task{ee1eff3 #8 type=standard I=com.stacknothing.dhikrly/.MainActivity}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x17acef4 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{e6560af Task{15fc78b #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x77f5bf sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-25 15:54:34.301  3300  3300 D nativeloader: Configuring clns-6 for other apk /data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/lib/x86_64:/data/app/~~kBFzIglRGPn5esdCfnSqGA==/com.stacknothing.dhikrly-1lECB_8b3CIRUBs3Jr_w6A==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.stacknothing.dhikrly
+12-25 15:54:34.319  3300  3300 V GraphicsEnvironment: ANGLE GameManagerService for com.stacknothing.dhikrly: false
+12-25 15:54:34.319  3300  3300 V GraphicsEnvironment: com.stacknothing.dhikrly is not listed in per-application setting
+12-25 15:54:34.861  3300  3300 W nothing.dhikrly: type=1400 audit(0.0:18): avc:  denied  { read } for  name="max_map_count" dev="proc" ino=55247 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0 app=com.stacknothing.dhikrly
+12-25 15:54:34.952  3300  3383 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-25 15:54:35.402  1043  1043 D CarrierSvcBindHelper: onPackageAdded: com.stacknothing.dhikrly
+12-25 15:54:35.595   517   546 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.PrayerWidget} won't be persisted.
+12-25 15:54:35.762  1043  1356 D ImsResolver: maybeAddedImsService, packageName: com.stacknothing.dhikrly
+12-25 15:54:35.781   517  1598 D CoreBackPreview: Window{8368fb2 u0 com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a4c9041, mPriority=0, mIsAnimationCallback=false}
+12-25 15:54:35.860   517   546 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.PrayerWidget} won't be persisted.
+12-25 15:54:35.874  1606  1606 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.stacknothing.dhikrly], userId:[0], reason:[package is added.].
+12-25 15:54:35.909   517   546 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.PrayerWidget} won't be persisted.
+12-25 15:54:36.161   517  1848 I MediaSessionStack: addSession to bottom of stack | record: com.stacknothing.dhikrly/media-session (userId=0)
+12-25 15:54:36.171  3300  3300 I System.out: flutterEngine warmed up
+12-25 15:54:37.143   517   536 I ActivityTaskManager: Displayed com.stacknothing.dhikrly/.MainActivity for user 0: +3s233ms
+12-25 15:54:37.143   517   536 I ActivityTaskManager: Fully drawn com.stacknothing.dhikrly/.MainActivity: +3s233ms
+12-25 15:54:37.159   517   589 D CoreBackPreview: Window{b08aea5 u0 Splash Screen com.stacknothing.dhikrly EXITING}: Setting back callback null
+12-25 15:54:37.159   517  2684 W InputManager-JNI: Input channel object 'b08aea5 Splash Screen com.stacknothing.dhikrly (client)' was disposed without first being removed with the input manager!
+12-25 15:54:37.197   517  2684 I ImeTracker: com.stacknothing.dhikrly:5939bc05: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-25 15:54:37.197   517  2684 I ImeTracker: com.stacknothing.dhikrly:5939bc05: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-25 15:54:37.388  1479  1479 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.stacknothing.dhikrly fieldId=0 fieldName=null extras=null}, false)
+12-25 15:54:37.874  1043  1043 D CarrierSvcBindHelper: onPackageModified: com.stacknothing.dhikrly
+12-25 15:54:38.414  1043  1356 D ImsResolver: maybeAddedImsService, packageName: com.stacknothing.dhikrly
+12-25 15:54:39.901   836   836 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.stacknothing.dhikrly, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-25 15:54:40.062  1606  1606 I AiAiEcho: AppFetcherImpl onPackageChanged com.stacknothing.dhikrly.
+12-25 15:54:40.071  1606  3649 I AiAiEcho: AppIndexer Package:[com.stacknothing.dhikrly] UserProfile:[0] Enabled:[true].
+12-25 15:54:40.071  1606  3649 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.stacknothing.dhikrly], userId:[0], reason:[package is updated.].
+12-25 15:54:41.407  3300  4090 D ProfileInstaller: Installing profile for com.stacknothing.dhikrly
+12-25 15:54:42.256  1459  3369 I BlockstoreStorage: Clearing Blockstore Data for package com.stacknothing.dhikrly [CONTEXT service_id=258 ]
+12-25 15:54:49.262  4500  4500 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:54:49.278  4500  4500 I AndroidRuntime: Using default boot image
+12-25 15:54:49.278  4500  4500 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:54:49.568  4500  4500 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:54:50.752  4500  4500 D AndroidRuntime: Shutting down VM
+12-25 15:54:54.932  4711  4711 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:54:54.947  4711  4711 I AndroidRuntime: Using default boot image
+12-25 15:54:54.948  4711  4711 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:54:55.108  4711  4711 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:54:56.165  4711  4711 D AndroidRuntime: Shutting down VM
+12-25 15:55:00.378  4873  4873 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:00.385  4873  4873 I AndroidRuntime: Using default boot image
+12-25 15:55:00.386  4873  4873 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:00.730  4873  4873 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:01.823  4873  4873 D AndroidRuntime: Shutting down VM
+12-25 15:55:06.079  5061  5061 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:06.085  5061  5061 I AndroidRuntime: Using default boot image
+12-25 15:55:06.086  5061  5061 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:06.303  5061  5061 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:07.412  5061  5061 D AndroidRuntime: Shutting down VM
+12-25 15:55:14.566  5454  5454 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:14.573  5454  5454 I AndroidRuntime: Using default boot image
+12-25 15:55:14.573  5454  5454 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:14.703  5454  5454 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:15.798  5454  5454 D AndroidRuntime: Shutting down VM
+12-25 15:55:23.396  5713  5713 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:23.405  5713  5713 I AndroidRuntime: Using default boot image
+12-25 15:55:23.405  5713  5713 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:23.541  5713  5713 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:24.661  5713  5713 D AndroidRuntime: Shutting down VM
+12-25 15:55:26.402   517   536 V WindowManager:     info={id=7 t=TO_FRONT f=0x80 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e6560af Task{15fc78b #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x77f5bf sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{3982178 Task{ee1eff3 #8 type=standard I=com.stacknothing.dhikrly/.MainActivity}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x17acef4 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{9b6370 token=android.os.Binder@958ea40})/@0xa0d92eb sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
+12-25 15:55:28.802  5849  5849 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:28.805  5849  5849 I AndroidRuntime: Using default boot image
+12-25 15:55:28.805  5849  5849 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:28.925  5849  5849 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:29.982  5849  5849 D AndroidRuntime: Shutting down VM
+12-25 15:55:34.183  5950  5950 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:34.192  5950  5950 I AndroidRuntime: Using default boot image
+12-25 15:55:34.192  5950  5950 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:34.298  5950  5950 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:35.340  5950  5950 D AndroidRuntime: Shutting down VM
+12-25 15:55:39.538  5995  5995 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:39.541  5995  5995 I AndroidRuntime: Using default boot image
+12-25 15:55:39.541  5995  5995 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:39.612  5995  5995 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:40.668  5995  5995 D AndroidRuntime: Shutting down VM
+12-25 15:55:45.177  6038  6038 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 15:55:45.180  6038  6038 I AndroidRuntime: Using default boot image
+12-25 15:55:45.180  6038  6038 I AndroidRuntime: Leaving lock profiling enabled
+12-25 15:55:45.275  6038  6038 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 15:55:46.320  6038  6038 D AndroidRuntime: Shutting down VM
+12-25 15:55:47.247   517   536 V WindowManager:     info={id=8 t=TO_FRONT f=0x80 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{e6560af Task{15fc78b #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1)/@0x77f5bf sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{WCT{RemoteToken{3982178 Task{ee1eff3 #8 type=standard I=com.stacknothing.dhikrly/.MainActivity}}} m=TO_BACK f=NONE leash=Surface(name=Task=8)/@0x17acef4 sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{9b6370 token=android.os.Binder@958ea40})/@0xa0d92eb sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 320, 640) d=0}]}
