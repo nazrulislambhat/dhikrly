@@ -4,6 +4,7 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/config.dart';
 import 'phone.dart';
 
 /// Why "Use my location" didn't work, in words for the person.
@@ -19,9 +20,16 @@ class PlaceError implements Exception {
 /// (Low-power accuracy can wait minutes for another app to ask, so it isn't
 /// used.)
 Future<Position> _position({required String whenOff, required String whenDenied}) async {
-  if (!await Geolocator.isLocationServiceEnabled()) throw PlaceError(whenOff);
-  var permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+  LocationPermission permission;
+  try {
+    if (!await Geolocator.isLocationServiceEnabled()) throw PlaceError(whenOff);
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+  } on PlaceError {
+    rethrow;
+  } catch (_) {
+    throw PlaceError(whenDenied);
+  }
   if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
     throw PlaceError(whenDenied);
   }
@@ -52,34 +60,43 @@ Future<SalahLocation> locateMe() async {
   return SalahLocation(lat: pos.latitude, lng: pos.longitude, city: city, country: country, timezone: tz);
 }
 
+/// The name of the place at [lat], [lng] ("Bengaluru, India"), or null when
+/// neither naming service answers.
+Future<String?> nameOf(double lat, double lng) async {
+  final (city, country) = await _name(lat, lng);
+  if (city == 'My Location') return null;
+  return [city, country].where((s) => s.isNotEmpty).join(', ');
+}
+
 Future<(String, String)> _name(double lat, double lng) async {
   Future<Map<String, Object?>?> get(Uri url) async {
-    final res = await http.get(url, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 5));
-    return res.statusCode == 200 ? jsonDecode(res.body) as Map<String, Object?> : null;
+    try {
+      final res = await http
+          .get(url, headers: {'Accept': 'application/json', 'User-Agent': 'DhikrlyApp/${Config.version}'})
+          .timeout(const Duration(seconds: 5));
+      if (res.statusCode != 200) return null;
+      final body = jsonDecode(res.body);
+      return body is Map ? body.cast<String, Object?>() : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   String? first(List<Object?> v) => v.whereType<String>().where((s) => s.isNotEmpty).firstOrNull;
 
-  try {
-    final d = await get(
-      Uri.parse(
-        'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=$lat&longitude=$lng&localityLanguage=en',
-      ),
-    );
-    if (d != null) {
-      return (
-        first([d['city'], d['locality'], d['principalSubdivision']]) ?? 'My Location',
-        first([d['countryName']]) ?? '',
-      );
-    }
-  } catch (_) {
-    try {
-      final d = await get(Uri.parse('https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&format=json'));
-      final a = d?['address'];
-      if (a is Map) {
-        return (first([a['city'], a['town'], a['village'], a['suburb']]) ?? 'My Location', first([a['country']]) ?? '');
-      }
-    } catch (_) {}
+  final d = await get(
+    Uri.parse(
+      'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=$lat&longitude=$lng&localityLanguage=en',
+    ),
+  );
+  final city = d == null ? null : first([d['city'], d['locality'], d['principalSubdivision']]);
+  if (city != null) return (city, first([d!['countryName']]) ?? '');
+
+  final o = await get(Uri.parse('https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&format=json&zoom=12'));
+  final a = o?['address'];
+  if (a is Map) {
+    final c = first([a['city'], a['town'], a['village'], a['suburb'], a['county'], a['state']]);
+    if (c != null) return (c, first([a['country']]) ?? '');
   }
   return ('My Location', '');
 }
