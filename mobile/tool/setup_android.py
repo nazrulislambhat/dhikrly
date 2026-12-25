@@ -41,6 +41,27 @@ m = insert(
     """
     <uses-permission android:name="android.permission.INTERNET"/>""",
 )
+m = insert(
+    m,
+    """                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>""",
+    """
+            <!-- Email links and Google sign-in come back here (Config.authRedirect). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="com.stacknothing.dhikrly" android:host="login-callback"/>
+            </intent-filter>""",
+)
+# supabase_flutter opens these links itself; stop Flutter's router opening them too.
+m = insert(
+    m,
+    "        </activity>",
+    """            <meta-data android:name="flutter_deeplinking_enabled" android:value="false"/>
+""",
+    after=False,
+)
 m = swap(m, 'android:label="dhikrly"', 'android:label="Dhikrly"')
 m = insert(m, 'android:icon="@mipmap/ic_launcher"', '\n        android:roundIcon="@mipmap/ic_launcher_round"')
 path.write_text(m)

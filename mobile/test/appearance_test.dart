@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dhikrly/data/app_storage.dart';
 import 'package:dhikrly/main.dart';
 import 'package:dhikrly/theme/appearance.dart';
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<AppearanceController> controllerWith(Map<String, Object> values) async {
   SharedPreferences.setMockInitialValues(values);
-  return AppearanceController(await SharedPreferences.getInstance());
+  return AppearanceController(AppStorage(await SharedPreferences.getInstance()));
 }
 
 void main() {
@@ -32,6 +33,7 @@ void main() {
     final c = await controllerWith({settingsKey: '{"sound":false,"themeMode":"glaze","dark":false}'});
     await c.setMode(AppearanceMode.dark);
     await c.setAccent('teal');
+    await Future<void>.delayed(Duration.zero);
     final prefs = await SharedPreferences.getInstance();
     final saved = jsonDecode(prefs.getString(settingsKey)!) as Map<String, Object?>;
     expect(saved['themeMode'], 'night');

@@ -1,9 +1,8 @@
-import 'dart:convert';
-
+import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/app_storage.dart';
 import 'tokens.dart';
 
 /// Light, dark or match device, as on the web ('glaze', 'night', 'system').
@@ -33,14 +32,15 @@ const String accentKey = 'dhikrly_accent_v1';
 
 bool isAccentId(Object? v) => dhikrlyAccents.any((a) => a.id == v);
 
-/// The person's appearance: mode and accent, saved on the device in the same
-/// form as the web so the account's devices can share them.
+/// The person's appearance: mode and accent, saved in the same form as on the
+/// web. Writes go through [AppStorage], so signed in they sync to the account's
+/// other devices, the website included.
 class AppearanceController extends ChangeNotifier {
-  AppearanceController(this._prefs) {
+  AppearanceController(this._storage) {
     _read();
   }
 
-  final SharedPreferences _prefs;
+  final AppStorage _storage;
 
   AppearanceMode _mode = AppearanceMode.light;
   String _accentId = defaultAccentId;
@@ -57,21 +57,15 @@ class AppearanceController extends ChangeNotifier {
       };
 
   Map<String, Object?> _settings() {
-    final raw = _prefs.getString(settingsKey);
-    if (raw == null) return {};
-    try {
-      final v = jsonDecode(raw);
-      return v is Map<String, Object?> ? v : {};
-    } on FormatException {
-      return {};
-    }
+    final v = _storage.read(settingsKey);
+    return v is Map ? {...v.cast<String, Object?>()} : {};
   }
 
   void _read() {
     final s = _settings();
     final dark = s['dark'];
     _mode = AppearanceMode.fromStored(s['themeMode'], legacyDark: dark is bool ? dark : null);
-    final saved = _prefs.getString(accentKey);
+    final saved = _storage.getRaw(accentKey);
     // Green was retired when emerald became the default, as on the web.
     _accentId = saved != 'green' && isAccentId(saved) ? saved! : defaultAccentId;
   }
@@ -90,13 +84,13 @@ class AppearanceController extends ChangeNotifier {
     final s = _settings()
       ..['themeMode'] = mode.stored
       ..['dark'] = isDark(platform);
-    await _prefs.setString(settingsKey, jsonEncode(s));
+    _storage.write(settingsKey, s);
   }
 
   Future<void> setAccent(String id) async {
     if (!isAccentId(id)) return;
     _accentId = id;
     notifyListeners();
-    await _prefs.setString(accentKey, id);
+    _storage.write(accentKey, id);
   }
 }

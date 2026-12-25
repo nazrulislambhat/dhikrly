@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../auth/session.dart';
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import 'more_page.dart';
@@ -9,9 +10,10 @@ import 'today_page.dart';
 /// The app's frame: one floating pill at the bottom, as on the web (Today,
 /// Qur'an, Dhikr, More). Pages keep their place when you switch between them.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.appearance});
+  const Shell({super.key, required this.appearance, this.session});
 
   final AppearanceController appearance;
+  final AppSession? session;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -28,7 +30,7 @@ class _ShellState extends State<Shell> {
       const TodayPage(),
       const PlaceholderPage(title: 'Qur’an'),
       const PlaceholderPage(title: 'Dhikr'),
-      MorePage(appearance: widget.appearance),
+      MorePage(appearance: widget.appearance, session: widget.session),
     ];
     return Scaffold(
       body: Stack(

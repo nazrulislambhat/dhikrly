@@ -1,11 +1,15 @@
 // Runs every test in this package: `dart run test/run_all.dart`.
 
 import 'core_test.dart' as core;
+import 'engine_test.dart' as engine;
 import 'support.dart';
+import 'sync_parity_test.dart' as sync;
 import 'web_parity_test.dart' as web;
 
-void main() {
+Future<void> main() async {
   core.run();
+  await engine.runEngine();
   web.run();
+  sync.run();
   report();
 }

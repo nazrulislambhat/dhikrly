@@ -1,4 +1,8 @@
+import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/material.dart';
+
+import '../auth/session.dart';
+import '../auth/sign_in_page.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
@@ -8,20 +12,26 @@ import 'dhikrly_mark.dart';
 /// More: settings and the rest. This build has Appearance: light, dark or match
 /// device, and the accent colour, stored as on the web so they can sync.
 class MorePage extends StatelessWidget {
-  const MorePage({super.key, required this.appearance});
+  const MorePage({super.key, required this.appearance, this.session});
 
   final AppearanceController appearance;
+  final AppSession? session;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final s = session;
     return ListenableBuilder(
-      listenable: appearance,
+      listenable: Listenable.merge([appearance, if (s != null) s]),
       builder: (context, _) => SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
           children: [
             DhikrlyLogo(size: 24, color: c.ink),
+            if (s != null) ...[
+              const SizedBox(height: 28),
+              _Account(session: s),
+            ],
             const SizedBox(height: 28),
             Semantics(header: true, child: Text('Appearance', style: DhikrlyType.title.copyWith(color: c.ink))),
             const SizedBox(height: 20),
@@ -135,6 +145,74 @@ class _AccentChoices extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Signed out: an invitation to sign in. Signed in: who, whether it's synced,
+/// and sign out.
+class _Account extends StatelessWidget {
+  const _Account({required this.session});
+
+  final AppSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final user = session.user;
+    final status = switch (session.syncState?.status) {
+      SyncStatus.syncing => 'Syncing',
+      SyncStatus.offline => 'Offline. Changes are saved on this phone and sync when you’re back online.',
+      SyncStatus.error => 'Couldn’t sync just now. Dhikrly will try again.',
+      _ => 'Synced with your account',
+    };
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: c.alt, borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(header: true, child: Text('Account', style: DhikrlyType.head.copyWith(color: c.ink2))),
+          const SizedBox(height: 8),
+          if (user == null) ...[
+            Text('Sign in to keep your prayers, adhkār and settings the same here and on dhikrly.com.',
+                style: DhikrlyType.body.copyWith(color: c.ink)),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignInPage(session: session))),
+                style: FilledButton.styleFrom(
+                  backgroundColor: c.tint,
+                  foregroundColor: c.onTint,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton)),
+                ),
+                child: const Text('Sign in', style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ),
+          ] else ...[
+            Text(user.email ?? 'Signed in', style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 4),
+            Semantics(liveRegion: true, child: Text(status, style: DhikrlyType.small.copyWith(color: c.ink2))),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: session.syncNow,
+                  style: TextButton.styleFrom(foregroundColor: c.tint, minimumSize: const Size(44, 44)),
+                  child: const Text('Sync now', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: session.signOut,
+                  style: TextButton.styleFrom(foregroundColor: c.ink2, minimumSize: const Size(44, 44)),
+                  child: const Text('Sign out', style: TextStyle(fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
