@@ -8,6 +8,7 @@ export 'src/hijri.dart';
 export 'src/makrooh.dart';
 export 'src/prayer_day.dart';
 export 'src/halal.dart';
+export 'src/juz.dart';
 export 'src/more.dart';
 export 'src/more_data.dart';
 export 'src/practice.dart';

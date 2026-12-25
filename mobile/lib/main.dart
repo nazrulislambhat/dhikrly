@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -11,6 +12,7 @@ import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
 import 'services/problems.dart';
+import 'services/quran_offline.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'theme/app_theme.dart';
@@ -44,6 +46,7 @@ Future<void> _start() async {
   }
   final storage = AppStorage(prefs);
   final appearance = AppearanceController(storage);
+  await QuranOffline.init(storage);
   AppSession? session;
   if (Config.hasBackend) {
     await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseKey);

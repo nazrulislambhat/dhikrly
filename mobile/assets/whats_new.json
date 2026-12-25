@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.3.0",
+    "added": [
+      "Offline: save a surah, a juzʾ or the whole Qur’an, with its recitation, to read and listen with no connection",
+      "Save offline from the top of any surah",
+      "The Offline page shows the space used and removes what you no longer need"
+    ],
+    "improved": [
+      "Saved surahs play from the phone, so recitation starts at once"
+    ]
+  },
+  {
     "version": "1.2.0",
     "added": [
       "Listen to the Qur’an: play a surah or start from any verse, recited by Mishary Rashid Alafasy",

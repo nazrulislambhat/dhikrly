@@ -12,6 +12,7 @@ import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import '../theme/tokens.dart';
 import 'books_page.dart';
+import 'downloads_page.dart';
 import 'halal_page.dart';
 import 'dhikrly_mark.dart';
 import 'masjids_page.dart';
@@ -131,11 +132,7 @@ class MorePage extends StatelessWidget {
         sub: 'Near you, on a map',
         onTap: () => open(MasjidsPage(model: t)),
       ),
-      RowTile(
-        title: 'Halal check',
-        sub: 'Scan a barcode or check ingredients',
-        onTap: () => open(const HalalPage()),
-      ),
+      RowTile(title: 'Halal check', sub: 'Scan a barcode or check ingredients', onTap: () => open(const HalalPage())),
       RowTile(
         title: 'The 99 Names',
         sub: 'Learn the names of Allah',
@@ -145,6 +142,11 @@ class MorePage extends StatelessWidget {
         title: 'Sunnah',
         sub: 'Practices with their hadith',
         onTap: () => open(SunnahPage(storage: t.storage, applied: applied)),
+      ),
+      RowTile(
+        title: 'Offline',
+        sub: 'Save the Qur’an and its recitation to this phone',
+        onTap: () => open(const DownloadsPage()),
       ),
       RowTile(
         title: 'Books',
