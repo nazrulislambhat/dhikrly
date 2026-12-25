@@ -5,7 +5,7 @@ import { cx } from './cx';
 type Variant = 'primary' | 'soft' | 'quiet' | 'danger';
 type Size = 'md' | 'lg';
 
-// Styles live in app/swiss/components.css (block shadow with a horizon).
+// Styles live in app/swiss/components.css: flat, as in the Android app.
 const styles: Record<Variant, string> = {
   primary: 's-btn s-btn--primary',
   soft: 's-btn s-btn--secondary',

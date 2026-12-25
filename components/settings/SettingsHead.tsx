@@ -17,7 +17,7 @@ export function SettingsHead({
 }) {
   return (
     <div className="mb-3 flex items-start gap-3.5">
-      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-bg text-tint shadow-[0_1px_2px_rgba(10,12,18,0.06)]">
+      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-[13px] bg-bg text-tint">
         <DhikrlyIcon name={icon} size={23} />
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
