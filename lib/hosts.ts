@@ -8,8 +8,18 @@
  *   NEXT_PUBLIC_APP_ORIGIN=https://app.dhikrly.com
  */
 
-export const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_ORIGIN || '';
-export const APP_ORIGIN = process.env.NEXT_PUBLIC_APP_ORIGIN || '';
+/** An origin as the browser writes it: no trailing slash or path. */
+export function cleanOrigin(v: string | undefined): string {
+  if (!v) return '';
+  try {
+    return new URL(v.trim()).origin;
+  } catch {
+    return '';
+  }
+}
+
+export const SITE_ORIGIN = cleanOrigin(process.env.NEXT_PUBLIC_SITE_ORIGIN);
+export const APP_ORIGIN = cleanOrigin(process.env.NEXT_PUBLIC_APP_ORIGIN);
 
 /** Website pages. Everything else that isn't shared belongs to the app. */
 const SITE_PATHS = [

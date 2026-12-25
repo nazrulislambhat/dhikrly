@@ -1,5 +1,5 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide DayPeriod;
 
 import '../data/today_model.dart';
 import '../theme/app_theme.dart';
