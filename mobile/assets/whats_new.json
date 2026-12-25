@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.6.0",
+    "added": [
+      "Ramadan: suhoor and iftar times, a 30-day tracker for fasting, tarāwīḥ, Qur’an and ṣadaqah, the khatmah by juzʾ, and Ramadan’s duʿāʾ. It syncs with the website",
+      "Zakāt calculator: your wealth against the nisāb of silver or gold at today’s price",
+      "ʿUmrah guide: every step with its duʿāʾ, and counters for ṭawāf and saʿī"
+    ]
+  },
+  {
     "version": "1.5.1",
     "fixed": [
       "Turning on haptics made Dhikrly freeze and close on the next tap. Haptics now work, and stay off until you turn them on"
