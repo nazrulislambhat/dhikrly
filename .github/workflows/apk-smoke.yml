@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: settings, first: '', tag: '', run: '51823343340' }
+          - { name: v170, first: '', tag: android-15, run: '' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
