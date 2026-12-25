@@ -39,19 +39,19 @@ class SupabaseSyncBackend implements SyncBackend {
 
   @override
   Future<void> insertFirstSnapshot(String userId, Map<String, Object?> state) async {
-    await _client.from('sync_snapshots').upsert(
-      {'user_id': userId, 'last_op_id': 0, 'state': state},
-      onConflict: 'user_id',
-      ignoreDuplicates: true,
-    );
+    await _client
+        .from('sync_snapshots')
+        .upsert({'user_id': userId, 'last_op_id': 0, 'state': state}, onConflict: 'user_id', ignoreDuplicates: true);
   }
 
   @override
   Future<void> saveSnapshot(String userId, int lastOpId, Map<String, Object?> state) async {
-    await _client.from('sync_snapshots').upsert(
-      {'user_id': userId, 'last_op_id': lastOpId, 'state': state, 'updated_at': DateTime.now().toUtc().toIso8601String()},
-      onConflict: 'user_id',
-    );
+    await _client.from('sync_snapshots').upsert({
+      'user_id': userId,
+      'last_op_id': lastOpId,
+      'state': state,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, onConflict: 'user_id');
   }
 
   /// What the sync before 2.12.0 kept on the server: a port of lib/sync/legacy.ts.
@@ -59,11 +59,25 @@ class SupabaseSyncBackend implements SyncBackend {
   Future<Map<String, Object?>> readLegacyState(String userId) async {
     final out = <String, Object?>{};
     final results = await Future.wait([
-      _client.from('daily_progress').select('date, checked').eq('user_id', userId).order('date', ascending: false).limit(365),
+      _client
+          .from('daily_progress')
+          .select('date, checked')
+          .eq('user_id', userId)
+          .order('date', ascending: false)
+          .limit(365),
       _client.from('custom_duas').select('local_id, dua').eq('user_id', userId),
-      _client.from('salah_progress').select('date, log').eq('user_id', userId).order('date', ascending: false).limit(365),
+      _client
+          .from('salah_progress')
+          .select('date, log')
+          .eq('user_id', userId)
+          .order('date', ascending: false)
+          .limit(365),
     ]);
-    final userData = await _client.from('user_data').select('streak, notif_settings').eq('user_id', userId).maybeSingle();
+    final userData = await _client
+        .from('user_data')
+        .select('streak, notif_settings')
+        .eq('user_id', userId)
+        .maybeSingle();
 
     final byDay = <String, Object?>{};
     for (final r in results[0]) {
@@ -124,12 +138,12 @@ class SupabaseSyncBackend implements SyncBackend {
   }
 
   @override
-  Future<void Function()> connect(String userId,
-      {required void Function() onNudge, required void Function(bool live) onLive}) async {
-    final channel = _client.channel(
-      'dhikrly-sync-ops-$userId',
-      opts: const RealtimeChannelConfig(self: false),
-    );
+  Future<void Function()> connect(
+    String userId, {
+    required void Function() onNudge,
+    required void Function(bool live) onLive,
+  }) async {
+    final channel = _client.channel('dhikrly-sync-ops-$userId', opts: const RealtimeChannelConfig(self: false));
     channel.onBroadcast(event: 'changed', callback: (_) => onNudge());
     channel.subscribe((status, [error]) => onLive(status == RealtimeSubscribeStatus.subscribed));
     _channel = channel;

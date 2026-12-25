@@ -358,7 +358,8 @@ class _DayProgress extends StatelessWidget {
       label: '$name, ${prayed ? 'prayed, tap to undo' : 'tap to mark as prayed'}',
       excludeSemantics: true,
       child: InkWell(
-        onTap: () => model.setPrayed(p, !prayed),
+        onTap: withTap(() => model.setPrayed(p, !prayed)),
+        enableFeedback: false,
         child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: body),
       ),
     );

@@ -12,6 +12,7 @@ import 'names_page.dart';
 import 'qada_page.dart';
 import 'qibla_page.dart';
 import 'sunnah_page.dart';
+import 'widgets.dart';
 
 String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
@@ -220,7 +221,8 @@ class _Tile extends StatelessWidget {
         borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
         child: InkWell(
           borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
-          onTap: onTap,
+          onTap: withTap(onTap),
+          enableFeedback: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: feature ? 132 : 112),
             child: Padding(

@@ -42,22 +42,22 @@ class DhikrlyPalette {
 
   /// The same palette with another accent in place of the default tint.
   DhikrlyPalette withAccent(Color tint, Color onTint, Color tintSoft) => DhikrlyPalette(
-        bg: bg,
-        alt: alt,
-        fill: fill,
-        line: line,
-        line2: line2,
-        ink: ink,
-        ink2: ink2,
-        ink3: ink3,
-        tint: tint,
-        onTint: onTint,
-        tintSoft: tintSoft,
-        danger: danger,
-        dangerSoft: dangerSoft,
-        scrim: scrim,
-        device: device,
-      );
+    bg: bg,
+    alt: alt,
+    fill: fill,
+    line: line,
+    line2: line2,
+    ink: ink,
+    ink2: ink2,
+    ink3: ink3,
+    tint: tint,
+    onTint: onTint,
+    tintSoft: tintSoft,
+    danger: danger,
+    dangerSoft: dangerSoft,
+    scrim: scrim,
+    device: device,
+  );
 }
 
 /// Light ("glaze") and dark ("night"), as on the web.

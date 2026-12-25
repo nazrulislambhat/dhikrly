@@ -442,7 +442,7 @@ class _MasjidMap extends StatelessWidget {
                           label: '${i + 1}, ${m.name}, ${m.distanceText}',
                           excludeSemantics: true,
                           child: GestureDetector(
-                            onTap: () => onOpen(m),
+                            onTap: withTap(() => onOpen(m)),
                             child: Container(
                               alignment: Alignment.center,
                               decoration: BoxDecoration(

@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.4.1",
+    "added": [
+      "The word being recited is highlighted as the Qur’an plays",
+      "Haptics and touch sound, in More under Touch. Both are off until you turn them on"
+    ],
+    "improved": [
+      "The Qur’an player has play, pause, next, previous and repeat buttons you can see at a glance"
+    ],
+    "fixed": [
+      "Recitation should now show in the notification and on the lock screen while it plays in the background"
+    ]
+  },
+  {
     "version": "1.4.0",
     "added": [
       "Duʿāʾ for what you’re going through, from anxiety and grief to exams and decisions, each with its source",

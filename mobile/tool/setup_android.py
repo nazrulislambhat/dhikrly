@@ -170,6 +170,20 @@ g = swap(
     'signingConfig = signingConfigs.getByName("debug")',
     'signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")',
 )
+# Keep the media session service whole through R8, so the Qur'an's
+# notification and lock-screen controls work in release builds.
+g = insert(
+    g,
+    'signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")',
+    '\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")',
+)
+(APP / "proguard-rules.pro").write_text(
+    """-keep class com.ryanheise.audioservice.** { *; }
+-keep class com.ryanheise.just_audio.** { *; }
+-keep class androidx.media.** { *; }
+-keep class android.support.v4.media.** { *; }
+"""
+)
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
 if dep not in g:
     # androidx.core gives MainActivity the FileProvider for updates.

@@ -1,6 +1,7 @@
 import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/material.dart';
 
+import '../services/feedback.dart';
 import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
 import '../core/config.dart';
@@ -170,6 +171,7 @@ class MorePage extends StatelessWidget {
         sub: 'Prayer chimes and adhkār',
         onTap: () => open(RemindersPage(model: t)),
       ),
+      const _TouchSettings(),
     ];
   }
 }
@@ -199,7 +201,7 @@ class _ThemeChoices extends StatelessWidget {
               label: label,
               excludeSemantics: true,
               child: GestureDetector(
-                onTap: () => appearance.setMode(mode),
+                onTap: withTap(() => appearance.setMode(mode)),
                 child: Container(
                   height: 48,
                   alignment: Alignment.center,
@@ -248,7 +250,7 @@ class _AccentChoices extends StatelessWidget {
             label: a.id == defaultAccentId ? '${a.label} (default)' : a.label,
             excludeSemantics: true,
             child: GestureDetector(
-              onTap: () => appearance.setAccent(a.id),
+              onTap: withTap(() => appearance.setAccent(a.id)),
               child: Container(
                 width: 48,
                 height: 48,
@@ -344,6 +346,50 @@ class _Account extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Haptics and the touch click, both off until turned on here.
+class _TouchSettings extends StatefulWidget {
+  const _TouchSettings();
+
+  @override
+  State<_TouchSettings> createState() => _TouchSettingsState();
+}
+
+class _TouchSettingsState extends State<_TouchSettings> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHead('Touch'),
+        RowTile(
+          title: 'Haptics',
+          sub: 'A light buzz when you tap and count',
+          semanticLabel: 'Haptics, ${AppFeedback.haptics ? 'on' : 'off'}',
+          trailing: Toggle(
+            value: AppFeedback.haptics,
+            onChanged: (v) async {
+              await AppFeedback.setHaptics(v);
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+        RowTile(
+          title: 'Touch sound',
+          sub: 'A soft click when you tap',
+          semanticLabel: 'Touch sound, ${AppFeedback.sound ? 'on' : 'off'}',
+          trailing: Toggle(
+            value: AppFeedback.sound,
+            onChanged: (v) async {
+              await AppFeedback.setSound(v);
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+      ],
     );
   }
 }

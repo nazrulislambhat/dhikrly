@@ -107,7 +107,8 @@ export default function DownloadPage() {
       .catch(() => !cancelled && setRelease({ available: false }));
     const onPrompt = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
+      // Android phones get the native app instead of the web app.
+      if (currentPlatform() !== 'android') setInstallPrompt(e as BeforeInstallPromptEvent);
     };
     window.addEventListener('beforeinstallprompt', onPrompt);
     return () => {

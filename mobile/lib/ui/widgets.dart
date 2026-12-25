@@ -1,3 +1,5 @@
+import '../services/feedback.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -97,6 +99,14 @@ class SectionHead extends StatelessWidget {
 }
 
 /// A full-width row with a hairline under it, at least 60 high.
+/// [f], with the tap feedback the person chose (off unless they turned it on).
+VoidCallback? withTap(VoidCallback? f) => f == null
+    ? null
+    : () {
+        AppFeedback.tap();
+        f();
+      };
+
 class RowTile extends StatelessWidget {
   const RowTile({
     super.key,
@@ -169,7 +179,7 @@ class RowTile extends StatelessWidget {
       label: semanticLabel,
       // A switch at the end keeps its own meaning for screen readers.
       excludeSemantics: semanticLabel != null && trailing == null,
-      child: InkWell(onTap: onTap, child: row),
+      child: InkWell(onTap: withTap(onTap), enableFeedback: false, child: row),
     );
   }
 }
@@ -283,8 +293,9 @@ class BlockButton extends StatelessWidget {
     return SizedBox(
       height: large ? 56 : 48,
       child: FilledButton(
-        onPressed: onPressed,
+        onPressed: withTap(onPressed),
         style: FilledButton.styleFrom(
+          enableFeedback: false,
           backgroundColor: bg,
           foregroundColor: fg,
           disabledBackgroundColor: c.fill,
@@ -311,8 +322,9 @@ class QuietButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return TextButton(
-      onPressed: onPressed,
+      onPressed: withTap(onPressed),
       style: TextButton.styleFrom(
+        enableFeedback: false,
         foregroundColor: muted ? c.ink2 : c.tint,
         minimumSize: const Size(44, 44),
         padding: padding ?? const EdgeInsets.symmetric(horizontal: 8),
@@ -345,7 +357,8 @@ class RoundButton extends StatelessWidget {
         width: 44,
         height: 44,
         child: IconButton(
-          onPressed: onPressed,
+          onPressed: withTap(onPressed),
+          enableFeedback: false,
           style: IconButton.styleFrom(backgroundColor: c.alt, disabledBackgroundColor: c.alt),
           icon: Text(
             symbol,
@@ -423,7 +436,7 @@ class OptionChip extends StatelessWidget {
       checked: selected,
       button: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: withTap(onTap),
         child: AnimatedContainer(
           duration: motion(context),
           height: 44,
