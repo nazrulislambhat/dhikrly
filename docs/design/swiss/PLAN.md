@@ -24,7 +24,7 @@ Branch: `feat/swiss-redesign` (from `develop`). Pictures in this folder are the 
 | `--ink` | `#121A2B` | `#EEF0F5` | Text |
 | `--ink-2` | `#5F6777` | `#9AA1B1` | Secondary text |
 | `--ink-3` | `#A3A8B5` | `#5B6170` | Done, disabled, decoration only |
-| `--tint` | `#2B3FD6` | `#8291FF` | Actions, next prayer, current page |
+| `--tint` | `#0B7A50` | `#3FCF95` | Actions, next prayer, current page |
 | `--on-tint` | `#FFFFFF` | `#0E1116` | Text and icons on tint |
 | `--tint-soft` | `#EEF0FD` | `#1D2350` | Highlighted row, next-state icon tile |
 | `--danger` | `#C0262D` | `#FF7B7F` | Delete and missed only |

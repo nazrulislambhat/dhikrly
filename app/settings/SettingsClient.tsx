@@ -601,7 +601,7 @@ export default function SettingsClient({
     try {
       const backup = {
         app: 'Dhikrly',
-        version: '2.13.3',
+        version: '2.14.0',
         exportedAt: new Date().toISOString(),
         profile: effectiveProfile,
         adhkarChecked: load(STORAGE_KEY, null),
@@ -800,7 +800,18 @@ export default function SettingsClient({
     // The account's accent can arrive after sign-in; follow it.
     const follow = (e: Event) => setAccentState((e as CustomEvent<AccentId>).detail);
     window.addEventListener(ACCENT_EVENT, follow);
-    return () => window.removeEventListener(ACCENT_EVENT, follow);
+    // Light, dark or system chosen on another device.
+    const followTheme = (e: Event) => {
+      const d = (e as CustomEvent<{ dark: boolean; mode?: 'glaze' | 'night' | 'system' }>).detail;
+      if (!d) return;
+      setDark(d.dark);
+      if (d.mode) setThemePref(d.mode);
+    };
+    window.addEventListener('dhikrly:theme-changed', followTheme);
+    return () => {
+      window.removeEventListener(ACCENT_EVENT, follow);
+      window.removeEventListener('dhikrly:theme-changed', followTheme);
+    };
   }, []);
   const show = (tab: SettingsTab) => activeTab === 'all' || activeTab === tab;
   const locationDisplay = salahSettings.location?.city
@@ -1789,8 +1800,8 @@ function loadReminderSummary() {
 
 /** A tiny drawing of a screen in each theme, for the theme picker. */
 function ThemeThumb({ mode }: { mode: 'glaze' | 'night' | 'system' }) {
-  const light = { bg: '#ffffff', card: '#f4f5f8', ink: '#121a2b', line: '#e6e8ee', tint: '#2b3fd6' };
-  const dark = { bg: '#0e1116', card: '#171b22', ink: '#eef0f5', line: '#252a33', tint: '#8291ff' };
+  const light = { bg: '#ffffff', card: '#f4f5f8', ink: '#121a2b', line: '#e6e8ee', tint: '#0b7a50' };
+  const dark = { bg: '#0e1116', card: '#171b22', ink: '#eef0f5', line: '#252a33', tint: '#3fcf95' };
   const screen = (c: typeof light) => (
     <span className="absolute inset-0 flex flex-col gap-[7%] p-[12%]" style={{ background: c.bg }}>
       <span className="block h-[7%] w-[55%] rounded-full" style={{ background: c.ink }} />

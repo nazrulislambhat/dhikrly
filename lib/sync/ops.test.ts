@@ -12,7 +12,22 @@ describe('specFor', () => {
     expect(specFor('duas_checked_v3')?.name).toBe('adhkar');
     expect(specFor('dhikrly_sunnah_completed_2026-12-19')?.name).toBe('sunnah');
     expect(specFor('dhikrly_sunnah_completed_')).toBeNull();
-    expect(specFor('duas_settings_v3')).toBeNull();
+    expect(specFor('duas_settings_v3')?.name).toBe('appearance');
+    expect(specFor('dhikrly_accent_v1')?.name).toBe('accent');
+  });
+});
+
+describe('appearance', () => {
+  it('syncs the theme mode but keeps dark, sound and the sidebar on this device', () => {
+    const before = { dark: false, sound: true, sidebarFollowsTime: true, themeMode: 'glaze' };
+    const after = { dark: true, sound: false, sidebarFollowsTime: false, themeMode: 'night' };
+    const ops = diffValue('duas_settings_v3', before, after, spec('duas_settings_v3'));
+    expect(ops).toEqual([{ key: 'duas_settings_v3', type: 'set', path: ['themeMode'], value: 'night' }]);
+  });
+
+  it('syncs the accent as a plain string', () => {
+    const ops = diffValue('dhikrly_accent_v1', 'emerald', 'rose', spec('dhikrly_accent_v1'));
+    expect(ops).toEqual([{ key: 'dhikrly_accent_v1', type: 'set', path: [], value: 'rose' }]);
   });
 });
 

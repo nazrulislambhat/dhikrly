@@ -1,13 +1,13 @@
 /*
-* Accent colours other than the default blue. Chosen in Settings, stored in
+* Accent colours other than the default emerald. Chosen in Settings, stored in
 * localStorage (lib/accent.ts) and set as data-accent on <html> before the
 * page paints. Each light tint passes AA with white text and on the grey
 * cards; each dark tint passes AA on the dark background with dark text.
 */
+[data-accent="blue"] { --tint: #2b3fd6; --on-tint: #ffffff; --tint-soft: #eef0fd; }
+[data-theme="night"][data-accent="blue"], [data-theme="dark"][data-accent="blue"], html.dark[data-accent="blue"] { --tint: #8291ff; --on-tint: #0e1116; --tint-soft: #1d2350; }
 [data-accent="teal"] { --tint: #0e7468; --on-tint: #ffffff; --tint-soft: #e9f2f1; }
 [data-theme="night"][data-accent="teal"], [data-theme="dark"][data-accent="teal"], html.dark[data-accent="teal"] { --tint: #3fd0bd; --on-tint: #0e1116; --tint-soft: #183737; }
-[data-accent="green"] { --tint: #2f7d32; --on-tint: #ffffff; --tint-soft: #ecf3ed; }
-[data-theme="night"][data-accent="green"], [data-theme="dark"][data-accent="green"], html.dark[data-accent="green"] { --tint: #6fd17a; --on-tint: #0e1116; --tint-soft: #21372a; }
 [data-accent="plum"] { --tint: #7b2fbe; --on-tint: #ffffff; --tint-soft: #f3ecf9; }
 [data-theme="night"][data-accent="plum"], [data-theme="dark"][data-accent="plum"], html.dark[data-accent="plum"] { --tint: #c49bff; --on-tint: #0e1116; --tint-soft: #322d45; }
 [data-accent="rose"] { --tint: #c0244f; --on-tint: #ffffff; --tint-soft: #f9ebef; }

@@ -7,8 +7,8 @@ import { useEffect } from 'react';
  * may be missing. The Swiss token values are repeated here on purpose.
  */
 const CSS = `
-:root{--bg:#fff;--ink:#121a2b;--ink-2:#5f6777;--tint:#2b3fd6;--on-tint:#fff;--tint-soft:#eef0fd}
-@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--ink:#eef0f5;--ink-2:#9aa1b1;--tint:#8291ff;--on-tint:#0e1116;--tint-soft:#1d2350}}
+:root{--bg:#fff;--ink:#121a2b;--ink-2:#5f6777;--tint:#0b7a50;--on-tint:#fff;--tint-soft:#e8f3ee}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--ink:#eef0f5;--ink-2:#9aa1b1;--tint:#3fcf95;--on-tint:#0e1116;--tint-soft:#163328}}
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;display:flex;align-items:center;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 .w{width:100%;max-width:560px;margin:0 auto;padding:48px 20px}

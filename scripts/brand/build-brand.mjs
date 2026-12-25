@@ -25,7 +25,7 @@ const WITH_VIDEO = process.argv.includes('--video');
 const C = {
   night: '#0B1230',
   dawn: '#F8BBA3',
-  day: '#2B3FD6',
+  day: '#0B7A50',
   dusk: '#C2391B',
   sunNight: '#F3F1E4',
   sunDawn: '#FFF1C9',

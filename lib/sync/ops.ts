@@ -105,6 +105,17 @@ export const KEY_SPECS: KeySpec[] = [
   { name: 'books', key: 'dhikrly_bookmarked_books_v1', depth: 0, sets: [''], routes: ['/books'] },
   { name: 'library-marks', prefix: 'dhikrly_adhkar_completed_v1_', depth: 1, routes: ['/adhkar/library'] },
   { name: 'masjid-favorites', key: 'dhikrly_favorite_masjids_v1', depth: 0, sets: [''], routes: ['/masjids'] },
+  // Appearance: light, dark or system, and the accent. `dark` itself stays on
+  // each device, which works it out from the mode (lib/appearance.ts).
+  {
+    name: 'appearance',
+    key: 'duas_settings_v3',
+    depth: 1,
+    local: ['dark', 'sound', 'sidebarFollowsTime'],
+    routes: [],
+    event: 'dhikrly:appearance-synced',
+  },
+  { name: 'accent', key: 'dhikrly_accent_v1', depth: 0, raw: true, routes: [], event: 'dhikrly:appearance-synced' },
   // Reminder settings
   { name: 'reminders', key: 'duas_notifications_v1', depth: 1, routes: ['/settings', '/adhkar'] },
   { name: 'sunnah-reminders', key: 'dhikrly_sunnah_notifs_v1', depth: 1, routes: ['/settings', '/sunnah'] },

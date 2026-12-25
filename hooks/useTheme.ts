@@ -1,31 +1,27 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, SETTINGS_KEY } from '@/lib/storage';
+import { applyDark, resolveDark, setThemeMode, themeModeOf, THEME_EVENT } from '@/lib/appearance';
 
-function apply(dark: boolean) {
-  document.documentElement.classList.toggle('dark', dark);
-  document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
-}
-
-/** Light or dark, stored with the other settings. Returns [dark, toggle]. */
+/**
+ * Light or dark, stored with the other settings and synced to the account's
+ * other devices (lib/appearance.ts). Returns [dark, toggle].
+ */
 export function useTheme(): [boolean, () => void] {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
-    const isDark = Boolean(load<{ dark?: boolean }>(SETTINGS_KEY, {}).dark);
+    const isDark = resolveDark(themeModeOf(load(SETTINGS_KEY, {})));
     queueMicrotask(() => setDark(isDark));
-    apply(isDark);
+    applyDark(isDark);
+    const follow = (e: Event) => setDark(Boolean((e as CustomEvent<{ dark: boolean }>).detail?.dark));
+    window.addEventListener(THEME_EVENT, follow);
+    return () => window.removeEventListener(THEME_EVENT, follow);
   }, []);
 
   const toggle = useCallback(() => {
-    setDark((prev) => {
-      const next = !prev;
-      save(SETTINGS_KEY, { ...load<Record<string, unknown>>(SETTINGS_KEY, {}), dark: next });
-      apply(next);
-      window.dispatchEvent(new CustomEvent('dhikrly:theme-changed', { detail: { dark: next } }));
-      return next;
-    });
+    setDark((prev) => setThemeMode(prev ? 'glaze' : 'night'));
   }, []);
 
   return [dark, toggle];
