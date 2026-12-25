@@ -1,71 +1,467 @@
+import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
 
+import '../data/today_model.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'prayer_settings_page.dart';
+import 'qada_page.dart';
+import 'reminders_page.dart';
+import 'widgets.dart';
 
-/// Today: the sky at the top and the day's prayers below. This build draws the
-/// frame only; prayer times arrive with the shared core in the next stage.
+/// Today: the sky for this part of the day, the next prayer with its
+/// countdown, the five prayers to tick, and the day's tools. The same data and
+/// wording as components/today/TodayScreen.tsx on the website.
 class TodayPage extends StatelessWidget {
-  const TodayPage({super.key});
+  const TodayPage({super.key, required this.model});
+
+  final TodayModel model;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final skyHeight = box.maxHeight * 0.52;
-        return Column(
-          children: [
-            Container(
-              height: skyHeight,
-              width: double.infinity,
-              color: c.tint,
-              child: SafeArea(
-                bottom: false,
+    return ListenableBuilder(
+      listenable: model,
+      builder: (context, _) => ListView(
+        padding: const EdgeInsets.only(bottom: 120),
+        children: [
+          _Sky(model: model),
+          _NextPrayer(model: model),
+          _Prayers(model: model),
+          _Tools(model: model),
+        ],
+      ),
+    );
+  }
+}
+
+const _months = [
+  'January', 'February', 'March', 'April', 'May', 'June', //
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/// "Friday 25 December, 5 Rajab 1448", as the website's date line.
+String _dateLine(DateTime now) {
+  final hijri = toHijri(CivilDate(now.year, now.month, now.day));
+  final g = '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}';
+  return hijri == null ? g : '$g, ${hijri.dayMonthYear}';
+}
+
+({Color sky, Color sun, Color ink}) _skyColors(Sky s) => switch (s) {
+  Sky.night => (sky: LogoSky.night, sun: LogoSky.sunNight, ink: LogoSky.sunNight),
+  Sky.dawn => (sky: LogoSky.dawn, sun: LogoSky.sunDawn, ink: LogoSky.dawnInk),
+  Sky.day => (sky: LogoSky.day, sun: LogoSky.sunDay, ink: LogoSky.sunDay),
+  Sky.dusk => (sky: LogoSky.dusk, sun: LogoSky.sunDusk, ink: LogoSky.sunDay),
+};
+
+/// Where the sun sits in the band: low at dawn and dusk, high by day, and a
+/// small pale disc, the moon, at night.
+Alignment _sunAt(DayPeriod p) => switch (p) {
+  DayPeriod.fajr => const Alignment(0.75, 1.1),
+  DayPeriod.duha => const Alignment(0.7, 0.1),
+  DayPeriod.dhuhr => const Alignment(0.8, -0.85),
+  DayPeriod.asr => const Alignment(0.85, -0.2),
+  DayPeriod.maghrib => const Alignment(0.8, 1.15),
+  DayPeriod.isha => const Alignment(0.8, -0.7),
+};
+
+/// The band at the top: the Dhikrly mark's sky for this part of the day, its
+/// name, and until when. The one moving moment on the screen: when the part of
+/// the day changes, the sky and the sun move to the next.
+class _Sky extends StatelessWidget {
+  const _Sky({required this.model});
+
+  final TodayModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = model.period;
+    final colors = _skyColors(p == null ? Sky.day : skyFor(p.period));
+    final night = p?.period == DayPeriod.isha;
+    final d = motion(context, 380);
+    return AnimatedContainer(
+      duration: d,
+      curve: Curves.easeInOut,
+      color: colors.sky,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 232,
+          child: Stack(
+            children: [
+              AnimatedAlign(
+                duration: d,
+                curve: Curves.easeInOut,
+                alignment: p == null ? const Alignment(0.8, -0.6) : _sunAt(p.period),
+                child: ExcludeSemantics(
+                  child: AnimatedContainer(
+                    duration: d,
+                    width: night ? 44 : 84,
+                    height: night ? 44 : 84,
+                    margin: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(color: colors.sun, shape: BoxShape.circle),
+                  ),
+                ),
+              ),
+              Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 14, DhikrlyTokens.gutter, 22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(_dateLine(model.now), style: DhikrlyType.small.copyWith(color: colors.ink)),
+                      const Spacer(),
                       Semantics(
                         header: true,
+                        label: p == null ? 'Today' : 'Today, ${p.heading}',
+                        excludeSemantics: true,
                         child: Text(
-                          'Today',
-                          style: DhikrlyType.display.copyWith(color: c.onTint, fontSize: 64, letterSpacing: -2.8),
+                          p?.heading ?? 'Today',
+                          style: DhikrlyType.display.copyWith(color: colors.ink, fontSize: 56, letterSpacing: -2.2),
                         ),
                       ),
-                      const Spacer(),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: ExcludeSemantics(
-                          child: Container(
-                            width: 92,
-                            height: 92,
-                            margin: const EdgeInsets.only(bottom: 40, right: 24),
-                            decoration: const BoxDecoration(color: LogoSky.sunDay, shape: BoxShape.circle),
-                          ),
-                        ),
-                      ),
+                      if (p != null) ...[
+                        const SizedBox(height: 4),
+                        Text(p.untilText, style: DhikrlyType.body.copyWith(color: colors.ink)),
+                      ],
                     ],
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Text(
-                    'Prayer times come with the next build.',
-                    style: DhikrlyType.body.copyWith(color: c.ink2),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
+
+class _NextPrayer extends StatelessWidget {
+  const _NextPrayer({required this.model});
+
+  final TodayModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final pr = model.prayer;
+    final friday = model.isFridayNow;
+    if (pr == null || model.today == null) return const SizedBox.shrink();
+    final next = pr.next;
+    final nextTime = pr.nextTime ?? model.today!.of(next);
+    final current = pr.current;
+    final currentDone = current == null || isPrayed(model.statusOf(current));
+    final makrooh = model.makrooh;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('Next prayer', style: DhikrlyType.small.copyWith(color: c.ink2)),
+                ),
+                if (model.guessed)
+                  QuietButton(
+                    label: '${model.location.city}? Set your city',
+                    onPressed: () => _open(context, PrayerSettingsPage(model: model)),
+                    padding: EdgeInsets.zero,
+                  )
+                else
+                  Text(model.location.city, style: DhikrlyType.small.copyWith(color: c.ink2)),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 2, DhikrlyTokens.gutter, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      prayerLabel(next, friday: friday),
+                      style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 28),
+                    ),
+                    const SizedBox(width: 10),
+                    if (nextTime != null)
+                      Text(formatClock(nextTime.toLocal()), style: DhikrlyType.body.copyWith(color: c.ink2)),
+                  ],
+                ),
+                Semantics(
+                  label: 'in ${formatCountdown(pr.minutesUntilNext)}',
+                  excludeSemantics: true,
+                  child: BigNumber(formatCountdown(pr.minutesUntilNext)),
+                ),
+                if (makrooh != null && makrooh.isMakrooh)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      'Avoid voluntary prayer for ${formatCountdown(makrooh.minutesRemaining)}.',
+                      style: DhikrlyType.small.copyWith(color: c.ink2, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (current != null && (!currentDone || model.justMarked == current))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 16, DhikrlyTokens.gutter, 0),
+              child: AnimatedSwitcher(
+                duration: motion(context),
+                child: !currentDone
+                    ? SizedBox(
+                        key: const ValueKey('mark'),
+                        width: double.infinity,
+                        child: BlockButton(
+                          label: 'I’ve prayed ${prayerLabel(current, friday: friday)}',
+                          large: true,
+                          onPressed: () => model.setPrayed(current, true, fromHero: true),
+                        ),
+                      )
+                    : Row(
+                        key: const ValueKey('undo'),
+                        children: [
+                          const StateTile(state: TileState.done, size: 22),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                '${prayerLabel(current, friday: friday)} is marked as prayed.',
+                                style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                          ),
+                          QuietButton(
+                            label: 'Undo prayer',
+                            muted: true,
+                            onPressed: () => model.setPrayed(current, false),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          _DayProgress(model: model),
+        ],
+      ),
+    );
+  }
+}
+
+TileState _tile(RowState s) => switch (s) {
+  RowState.done => TileState.done,
+  RowState.next => TileState.next,
+  RowState.later => TileState.later,
+  RowState.missed => TileState.missed,
+};
+
+String _short(PrayerName p, bool friday) => p == PrayerName.dhuhr && friday ? 'Jum' : prayerLabel(p);
+
+/// Five bars, one a prayer, filling as the day's prayers are kept.
+class _DayProgress extends StatelessWidget {
+  const _DayProgress({required this.model});
+
+  final TodayModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final friday = model.isFridayNow;
+    final next = model.prayer!.next;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 20, DhikrlyTokens.gutter, 0),
+      padding: const EdgeInsets.only(top: 14),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Day progress', style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 12.5)),
+              ),
+              Text(
+                '${model.prayedCount} of 5 prayers kept',
+                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 12.5),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final p in PrayerName.values) ...[
+                if (p != PrayerName.fajr) const SizedBox(width: 8),
+                Expanded(child: _bar(context, p, next, friday)),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bar(BuildContext context, PrayerName p, PrayerName next, bool friday) {
+    final c = context.colors;
+    final status = model.statusOf(p);
+    final state = prayerRowState(p, status, next);
+    final started = canMark(model.today!.of(p), model.now);
+    final prayed = isPrayed(status);
+    final (fill, border) = switch (state) {
+      RowState.done => (c.tint, null),
+      RowState.next => (c.tintSoft, c.tint),
+      RowState.missed => (c.danger, null),
+      RowState.later => (c.line2, null),
+    };
+    final body = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _short(p, friday),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: state == RowState.next || state == RowState.done ? FontWeight.w600 : FontWeight.w400,
+              color: state == RowState.next ? c.tint : (state == RowState.done ? c.ink : c.ink2),
+            ),
+          ),
+          const SizedBox(height: 6),
+          AnimatedContainer(
+            duration: motion(context),
+            height: 8,
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(4),
+              border: border == null ? null : Border.all(color: border),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!started) return ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: body);
+    final name = prayerLabel(p, friday: friday);
+    return Semantics(
+      button: true,
+      label: '$name, ${prayed ? 'prayed, tap to undo' : 'tap to mark as prayed'}',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => model.setPrayed(p, !prayed),
+        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 44), child: body),
+      ),
+    );
+  }
+}
+
+class _Prayers extends StatelessWidget {
+  const _Prayers({required this.model});
+
+  final TodayModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = model.today;
+    final pr = model.prayer;
+    if (t == null || pr == null) return const SizedBox.shrink();
+    final friday = model.isFridayNow;
+    return Column(
+      children: [
+        SectionHead('Prayers', trailing: Text('${model.prayedCount} of 5')),
+        for (final p in PrayerName.values) _row(p, t, pr, friday),
+        const SectionHead('Sun and night'),
+        if (t.sunrise != null)
+          RowTile(title: 'Sunrise', sub: 'Morning end of Fajr', detail: formatClock(t.sunrise!.toLocal())),
+        if (t.lastThirdOfNight != null)
+          RowTile(
+            title: 'Last third of the night',
+            sub: 'Begins before Fajr',
+            detail: formatClock(t.lastThirdOfNight!.toLocal()),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(PrayerName p, DayPrayerTimes t, CurrentAndNext pr, bool friday) {
+    final status = model.statusOf(p);
+    final state = prayerRowState(p, status, pr.next);
+    final started = canMark(t.of(p), model.now);
+    final prayed = isPrayed(status);
+    final name = prayerLabel(p, friday: friday);
+    final sub = started && pr.current == p && !prayed
+        ? 'Now, tap to mark'
+        : prayed
+        ? 'Prayed, tap to undo'
+        : status == PrayerStatus.missed
+        ? 'Missed, tap to mark'
+        : null;
+    final at = t.of(p);
+    final stateWord = switch (state) {
+      RowState.done => 'prayed',
+      RowState.next => 'next',
+      RowState.missed => 'missed',
+      RowState.later => 'not yet',
+    };
+    return RowTile(
+      title: name,
+      sub: sub,
+      detail: at == null ? null : formatClock(at.toLocal()),
+      emphasis: state == RowState.next,
+      leading: StateTile(state: _tile(state)),
+      semanticLabel: started
+          ? '$name, ${prayed ? 'prayed, tap to undo' : 'tap to mark as prayed'}'
+          : '$name, $stateWord${at == null ? '' : ', ${formatClock(at.toLocal())}'}',
+      onTap: started ? () => model.setPrayed(p, !prayed) : null,
+    );
+  }
+}
+
+class _Tools extends StatelessWidget {
+  const _Tools({required this.model});
+
+  final TodayModel model;
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = model.location;
+    final bearing = calculateQiblaBearing(loc.lat, loc.lng).round();
+    final dir = getCompassDirection(bearing.toDouble()).en;
+    final left = model.qada.remaining;
+    final reminderCount = model.alerts.on.length;
+    return Column(
+      children: [
+        const SectionHead('Tools'),
+        RowTile(
+          title: 'Qaḍāʾ',
+          sub: left > 0 ? 'Make up missed prayers one at a time' : 'Keep count of prayers to make up',
+          detail: left > 0 ? '$left left' : null,
+          onTap: () => _open(context, QadaPage(model: model)),
+        ),
+        RowTile(
+          title: 'Prayer times',
+          sub: '${loc.city.isEmpty ? 'Your location' : loc.city}, ${model.settings.method.label}',
+          onTap: () => _open(context, PrayerSettingsPage(model: model)),
+        ),
+        RowTile(
+          title: 'Reminders',
+          sub: reminderCount == 0 ? 'A chime when each prayer begins' : 'A chime for $reminderCount of 5 prayers',
+          onTap: () => _open(context, RemindersPage(model: model)),
+        ),
+        RowTile(
+          title: 'Qibla',
+          sub: 'Towards Makkah from ${loc.city.isEmpty ? 'here' : loc.city}',
+          detail: '$bearing° $dir',
+        ),
+      ],
+    );
+  }
+}
+
+void _open(BuildContext context, Widget page) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));

@@ -5,7 +5,7 @@ name: Android app
 # later stage.
 on:
   pull_request:
-    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "lib/sync/**", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "lib/sync/**", "lib/todayView.ts", "lib/dayPeriod.ts", "lib/salahStorage.ts", "lib/qadaStorage.ts", "lib/dailySanctuary.ts", "scripts/mobile/**", ".github/workflows/mobile.yml"]
   push:
     branches: [develop, main]
     paths: ["mobile/**", "public/app-icons/android/**", ".github/workflows/mobile.yml"]
@@ -40,8 +40,10 @@ jobs:
           node scripts/mobile/gen-tokens.mjs --check
           node scripts/mobile/gen-hijri.mjs --check
           node scripts/mobile/gen-sync-specs.mjs --check
+          node scripts/mobile/gen-zone-cities.mjs --check
           TZ=UTC node scripts/mobile/gen-core-fixtures.mjs
           node scripts/mobile/gen-sync-fixtures.mjs
+          TZ=UTC node scripts/mobile/gen-today-fixtures.mjs
           git diff --exit-code mobile/packages/dhikrly_core/test/fixtures
 
       - uses: actions/setup-java@v4

@@ -1,0 +1,204 @@
+import 'dart:async';
+
+import 'package:dhikrly_core/dhikrly_core.dart';
+import 'package:flutter/widgets.dart';
+
+import '../services/phone.dart';
+import '../services/reminders.dart';
+import 'app_storage.dart';
+
+/// Everything the Today screen shows, kept current: the place and its prayer
+/// times, the part of the day, today's ticked prayers, qaḍāʾ and reminders.
+/// Reads and writes the same keys as the website, so a prayer ticked on the
+/// phone shows on dhikrly.com and the reverse.
+class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
+  TodayModel({required this.storage, required this.reminders, Stream<Set<String>>? applied, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now {
+    _appliedSub = applied?.listen(_onApplied);
+  }
+
+  final AppStorage storage;
+  final Reminders reminders;
+  final DateTime Function() _clock;
+  StreamSubscription<Set<String>>? _appliedSub;
+  Timer? _tick;
+  String? _zone;
+  String? _timesFor;
+
+  late DateTime now;
+  late SalahSettings settings;
+  late SalahLocation location;
+  bool guessed = true;
+  DayPrayerTimes? today;
+  DayPrayerTimes? tomorrow;
+  DayPeriodState? period;
+  CurrentAndNext? prayer;
+  MakroohStatus? makrooh;
+  Map<String, Object?> day = const {};
+  late QadaState qada;
+  late PrayerAlerts alerts;
+  late AdhkarReminders adhkar;
+
+  /// The prayer just ticked from the hero, so it can offer Undo for a moment.
+  PrayerName? justMarked;
+  Timer? _justMarkedTimer;
+
+  Future<void> start() async {
+    _zone = await Phone.timeZone();
+    _load();
+    WidgetsBinding.instance.addObserver(this);
+    _tick = Timer.periodic(const Duration(seconds: 15), (_) => _advance());
+    unawaited(_schedule());
+  }
+
+  // ── Reading ──────────────────────────────────────────────────────────────
+
+  void _load() {
+    now = _clock();
+    settings = SalahSettings.fromStored(storage.read(salahSettingsKey));
+    final saved = settings.location;
+    guessed = saved == null;
+    location = saved ?? locationForTimeZone(_zone);
+    qada = QadaState.fromStored(storage.read(qadaKey), now: now);
+    alerts = PrayerAlerts.fromStored(storage.read(prayerAlertsKey));
+    adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
+    _timesFor = null;
+    _advance(notify: false);
+    notifyListeners();
+  }
+
+  DayPrayerTimes timesOn(DateTime localDay) => calculatePrayerTimes(
+    latitude: location.lat,
+    longitude: location.lng,
+    date: CivilDate(localDay.year, localDay.month, localDay.day),
+    method: settings.method,
+    asrMethod: settings.asrMethod,
+  );
+
+  /// Moves the clock on; works the day's times out again on a new local day.
+  void _advance({bool notify = true}) {
+    now = _clock();
+    final key = '${now.year}-${now.month}-${now.day}';
+    if (_timesFor != key) {
+      _timesFor = key;
+      today = timesOn(now);
+      tomorrow = timesOn(DateTime(now.year, now.month, now.day + 1));
+    }
+    final t = today!;
+    final khutbah = isFridayNow ? timeOnDate(_khutbahTime(), now) : null;
+    period = resolveDayPeriod(now: now, today: t, tomorrow: tomorrow, fridayKhutbah: khutbah);
+    prayer = getCurrentAndNextPrayer(t, now);
+    makrooh = checkMakroohStatus(t, now, asrMethod: settings.asrMethod);
+    day = normalizeDayLog(allLogs(storage.read(salahLogKey))[dayKey(now)], dayKey(now));
+    if (notify) notifyListeners();
+  }
+
+  bool get isFridayNow => now.weekday == DateTime.friday;
+
+  /// The active local masjid's Friday time, as the website reads it.
+  String? _khutbahTime() {
+    final raw = settings.raw;
+    final list = raw['localMasjids'];
+    final masjids = list is List ? list.whereType<Map>().toList() : const <Map>[];
+    if (masjids.isEmpty) return null;
+    final id = raw['selectedMasjidId'];
+    final m = masjids.firstWhere((m) => m['id'] == id, orElse: () => masjids.first);
+    final dhuhr = (m['timings'] as Map?)?['dhuhr'];
+    if (dhuhr is! Map) return null;
+    final v = dhuhr['iqamahTime'] ?? dhuhr['azanTime'];
+    return v is String && v.isNotEmpty ? v : null;
+  }
+
+  PrayerStatus? statusOf(PrayerName p) => PrayerStatus.parse((day['prayers'] as Map?)?[p.name]);
+
+  int get prayedCount => PrayerName.values.where((p) => isPrayed(statusOf(p))).length;
+
+  // ── Changing ─────────────────────────────────────────────────────────────
+
+  void setPrayed(PrayerName p, bool prayed, {bool fromHero = false}) {
+    final key = dayKey(now);
+    storage.write(salahLogKey, withPrayer(storage.read(salahLogKey), key, p, prayed ? PrayerStatus.prayed : null));
+    _justMarkedTimer?.cancel();
+    justMarked = prayed && fromHero ? p : null;
+    if (justMarked != null) {
+      _justMarkedTimer = Timer(const Duration(milliseconds: 3500), () {
+        justMarked = null;
+        notifyListeners();
+      });
+    }
+    _advance();
+  }
+
+  void setLocation(SalahLocation l) => _saveSettings(settings.copyWith(location: l));
+  void setMethod(CalcMethod m) => _saveSettings(settings.copyWith(method: m));
+  void setAsrMethod(AsrMethod m) => _saveSettings(settings.copyWith(asrMethod: m));
+
+  void _saveSettings(Map<String, Object?> next) {
+    storage.write(salahSettingsKey, next);
+    _load();
+    unawaited(_schedule());
+  }
+
+  void changeQada(QadaState next) {
+    storage.write(qadaKey, next.toStored(_clock()));
+    qada = QadaState.fromStored(storage.read(qadaKey), now: _clock());
+    notifyListeners();
+  }
+
+  void setPrayerAlert(PrayerName p, bool on) {
+    storage.write(prayerAlertsKey, alerts.toggled(p, on).toStored());
+    alerts = PrayerAlerts.fromStored(storage.read(prayerAlertsKey));
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
+  void setAdhkarReminders({bool? morningEnabled, String? morningTime, bool? eveningEnabled, String? eveningTime}) {
+    storage.write(
+      adhkarRemindersKey,
+      adhkar.copyWith(
+        morningEnabled: morningEnabled,
+        morningTime: morningTime,
+        eveningEnabled: eveningEnabled,
+        eveningTime: eveningTime,
+      ),
+    );
+    adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
+  Future<void> _schedule() =>
+      reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
+
+  // ── Keeping current ──────────────────────────────────────────────────────
+
+  void _onApplied(Set<String> keys) {
+    if (keys.contains(salahLogKey) || keys.contains(qadaKey)) _load();
+    if (keys.contains(adhkarRemindersKey)) {
+      adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
+      notifyListeners();
+      unawaited(_schedule());
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) return;
+    // Back on screen: the time zone or the day may have changed meanwhile.
+    unawaited(() async {
+      _zone = await Phone.timeZone() ?? _zone;
+      _load();
+      await reminders.refreshStatus();
+      await _schedule();
+    }());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _tick?.cancel();
+    _justMarkedTimer?.cancel();
+    unawaited(_appliedSub?.cancel());
+    super.dispose();
+  }
+}

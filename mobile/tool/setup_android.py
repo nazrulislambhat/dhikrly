@@ -39,7 +39,11 @@ m = insert(
     m,
     '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
     """
-    <uses-permission android:name="android.permission.INTERNET"/>""",
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>""",
 )
 m = insert(
     m,
@@ -62,9 +66,45 @@ m = insert(
 """,
     after=False,
 )
+# Prayer reminders are scheduled with Android, so they arrive with the app
+# closed and come back after a restart (flutter_local_notifications).
+m = insert(
+    m,
+    "    </application>",
+    """        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+""",
+    after=False,
+)
 m = swap(m, 'android:label="dhikrly"', 'android:label="Dhikrly"')
 m = insert(m, 'android:icon="@mipmap/ic_launcher"', '\n        android:roundIcon="@mipmap/ic_launcher_round"')
 path.write_text(m)
+
+# --- Gradle ---------------------------------------------------------------
+path = APP / "build.gradle.kts"
+g = path.read_text()
+g = swap(g, "compileSdk = flutter.compileSdkVersion", "compileSdk = 37")
+g = insert(g, "    compileOptions {", "\n        isCoreLibraryDesugaringEnabled = true")
+dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+if dep not in g:
+    g += f"\ndependencies {{\n    {dep}\n}}\n"
+path.write_text(g)
+
+# --- Kotlin and resources ------------------------------------------------
+main = APP / "src/main/kotlin/com/stacknothing/dhikrly/MainActivity.kt"
+if not main.exists():
+    raise SystemExit("MainActivity.kt isn't where it was; Flutter's template changed.")
+shutil.copy("android_overlay/kotlin/MainActivity.kt", main)
+# The status-bar D and the prayer chime (tool/make_chime.py).
+shutil.copytree("android_overlay/res", APP / "src/main/res", dirs_exist_ok=True)
 
 # --- Icons ----------------------------------------------------------------
 res = APP / "src/main/res"
