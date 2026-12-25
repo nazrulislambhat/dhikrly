@@ -4,8 +4,10 @@ import '../auth/session.dart';
 import '../data/today_model.dart';
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
+import 'dhikr_page.dart';
 import 'more_page.dart';
 import 'placeholder_page.dart';
+import 'quran_page.dart';
 import 'today_page.dart';
 
 /// The app's frame: one floating pill at the bottom, as on the web (Today,
@@ -30,8 +32,14 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final pages = <Widget>[
       if (widget.today case final t?) TodayPage(model: t) else const PlaceholderPage(title: 'Today'),
-      const PlaceholderPage(title: 'Qur’an'),
-      const PlaceholderPage(title: 'Dhikr'),
+      if (widget.today case final t?)
+        QuranPage(storage: t.storage, applied: widget.session?.applied)
+      else
+        const PlaceholderPage(title: 'Qur’an'),
+      if (widget.today case final t?)
+        DhikrPage(storage: t.storage, applied: widget.session?.applied)
+      else
+        const PlaceholderPage(title: 'Dhikr'),
       MorePage(appearance: widget.appearance, session: widget.session),
     ];
     return Scaffold(

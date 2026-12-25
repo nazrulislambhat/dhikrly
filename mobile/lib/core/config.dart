@@ -13,6 +13,10 @@ abstract final class Config {
 
   static bool get hasBackend => supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
 
+  /// The website, whose API the app also reads (the Qur'an text, as the web
+  /// app does, so both show the same script and translation).
+  static const webBase = String.fromEnvironment('WEB_BASE', defaultValue: 'https://dhikrly.com');
+
   /// Email links and Google sign-in come back here. Must match the intent
   /// filter in tool/setup_android.py and a redirect URL allowed in Supabase.
   static const authRedirect = 'com.stacknothing.dhikrly://login-callback';
