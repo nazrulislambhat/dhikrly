@@ -1,6 +1,7 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../services/feedback.dart';
 import '../auth/session.dart';
@@ -415,6 +416,12 @@ class _Account extends StatelessWidget {
           ),
         ),
         SettingsRow(title: 'Sign out', action: 'Sign out', onTap: session.signOut),
+        SettingsRow(
+          title: 'Delete account',
+          sub: 'Removes your account and everything synced, on dhikrly.com',
+          action: 'Open',
+          onTap: () => launchUrl(Uri.parse('https://app.dhikrly.com/settings'), mode: LaunchMode.externalApplication),
+        ),
       ],
     );
   }
