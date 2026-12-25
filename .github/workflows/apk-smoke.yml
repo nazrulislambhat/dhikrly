@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: appinfo, first: '', tag: android-13 }
+          - { name: settings, first: '', tag: '', run: '51823003486' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -37,7 +37,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "${{ inputs.tag || matrix.tag }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk
+          if [ -n "${{ matrix.run }}" ]; then
+            gh run download "${{ matrix.run }}" -R "$GITHUB_REPOSITORY" -n dhikrly-debug-apk && mv app-debug.apk dhikrly.apk
+          else
+            gh release download "${{ inputs.tag || matrix.tag }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk
+          fi
           if [ -n "${{ matrix.first }}" ]; then gh release download "${{ matrix.first }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk -O first.apk; fi
           ls -la dhikrly.apk
       - name: Run on an emulator
