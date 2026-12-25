@@ -16,7 +16,7 @@ abstract final class AppFeedback {
 
   static Future<void> setHaptics(bool on) async {
     await _prefs?.setBool(_hapticsKey, on);
-    if (on) await AppFeedback.tap();
+    if (on) await HapticFeedback.selectionClick();
   }
 
   static Future<void> setSound(bool on) async {
