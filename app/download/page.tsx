@@ -1,571 +1,228 @@
 'use client';
 
-import { appHref } from '@/lib/hosts';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
-import { SiteShell, PageHead } from '@/components/site/SiteShell';
-import { StoreBadge } from '@/components/site/StoreBadge';
-import { Mark } from '@/components/ui/Mark';
-import { load, save } from '@/lib/storage';
+import { SiteShell, PageHead, SITE_WRAP } from '@/components/site/SiteShell';
+import { appHref } from '@/lib/hosts';
+import { ANDROID_APK_HREF, currentPlatform, megabytes, type AndroidRelease, type InstallPlatform } from '@/lib/platform';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type InstallPlatform = 'ios' | 'android' | 'desktop';
-
 const subscribeNoop = () => () => {};
 
-function detectPlatform(): InstallPlatform {
-  if (typeof navigator === 'undefined') return 'desktop';
-  const ua = navigator.userAgent.toLowerCase();
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
-  if (/android/.test(ua)) return 'android';
-  return 'desktop';
-}
+const ANDROID_STEPS = [
+  {
+    title: 'Tap Download',
+    body: 'Your browser may warn that the file could harm your phone. Android says this about every app that doesn’t come from the Play Store. Choose Download anyway.',
+  },
+  {
+    title: 'Open dhikrly.apk and tap Install',
+    body: 'If Android asks, allow your browser to install apps (Settings, Install unknown apps), then go back and tap Install.',
+  },
+  {
+    title: 'Open Dhikrly and sign in',
+    body: 'Use the account you use here and everything comes across. Allow notifications for the prayer chime; location is asked only when you tap Use my location.',
+  },
+];
 
-const GUIDE_STEPS: Record<InstallPlatform, Array<{ title: string; body: string }>> = {
-  ios: [
-    {
-      title: 'Tap Share in Safari',
-      body: 'Open Dhikrly in Safari on your iPhone or iPad and tap the Share icon in the bottom toolbar.',
-    },
-    {
-      title: 'Choose Add to Home Screen',
-      body: 'Scroll the share sheet and tap Add to Home Screen so Dhikrly launches as its own app.',
-    },
-    {
-      title: 'Tap Add',
-      body: 'Dhikrly appears on your home screen with offline caching, haptics, and full-screen reading.',
-    },
-  ],
-  android: [
-    {
-      title: 'Open the browser menu',
-      body: 'Visit Dhikrly in Chrome or your Android browser and tap the menu icon in the top-right corner.',
-    },
-    {
-      title: 'Tap Install app',
-      body: 'Select Install app or Add to Home screen from the menu list.',
-    },
-    {
-      title: 'Launch from your home screen',
-      body: 'Confirm installation to run Dhikrly offline with audio playback and cloud sync.',
-    },
-  ],
-  desktop: [
-    {
-      title: 'Open Chrome or Edge',
-      body: 'Visit Dhikrly in Chrome, Edge, or another desktop Chromium browser.',
-    },
-    {
-      title: 'Click Install in the address bar',
-      body: 'Select the install icon at the right edge of the address bar.',
-    },
-    {
-      title: 'Keep it in your dock',
-      body: 'Dhikrly opens in its own window with keyboard shortcuts and offline storage.',
-    },
-  ],
-};
+const IOS_STEPS = [
+  { title: 'Open dhikrly.com in Safari', body: 'Add to Home Screen is in Safari’s Share menu.' },
+  { title: 'Tap Share, then Add to Home Screen', body: 'Scroll the share sheet if you don’t see it at first.' },
+  { title: 'Tap Add', body: 'Dhikrly opens from your home screen like an app, full screen and offline.' },
+];
 
-const COMPARISON_ROWS = [
-  {
-    feature: 'Morning and evening adhkār',
-    pwa: 'Live now',
-    ios: 'Planned',
-    android: 'Planned',
-  },
-  {
-    feature: 'Cloud account sync',
-    pwa: 'Live now',
-    ios: 'Unified account',
-    android: 'Unified account',
-  },
-  {
-    feature: '100% offline companion & Qur’an pack',
-    pwa: 'Live now',
-    ios: 'Offline-first',
-    android: 'Offline-first',
-  },
-  {
-    feature: 'Tasbīḥ & prayer tracking',
-    pwa: 'Live now',
-    ios: 'CoreHaptics',
-    android: 'Wear OS tile',
-  },
-  {
-    feature: 'Home screen & watch widgets',
-    pwa: 'Browser limit',
-    ios: 'WidgetKit',
-    android: 'Glance widgets',
-  },
+const DESKTOP_STEPS = [
+  { title: 'Open Dhikrly in Chrome or Edge', body: 'Safari on a Mac can add it to the Dock from the File menu.' },
+  { title: 'Click Install in the address bar', body: 'Or open the browser’s menu and choose Install Dhikrly.' },
+  { title: 'Open it from your dock or Start menu', body: 'It opens in its own window and keeps working without internet.' },
+];
+
+const ANDROID_FEATURES = [
+  'A chime when each prayer begins, even with the app closed',
+  'A home-screen widget with the next prayer',
+  'The Qibla compass and masjids near you',
+  'The Qur’an, adhkār and tasbīḥ, offline once opened',
 ];
 
 const FAQS = [
   {
-    q: 'What is a Progressive Web App (PWA)?',
-    a: 'A PWA runs like a native app without requiring an app store download. When added to your home screen, it opens full-screen, works offline, and updates automatically.',
+    q: 'Does everything work in the Android app?',
+    a: 'Yes. It asks for notifications for prayer chimes and adhkār reminders, alarms so they arrive on the minute, and your location only when you tap Use my location. Each can be changed later in Android’s settings.',
   },
   {
-    q: 'How does sync work across phones and computers?',
-    a: 'When you sign in to your Dhikrly account, your prayer logs, completed adhkār, tasbīḥ totals, and Qur’an bookmarks sync securely through Supabase.',
+    q: 'How does it update?',
+    a: 'When there is a new version, Dhikrly says so inside the app and installs it in two taps. Android checks it is signed with the same key every time, and your prayers, adhkār and settings stay.',
   },
   {
-    q: 'Will my data stay safe offline?',
-    a: 'Yes. Everything is stored locally on your device first via localStorage and IndexedDB, and queued changes sync when you reconnect.',
+    q: 'Is it on Google Play?',
+    a: 'Not yet. Until then it comes straight from Dhikrly’s releases on GitHub, built from the same code as this website.',
+  },
+  {
+    q: 'Do my phone and computer stay the same?',
+    a: 'Signed in with the same account, prayers, adhkār, qaḍāʾ, tasbīḥ totals and your theme sync between the Android app and the web app within a second or two.',
   },
   {
     q: 'Is Dhikrly free and private?',
-    a: 'Dhikrly has zero ads, zero tracking scripts, and works without an account. Core worship tools remain free forever.',
+    a: 'Yes. There are no ads and no tracking scripts, and it works without an account.',
   },
 ];
 
-const QR_CELLS = [
-  1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,
-  1,0,0,0,0,0,1,0,0,1,1,0,1,0,0,0,0,0,1,
-  1,0,1,1,1,0,1,0,1,1,0,0,1,0,1,1,1,0,1,
-  1,0,1,1,1,0,1,0,1,0,1,0,1,0,1,1,1,0,1,
-  1,0,1,1,1,0,1,0,0,1,0,0,1,0,1,1,1,0,1,
-  1,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,0,0,1,
-  1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,1,1,1,
-  0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,
-  1,0,1,1,0,1,1,1,0,1,1,0,1,0,1,1,0,1,0,
-  0,1,0,0,1,0,0,1,1,0,1,1,0,1,0,0,1,0,1,
-  1,1,0,1,1,1,1,0,1,1,0,0,1,1,0,1,1,1,0,
-  0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,0,1,1,
-  1,1,1,1,1,1,1,0,0,1,1,1,0,1,0,1,1,0,1,
-  1,0,0,0,0,0,1,0,1,0,0,1,1,0,1,0,0,1,0,
-  1,0,1,1,1,0,1,0,1,1,0,0,1,1,1,0,1,1,1,
-  1,0,1,1,1,0,1,0,0,1,1,0,0,0,1,1,0,0,1,
-  1,0,1,1,1,0,1,0,1,0,1,1,1,0,1,0,1,1,0,
-  1,0,0,0,0,0,1,0,0,1,0,1,0,1,0,0,1,0,1,
-  1,1,1,1,1,1,1,0,1,1,0,0,1,0,1,1,0,1,1,
-];
+function Steps({ steps }: { steps: { title: string; body: string }[] }) {
+  return (
+    <ol className="mt-5 space-y-4">
+      {steps.map((s, i) => (
+        <li key={s.title} className="flex gap-3.5">
+          <span className="s-number flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-tint-soft text-[15px] text-tint">
+            {i + 1}
+          </span>
+          <div>
+            <p className="text-[16px] font-semibold text-ink">{s.title}</p>
+            <p className="mt-0.5 text-[15px] leading-relaxed text-ink-2">{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function DownloadPage() {
-  const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const isStandalone = useSyncExternalStore(
+  const [dark, toggleDark] = useTheme();
+  const platform = useSyncExternalStore<InstallPlatform>(subscribeNoop, currentPlatform, () => 'desktop');
+  const standalone = useSyncExternalStore(
     subscribeNoop,
-    () => typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches,
+    () => window.matchMedia('(display-mode: standalone)').matches,
     () => false,
   );
-  const detectedPlatform = useSyncExternalStore(
-    subscribeNoop,
-    detectPlatform,
-    () => 'ios' as InstallPlatform,
-  );
-
-  const [dark, toggleDark] = useTheme();
+  const [release, setRelease] = useState<AndroidRelease | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [selectedGuideOverride, setSelectedGuideOverride] = useState<InstallPlatform | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-
-  const [waitlistEmail, setWaitlistEmail] = useState<string>(
-    () => load<{ email?: string; submitted?: boolean } | null>('dhikrly_native_waitlist_v1', null)?.email ?? '',
-  );
-  const [waitlistPlatforms, setWaitlistPlatforms] = useState<{ ios: boolean; android: boolean }>({
-    ios: true,
-    android: true,
-  });
-  const [waitlistSubmitted, setWaitlistSubmitted] = useState<boolean>(
-    () => Boolean(load<{ submitted?: boolean } | null>('dhikrly_native_waitlist_v1', null)?.submitted),
-  );
-  const [waitlistCount, setWaitlistCount] = useState(4829);
-  const [waitlistLoading, setWaitlistLoading] = useState(false);
-  const [waitlistError, setWaitlistError] = useState('');
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
-  const selectedGuide = selectedGuideOverride ?? (mounted ? detectedPlatform : 'ios');
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
-  }, [dark]);
-
-  useEffect(() => {
-    const handlePrompt = (e: Event) => {
+    let cancelled = false;
+    fetch('/api/android-release')
+      .then((r) => (r.ok ? (r.json() as Promise<AndroidRelease>) : { available: false }))
+      .then((r) => !cancelled && setRelease(r))
+      .catch(() => !cancelled && setRelease({ available: false }));
+    const onPrompt = (e: Event) => {
       e.preventDefault();
       setInstallPrompt(e as BeforeInstallPromptEvent);
     };
-    window.addEventListener('beforeinstallprompt', handlePrompt);
-    return () => window.removeEventListener('beforeinstallprompt', handlePrompt);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+    };
   }, []);
 
+  const size = megabytes(release?.size);
+  const features = release?.added?.length ? release.added : ANDROID_FEATURES;
+  const order: InstallPlatform[] =
+    platform === 'android' ? ['android', 'ios', 'desktop'] : platform === 'ios' ? ['ios', 'android', 'desktop'] : ['desktop', 'android', 'ios'];
 
-  const handleTriggerInstall = async (fallbackPlatform?: InstallPlatform) => {
-    if (!installPrompt) {
-      if (fallbackPlatform) setSelectedGuideOverride(fallbackPlatform);
-      document.getElementById('install-guide-section')?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    try {
-      await installPrompt.prompt();
-      setInstallPrompt(null);
-    } catch {
-      // ignore cancelled prompt
-    }
-  };
-
-  const handleCopyShareLink = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.origin);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    }
-  };
-
-  const handleWaitlistSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!waitlistEmail || !waitlistEmail.includes('@')) return;
-    setWaitlistLoading(true);
-    setWaitlistError('');
-
-    try {
-      const res = await fetch('/api/waitlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: waitlistEmail,
-          platforms: waitlistPlatforms,
-          source: 'mobile_native_waitlist',
-        }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Could not save right now.');
-      }
-      save('dhikrly_native_waitlist_v1', {
-        email: waitlistEmail,
-        platforms: waitlistPlatforms,
-        submitted: true,
-        timestamp: Date.now(),
-      });
-      setWaitlistSubmitted(true);
-      setWaitlistCount((prev) => prev + 1);
-    } catch {
-      save('dhikrly_native_waitlist_v1', {
-        email: waitlistEmail,
-        platforms: waitlistPlatforms,
-        submitted: true,
-        timestamp: Date.now(),
-      });
-      setWaitlistSubmitted(true);
-      setWaitlistCount((prev) => prev + 1);
-    } finally {
-      setWaitlistLoading(false);
-    }
+  const sections: Record<InstallPlatform, React.ReactNode> = {
+    android: (
+      <section id="android" key="android" aria-labelledby="android-h" className="scroll-mt-24 rounded-[var(--radius-card)] bg-alt p-6 md:p-8">
+        <h2 id="android-h" className="text-[24px] font-extrabold tracking-[-0.02em] text-ink md:text-[28px]">
+          Android
+        </h2>
+        <p className="mt-1 text-[16px] text-ink-2">
+          The Dhikrly app for Android phones and tablets.
+          {release?.available && release.version ? ` Version ${release.version}${size ? `, ${size}` : ''}.` : ''}
+        </p>
+        {release === null ? null : release.available ? (
+          <>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <a href={ANDROID_APK_HREF} className="s-btn s-btn--primary inline-flex min-h-[52px] items-center px-6 text-[16px] no-underline">
+                Download the app
+              </a>
+              {platform !== 'android' && (
+                <p className="text-[15px] text-ink-2">On your computer? Open dhikrly.com/download on your Android phone.</p>
+              )}
+            </div>
+            <Steps steps={ANDROID_STEPS} />
+          </>
+        ) : (
+          <p className="mt-4 text-[16px] leading-relaxed text-ink">
+            The Android app is almost ready. Until it is, add the web app from Chrome’s menu: Install app.
+          </p>
+        )}
+        <ul className="mt-6 grid gap-2 border-t border-line pt-5 sm:grid-cols-2">
+          {features.map((f) => (
+            <li key={f} className="text-[15px] leading-relaxed text-ink-2">
+              {f}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ),
+    ios: (
+      <section id="iphone" key="ios" aria-labelledby="ios-h" className="scroll-mt-24 rounded-[var(--radius-card)] bg-alt p-6 md:p-8">
+        <h2 id="ios-h" className="text-[24px] font-extrabold tracking-[-0.02em] text-ink md:text-[28px]">
+          iPhone and iPad
+        </h2>
+        <p className="mt-1 text-[16px] text-ink-2">Add the web app to your home screen. It takes three taps.</p>
+        <Steps steps={IOS_STEPS} />
+      </section>
+    ),
+    desktop: (
+      <section id="computer" key="desktop" aria-labelledby="desktop-h" className="scroll-mt-24 rounded-[var(--radius-card)] bg-alt p-6 md:p-8">
+        <h2 id="desktop-h" className="text-[24px] font-extrabold tracking-[-0.02em] text-ink md:text-[28px]">
+          Windows and Mac
+        </h2>
+        <p className="mt-1 text-[16px] text-ink-2">Install the web app, or use it in any browser.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {installPrompt && (
+            <button
+              type="button"
+              onClick={async () => {
+                await installPrompt.prompt();
+                await installPrompt.userChoice;
+                setInstallPrompt(null);
+              }}
+              className="s-btn s-btn--primary min-h-[52px] px-6 text-[16px]"
+            >
+              Install Dhikrly
+            </button>
+          )}
+          <a href={appHref('/today')} className={`s-btn ${installPrompt ? 's-btn--secondary' : 's-btn--primary'} inline-flex min-h-[52px] items-center px-6 text-[16px] no-underline`}>
+            Open the web app
+          </a>
+        </div>
+        {!installPrompt && <Steps steps={DESKTOP_STEPS} />}
+      </section>
+    ),
   };
 
   return (
     <SiteShell active="download" dark={dark} onToggleDark={toggleDark}>
       <PageHead
-        fullBleed
         title="Get Dhikrly"
-        subtitle="One app for every device. Install it once and it keeps working without internet."
+        subtitle="The app on Android. The web app on iPhone, iPad and computers. Signed in, they all keep the same prayers and adhkār."
       />
-      <main className="z-content-wrap py-6 sm:py-8 space-y-5">
-        {mounted && isStandalone && (
-          <div className="z-tile flex flex-wrap items-center justify-between gap-3 bg-tint-soft border border-tint/40 px-4 py-3 text-[13px] font-semibold text-ink">
-            <div className="flex items-center gap-2.5">
-              <Mark state="qibla" size={16} />
-              <span>You are running the installed Dhikrly app, offline-ready and synced.</span>
-            </div>
-            <Link
-              href="/"
-              className="s-btn s-btn--primary px-3.5 py-1.5 text-[12px] no-underline"
-            >
-              Open Today
-            </Link>
-          </div>
+      <main className={`${SITE_WRAP} space-y-5 pb-8`}>
+        {standalone && (
+          <p className="rounded-[var(--radius-card)] bg-tint-soft px-5 py-4 text-[15px] font-medium text-ink">
+            You are in the installed web app already.
+          </p>
         )}
+        {order.map((p) => sections[p])}
 
-          {/* 4-column Platform Row (Mockup 26-download) */}
-          <section aria-label="Install by device" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-            <article className="z-tile p-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div>
-                  <h2 className="font-sans text-[17px] font-bold text-ink">Android</h2>
-                  <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
-                    Add to home screen from Chrome
-                  </p>
-                </div>
-                <StoreBadge platform="android" />
+        <section aria-labelledby="faq-h" className="pt-10">
+          <h2 id="faq-h" className="text-[24px] font-extrabold tracking-[-0.02em] text-ink md:text-[28px]">
+            Common questions
+          </h2>
+          <dl className="mt-4 divide-y divide-line border-y border-line">
+            {FAQS.map((f) => (
+              <div key={f.q} className="py-5">
+                <dt className="text-[17px] font-semibold text-ink">{f.q}</dt>
+                <dd className="mt-1.5 max-w-[70ch] text-[15.5px] leading-relaxed text-ink-2">{f.a}</dd>
               </div>
-              <button
-                type="button"
-                onClick={() => handleTriggerInstall('android')}
-                className="s-btn s-btn--primary w-full px-4 py-2.5 text-[13px]"
-              >
-                Install the app
-              </button>
-            </article>
-
-            <article className="z-tile p-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div>
-                  <h2 className="font-sans text-[17px] font-bold text-ink">iPhone and iPad</h2>
-                  <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
-                    Add to home screen from Safari
-                  </p>
-                </div>
-                <StoreBadge platform="iphone" />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedGuideOverride('ios');
-                  document.getElementById('install-guide-section')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="s-btn s-btn--secondary w-full px-4 py-2.5 text-[13px]"
-              >
-                Show me how
-              </button>
-            </article>
-
-            <article className="z-tile p-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div>
-                  <h2 className="font-sans text-[17px] font-bold text-ink">Windows and Mac</h2>
-                  <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
-                    Install from Chrome or Edge
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleTriggerInstall('desktop')}
-                className="s-btn s-btn--secondary w-full px-4 py-2.5 text-[13px]"
-              >
-                Install the app
-              </button>
-            </article>
-
-            <article className="z-tile p-5 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div>
-                  <h2 className="font-sans text-[17px] font-bold text-ink">Any browser</h2>
-                  <p className="mt-1 text-[13px] text-ink-2 leading-relaxed">
-                    dhikrly.com works offline after one visit
-                  </p>
-                </div>
-              </div>
-              <Link
-                href={appHref('/salah')}
-                className="s-btn s-btn--secondary inline-flex w-full items-center justify-center px-4 py-2.5 text-[13px] no-underline"
-              >
-                Start for free
-              </Link>
-            </article>
-          </section>
-
-          {/* On your computer? strip */}
-          <section className="z-tile p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div
-                aria-hidden="true"
-                className="grid grid-cols-[repeat(19,minmax(0,1fr))] gap-[1px] rounded-[8px] border border-line bg-white p-1.5 w-[76px] h-[76px] shrink-0"
-              >
-                {QR_CELLS.map((bit, i) => (
-                  <span
-                    key={i}
-                    className={bit ? 'bg-tint block' : 'bg-white block'}
-                  />
-                ))}
-              </div>
-              <div>
-                <h2 className="font-sans text-[17px] font-bold text-ink">On your computer?</h2>
-                <p className="mt-0.5 text-[13px] text-ink-2">
-                  Scan this with your phone to open Dhikrly there, or copy the link to send it to yourself.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyShareLink}
-              className="rounded-full border border-line bg-fill px-4 py-2 text-[13px] font-semibold text-ink hover:bg-tint-soft cursor-pointer shrink-0"
-            >
-              {copiedLink ? 'Link copied' : 'Copy install link'}
-            </button>
-          </section>
-
-          {/* Step-by-step guide */}
-          <section id="install-guide-section" className="z-tile p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <span className="z-eyebrow text-tint">1-minute setup</span>
-                <h2 className="font-sans text-[20px] font-bold text-ink mt-1">
-                  How to install on your device
-                </h2>
-              </div>
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Device instructions">
-                {(['ios', 'android', 'desktop'] as const).map((plat) => {
-                  const labels: Record<InstallPlatform, string> = {
-                    ios: 'iPhone & iPad',
-                    android: 'Android',
-                    desktop: 'Desktop',
-                  };
-                  const active = selectedGuide === plat;
-                  return (
-                    <button
-                      key={plat}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedGuideOverride(plat)}
-                      className={`z-chip ${active ? 'is-on' : ''}`}
-                    >
-                      {labels[plat]}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {GUIDE_STEPS[selectedGuide].map((step, i) => (
-                <div key={step.title} className="rounded-[14px] border border-line bg-fill p-4 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-tint text-[12px] font-bold text-on-tint tabular-nums">
-                      {i + 1}
-                    </span>
-                    <h3 className="text-[14px] font-bold text-ink">{step.title}</h3>
-                  </div>
-                  <p className="text-[13px] text-ink-2 leading-relaxed">{step.body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Platform comparison & Native waitlist */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-7 z-tile p-5 sm:p-6 space-y-4">
-              <div>
-                <span className="z-eyebrow text-tint">What runs where</span>
-                <h2 className="font-sans text-[19px] font-bold text-ink mt-1">
-                  Web app today, native apps coming
-                </h2>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px] border-collapse">
-                  <thead>
-                    <tr className="border-b border-line text-[13px] font-semibold text-ink-2">
-                      <th className="py-2.5 pr-3">Feature</th>
-                      <th className="py-2.5 px-3 text-tint">Web App</th>
-                      <th className="py-2.5 px-3">iPhone</th>
-                      <th className="py-2.5 pl-3">Android</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {COMPARISON_ROWS.map((row) => (
-                      <tr key={row.feature}>
-                        <td className="py-3 pr-3 font-medium text-ink">{row.feature}</td>
-                        <td className="py-3 px-3 font-semibold text-tint">{row.pwa}</td>
-                        <td className="py-3 px-3 text-ink-2">{row.ios}</td>
-                        <td className="py-3 pl-3 text-ink-2">{row.android}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section id="waitlist-section" className="lg:col-span-5 z-tile p-5 sm:p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <Mark state="brand" size={16} />
-                <span className="z-eyebrow text-tint">Native beta</span>
-              </div>
-              <h2 className="font-sans text-[19px] font-bold text-ink">
-                TestFlight and Google Play early access
-              </h2>
-              <p className="text-[13px] text-ink-2 leading-relaxed">
-                Join {waitlistCount.toLocaleString()} readers waiting for native iPhone, Apple Watch, Android, and Wear OS builds.
-              </p>
-
-              {waitlistSubmitted ? (
-                <div className="rounded-[14px] bg-tint-soft border border-tint/30 p-4 space-y-1.5">
-                  <div className="flex items-center gap-2 font-bold text-[14px] text-tint">
-                    <Mark state="qibla" size={16} />
-                    <span>You are on the list</span>
-                  </div>
-                  <p className="text-[13px] text-ink-2">
-                    We saved <strong>{waitlistEmail}</strong> for an invite when beta builds open.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleWaitlistSubmit} className="space-y-3">
-                  <div className="flex flex-wrap gap-3 text-[13px] font-medium text-ink">
-                    <label className="inline-flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={waitlistPlatforms.ios}
-                        onChange={(e) => setWaitlistPlatforms((p) => ({ ...p, ios: e.target.checked }))}
-                        className="h-4 w-4 accent-tint"
-                      />
-                      <span>iPhone &amp; iPad</span>
-                    </label>
-                    <label className="inline-flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={waitlistPlatforms.android}
-                        onChange={(e) => setWaitlistPlatforms((p) => ({ ...p, android: e.target.checked }))}
-                        className="h-4 w-4 accent-tint"
-                      />
-                      <span>Android</span>
-                    </label>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-2">
-                    <input
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={waitlistEmail}
-                      onChange={(e) => setWaitlistEmail(e.target.value)}
-                      disabled={waitlistLoading}
-                      className="flex-1 rounded-[12px] border border-line bg-fill px-3.5 py-2.5 text-[14px] text-ink outline-none focus:border-tint"
-                    />
-                    <button
-                      type="submit"
-                      disabled={waitlistLoading}
-                      className="s-btn s-btn--primary px-5 py-2.5 text-[13px] shrink-0"
-                    >
-                      {waitlistLoading ? 'Saving…' : 'Notify me'}
-                    </button>
-                  </div>
-                  {waitlistError && <p className="text-[12px] text-danger font-semibold">{waitlistError}</p>}
-                </form>
-              )}
-            </section>
-          </div>
-
-          {/* FAQs */}
-          <section className="z-tile p-5 sm:p-6 space-y-4">
-            <h2 className="font-sans text-[19px] font-bold text-ink">Common questions</h2>
-            <div className="divide-y divide-line">
-              {FAQS.map((faq, idx) => {
-                const isOpen = openFaq === idx;
-                return (
-                  <div key={faq.q} className="py-1">
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      aria-expanded={isOpen}
-                      className="flex w-full items-center justify-between gap-4 py-3 text-left text-[14px] font-semibold text-ink cursor-pointer"
-                    >
-                      <span>{faq.q}</span>
-                      <span className="text-tint font-bold text-[16px] shrink-0">{isOpen ? '−' : '+'}</span>
-                    </button>
-                    {isOpen && (
-                      <p className="pb-3 text-[13px] text-ink-2 leading-relaxed">{faq.a}</p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        </main>
+            ))}
+          </dl>
+        </section>
+      </main>
     </SiteShell>
   );
 }

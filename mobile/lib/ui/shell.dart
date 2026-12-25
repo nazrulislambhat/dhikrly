@@ -2,22 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
 import '../data/today_model.dart';
+import '../services/updater.dart';
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import 'dhikr_page.dart';
 import 'more_page.dart';
 import 'placeholder_page.dart';
 import 'quran_page.dart';
+import 'update_sheet.dart';
 import 'today_page.dart';
 
 /// The app's frame: one floating pill at the bottom, as on the web (Today,
 /// Qur'an, Dhikr, More). Pages keep their place when you switch between them.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.appearance, this.session, this.today});
+  const Shell({super.key, required this.appearance, this.session, this.today, this.updater});
 
   final AppearanceController appearance;
   final AppSession? session;
   final TodayModel? today;
+  final Updater? updater;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -40,12 +43,19 @@ class _ShellState extends State<Shell> {
         DhikrPage(storage: t.storage, applied: widget.session?.applied)
       else
         const PlaceholderPage(title: 'Dhikr'),
-      MorePage(appearance: widget.appearance, session: widget.session, today: widget.today),
+      MorePage(appearance: widget.appearance, session: widget.session, today: widget.today, updater: widget.updater),
     ];
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(child: IndexedStack(index: _index, children: pages)),
+          if (widget.updater case final u?)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 24 + 60 + 12 + MediaQuery.paddingOf(context).bottom,
+              child: UpdateBanner(updater: u),
+            ),
           Positioned(
             left: 24,
             right: 24,

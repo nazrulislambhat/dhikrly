@@ -88,4 +88,45 @@ void run() {
       expect(qiblaInstruction(350, 10), 'Turn 20° left.');
     });
   });
+
+  group('updates', () {
+    test('later versions by number, not text', () {
+      expectTrue(isLater('1.10.0', '1.9.1'), reason: '1.10.0 > 1.9.1');
+      expectTrue(!isLater('1.0.0', '1.0.0'), reason: 'same');
+      expectTrue(isLater('2', '1.9.9'), reason: 'short');
+    });
+    test('reads update.json and lists what was missed', () {
+      final u = AppUpdate.parse(jsonEncode({
+        'build': 12,
+        'version': '1.2.0',
+        'size': 31400000,
+        'url': 'https://github.com/x/y/releases/download/build-12/dhikrly.apk',
+        'notes': [
+          {
+            'version': '1.2.0',
+            'added': ['Widgets'],
+            'fixed': []
+          },
+          {
+            'version': '1.1.0',
+            'improved': ['Faster'],
+            'removed': ['Old']
+          },
+          {
+            'version': '1.0.0',
+            'added': ['First']
+          },
+        ],
+      }));
+      expect(u.megabytes, '31 MB');
+      expect(u.since('1.0.0').map((n) => n.version).join(','), '1.2.0,1.1.0');
+      expect(u.since('1.2.0').single.version, '1.2.0');
+      expect(u.notes[1].sections.map((s) => s.$1).join(','), 'Better,Removed');
+      expect(u.notes[0].sections.length, 1);
+    });
+    test('the app\'s own list parses', () {
+      final n = WhatsNew.parse('[{"version":"1.0.0","added":["A"],"improved":[]}]');
+      expect(n.single.sections.single.$2.single, 'A');
+    });
+  });
 }

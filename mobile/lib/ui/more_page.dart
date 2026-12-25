@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
+import '../core/config.dart';
 import '../data/today_model.dart';
+import '../services/updater.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
@@ -17,24 +19,31 @@ import 'qada_page.dart';
 import 'qibla_page.dart';
 import 'reminders_page.dart';
 import 'sunnah_page.dart';
+import 'update_sheet.dart';
 import 'widgets.dart';
 
 /// More: the tools that aren't tabs, then settings: account, prayer times,
 /// reminders and appearance. Theme and colour are stored as on the website, so
 /// they sync with it.
 class MorePage extends StatelessWidget {
-  const MorePage({super.key, required this.appearance, this.session, this.today});
+  const MorePage({super.key, required this.appearance, this.session, this.today, this.updater});
 
   final AppearanceController appearance;
   final AppSession? session;
   final TodayModel? today;
+  final Updater? updater;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final s = session;
     return ListenableBuilder(
-      listenable: Listenable.merge([appearance, if (s != null) s, if (today != null) today]),
+      listenable: Listenable.merge([
+        appearance,
+        if (s != null) s,
+        ?today,
+        ?updater,
+      ]),
       builder: (context, _) => SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
@@ -63,7 +72,23 @@ class MorePage extends StatelessWidget {
                   const SizedBox(height: 40),
                   DhikrlyLogo(size: 22, color: c.ink2),
                   const SizedBox(height: 6),
-                  Text('Dhikrly for Android', style: DhikrlyType.small.copyWith(color: c.ink3)),
+                  Text(
+                    'Dhikrly for Android, version ${Config.version}${Config.build > 0 ? ' (build ${Config.build})' : ''}',
+                    style: DhikrlyType.small.copyWith(color: c.ink3),
+                  ),
+                  Row(
+                    children: [
+                      QuietButton(
+                        label: 'What’s new',
+                        padding: EdgeInsets.zero,
+                        onPressed: () => showWhatsNew(context),
+                      ),
+                      if (updater case final u?) ...[
+                        const SizedBox(width: 16),
+                        QuietButton(label: 'Check for updates', onPressed: () => _checkUpdates(context, u)),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -71,6 +96,21 @@ class MorePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _checkUpdates(BuildContext context, Updater u) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final answered = await u.check(now: true);
+    if (!context.mounted) return;
+    if (u.available != null) {
+      await showUpdate(context, u);
+    } else {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(answered ? 'You have the newest version.' : 'Couldn’t check just now. Try again later.'),
+        ),
+      );
+    }
   }
 
   List<Widget> _tools(BuildContext context, TodayModel t) {

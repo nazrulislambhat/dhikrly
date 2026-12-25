@@ -1,7 +1,7 @@
 name: dhikrly
 description: Prayer times, the Qur'an and your adhkar, in one calm app.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.12.0
@@ -28,6 +28,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/whats_new.json
   fonts:
     - family: Inter
       fonts:

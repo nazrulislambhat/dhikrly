@@ -22,6 +22,13 @@ abstract final class Phone {
   /// dhikrly_core's widgetSchedule).
   static Future<void> updateWidget(String json) => _ask<void>('updateWidget', json);
 
+  /// Where the app may keep its own files (downloaded updates).
+  static Future<String?> filesDir() => _ask<String>('filesDir');
+
+  /// Opens Android's installer for a downloaded update. Android checks it is
+  /// signed with the same key, and asks before replacing the app.
+  static Future<bool> install(String path) async => await _ask<bool>('install', path) ?? false;
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

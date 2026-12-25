@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -7,6 +9,7 @@ import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
 import 'services/reminders.dart';
+import 'services/updater.dart';
 import 'theme/app_theme.dart';
 import 'theme/appearance.dart';
 import 'ui/shell.dart';
@@ -26,11 +29,14 @@ Future<void> main() async {
   await reminders.init();
   final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
   await today.start();
-  runApp(DhikrlyApp(appearance: appearance, session: session, today: today));
+  // Copies from GitHub look for newer builds; the Play Store's updates itself.
+  final updater = Config.selfUpdate ? Updater(prefs) : null;
+  unawaited(updater?.start());
+  runApp(DhikrlyApp(appearance: appearance, session: session, today: today, updater: updater));
 }
 
 class DhikrlyApp extends StatelessWidget {
-  const DhikrlyApp({super.key, required this.appearance, this.session, this.today});
+  const DhikrlyApp({super.key, required this.appearance, this.session, this.today, this.updater});
 
   final AppearanceController appearance;
 
@@ -39,6 +45,9 @@ class DhikrlyApp extends StatelessWidget {
 
   /// Null in tests that only look at the frame.
   final TodayModel? today;
+
+  /// Only in copies installed from GitHub.
+  final Updater? updater;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +65,7 @@ class DhikrlyApp extends StatelessWidget {
           themeMode: mode,
           theme: buildTheme(dark: false, accent: appearance.accent),
           darkTheme: buildTheme(dark: true, accent: appearance.accent),
-          home: Shell(appearance: appearance, session: session, today: today),
+          home: Shell(appearance: appearance, session: session, today: today, updater: updater),
         );
       },
     );
