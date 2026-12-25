@@ -18,7 +18,10 @@ class PlaceholderPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(header: true, child: Text(title, style: DhikrlyType.title.copyWith(color: c.ink))),
+            Semantics(
+              header: true,
+              child: Text(title, style: DhikrlyType.title.copyWith(color: c.ink)),
+            ),
             const SizedBox(height: 8),
             Text('Coming in a later build.', style: DhikrlyType.body.copyWith(color: c.ink2)),
           ],
@@ -27,4 +30,3 @@ class PlaceholderPage extends StatelessWidget {
     );
   }
 }
-
