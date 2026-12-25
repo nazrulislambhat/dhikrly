@@ -1,5 +1,6 @@
 'use client';
 
+import { appHref } from '@/lib/hosts';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
@@ -352,7 +353,7 @@ export default function DownloadPage() {
                 </div>
               </div>
               <Link
-                href="/salah"
+                href={appHref('/salah')}
                 className="s-btn s-btn--secondary inline-flex w-full items-center justify-center px-4 py-2.5 text-[13px] no-underline"
               >
                 Start for free

@@ -4,6 +4,7 @@ import OfflineSyncNotifier from '@/components/OfflineSyncNotifier';
 import ThemeSync from '@/components/ThemeSync';
 import AppearanceSync from '@/components/AppearanceSync';
 import DeviceSync from '@/components/DeviceSync';
+import HandoffImport from '@/components/HandoffImport';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -100,6 +101,7 @@ export default function RootLayout({
         <ThemeSync />
         <AppearanceSync />
         <DeviceSync />
+        <HandoffImport />
         <OfflineSyncNotifier />
         {children}
         <SpeedInsights />
