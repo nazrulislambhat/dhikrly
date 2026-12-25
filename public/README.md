@@ -19,7 +19,7 @@ Every file below comes from one script and uses the same CSS as the site:
 | Time    | Sky       | Sun       |
 | ------- | --------- | --------- |
 | Dawn    | `#F8BBA3` | `#FFF1C9` |
-| Midday  | `#2B3FD6` | `#FFFFFF` |
+| Midday  | `#0B7A50` | `#FFFFFF` |
 | Sunset  | `#C2391B` | `#FFC64A` |
 | Night   | `#0B1230` | `#F3F1E4` |
 

@@ -10,7 +10,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PWAProvider from '@/components/PWAProvider';
 import { SiteShell, SITE_WRAP } from '@/components/site/SiteShell';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, SETTINGS_KEY } from '@/lib/storage';
+import { setThemeMode } from '@/lib/appearance';
 import { getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
@@ -222,12 +223,7 @@ export default function HomePage() {
   }, [showTimesFor]);
 
   const toggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: next });
-      save(SETTINGS_KEY, { ...existing, dark: next });
-      return next;
-    });
+    setDark((prev) => setThemeMode(prev ? 'glaze' : 'night'));
   };
 
   const useMyLocation = () => {

@@ -5,6 +5,8 @@
 //   NEXT_PUBLIC_SUPABASE_URL=https://fake.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=test-anon npx next dev -p 3300
 //   node scripts/sync-two-devices.mjs            (BASE=http://localhost:3300 by default)
 //
+// ONLY=appearance runs just the theme and accent check.
+//
 // Prints how long each change takes to show on the other device, including with a
 // second tab on the "PC" and with the phone losing every live message.
 
@@ -131,6 +133,8 @@ async function timeUntil(fn, max = 12000) {
 }
 const pressed = (d, label) => d.page.locator(`[aria-label="${label}"]`).count().then((n) => n > 0);
 
+// ONLY=appearance skips the prayer and adhkar checks, which need a prayer that can be ticked now.
+if (process.env.ONLY !== 'appearance') {
 log('PC opens /today in two tabs; PHONE opens /today');
 await pc.page.goto(BASE + '/today'); await wait(3000);
 const pc2 = { page: await pc.ctx.newPage(), name: 'PC-tab2' };
@@ -169,6 +173,25 @@ await first.click();
 log('PC-tab2 ticks', title, '-> PHONE', await timeUntil(() => pressed(phone, `Mark ${title} as not done`)), 'ms');
 await phone.page.locator(`button[aria-label="Mark ${title} as not done"]`).first().click();
 log('PHONE unticks -> PC-tab2', await timeUntil(() => pressed(pc2, `Mark ${title} as done`)), 'ms');
+
+}
+
+log('--- appearance: theme and accent, phone and PC ---');
+await phone.page.goto(BASE + '/settings?tab=appearance'); await pc.page.goto(BASE + '/today'); await wait(4000);
+const htmlIs = (d, fn) => d.page.evaluate(fn);
+await phone.page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Dark' }).click();
+log('PHONE picks Dark -> PC', await timeUntil(() => htmlIs(pc, () => document.documentElement.classList.contains('dark'))), 'ms');
+await phone.page.getByRole('radio', { name: 'Rose' }).click();
+log('PHONE picks Rose -> PC', await timeUntil(() => htmlIs(pc, () => document.documentElement.getAttribute('data-accent') === 'rose')), 'ms');
+await pc.page.goto(BASE + '/settings?tab=appearance'); await phone.page.goto(BASE + '/today'); await wait(4000);
+await pc.page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Light' }).click();
+log('PC picks Light -> PHONE', await timeUntil(() => htmlIs(phone, () => !document.documentElement.classList.contains('dark'))), 'ms');
+await pc.page.getByRole('radio', { name: 'Emerald (default)' }).click();
+log('PC picks Emerald -> PHONE', await timeUntil(() => htmlIs(phone, () => !document.documentElement.hasAttribute('data-accent'))), 'ms');
+await pc.page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: 'Match device' }).click();
+await wait(2500);
+const darkOps = db.ops.filter((o) => o.key === 'duas_settings_v3' && o.path?.[0] === 'dark').length;
+log('PC picks Match device; ops that carried dark itself:', darkOps);
 
 const nulls = db.ops.filter((o) => o.key === 'salah_log_v1' && o.value === null).length;
 log('ops by key:', JSON.stringify(db.ops.reduce((a, o) => ((a[o.key] = (a[o.key] || 0) + 1), a), {})), 'salah null-sets:', nulls);
