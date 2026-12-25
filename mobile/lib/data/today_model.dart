@@ -174,10 +174,30 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  Timer? _scheduleTimer;
+  Completer<void>? _scheduleDone;
+  String? _widgetJson;
+
+  /// Reminders and the widget, worked out again a moment after the last
+  /// change, so a burst of changes (a sync, a resume) does it once.
   Future<void> _schedule() async {
-    await reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
-    // The home-screen widget gets the same times, three days ahead.
-    await Phone.updateWidget(jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city)));
+    _scheduleTimer?.cancel();
+    final done = _scheduleDone ??= Completer<void>();
+    _scheduleTimer = Timer(const Duration(milliseconds: 600), () async {
+      _scheduleDone = null;
+      try {
+        await reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
+        // The home-screen widget gets the same times, three days ahead.
+        final json = jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city));
+        if (json != _widgetJson) {
+          _widgetJson = json;
+          await Phone.updateWidget(json);
+        }
+      } finally {
+        done.complete();
+      }
+    });
+    return done.future;
   }
 
   // ── Keeping current ──────────────────────────────────────────────────────
@@ -207,6 +227,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    _scheduleTimer?.cancel();
     _justMarkedTimer?.cancel();
     unawaited(_appliedSub?.cancel());
     super.dispose();
