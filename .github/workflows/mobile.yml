@@ -5,7 +5,7 @@ name: Android app
 # later stage.
 on:
   pull_request:
-    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "scripts/mobile/**", ".github/workflows/mobile.yml"]
   push:
     branches: [develop, main]
     paths: ["mobile/**", "public/app-icons/android/**", ".github/workflows/mobile.yml"]
@@ -28,10 +28,19 @@ jobs:
         with:
           node-version: 22
 
-      # The colours come from the website's tokens; stop if they have drifted.
-      - name: Colours match the website
+      - name: Install the website's packages
         working-directory: .
-        run: node scripts/mobile/gen-tokens.mjs --check
+        run: npm ci --ignore-scripts
+
+      # The colours, Hijri table and test answers come from the website's code;
+      # stop if any of them have drifted.
+      - name: Generated files match the website
+        working-directory: .
+        run: |
+          node scripts/mobile/gen-tokens.mjs --check
+          node scripts/mobile/gen-hijri.mjs --check
+          TZ=UTC node scripts/mobile/gen-core-fixtures.mjs
+          git diff --exit-code mobile/packages/dhikrly_core/test/fixtures
 
       - uses: actions/setup-java@v4
         with:
@@ -48,6 +57,13 @@ jobs:
           flutter create --platforms=android --org com.stacknothing --project-name dhikrly .
           rm -f test/widget_test.dart
           python3 tool/setup_android.py
+
+      - name: Core gives the website's answers
+        working-directory: mobile/packages/dhikrly_core
+        run: |
+          dart pub get
+          dart analyze
+          dart run test/run_all.dart
 
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos

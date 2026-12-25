@@ -1,0 +1,7 @@
+name: dhikrly_core
+description: Dhikrly's calculations in plain Dart, the same as the website's.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.6.0
