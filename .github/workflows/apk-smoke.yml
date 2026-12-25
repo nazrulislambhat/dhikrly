@@ -3,6 +3,8 @@ name: Android smoke test
 # Installs a published APK on an emulator, opens it, taps around and keeps
 # the log, so a crash or a frozen screen can be read without a phone.
 on:
+  push:
+    branches: [ci/apk-smoke]
   workflow_dispatch:
     inputs:
       tag:
@@ -12,6 +14,10 @@ on:
 
 jobs:
   smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [android-6, android-7, android-8]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -24,11 +30,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "${{ inputs.tag }}" ]; then
-            gh release download "${{ inputs.tag }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk
-          else
-            gh release download -R "$GITHUB_REPOSITORY" -p dhikrly.apk
-          fi
+          gh release download "${{ inputs.tag || matrix.tag }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk
           ls -la dhikrly.apk
       - name: Run on an emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -58,7 +60,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke
+          name: smoke-${{ matrix.tag }}
           path: |
             logcat.txt
             logcat-short.txt
