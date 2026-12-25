@@ -37,6 +37,47 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   StreamSubscription<QuranPlayback>? _pbSub;
 
   bool get _mine => _pb.surah == widget.surah;
+  late String _reciter = chosenReciter(widget.storage);
+
+  Future<void> _chooseReciter() async {
+    final c = context.colors;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: c.bg,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
+              child: Text('Reciter', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 22)),
+            ),
+            for (final r in quranReciters)
+              RowTile(
+                title: r.name,
+                sub: r.id == quranReciter ? 'The one saved offline' : null,
+                leading: StateTile(state: r.id == _reciter ? TileState.done : TileState.later, size: 22),
+                semanticLabel: '${r.name}${r.id == _reciter ? ', chosen' : ''}',
+                onTap: () => Navigator.of(sheet).pop(r.id),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == _reciter || !mounted) return;
+    chooseReciter(widget.storage, picked);
+    final wasPlaying = _mine;
+    final at = _pb.verse ?? _from;
+    setState(() {
+      _reciter = picked;
+      _verses = null;
+    });
+    await _load();
+    if (wasPlaying && mounted) _playFrom(at);
+  }
 
   SurahMeta get _meta => surahByNumber(widget.surah)!;
 
@@ -72,17 +113,21 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   void _playFrom(int verse) {
     final v = _verses;
     if (v == null) return;
-    final audio = {
-      for (final x in v)
-        if (x.audio != null) x.number: x.audio!,
-    };
-    unawaited(_player.play(meta: _meta, audio: audio, from: verse));
+    // Alafasy's recitation plays from the phone when it has been saved.
+    final off = QuranOffline.instance;
+    final useSaved = _reciter == quranReciter;
+    final audio = <int, String>{};
+    for (final x in v) {
+      final a = (useSaved ? off.localAudio(widget.surah, x.number) : null) ?? x.audio;
+      if (a != null) audio[x.number] = a;
+    }
+    unawaited(_player.play(meta: _meta, audio: audio, reciter: reciterName(_reciter), from: verse));
   }
 
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final verses = await loadChapter(widget.storage, widget.surah);
+      final verses = await loadChapter(widget.storage, widget.surah, reciter: _reciter);
       if (verses == null) throw const FormatException('unavailable');
       if (mounted) setState(() => _verses = verses);
     } catch (_) {
@@ -177,9 +222,16 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
-                  child: Text(
-                    'Translation: Saheeh International. Recitation: $quranReciterName.',
-                    style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Translation: Saheeh International. Recitation: ${reciterName(_reciter)}.',
+                          style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+                        ),
+                      ),
+                      QuietButton(label: 'Reciter', onPressed: _chooseReciter),
+                    ],
                   ),
                 ),
               ),
@@ -385,6 +437,8 @@ class _Verse extends StatelessWidget {
 
 /// Under the reader while its surah is loaded: where the recitation is, and
 /// the controls, as words.
+String _speed(double s) => '${s == s.roundToDouble() ? s.toInt() : s}×';
+
 class _MiniPlayer extends StatelessWidget {
   const _MiniPlayer({required this.meta, required this.playback, required this.player});
 
@@ -414,7 +468,7 @@ class _MiniPlayer extends StatelessWidget {
                 style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600, fontSize: 15),
               ),
               Text(
-                playback.loading ? 'Loading the recitation' : quranReciterName,
+                playback.loading ? 'Loading the recitation' : playback.reciter,
                 style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
               ),
               const SizedBox(height: 8),
@@ -444,8 +498,19 @@ class _MiniPlayer extends StatelessWidget {
                   ),
                 ],
               ),
-              Center(
-                child: QuietButton(label: 'Stop recitation', muted: true, onPressed: () => unawaited(player.stop())),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  QuietButton(label: 'Speed ${_speed(playback.speed)}', onPressed: () => unawaited(player.nextSpeed())),
+                  Semantics(
+                    toggled: playback.repeatVerse,
+                    child: QuietButton(
+                      label: playback.repeatVerse ? 'Repeating this verse' : 'Repeat verse',
+                      onPressed: () => unawaited(player.toggleRepeatVerse()),
+                    ),
+                  ),
+                  QuietButton(label: 'Stop', muted: true, onPressed: () => unawaited(player.stop())),
+                ],
               ),
             ],
           ),

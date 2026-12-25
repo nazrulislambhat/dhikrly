@@ -2,6 +2,7 @@
 
 import 'core_test.dart' as core;
 import 'engine_test.dart' as engine;
+import 'dua_test.dart' as dua;
 import 'halal_test.dart' as halal;
 import 'juz_test.dart' as juz;
 import 'more_test.dart' as more;
@@ -20,6 +21,7 @@ Future<void> main() async {
   practice.run();
   more.run();
   halal.run();
+  dua.run();
   juz.run();
   report();
 }

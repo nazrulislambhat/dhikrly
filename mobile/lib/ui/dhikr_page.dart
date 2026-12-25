@@ -8,6 +8,8 @@ import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'duas_view.dart';
+import 'istighfar_view.dart';
 import 'widgets.dart';
 
 /// Dhikr: the adhkār to recite, ticked per day as on the website
@@ -28,8 +30,10 @@ class DhikrPage extends StatefulWidget {
   State<DhikrPage> createState() => _DhikrPageState();
 }
 
+enum _View { adhkar, tasbih, duas, istighfar }
+
 class _DhikrPageState extends State<DhikrPage> {
-  late bool _counter = widget.startOnCounter;
+  late _View _view = widget.startOnCounter ? _View.tasbih : _View.adhkar;
 
   @override
   Widget build(BuildContext context) {
@@ -39,20 +43,32 @@ class _DhikrPageState extends State<DhikrPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TopBar(title: 'Dhikr', onBack: widget.onBack),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
-            child: Row(
+          SizedBox(
+            height: 52,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
               children: [
-                OptionChip(label: 'Adhkār', selected: !_counter, onTap: () => setState(() => _counter = false)),
-                const SizedBox(width: 8),
-                OptionChip(label: 'Tasbīḥ', selected: _counter, onTap: () => setState(() => _counter = true)),
+                for (final (v, label) in const [
+                  (_View.adhkar, 'Adhkār'),
+                  (_View.tasbih, 'Tasbīḥ'),
+                  (_View.duas, 'Duʿāʾ'),
+                  (_View.istighfar, '10k Istighfār'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: OptionChip(label: label, selected: _view == v, onTap: () => setState(() => _view = v)),
+                  ),
               ],
             ),
           ),
           Expanded(
-            child: _counter
-                ? _Tasbih(storage: widget.storage, applied: widget.applied)
-                : _Adhkar(storage: widget.storage, applied: widget.applied),
+            child: switch (_view) {
+              _View.tasbih => _Tasbih(storage: widget.storage, applied: widget.applied),
+              _View.adhkar => _Adhkar(storage: widget.storage, applied: widget.applied),
+              _View.duas => DuasView(storage: widget.storage, applied: widget.applied),
+              _View.istighfar => IstighfarView(storage: widget.storage, applied: widget.applied),
+            },
           ),
         ],
       ),
