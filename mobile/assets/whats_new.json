@@ -8,6 +8,12 @@
     ]
   },
   {
+    "version": "1.5.2",
+    "fixed": [
+      "Signing in with Google comes straight back to Dhikrly, signed in, instead of leaving the sign-in page open"
+    ]
+  },
+  {
     "version": "1.5.1",
     "fixed": [
       "Turning on haptics made Dhikrly freeze and close on the next tap. Haptics now work, and stay off until you turn them on"
