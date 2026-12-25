@@ -29,7 +29,10 @@ class RemindersPage extends StatelessWidget {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final (v, label) in choices) OptionChip(label: label, selected: v == value, onTap: () => set(v)),
+              for (final (v, label) in choices)
+                IntrinsicWidth(
+                  child: OptionChip(label: label, selected: v == value, onTap: () => set(v)),
+                ),
             ],
           ),
         );

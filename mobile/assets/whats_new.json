@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.1",
+    "improved": [
+      "Choices in Reminders sit side by side instead of one per line"
+    ]
+  },
+  {
     "version": "1.7.0",
     "added": [
       "More reminders: Sūrat al-Kahf on Friday, the last third of the night for tahajjud, and suhoor and iftar in Ramadan",
