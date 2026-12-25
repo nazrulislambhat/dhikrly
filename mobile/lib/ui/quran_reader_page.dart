@@ -1,20 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import '../core/config.dart';
 import '../data/app_storage.dart';
+import '../services/quran_offline.dart';
 import '../services/quran_player.dart';
+import '../services/quran_text.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'widgets.dart';
-
-const _translation = 'en.sahih';
-const _reciter = 'ar.alafasy';
 
 /// One surah: Arabic in Amiri, the transliteration and Saheeh International's
 /// translation, from the website's own Qur'an API, so the script and wording
@@ -43,7 +39,6 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   bool get _mine => _pb.surah == widget.surah;
 
   SurahMeta get _meta => surahByNumber(widget.surah)!;
-  String get _cacheKey => 'dhikrly_quran_chapter_${widget.surah}_${_translation}_v1';
 
   @override
   void initState() {
@@ -86,28 +81,9 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 
   Future<void> _load() async {
     setState(() => _error = null);
-    // Read from the phone first, so a surah opened once reads offline.
-    final cached = widget.storage.store.get(_cacheKey);
-    if (cached != null) {
-      try {
-        final v = versesFromChapter(jsonDecode(cached));
-        if (v != null) {
-          setState(() => _verses = v);
-          return;
-        }
-      } on FormatException {
-        widget.storage.store.remove(_cacheKey);
-      }
-    }
     try {
-      final url = Uri.parse(
-        '${Config.webBase}/api/quran?resource=chapter&number=${widget.surah}'
-        '&translation=$_translation&reciter=$_reciter&includeTransliteration=true',
-      );
-      final res = await http.get(url).timeout(const Duration(seconds: 20));
-      final verses = res.statusCode == 200 ? versesFromChapter(jsonDecode(res.body)) : null;
-      if (verses == null || verses.isEmpty) throw const FormatException('unavailable');
-      widget.storage.store.set(_cacheKey, res.body);
+      final verses = await loadChapter(widget.storage, widget.surah);
+      if (verses == null) throw const FormatException('unavailable');
       if (mounted) setState(() => _verses = verses);
     } catch (_) {
       if (mounted) setState(() => _error = 'Couldn’t load ${_meta.englishName}. Check your connection and try again.');
@@ -228,6 +204,38 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                         }
                       },
                     ),
+                  ),
+                ),
+              if (verses != null)
+                SliverToBoxAdapter(
+                  child: ListenableBuilder(
+                    listenable: QuranOffline.instance,
+                    builder: (context, _) {
+                      final off = QuranOffline.instance;
+                      final saved = off.surahSaved(m.number);
+                      final busy = off.job != null;
+                      final mine = busy && off.job!.label == m.englishName;
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                saved
+                                    ? 'Saved on this phone, with its recitation.'
+                                    : mine
+                                    ? 'Saving, ${off.job!.done} of ${off.job!.total} verses'
+                                    : 'Save it to read and listen with no connection.',
+                                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
+                              ),
+                            ),
+                            if (!saved && !busy)
+                              QuietButton(label: 'Save offline', onPressed: () => unawaited(off.saveSurah(m.number))),
+                            if (mine) QuietButton(label: 'Stop', onPressed: off.cancel),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                 ),
               if (_mine && _pb.error != null)

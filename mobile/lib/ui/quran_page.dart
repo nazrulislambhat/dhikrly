@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
+import '../services/quran_offline.dart';
+import 'downloads_page.dart';
 import 'quran_reader_page.dart';
 import 'widgets.dart';
 
@@ -77,6 +79,17 @@ class _QuranPageState extends State<QuranPage> {
                   ),
                 ),
               ],
+              const SizedBox(height: 4),
+              RowTile(
+                title: 'Offline',
+                sub: QuranOffline.instance.savedVerses == 0
+                    ? 'Save surahs, a juzʾ or the whole Qur’an to this phone'
+                    : '${QuranOffline.instance.savedVerses} of 6,236 verses saved on this phone',
+                onTap: () async {
+                  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsPage()));
+                  if (mounted) setState(() {});
+                },
+              ),
               const SectionHead('Surahs'),
               for (final s in allSurahs)
                 RowTile(
