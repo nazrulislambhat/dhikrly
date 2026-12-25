@@ -19,7 +19,7 @@ import 'ui/shell.dart';
 
 Future<void> main() async {
   // Errors are kept for "Report a problem" instead of being lost.
-  runZonedGuarded(_start, Problems.record);
+  runZonedGuarded(() => unawaited(_start()), Problems.record);
 }
 
 Future<void> _start() async {

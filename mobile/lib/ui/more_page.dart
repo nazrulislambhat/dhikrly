@@ -128,8 +128,13 @@ class MorePage extends StatelessWidget {
       ),
       RowTile(
         title: 'Masjids',
-        sub: 'Near you, with directions',
+        sub: 'Near you, on a map',
         onTap: () => open(MasjidsPage(model: t)),
+      ),
+      RowTile(
+        title: 'Halal check',
+        sub: 'Scan a barcode or check ingredients',
+        onTap: () => open(const HalalPage()),
       ),
       RowTile(
         title: 'The 99 Names',
