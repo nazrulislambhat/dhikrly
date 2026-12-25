@@ -1,16 +1,11 @@
 #!/usr/bin/env bash
 source .github/smoke.sh
 {
-adb logcat -c
-if [ -f first.apk ]; then
-  echo "== installing the older build first"; adb install -r -g first.apk; launch; onboard; explore
-  echo "== updating"; adb install -r -g dhikrly.apk; launch; explore
-else
-  adb install -r -g dhikrly.apk; launch; onboard; explore; haptics
-fi
+adb install -r -g dhikrly.apk; launch; onboard
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:com.stacknothing.dhikrly; sleep 6; shot appinfo
+adb shell input keyevent 3; sleep 2; shot home-screen
+adb shell cmd package resolve-activity --brief com.stacknothing.dhikrly | tail -1
+adb shell dumpsys package com.stacknothing.dhikrly | grep -iE "icon|versionName" | head
 } 2>&1 | tee steps.txt
-adb root >/dev/null 2>&1; sleep 3
-mkdir -p out/anr; adb pull /data/anr out/anr >/dev/null 2>&1 || true
-adb shell dumpsys alarm | grep -c dhikrly > out/alarms.txt 2>/dev/null || true
 adb logcat -d > logcat.txt
-grep -E "dhikrly|AndroidRuntime|FATAL|ANR|flutter|audioservice|not responding" logcat.txt > logcat-short.txt || true
+grep -iE "dhikrly.*icon|IconCache|AppIcon" logcat.txt > logcat-short.txt || true

@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: haptics-151, first: '', tag: android-11 }
+          - { name: appinfo, first: '', tag: android-13 }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
