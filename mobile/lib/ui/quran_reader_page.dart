@@ -113,10 +113,14 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   void _playFrom(int verse) {
     final v = _verses;
     if (v == null) return;
-    final audio = {
-      for (final x in v)
-        if (x.audio != null) x.number: x.audio!,
-    };
+    // Alafasy's recitation plays from the phone when it has been saved.
+    final off = QuranOffline.instance;
+    final useSaved = _reciter == quranReciter;
+    final audio = <int, String>{};
+    for (final x in v) {
+      final a = (useSaved ? off.localAudio(widget.surah, x.number) : null) ?? x.audio;
+      if (a != null) audio[x.number] = a;
+    }
     unawaited(_player.play(meta: _meta, audio: audio, reciter: reciterName(_reciter), from: verse));
   }
 
@@ -260,7 +264,6 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                     listenable: QuranOffline.instance,
                     builder: (context, _) {
                       final off = QuranOffline.instance;
-                      final useSaved = _reciter == quranReciter;
                       final saved = off.surahSaved(m.number);
                       final busy = off.job != null;
                       final mine = busy && off.job!.label == m.englishName;
