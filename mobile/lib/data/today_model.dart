@@ -129,6 +129,12 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     _advance();
   }
 
+  /// Prayed in congregation, from the masjid finder.
+  void setJamah(PrayerName p) {
+    storage.write(salahLogKey, withPrayer(storage.read(salahLogKey), dayKey(now), p, PrayerStatus.jamah));
+    _advance();
+  }
+
   void setLocation(SalahLocation l) => _saveSettings(settings.copyWith(location: l));
   void setMethod(CalcMethod m) => _saveSettings(settings.copyWith(method: m));
   void setAsrMethod(AsrMethod m) => _saveSettings(settings.copyWith(asrMethod: m));

@@ -24,6 +24,15 @@ website's answers.
   the website by `scripts/mobile/gen-zone-cities.mjs`.
 - `src/reminders.dart`: which prayer chimes and adhkār reminders to schedule.
 
+## More
+
+- `src/more_data.dart`: the 99 Names, Sunnah practices and fiqh books,
+  generated from the website by `scripts/mobile/gen-more-data.mjs`; adhkār,
+  tasbīḥ dhikr and surahs are in `src/practice_data.dart`
+  (`gen-practice-data.mjs`).
+- `src/more.dart`: learned and kept names, Sunnah ticks per day, saved books
+  and masjids, the masjid finder's answer, and which way to turn for the qibla.
+
 ## Sync (`package:dhikrly_core/sync.dart`)
 
 - `src/sync/ops.dart`: a port of `lib/sync/ops.ts`: diff, apply, coalesce,

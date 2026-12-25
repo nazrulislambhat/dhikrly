@@ -69,3 +69,56 @@ Future<(String, String)> _name(double lat, double lng) async {
   }
   return ('My Location', '');
 }
+
+/// Places matching [query], as the website's city search: OpenStreetMap's
+/// Nominatim, five results, in the phone's time zone.
+Future<List<SalahLocation>> searchPlaces(String query) async {
+  final q = query.trim();
+  if (q.isEmpty) return const [];
+  final url = Uri.parse(
+    'https://nominatim.openstreetmap.org/search?format=json&q=${Uri.encodeQueryComponent(q)}&limit=5&addressdetails=1',
+  );
+  final res = await http
+      .get(url, headers: {'Accept': 'application/json', 'User-Agent': 'DhikrlyApp/2.3'})
+      .timeout(const Duration(seconds: 10));
+  if (res.statusCode != 200) throw const PlaceError('Couldn’t search places just now. Try again.');
+  final tz = await Phone.timeZone() ?? '';
+  final out = <SalahLocation>[];
+  for (final item in jsonDecode(res.body) as List) {
+    if (item is! Map) continue;
+    final lat = double.tryParse('${item['lat']}'), lng = double.tryParse('${item['lon']}');
+    if (lat == null || lng == null) continue;
+    final a = item['address'] is Map ? item['address'] as Map : const {};
+    final display = item['display_name'] is String ? (item['display_name'] as String).split(',').first : null;
+    String? str(Object? v) => v is String && v.isNotEmpty ? v : null;
+    out.add(SalahLocation(
+      lat: lat,
+      lng: lng,
+      city: str(a['city']) ?? str(a['town']) ?? str(a['suburb']) ?? str(display) ?? 'City',
+      country: str(a['country']) ?? '',
+      timezone: tz,
+    ));
+  }
+  return out;
+}
+
+/// The phone's position without naming it, for the masjid finder's exact
+/// distances. Doesn't change the saved city.
+Future<({double lat, double lng})> exactPosition() async {
+  if (!await Geolocator.isLocationServiceEnabled()) {
+    throw const PlaceError('Location is off on this phone. Showing masjids near your city.');
+  }
+  var permission = await Geolocator.checkPermission();
+  if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+  if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+    throw const PlaceError('Location access not granted. Showing masjids near your city.');
+  }
+  try {
+    final p = await Geolocator.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 12)),
+    );
+    return (lat: p.latitude, lng: p.longitude);
+  } on Exception {
+    throw const PlaceError('Location request timed out. Showing masjids near your city.');
+  }
+}

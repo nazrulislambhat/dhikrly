@@ -1,0 +1,295 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dhikrly_core/dhikrly_core.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+
+import '../core/config.dart';
+import '../data/today_model.dart';
+import '../services/place.dart';
+import '../theme/app_theme.dart';
+import '../theme/tokens.dart';
+import 'widgets.dart';
+
+/// Masjids near you, from the website's own /api/masjids, so the providers
+/// (MasjidNearMe, then OpenStreetMap's Overpass and Nominatim), the filter,
+/// the de-duplication and the order are exactly the website's.
+class MasjidsPage extends StatefulWidget {
+  const MasjidsPage({super.key, required this.model});
+
+  final TodayModel model;
+
+  @override
+  State<MasjidsPage> createState() => _MasjidsPageState();
+}
+
+class _MasjidsPageState extends State<MasjidsPage> {
+  List<Masjid>? _masjids;
+  num? _radiusKm;
+  String? _error;
+  bool _loading = false;
+  bool _exact = false;
+  late double _lat = widget.model.location.lat;
+  late double _lng = widget.model.location.lng;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_fetch());
+  }
+
+  String get _placeName =>
+      _exact ? 'your spot' : (widget.model.location.city.isEmpty ? 'this spot' : widget.model.location.city);
+
+  Future<void> _fetch() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final res = await http
+          .get(Uri.parse('${Config.webBase}/api/masjids?lat=$_lat&lng=$_lng&min=30'))
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200) throw const FormatException('the search service did not answer');
+      final r = masjidsFromApi(jsonDecode(res.body));
+      if (r == null) throw const FormatException('the answer was not readable');
+      setState(() {
+        _masjids = r.masjids;
+        _radiusKm = r.radiusKm;
+        if (r.masjids.isEmpty)
+          _error = 'No masjids found within ${r.radiusKm ?? 50} km of $_placeName. Try another city.';
+      });
+    } catch (e) {
+      final why = e is FormatException ? e.message : 'no connection';
+      setState(() {
+        _masjids = const [];
+        _error = 'Couldn’t load nearby masjids ($why). Check your connection and try again.';
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _useExact() async {
+    setState(() => _loading = true);
+    try {
+      final p = await exactPosition();
+      _lat = p.lat;
+      _lng = p.lng;
+      _exact = true;
+      await _fetch();
+    } on PlaceError catch (e) {
+      setState(() {
+        _loading = false;
+        _error = e.message;
+      });
+    }
+  }
+
+  Future<void> _logJamah(Masjid m) async {
+    final model = widget.model;
+    final suggested = model.prayer?.current ?? PrayerName.dhuhr;
+    final picked = await showModalBottomSheet<PrayerName>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: context.colors.bg,
+      builder: (context) {
+        final c = context.colors;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text('Log Jamāʿah', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 22)),
+                ),
+                const SizedBox(height: 4),
+                Text('Which prayer did you pray at ${m.name}?', style: DhikrlyType.small.copyWith(color: c.ink2)),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final p in PrayerName.values)
+                      OptionChip(
+                        label: prayerLabel(p, friday: model.isFridayNow),
+                        selected: p == suggested,
+                        onTap: () => Navigator.of(context).pop(p),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    model.setJamah(picked);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Recorded ${prayerLabel(picked, friday: model.isFridayNow)} in Jamāʿah at ${m.name}.')),
+    );
+  }
+
+  void _toggleSaved(String id) {
+    final s = widget.model.storage;
+    s.write(favoriteMasjidsKey, toggleId(s.read(favoriteMasjidsKey), id));
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final list = _masjids;
+    final saved = idsOf(widget.model.storage.read(favoriteMasjidsKey)).toSet();
+    final ordered = list == null
+        ? null
+        : [...list.where((m) => saved.contains(m.id)), ...list.where((m) => !saved.contains(m.id))];
+    return SubPage(
+      title: 'Masjids',
+      subtitle: list == null || list.isEmpty
+          ? 'Near ${_placeName == 'your spot' ? 'you' : _placeName}'
+          : '${list.length} near ${_placeName == 'your spot' ? 'you' : _placeName}, within ${_radiusKm ?? 50} km',
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: BlockButton(
+                  label: _exact ? 'Search again here' : 'Use exact location',
+                  kind: ButtonKind.secondary,
+                  onPressed: _loading ? null : (_exact ? _fetch : _useExact),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_error != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 0),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(_error!, style: DhikrlyType.small.copyWith(color: c.ink2)),
+            ),
+          ),
+        if (_loading && list == null)
+          const Padding(
+            padding: EdgeInsets.all(48),
+            child: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+        if (ordered != null)
+          for (final (i, m) in ordered.indexed)
+            _MasjidRow(
+              index: i + 1,
+              masjid: m,
+              saved: saved.contains(m.id),
+              onSave: () => _toggleSaved(m.id),
+              onDirections: () => launchUrl(
+                m.directions(fromLat: _exact ? _lat : null, fromLng: _exact ? _lng : null),
+                mode: LaunchMode.externalApplication,
+              ),
+              onJamah: () => _logJamah(m),
+            ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 24, DhikrlyTokens.gutter, 0),
+          child: Text(
+            'From MasjidNearMe and OpenStreetMap. Distances are in a straight line.',
+            style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MasjidRow extends StatelessWidget {
+  const _MasjidRow({
+    required this.index,
+    required this.masjid,
+    required this.saved,
+    required this.onSave,
+    required this.onDirections,
+    required this.onJamah,
+  });
+
+  final int index;
+  final Masjid masjid;
+  final bool saved;
+  final VoidCallback onSave;
+  final VoidCallback onDirections;
+  final VoidCallback onJamah;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final m = masjid;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 16, DhikrlyTokens.gutter, 10),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.line)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      m.name,
+                      style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600),
+                    ),
+                    if (m.nameAr != null)
+                      Text(
+                        m.nameAr!,
+                        textDirection: TextDirection.rtl,
+                        style: DhikrlyType.small.copyWith(color: c.ink2),
+                      ),
+                    if (m.address.isNotEmpty)
+                      Text(m.address, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                m.distanceText,
+                style: DhikrlyType.body.copyWith(
+                  color: index == 1 ? c.tint : c.ink,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            [
+              if (m.cardinal.isNotEmpty) '${m.cardinal}, ${m.bearing}°' else '${m.bearing}°',
+              'about ${m.walkMinutes} min walk',
+              ...m.facilities,
+            ].join('. '),
+            style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+          ),
+          Row(
+            children: [
+              QuietButton(label: 'Directions', onPressed: onDirections, padding: EdgeInsets.zero),
+              const SizedBox(width: 16),
+              QuietButton(label: 'Log Jamāʿah', onPressed: onJamah),
+              const Spacer(),
+              QuietButton(label: saved ? 'Saved' : 'Save', muted: !saved, onPressed: onSave),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

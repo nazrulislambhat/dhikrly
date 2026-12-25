@@ -84,6 +84,17 @@ m = insert(
 """,
     after=False,
 )
+# Android 11 and later only show the app the browsers and map apps it asks
+# about: Directions and the bookshops open in them (url_launcher).
+m = insert(
+    m,
+    "    <queries>",
+    """
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>""",
+)
 m = swap(m, 'android:label="dhikrly"', 'android:label="Dhikrly"')
 m = insert(m, 'android:icon="@mipmap/ic_launcher"', '\n        android:roundIcon="@mipmap/ic_launcher_round"')
 path.write_text(m)

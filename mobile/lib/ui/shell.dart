@@ -40,7 +40,7 @@ class _ShellState extends State<Shell> {
         DhikrPage(storage: t.storage, applied: widget.session?.applied)
       else
         const PlaceholderPage(title: 'Dhikr'),
-      MorePage(appearance: widget.appearance, session: widget.session),
+      MorePage(appearance: widget.appearance, session: widget.session, today: widget.today),
     ];
     return Scaffold(
       body: Stack(

@@ -8,8 +8,7 @@ import '../theme/tokens.dart';
 import 'widgets.dart';
 
 /// Where you are and how prayer times are worked out. Kept on this phone, as
-/// the website keeps them per browser (salah_settings_v1). Choosing a city
-/// from a list comes with a later build.
+/// the website keeps them per browser (salah_settings_v1).
 class PrayerSettingsPage extends StatefulWidget {
   const PrayerSettingsPage({super.key, required this.model});
 
@@ -22,6 +21,42 @@ class PrayerSettingsPage extends StatefulWidget {
 class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
   bool _busy = false;
   String? _error;
+  final _query = TextEditingController();
+  List<SalahLocation>? _results;
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    setState(() {
+      _searching = true;
+      _error = null;
+    });
+    try {
+      final r = await searchPlaces(_query.text);
+      setState(() => _results = r);
+      if (r.isEmpty) setState(() => _error = 'No place matches that. Try the city’s name in English.');
+    } on PlaceError catch (e) {
+      setState(() => _error = e.message);
+    } catch (_) {
+      setState(() => _error = 'Couldn’t search places just now. Try again.');
+    } finally {
+      if (mounted) setState(() => _searching = false);
+    }
+  }
+
+  void _choose(SalahLocation l) {
+    widget.model.setLocation(l);
+    setState(() {
+      _results = null;
+      _query.clear();
+    });
+    FocusScope.of(context).unfocus();
+  }
 
   Future<void> _locate() async {
     setState(() {
@@ -68,6 +103,27 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                     kind: m.guessed ? ButtonKind.primary : ButtonKind.secondary,
                     onPressed: _busy ? null : _locate,
                   ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _query,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _search(),
+                    decoration: InputDecoration(
+                      hintText: 'Or search for your city',
+                      filled: true,
+                      fillColor: c.alt,
+                      suffixIcon: _searching
+                          ? const Padding(
+                              padding: EdgeInsets.all(14),
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
                   if (_error != null) ...[
                     const SizedBox(height: 10),
                     Semantics(
@@ -78,6 +134,14 @@ class _PrayerSettingsPageState extends State<PrayerSettingsPage> {
                 ],
               ),
             ),
+            if (_results != null)
+              for (final r in _results!)
+                RowTile(
+                  title: r.city,
+                  sub: r.country,
+                  detail: '${r.lat.toStringAsFixed(2)}, ${r.lng.toStringAsFixed(2)}',
+                  onTap: () => _choose(r),
+                ),
             const SectionHead('Calculation method'),
             for (final method in CalcMethod.values)
               RowTile(

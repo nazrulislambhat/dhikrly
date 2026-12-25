@@ -3,49 +3,125 @@ import 'package:flutter/material.dart';
 
 import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
+import '../data/today_model.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import '../theme/tokens.dart';
+import 'books_page.dart';
 import 'dhikrly_mark.dart';
+import 'masjids_page.dart';
+import 'names_page.dart';
+import 'prayer_settings_page.dart';
+import 'qada_page.dart';
+import 'qibla_page.dart';
+import 'reminders_page.dart';
+import 'sunnah_page.dart';
+import 'widgets.dart';
 
-/// More: settings and the rest. This build has Appearance: light, dark or match
-/// device, and the accent colour, stored as on the web so they can sync.
+/// More: the tools that aren't tabs, then settings: account, prayer times,
+/// reminders and appearance. Theme and colour are stored as on the website, so
+/// they sync with it.
 class MorePage extends StatelessWidget {
-  const MorePage({super.key, required this.appearance, this.session});
+  const MorePage({super.key, required this.appearance, this.session, this.today});
 
   final AppearanceController appearance;
   final AppSession? session;
+  final TodayModel? today;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final s = session;
     return ListenableBuilder(
-      listenable: Listenable.merge([appearance, if (s != null) s]),
+      listenable: Listenable.merge([appearance, if (s != null) s, if (today != null) today]),
       builder: (context, _) => SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+          padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
           children: [
-            DhikrlyLogo(size: 24, color: c.ink),
-            if (s != null) ...[
-              const SizedBox(height: 28),
-              _Account(session: s),
-            ],
-            const SizedBox(height: 28),
-            Semantics(header: true, child: Text('Appearance', style: DhikrlyType.title.copyWith(color: c.ink))),
-            const SizedBox(height: 20),
-            Text('Theme', style: DhikrlyType.head.copyWith(color: c.ink2)),
-            const SizedBox(height: 10),
-            _ThemeChoices(appearance: appearance),
-            const SizedBox(height: 28),
-            Text('Colour', style: DhikrlyType.head.copyWith(color: c.ink2)),
-            const SizedBox(height: 10),
-            _AccentChoices(appearance: appearance),
+            const TopBar(title: 'More'),
+            if (today case final t?) ..._tools(context, t),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (s != null) ...[const SizedBox(height: 28), _Account(session: s)],
+                  const SizedBox(height: 28),
+                  Semantics(
+                    header: true,
+                    child: Text('Appearance', style: DhikrlyType.title.copyWith(color: c.ink)),
+                  ),
+                  const SizedBox(height: 20),
+                  Text('Theme', style: DhikrlyType.head.copyWith(color: c.ink2)),
+                  const SizedBox(height: 10),
+                  _ThemeChoices(appearance: appearance),
+                  const SizedBox(height: 28),
+                  Text('Colour', style: DhikrlyType.head.copyWith(color: c.ink2)),
+                  const SizedBox(height: 10),
+                  _AccentChoices(appearance: appearance),
+                  const SizedBox(height: 40),
+                  DhikrlyLogo(size: 22, color: c.ink2),
+                  const SizedBox(height: 6),
+                  Text('Dhikrly for Android', style: DhikrlyType.small.copyWith(color: c.ink3)),
+                ],
+              ),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget> _tools(BuildContext context, TodayModel t) {
+    void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    final applied = session?.applied;
+    final left = t.qada.remaining;
+    return [
+      const SectionHead('Tools'),
+      RowTile(
+        title: 'Qibla',
+        sub: 'The direction of the Kaaba',
+        onTap: () => open(QiblaPage(model: t)),
+      ),
+      RowTile(
+        title: 'Masjids',
+        sub: 'Near you, with directions',
+        onTap: () => open(MasjidsPage(model: t)),
+      ),
+      RowTile(
+        title: 'The 99 Names',
+        sub: 'Learn the names of Allah',
+        onTap: () => open(NamesPage(storage: t.storage, applied: applied)),
+      ),
+      RowTile(
+        title: 'Sunnah',
+        sub: 'Practices with their hadith',
+        onTap: () => open(SunnahPage(storage: t.storage, applied: applied)),
+      ),
+      RowTile(
+        title: 'Books',
+        sub: 'Classical fiqh of the four schools',
+        onTap: () => open(BooksPage(storage: t.storage, applied: applied)),
+      ),
+      RowTile(
+        title: 'Qaḍāʾ',
+        sub: 'Prayers to make up',
+        detail: left > 0 ? '$left left' : null,
+        onTap: () => open(QadaPage(model: t)),
+      ),
+      const SectionHead('Settings'),
+      RowTile(
+        title: 'Prayer times',
+        sub: '${t.location.city.isEmpty ? 'Your location' : t.location.city}, ${t.settings.method.label}',
+        onTap: () => open(PrayerSettingsPage(model: t)),
+      ),
+      RowTile(
+        title: 'Reminders',
+        sub: 'Prayer chimes and adhkār',
+        onTap: () => open(RemindersPage(model: t)),
+      ),
+    ];
   }
 }
 
@@ -81,10 +157,7 @@ class _ThemeChoices extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: appearance.mode == mode ? c.tintSoft : c.alt,
                     borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
-                    border: Border.all(
-                      color: appearance.mode == mode ? c.tint : const Color(0x00000000),
-                      width: 2,
-                    ),
+                    border: Border.all(color: appearance.mode == mode ? c.tint : const Color(0x00000000), width: 2),
                   ),
                   child: Text(
                     label,
@@ -133,10 +206,7 @@ class _AccentChoices extends StatelessWidget {
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: appearance.accentId == a.id ? c.ink : const Color(0x00000000),
-                    width: 2.5,
-                  ),
+                  border: Border.all(color: appearance.accentId == a.id ? c.ink : const Color(0x00000000), width: 2.5),
                 ),
                 child: DecoratedBox(
                   decoration: BoxDecoration(color: dark ? a.dark : a.light, shape: BoxShape.circle),
@@ -172,16 +242,22 @@ class _Account extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text('Account', style: DhikrlyType.head.copyWith(color: c.ink2))),
+          Semantics(
+            header: true,
+            child: Text('Account', style: DhikrlyType.head.copyWith(color: c.ink2)),
+          ),
           const SizedBox(height: 8),
           if (user == null) ...[
-            Text('Sign in to keep your prayers, adhkār and settings the same here and on dhikrly.com.',
-                style: DhikrlyType.body.copyWith(color: c.ink)),
+            Text(
+              'Sign in to keep your prayers, adhkār and settings the same here and on dhikrly.com.',
+              style: DhikrlyType.body.copyWith(color: c.ink),
+            ),
             const SizedBox(height: 14),
             SizedBox(
               height: 48,
               child: FilledButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignInPage(session: session))),
+                onPressed: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignInPage(session: session))),
                 style: FilledButton.styleFrom(
                   backgroundColor: c.tint,
                   foregroundColor: c.onTint,
@@ -191,9 +267,15 @@ class _Account extends StatelessWidget {
               ),
             ),
           ] else ...[
-            Text(user.email ?? 'Signed in', style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+            Text(
+              user.email ?? 'Signed in',
+              style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 4),
-            Semantics(liveRegion: true, child: Text(status, style: DhikrlyType.small.copyWith(color: c.ink2))),
+            Semantics(
+              liveRegion: true,
+              child: Text(status, style: DhikrlyType.small.copyWith(color: c.ink2)),
+            ),
             const SizedBox(height: 10),
             Row(
               children: [
