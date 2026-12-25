@@ -30,9 +30,9 @@ onboard() {
 }
 haptics() {
   tap_text "More"; sleep 2
-  for i in 1 2 3 4 5 6; do adb shell input swipe 160 520 160 120 300; sleep 1; done
+  for i in 1 2 3 4 5 6; do adb shell input swipe 160 420 160 100 400; sleep 1; done
   shot more-bottom
-  tap_text "Haptics"; sleep 2; shot haptics-on; echo "haptics on: $(alive)"
+  tap_text "Not now"; tap_text "Haptics"; sleep 2; shot haptics-on; echo "haptics on: $(alive)"
   for t in "Today" "Qibla" "Dhikr" "Qur" "Prayer" "More" "Today"; do tap_text "$t"; done
   for i in 1 2 3 4 5 6 7 8; do adb shell input tap 160 $((120 + i*55)); sleep 1; echo "tap $i: $(alive)"; done
   sleep 8; shot after-haptics; echo "after haptics: $(alive)"
