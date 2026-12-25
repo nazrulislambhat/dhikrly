@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: settings, first: '', tag: '', run: '51823003486' }
+          - { name: settings, first: '', tag: '', run: '51823343340' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
