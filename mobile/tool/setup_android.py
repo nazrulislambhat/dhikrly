@@ -9,6 +9,7 @@ a way it doesn't recognise, rather than producing a half-configured app.
 The launcher icons come from the website's media kit (public/app-icons/android),
 which scripts/brand/build-brand.mjs draws, so the app and the site never differ.
 """
+import os
 import pathlib
 import shutil
 
@@ -91,6 +92,24 @@ m = insert(
 """,
     after=False,
 )
+# Only for copies from GitHub, which update themselves (lib/services/updater.dart).
+# Google Play rejects apps that do that, so its build leaves this out.
+if os.environ.get("SELF_UPDATE") == "true":
+    m = insert(
+        m,
+        '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+        """
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>""",
+    )
+    m = insert(
+        m,
+        "    </application>",
+        """        <provider android:name=".UpdateFiles" android:authorities="${applicationId}.updates" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_files"/>
+        </provider>
+""",
+        after=False,
+    )
 # Android 11 and later only show the app the browsers and map apps it asks
 # about: Directions and the bookshops open in them (url_launcher).
 m = insert(
@@ -111,9 +130,33 @@ path = APP / "build.gradle.kts"
 g = path.read_text()
 g = swap(g, "compileSdk = flutter.compileSdkVersion", "compileSdk = 37")
 g = insert(g, "    compileOptions {", "\n        isCoreLibraryDesugaringEnabled = true")
+g = insert(
+    g,
+    "    buildTypes {",
+    """    // Signs with the Dhikrly release key when CI provides it, so every update
+    // installs over the app already on the phone.
+    val storePath = System.getenv("DHIKRLY_KEYSTORE")
+    if (storePath != null) {
+        signingConfigs.create("release") {
+            storeFile = file(storePath)
+            storePassword = System.getenv("DHIKRLY_KEYSTORE_PASSWORD")
+            keyAlias = "dhikrly"
+            keyPassword = System.getenv("DHIKRLY_KEYSTORE_PASSWORD")
+        }
+    }
+
+""",
+    after=False,
+)
+g = swap(
+    g,
+    'signingConfig = signingConfigs.getByName("debug")',
+    'signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")',
+)
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
 if dep not in g:
-    g += f"\ndependencies {{\n    {dep}\n}}\n"
+    # androidx.core gives MainActivity the FileProvider for updates.
+    g += f'\ndependencies {{\n    {dep}\n    implementation("androidx.core:core:1.13.1")\n}}\n'
 path.write_text(g)
 
 # --- Kotlin and resources ------------------------------------------------

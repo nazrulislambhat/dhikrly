@@ -85,5 +85,10 @@ export function appHref(path: string): string {
   return SITE_ORIGIN && APP_ORIGIN ? `${APP_ORIGIN}${path}` : path;
 }
 
+/** A link to a website page from the app: on the website's host when split. */
+export function siteHref(path: string): string {
+  return SITE_ORIGIN && APP_ORIGIN ? `${SITE_ORIGIN}${path}` : path;
+}
+
 /** Set on app.dhikrly.com once the website's storage has been brought over. */
 export const HANDOFF_FLAG = 'dhikrly_handoff_v1';

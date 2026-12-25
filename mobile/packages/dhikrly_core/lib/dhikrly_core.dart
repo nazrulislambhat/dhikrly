@@ -14,4 +14,5 @@ export 'src/practice_data.dart';
 export 'src/qibla.dart';
 export 'src/reminders.dart';
 export 'src/today.dart';
+export 'src/updates.dart';
 export 'src/zone_cities.dart';

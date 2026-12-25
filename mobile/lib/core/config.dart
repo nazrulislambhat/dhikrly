@@ -1,6 +1,23 @@
 /// Public client values, safe to ship and commit: the database is protected by
 /// row-level security, not by hiding them. Override with --dart-define.
 abstract final class Config {
+  /// Same as in pubspec.yaml and the newest entry in assets/whats_new.json;
+  /// a test checks both.
+  static const version = '1.0.0';
+
+  /// The number of the published build, or 0 when built by hand.
+  static const build = int.fromEnvironment('BUILD');
+
+  /// Copies from GitHub update themselves. The Play Store doesn't allow that,
+  /// so its copy is built without this.
+  static const selfUpdate = bool.fromEnvironment('SELF_UPDATE');
+
+  /// Where new builds are announced. The release workflow publishes here.
+  static const updateFeed = String.fromEnvironment(
+    'UPDATE_FEED',
+    defaultValue: 'https://github.com/nazrulislambhat/dhikrly/releases/latest/download/update.json',
+  );
+
   /// The same Supabase project as the website, so it is the same account.
   static const supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',

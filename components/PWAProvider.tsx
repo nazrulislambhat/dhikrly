@@ -1,17 +1,31 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useServiceWorker } from '@/hooks/useServiceWorker';
 import { DhikrlyMark } from '@/components/ui/Logo';
+import { siteHref } from '@/lib/hosts';
+import { ANDROID_APK_HREF, currentPlatform, megabytes, type AndroidRelease, type InstallPlatform } from '@/lib/platform';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const PWA_DISMISSED_KEY = 'dhikrly_pwa_install_dismissed_v1';
+/** "Not now" quiets the offer for two weeks. */
+const SNOOZE_KEY = 'dhikrly_install_offer_snoozed_v2';
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
 
+type Offer =
+  | { kind: 'android'; release: AndroidRelease }
+  | { kind: 'ios' }
+  | { kind: 'desktop'; prompt: BeforeInstallPromptEvent };
+
+/**
+ * Offers Dhikrly in the way that suits the device. Android phones get the
+ * Android app, downloaded straight from its newest GitHub release. iPhone and
+ * iPad get Add to Home Screen; computers get the browser's Install. Nothing
+ * shows inside an installed app.
+ */
 export default function PWAProvider({
   children,
   hasTabBar = false,
@@ -21,101 +35,131 @@ export default function PWAProvider({
   hasTabBar?: boolean;
 }) {
   useServiceWorker();
-
-  const [installPrompt, setInstallPrompt] =
-    useState<BeforeInstallPromptEvent | null>(null);
-  const [dismissed, setDismissed] = useState(false);
-  const [installed, setInstalled] = useState(false);
+  const [offer, setOffer] = useState<Offer | null>(null);
 
   useEffect(() => {
+    if (window.matchMedia('(display-mode: standalone)').matches) return;
     try {
-      if (sessionStorage.getItem(PWA_DISMISSED_KEY) === '1') {
-        setDismissed(true);
-      }
-    } catch {
-      // ignore storage errors
-    }
+      const at = Number(window.localStorage.getItem(SNOOZE_KEY) || '0');
+      if (at && Date.now() - at < SNOOZE_MS) return;
+    } catch {}
 
-    // Detect if already installed as PWA
-    const mq = window.matchMedia('(display-mode: standalone)');
-    if (mq.matches) {
-      setInstalled(true);
-      return;
-    }
+    const platform: InstallPlatform = currentPlatform();
+    let cancelled = false;
 
-    const handler = (e: Event) => {
+    // Chrome's own install prompt would offer the web app; Android has the real one.
+    const onPrompt = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e as BeforeInstallPromptEvent);
+      if (platform === 'desktop') setOffer({ kind: 'desktop', prompt: e as BeforeInstallPromptEvent });
     };
+    const onInstalled = () => setOffer(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
 
-    const handleInstalled = () => setInstalled(true);
-    window.addEventListener('beforeinstallprompt', handler);
-    window.addEventListener('appinstalled', handleInstalled);
+    if (platform === 'android') {
+      fetch('/api/android-release')
+        .then((r) => (r.ok ? (r.json() as Promise<AndroidRelease>) : null))
+        .then((release) => {
+          if (!cancelled && release?.available) setOffer({ kind: 'android', release });
+        })
+        .catch(() => {});
+    } else if (platform === 'ios') {
+      const t = window.setTimeout(() => !cancelled && setOffer({ kind: 'ios' }), 4000);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(t);
+        window.removeEventListener('beforeinstallprompt', onPrompt);
+        window.removeEventListener('appinstalled', onInstalled);
+      };
+    }
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-      window.removeEventListener('appinstalled', handleInstalled);
+      cancelled = true;
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
 
-  const dismissPrompt = () => {
-    setDismissed(true);
+  const snooze = () => {
+    setOffer(null);
     try {
-      sessionStorage.setItem(PWA_DISMISSED_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
+      window.localStorage.setItem(SNOOZE_KEY, String(Date.now()));
+    } catch {}
   };
 
-  const handleInstall = async () => {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const { outcome } = await installPrompt.userChoice;
-    if (outcome === 'accepted') setInstalled(true);
-    setInstallPrompt(null);
+  const install = async () => {
+    if (offer?.kind !== 'desktop') return;
+    await offer.prompt.prompt();
+    await offer.prompt.userChoice;
+    setOffer(null);
   };
 
-  if (!installPrompt || installed || dismissed) {
-    return children ? <>{children}</> : null;
-  }
+  if (!offer) return children ? <>{children}</> : null;
+
+  const size = offer.kind === 'android' ? megabytes(offer.release.size) : null;
+  const copy = {
+    android: {
+      title: 'Dhikrly for Android',
+      body: 'A chime when each prayer begins, a home-screen widget and the Qibla compass. Signed in, it keeps the same prayers and adhkār as here.',
+    },
+    ios: {
+      title: 'Install Dhikrly',
+      body: 'Tap Share, then Add to Home Screen. It opens like an app and reads the Qur’an offline.',
+    },
+    desktop: {
+      title: 'Install Dhikrly',
+      body: 'Open it from your dock or Start menu, read the Qur’an offline and get prayer reminders.',
+    },
+  }[offer.kind];
 
   return (
     <>
       {children}
       <div
         role="dialog"
-        aria-label="Install Dhikrly"
+        aria-label={copy.title}
         className={`sheet-panel fixed left-1/2 z-[9998] w-[calc(100%-24px)] max-w-[400px] -translate-x-1/2 rounded-[var(--radius-card)] bg-bg p-5 text-ink shadow-[var(--shadow-dialog)] ring-1 ring-line ${
-          hasTabBar
-            ? 'bottom-[calc(96px+env(safe-area-inset-bottom))]'
-            : 'bottom-[calc(16px+env(safe-area-inset-bottom))]'
+          hasTabBar ? 'bottom-[calc(96px+env(safe-area-inset-bottom))]' : 'bottom-[calc(16px+env(safe-area-inset-bottom))]'
         }`}
       >
         <div className="flex items-start gap-3.5">
           <DhikrlyMark size={48} />
           <div className="min-w-0 flex-1">
-            <p className="text-[17px] font-bold leading-tight">Install Dhikrly</p>
-            <p className="mt-1 text-[14.5px] leading-snug text-ink-2">
-              Open it from your home screen, read the Qur’an offline and get prayer reminders.
-            </p>
+            <p className="text-[17px] font-bold leading-tight">{copy.title}</p>
+            <p className="mt-1 text-[14.5px] leading-snug text-ink-2">{copy.body}</p>
           </div>
         </div>
         <div className="mt-4 flex gap-2">
           <button
             type="button"
-            onClick={dismissPrompt}
+            onClick={snooze}
             className="h-11 flex-1 cursor-pointer rounded-[var(--radius-button)] bg-fill text-[15px] font-semibold text-ink"
           >
             Not now
           </button>
-          <button
-            type="button"
-            onClick={handleInstall}
-            className="s-btn s-btn--primary h-11 flex-1 text-[15px]"
-          >
-            Install
-          </button>
+          {offer.kind === 'android' && (
+            <a href={ANDROID_APK_HREF} onClick={snooze} className="s-btn s-btn--primary inline-flex h-11 flex-1 items-center justify-center text-[15px] no-underline">
+              {size ? `Download, ${size}` : 'Download'}
+            </a>
+          )}
+          {offer.kind === 'ios' && (
+            <a href={siteHref('/download#iphone')} onClick={snooze} className="s-btn s-btn--primary inline-flex h-11 flex-1 items-center justify-center text-[15px] no-underline">
+              Show me how
+            </a>
+          )}
+          {offer.kind === 'desktop' && (
+            <button type="button" onClick={install} className="s-btn s-btn--primary h-11 flex-1 text-[15px]">
+              Install
+            </button>
+          )}
         </div>
+        {offer.kind === 'android' && (
+          <p className="mt-3 text-center text-[13px] text-ink-2">
+            <a href={siteHref('/download#android')} className="text-ink-2 underline">
+              How to install it
+            </a>
+          </p>
+        )}
       </div>
     </>
   );
