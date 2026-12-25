@@ -21,8 +21,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fresh, first: '', tag: android-8 }
-          - { name: upgrade, first: android-6, tag: android-8 }
+          - { name: fresh-142, first: '', tag: android-9 }
+          - { name: fresh-140, first: '', tag: android-7 }
+          - { name: fresh-130, first: '', tag: android-6 }
+          - { name: upgrade-130-142, first: android-6, tag: android-9 }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -55,7 +57,7 @@ jobs:
       - name: Push the results to a branch
         if: always()
         run: |
-          cp logcat.txt logcat-short.txt steps.txt out/ 2>/dev/null || true
+          cp -r logcat.txt logcat-short.txt steps.txt out/ 2>/dev/null || true
           cd out
           git init -q && git checkout -q -b "smoke-results/${{ matrix.name }}"
           git -c user.name=ci -c user.email=ci@example.com add -A

@@ -25,7 +25,8 @@ PY
 }
 launch() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15; }
 onboard() {
-  tap_text "Get started"; tap_text "Start without an account"; tap_text "Not now, use"; tap_text "Not now"; shot onboarded
+  tap_text "Get started"; tap_text "Start without an account"; tap_text "Not now, use"
+  tap_text "Turn on prayer chimes"; sleep 3; tap_text "Allow"; sleep 3; shot onboarded
 }
 explore() {
   shot home
