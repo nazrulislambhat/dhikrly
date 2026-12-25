@@ -34,7 +34,10 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
-      if (widget.today case final t?) TodayPage(model: t) else const PlaceholderPage(title: 'Today'),
+      if (widget.today case final t?)
+        TodayPage(model: t, applied: widget.session?.applied, onTab: (i) => setState(() => _index = i))
+      else
+        const PlaceholderPage(title: 'Today'),
       if (widget.today case final t?)
         QuranPage(storage: t.storage, applied: widget.session?.applied)
       else
@@ -48,7 +51,9 @@ class _ShellState extends State<Shell> {
     return Scaffold(
       body: Stack(
         children: [
-          Positioned.fill(child: IndexedStack(index: _index, children: pages)),
+          Positioned.fill(
+            child: IndexedStack(index: _index, children: pages),
+          ),
           if (widget.updater case final u?)
             Positioned(
               left: 16,
@@ -60,11 +65,7 @@ class _ShellState extends State<Shell> {
             left: 24,
             right: 24,
             bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            child: _Pill(
-              labels: _labels,
-              index: _index,
-              onSelect: (i) => setState(() => _index = i),
-            ),
+            child: _Pill(labels: _labels, index: _index, onSelect: (i) => setState(() => _index = i)),
           ),
         ],
       ),
@@ -103,7 +104,9 @@ class _Pill extends StatelessWidget {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => onSelect(i),
                     child: AnimatedContainer(
-                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200),
                       curve: Curves.easeOut,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
@@ -112,11 +115,7 @@ class _Pill extends StatelessWidget {
                       ),
                       child: Text(
                         labels[i],
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: i == index ? bar : onBar,
-                        ),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: i == index ? bar : onBar),
                       ),
                     ),
                   ),

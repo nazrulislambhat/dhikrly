@@ -14,25 +14,39 @@ class PlaceError implements Exception {
   String toString() => message;
 }
 
-/// "Use my location", as the website's LocationSetup: the phone's position,
-/// named with BigDataCloud and then OpenStreetMap, in the phone's time zone.
-Future<SalahLocation> locateMe() async {
-  if (!await Geolocator.isLocationServiceEnabled()) {
-    throw const PlaceError('Location is off on this phone. Turn it on, or pick your city.');
-  }
+/// The phone's position, quickly: Android's last known fix when it is recent,
+/// otherwise a fresh one within ten seconds, falling back to the last fix.
+/// (Low-power accuracy can wait minutes for another app to ask, so it isn't
+/// used.)
+Future<Position> _position({required String whenOff, required String whenDenied}) async {
+  if (!await Geolocator.isLocationServiceEnabled()) throw PlaceError(whenOff);
   var permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
   if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-    throw const PlaceError('Location permission was denied. Allow it in Android settings, or pick your city.');
+    throw PlaceError(whenDenied);
   }
-  final Position pos;
+  Position? last;
   try {
-    pos = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 20)),
+    last = await Geolocator.getLastKnownPosition();
+  } catch (_) {}
+  if (last != null && DateTime.now().difference(last.timestamp) < const Duration(minutes: 30)) return last;
+  try {
+    return await Geolocator.getCurrentPosition(
+      locationSettings: AndroidSettings(accuracy: LocationAccuracy.high, timeLimit: const Duration(seconds: 10)),
     );
-  } on Exception {
-    throw const PlaceError('Finding your location took too long. Try again, or pick your city.');
+  } catch (_) {
+    if (last != null) return last;
+    throw const PlaceError('Finding your location took too long. Try again by a window, or search for your city.');
   }
+}
+
+/// "Use my location", as the website's LocationSetup: the phone's position,
+/// named with BigDataCloud and then OpenStreetMap, in the phone's time zone.
+Future<SalahLocation> locateMe() async {
+  final pos = await _position(
+    whenOff: 'Location is off on this phone. Turn it on, or search for your city.',
+    whenDenied: 'Location permission was denied. Allow it in Android settings, or search for your city.',
+  );
   final tz = await Phone.timeZone() ?? '';
   final (city, country) = await _name(pos.latitude, pos.longitude);
   return SalahLocation(lat: pos.latitude, lng: pos.longitude, city: city, country: country, timezone: tz);
@@ -40,7 +54,7 @@ Future<SalahLocation> locateMe() async {
 
 Future<(String, String)> _name(double lat, double lng) async {
   Future<Map<String, Object?>?> get(Uri url) async {
-    final res = await http.get(url, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 8));
+    final res = await http.get(url, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 5));
     return res.statusCode == 200 ? jsonDecode(res.body) as Map<String, Object?> : null;
   }
 
@@ -91,13 +105,15 @@ Future<List<SalahLocation>> searchPlaces(String query) async {
     final a = item['address'] is Map ? item['address'] as Map : const {};
     final display = item['display_name'] is String ? (item['display_name'] as String).split(',').first : null;
     String? str(Object? v) => v is String && v.isNotEmpty ? v : null;
-    out.add(SalahLocation(
-      lat: lat,
-      lng: lng,
-      city: str(a['city']) ?? str(a['town']) ?? str(a['suburb']) ?? str(display) ?? 'City',
-      country: str(a['country']) ?? '',
-      timezone: tz,
-    ));
+    out.add(
+      SalahLocation(
+        lat: lat,
+        lng: lng,
+        city: str(a['city']) ?? str(a['town']) ?? str(a['suburb']) ?? str(display) ?? 'City',
+        country: str(a['country']) ?? '',
+        timezone: tz,
+      ),
+    );
   }
   return out;
 }
@@ -105,20 +121,9 @@ Future<List<SalahLocation>> searchPlaces(String query) async {
 /// The phone's position without naming it, for the masjid finder's exact
 /// distances. Doesn't change the saved city.
 Future<({double lat, double lng})> exactPosition() async {
-  if (!await Geolocator.isLocationServiceEnabled()) {
-    throw const PlaceError('Location is off on this phone. Showing masjids near your city.');
-  }
-  var permission = await Geolocator.checkPermission();
-  if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-  if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-    throw const PlaceError('Location access not granted. Showing masjids near your city.');
-  }
-  try {
-    final p = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 12)),
-    );
-    return (lat: p.latitude, lng: p.longitude);
-  } on Exception {
-    throw const PlaceError('Location request timed out. Showing masjids near your city.');
-  }
+  final p = await _position(
+    whenOff: 'Location is off on this phone. Showing masjids near your city.',
+    whenDenied: 'Location access not granted. Showing masjids near your city.',
+  );
+  return (lat: p.latitude, lng: p.longitude);
 }

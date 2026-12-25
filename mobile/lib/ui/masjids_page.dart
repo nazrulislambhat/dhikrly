@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -136,6 +138,32 @@ class _MasjidsPageState extends State<MasjidsPage> {
     );
   }
 
+  /// A masjid tapped on the map: its row, with the same actions.
+  Future<void> _openOnMap(Masjid m, bool saved) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: context.colors.bg,
+    builder: (sheet) => SafeArea(
+      child: _MasjidRow(
+        index: (_masjids?.indexOf(m) ?? 0) + 1,
+        masjid: m,
+        saved: saved,
+        onSave: () {
+          _toggleSaved(m.id);
+          Navigator.of(sheet).pop();
+        },
+        onDirections: () => launchUrl(
+          m.directions(fromLat: _exact ? _lat : null, fromLng: _exact ? _lng : null),
+          mode: LaunchMode.externalApplication,
+        ),
+        onJamah: () {
+          Navigator.of(sheet).pop();
+          _logJamah(m);
+        },
+      ),
+    ),
+  );
+
   void _toggleSaved(String id) {
     final s = widget.model.storage;
     s.write(favoriteMasjidsKey, toggleId(s.read(favoriteMasjidsKey), id));
@@ -182,6 +210,14 @@ class _MasjidsPageState extends State<MasjidsPage> {
           const Padding(
             padding: EdgeInsets.all(48),
             child: Center(child: CircularProgressIndicator.adaptive()),
+          ),
+        if (list != null && list.isNotEmpty)
+          _MasjidMap(
+            key: ValueKey('$_lat,$_lng,${list.length}'),
+            centre: LatLng(_lat, _lng),
+            masjids: list.take(20).toList(),
+            exact: _exact,
+            onOpen: (m) => _openOnMap(m, saved.contains(m.id)),
           ),
         if (ordered != null)
           for (final (i, m) in ordered.indexed)
@@ -289,6 +325,97 @@ class _MasjidRow extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The masjids around you on an OpenStreetMap map, numbered as in the list,
+/// with you in the middle. Tap one for its directions.
+class _MasjidMap extends StatelessWidget {
+  const _MasjidMap({super.key, required this.centre, required this.masjids, required this.exact, required this.onOpen});
+
+  final LatLng centre;
+  final List<Masjid> masjids;
+  final bool exact;
+  final ValueChanged<Masjid> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final points = [centre, for (final m in masjids) LatLng(m.lat, m.lng)];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 12, DhikrlyTokens.gutter, 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
+        child: SizedBox(
+          height: 300,
+          child: Semantics(
+            label: 'Map of ${masjids.length} masjids near ${exact ? 'you' : 'your city'}',
+            child: FlutterMap(
+              options: MapOptions(
+                initialCameraFit: CameraFit.coordinates(
+                  coordinates: points,
+                  padding: const EdgeInsets.all(36),
+                  maxZoom: 16,
+                ),
+                interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.stacknothing.dhikrly',
+                ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: centre,
+                      width: 20,
+                      height: 20,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: c.ink,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFFFFFFFF), width: 3),
+                        ),
+                      ),
+                    ),
+                    for (final (i, m) in masjids.indexed)
+                      Marker(
+                        point: LatLng(m.lat, m.lng),
+                        width: 34,
+                        height: 34,
+                        child: Semantics(
+                          button: true,
+                          label: '${i + 1}, ${m.name}, ${m.distanceText}',
+                          excludeSemantics: true,
+                          child: GestureDetector(
+                            onTap: () => onOpen(m),
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: c.tint,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: const Color(0xFFFFFFFF), width: 2),
+                              ),
+                              child: Text(
+                                '${i + 1}',
+                                style: TextStyle(color: c.onTint, fontSize: 13, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const RichAttributionWidget(
+                  showFlutterMapAttribution: false,
+                  attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

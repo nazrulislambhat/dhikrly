@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/config.dart';
 import '../data/app_storage.dart';
 import '../data/supabase_backend.dart';
+import '../services/problems.dart';
 import '../theme/appearance.dart';
 
 /// The signed-in person, if any, and the sync that runs while they are.
@@ -38,19 +39,26 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> start() async {
     if (!Config.hasBackend) return;
     WidgetsBinding.instance.addObserver(this);
-    _authSub = _auth.onAuthStateChange.listen(
-      (_) => unawaited(_follow()),
-      onError: (Object _) => unawaited(_follow()),
-    );
+    _authSub = _auth.onAuthStateChange.listen((_) => unawaited(_follow()), onError: (Object _) => unawaited(_follow()));
     await _follow();
   }
 
-  Future<void> _follow() async {
+  String? _syncingFor;
+  Future<void> _queue = Future.value();
+
+  /// One change of account at a time: two auth events close together must not
+  /// start two syncs for the same person.
+  Future<void> _follow() => _queue = _queue.then((_) => _followNow()).catchError((Object e, StackTrace st) {
+    Problems.record(e, st);
+  });
+
+  Future<void> _followNow() async {
     final id = user?.id;
     if (id == null) {
       await _stopSync();
-    } else if (_engine?.userId != id) {
+    } else if (_syncingFor != id) {
       await _stopSync();
+      _syncingFor = id;
       final engine = SyncEngine(store: storage.store, backend: SupabaseSyncBackend(Supabase.instance.client));
       _engine = engine;
       storage.engine = engine;
@@ -59,12 +67,13 @@ class AppSession extends ChangeNotifier with WidgetsBindingObserver {
         _applied.add(keys);
       });
       _stateSub = engine.states.listen((_) => notifyListeners());
-      unawaited(engine.start(id));
+      unawaited(engine.start(id).catchError((Object e, StackTrace st) => Problems.record(e, st)));
     }
     notifyListeners();
   }
 
   Future<void> _stopSync() async {
+    _syncingFor = null;
     final e = _engine;
     if (e == null) return;
     _engine = null;

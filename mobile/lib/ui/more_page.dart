@@ -5,12 +5,14 @@ import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
 import '../core/config.dart';
 import '../data/today_model.dart';
+import '../services/problems.dart';
 import '../services/updater.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import '../theme/tokens.dart';
 import 'books_page.dart';
+import 'halal_page.dart';
 import 'dhikrly_mark.dart';
 import 'masjids_page.dart';
 import 'names_page.dart';
@@ -38,12 +40,7 @@ class MorePage extends StatelessWidget {
     final c = context.colors;
     final s = session;
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        appearance,
-        if (s != null) s,
-        ?today,
-        ?updater,
-      ]),
+      listenable: Listenable.merge([appearance, if (s != null) s, ?today, ?updater]),
       builder: (context, _) => SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
@@ -87,6 +84,11 @@ class MorePage extends StatelessWidget {
                         const SizedBox(width: 16),
                         QuietButton(label: 'Check for updates', onPressed: () => _checkUpdates(context, u)),
                       ],
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      QuietButton(label: 'Report a problem', padding: EdgeInsets.zero, onPressed: Problems.report),
                     ],
                   ),
                 ],

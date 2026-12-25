@@ -4,8 +4,8 @@ import 'package:flutter/material.dart' hide DayPeriod;
 import '../data/today_model.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'home_grid.dart';
 import 'prayer_settings_page.dart';
-import 'qada_page.dart';
 import 'reminders_page.dart';
 import 'widgets.dart';
 
@@ -13,9 +13,13 @@ import 'widgets.dart';
 /// countdown, the five prayers to tick, and the day's tools. The same data and
 /// wording as components/today/TodayScreen.tsx on the website.
 class TodayPage extends StatelessWidget {
-  const TodayPage({super.key, required this.model});
+  const TodayPage({super.key, required this.model, this.applied, this.onTab});
 
   final TodayModel model;
+  final Stream<Set<String>>? applied;
+
+  /// Opens a tab from a tile: 1 Qur'an, 2 Dhikr.
+  final ValueChanged<int>? onTab;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +30,7 @@ class TodayPage extends StatelessWidget {
         children: [
           _Sky(model: model),
           _NextPrayer(model: model),
+          HomeGrid(model: model, applied: applied, onTab: onTab),
           _Prayers(model: model),
           _Tools(model: model),
         ],
@@ -430,19 +435,10 @@ class _Tools extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = model.location;
-    final bearing = calculateQiblaBearing(loc.lat, loc.lng).round();
-    final dir = getCompassDirection(bearing.toDouble()).en;
-    final left = model.qada.remaining;
     final reminderCount = model.alerts.on.length;
     return Column(
       children: [
-        const SectionHead('Tools'),
-        RowTile(
-          title: 'Qaḍāʾ',
-          sub: left > 0 ? 'Make up missed prayers one at a time' : 'Keep count of prayers to make up',
-          detail: left > 0 ? '$left left' : null,
-          onTap: () => _open(context, QadaPage(model: model)),
-        ),
+        const SectionHead('Settings'),
         RowTile(
           title: 'Prayer times',
           sub: '${loc.city.isEmpty ? 'Your location' : loc.city}, ${model.settings.method.label}',
@@ -452,11 +448,6 @@ class _Tools extends StatelessWidget {
           title: 'Reminders',
           sub: reminderCount == 0 ? 'A chime when each prayer begins' : 'A chime for $reminderCount of 5 prayers',
           onTap: () => _open(context, RemindersPage(model: model)),
-        ),
-        RowTile(
-          title: 'Qibla',
-          sub: 'Towards Makkah from ${loc.city.isEmpty ? 'here' : loc.city}',
-          detail: '$bearing° $dir',
         ),
       ],
     );

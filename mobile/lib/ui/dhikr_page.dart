@@ -13,17 +13,23 @@ import 'widgets.dart';
 /// Dhikr: the adhkār to recite, ticked per day as on the website
 /// (duas_checked_v3), and the Tasbīḥ counter, whose lifetime total syncs.
 class DhikrPage extends StatefulWidget {
-  const DhikrPage({super.key, required this.storage, this.applied});
+  const DhikrPage({super.key, required this.storage, this.applied, this.startOnCounter = false, this.onBack});
 
   final AppStorage storage;
   final Stream<Set<String>>? applied;
+
+  /// Opens on the Tasbīḥ counter rather than the adhkār.
+  final bool startOnCounter;
+
+  /// Set when opened from Today rather than as a tab.
+  final VoidCallback? onBack;
 
   @override
   State<DhikrPage> createState() => _DhikrPageState();
 }
 
 class _DhikrPageState extends State<DhikrPage> {
-  bool _counter = false;
+  late bool _counter = widget.startOnCounter;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +38,7 @@ class _DhikrPageState extends State<DhikrPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const TopBar(title: 'Dhikr'),
+          TopBar(title: 'Dhikr', onBack: widget.onBack),
           Padding(
             padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
             child: Row(
