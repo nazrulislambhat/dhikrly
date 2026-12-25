@@ -20,7 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: [android-6, android-7, android-8]
+        include:
+          - { name: fresh, first: '', tag: android-8 }
+          - { name: upgrade, first: android-6, tag: android-8 }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -29,11 +31,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
       - name: Download the APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "${{ inputs.tag || matrix.tag }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk
+          if [ -n "${{ matrix.first }}" ]; then gh release download "${{ matrix.first }}" -R "$GITHUB_REPOSITORY" -p dhikrly.apk -O first.apk; fi
           ls -la dhikrly.apk
       - name: Run on an emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -42,40 +48,24 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: |
-            adb logcat -c
-            adb install -r -g dhikrly.apk
-            adb shell monkey -p com.stacknothing.dhikrly -c android.intent.category.LAUNCHER 1
-            sleep 25
-            adb shell screencap -p /sdcard/s1.png && adb pull /sdcard/s1.png s1.png
-            adb shell input tap 540 1200 ; sleep 2
-            adb shell input tap 300 2200 ; sleep 2
-            adb shell input tap 800 2200 ; sleep 2
-            adb shell input keyevent 4 ; sleep 2
-            adb shell input tap 540 900 ; sleep 5
-            adb shell screencap -p /sdcard/s2.png && adb pull /sdcard/s2.png s2.png
-            sleep 10
-            adb shell dumpsys activity processes | grep -i -A3 "dhikrly" > processes.txt || true
-            adb shell ls /data/anr > anr.txt 2>&1 || true
-            adb logcat -d > logcat.txt
-            grep -E "dhikrly|AndroidRuntime|FATAL|ANR|flutter|audioservice|DartVM|Choreographer" logcat.txt > logcat-short.txt || true
+          script: bash .github/smoke-run.sh ${{ matrix.name }}
       - name: Show the log
         if: always()
         run: tail -n 400 logcat-short.txt || true
       - name: Push the results to a branch
         if: always()
         run: |
-          mkdir out && cp logcat.txt logcat-short.txt processes.txt anr.txt s1.png s2.png out/ 2>/dev/null || true
+          cp logcat.txt logcat-short.txt steps.txt out/ 2>/dev/null || true
           cd out
-          git init -q && git checkout -q -b "smoke-results/${{ matrix.tag }}"
+          git init -q && git checkout -q -b "smoke-results/${{ matrix.name }}"
           git -c user.name=ci -c user.email=ci@example.com add -A
           git -c user.name=ci -c user.email=ci@example.com commit -qm "Smoke results ${{ matrix.tag }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:smoke-results/${{ matrix.tag }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:smoke-results/${{ matrix.name }}"
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-${{ matrix.tag }}
+          name: smoke-${{ matrix.name }}
           path: |
             logcat.txt
             logcat-short.txt
