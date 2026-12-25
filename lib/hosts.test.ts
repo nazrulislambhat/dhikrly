@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostRoute, isSitePath } from './hosts';
+import { cleanOrigin, hostRoute, isSitePath } from './hosts';
 
 const origins = { site: 'https://dhikrly.com', app: 'https://app.dhikrly.com' };
 const route = (host: string, path: string, search = '') => hostRoute(host, path, search, origins);
@@ -55,5 +55,12 @@ describe('two hosts', () => {
     expect(isSitePath('/about/team')).toBe(true);
     expect(isSitePath('/aboutness')).toBe(false);
     expect(isSitePath('/today')).toBe(false);
+  });
+
+  it('reads origins written with a trailing slash or spaces', () => {
+    expect(cleanOrigin('https://app.dhikrly.com/')).toBe('https://app.dhikrly.com');
+    expect(cleanOrigin(' https://dhikrly.com ')).toBe('https://dhikrly.com');
+    expect(cleanOrigin('not a url')).toBe('');
+    expect(cleanOrigin(undefined)).toBe('');
   });
 });

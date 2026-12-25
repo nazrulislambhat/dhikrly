@@ -1,4 +1,3 @@
-import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
