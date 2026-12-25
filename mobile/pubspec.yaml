@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   shared_preferences: ^2.5.5
+  supabase_flutter: ^2.18.3
   # Prayer times, makrooh, qibla and Hijri dates, the same as the website's.
   dhikrly_core:
     path: packages/dhikrly_core

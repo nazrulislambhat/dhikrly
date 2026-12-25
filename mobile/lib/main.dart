@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth/session.dart';
+import 'core/config.dart';
+import 'data/app_storage.dart';
 import 'theme/app_theme.dart';
 import 'theme/appearance.dart';
 import 'ui/shell.dart';
@@ -8,13 +12,24 @@ import 'ui/shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
-  runApp(DhikrlyApp(appearance: AppearanceController(prefs)));
+  final storage = AppStorage(prefs);
+  final appearance = AppearanceController(storage);
+  AppSession? session;
+  if (Config.hasBackend) {
+    await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseKey);
+    session = AppSession(storage: storage, appearance: appearance);
+    await session.start();
+  }
+  runApp(DhikrlyApp(appearance: appearance, session: session));
 }
 
 class DhikrlyApp extends StatelessWidget {
-  const DhikrlyApp({super.key, required this.appearance});
+  const DhikrlyApp({super.key, required this.appearance, this.session});
 
   final AppearanceController appearance;
+
+  /// Null in tests and builds without an account service.
+  final AppSession? session;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +47,7 @@ class DhikrlyApp extends StatelessWidget {
           themeMode: mode,
           theme: buildTheme(dark: false, accent: appearance.accent),
           darkTheme: buildTheme(dark: true, accent: appearance.accent),
-          home: Shell(appearance: appearance),
+          home: Shell(appearance: appearance, session: session),
         );
       },
     );
