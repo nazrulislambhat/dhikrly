@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.4.2",
+    "fixed": [
+      "Dhikrly could stop responding when reminders were set again many times in a row, such as during a sync. They are now set once, and only when they change",
+      "If Dhikrly ever stops responding, it starts in safe mode next time, so you can use it and send a report"
+    ]
+  },
+  {
     "version": "1.4.1",
     "added": [
       "The word being recited is highlighted as the Qur’an plays",
