@@ -193,7 +193,7 @@ class MorePage extends StatelessWidget {
           ),
           SettingsRow(
             title: 'Calculation',
-            sub: '${t.settings.method.label}, ${t.settings.asrMethod.label} Asr',
+            sub: '${t.settings.method.label}, ${t.settings.asrMethod == AsrMethod.hanafi ? 'Ḥanafī' : 'Standard'} Asr',
             action: 'Change',
             onTap: () => open(PrayerSettingsPage(model: t)),
           ),
