@@ -6,6 +6,8 @@ import '../services/updater.dart';
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import 'dhikr_page.dart';
+import 'dhikrly_icon.dart';
+import 'prayer_page.dart';
 import 'more_page.dart';
 import 'placeholder_page.dart';
 import 'quran_page.dart';
@@ -30,7 +32,14 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _index = 0;
 
-  static const _labels = ['Today', 'Qur’an', 'Dhikr', 'More'];
+  static const _labels = ['Today', 'Prayer', 'Qur’an', 'Dhikr', 'More'];
+  static const _icons = [
+    DhikrlyIconName.today,
+    DhikrlyIconName.mat,
+    DhikrlyIconName.book,
+    DhikrlyIconName.beads,
+    DhikrlyIconName.more,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +48,10 @@ class _ShellState extends State<Shell> {
         TodayPage(model: t, applied: widget.session?.applied, onTab: (i) => setState(() => _index = i))
       else
         const PlaceholderPage(title: 'Today'),
+      if (widget.today case final t?)
+        PrayerPage(model: t, applied: widget.session?.applied)
+      else
+        const PlaceholderPage(title: 'Prayer'),
       if (widget.today case final t?)
         QuranPage(storage: t.storage, applied: widget.session?.applied)
       else
@@ -66,7 +79,7 @@ class _ShellState extends State<Shell> {
             left: 24,
             right: 24,
             bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            child: _Pill(labels: _labels, index: _index, onSelect: (i) => setState(() => _index = i)),
+            child: _Pill(labels: _labels, icons: _icons, index: _index, onSelect: (i) => setState(() => _index = i)),
           ),
         ],
       ),
@@ -75,9 +88,10 @@ class _ShellState extends State<Shell> {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.labels, required this.index, required this.onSelect});
+  const _Pill({required this.labels, required this.icons, required this.index, required this.onSelect});
 
   final List<String> labels;
+  final List<DhikrlyIconName> icons;
   final int index;
   final ValueChanged<int> onSelect;
 
@@ -91,7 +105,7 @@ class _Pill extends StatelessWidget {
       container: true,
       label: 'Main',
       child: Container(
-        height: 60,
+        height: 64,
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(30)),
         child: Row(
@@ -114,9 +128,21 @@ class _Pill extends StatelessWidget {
                         color: i == index ? onBar : const Color(0x00000000),
                         borderRadius: BorderRadius.circular(25),
                       ),
-                      child: Text(
-                        labels[i],
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: i == index ? bar : onBar),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DhikrlyIcon(icons[i], color: i == index ? bar : onBar, size: 20),
+                          const SizedBox(height: 2),
+                          Text(
+                            labels[i],
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: i == index ? bar : onBar,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

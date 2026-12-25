@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.5.0",
+    "added": [
+      "A Prayer tab: mark each prayer as prayed, in jamāʿah, late or missed, and fill in days you missed",
+      "The Sunnah before and after each prayer, Ishrāq, Ḍuḥā, Awwābīn and tahajjud, day by day",
+      "Insights over 7, 30 and 90 days: prayers kept, your streak, each prayer, and a day-by-day view",
+      "Your masjid’s iqamah times, shown beside each prayer on Today"
+    ],
+    "improved": [
+      "The bar at the bottom has icons as well as words"
+    ]
+  },
+  {
     "version": "1.4.2",
     "fixed": [
       "Dhikrly could stop responding when reminders were set again many times in a row, such as during a sync. They are now set once, and only when they change",
