@@ -1,0 +1,51 @@
+  *APP* UID 10192 ProcessRecord{5414f28 3252:com.stacknothing.dhikrly/u0a192}
+    user #0 uid=10192 gids={3003, 50192, 20192, 9997}
+    mRequiredAbi=x86_64 instructionSet=x86_64
+    class=android.app.Application
+    dir=/data/app/~~aJdVKr8dP0QM7WYnx4v5fA==/com.stacknothing.dhikrly-9WffplsJqn3ao5a8yp5smQ==/base.apk publicDir=/data/app/~~aJdVKr8dP0QM7WYnx4v5fA==/com.stacknothing.dhikrly-9WffplsJqn3ao5a8yp5smQ==/base.apk data=/data/user/0/com.stacknothing.dhikrly
+    packageList={com.stacknothing.dhikrly}
+    compat={160dpi}
+    thread=android.app.IApplicationThread$Stub$Proxy@bd5d79f
+    pid=3252
+--
+      - com.stacknothing.dhikrly.UpdateFiles
+        -> ContentProviderRecord{5b970ec u0 com.stacknothing.dhikrly/.UpdateFiles}
+      - androidx.startup.InitializationProvider
+        -> ContentProviderRecord{2e52cb5 u0 com.stacknothing.dhikrly/androidx.startup.InitializationProvider}
+      - com.google.mlkit.common.internal.MlKitInitProvider
+        -> ContentProviderRecord{8315f4a u0 com.stacknothing.dhikrly/com.google.mlkit.common.internal.MlKitInitProvider}
+    Connected Providers:
+      - 65df0b8/com.android.providers.settings/.SettingsProvider->3252:com.stacknothing.dhikrly/u0a192 s1/1 u0/0 +52s451ms
+    lastCompactTime=95818 lastCompactProfile=FULL
+    hasPendingCompaction=false    isFreezeExempt=false isPendingFreeze=false isFrozen=true
+    earliestFreezableTimeMs=-6s544ms
+--
+      - Task{16656f #8 type=standard I=com.stacknothing.dhikrly/.MainActivity}
+     Configuration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mMaxBounds=Rect(0, 0 - 320, 640) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.36 fontWeightAdjustment=0}
+     OverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+     mLastReportedConfiguration={1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mMaxBounds=Rect(0, 0 - 320, 640) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.2 s.36 fontWeightAdjustment=0}
+--
+    Proc # 1: cch    b/ /CRE  ------  t: 0 3252:com.stacknothing.dhikrly/u0a192 (cch-rec)
+        oom: max=1001 curRaw=900 setRaw=900 cur=900 set=900
+        state: cur=CRE  set=CRE  lastPss=67MB lastSwapPss=325KB lastCachedPss=0.00
+        cached=true empty=true hasAboveClient=false
+--
+      proc=ProcessRecord{5414f28 3252:com.stacknothing.dhikrly/u0a192}
+
+  UID validation:
+    UID 1000: UidRecord{de00fd9 1000 PER  idle procs:0 seq(0,0)} caps=LCMNFU
+--
+    #66: cch    CRE  ------ 3252:com.stacknothing.dhikrly/u0a192 act:recents
+    #65: fg     BTOP ---NFU 1742:com.google.android.googlequicksearchbox:search/u0a132 act:client
+    Other:
+    #64: fg     BTOP LCMNFU 4979:com.google.android.gms/u0a131
+--
+    Proc # 1: cch    b/ /CRE  ------  t: 0 3252:com.stacknothing.dhikrly/u0a192 (cch-rec)
+    Proc #22: cch+ 5 b/ /CEM  ------  t: 0 4097:com.google.android.apps.messaging/u0a129 (cch-empty)
+    Proc #21: cch+ 5 b/ /CEM  ------  t: 0 1746:com.google.android.youtube/u0a139 (cch-empty)
+    Proc #13: cch+ 5 b/ /CEM  ------  t: 0 3675:com.google.android.rkpdapp/u0a190 (cch-empty)
+--
+    PID #3252: ProcessRecord{5414f28 3252:com.stacknothing.dhikrly/u0a192}
+    PID #3305: ProcessRecord{148a21b 3305:com.android.camera2/u0a145}
+    PID #3306: ProcessRecord{2047216 3306:com.google.android.gm/u0a142}
+    PID #3405: ProcessRecord{1096eba 3405:com.android.dynsystem/1000}
