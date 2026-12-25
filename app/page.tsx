@@ -3,10 +3,10 @@
 import { appHref } from '@/lib/hosts';
 import { COMMON_ADDITIVES, type HalalStatus } from '@/lib/halalData';
 import type { MasjidItem } from '@/lib/masjids/types';
-import { DhikrlyIcon } from '@/components/icons/DhikrlyIcon';
+import { DhikrlyIcon, type DhikrlyIconName } from '@/components/icons/DhikrlyIcon';
 import { Tick } from '@/components/ui/Check';
 import { Mark } from '@/components/ui/Mark';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import PWAProvider from '@/components/PWAProvider';
@@ -44,7 +44,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'After Fajr',
     title: 'The morning adhkār, one at a time.',
     body: 'Each reading shows its Arabic and its meaning. Tap the circle as you recite and Dhikrly keeps count, so your eyes can stay on the words.',
-    src: '/site/adhkar-2.webp',
+    src: '/site/adhkar-3.webp',
     alt: 'The adhkār reader in Dhikrly, with the Arabic, its meaning and a round counter',
   },
   {
@@ -60,7 +60,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'If one was missed',
     title: 'Make it up, one prayer at a time.',
     body: 'Note what you owe once. Add one each time you pray it, and Dhikrly shows the date you will finish at the pace you choose.',
-    src: '/site/qada-2.webp',
+    src: '/site/qada-3.webp',
     alt: 'The qaḍāʾ tracker in Dhikrly, with prayers owed and a finish date',
   },
   {
@@ -68,7 +68,7 @@ const CHAPTERS: { at: Moment; lead: string; title: string; body: string; src: st
     lead: 'On Fridays',
     title: 'Sūrat al-Kahf, remembered for you.',
     body: 'Today shows the next prayer, how long until it, and the prayers you have kept. On Fridays it adds al-Kahf and the ṣalawāt until the sun sets.',
-    src: '/site/today-light-2.webp',
+    src: '/site/today-light-3.webp',
     alt: 'Today in Dhikrly: the next prayer, a countdown and the day’s prayers',
   },
 ];
@@ -79,10 +79,12 @@ function Words({ text }: { text: string }) {
   return (
     <span className="words">
       {words.map((w, i) => (
-        <span key={`${w}-${i}`} className="w" style={{ ['--i' as string]: i }}>
-          <span>{w}</span>
+        <Fragment key={`${w}-${i}`}>
+          <span className="w" style={{ ['--i' as string]: i }}>
+            <span>{w}</span>
+          </span>
           {i < words.length - 1 && ' '}
-        </span>
+        </Fragment>
       ))}
     </span>
   );
@@ -162,6 +164,17 @@ function useDayRail() {
 
 const HALAL_EXAMPLES = [COMMON_ADDITIVES.e322, COMMON_ADDITIVES.e471, COMMON_ADDITIVES.e120];
 const VERDICT: Record<HalalStatus, string> = { halal: 'Usually plant', mushbooh: 'Ask the maker', haram: 'Insect or harām' };
+
+const FEATURES: { icon: DhikrlyIconName; title: string; body: string; href: string }[] = [
+  { icon: 'mat', title: 'Prayer times', body: 'Worked out for where you are, with the time to the next prayer.', href: '/salah' },
+  { icon: 'bell', title: 'Reminders', body: 'A chime for each prayer and the adhkār at the times you choose.', href: '/settings?tab=prayer' },
+  { icon: 'book', title: 'The Qur’an', body: 'Arabic with its meaning, recitation, and where you left off.', href: '/quran' },
+  { icon: 'beads', title: 'Adhkār and tasbīḥ', body: 'Morning and evening adhkār with sources, and a counter.', href: '/adhkar' },
+  { icon: 'masjid', title: 'Masjid finder', body: 'The nearest mosques on a map, with directions.', href: '/masjids' },
+  { icon: 'halal', title: 'Halal check', body: 'Scan a barcode or paste ingredients to see what’s in it.', href: '/halal' },
+  { icon: 'qada', title: 'Qaḍāʾ', body: 'Count the prayers you owe and the date you’ll finish.', href: '/qada' },
+  { icon: 'qibla', title: 'Qibla', body: 'The direction of the Kaaba from wherever you are.', href: '/qibla' },
+];
 
 const primaryLink = 's-btn s-btn--primary min-h-[52px] px-6 no-underline';
 const secondaryLink = 's-btn s-btn--secondary min-h-[52px] px-6 no-underline';
@@ -289,45 +302,81 @@ export default function HomePage() {
     <SiteShell active="home" dark={dark} onToggleDark={toggleDark}>
       <PWAProvider dark={dark} />
 
-      {/* Hero: the visitor's next prayer, and their day as a line. */}
-      <section className={`${SITE_WRAP} pt-8 md:pt-14`} aria-labelledby="home-title">
-        <p suppressHydrationWarning className="min-h-[1.5em] text-[15px] text-ink-2 md:text-[17px]">
-          {location && mounted ? `${location.city}, ${dateLine}. ` : ''}
-          <button
-            type="button"
-            onClick={useMyLocation}
-            disabled={locating}
-            className="cursor-pointer font-semibold text-tint disabled:text-ink-3"
-          >
-            {locating ? 'Finding you…' : 'Use my location'}
-          </button>
-        </p>
-        {locationNote && (
-          <p role="status" className="mt-1 text-[15px] text-ink-2">
-            {locationNote}
-          </p>
-        )}
+      {/* Hero: what Dhikrly is, what to do next, and the app itself. */}
+      <section className={`${SITE_WRAP} pt-10 md:pt-20`} aria-labelledby="home-title">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 [&>*]:min-w-0">
+          <div>
+            <h1
+              id="home-title"
+              className="max-w-[14ch] text-[44px] font-extrabold leading-[1] tracking-[-0.045em] text-ink md:text-[76px]"
+            >
+              <Words text="Prayer, the Qur’an and your adhkār, in one calm app." />
+            </h1>
+            <p className="mt-6 max-w-[44ch] text-[18px] leading-relaxed text-ink-2 md:text-[20px]">
+              Prayer times with reminders, the Qur’an with its meaning and recitation, morning and evening adhkār, a masjid
+              finder and a halal check. Free, without ads, and it works offline.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href={appHref('/today')} className={primaryLink}>
+                Open Dhikrly
+              </Link>
+              <Link href="/download" className={secondaryLink}>
+                Get the Android app
+              </Link>
+            </div>
+            <p className="mt-4 text-[15px] text-ink-2">
+              Already use Dhikrly?{' '}
+              <a href={appHref('/today?signin=1')} className="font-semibold text-tint no-underline">
+                Sign in
+              </a>{' '}
+              and your prayers, Qur’an and counts follow you between the web and your phone.
+            </p>
+          </div>
+          <div className="flex justify-center lg:justify-end">
+            <Phone src={dark ? '/site/today-dark-3.webp' : '/site/today-light-3.webp'} alt="Today in Dhikrly: the next prayer, a countdown and the tools" />
+          </div>
+        </div>
+      </section>
 
-        <div className="mt-4 min-h-[170px] md:mt-6 md:min-h-[300px]" aria-live="polite">
-          {ready && next && (
-            <>
-              <p key={nextName} className="text-[96px] font-extrabold leading-[0.9] tracking-[-0.06em] text-ink md:text-[200px] lg:text-[232px]">
-                <Words text={nextName} />
-              </p>
-              <p className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.03em] text-tint md:mt-5 md:text-[56px]">
-                <span key={minsToNext} className="num-roll">
+      {/* A live taste of the app: the visitor's next prayer, worked out here. */}
+      <section className={`${SITE_WRAP} pt-16 md:pt-24`} aria-labelledby="next-prayer">
+        <div className="rounded-[var(--radius-card)] bg-alt px-6 py-7 md:px-10 md:py-9">
+          <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
+            <h2 id="next-prayer" className="text-[15px] font-semibold text-ink-2">
+              Next prayer{location && mounted ? ` in ${location.city}` : ''}
+            </h2>
+            <p suppressHydrationWarning className="text-[14px] text-ink-2">
+              {dateLine ? `${dateLine}. ` : ''}
+              <button
+                type="button"
+                onClick={useMyLocation}
+                disabled={locating}
+                className="cursor-pointer font-semibold text-tint disabled:text-ink-3"
+              >
+                {locating ? 'Finding you' : 'Use my location'}
+              </button>
+            </p>
+          </div>
+          {locationNote && (
+            <p role="status" className="mt-1 text-[14px] text-ink-2">
+              {locationNote}
+            </p>
+          )}
+          <div className="mt-2 min-h-[64px] md:min-h-[80px]" aria-live="polite">
+            {ready && next && (
+              <p className="text-[36px] font-extrabold leading-tight tracking-[-0.04em] text-ink md:text-[56px]">
+                {nextName}{' '}
+                <span key={minsToNext} className="num-roll text-tint">
                   {untilWords(minsToNext)}
                 </span>
-                <span className="ml-3 text-[17px] font-medium tracking-normal text-ink-2 md:text-[22px]">
+                <span className="mt-1 block text-[16px] font-medium tracking-normal text-ink-2 md:ml-3 md:mt-0 md:inline md:text-[20px]">
                   at {formatTime(next.nextTime, tz)}
                 </span>
               </p>
-            </>
-          )}
-        </div>
-
+            )}
+          </div>
         {/* The day as a line, with now on it. */}
-        <div className="relative mt-12 pb-[86px] md:mt-16 md:pb-14" aria-hidden="true">
+        <div className="relative mt-12 pb-[86px] md:mt-12 md:pb-12" aria-hidden="true">
           <div className="h-[2px] rounded-full bg-line-2" />
           {ready && (
             <>
@@ -360,32 +409,32 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="grid gap-6 border-t border-line pt-8 md:grid-cols-[1.3fr_1fr] md:items-end md:gap-16 md:pt-10">
-          <h1 id="home-title" className="max-w-[22ch] text-[26px] font-bold leading-[1.15] tracking-[-0.03em] text-ink md:text-[36px]">
-            Dhikrly keeps your prayers, the Qur’an and your adhkār in one calm app.
-          </h1>
-          <div>
-            <p className="text-[16px] leading-relaxed text-ink-2 md:text-[17px]">
-              Free, without ads, and it works offline. On your phone and in any browser.
-            </p>
-            <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-              <Link href={appHref('/today')} className={primaryLink}>
-                Open Dhikrly
-              </Link>
-              <Link href="/download" className={secondaryLink}>
-                Install on your phone
-              </Link>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-              <Link href="#halal" className="s-quiet text-[15px] no-underline">
-                New in Dhikrly Pro: the Halal scanner
-              </Link>
-              <Link href="#masjids" className="s-quiet text-[15px] no-underline">
-                Masjid finder nearby
-              </Link>
-            </div>
-          </div>
         </div>
+      </section>
+
+      {/* What it does, at a glance. */}
+      <section id="features" className={`${SITE_WRAP} scroll-mt-24 pt-16 md:pt-24`} aria-labelledby="features-title">
+        <h2 id="features-title" className="max-w-[20ch] text-[32px] font-extrabold leading-[1.05] tracking-[-0.04em] text-ink md:text-[48px]">
+          Everything for the day, in one place.
+        </h2>
+        <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {FEATURES.map((f) => (
+            <li key={f.title}>
+              <Link
+                href={appHref(f.href)}
+                className="tool-tile flex h-full flex-col gap-4 rounded-[var(--radius-card)] bg-alt p-5 text-ink no-underline"
+              >
+                <span aria-hidden="true" className="grid h-11 w-11 place-items-center rounded-[12px] bg-bg text-tint">
+                  <DhikrlyIcon name={f.icon} size={24} />
+                </span>
+                <span>
+                  <span className="block text-[17px] font-bold tracking-[-0.01em]">{f.title}</span>
+                  <span className="mt-1 block text-[15px] leading-relaxed text-ink-2">{f.body}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Pro: the Halal scanner. */}
@@ -533,7 +582,7 @@ export default function HomePage() {
       </section>
 
       {/* The day, chapter by chapter, on a line down the page. */}
-      <section id="features" aria-label="What Dhikrly does through the day" className={`${SITE_WRAP} scroll-mt-24 pt-20 md:pt-32`}>
+      <section id="through-the-day" aria-label="What Dhikrly does through the day" className={`${SITE_WRAP} scroll-mt-24 pt-20 md:pt-32`}>
         <ol ref={railRef} className="day-rail relative">
           <span aria-hidden="true" className="absolute bottom-0 left-[7px] top-2 w-[2px] bg-line md:left-[9px]" />
           <span aria-hidden="true" className="day-rail-fill absolute bottom-0 left-[7px] top-2 w-[2px] bg-ink md:left-[9px]" />
