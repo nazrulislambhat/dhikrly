@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,6 +31,17 @@ Future<void> _start() async {
     FlutterError.presentError(details);
     Problems.record(details.exception, details.stack);
   };
+  // The Qur'an plays on with the screen off, with controls on the lock screen.
+  try {
+    await JustAudioBackground.init(
+      androidNotificationChannelId: 'com.stacknothing.dhikrly.quran',
+      androidNotificationChannelName: 'Qur’an recitation',
+      androidNotificationOngoing: true,
+      androidNotificationIcon: 'drawable/ic_stat_dhikrly',
+    );
+  } catch (e, st) {
+    Problems.record(e, st);
+  }
   final storage = AppStorage(prefs);
   final appearance = AppearanceController(storage);
   AppSession? session;

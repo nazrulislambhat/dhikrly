@@ -147,6 +147,32 @@ class QadaPage extends StatelessWidget {
                       style: DhikrlyType.small.copyWith(color: c.ink2),
                     ),
                   ),
+                const SectionHead('Start again'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'If the numbers above aren’t right, set them again from the years missed, or clear '
+                        'everything and add what you owe by hand.',
+                        style: DhikrlyType.small.copyWith(color: c.ink2),
+                      ),
+                      const SizedBox(height: 12),
+                      BlockButton(
+                        label: 'Estimate again',
+                        kind: ButtonKind.secondary,
+                        onPressed: () => _estimate(context),
+                      ),
+                      const SizedBox(height: 10),
+                      BlockButton(
+                        label: 'Reset Qaḍāʾ',
+                        kind: ButtonKind.danger,
+                        onPressed: left == 0 && done == 0 && s.totalInitial == 0 ? null : () => _reset(context),
+                      ),
+                    ],
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 32, DhikrlyTokens.gutter, 0),
                   child: Column(
@@ -171,6 +197,54 @@ class QadaPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _reset(BuildContext context) async {
+    final c = context.colors;
+    final s = model.qada;
+    final ok = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: c.bg,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text('Reset Qaḍāʾ?', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 22)),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'This clears ${_thousands(s.remaining)} owed and ${_thousands(s.totalMadeUp)} made up, on every '
+                'device signed in to your account. It can’t be undone.',
+                style: DhikrlyType.small.copyWith(color: c.ink2),
+              ),
+              const SizedBox(height: 20),
+              BlockButton(
+                label: 'Reset Qaḍāʾ',
+                kind: ButtonKind.danger,
+                onPressed: () => Navigator.of(sheet).pop(true),
+              ),
+              const SizedBox(height: 10),
+              BlockButton(
+                label: 'Keep the numbers',
+                kind: ButtonKind.secondary,
+                onPressed: () => Navigator.of(sheet).pop(false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (ok != true) return;
+    model.changeQada(model.qada.reset());
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Qaḍāʾ is reset.')));
+    }
   }
 
   Future<void> _estimate(BuildContext context) async {

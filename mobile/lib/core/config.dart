@@ -3,7 +3,7 @@
 abstract final class Config {
   /// Same as in pubspec.yaml and the newest entry in assets/whats_new.json;
   /// a test checks both.
-  static const version = '1.1.0';
+  static const version = '1.2.0';
 
   /// The number of the published build, or 0 when built by hand.
   static const build = int.fromEnvironment('BUILD');

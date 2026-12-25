@@ -408,6 +408,9 @@ class QadaState {
 
   QadaState withPace(int perDay) => _with(dailyTarget: perDay);
 
+  /// Everything back to nothing owed and nothing made up; the pace stays.
+  QadaState reset() => _with(owed: {for (final p in QadaPrayer.values) p: 0}, totalInitial: 0, totalMadeUp: 0);
+
   /// The estimate from the years and months missed: the same count of each.
   QadaState estimate({required int years, required int months}) {
     final days = years * 365 + months * 30;

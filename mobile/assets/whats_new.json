@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.2.0",
+    "added": [
+      "Listen to the Qur’an: play a surah or start from any verse, recited by Mishary Rashid Alafasy",
+      "The recitation keeps going with the screen off, with play, pause and next on the lock screen and in the notification",
+      "The verse being recited is highlighted and stays in view",
+      "Reset Qaḍāʾ, or estimate it again, from the bottom of the Qaḍāʾ page"
+    ]
+  },
+  {
+    "version": "1.1.1",
+    "added": [
+      "The masjid finder shows the place you are in at the top, and starts from where you are"
+    ],
+    "fixed": [
+      "A city you choose or search for in Prayer times is kept while you are signed in, instead of going back to Srinagar",
+      "Use my location works again in Prayer times and the masjid finder"
+    ]
+  },
+  {
     "version": "1.1.0",
     "added": [
       "Everything on Today: the Qur’an, Qibla, masjids, halal check, adhkār, tasbīḥ, qaḍāʾ, the 99 Names and Sunnah as tiles you tap",

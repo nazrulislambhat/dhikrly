@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../core/config.dart';
 import '../data/app_storage.dart';
+import '../services/quran_player.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'widgets.dart';
@@ -35,6 +36,11 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   late int _from = math.max(1, widget.startAyah);
   final _keys = <int, GlobalKey>{};
   final _list = GlobalKey();
+  final _player = QuranPlayer.instance;
+  late QuranPlayback _pb = _player.now;
+  StreamSubscription<QuranPlayback>? _pbSub;
+
+  bool get _mine => _pb.surah == widget.surah;
 
   SurahMeta get _meta => surahByNumber(widget.surah)!;
   String get _cacheKey => 'dhikrly_quran_chapter_${widget.surah}_${_translation}_v1';
@@ -43,6 +49,39 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   void initState() {
     super.initState();
     unawaited(_load());
+    _pbSub = _player.changes.listen((p) {
+      if (!mounted) return;
+      final moved = p.surah == widget.surah && p.verse != null && p.verse != _pb.verse;
+      setState(() => _pb = p);
+      if (moved) _follow(p.verse!);
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pbSub?.cancel());
+    super.dispose();
+  }
+
+  /// Keeps the verse being recited in view.
+  void _follow(int verse) {
+    if (verse < _from) setState(() => _from = 1);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[verse]?.currentContext;
+      if (ctx != null && ctx.mounted) {
+        unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: const Duration(milliseconds: 300)));
+      }
+    });
+  }
+
+  void _playFrom(int verse) {
+    final v = _verses;
+    if (v == null) return;
+    final audio = {
+      for (final x in v)
+        if (x.audio != null) x.number: x.audio!,
+    };
+    unawaited(_player.play(meta: _meta, audio: audio, from: verse));
   }
 
   Future<void> _load() async {
@@ -127,6 +166,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
     final verses = _verses;
     final done = completedSurahs(widget.storage.read(quranTrackerKey)).contains(m.number);
     return Scaffold(
+      bottomNavigationBar: _mine ? _MiniPlayer(meta: m, playback: _pb, player: _player) : null,
       body: SafeArea(
         child: NotificationListener<ScrollEndNotification>(
           onNotification: (_) {
@@ -162,11 +202,44 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
                   child: Text(
-                    'Translation: Saheeh International.',
+                    'Translation: Saheeh International. Recitation: $quranReciterName.',
                     style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
                   ),
                 ),
               ),
+              if (verses != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 12),
+                    child: BlockButton(
+                      label: !_mine
+                          ? 'Play ${m.englishName}'
+                          : _pb.playing
+                          ? 'Pause recitation'
+                          : 'Resume recitation',
+                      kind: _mine ? ButtonKind.secondary : ButtonKind.primary,
+                      onPressed: () {
+                        if (!_mine) {
+                          _playFrom(_from);
+                        } else if (_pb.playing) {
+                          unawaited(_player.pause());
+                        } else {
+                          unawaited(_player.resume());
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              if (_mine && _pb.error != null)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 12),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Text(_pb.error!, style: DhikrlyType.small.copyWith(color: c.danger)),
+                    ),
+                  ),
+                ),
               if (verses == null && _error == null)
                 const SliverFillRemaining(child: Center(child: CircularProgressIndicator.adaptive())),
               if (_error != null)
@@ -201,7 +274,13 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                   itemCount: math.max(0, verses.length - (_from - 1)),
                   itemBuilder: (context, i) {
                     final v = verses[i + _from - 1];
-                    return _Verse(key: _keys.putIfAbsent(v.number, GlobalKey.new), surah: m.number, verse: v);
+                    return _Verse(
+                      key: _keys.putIfAbsent(v.number, GlobalKey.new),
+                      surah: m.number,
+                      verse: v,
+                      reciting: _mine && _pb.verse == v.number,
+                      onPlay: v.audio == null ? null : () => _playFrom(v.number),
+                    );
                   },
                 ),
                 SliverToBoxAdapter(
@@ -233,33 +312,47 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 }
 
 class _Verse extends StatelessWidget {
-  const _Verse({super.key, required this.surah, required this.verse});
+  const _Verse({super.key, required this.surah, required this.verse, this.reciting = false, this.onPlay});
 
   final int surah;
   final QuranVerse verse;
+  final bool reciting;
+  final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = verse.transliteration;
     return Semantics(
-      label: 'Verse $surah:${verse.number}',
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 18, DhikrlyTokens.gutter, 18),
+      label: 'Verse $surah:${verse.number}${reciting ? ', being recited' : ''}',
+      child: AnimatedContainer(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 18),
         decoration: BoxDecoration(
+          color: reciting ? c.tintSoft : null,
           border: Border(bottom: BorderSide(color: c.line)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              '$surah:${verse.number}',
-              style: DhikrlyType.small.copyWith(
-                color: c.ink3,
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '$surah:${verse.number}',
+                    style: DhikrlyType.small.copyWith(
+                      color: reciting ? c.tint : c.ink3,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+                if (onPlay != null && !reciting)
+                  QuietButton(label: 'Play from here', onPressed: onPlay)
+                else
+                  const SizedBox(height: 44),
+              ],
             ),
             const SizedBox(height: 8),
             Text(
