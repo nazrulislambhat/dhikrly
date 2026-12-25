@@ -18,6 +18,10 @@ class MainActivity : FlutterActivity() {
                     when (call.method) {
                         "timeZone" -> result.success(TimeZone.getDefault().id)
                         "openSettings" -> { openSettings(); result.success(null) }
+                        "updateWidget" -> {
+                            PrayerWidget.save(this, call.arguments as String)
+                            result.success(null)
+                        }
                         else -> result.notImplemented()
                     }
                 } catch (e: Exception) {

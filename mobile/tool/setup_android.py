@@ -71,7 +71,14 @@ m = insert(
 m = insert(
     m,
     "    </application>",
-    """        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+    """        <!-- The home-screen widget (android_overlay/kotlin/PrayerWidget.kt). -->
+        <receiver android:exported="false" android:name=".PrayerWidget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info"/>
+        </receiver>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>
@@ -113,8 +120,10 @@ path.write_text(g)
 main = APP / "src/main/kotlin/com/stacknothing/dhikrly/MainActivity.kt"
 if not main.exists():
     raise SystemExit("MainActivity.kt isn't where it was; Flutter's template changed.")
-shutil.copy("android_overlay/kotlin/MainActivity.kt", main)
-# The status-bar D and the prayer chime (tool/make_chime.py).
+for kt in pathlib.Path("android_overlay/kotlin").glob("*.kt"):
+    shutil.copy(kt, main.parent / kt.name)
+# The status-bar D, the prayer chime (tool/make_chime.py), the opening
+# screen and the widget's layouts.
 shutil.copytree("android_overlay/res", APP / "src/main/res", dirs_exist_ok=True)
 
 # --- Icons ----------------------------------------------------------------

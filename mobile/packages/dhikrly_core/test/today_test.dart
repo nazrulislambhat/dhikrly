@@ -253,4 +253,27 @@ void run() {
           '{"fajr":true,"dhuhr":false,"asr":false,"maghrib":false,"isha":true}');
     });
   });
+
+  group('widget schedule', () {
+    test('three days of five prayers, in order, Jumuʿah on Friday', () {
+      final w = widgetSchedule(
+        now: DateTime(2026, 12, 24, 22),
+        city: 'Bengaluru',
+        timesFor: (d) => calculatePrayerTimes(
+            latitude: 12.9716,
+            longitude: 77.5946,
+            date: CivilDate(d.year, d.month, d.day),
+            method: CalcMethod.karachi,
+            asrMethod: AsrMethod.standard),
+      );
+      final ps = (w['prayers']! as List).cast<Map<String, Object?>>();
+      expect(ps.length, 15);
+      expect(w['city'], 'Bengaluru');
+      for (var i = 1; i < ps.length; i++) {
+        expectTrue((ps[i]['at']! as int) > (ps[i - 1]['at']! as int), reason: 'in order');
+      }
+      expect(ps[1]['name'], 'Dhuhr');
+      expect(ps[6]['name'], 'Jumuʿah');
+    });
+  });
 }

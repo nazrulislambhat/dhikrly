@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours from app/swiss/tokens.css (dark) and the mark's night sky. -->
+<resources>
+    <color name="splash_background">#0B1230</color>
+    <color name="splash_sun">#F3F1E4</color>
+    <color name="widget_bg">#0E1116</color>
+    <color name="widget_ink">#EEF0F5</color>
+    <color name="widget_ink2">#B3B9C6</color>
+    <color name="widget_tint">#3FCF95</color>
+</resources>

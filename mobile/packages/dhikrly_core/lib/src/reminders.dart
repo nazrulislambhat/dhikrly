@@ -133,3 +133,37 @@ List<PlannedReminder> planReminders({
   out.sort((a, b) => a.at.compareTo(b.at));
   return out;
 }
+
+/// One prayer as the home-screen widget shows it.
+class WidgetPrayer {
+  const WidgetPrayer(this.name, this.at);
+
+  final String name;
+  final DateTime at;
+
+  Map<String, Object?> toJson() => {'name': name, 'at': at.millisecondsSinceEpoch};
+}
+
+/// The next [days] days of prayer times for the widget, from today's Fajr, so
+/// it can move on to the next prayer by itself while the app is closed.
+Map<String, Object?> widgetSchedule({
+  required DateTime now,
+  required DayPrayerTimes Function(DateTime localDay) timesFor,
+  required String city,
+  int days = 3,
+}) {
+  final prayers = <WidgetPrayer>[];
+  for (var d = 0; d < days; d++) {
+    final day = DateTime(now.year, now.month, now.day + d);
+    final t = timesFor(day);
+    for (final p in PrayerName.values) {
+      final at = t.of(p);
+      if (at != null) prayers.add(WidgetPrayer(prayerLabel(p, friday: day.weekday == DateTime.friday), at));
+    }
+  }
+  return {
+    'city': city,
+    'madeAt': now.millisecondsSinceEpoch,
+    'prayers': [for (final p in prayers) p.toJson()],
+  };
+}

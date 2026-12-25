@@ -30,7 +30,10 @@ the root of this repo).
   chimes and adhkār reminders with Android; `place.dart` is "Use my location";
   `phone.dart` talks to `MainActivity.kt` (the phone's time zone).
 - `android_overlay/`: copied into the generated `android/` folder:
-  `MainActivity.kt`, the status-bar D and the prayer chime
+  `MainActivity.kt`; `PrayerWidget.kt`, the home-screen widget, which gets
+  three days of times from the app and moves on to the next prayer by itself;
+  the opening screen (the D-sun on the day sky, the night sky in dark mode);
+  the status-bar D and the prayer chime
   (`res/raw/adhan_chime.ogg`, the website's chime, made by
   `tool/make_chime.py`).
 - `assets/fonts/`: Inter for everything, and Amiri for the Qur'an, adhkār and
