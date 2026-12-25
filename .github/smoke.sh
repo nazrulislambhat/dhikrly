@@ -23,6 +23,17 @@ PY
   if [ -n "$b" ]; then adb shell input tap $b; echo "tapped '$1' at $b: $(alive)"; else echo "no '$1' on screen: $(alive)"; fi
   sleep 3
 }
+find_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull -q /sdcard/ui.xml ui.xml 2>/dev/null
+  grep -q "$1" ui.xml
+}
+tap_scroll() {
+  for i in 1 2 3 4 5 6 7 8; do
+    if find_text "$1"; then tap_text "$1"; return; fi
+    adb shell input swipe 160 200 160 420 400; sleep 1
+  done
+  echo "never found '$1'"
+}
 launch() { adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15; }
 onboard() {
   tap_text "Get started"; tap_text "Start without an account"; tap_text "Not now, use"
@@ -32,7 +43,7 @@ haptics() {
   tap_text "More"; sleep 2
   for i in 1 2 3 4 5 6; do adb shell input swipe 160 420 160 100 400; sleep 1; done
   shot more-bottom
-  tap_text "Not now"; tap_text "Haptics"; sleep 2; shot haptics-on; echo "haptics on: $(alive)"
+  tap_text "Not now"; tap_scroll "Haptics"; sleep 2; shot haptics-on; echo "haptics on: $(alive)"
   for t in "Today" "Qibla" "Dhikr" "Qur" "Prayer" "More" "Today"; do tap_text "$t"; done
   for i in 1 2 3 4 5 6 7 8; do adb shell input tap 160 $((120 + i*55)); sleep 1; echo "tap $i: $(alive)"; done
   sleep 8; shot after-haptics; echo "after haptics: $(alive)"
