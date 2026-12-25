@@ -24,7 +24,7 @@ Branch: `feat/swiss-redesign` (from `develop`). Pictures in this folder are the 
 | `--ink` | `#121A2B` | `#EEF0F5` | Text |
 | `--ink-2` | `#5F6777` | `#9AA1B1` | Secondary text |
 | `--ink-3` | `#A3A8B5` | `#5B6170` | Done, disabled, decoration only |
-| `--tint` | `#2B3FD6` | `#8291FF` | Actions, next prayer, current page |
+| `--tint` | `#0B7A50` | `#3FCF95` | Actions, next prayer, current page |
 | `--on-tint` | `#FFFFFF` | `#0E1116` | Text and icons on tint |
 | `--tint-soft` | `#EEF0FD` | `#1D2350` | Highlighted row, next-state icon tile |
 | `--danger` | `#C0262D` | `#FF7B7F` | Delete and missed only |
@@ -93,8 +93,8 @@ Each phase ends with: type-check, unit tests, no new lint errors against `develo
 - Horizon wallpapers in `public/wallpapers`, drawn by `scripts/horizon-wallpapers.py`. The pictures in this folder are screenshots of the app (the Qur’an one stays a drawing, since the reader needs the network).
 
 ### Buttons and checkboxes — done (v2.7.0)
-- Buttons are block shadow with a horizon (design rule 31): `Button`, `s-btn s-btn--primary|secondary|danger`, `s-quiet` for text buttons and TopBar actions. On/off buttons stay landed when on (`is-on` or `aria-pressed`).
-- One checkbox, drawn the same way: `Check` in `components/ui/Check.tsx`. `Mark` without a number now renders it, and native checkboxes get the same drawing from CSS. Decorative bullets are the Horizon mark in miniature (`Bullet`); "Copied" uses a plain `Tick`.
+- Buttons are flat, as in the Android app (design rule 31): `Button`, `s-btn s-btn--primary|secondary|danger`, `s-quiet` for text buttons and TopBar actions. On/off buttons show tint on soft tint when on (`is-on` or `aria-pressed`).
+- One checkbox, flat like the buttons: `Check` in `components/ui/Check.tsx`. `Mark` without a number now renders it, and native checkboxes get the same drawing from CSS. Decorative bullets are the Horizon mark in miniature (`Bullet`); "Copied" uses a plain `Tick`.
 - One "chosen" look for every choice (`z-chip.is-on`, `s-opt.is-on`): soft tint with a tint ring.
 - Favourites use `KeepIcon` (a bookmark with the half sun) instead of ★ and ☆.
 - Offline Qur'an: a Juz download no longer leaves the queue stuck when no service worker is active (the Background Fetch check waited on `serviceWorker.ready`, which never settles without one).

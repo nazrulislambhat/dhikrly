@@ -20,7 +20,7 @@
 :root {
   --logo-night: #0b1230;
   --logo-dawn: #f8bba3;
-  --logo-day: #2b3fd6;
+  --logo-day: #0b7a50;
   --logo-dusk: #c2391b;
   --logo-sun-night: #f3f1e4;
   --logo-sun-dawn: #fff1c9;
@@ -43,9 +43,9 @@
   --ink: #121a2b;
   --ink-2: #555c6c;
   --ink-3: #646b7b;
-  --tint: #2b3fd6;
+  --tint: #0b7a50;
   --on-tint: #ffffff;
-  --tint-soft: #eef0fd;
+  --tint-soft: #e8f3ee;
   --danger: #c0262d;
   --danger-soft: #fbe9ea;
   --scrim: rgba(10, 12, 18, 0.45);
@@ -62,9 +62,9 @@ html.dark {
   --ink: #eef0f5;
   --ink-2: #b3b9c6;
   --ink-3: #8e95a4;
-  --tint: #8291ff;
+  --tint: #3fcf95;
   --on-tint: #0e1116;
-  --tint-soft: #1d2350;
+  --tint-soft: #163328;
   --danger: #ff7b7f;
   --danger-soft: #3a1618;
   --scrim: rgba(0, 0, 0, 0.6);

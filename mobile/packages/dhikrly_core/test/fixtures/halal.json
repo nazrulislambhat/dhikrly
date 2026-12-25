@@ -1,0 +1,551 @@
+{
+ "cases": [
+  {
+   "text": "",
+   "tags": [],
+   "status": "mushbooh",
+   "summary": "We know this product, but no database has its ingredient list. Type or paste it from the pack to check it.",
+   "flagged": [],
+   "name": "Your ingredient list",
+   "noIngredients": true
+  },
+  {
+   "text": "",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471",
+    "E322"
+   ],
+   "name": "Your ingredient list",
+   "noIngredients": false
+  },
+  {
+   "text": "",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120"
+   ],
+   "name": "Your ingredient list",
+   "noIngredients": false
+  },
+  {
+   "text": "",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441"
+   ],
+   "name": "Your ingredient list",
+   "noIngredients": false
+  },
+  {
+   "text": "Sugar, wheat flour, palm oil, emulsifier (E471), raising agent (E500), salt.",
+   "tags": [],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Sugar, wheat flour, palm oil, emulsifier (E471), raising agent (E500), salt.",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471",
+    "E322"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Sugar, wheat flour, palm oil, emulsifier (E471), raising agent (E500), salt.",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120",
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Sugar, wheat flour, palm oil, emulsifier (E471), raising agent (E500), salt.",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin, Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441",
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Water, sugar, colour: carmine, flavourings",
+   "tags": [],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Water, sugar, colour: carmine, flavourings",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E471",
+    "E322",
+    "E120"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Water, sugar, colour: carmine, flavourings",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Water, sugar, colour: carmine, flavourings",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E441",
+    "E120"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Milk chocolate (sugar, cocoa butter, milk powder, emulsifier: soy lecithin (E 322), vanilla), gelatine",
+   "tags": [],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441",
+    "E322"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Milk chocolate (sugar, cocoa butter, milk powder, emulsifier: soy lecithin (E 322), vanilla), gelatine",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids, Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471",
+    "E322",
+    "E441"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Milk chocolate (sugar, cocoa butter, milk powder, emulsifier: soy lecithin (E 322), vanilla), gelatine",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120",
+    "E441",
+    "E322"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Milk chocolate (sugar, cocoa butter, milk powder, emulsifier: soy lecithin (E 322), vanilla), gelatine",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441",
+    "E322"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "INS 120, INS-471, e 904, E-920",
+   "tags": [],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120",
+    "E904",
+    "E920",
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "INS 120, INS-471, e 904, E-920",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E471",
+    "E322",
+    "E120",
+    "E904",
+    "E920"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "INS 120, INS-471, e 904, E-920",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120",
+    "E904",
+    "E920",
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "INS 120, INS-471, e 904, E-920",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E441",
+    "E120",
+    "E904",
+    "E920",
+    "E471"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Turmeric, Riboflavin, plain caramel",
+   "tags": [],
+   "status": "halal",
+   "summary": "No doubtful or prohibited additives found in the ingredient list.",
+   "flagged": [
+    "E101",
+    "E150a"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Turmeric, Riboflavin, plain caramel",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471",
+    "E322",
+    "E101",
+    "E150a"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Turmeric, Riboflavin, plain caramel",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120",
+    "E101",
+    "E150a"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Turmeric, Riboflavin, plain caramel",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441",
+    "E101",
+    "E150a"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "pork gelatin, shellac glaze, L-cysteine",
+   "tags": [],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Pork / Swine Fat / Lard / Ham / Bacon.",
+   "flagged": [
+    "E441",
+    "E904",
+    "E920",
+    "PORK"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "pork gelatin, shellac glaze, L-cysteine",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Pork / Swine Fat / Lard / Ham / Bacon.",
+   "flagged": [
+    "E471",
+    "E322",
+    "E441",
+    "E904",
+    "E920",
+    "PORK"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "pork gelatin, shellac glaze, L-cysteine",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid, Pork / Swine Fat / Lard / Ham / Bacon.",
+   "flagged": [
+    "E120",
+    "E441",
+    "E904",
+    "E920",
+    "PORK"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "pork gelatin, shellac glaze, L-cysteine",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Pork / Swine Fat / Lard / Ham / Bacon.",
+   "flagged": [
+    "E441",
+    "E904",
+    "E920",
+    "PORK"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Ingredients: rice, water",
+   "tags": [],
+   "status": "halal",
+   "summary": "No doubtful or prohibited additives found in the ingredient list.",
+   "flagged": [],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Ingredients: rice, water",
+   "tags": [
+    "en:e471",
+    "en:e322"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Mono- and Diglycerides of Fatty Acids. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E471",
+    "E322"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Ingredients: rice, water",
+   "tags": [
+    "en:e120"
+   ],
+   "status": "haram",
+   "summary": "Contains prohibited ingredients: Carmine / Cochineal / Carminic Acid.",
+   "flagged": [
+    "E120"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  },
+  {
+   "text": "Ingredients: rice, water",
+   "tags": [
+    "fr:e441",
+    "en:e999"
+   ],
+   "status": "mushbooh",
+   "summary": "Contains doubtful ingredients: Gelatin. Check for a halal certificate or ask the maker.",
+   "flagged": [
+    "E441"
+   ],
+   "name": "Product",
+   "noIngredients": false
+  }
+ ],
+ "lookups": [
+  {
+   "q": "e120",
+   "code": "E120"
+  },
+  {
+   "q": "E 471",
+   "code": "E471"
+  },
+  {
+   "q": "471",
+   "code": "E471"
+  },
+  {
+   "q": "120",
+   "code": "E120"
+  },
+  {
+   "q": "gelatin",
+   "code": "E441"
+  },
+  {
+   "q": "carmine",
+   "code": "E120"
+  },
+  {
+   "q": "",
+   "code": null
+  },
+  {
+   "q": "zzz",
+   "code": null
+  },
+  {
+   "q": "riboflavin",
+   "code": "E101"
+  },
+  {
+   "q": "e150a",
+   "code": "E150a"
+  }
+ ],
+ "codes": [
+  "e120",
+  "e441",
+  "e542",
+  "e904",
+  "e920",
+  "e921",
+  "e100",
+  "e101",
+  "e150a",
+  "e160a",
+  "e162",
+  "e170",
+  "e200",
+  "e202",
+  "e211",
+  "e300",
+  "e322",
+  "e330",
+  "e406",
+  "e407",
+  "e410",
+  "e412",
+  "e415",
+  "e422",
+  "e471",
+  "e472a",
+  "e472b",
+  "e472e",
+  "e476",
+  "e481",
+  "e621",
+  "e631",
+  "e635",
+  "e901",
+  "e903",
+  "pepsin",
+  "rennet",
+  "cochineal",
+  "pork",
+  "alcohol"
+ ]
+}

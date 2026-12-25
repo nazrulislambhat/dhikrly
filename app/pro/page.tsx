@@ -1,5 +1,6 @@
 'use client';
 
+import { appHref } from '@/lib/hosts';
 import { useState } from 'react';
 import Link from 'next/link';
 import { SiteShell, PageHead, SITE_WRAP } from '@/components/site/SiteShell';
@@ -105,7 +106,7 @@ export default function SupportPage() {
             ))}
           </ul>
           <Link
-            href="/today"
+            href={appHref('/today')}
             className="s-btn s-btn--secondary mt-5 inline-flex h-12 items-center px-5 text-[16px] no-underline"
           >
             Start using Dhikrly

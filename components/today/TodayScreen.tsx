@@ -19,7 +19,8 @@ import { getSurahByNumber } from '@/lib/quranTracker';
 import { getQadaState } from '@/lib/qadaStorage';
 import { calculateQiblaBearing, getCompassDirection } from '@/lib/qibla';
 import { BigNumber, Button, Card, Mark, Row, SectionHead, TopBar } from '@/components/ui';
-import { PRAYER_ICON, StateIcon, ToolIcon } from '@/components/icons/DhikrlyIcon';
+import { PRAYER_ICON, StateIcon } from '@/components/icons/DhikrlyIcon';
+import { HomeGrid } from './HomeGrid';
 
 const ORDER: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const TASBIH_LIFETIME_KEY = 'dhikrly_tasbeeh_lifetime_v1';
@@ -357,6 +358,15 @@ export default function TodayScreen() {
         </div>
       </Card>
 
+      <HomeGrid
+        lastReadLabel={summary.lastReadLabel}
+        qibla={`${qiblaBearing}° ${qiblaDir.en}`}
+        city={location.city}
+        tasbihTotal={summary.tasbihTotal}
+        qadaRemaining={summary.qadaRemaining}
+        afternoon={afternoon}
+      />
+
       {/* Balanced 2-column Swiss workspace */}
       <div className="mt-2 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
         {/* Left: Prayer schedule + sun and night times */}
@@ -495,48 +505,6 @@ export default function TodayScreen() {
             </>
           )}
 
-          <SectionHead>Continue and tools</SectionHead>
-          <Row
-            title="Qur’an"
-            sub={summary.lastReadLabel ?? 'Continue where you left off'}
-            leading={<StateIcon name="book" state="later" label="Qur’an" />}
-            href="/quran"
-          />
-          <Row
-            title="Tasbīḥ"
-            sub={summary.tasbihTotal > 0 ? `${summary.tasbihTotal.toLocaleString()} lifetime counts` : 'Keep count on your device'}
-            leading={<StateIcon name="beads" state="later" label="Tasbīḥ" />}
-            href="/tasbeeh"
-          />
-          <Row
-            title="Masjids"
-            sub={`Nearest mosques around ${location.city}`}
-            leading={<ToolIcon name="masjid" />}
-            href="/masjids"
-          />
-          <Row
-            title="Qibla"
-            sub={`Towards Makkah from ${location.city}`}
-            detail={`${qiblaBearing}° ${qiblaDir.en}`}
-            leading={<ToolIcon name="qibla" />}
-            href="/qibla"
-          />
-          {summary.qadaRemaining > 0 ? (
-            <Row
-              title="Qaḍāʾ"
-              sub="Make up missed prayers one at a time"
-              detail={`${summary.qadaRemaining} left`}
-              leading={<ToolIcon name="qada" />}
-              href="/qada"
-            />
-          ) : (
-            <Row
-              title="Insights"
-              sub="Prayer and Qur’an history across 7, 30, and 90 days"
-              leading={<ToolIcon name="insights" />}
-              href="/insights"
-            />
-          )}
         </div>
       </div>
     </div>

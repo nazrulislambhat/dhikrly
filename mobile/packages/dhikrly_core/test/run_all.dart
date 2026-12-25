@@ -1,0 +1,23 @@
+// Runs every test in this package: `dart run test/run_all.dart`.
+
+import 'core_test.dart' as core;
+import 'engine_test.dart' as engine;
+import 'halal_test.dart' as halal;
+import 'more_test.dart' as more;
+import 'practice_test.dart' as practice;
+import 'support.dart';
+import 'sync_parity_test.dart' as sync;
+import 'today_test.dart' as today;
+import 'web_parity_test.dart' as web;
+
+Future<void> main() async {
+  core.run();
+  await engine.runEngine();
+  web.run();
+  sync.run();
+  today.run();
+  practice.run();
+  more.run();
+  halal.run();
+  report();
+}

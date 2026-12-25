@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colours from app/swiss/tokens.css (light) and the mark's sky. -->
+<resources>
+    <color name="splash_background">#0B7A50</color>
+    <color name="splash_sun">#FFFFFF</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_ink">#121A2B</color>
+    <color name="widget_ink2">#555C6C</color>
+    <color name="widget_tint">#0B7A50</color>
+    <string name="widget_description">The next prayer and its time, and the day\'s five prayers</string>
+</resources>

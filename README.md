@@ -284,6 +284,22 @@ Dhikrly uses a non-destructive, normalized database architecture. To enable cros
 
 ---
 
+## 🌐 Two hosts
+
+dhikrly.com is the website and app.dhikrly.com the web app, served by this
+one Next.js project. `proxy.ts` routes by host (`lib/hosts.ts`):
+
+- On dhikrly.com, website pages (`/`, `/about`, `/download`, legal and the
+  rest) are served, and app pages redirect to app.dhikrly.com with their query.
+- On app.dhikrly.com, `/` opens Today and website pages redirect back.
+- `/api/*` (the Android app calls it), `/handoff` and files are served on both.
+- The first time the app opens on app.dhikrly.com, `HandoffImport` brings over
+  what the browser saved on dhikrly.com, sign-in included, through
+  `dhikrly.com/handoff` in a hidden frame that posts only to the app's origin.
+
+It is off until `NEXT_PUBLIC_SITE_ORIGIN` and `NEXT_PUBLIC_APP_ORIGIN` are set,
+so local development and preview deployments serve every page as before.
+
 ## 📱 PWA & Offline Support
 
 Dhikrly is built from the ground up as a **Progressive Web App**:

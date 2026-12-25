@@ -1,6 +1,21 @@
 {
-  "current": "2.13.3",
+  "current": "2.14.0",
   "releases": [
+    {
+      "version": "2.14.0",
+      "date": "2026-12-25",
+      "title": "Emerald, and your look on every device",
+      "added": [
+        "Light, dark or match device, and your colour, now follow your account: change them on one device and your others change within a second"
+      ],
+      "improved": [
+        "Emerald is Dhikrly’s new colour, in light and dark, with new app icons, link previews and social graphics",
+        "Blue is still there to choose under Appearance"
+      ],
+      "removed": [
+        "The green colour choice, which emerald replaces"
+      ]
+    },
     {
       "version": "2.13.3",
       "date": "2026-12-24",

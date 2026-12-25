@@ -1,0 +1,10 @@
+analyzer:
+  language:
+    strict-casts: true
+  errors:
+    unawaited_futures: warning
+linter:
+  rules:
+    - unawaited_futures
+    - prefer_final_locals
+    - use_build_context_synchronously

@@ -1,0 +1,51 @@
+[
+  {
+    "version": "1.2.0",
+    "added": [
+      "Listen to the Qur’an: play a surah or start from any verse, recited by Mishary Rashid Alafasy",
+      "The recitation keeps going with the screen off, with play, pause and next on the lock screen and in the notification",
+      "The verse being recited is highlighted and stays in view",
+      "Reset Qaḍāʾ, or estimate it again, from the bottom of the Qaḍāʾ page",
+      "The tiles on Today have the same icons as the website"
+    ]
+  },
+  {
+    "version": "1.1.1",
+    "added": [
+      "The masjid finder shows the place you are in at the top, and starts from where you are"
+    ],
+    "fixed": [
+      "A city you choose or search for in Prayer times is kept while you are signed in, instead of going back to Srinagar",
+      "Use my location works again in Prayer times and the masjid finder"
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "added": [
+      "Everything on Today: the Qur’an, Qibla, masjids, halal check, adhkār, tasbīḥ, qaḍāʾ, the 99 Names and Sunnah as tiles you tap",
+      "A map of the masjids around you, numbered as in the list",
+      "Halal check: scan a barcode or paste the ingredients",
+      "A short welcome the first time: sign in, your location and prayer chimes",
+      "Report a problem in More, which sends the app’s recent errors by email"
+    ],
+    "improved": [
+      "Finding your location takes seconds, not minutes",
+      "Signing in starts sync once, even when Android sends the sign-in twice"
+    ],
+    "fixed": [],
+    "removed": []
+  },
+  {
+    "version": "1.0.0",
+    "added": [
+      "Dhikrly on Android: Today with the sky for each part of the day, the five prayers to tick, qaḍāʾ and reminders",
+      "The Qur’an, adhkār and tasbīḥ, the same as on dhikrly.com",
+      "Qibla, masjids near you, the 99 Names, Sunnah and books",
+      "A home-screen widget with the next prayer",
+      "Sign in to keep everything the same here and on dhikrly.com"
+    ],
+    "improved": [],
+    "fixed": [],
+    "removed": []
+  }
+]

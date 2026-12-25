@@ -47,7 +47,7 @@
 | **28** | **Times show their method** | Prayer times always show the city and the calculation method, and the method can be changed in one tap. |
 | **29** | **Honest Pro** | Pro never locks prayer times, the Qur'an, adhkār, qibla or qaḍāʾ. No dark patterns: no fake timers, pre-ticked upsells or hidden cancel. Prices in mockups are placeholders until set. |
 | **30** | **No AI co-author lines** | Commits and PR descriptions carry no "Co-Authored-By: Claude", Claude-Session lines or "Generated with Claude Code". |
-| **31** | **Buttons: block shadow with a horizon** | Soft drop shadows, glows, gradient fills or plain hover-only buttons. | Use `Button` or the `s-btn` classes (`s-btn--primary`, `s-btn--secondary`, `s-btn--danger`) and `s-quiet` for text buttons. A solid block sits behind; hover lifts the button and stretches the line under the word; press lands it on the block and a half sun rises. The solid block is the only shadow in the app; cards stay flat. |
+| **31** | **Buttons: flat, as in the Android app** | Shadows of any kind, borders, glows, gradient fills, decorative lines or suns on buttons. | Use `Button` or the `s-btn` classes (`s-btn--primary` tint fill, `s-btn--secondary` grey fill, `s-btn--danger` soft red) and `s-quiet` for text buttons (the word in tint). Hover deepens the fill a step; press scales it in slightly. Nothing in the app has a shadow; cards and tiles stay flat. |
 
 ---
 

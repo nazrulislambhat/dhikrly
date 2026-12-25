@@ -1,0 +1,288 @@
+// The Today logic against the website's own answers (fixtures/today.json,
+// scripts/mobile/gen-today-fixtures.mjs), plus what the phone writes.
+
+import 'dart:convert';
+
+import 'package:dhikrly_core/dhikrly_core.dart';
+
+import 'support.dart';
+
+PrayerName _p(Object? v) => PrayerName.values.byName(v! as String);
+
+void run() {
+  final f = loadFixture('today.json');
+  List<Map<String, Object?>> rows(String k) => (f[k]! as List).cast<Map<String, Object?>>();
+
+  group('countdowns match the website', () {
+    for (final r in rows('countdowns')) {
+      test('formatCountdown ${r['minutes']}', () => expect(formatCountdown(r['minutes']! as num), r['text']));
+    }
+    for (final r in rows('periodCountdowns')) {
+      test('formatPeriodCountdown ${r['ms']}', () => expect(formatPeriodCountdown(r['ms']! as int), r['text']));
+    }
+  });
+
+  group('row states match the website', () {
+    test('${rows('rowStates').length} cases', () {
+      for (final r in rows('rowStates')) {
+        final got = prayerRowState(_p(r['name']), PrayerStatus.parse(r['status']), _p(r['next']));
+        expect(got.name, r['state'], reason: '${r['name']} ${r['status']} next ${r['next']}');
+      }
+    });
+  });
+
+  group('day logs match the website', () {
+    for (final r in rows('dayLogs')) {
+      test('normalize ${jsonEncode(r['input'])}', () {
+        expect(jsonEncode(normalizeDayLog(r['input'], r['date']! as String)), jsonEncode(r['out']));
+      });
+    }
+  });
+
+  group('qaḍāʾ matches the website', () {
+    final now = DateTime.utc(2026, 12, 25);
+    for (final r in rows('qada')) {
+      test('read ${jsonEncode(r['input'])}', () {
+        final s = QadaState.fromStored(r['input'], now: now);
+        final out = r['out']! as Map<String, Object?>;
+        for (final p in QadaPrayer.values) {
+          expect(s.owed[p], out[p.name], reason: p.name);
+        }
+        expect(s.totalInitial, out['totalInitial'], reason: 'totalInitial');
+        expect(s.totalMadeUp, out['totalMadeUp'], reason: 'totalMadeUp');
+        expect(s.dailyTarget, out['dailyTarget'], reason: 'dailyTarget');
+      });
+    }
+    test('making one up counts it once and never goes below none', () {
+      final s = QadaState.fromStored({'fajr': 1}, now: now);
+      final a = s.change(QadaPrayer.fajr, -1);
+      expect(a.owed[QadaPrayer.fajr], 0);
+      expect(a.totalMadeUp, 1);
+      final b = a.change(QadaPrayer.fajr, -1);
+      expect(b.owed[QadaPrayer.fajr], 0);
+      expect(b.totalMadeUp, 1);
+      expect(b.change(QadaPrayer.isha, 1).owed[QadaPrayer.isha], 1);
+    });
+    test('reset clears what is owed and made up, keeping the pace', () {
+      final s =
+          QadaState.fromStored(null, now: now).estimate(years: 1, months: 0).withPace(5).change(QadaPrayer.fajr, -3);
+      final r = s.reset();
+      expect(r.remaining, 0);
+      expect(r.totalInitial, 0);
+      expect(r.totalMadeUp, 0);
+      expect(r.dailyTarget, 5);
+    });
+    test('the estimate owes each prayer for every day', () {
+      final s = QadaState.fromStored(null, now: now).estimate(years: 1, months: 2);
+      expect(s.owed[QadaPrayer.witr], 425);
+      expect(s.totalInitial, 2550);
+      expect(s.remaining, 2550);
+      expect(
+          jsonEncode(s.toStored(now).keys.toList()),
+          jsonEncode([
+            'fajr',
+            'dhuhr',
+            'asr',
+            'maghrib',
+            'isha',
+            'witr',
+            'totalInitial',
+            'totalMadeUp',
+            'dailyTarget',
+            'updatedAt'
+          ]));
+    });
+  });
+
+  group('the guessed city matches the website', () {
+    for (final r in rows('zones')) {
+      test('${r['tz']}',
+          () => expect(jsonEncode(locationForTimeZone(r['tz'] as String?).toJson()), jsonEncode(r['out'])));
+    }
+  });
+
+  group('the part of the day matches the website', () {
+    final cache = <String, (DayPrayerTimes, DayPrayerTimes)>{};
+    var n = 0;
+    for (final r in rows('periods')) {
+      n++;
+      test('${r['lat']},${r['lng']} ${r['now']}', () {
+        final date = CivilDate.parse(r['date']! as String);
+        final lat = (r['lat']! as num).toDouble(), lng = (r['lng']! as num).toDouble();
+        final (today, tomorrow) = cache.putIfAbsent('$lat $lng $date', () {
+          DayPrayerTimes at(CivilDate d) => calculatePrayerTimes(
+              latitude: lat,
+              longitude: lng,
+              date: d,
+              method: CalcMethod.karachi,
+              asrMethod: AsrMethod.standard,
+              localZone: false);
+          return (at(date), at(date.addDays(1)));
+        });
+        final now = DateTime.parse(r['now']! as String);
+        final k = r['khutbah'] as String?;
+        final khutbah = timeOnDate(k, now);
+        final s = resolveDayPeriod(now: now, today: today, tomorrow: tomorrow, fridayKhutbah: khutbah)!;
+        expect(s.period.name, r['period'], reason: 'period');
+        expect(s.nextPeriod.name, r['nextPeriod'], reason: 'next period');
+        expect(s.heading, r['heading'], reason: 'heading');
+        expect(s.untilText, r['untilText'], reason: 'until');
+        expect(s.bandText, r['bandText'], reason: 'band');
+        expect(s.nextLabel, r['nextLabel'], reason: 'next label');
+        expect(iso(s.nextTargetTime), r['next'], reason: 'next time');
+        expect(s.isFriday, r['isFriday'], reason: 'friday');
+      });
+    }
+    test('covered $n moments', () => expectTrue(n > 300));
+  });
+
+  group('ticking a prayer', () {
+    test('keeps the rest of the day and other days', () {
+      final stored = {
+        '2026-12-24': {
+          'date': '2026-12-24',
+          'prayers': {'fajr': 'prayed'}
+        },
+        '2026-12-25': {
+          'date': '2026-12-25',
+          'prayers': {'fajr': 'jamah'},
+          'sunnah': {'fajrPre': true}
+        },
+      };
+      final out = withPrayer(stored, '2026-12-25', PrayerName.dhuhr, PrayerStatus.prayed);
+      final day = out['2026-12-25']! as Map<String, Object?>;
+      expect(statusOf(day, PrayerName.fajr), PrayerStatus.jamah);
+      expect(statusOf(day, PrayerName.dhuhr), PrayerStatus.prayed);
+      expect((day['sunnah']! as Map)['fajrPre'], true);
+      expect(out['2026-12-24'], stored['2026-12-24']);
+      final undone = withPrayer(out, '2026-12-25', PrayerName.dhuhr, null);
+      expect(((undone['2026-12-25']! as Map)['prayers']! as Map).containsKey('dhuhr'), true);
+      expect(statusOf(undone['2026-12-25']! as Map<String, Object?>, PrayerName.dhuhr), null);
+    });
+    test('keeps the newest 400 days', () {
+      Object? logs = <String, Object?>{};
+      var d = DateTime.utc(2025, 1, 1);
+      for (var i = 0; i < 405; i++) {
+        logs = withPrayer(logs, dayKey(d), PrayerName.fajr, PrayerStatus.prayed);
+        d = d.add(const Duration(days: 1));
+      }
+      final m = logs! as Map<String, Object?>;
+      expect(m.length, 400);
+      expect(m.containsKey('2025-01-05'), false);
+      expect(m.containsKey('2025-01-06'), true);
+    });
+    test('uses the UTC date, as the website does', () {
+      expect(dayKey(DateTime.utc(2026, 12, 24, 20)), '2026-12-24');
+      expect(dayKey(DateTime.parse('2026-12-25T04:00:00+05:30')), '2026-12-24');
+    });
+    test('clock text', () {
+      expect(formatClock(DateTime.utc(2026, 1, 1, 0, 5)), '12:05 AM');
+      expect(formatClock(DateTime.utc(2026, 1, 1, 12, 0)), '12:00 PM');
+      expect(formatShortClock(DateTime.utc(2026, 1, 1, 17, 56)), '5:56');
+    });
+  });
+
+  group('settings', () {
+    test('read the website\'s stored settings', () {
+      final s = SalahSettings.fromStored({
+        'calcMethod': 'UmmAlQura',
+        'asrMethod': 'Hanafi',
+        'location': {'lat': 12.97, 'lng': 77.59, 'city': 'Bengaluru', 'country': 'India', 'timezone': 'Asia/Kolkata'},
+        'localMasjids': [1],
+      });
+      expect(s.method, CalcMethod.ummAlQura);
+      expect(s.asrMethod, AsrMethod.hanafi);
+      expect(s.location!.city, 'Bengaluru');
+      final saved = s.copyWith(method: CalcMethod.karachi);
+      expect(saved['calcMethod'], 'Karachi');
+      expect(saved['asrMethod'], 'Hanafi');
+      expect(jsonEncode(saved['localMasjids']), '[1]');
+    });
+    test('a location at 0 is not set, as on the website', () {
+      expect(
+          SalahSettings.fromStored({
+            'location': {'lat': 0, 'lng': 0}
+          }).location,
+          null);
+      expect(SalahSettings.fromStored(null).method, CalcMethod.karachi);
+    });
+  });
+
+  group('reminders', () {
+    DayPrayerTimes timesFor(DateTime d) => calculatePrayerTimes(
+        latitude: 12.9716,
+        longitude: 77.5946,
+        date: CivilDate(d.year, d.month, d.day),
+        method: CalcMethod.karachi,
+        asrMethod: AsrMethod.standard);
+    test('only what was chosen, after now, soonest first', () {
+      final now = DateTime(2026, 12, 25, 13, 0);
+      final plan = planReminders(
+        now: now,
+        timesFor: timesFor,
+        alerts: PrayerAlerts.fromStored({'fajr': true, 'dhuhr': true, 'asr': true}),
+        adhkar: AdhkarReminders.fromStored({'morningEnabled': true, 'morningTime': '06:30', 'eveningEnabled': false}),
+        days: 1,
+      );
+      expectTrue(plan.every((r) => r.at.isAfter(now)), reason: 'after now');
+      for (var i = 1; i < plan.length; i++) {
+        expectTrue(!plan[i].at.isBefore(plan[i - 1].at), reason: 'sorted');
+      }
+      final titles = plan.map((r) => r.title).toList();
+      expect(titles.contains('Time for Maghrib'), false);
+      expect(titles.where((t) => t == 'Morning adhkār').length, 1);
+      expect(titles.where((t) => t == 'Evening adhkār').length, 0);
+      expect(plan.map((r) => r.id).toSet().length, plan.length, reason: 'distinct ids');
+    });
+    test('Dhuhr on a Friday is Jumuʿah', () {
+      final plan = planReminders(
+        now: DateTime(2026, 12, 25, 0, 1),
+        timesFor: timesFor,
+        alerts: PrayerAlerts.fromStored({'dhuhr': true}),
+        adhkar: AdhkarReminders.fromStored(null),
+        days: 0,
+      );
+      expect(plan.single.title, 'Time for Jumuʿah');
+    });
+    test('the same reminder keeps its id', () {
+      List<int> ids(DateTime now) => planReminders(
+            now: now,
+            timesFor: timesFor,
+            alerts: PrayerAlerts.fromStored({'isha': true}),
+            adhkar: AdhkarReminders.fromStored(null),
+            days: 1,
+          ).map((r) => r.id).toList();
+      expect(ids(DateTime(2026, 12, 25, 1)).last, ids(DateTime(2026, 12, 25, 2)).last);
+    });
+    test('website settings round-trip', () {
+      final a = AdhkarReminders.fromStored({'morningEnabled': true, 'morningTime': 'bad', 'other': 1});
+      expect(a.morningTime, '06:00');
+      expect(a.copyWith(eveningEnabled: true)['other'], 1);
+      expect(jsonEncode(PrayerAlerts.fromStored({'fajr': true}).toggled(PrayerName.isha, true).toStored()),
+          '{"fajr":true,"dhuhr":false,"asr":false,"maghrib":false,"isha":true}');
+    });
+  });
+
+  group('widget schedule', () {
+    test('three days of five prayers, in order, Jumuʿah on Friday', () {
+      final w = widgetSchedule(
+        now: DateTime(2026, 12, 24, 22),
+        city: 'Bengaluru',
+        timesFor: (d) => calculatePrayerTimes(
+            latitude: 12.9716,
+            longitude: 77.5946,
+            date: CivilDate(d.year, d.month, d.day),
+            method: CalcMethod.karachi,
+            asrMethod: AsrMethod.standard),
+      );
+      final ps = (w['prayers']! as List).cast<Map<String, Object?>>();
+      expect(ps.length, 15);
+      expect(w['city'], 'Bengaluru');
+      for (var i = 1; i < ps.length; i++) {
+        expectTrue((ps[i]['at']! as int) > (ps[i - 1]['at']! as int), reason: 'in order');
+      }
+      expect(ps[1]['name'], 'Dhuhr');
+      expect(ps[6]['name'], 'Jumuʿah');
+    });
+  });
+}

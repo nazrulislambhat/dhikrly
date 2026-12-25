@@ -96,18 +96,18 @@ test.describe('Accent colour', () => {
     await freshStart(page, '/settings?tab=appearance');
 
     const group = page.getByRole('radiogroup').filter({ has: page.getByRole('radio', { name: 'Teal' }) });
-    await expect(group.getByRole('radio', { name: 'Blue (default)' })).toHaveAttribute('aria-checked', 'true');
+    await expect(group.getByRole('radio', { name: 'Emerald (default)' })).toHaveAttribute('aria-checked', 'true');
 
     await group.getByRole('radio', { name: 'Teal' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal');
     const tint = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--tint').trim());
-    expect(tint.toLowerCase()).not.toBe('#2b3fd6');
+    expect(tint.toLowerCase()).not.toBe('#0b7a50');
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'teal');
     await expect(group.getByRole('radio', { name: 'Teal' })).toHaveAttribute('aria-checked', 'true');
 
-    await group.getByRole('radio', { name: 'Blue (default)' }).click();
+    await group.getByRole('radio', { name: 'Emerald (default)' }).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-accent', /.+/);
     expect(errors).toEqual([]);
   });

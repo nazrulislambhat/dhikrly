@@ -4,7 +4,7 @@
   "start_url": "/salah",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#2B3FD6",
+  "theme_color": "#0B7A50",
   "icons": [
     {
       "src": "/app-icons/pwa/icon-192.png",

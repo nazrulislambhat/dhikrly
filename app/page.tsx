@@ -1,5 +1,6 @@
 'use client';
 
+import { appHref } from '@/lib/hosts';
 import { COMMON_ADDITIVES, type HalalStatus } from '@/lib/halalData';
 import type { MasjidItem } from '@/lib/masjids/types';
 import { DhikrlyIcon } from '@/components/icons/DhikrlyIcon';
@@ -10,7 +11,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import PWAProvider from '@/components/PWAProvider';
 import { SiteShell, SITE_WRAP } from '@/components/site/SiteShell';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, SETTINGS_KEY } from '@/lib/storage';
+import { setThemeMode } from '@/lib/appearance';
 import { getSalahSettings, saveSalahSettings } from '@/lib/salahStorage';
 import { getEffectiveLocation } from '@/lib/dailySanctuary';
 import { calculatePrayerTimes, formatTime, getCurrentAndNextPrayer } from '@/lib/prayerTimes';
@@ -88,7 +90,7 @@ function Words({ text }: { text: string }) {
 
 function Phone({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="reveal-phone w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] shadow-[0_30px_60px_rgba(10,12,18,0.16)] md:w-[290px]">
+    <div className="reveal-phone w-[248px] shrink-0 rounded-[36px] bg-[var(--device)] p-[7px] md:w-[290px]">
       <Image src={src} alt={alt} width={780} height={1688} sizes="(min-width: 768px) 290px, 248px" className="block h-auto w-full rounded-[29px]" />
     </div>
   );
@@ -108,7 +110,7 @@ function Marker({ state, className = '' }: { state: 'next' | 'done' | 'later'; c
     <span
       aria-hidden="true"
       className={`block rounded-[5px] ${
-        state === 'next' ? 'bg-tint' : state === 'done' ? 'bg-ink' : 'bg-bg shadow-[inset_0_0_0_2px_var(--line-2)]'
+        state === 'next' ? 'bg-tint' : state === 'done' ? 'bg-ink' : 'bg-fill'
       } ${className}`}
     />
   );
@@ -222,12 +224,7 @@ export default function HomePage() {
   }, [showTimesFor]);
 
   const toggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      const existing = load<{ dark: boolean }>(SETTINGS_KEY, { dark: next });
-      save(SETTINGS_KEY, { ...existing, dark: next });
-      return next;
-    });
+    setDark((prev) => setThemeMode(prev ? 'glaze' : 'night'));
   };
 
   const useMyLocation = () => {
@@ -372,7 +369,7 @@ export default function HomePage() {
               Free, without ads, and it works offline. On your phone and in any browser.
             </p>
             <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-              <Link href="/today" className={primaryLink}>
+              <Link href={appHref('/today')} className={primaryLink}>
                 Open Dhikrly
               </Link>
               <Link href="/download" className={secondaryLink}>
@@ -413,7 +410,7 @@ export default function HomePage() {
                 <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-ink" />Works in the shop, on your phone</li>
               </ul>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/halal" className="s-btn s-btn--primary min-h-[52px] px-6 no-underline">
+                <Link href={appHref('/halal')} className="s-btn s-btn--primary min-h-[52px] px-6 no-underline">
                   Try the scanner
                 </Link>
                 <Link href="/pro" className="s-quiet text-[16px] text-ink no-underline">
@@ -468,10 +465,10 @@ export default function HomePage() {
                 <li className="flex items-start gap-3"><Tick size={18} className="mt-1 text-tint" />Walking and driving directions in Google Maps or Apple Maps</li>
               </ul>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/masjids" className={primaryLink}>
+                <Link href={appHref('/masjids')} className={primaryLink}>
                   Find masjids nearby
                 </Link>
-                <Link href="/salah" className="s-quiet text-[16px] text-ink no-underline">
+                <Link href={appHref('/salah')} className="s-quiet text-[16px] text-ink no-underline">
                   See prayer times
                 </Link>
               </div>
@@ -617,7 +614,7 @@ export default function HomePage() {
             Dhikrly knows the time wherever you are, and keeps the next thing to remember close.
           </p>
           <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-            <Link href="/today" className={primaryLink}>
+            <Link href={appHref('/today')} className={primaryLink}>
               Open Dhikrly
             </Link>
             <Link href="/download" className={secondaryLink}>

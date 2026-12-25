@@ -26,15 +26,20 @@ describe('accent colours', () => {
     vi.stubGlobal('window', { localStorage });
   });
 
-  it('has blue as the default and eight choices', () => {
-    expect(DEFAULT_ACCENT).toBe('blue');
+  it('has emerald as the default and eight choices, blue among them', () => {
+    expect(DEFAULT_ACCENT).toBe('emerald');
     expect(ACCENTS).toHaveLength(8);
-    expect(ACCENTS[0].id).toBe('blue');
+    expect(ACCENTS[0]).toMatchObject({ id: 'emerald', light: '#0b7a50', dark: '#3fcf95' });
+    expect(ACCENTS.map((a) => a.id)).toContain('blue');
   });
 
-  it('falls back to blue for missing or unknown values', () => {
-    expect(getAccent()).toBe('blue');
+  it('falls back to emerald for missing, unknown or retired values', () => {
+    expect(getAccent()).toBe('emerald');
     localStorage.setItem(ACCENT_KEY, 'neon');
+    expect(getAccent()).toBe('emerald');
+    localStorage.setItem(ACCENT_KEY, 'green');
+    expect(getAccent()).toBe('emerald');
+    localStorage.setItem(ACCENT_KEY, 'blue');
     expect(getAccent()).toBe('blue');
     localStorage.setItem(ACCENT_KEY, 'teal');
     expect(getAccent()).toBe('teal');
@@ -48,9 +53,16 @@ describe('accent colours', () => {
     }
   });
 
-  it('has light and dark rules in accents.css for every choice but blue', () => {
+  it('uses the default from tokens.css, which matches emerald', () => {
+    const tokens = readFileSync(join(process.cwd(), 'app/swiss/tokens.css'), 'utf8');
+    expect(tokens).toContain('--tint: #0b7a50;');
+    expect(tokens).toContain('--tint: #3fcf95;');
+  });
+
+  it('has light and dark rules in accents.css for every choice but emerald', () => {
     const css = readFileSync(join(process.cwd(), 'app/swiss/accents.css'), 'utf8');
-    for (const a of ACCENTS.filter((x) => x.id !== 'blue')) {
+    expect(css).not.toContain('data-accent="green"');
+    for (const a of ACCENTS.filter((x) => x.id !== 'emerald')) {
       expect(css).toContain(`[data-accent="${a.id}"] { --tint: ${a.light};`);
       expect(css).toContain(`html.dark[data-accent="${a.id}"] { --tint: ${a.dark};`);
     }

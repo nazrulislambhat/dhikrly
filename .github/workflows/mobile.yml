@@ -1,0 +1,87 @@
+name: Android app
+
+# Checks the Flutter app in mobile/ on every pull request that touches it, and
+# builds an APK you can install to try it. Releases and in-app updates come in a
+# later stage.
+on:
+  pull_request:
+    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "lib/sync/**", "lib/todayView.ts", "lib/dayPeriod.ts", "lib/salahStorage.ts", "lib/qadaStorage.ts", "lib/dailySanctuary.ts", "lib/adhkarData.ts", "lib/tasbihPresets.ts", "data/surahs.json", "lib/namesData.ts", "lib/sunnahData.ts", "data/fiqhBooksData.ts", "lib/halalData.ts", "components/icons/DhikrlyIcon.tsx", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+  push:
+    branches: [develop, main]
+    paths: ["mobile/**", "public/app-icons/android/**", ".github/workflows/mobile.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the website's packages
+        working-directory: .
+        run: npm ci --ignore-scripts
+
+      # The colours, Hijri table and test answers come from the website's code;
+      # stop if any of them have drifted.
+      - name: Generated files match the website
+        working-directory: .
+        run: |
+          node scripts/mobile/gen-tokens.mjs --check
+          node scripts/mobile/gen-hijri.mjs --check
+          node scripts/mobile/gen-sync-specs.mjs --check
+          node scripts/mobile/gen-zone-cities.mjs --check
+          node scripts/mobile/gen-practice-data.mjs --check
+          node scripts/mobile/gen-more-data.mjs --check
+          node scripts/mobile/gen-icons.mjs --check
+          TZ=UTC node scripts/mobile/gen-core-fixtures.mjs
+          node scripts/mobile/gen-sync-fixtures.mjs
+          node scripts/mobile/gen-halal-fixtures.mjs
+          TZ=UTC node scripts/mobile/gen-today-fixtures.mjs
+          git diff --exit-code mobile/packages/dhikrly_core/test/fixtures
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Generate the Android project
+        run: |
+          flutter create --platforms=android --org com.stacknothing --project-name dhikrly .
+          rm -f test/widget_test.dart
+          python3 tool/setup_android.py
+
+      - name: Core gives the website's answers
+        working-directory: mobile/packages/dhikrly_core
+        run: |
+          dart pub get
+          dart analyze
+          dart run test/run_all.dart
+
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test --timeout 60s
+
+      - name: Build an APK to try
+        run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dhikrly-debug-apk
+          path: mobile/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 14
