@@ -68,12 +68,14 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.bySemanticsLabel('Rose'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Dark'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Rose'));
     await tester.pumpAndSettle();
 
-    final theme = Theme.of(tester.element(find.text('Appearance')));
+    final theme = Theme.of(tester.element(find.text('Look and feel')));
     expect(theme.brightness, Brightness.dark);
     expect(theme.colorScheme.primary, const Color(0xFFFF8AA6));
     expect(c.mode, AppearanceMode.dark);

@@ -1,3 +1,4 @@
+import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:dhikrly_core/sync.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +7,7 @@ import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
 import '../core/config.dart';
 import '../data/today_model.dart';
+import '../services/phone.dart';
 import '../services/problems.dart';
 import '../services/updater.dart';
 
@@ -14,6 +16,7 @@ import '../theme/appearance.dart';
 import '../theme/tokens.dart';
 import 'books_page.dart';
 import 'downloads_page.dart';
+import 'settings_group.dart';
 import 'ramadan_page.dart';
 import 'umrah_page.dart';
 import 'zakat_page.dart';
@@ -44,59 +47,95 @@ class MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final s = session;
+    final t = today;
     return ListenableBuilder(
-      listenable: Listenable.merge([appearance, if (s != null) s, ?today, ?updater]),
+      listenable: Listenable.merge([appearance, if (s != null) s, ?t, ?t?.reminders, ?updater]),
       builder: (context, _) => SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
           children: [
             const TopBar(title: 'More'),
-            if (today case final t?) ..._tools(context, t),
+            if (t != null) ..._tools(context, t),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 40, DhikrlyTokens.gutter, 0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (s != null) ...[const SizedBox(height: 28), _Account(session: s)],
-                  const SizedBox(height: 28),
                   Semantics(
                     header: true,
-                    child: Text('Appearance', style: DhikrlyType.title.copyWith(color: c.ink)),
+                    child: Text('Settings', style: DhikrlyType.title.copyWith(color: c.ink)),
                   ),
-                  const SizedBox(height: 20),
-                  Text('Theme', style: DhikrlyType.head.copyWith(color: c.ink2)),
-                  const SizedBox(height: 10),
-                  _ThemeChoices(appearance: appearance),
-                  const SizedBox(height: 28),
-                  Text('Colour', style: DhikrlyType.head.copyWith(color: c.ink2)),
-                  const SizedBox(height: 10),
-                  _AccentChoices(appearance: appearance),
-                  const SizedBox(height: 40),
-                  DhikrlyLogo(size: 22, color: c.ink2),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
-                    'Dhikrly for Android, version ${Config.version}${Config.build > 0 ? ' (build ${Config.build})' : ''}',
-                    style: DhikrlyType.small.copyWith(color: c.ink3),
-                  ),
-                  Row(
-                    children: [
-                      QuietButton(
-                        label: 'What’s new',
-                        padding: EdgeInsets.zero,
-                        onPressed: () => showWhatsNew(context),
-                      ),
-                      if (updater case final u?) ...[
-                        const SizedBox(width: 16),
-                        QuietButton(label: 'Check for updates', onPressed: () => _checkUpdates(context, u)),
-                      ],
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      QuietButton(label: 'Report a problem', padding: EdgeInsets.zero, onPressed: Problems.report),
-                    ],
+                    'Kept on this phone, and synced when you sign in',
+                    style: DhikrlyType.small.copyWith(color: c.ink2),
                   ),
                 ],
+              ),
+            ),
+            if (s != null) ...[const SizedBox(height: 20), _Account(session: s)],
+            if (t != null) ..._prayerAndReminders(context, t),
+            SettingsGroup(
+              label: 'Look and feel',
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Theme', style: DhikrlyType.body.copyWith(color: c.ink, fontSize: 17)),
+                      const SizedBox(height: 12),
+                      Segmented<AppearanceMode>(
+                        choices: const [
+                          (AppearanceMode.light, 'Light'),
+                          (AppearanceMode.dark, 'Dark'),
+                          (AppearanceMode.system, 'Device'),
+                        ],
+                        value: appearance.mode,
+                        onChanged: appearance.setMode,
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('Colour', style: DhikrlyType.body.copyWith(color: c.ink, fontSize: 17)),
+                      const SizedBox(height: 12),
+                      _AccentChoices(appearance: appearance),
+                    ],
+                  ),
+                ),
+                ..._touchRows(),
+              ],
+            ),
+            SettingsGroup(
+              label: 'Offline and about',
+              children: [
+                SettingsRow(
+                  title: 'Offline Qur’an',
+                  sub: 'Save the recitation to this phone',
+                  action: 'Open',
+                  onTap: () =>
+                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsPage())),
+                ),
+                SettingsRow(title: 'What’s new', action: 'Open', onTap: () => showWhatsNew(context)),
+                if (updater case final u?)
+                  SettingsRow(title: 'Check for updates', action: 'Check', onTap: () => _checkUpdates(context, u)),
+                const SettingsRow(title: 'Report a problem', action: 'Write', onTap: Problems.report),
+                SettingsRow(
+                  title: 'Version',
+                  value: '${Config.version}${Config.build > 0 ? ' (build ${Config.build})' : ''}',
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter + 6, 28, DhikrlyTokens.gutter, 0),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: DhikrlyLogo(size: 22, color: c.ink3),
               ),
             ),
           ],
@@ -104,6 +143,122 @@ class MorePage extends StatelessWidget {
       ),
     );
   }
+
+  /// Prayer: where, how it's worked out and the chimes. Reminders: the morning
+  /// and evening adhkār, with the full page one tap away.
+  List<Widget> _prayerAndReminders(BuildContext context, TodayModel t) {
+    void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    final r = t.reminders;
+    Future<void> turnOn(VoidCallback change) async {
+      if (!r.allowed && !await r.askPermission()) await Phone.openSettings();
+      change();
+    }
+
+    final on = t.alerts.on;
+    final friday = t.isFridayNow;
+    final chimes = on.isEmpty
+        ? 'Off'
+        : on.length == PrayerName.values.length
+        ? 'All five, at the start time'
+        : [
+            for (final p in PrayerName.values)
+              if (on.contains(p)) prayerLabel(p, friday: friday),
+          ].join(', ');
+    final place = [t.location.city, t.location.country].where((x) => x.isNotEmpty).join(', ');
+    final a = t.adhkar;
+    String clock(String hhmm) {
+      final parts = hhmm.split(':');
+      return formatClock(DateTime(2000, 1, 1, int.parse(parts[0]), int.parse(parts[1])));
+    }
+
+    Future<void> pickTime(String current, ValueChanged<String> set) async {
+      final parts = current.split(':');
+      final picked = await showTimePicker(
+        context: context,
+        initialTime: TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1])),
+      );
+      if (picked == null) return;
+      set('${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}');
+    }
+
+    return [
+      SettingsGroup(
+        label: 'Prayer',
+        children: [
+          SettingsRow(
+            title: 'Location',
+            sub: place.isEmpty ? 'Not set yet' : place,
+            action: 'Change',
+            onTap: () => open(PrayerSettingsPage(model: t)),
+          ),
+          SettingsRow(
+            title: 'Calculation',
+            sub: '${t.settings.method.label}, ${t.settings.asrMethod.label} Asr',
+            action: 'Change',
+            onTap: () => open(PrayerSettingsPage(model: t)),
+          ),
+          SettingsRow(
+            title: 'Prayer chimes',
+            sub: chimes,
+            semanticLabel: 'Prayer chimes, $chimes',
+            onTap: () => open(RemindersPage(model: t)),
+            trailing: Toggle(
+              value: on.isNotEmpty,
+              onChanged: (v) => v
+                  ? turnOn(() {
+                      for (final p in PrayerName.values) {
+                        t.setPrayerAlert(p, true);
+                      }
+                    })
+                  : () {
+                      for (final p in PrayerName.values) {
+                        t.setPrayerAlert(p, false);
+                      }
+                    }(),
+            ),
+          ),
+        ],
+      ),
+      SettingsGroup(
+        label: 'Reminders',
+        note: r.allowed ? null : 'Android is blocking notifications from Dhikrly. Turn a reminder on to allow them.',
+        children: [
+          SettingsRow(
+            title: 'Morning adhkār',
+            sub: clock(a.morningTime),
+            semanticLabel: 'Morning adhkār at ${clock(a.morningTime)}, ${a.morningEnabled ? 'on' : 'off'}',
+            onTap: () => pickTime(a.morningTime, (v) => t.setAdhkarReminders(morningTime: v)),
+            trailing: Toggle(
+              value: a.morningEnabled,
+              onChanged: (v) => v
+                  ? turnOn(() => t.setAdhkarReminders(morningEnabled: true))
+                  : t.setAdhkarReminders(morningEnabled: false),
+            ),
+          ),
+          SettingsRow(
+            title: 'Evening adhkār',
+            sub: clock(a.eveningTime),
+            semanticLabel: 'Evening adhkār at ${clock(a.eveningTime)}, ${a.eveningEnabled ? 'on' : 'off'}',
+            onTap: () => pickTime(a.eveningTime, (v) => t.setAdhkarReminders(eveningTime: v)),
+            trailing: Toggle(
+              value: a.eveningEnabled,
+              onChanged: (v) => v
+                  ? turnOn(() => t.setAdhkarReminders(eveningEnabled: true))
+                  : t.setAdhkarReminders(eveningEnabled: false),
+            ),
+          ),
+          SettingsRow(
+            title: 'Each prayer’s chime',
+            sub: 'Choose prayers one by one',
+            action: 'Open',
+            onTap: () => open(RemindersPage(model: t)),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _touchRows() => const [_TouchRow(sound: false), _TouchRow(sound: true)];
 
   Future<void> _checkUpdates(BuildContext context, Updater u) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -148,11 +303,6 @@ class MorePage extends StatelessWidget {
         onTap: () => open(SunnahPage(storage: t.storage, applied: applied)),
       ),
       RowTile(
-        title: 'Offline',
-        sub: 'Save the Qur’an and its recitation to this phone',
-        onTap: () => open(const DownloadsPage()),
-      ),
-      RowTile(
         title: 'Ramadan',
         sub: 'Suhoor and iftar, your fasts and the khatmah',
         onTap: () => open(RamadanPage(model: t, applied: applied)),
@@ -174,72 +324,7 @@ class MorePage extends StatelessWidget {
         detail: left > 0 ? '$left left' : null,
         onTap: () => open(QadaPage(model: t)),
       ),
-      const SectionHead('Settings'),
-      RowTile(
-        title: 'Prayer times',
-        sub: '${t.location.city.isEmpty ? 'Your location' : t.location.city}, ${t.settings.method.label}',
-        onTap: () => open(PrayerSettingsPage(model: t)),
-      ),
-      RowTile(
-        title: 'Reminders',
-        sub: 'Prayer chimes and adhkār',
-        onTap: () => open(RemindersPage(model: t)),
-      ),
-      const _TouchSettings(),
     ];
-  }
-}
-
-class _ThemeChoices extends StatelessWidget {
-  const _ThemeChoices({required this.appearance});
-
-  final AppearanceController appearance;
-
-  static const _choices = [
-    (AppearanceMode.light, 'Light'),
-    (AppearanceMode.dark, 'Dark'),
-    (AppearanceMode.system, 'Match device'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Row(
-      children: [
-        for (final (mode, label) in _choices) ...[
-          Expanded(
-            child: Semantics(
-              inMutuallyExclusiveGroup: true,
-              checked: appearance.mode == mode,
-              button: true,
-              label: label,
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: withTap(() => appearance.setMode(mode)),
-                child: Container(
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: appearance.mode == mode ? c.tintSoft : c.alt,
-                    borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
-                    border: Border.all(color: appearance.mode == mode ? c.tint : const Color(0x00000000), width: 2),
-                  ),
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: appearance.mode == mode ? c.tint : c.ink,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (mode != AppearanceMode.system) const SizedBox(width: 10),
-        ],
-      ],
-    );
   }
 }
 
@@ -301,109 +386,91 @@ class _Account extends StatelessWidget {
       SyncStatus.error => 'Couldn’t sync just now. Dhikrly will try again.',
       _ => 'Synced with your account',
     };
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: c.alt, borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    void signIn() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignInPage(session: session)));
+    if (user == null) {
+      return SettingsGroup(
         children: [
-          Semantics(
-            header: true,
-            child: Text('Account', style: DhikrlyType.head.copyWith(color: c.ink2)),
+          SettingsRow(
+            leading: _Initial(letter: null, color: c),
+            title: 'Sign in',
+            sub: 'Keep your prayers, adhkār and settings the same here and on dhikrly.com',
+            action: 'Sign in',
+            onTap: signIn,
           ),
-          const SizedBox(height: 8),
-          if (user == null) ...[
-            Text(
-              'Sign in to keep your prayers, adhkār and settings the same here and on dhikrly.com.',
-              style: DhikrlyType.body.copyWith(color: c.ink),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              height: 48,
-              child: FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignInPage(session: session))),
-                style: FilledButton.styleFrom(
-                  backgroundColor: c.tint,
-                  foregroundColor: c.onTint,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton)),
-                ),
-                child: const Text('Sign in', style: TextStyle(fontWeight: FontWeight.w700)),
-              ),
-            ),
-          ] else ...[
-            Text(
-              user.email ?? 'Signed in',
-              style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 4),
-            Semantics(
-              liveRegion: true,
-              child: Text(status, style: DhikrlyType.small.copyWith(color: c.ink2)),
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                TextButton(
-                  onPressed: session.syncNow,
-                  style: TextButton.styleFrom(foregroundColor: c.tint, minimumSize: const Size(44, 44)),
-                  child: const Text('Sync now', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-                const SizedBox(width: 8),
-                TextButton(
-                  onPressed: session.signOut,
-                  style: TextButton.styleFrom(foregroundColor: c.ink2, minimumSize: const Size(44, 44)),
-                  child: const Text('Sign out', style: TextStyle(fontWeight: FontWeight.w600)),
-                ),
-              ],
-            ),
-          ],
         ],
-      ),
+      );
+    }
+    final meta = user.userMetadata ?? const {};
+    final name = (meta['full_name'] ?? meta['name'] ?? '').toString().trim();
+    final title = name.isNotEmpty ? name : (user.email ?? 'Signed in');
+    return SettingsGroup(
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: SettingsRow(
+            leading: _Initial(letter: title.characters.first.toUpperCase(), color: c),
+            title: title,
+            sub: name.isNotEmpty && user.email != null ? '${user.email}\n$status' : status,
+            action: 'Sync now',
+            onTap: session.syncNow,
+          ),
+        ),
+        SettingsRow(title: 'Sign out', action: 'Sign out', onTap: session.signOut),
+      ],
     );
   }
 }
 
-/// Haptics and the touch click, both off until turned on here.
-class _TouchSettings extends StatefulWidget {
-  const _TouchSettings();
+/// The account's first letter on a tint square, or a grey one when signed out.
+class _Initial extends StatelessWidget {
+  const _Initial({required this.letter, required this.color});
+
+  final String? letter;
+  final DhikrlyPalette color;
 
   @override
-  State<_TouchSettings> createState() => _TouchSettingsState();
+  Widget build(BuildContext context) => Container(
+    width: 48,
+    height: 48,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: letter == null ? color.fill : color.tint,
+      borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
+    ),
+    child: Text(
+      letter ?? '',
+      style: TextStyle(color: color.onTint, fontSize: 20, fontWeight: FontWeight.w700),
+    ),
+  );
 }
 
-class _TouchSettingsState extends State<_TouchSettings> {
+/// Haptics or the touch click, both off until turned on here.
+class _TouchRow extends StatefulWidget {
+  const _TouchRow({required this.sound});
+
+  final bool sound;
+
+  @override
+  State<_TouchRow> createState() => _TouchRowState();
+}
+
+class _TouchRowState extends State<_TouchRow> {
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionHead('Touch'),
-        RowTile(
-          title: 'Haptics',
-          sub: 'A light buzz when you tap and count',
-          semanticLabel: 'Haptics, ${AppFeedback.haptics ? 'on' : 'off'}',
-          trailing: Toggle(
-            value: AppFeedback.haptics,
-            onChanged: (v) async {
-              await AppFeedback.setHaptics(v);
-              if (mounted) setState(() {});
-            },
-          ),
-        ),
-        RowTile(
-          title: 'Touch sound',
-          sub: 'A soft click when you tap',
-          semanticLabel: 'Touch sound, ${AppFeedback.sound ? 'on' : 'off'}',
-          trailing: Toggle(
-            value: AppFeedback.sound,
-            onChanged: (v) async {
-              await AppFeedback.setSound(v);
-              if (mounted) setState(() {});
-            },
-          ),
-        ),
-      ],
+    final sound = widget.sound;
+    final on = sound ? AppFeedback.sound : AppFeedback.haptics;
+    final title = sound ? 'Touch sound' : 'Haptics';
+    return SettingsRow(
+      title: title,
+      sub: sound ? 'A soft click when you tap' : 'A light buzz when you tap and count',
+      semanticLabel: '$title, ${on ? 'on' : 'off'}',
+      trailing: Toggle(
+        value: on,
+        onChanged: (v) async {
+          await (sound ? AppFeedback.setSound(v) : AppFeedback.setHaptics(v));
+          if (mounted) setState(() {});
+        },
+      ),
     );
   }
 }
