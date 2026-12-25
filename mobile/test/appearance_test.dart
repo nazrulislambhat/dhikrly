@@ -68,9 +68,11 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.bySemanticsLabel('Rose'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.bySemanticsLabel('Dark'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Dark'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('Rose'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Rose'));
     await tester.pumpAndSettle();
