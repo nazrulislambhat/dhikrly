@@ -63,6 +63,15 @@ void run() {
       expect(b.totalMadeUp, 1);
       expect(b.change(QadaPrayer.isha, 1).owed[QadaPrayer.isha], 1);
     });
+    test('reset clears what is owed and made up, keeping the pace', () {
+      final s =
+          QadaState.fromStored(null, now: now).estimate(years: 1, months: 0).withPace(5).change(QadaPrayer.fajr, -3);
+      final r = s.reset();
+      expect(r.remaining, 0);
+      expect(r.totalInitial, 0);
+      expect(r.totalMadeUp, 0);
+      expect(r.dailyTarget, 5);
+    });
     test('the estimate owes each prayer for every day', () {
       final s = QadaState.fromStored(null, now: now).estimate(years: 1, months: 2);
       expect(s.owed[QadaPrayer.witr], 425);
