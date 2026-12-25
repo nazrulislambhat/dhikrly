@@ -12,6 +12,9 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: write
+
 jobs:
   smoke:
     strategy:
@@ -56,6 +59,18 @@ jobs:
             adb shell ls /data/anr > anr.txt 2>&1 || true
             adb logcat -d > logcat.txt
             grep -E "dhikrly|AndroidRuntime|FATAL|ANR|flutter|audioservice|DartVM|Choreographer" logcat.txt > logcat-short.txt || true
+      - name: Show the log
+        if: always()
+        run: tail -n 400 logcat-short.txt || true
+      - name: Push the results to a branch
+        if: always()
+        run: |
+          mkdir out && cp logcat.txt logcat-short.txt processes.txt anr.txt s1.png s2.png out/ 2>/dev/null || true
+          cd out
+          git init -q && git checkout -q -b "smoke-results/${{ matrix.tag }}"
+          git -c user.name=ci -c user.email=ci@example.com add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "Smoke results ${{ matrix.tag }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:smoke-results/${{ matrix.tag }}"
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@v4
