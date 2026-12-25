@@ -2,6 +2,8 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart' hide DayPeriod;
 
 import '../data/today_model.dart';
+import '../services/problems.dart';
+import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'home_grid.dart';
@@ -29,6 +31,7 @@ class TodayPage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 120),
         children: [
           _Sky(model: model),
+          if (SafeStart.active) const _SafeNotice(),
           _NextPrayer(model: model),
           HomeGrid(model: model, applied: applied, onTab: onTab),
           _Prayers(model: model),
@@ -459,3 +462,32 @@ class _Tools extends StatelessWidget {
 
 void _open(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+/// Shown when the last launch froze: what's off, and a way to send the report.
+class _SafeNotice extends StatelessWidget {
+  const _SafeNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return GreyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Safe mode',
+            style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Dhikrly stopped responding last time, so it started without sync and background recitation. '
+            'Your data is safe. Sending the report helps fix it.',
+            style: DhikrlyType.small.copyWith(color: c.ink2),
+          ),
+          const SizedBox(height: 12),
+          BlockButton(label: 'Report a problem', onPressed: () => Problems.report()),
+        ],
+      ),
+    );
+  }
+}

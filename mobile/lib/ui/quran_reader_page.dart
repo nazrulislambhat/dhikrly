@@ -8,6 +8,7 @@ import '../data/app_storage.dart';
 import '../services/quran_offline.dart';
 import '../services/quran_player.dart';
 import '../services/quran_text.dart';
+import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'widgets.dart';
@@ -119,6 +120,14 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   void _playFrom(int verse) {
     final v = _verses;
     if (v == null) return;
+    if (SafeStart.active) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Recitation is off while Dhikrly is in safe mode. Close and reopen it to try again.'),
+        ),
+      );
+      return;
+    }
     // Alafasy's recitation plays from the phone when it has been saved.
     final off = QuranOffline.instance;
     final useSaved = _reciter == quranReciter;

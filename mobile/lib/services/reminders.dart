@@ -12,7 +12,6 @@ import '../theme/tokens.dart';
 /// comes from planReminders in dhikrly_core.
 class Reminders extends ChangeNotifier {
   final _plugin = FlutterLocalNotificationsPlugin();
-  Future<void> _queue = Future.value();
 
   /// Whether Android lets the app notify, and on the minute.
   bool allowed = true;
@@ -69,12 +68,35 @@ class Reminders extends ChangeNotifier {
     await refreshStatus();
   }
 
-  /// Replaces everything pending. Calls queue up so two can't interleave.
-  Future<void> reschedule(List<PlannedReminder> plan) {
-    if (kIsWeb) return _queue;
-    return _queue = _queue.then((_) => _reschedule(plan)).catchError((Object e) {
-      debugPrint('Could not schedule reminders: $e');
-    });
+  List<PlannedReminder>? _next;
+  bool _running = false;
+  String? _scheduled;
+
+  /// Replaces everything pending. Only one runs at a time; calls that arrive
+  /// meanwhile collapse into one with the newest plan, and a plan the same as
+  /// the one already with Android is skipped. (Each run asks Android for up to
+  /// 60 alarms on its main thread, so repeats made the app stop responding.)
+  Future<void> reschedule(List<PlannedReminder> plan) async {
+    if (kIsWeb) return;
+    _next = plan;
+    if (_running) return;
+    _running = true;
+    try {
+      while (_next != null) {
+        final p = _next!;
+        _next = null;
+        final sig = '$allowed$exact|${p.take(60).join('|')}';
+        if (sig == _scheduled) continue;
+        try {
+          await _reschedule(p);
+          _scheduled = sig;
+        } catch (e) {
+          debugPrint('Could not schedule reminders: $e');
+        }
+      }
+    } finally {
+      _running = false;
+    }
   }
 
   Future<void> _reschedule(List<PlannedReminder> plan) async {
