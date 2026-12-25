@@ -13,6 +13,7 @@ dependencies:
   flutter_compass: ^0.8.1
   flutter_local_notifications: ^23.0.0
   flutter_map: ^8.4.0
+  flutter_svg: ^2.6.0
   geolocator: ^14.2.0
   http: ^1.2.0
   just_audio: ^0.10.6

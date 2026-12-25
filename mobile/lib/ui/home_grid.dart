@@ -5,6 +5,7 @@ import '../data/today_model.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'dhikr_page.dart';
+import 'dhikrly_icon.dart';
 import 'halal_page.dart';
 import 'masjids_page.dart';
 import 'names_page.dart';
@@ -56,6 +57,7 @@ class HomeGrid extends StatelessWidget {
               3,
               _Tile(
                 label: 'Qur’an',
+                icon: DhikrlyIconName.book,
                 figure: last == null ? 'Start' : last.englishName,
                 line: last == null
                     ? 'Arabic with its meaning'
@@ -68,6 +70,7 @@ class HomeGrid extends StatelessWidget {
               2,
               _Tile(
                 label: 'Qibla',
+                icon: DhikrlyIconName.qibla,
                 figure: '$bearing°',
                 line: getCompassDirection(bearing.toDouble()).en,
                 onTap: () => open(QiblaPage(model: model)),
@@ -79,6 +82,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Masjids',
+                icon: DhikrlyIconName.masjid,
                 figure: 'Nearby',
                 line: 'On a map near $city',
                 onTap: () => open(MasjidsPage(model: model)),
@@ -88,6 +92,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Halal check',
+                icon: DhikrlyIconName.halal,
                 figure: 'Scan',
                 line: 'A barcode or ingredients',
                 onTap: () => open(const HalalPage()),
@@ -99,6 +104,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: cat == 'morning' ? 'Morning adhkār' : 'Evening adhkār',
+                icon: cat == 'morning' ? DhikrlyIconName.wake : DhikrlyIconName.sleep,
                 figure: '$adhkarDone/${dueAdhkar.length}',
                 line: 'read today',
                 onTap: () => onTab?.call(2),
@@ -108,6 +114,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Tasbīḥ',
+                icon: DhikrlyIconName.beads,
                 figure: lifetime > 0 ? _thousands(lifetime) : 'Count',
                 line: lifetime > 0 ? 'counts in all' : 'Tap to count',
                 onTap: () => open(
@@ -128,6 +135,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Qaḍāʾ',
+                icon: DhikrlyIconName.qada,
                 figure: qada > 0 ? _thousands(qada) : '0',
                 line: qada > 0 ? 'to make up' : 'None owed',
                 onTap: () => open(QadaPage(model: model)),
@@ -139,6 +147,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: '99 Names',
+                icon: DhikrlyIconName.names,
                 figure: '$learned',
                 line: 'learned',
                 onTap: () => open(NamesPage(storage: s, applied: applied)),
@@ -148,6 +157,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Sunnah',
+                icon: DhikrlyIconName.fast,
                 figure: '$sunnahDone/${sunnahItems.length}',
                 line: 'kept today',
                 onTap: () => open(SunnahPage(storage: s, applied: applied)),
@@ -179,6 +189,7 @@ class HomeGrid extends StatelessWidget {
 class _Tile extends StatelessWidget {
   const _Tile({
     required this.label,
+    required this.icon,
     required this.figure,
     required this.line,
     required this.onTap,
@@ -186,6 +197,7 @@ class _Tile extends StatelessWidget {
   });
 
   final String label;
+  final DhikrlyIconName icon;
   final String figure;
   final String line;
   final VoidCallback onTap;
@@ -216,10 +228,25 @@ class _Tile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    label,
-                    style: DhikrlyType.small.copyWith(color: ink2, fontWeight: FontWeight.w600),
+                  Row(
+                    children: [
+                      ToolIcon(
+                        icon,
+                        size: 36,
+                        background: feature ? c.onTint.withValues(alpha: 0.16) : c.bg,
+                        color: feature ? c.onTint : c.tint,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 2,
+                          style: DhikrlyType.small.copyWith(color: ink, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 14),
                   const Spacer(),
                   Text(
                     figure,

@@ -374,3 +374,75 @@ class _Verse extends StatelessWidget {
     );
   }
 }
+
+/// Under the reader while its surah is loaded: where the recitation is, and
+/// the controls, as words.
+class _MiniPlayer extends StatelessWidget {
+  const _MiniPlayer({required this.meta, required this.playback, required this.player});
+
+  final SurahMeta meta;
+  final QuranPlayback playback;
+  final QuranPlayer player;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final v = playback.verse;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.alt,
+        border: Border(top: BorderSide(color: c.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                v == null ? meta.englishName : '${meta.englishName}, verse $v of ${meta.numberOfAyahs}',
+                style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600, fontSize: 15),
+              ),
+              Text(
+                playback.loading ? 'Loading the recitation' : quranReciterName,
+                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: BlockButton(
+                      label: 'Back',
+                      kind: ButtonKind.secondary,
+                      onPressed: () => unawaited(player.previous()),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: BlockButton(
+                      label: playback.playing ? 'Pause' : 'Play',
+                      onPressed: () => unawaited(playback.playing ? player.pause() : player.resume()),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: BlockButton(
+                      label: 'Next',
+                      kind: ButtonKind.secondary,
+                      onPressed: () => unawaited(player.next()),
+                    ),
+                  ),
+                ],
+              ),
+              Center(
+                child: QuietButton(label: 'Stop recitation', muted: true, onPressed: () => unawaited(player.stop())),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
