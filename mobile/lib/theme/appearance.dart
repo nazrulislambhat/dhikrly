@@ -15,11 +15,13 @@ enum AppearanceMode {
   /// The value stored under `themeMode`, shared with the web.
   final String stored;
 
+  /// Until someone picks a mode, the app follows the phone's own light or
+  /// dark, as the website does (lib/appearance.ts).
   static AppearanceMode fromStored(Object? v, {bool? legacyDark}) {
     for (final m in values) {
       if (m.stored == v) return m;
     }
-    return legacyDark == true ? dark : light;
+    return system;
   }
 }
 
@@ -41,7 +43,7 @@ class AppearanceController extends ChangeNotifier {
 
   final AppStorage _storage;
 
-  AppearanceMode _mode = AppearanceMode.light;
+  AppearanceMode _mode = AppearanceMode.system;
   String _accentId = defaultAccentId;
 
   AppearanceMode get mode => _mode;

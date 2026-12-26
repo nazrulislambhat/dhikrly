@@ -1,5 +1,6 @@
 'use client';
 
+import { themeModeOf } from '@/lib/appearance';
 import { eraseThisDevice } from '@/lib/sync/engine';
 import Link from 'next/link';
 import {
@@ -231,8 +232,7 @@ export default function SettingsClient({
       }>(SETTINGS_KEY, {
         dark: false,
       });
-      if (existing.themeMode) return existing.themeMode;
-      return existing.dark ? 'night' : 'glaze';
+      return themeModeOf(existing);
     },
   );
 
