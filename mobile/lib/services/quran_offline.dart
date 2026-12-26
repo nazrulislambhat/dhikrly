@@ -40,15 +40,37 @@ class QuranOffline extends ChangeNotifier {
   static Future<QuranOffline> init(AppStorage storage) async {
     final o = _instance ??= QuranOffline._(storage);
     final dir = await Phone.filesDir();
-    if (dir != null) o._root = '$dir/quran/$quranReciter';
-    o._counts = _readCounts(storage.store.get(_countsKey));
+    if (dir != null) o._base = '$dir/quran';
+    o.reciter = chosenReciter(storage);
+    o._counts = _readCounts(storage.store.get(o._countsKey));
+    onReciterChosen = o.useReciter;
+    QuranPrefs.load(storage);
     return o;
   }
 
-  static const _countsKey = 'dhikrly_offline_quran_v1';
+  /// Alafasy's downloads keep the key they always had.
+  String get _countsKey => reciter == quranReciter ? 'dhikrly_offline_quran_v1' : 'dhikrly_offline_quran_${reciter}_v1';
 
   final AppStorage storage;
-  String? _root;
+  String? _base;
+
+  /// Whose recitation is downloaded and played from the phone: the reciter
+  /// chosen in the Qur'an settings. Each reciter has a folder of its own.
+  String reciter = quranReciter;
+  String? get _root => _base == null ? null : '$_base/$reciter';
+
+  /// Follows the reciter chosen in the reader or the Qur'an settings. A
+  /// download for the old reciter stops; what it fetched stays.
+  void useReciter(String id) {
+    if (id == reciter) return;
+    job?.cancelled = true;
+    job?.paused = false;
+    reciter = id;
+    _counts = _readCounts(storage.store.get(_countsKey));
+    error = null;
+    notifyListeners();
+  }
+
   Map<int, int> _counts = {};
   OfflineJob? job;
   String? error;
@@ -182,7 +204,7 @@ class QuranOffline extends ChangeNotifier {
         if (j.cancelled) break;
         List<QuranVerse>? verses;
         try {
-          verses = await loadChapter(storage, g.surah);
+          verses = await loadChapter(storage, g.surah, reciter: reciter);
         } catch (_) {
           verses = null;
         }

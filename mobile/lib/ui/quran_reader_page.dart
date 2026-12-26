@@ -11,6 +11,7 @@ import '../services/quran_text.dart';
 import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'quran_settings_page.dart';
 import 'widgets.dart';
 
 /// One surah: Arabic in Amiri, the transliteration and Saheeh International's
@@ -64,7 +65,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
             for (final r in quranReciters)
               RowTile(
                 title: r.name,
-                sub: r.id == quranReciter ? 'The one saved offline' : null,
+                sub: r.id == QuranOffline.instance.reciter ? 'Downloads follow this reciter' : null,
                 leading: StateTile(state: r.id == _reciter ? TileState.done : TileState.later, size: 22),
                 semanticLabel: '${r.name}${r.id == _reciter ? ', chosen' : ''}',
                 onTap: () => Navigator.of(sheet).pop(r.id),
@@ -88,9 +89,15 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 
   SurahMeta get _meta => surahByNumber(widget.surah)!;
 
+  void _prefsChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    QuranPrefs.load(widget.storage);
+    QuranPrefs.current.addListener(_prefsChanged);
     unawaited(_load());
     _pbSub = _player.changes.listen((p) {
       if (!mounted) return;
@@ -102,6 +109,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 
   @override
   void dispose() {
+    QuranPrefs.current.removeListener(_prefsChanged);
     unawaited(_pbSub?.cancel());
     super.dispose();
   }
@@ -128,9 +136,9 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
       );
       return;
     }
-    // Alafasy's recitation plays from the phone when it has been saved.
+    // The downloaded reciter's recitation plays from the phone.
     final off = QuranOffline.instance;
-    final useSaved = _reciter == quranReciter;
+    final useSaved = _reciter == off.reciter;
     final audio = <int, String>{};
     for (final x in v) {
       final a = (useSaved ? off.localAudio(widget.surah, x.number) : null) ?? x.audio;
@@ -247,6 +255,11 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                         ),
                       ),
                       QuietButton(label: 'Reciter', onPressed: _chooseReciter),
+                      QuietButton(
+                        label: 'Settings',
+                        onPressed: () => Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: (_) => QuranSettingsPage(storage: widget.storage))),
+                      ),
                     ],
                   ),
                 ),
@@ -410,6 +423,7 @@ class _Verse extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = verse.transliteration;
+    final prefs = QuranPrefs.current.value;
     return Semantics(
       label: 'Verse $surah:${verse.number}${reciting ? ', being recited' : ''}',
       child: AnimatedContainer(
@@ -450,14 +464,22 @@ class _Verse extends StatelessWidget {
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
                 locale: const Locale('ar'),
-                style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: 28, height: 2.0),
+                style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: prefs.arabicPhone, height: 2.0),
               ),
-            if (t != null && t.isNotEmpty) ...[
+            if (prefs.showTransliteration && t != null && t.isNotEmpty) ...[
               const SizedBox(height: 8),
-              Text(t, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13.5)),
+              Text(
+                t,
+                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: prefs.translationSize - 1.5),
+              ),
             ],
-            const SizedBox(height: 6),
-            Text(verse.translation, style: DhikrlyType.body.copyWith(color: c.ink, fontSize: 15.5, height: 1.55)),
+            if (prefs.showTranslation) ...[
+              const SizedBox(height: 6),
+              Text(
+                verse.translation,
+                style: DhikrlyType.body.copyWith(color: c.ink, fontSize: prefs.translationSize + 0.5, height: 1.55),
+              ),
+            ],
           ],
         ),
       ),
@@ -602,7 +624,7 @@ class _RecitedWords extends StatelessWidget {
     // Al-Fātiḥah apart, the first verse's text opens with the basmalah,
     // which the word timings don't count.
     final offset = verse.number == 1 && surah != 1 && words.isNotEmpty && words.first.startsWith('بِسْمِ') ? 4 : 0;
-    final style = DhikrlyType.quran.copyWith(color: c.ink, fontSize: 28, height: 2.0);
+    final style = DhikrlyType.quran.copyWith(color: c.ink, fontSize: QuranPrefs.current.value.arabicPhone, height: 2.0);
     final player = QuranPlayer.instance;
     return StreamBuilder<Duration>(
       stream: player.position,

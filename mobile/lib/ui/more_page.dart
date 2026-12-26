@@ -7,6 +7,7 @@ import '../services/feedback.dart';
 import '../auth/session.dart';
 import '../auth/sign_in_page.dart';
 import '../core/config.dart';
+import '../data/app_storage.dart';
 import '../data/today_model.dart';
 import '../services/phone.dart';
 import '../services/problems.dart';
@@ -18,6 +19,8 @@ import '../theme/tokens.dart';
 import 'books_page.dart';
 import 'dhikrly_icon.dart';
 import 'downloads_page.dart';
+import 'profile_page.dart';
+import 'quran_settings_page.dart';
 import 'settings_group.dart';
 import 'ramadan_page.dart';
 import 'umrah_page.dart';
@@ -75,7 +78,7 @@ class MorePage extends StatelessWidget {
                 ],
               ),
             ),
-            if (s != null) ...[const SizedBox(height: 20), _Account(session: s)],
+            if (s != null) ...[const SizedBox(height: 20), _Account(session: s, storage: today?.storage)],
             if (t != null) ..._prayerAndReminders(context, t),
             SettingsGroup(
               label: 'Look and feel',
@@ -116,6 +119,15 @@ class MorePage extends StatelessWidget {
             SettingsGroup(
               label: 'Offline and about',
               children: [
+                if (today case final t?)
+                  SettingsRow(
+                    title: 'Qur’an settings',
+                    sub: 'Reciter, text size, translation',
+                    action: 'Open',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(MaterialPageRoute<void>(builder: (_) => QuranSettingsPage(storage: t.storage))),
+                  ),
                 SettingsRow(
                   title: 'Offline Qur’an',
                   sub: 'Download the recitation to this phone',
@@ -436,9 +448,10 @@ class _AccentChoices extends StatelessWidget {
 /// Signed out: an invitation to sign in. Signed in: who, whether it's synced,
 /// and sign out.
 class _Account extends StatelessWidget {
-  const _Account({required this.session});
+  const _Account({required this.session, this.storage});
 
   final AppSession session;
+  final AppStorage? storage;
 
   @override
   Widget build(BuildContext context) {
@@ -471,13 +484,26 @@ class _Account extends StatelessWidget {
         Semantics(
           liveRegion: true,
           child: SettingsRow(
-            leading: _Initial(letter: title.characters.first.toUpperCase(), color: c),
+            leading: storage == null
+                ? _Initial(letter: title.characters.first.toUpperCase(), color: c)
+                : ProfileAvatar(storage: storage!, session: session, fallback: title.characters.first.toUpperCase()),
             title: title,
             sub: name.isNotEmpty && user.email != null ? '${user.email}\n$status' : status,
             action: 'Sync now',
             onTap: session.syncNow,
           ),
         ),
+        if (storage case final st?)
+          SettingsRow(
+            title: 'Profile',
+            sub: 'Picture, name, niyyah, madhhab, goals and clock',
+            action: 'Open',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ProfilePage(storage: st, session: session),
+              ),
+            ),
+          ),
         SettingsRow(title: 'Sign out', action: 'Sign out', onTap: session.signOut),
         SettingsRow(
           title: 'Delete account',

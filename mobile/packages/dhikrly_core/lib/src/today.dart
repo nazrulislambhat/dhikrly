@@ -141,8 +141,13 @@ String formatPeriodCountdown(int diffMs) {
   return '$total min';
 }
 
-/// "5:12 AM", as `formatTime` on the website, in [t]'s own zone.
+/// Set from the profile's clock format ('24h' on the website's Settings).
+bool clock24h = false;
+
+/// "5:12 AM", as `formatTime` on the website, in [t]'s own zone; "17:12"
+/// when [clock24h] is on.
 String formatClock(DateTime t) {
+  if (clock24h) return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
 }

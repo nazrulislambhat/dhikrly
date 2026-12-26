@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/config.dart';
@@ -8,7 +9,7 @@ import '../data/app_storage.dart';
 
 const quranTranslation = 'en.sahih';
 
-/// The reciter the website plays by default, and the one saved offline.
+/// The reciter the website plays by default.
 const quranReciter = 'ar.alafasy';
 
 /// The reciters the website's Qur'an API offers verse by verse.
@@ -18,6 +19,7 @@ const quranReciters = <({String id, String name})>[
   (id: 'ar.minshawi', name: 'Mohamed Siddiq Al-Minshawi'),
   (id: 'ar.abdurrahmaansudais', name: 'Abdul Rahman Al-Sudais'),
   (id: 'ar.abdulbasitmurattal', name: 'Abdul Basit Abdul Samad'),
+  (id: 'ar.mahermuaiqly', name: 'Maher Al Muaiqly'),
 ];
 
 const _reciterKey = 'dhikrly_app_quran_reciter_v1';
@@ -38,6 +40,56 @@ void chooseReciter(AppStorage storage, String id) {
   final s = storage.read(quranSettingsKey);
   storage.write(quranSettingsKey, {if (s is Map) ...s.cast<String, Object?>(), 'reciter': id});
   storage.store.set(_reciterKey, id);
+  onReciterChosen?.call(id);
+}
+
+/// Told when the reciter changes, so offline downloads follow it.
+void Function(String id)? onReciterChosen;
+
+/// How the reader shows the Qur'an, shared with the website's reader through
+/// quran_settings_v1: Arabic and translation sizes (in the website's pixels)
+/// and whether the translation and transliteration show.
+class QuranPrefs {
+  const QuranPrefs({
+    this.arabicSize = 32,
+    this.translationSize = 15,
+    this.showTranslation = true,
+    this.showTransliteration = true,
+  });
+
+  final double arabicSize;
+  final double translationSize;
+  final bool showTranslation;
+  final bool showTransliteration;
+
+  static const arabicSizes = [24.0, 28.0, 32.0, 36.0, 40.0, 44.0];
+  static const translationSizes = [13.0, 15.0, 17.0, 19.0];
+
+  /// The current choice, for every open reader.
+  static final current = ValueNotifier<QuranPrefs>(const QuranPrefs());
+
+  static QuranPrefs load(AppStorage storage) {
+    final v = storage.read(quranSettingsKey);
+    final m = v is Map ? v : const {};
+    double num0(Object? x, double d) => x is num && x > 8 && x < 80 ? x.toDouble() : d;
+    final p = QuranPrefs(
+      arabicSize: num0(m['arabicFontSize'], 32),
+      translationSize: num0(m['translationFontSize'], 15),
+      showTranslation: m['showTranslation'] != false,
+      showTransliteration: m['showTransliteration'] != false,
+    );
+    current.value = p;
+    return p;
+  }
+
+  static void save(AppStorage storage, Map<String, Object?> fields) {
+    final v = storage.read(quranSettingsKey);
+    storage.write(quranSettingsKey, {if (v is Map) ...v.cast<String, Object?>(), ...fields});
+    load(storage);
+  }
+
+  /// The phone's size for the Arabic: the website's 32px reads as 28 here.
+  double get arabicPhone => arabicSize * 0.875;
 }
 
 String reciterName(String id) => quranReciters.firstWhere((x) => x.id == id, orElse: () => quranReciters.first).name;
