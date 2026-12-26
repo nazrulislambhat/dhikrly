@@ -4,17 +4,14 @@ down() { adb shell input swipe 160 450 160 220 500; sleep 1; }
 tab() { adb shell input tap $1 584; sleep 3; }
 {
 adb install -r -g dhikrly.apk; launch; onboard
-tab 160; shot quran-tab
-tap_text "Settings"; sleep 3; shot quran-settings
-down; down; shot quran-settings-2
+tab 212; tap_text "Tasb"; sleep 2
+for i in 1 2 3 4 5; do adb shell input tap 160 330; sleep 0.4; done; sleep 1; shot tasbih-5
+adb shell am force-stop com.stacknothing.dhikrly; sleep 1; launch; sleep 4
+tab 212; tap_text "Tasb"; sleep 2; shot tasbih-after-restart
+tab 265; down; down; down; tap_text "Zak"; sleep 3; shot zakat
 adb shell input keyevent 4; sleep 2
-tab 265; down; shot more-tools
-down; shot more-tools-2
-tap_text "Insights"; sleep 3; shot insights
-adb shell input keyevent 4; sleep 2
-tap_text "The sunnahs of Friday"; sleep 3; shot jumuah
-adb shell input keyevent 4; sleep 2
-tab 212; down; down; down; shot adhkar-count
+for i in 1 2 3 4 5 6 7 8; do find_text "Support Dhikrly" && break; down; done
+tap_text "Support Dhikrly"; sleep 3; shot support
 echo "end: $(alive)"
 } 2>&1 | tee steps.txt
 adb logcat -d > logcat.txt
