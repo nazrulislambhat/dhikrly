@@ -28,6 +28,7 @@ visit() { # $1 tab x, $2 text, $3 name
   mark "$3"; tab $1; top
   if find_tap "$2"; then sleep 2; shot "$3"; down; down; down; shot "$3-low"; adb shell input keyevent 4; sleep 2; fi
   echo "$3: $(alive)"
+  if ! adb shell dumpsys window | grep -E "mCurrentFocus" | grep -q stacknothing; then echo "left the app after $3; reopening"; adb shell monkey -p com.stacknothing.dhikrly -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 4; fi
   adb shell dumpsys window | grep -qiE "Application Not Responding" && echo "ANR on $3" || true
 }
 pass() {
