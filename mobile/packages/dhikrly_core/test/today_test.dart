@@ -347,4 +347,32 @@ void run() {
       expect(ps[6]['name'], 'Jumuʿah');
     });
   });
+
+  group('when a prayer\'s time ends', () {
+    DayPrayerTimes accra(DateTime d) => calculatePrayerTimes(
+        latitude: 5.6037,
+        longitude: -0.187,
+        date: CivilDate(d.year, d.month, d.day),
+        method: CalcMethod.muslimWorldLeague,
+        asrMethod: AsrMethod.standard);
+    final t = accra(DateTime(2026, 12, 26));
+    test('Fajr ends at sunrise and counts down to it', () {
+      final now = t.fajr!.add(const Duration(minutes: 10));
+      final r = prayerInTime(t, now)!;
+      expect(r.prayer, PrayerName.fajr);
+      expect(r.ends, t.sunrise);
+      expect(r.minutesLeft, ((t.sunrise!.difference(now).inSeconds) / 60).ceil());
+    });
+    test('no prayer runs between sunrise and Dhuhr', () {
+      expect(prayerInTime(t, t.sunrise!.add(const Duration(minutes: 5))), null);
+      expect(prayerInTime(t, t.dhuhr!)!.prayer, PrayerName.dhuhr);
+    });
+    test('each prayer ends where the next begins, Isha at midnight', () {
+      expect(prayerEndsAt(t, PrayerName.dhuhr), t.asr);
+      expect(prayerEndsAt(t, PrayerName.asr), t.maghrib);
+      expect(prayerEndsAt(t, PrayerName.maghrib), t.isha);
+      expect(prayerEndsAt(t, PrayerName.isha), t.midnight);
+      expect(prayerInTime(t, t.midnight!.subtract(const Duration(seconds: 20)))!.minutesLeft, 1);
+    });
+  });
 }

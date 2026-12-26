@@ -111,6 +111,33 @@ class CurrentAndNext {
 
 bool _atOrAfter(DateTime now, DateTime? t) => t != null && !now.isBefore(t);
 
+/// When the time for [p] runs out: Fajr at sunrise, Dhuhr at Asr, Asr at
+/// Maghrib, Maghrib at Isha, and Isha at midnight (halfway from sunset to
+/// the next Fajr).
+DateTime? prayerEndsAt(DayPrayerTimes t, PrayerName p) => switch (p) {
+      PrayerName.fajr => t.sunrise,
+      PrayerName.dhuhr => t.asr,
+      PrayerName.asr => t.maghrib,
+      PrayerName.maghrib => t.isha,
+      PrayerName.isha => t.midnight,
+    };
+
+/// The prayer whose time it is at [now] and when that time ends, or null
+/// when no prayer's time is running (between sunrise and Dhuhr, or after
+/// midnight before Fajr).
+({PrayerName prayer, DateTime ends, int minutesLeft})? prayerInTime(DayPrayerTimes t, DateTime now) {
+  for (final p in PrayerName.values) {
+    final start = t.of(p);
+    final end = prayerEndsAt(t, p);
+    if (start == null || end == null) continue;
+    if (!now.isBefore(start) && now.isBefore(end)) {
+      final left = ((end.millisecondsSinceEpoch - now.millisecondsSinceEpoch) / 60000).ceil();
+      return (prayer: p, ends: end, minutesLeft: left < 1 ? 1 : left);
+    }
+  }
+  return null;
+}
+
 /// Which prayer's time it is and which comes next, as `getCurrentAndNextPrayer`.
 CurrentAndNext getCurrentAndNextPrayer(DayPrayerTimes times, DateTime now, {bool localZone = true}) {
   const order = PrayerName.values;

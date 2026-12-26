@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.7.2",
+    "added": [
+      "Sunrise sits in the list between Fajr and Dhuhr, as the end of Fajr’s time",
+      "While a prayer’s time is running, Today and Prayer show how long is left, such as Fajr ends in 42 min"
+    ],
+    "improved": [
+      "Haptics now use the phone’s vibration motor, so taps buzz on phones that ignored them before. Turn them on in More, Settings, Look and feel",
+      "Tools in More are tiles, like on Today"
+    ]
+  },
+  {
     "version": "1.7.1",
     "improved": [
       "Choices in Reminders sit side by side instead of one per line"
