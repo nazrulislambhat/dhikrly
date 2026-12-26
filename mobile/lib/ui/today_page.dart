@@ -10,6 +10,7 @@ import 'daily_list_view.dart';
 import 'home_grid.dart';
 import 'prayer_settings_page.dart';
 import 'reminders_page.dart';
+import 'sunrise_row.dart';
 import 'widgets.dart';
 
 /// Today: the sky for this part of the day, the next prayer with its
@@ -209,6 +210,14 @@ class _NextPrayer extends StatelessWidget {
                   excludeSemantics: true,
                   child: BigNumber(formatCountdown(pr.minutesUntilNext)),
                 ),
+                if (prayerInTime(model.today!, model.now) case final r?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      '${prayerLabel(r.prayer, friday: friday)} ends in ${formatCountdown(r.minutesLeft)}, at ${formatClock(r.ends.toLocal())}.',
+                      style: DhikrlyType.small.copyWith(color: c.ink2, fontWeight: FontWeight.w500),
+                    ),
+                  ),
                 if (makrooh != null && makrooh.isMakrooh)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
@@ -385,10 +394,11 @@ class _Prayers extends StatelessWidget {
     return Column(
       children: [
         SectionHead('Prayers', trailing: Text('${model.prayedCount} of 5')),
-        for (final p in PrayerName.values) _row(p, t, pr, friday),
-        const SectionHead('Sun and night'),
-        if (t.sunrise != null)
-          RowTile(title: 'Sunrise', sub: 'Morning end of Fajr', detail: formatClock(t.sunrise!.toLocal())),
+        for (final p in PrayerName.values) ...[
+          _row(p, t, pr, friday),
+          if (p == PrayerName.fajr && t.sunrise != null) sunriseRow(context, t.sunrise!),
+        ],
+        if (t.lastThirdOfNight != null) const SectionHead('Night'),
         if (t.lastThirdOfNight != null)
           RowTile(
             title: 'Last third of the night',
@@ -405,7 +415,15 @@ class _Prayers extends StatelessWidget {
     final started = canMark(t.of(p), model.now);
     final prayed = isPrayed(status);
     final name = prayerLabel(p, friday: friday);
-    final sub = started && pr.current == p && !prayed
+    final running = prayerInTime(t, model.now);
+    final left = running?.prayer == p ? running!.minutesLeft : null;
+    final sub = left != null && !prayed
+        ? '${formatCountdown(left)} left, tap to mark'
+        : left != null
+        ? 'Prayed, ${formatCountdown(left)} left'
+        : started && pr.current == p && !prayed && p == PrayerName.fajr
+        ? 'Ended at sunrise, tap to mark'
+        : started && pr.current == p && !prayed
         ? 'Now, tap to mark'
         : prayed
         ? 'Prayed, tap to undo'

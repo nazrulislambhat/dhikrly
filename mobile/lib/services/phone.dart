@@ -29,6 +29,12 @@ abstract final class Phone {
   /// signed with the same key, and asks before replacing the app.
   static Future<bool> install(String path) async => await _ask<bool>('install', path) ?? false;
 
+  /// A short buzz: tick (a tap), click (a count or tick) or heavy (a goal).
+  /// Never awaited, so a slow answer can't hold up the tap.
+  static void vibrate(String kind) {
+    _channel.invokeMethod<void>('vibrate', kind).catchError((Object e) => debugPrint('vibrate failed: $e'));
+  }
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

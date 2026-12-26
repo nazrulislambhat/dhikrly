@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'phone.dart';
+
 /// Haptics and the touch click, both off until the person turns them on in
 /// More. Kept on this phone only. Every tap the app answers goes through here,
 /// so the two settings cover the whole app.
@@ -16,7 +18,7 @@ abstract final class AppFeedback {
 
   static Future<void> setHaptics(bool on) async {
     await _prefs?.setBool(_hapticsKey, on);
-    if (on) await HapticFeedback.selectionClick();
+    if (on) Phone.vibrate('click');
   }
 
   static Future<void> setSound(bool on) async {
@@ -26,22 +28,22 @@ abstract final class AppFeedback {
 
   /// A button, chip, row or tile was tapped.
   static void tap() {
-    if (haptics) HapticFeedback.selectionClick();
+    if (haptics) Phone.vibrate('tick');
     if (sound) SystemSound.play(SystemSoundType.click);
   }
 
   /// A count, a tick, a prayer marked.
   static void light() {
-    if (haptics) HapticFeedback.lightImpact();
+    if (haptics) Phone.vibrate('click');
     if (sound) SystemSound.play(SystemSoundType.click);
   }
 
   /// A goal reached, a round finished.
   static void medium() {
-    if (haptics) HapticFeedback.mediumImpact();
+    if (haptics) Phone.vibrate('heavy');
   }
 
   static void heavy() {
-    if (haptics) HapticFeedback.heavyImpact();
+    if (haptics) Phone.vibrate('heavy');
   }
 }

@@ -6,10 +6,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('haptics and touch sound call the platform once per tap, never themselves', () async {
+  test('haptics buzz the motor once per tap, never calling themselves', () async {
     final calls = <String>[];
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
+      (call) async {
+        calls.add('${call.method}:${call.arguments}');
+        return null;
+      },
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('dhikrly/phone'),
       (call) async {
         calls.add('${call.method}:${call.arguments}');
         return null;
@@ -28,7 +35,7 @@ void main() {
       calls.clear();
       f();
       await Future<void>.delayed(Duration.zero);
-      expect(calls.where((c) => c.startsWith('HapticFeedback.vibrate')).length, 1);
+      expect(calls.where((c) => c.startsWith('vibrate:')).length, 1);
     }
   });
 }

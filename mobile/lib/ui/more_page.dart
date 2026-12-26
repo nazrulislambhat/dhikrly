@@ -16,6 +16,7 @@ import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import '../theme/tokens.dart';
 import 'books_page.dart';
+import 'dhikrly_icon.dart';
 import 'downloads_page.dart';
 import 'settings_group.dart';
 import 'ramadan_page.dart';
@@ -280,52 +281,114 @@ class MorePage extends StatelessWidget {
     void open(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     final applied = session?.applied;
     final left = t.qada.remaining;
-    return [
-      const SectionHead('Tools'),
-      RowTile(
-        title: 'Qibla',
-        sub: 'The direction of the Kaaba',
-        onTap: () => open(QiblaPage(model: t)),
+    final tools = <(DhikrlyIconName, String, String, VoidCallback)>[
+      (DhikrlyIconName.qibla, 'Qibla', 'The direction of the Kaaba', () => open(QiblaPage(model: t))),
+      (DhikrlyIconName.masjid, 'Masjids', 'Near you, on a map', () => open(MasjidsPage(model: t))),
+      (DhikrlyIconName.halal, 'Halal check', 'A barcode or ingredients', () => open(const HalalPage())),
+      (
+        DhikrlyIconName.names,
+        'The 99 Names',
+        'Learn the names of Allah',
+        () => open(NamesPage(storage: t.storage, applied: applied)),
       ),
-      RowTile(
-        title: 'Masjids',
-        sub: 'Near you, on a map',
-        onTap: () => open(MasjidsPage(model: t)),
+      (
+        DhikrlyIconName.fast,
+        'Sunnah',
+        'Practices with their hadith',
+        () => open(SunnahPage(storage: t.storage, applied: applied)),
       ),
-      RowTile(title: 'Halal check', sub: 'Scan a barcode or check ingredients', onTap: () => open(const HalalPage())),
-      RowTile(
-        title: 'The 99 Names',
-        sub: 'Learn the names of Allah',
-        onTap: () => open(NamesPage(storage: t.storage, applied: applied)),
+      (
+        DhikrlyIconName.crescent,
+        'Ramadan',
+        'Suhoor, iftar and your fasts',
+        () => open(RamadanPage(model: t, applied: applied)),
       ),
-      RowTile(
-        title: 'Sunnah',
-        sub: 'Practices with their hadith',
-        onTap: () => open(SunnahPage(storage: t.storage, applied: applied)),
+      (DhikrlyIconName.zakat, 'Zakāt', 'Your wealth and the nisāb', () => open(const ZakatPage())),
+      (DhikrlyIconName.kaaba, 'ʿUmrah', 'The steps and their duʿāʾ', () => open(UmrahPage(storage: t.storage))),
+      (
+        DhikrlyIconName.library,
+        'Books',
+        'Fiqh of the four schools',
+        () => open(BooksPage(storage: t.storage, applied: applied)),
       ),
-      RowTile(
-        title: 'Ramadan',
-        sub: 'Suhoor and iftar, your fasts and the khatmah',
-        onTap: () => open(RamadanPage(model: t, applied: applied)),
-      ),
-      RowTile(title: 'Zakāt', sub: 'Check your wealth against the nisāb', onTap: () => open(const ZakatPage())),
-      RowTile(
-        title: 'ʿUmrah',
-        sub: 'The steps, their duʿāʾ and a counter',
-        onTap: () => open(UmrahPage(storage: t.storage)),
-      ),
-      RowTile(
-        title: 'Books',
-        sub: 'Classical fiqh of the four schools',
-        onTap: () => open(BooksPage(storage: t.storage, applied: applied)),
-      ),
-      RowTile(
-        title: 'Qaḍāʾ',
-        sub: 'Prayers to make up',
-        detail: left > 0 ? '$left left' : null,
-        onTap: () => open(QadaPage(model: t)),
+      (
+        DhikrlyIconName.qada,
+        'Qaḍāʾ',
+        left > 0 ? '$left prayers to make up' : 'Prayers to make up',
+        () => open(QadaPage(model: t)),
       ),
     ];
+    return [
+      const SectionHead('Tools'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 0),
+        child: Column(
+          children: [
+            for (var i = 0; i < tools.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: _ToolTile(tool: tools[i])),
+                      const SizedBox(width: 10),
+                      Expanded(child: i + 1 < tools.length ? _ToolTile(tool: tools[i + 1]) : const SizedBox()),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+}
+
+/// A tool as a grey tile, as on Today: its icon, its name and a line on what it does.
+class _ToolTile extends StatelessWidget {
+  const _ToolTile({required this.tool});
+
+  final (DhikrlyIconName, String, String, VoidCallback) tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (icon, label, line, onTap) = tool;
+    return Semantics(
+      button: true,
+      label: '$label, $line',
+      excludeSemantics: true,
+      child: Material(
+        color: c.alt,
+        borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
+          onTap: withTap(onTap),
+          enableFeedback: false,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 112),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ToolIcon(icon, size: 36, background: c.bg, color: c.tint),
+                  const Spacer(),
+                  const SizedBox(height: 12),
+                  Text(
+                    label,
+                    style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(line, maxLines: 2, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

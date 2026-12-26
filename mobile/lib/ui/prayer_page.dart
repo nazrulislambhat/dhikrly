@@ -6,6 +6,7 @@ import '../data/watch_keys.dart';
 import '../services/feedback.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'sunrise_row.dart';
 import 'widgets.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -188,10 +189,12 @@ class _LogState extends State<_Log> {
             ),
           ),
         SectionHead('The five', trailing: Text('${day.kept} of 5')),
-        for (final p in PrayerName.values)
+        for (final p in PrayerName.values) ...[
           Builder(
             builder: (context) {
               final s = day.status(p);
+              final running = isToday && m.today != null ? prayerInTime(m.today!, m.now) : null;
+              final left = running != null && running.prayer == p ? running.minutesLeft : null;
               final word = switch (s) {
                 PrayerStatus.prayed => 'Prayed',
                 PrayerStatus.jamah => 'Jamāʿah',
@@ -206,14 +209,22 @@ class _LogState extends State<_Log> {
               };
               return RowTile(
                 title: prayerLabel(p, friday: friday),
-                sub: s == null ? 'Tap to mark' : null,
+                sub: left != null
+                    ? '${formatCountdown(left)} left${s == null ? ', tap to mark' : ''}'
+                    : s == null
+                    ? 'Tap to mark'
+                    : null,
                 detail: word,
+                emphasis: left != null && s == null,
                 leading: StateTile(state: tile),
-                semanticLabel: '${prayerLabel(p, friday: friday)}, ${s == null ? 'not marked' : word}',
+                semanticLabel:
+                    '${prayerLabel(p, friday: friday)}, ${s == null ? 'not marked' : word}${left == null ? '' : ', ${formatCountdown(left)} left'}',
                 onTap: () => _choose(p, s, friday),
               );
             },
           ),
+          if (p == PrayerName.fajr && isToday && m.today?.sunrise != null) _SunriseRow(at: m.today!.sunrise!),
+        ],
         SectionHead('Sunnah', trailing: Text('${day.sunnahKept} of ${sunnahRawatib.length}')),
         for (final s in sunnahRawatib)
           RowTile(
@@ -609,4 +620,15 @@ class _MasjidState extends State<_Masjid> {
       ],
     );
   }
+}
+
+/// Sunrise between Fajr and Dhuhr: when Fajr's time ends. Not a prayer, so
+/// it has no tile to tick, only the sun.
+class _SunriseRow extends StatelessWidget {
+  const _SunriseRow({required this.at});
+
+  final DateTime at;
+
+  @override
+  Widget build(BuildContext context) => sunriseRow(context, at);
 }
