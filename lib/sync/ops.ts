@@ -141,7 +141,8 @@ export const KEY_SPECS: KeySpec[] = [
   { name: 'daily-list', key: 'dhikrly_daily_todos_v1', depth: 1, routes: ['/adhkar', '/'] },
   { name: 'tawaf', key: 'dhikrly_tawaf_circuit_v1', depth: 0, routes: ['/umrah'] },
   { name: 'sai', key: 'dhikrly_sai_laps_v1', depth: 0, routes: ['/umrah'] },
-  { name: 'zakat', key: 'dhikrly_zakat_v1', depth: 0, routes: ['/zakat'] },
+  // Saved zakāt calculations: { history: [{ date, net, nisab, owed, standard, year }] }.
+  { name: 'zakat', key: 'dhikrly_zakat_v1', depth: 1, sets: ['history'], routes: ['/zakat'] },
   // The Android app's own reminders: which prayers chime, and al-Kahf,
   // tahajjud, suhoor and iftar. The website keeps them but has no use for them.
   { name: 'prayer-alerts', key: 'dhikrly_prayer_alerts_v1', depth: 1, routes: [] },

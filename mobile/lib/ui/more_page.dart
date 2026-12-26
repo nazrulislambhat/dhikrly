@@ -25,6 +25,7 @@ import 'profile_page.dart';
 import 'quran_reader_page.dart';
 import 'quran_settings_page.dart';
 import 'settings_group.dart';
+import 'support_page.dart';
 import 'ramadan_page.dart';
 import 'umrah_page.dart';
 import 'zakat_page.dart';
@@ -141,6 +142,12 @@ class MorePage extends StatelessWidget {
                 SettingsRow(title: 'What’s new', action: 'Open', onTap: () => showWhatsNew(context)),
                 if (updater case final u?)
                   SettingsRow(title: 'Check for updates', action: 'Check', onTap: () => _checkUpdates(context, u)),
+                SettingsRow(
+                  title: 'Support Dhikrly',
+                  sub: 'Free for everyone, kept going by gifts',
+                  action: 'Open',
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SupportPage())),
+                ),
                 const SettingsRow(title: 'Report a problem', action: 'Write', onTap: Problems.report),
                 SettingsRow(
                   title: 'Version',
@@ -336,7 +343,7 @@ class MorePage extends StatelessWidget {
         'Milestones and progress',
         () => open(InsightsPage(storage: t.storage, applied: applied)),
       ),
-      (DhikrlyIconName.zakat, 'Zakāt', 'Your wealth and the nisāb', () => open(const ZakatPage())),
+      (DhikrlyIconName.zakat, 'Zakāt', 'Your wealth and the nisāb', () => open(ZakatPage(storage: t.storage))),
       (DhikrlyIconName.kaaba, 'ʿUmrah', 'The steps and their duʿāʾ', () => open(UmrahPage(storage: t.storage))),
       (
         DhikrlyIconName.library,

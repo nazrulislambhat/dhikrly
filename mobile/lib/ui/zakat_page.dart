@@ -2,6 +2,7 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../data/app_storage.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'widgets.dart';
@@ -17,8 +18,13 @@ String _money(double v) {
 /// The zakāt calculator, as app/zakat: what you own less what you owe now,
 /// against the nisāb of silver or gold at the price you enter. Nothing here is
 /// saved or sent.
+/// Saved calculations, synced with the account and shared with the website.
+const zakatKey = 'dhikrly_zakat_v1';
+
 class ZakatPage extends StatefulWidget {
-  const ZakatPage({super.key});
+  const ZakatPage({super.key, this.storage});
+
+  final AppStorage? storage;
 
   @override
   State<ZakatPage> createState() => _ZakatPageState();
@@ -38,6 +44,24 @@ class _ZakatPageState extends State<ZakatPage> {
   final _price = TextEditingController();
   bool _silver = true;
   bool _lunar = true;
+
+  List<Map<String, Object?>> get _history {
+    final v = widget.storage?.read(zakatKey);
+    final h = v is Map ? v['history'] : null;
+    return [
+      if (h is List)
+        for (final x in h)
+          if (x is Map && x['date'] is String && x['owed'] is num) x.cast<String, Object?>(),
+    ];
+  }
+
+  void _writeHistory(List<Map<String, Object?>> next) {
+    final st = widget.storage;
+    if (st == null) return;
+    final v = st.read(zakatKey);
+    st.write(zakatKey, {if (v is Map) ...v.cast<String, Object?>(), 'history': next});
+    setState(() {});
+  }
 
   @override
   void dispose() {
@@ -129,14 +153,56 @@ class _ZakatPageState extends State<ZakatPage> {
         for (final a in _assets) _field(a, _fields[a]!),
         const SectionHead('What you owe now'),
         _field('Debts due now', _debts),
+        if (widget.storage != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 16, DhikrlyTokens.gutter, 0),
+            child: BlockButton(
+              label: 'Save this calculation',
+              kind: ButtonKind.secondary,
+              onPressed: !hasPrice || r.net <= 0
+                  ? null
+                  : () => _writeHistory([
+                      {
+                        'date': DateTime.now().toUtc().toIso8601String(),
+                        'net': r.net,
+                        'nisab': r.nisab,
+                        'owed': r.owed,
+                        'standard': _silver ? 'silver' : 'gold',
+                        'year': _lunar ? 'lunar' : 'solar',
+                      },
+                      ..._history,
+                    ]),
+            ),
+          ),
+        if (_history.isNotEmpty) ...[
+          SectionHead('Saved calculations', trailing: Text('${_history.length}')),
+          for (final h in _history)
+            RowTile(
+              title: 'Zakāt ${_money((h['owed']! as num).toDouble())}',
+              sub: '${_date(h['date']! as String)}, on ${_money(((h['net'] as num?) ?? 0).toDouble())}',
+              trailing: QuietButton(
+                label: 'Remove',
+                muted: true,
+                onPressed: () => _writeHistory(_history.where((x) => x['date'] != h['date']).toList()),
+              ),
+            ),
+        ],
         Padding(
           padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 16, DhikrlyTokens.gutter, 0),
           child: Text(
-            'A guide only. Nothing you type is saved or sent. Ask a scholar you trust about your own case.',
+            'A guide only. What you type stays on this phone; only calculations you save are kept, and they sync '
+            'with your account. Ask a scholar you trust about your own case.',
             style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
           ),
         ),
       ],
     );
   }
+}
+
+String _date(String iso) {
+  final d = DateTime.tryParse(iso)?.toLocal();
+  if (d == null) return iso;
+  const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${d.day} ${m[d.month - 1]} ${d.year}';
 }
