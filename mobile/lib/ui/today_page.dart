@@ -3,6 +3,7 @@ import 'package:flutter/material.dart' hide DayPeriod;
 
 import '../data/today_model.dart';
 import '../services/problems.dart';
+import '../services/profile.dart';
 import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -52,8 +53,9 @@ const _months = [
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 /// "Friday 25 December, 5 Rajab 1448", as the website's date line.
-String _dateLine(DateTime now) {
-  final hijri = toHijri(CivilDate(now.year, now.month, now.day));
+String _dateLine(DateTime now, [int hijriOffset = 0]) {
+  final h = now.add(Duration(days: hijriOffset));
+  final hijri = toHijri(CivilDate(h.year, h.month, h.day));
   final g = '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}';
   return hijri == null ? g : '$g, ${hijri.dayMonthYear}';
 }
@@ -128,7 +130,10 @@ class _Sky extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_dateLine(model.now), style: DhikrlyType.small.copyWith(color: colors.ink)),
+                      Text(
+                        _dateLine(model.now, Profile.of(model.storage).hijriOffset),
+                        style: DhikrlyType.small.copyWith(color: colors.ink),
+                      ),
                       const Spacer(),
                       if (heading != null) Text('Next prayer', style: DhikrlyType.small.copyWith(color: colors.ink)),
                       Semantics(

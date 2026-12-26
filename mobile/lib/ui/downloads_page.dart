@@ -4,6 +4,7 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
 
 import '../services/quran_offline.dart';
+import '../services/quran_text.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'widgets.dart';
@@ -108,7 +109,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
     }
     if (await _confirm(
       'Download the whole Qur’an?',
-      'All 6,236 verses with Mishary Rashid Alafasy’s recitation. That is over a gigabyte, so use Wi-Fi and '
+      'All 6,236 verses with ${reciterName(_off.reciter)}’s recitation. That is over a gigabyte, so use Wi-Fi and '
           'keep Dhikrly open while it downloads. You can pause it. Verses already on the phone are skipped.',
       'Download the whole Qur’an',
     )) {
@@ -171,7 +172,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
               Text(
                 saved == 0
                     ? 'Nothing downloaded yet.'
-                    : '$saved of 6,236 verses, with Mishary Rashid Alafasy’s recitation.',
+                    : '$saved of 6,236 verses, with ${reciterName(_off.reciter)}’s recitation.',
                 style: DhikrlyType.small.copyWith(color: c.ink2),
               ),
               if (busy) ...[

@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../services/quran_offline.dart';
 import 'downloads_page.dart';
 import 'quran_reader_page.dart';
+import 'quran_settings_page.dart';
 import 'widgets.dart';
 
 /// Qur'an: carry on where you were, today's verses, and the 114 surahs.
@@ -80,6 +81,15 @@ class _QuranPageState extends State<QuranPage> {
                 ),
               ],
               const SizedBox(height: 4),
+              RowTile(
+                title: 'Qur’an settings',
+                sub: 'Reciter, Arabic and translation size',
+                onTap: () async {
+                  await Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => QuranSettingsPage(storage: widget.storage)));
+                  if (mounted) setState(() {});
+                },
+              ),
               RowTile(
                 title: 'Offline downloads',
                 sub: QuranOffline.instance.savedVerses == 0

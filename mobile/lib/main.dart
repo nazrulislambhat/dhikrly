@@ -12,6 +12,7 @@ import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
 import 'services/feedback.dart';
+import 'services/profile.dart';
 import 'services/problems.dart';
 import 'services/safe_start.dart';
 import 'services/quran_offline.dart';
@@ -64,6 +65,10 @@ Future<void> _start() async {
     session = AppSession(storage: storage, appearance: appearance);
     if (!safe) await session.start();
   }
+  Profile.apply(storage);
+  session?.applied.listen((keys) {
+    if (keys.contains(Profile.key)) Profile.apply(storage);
+  });
   final reminders = Reminders();
   await reminders.init();
   final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
