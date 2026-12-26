@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { BEAD_MATERIALS } from '@/components/tasbeeh/PhysicalBeadStrand';
 import { Button, Row, SectionHead, Toggle, TopBar, cx } from '@/components/ui';
@@ -10,6 +10,17 @@ import { DHIKR_PRESETS, type DhikrPreset } from '@/lib/tasbihPresets';
 
 const LIFETIME_STATS_KEY = 'dhikrly_tasbeeh_lifetime_v1';
 const MATERIAL_STORAGE_KEY = 'dhikrly_tasbeeh_material_v1';
+/** The running count, synced with the account and shared with the Android app. */
+const COUNTER_KEY = 'tasbih_counter_v1';
+
+interface StoredCounter {
+  count?: number;
+  rounds?: number;
+  target?: number;
+  presetId?: string;
+  sequence?: boolean;
+  sequenceStep?: number;
+}
 
 export default function TasbeehPage() {
   const [dark, setDark] = useState<boolean>(false);
@@ -29,6 +40,41 @@ export default function TasbeehPage() {
   const [sequenceStep, setSequenceStep] = useState<number>(0);
 
   const [lifetimeTotal, setLifetimeTotal] = useState<number>(0);
+  const counterLoaded = useRef(false);
+
+  // The running count, preset and goal come back after a reload or from another device.
+  useEffect(() => {
+    const read = () => {
+      try {
+        const c = JSON.parse(window.localStorage.getItem(COUNTER_KEY) || '{}') as StoredCounter;
+        const preset = DHIKR_PRESETS.find((p) => p.id === c.presetId);
+        if (preset) setActivePreset(preset);
+        if (typeof c.count === 'number') setCount(Math.max(0, c.count));
+        if (typeof c.rounds === 'number') setRounds(Math.max(0, c.rounds));
+        if (typeof c.target === 'number') setTarget(c.target);
+        if (typeof c.sequence === 'boolean') setSequenceMode(c.sequence);
+        if (typeof c.sequenceStep === 'number') setSequenceStep(c.sequenceStep);
+      } catch {}
+      counterLoaded.current = true;
+    };
+    queueMicrotask(read);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === COUNTER_KEY) read();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (!counterLoaded.current) return;
+    try {
+      const prev = JSON.parse(window.localStorage.getItem(COUNTER_KEY) || '{}') as Record<string, unknown>;
+      window.localStorage.setItem(
+        COUNTER_KEY,
+        JSON.stringify({ ...prev, count, rounds, target, presetId: activePreset.id, sequence: sequenceMode, sequenceStep }),
+      );
+    } catch {}
+  }, [count, rounds, target, activePreset, sequenceMode, sequenceStep]);
 
   // Read stored preferences after mount so server and client render the same page.
   useEffect(() => {

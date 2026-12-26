@@ -1,7 +1,7 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../services/feedback.dart';
 import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
@@ -28,7 +28,7 @@ class _SunnahPageState extends State<SunnahPage> {
   void _toggle(String id) {
     final next = toggleFlag(widget.storage.read(_key), id);
     widget.storage.write(_key, next);
-    if (next[id] == true) HapticFeedback.lightImpact();
+    if (next[id] == true) AppFeedback.light();
     setState(() {});
   }
 

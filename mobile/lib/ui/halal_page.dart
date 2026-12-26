@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../services/feedback.dart';
 import '../core/config.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -295,7 +295,7 @@ class _ScannerState extends State<_Scanner> {
               final value = capture.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
               if (value == null || cleanBarcode(value) == null) return;
               _done = true;
-              HapticFeedback.mediumImpact();
+              AppFeedback.medium();
               Navigator.of(context).pop(value);
             },
             errorBuilder: (context, error) => Center(

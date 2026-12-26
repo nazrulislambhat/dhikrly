@@ -48,8 +48,10 @@ m = insert(
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>""",
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>""",
 )
 m = insert(
     m,
@@ -96,6 +98,9 @@ m = insert(
                 <action android:name="android.intent.action.MEDIA_BUTTON"/>
             </intent-filter>
         </receiver>
+        <!-- Qur'an downloads keep going with the app in the background
+             (android_overlay/kotlin/DownloadService.kt). -->
+        <service android:name=".DownloadService" android:foregroundServiceType="dataSync" android:exported="false"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
@@ -139,6 +144,10 @@ m = insert(
         </intent>""",
 )
 m = swap(m, 'android:label="dhikrly"', 'android:label="Dhikrly"')
+# Google sign-in comes back through a link to this activity. singleTask brings
+# the open app forward and closes the browser tab above it, instead of
+# starting a second copy of the app on top.
+m = swap(m, 'android:launchMode="singleTop"', 'android:launchMode="singleTask"')
 m = insert(m, 'android:icon="@mipmap/ic_launcher"', '\n        android:roundIcon="@mipmap/ic_launcher_round"')
 path.write_text(m)
 
@@ -169,6 +178,20 @@ g = swap(
     g,
     'signingConfig = signingConfigs.getByName("debug")',
     'signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")',
+)
+# Keep the media session service whole through R8, so the Qur'an's
+# notification and lock-screen controls work in release builds.
+g = insert(
+    g,
+    'signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")',
+    '\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")',
+)
+(APP / "proguard-rules.pro").write_text(
+    """-keep class com.ryanheise.audioservice.** { *; }
+-keep class com.ryanheise.just_audio.** { *; }
+-keep class androidx.media.** { *; }
+-keep class android.support.v4.media.** { *; }
+"""
 )
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
 if dep not in g:

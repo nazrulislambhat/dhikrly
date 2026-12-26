@@ -36,7 +36,13 @@ bool isPrayed(PrayerStatus? s) => s == PrayerStatus.prayed || s == PrayerStatus.
 
 /// The website's `getTodayKey()`: the UTC date. The phone uses the same key so
 /// a prayer ticked on one shows on the other.
-String dayKey(DateTime now) => now.toUtc().toIso8601String().substring(0, 10);
+/// The calendar day [now] falls on where the person is, as YYYY-MM-DD, as
+/// getTodayKey on the website. Days start at local midnight, so a Fajr marked
+/// at 5:20 in India belongs to that day, not the one before.
+String dayKey(DateTime now) {
+  final d = now.toLocal();
+  return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
 
 Map<String, Object?> emptyDay(String date) => {
       'date': date,
@@ -135,13 +141,27 @@ String formatPeriodCountdown(int diffMs) {
   return '$total min';
 }
 
-/// "5:12 AM", as `formatTime` on the website, in [t]'s own zone.
+/// Set from the profile's clock format ('24h' on the website's Settings).
+bool clock24h = false;
+
+/// "5:12 AM", as `formatTime` on the website, in [t]'s own zone; "17:12"
+/// when [clock24h] is on.
 String formatClock(DateTime t) {
+  if (clock24h) return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   return '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'AM' : 'PM'}';
 }
 
 /// "5:12", as `formatShortClock`.
+/// "13:30" as "1:30 PM".
+String clock24to12(String hhmm) {
+  final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(hhmm.trim());
+  if (m == null) return hhmm;
+  final h = int.parse(m[1]!);
+  final h12 = h % 12 == 0 ? 12 : h % 12;
+  return '$h12:${m[2]} ${h < 12 ? 'AM' : 'PM'}';
+}
+
 String formatShortClock(DateTime t) => formatClock(t).replaceFirst(RegExp(r'\s?(AM|PM)$'), '');
 
 String prayerLabel(PrayerName p, {bool friday = false}) => switch (p) {

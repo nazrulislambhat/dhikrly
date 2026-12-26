@@ -37,6 +37,16 @@ export default function PWAProvider({
   useServiceWorker();
   const [offer, setOffer] = useState<Offer | null>(null);
 
+  // On Android the native app is the one to install, so Chrome's own "Install
+  // app" prompt for the web app is always held back, even while our offer is
+  // snoozed.
+  useEffect(() => {
+    if (currentPlatform() !== 'android') return;
+    const hold = (e: Event) => e.preventDefault();
+    window.addEventListener('beforeinstallprompt', hold);
+    return () => window.removeEventListener('beforeinstallprompt', hold);
+  }, []);
+
   useEffect(() => {
     if (window.matchMedia('(display-mode: standalone)').matches) return;
     try {

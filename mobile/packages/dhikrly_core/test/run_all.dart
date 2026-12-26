@@ -2,7 +2,14 @@
 
 import 'core_test.dart' as core;
 import 'engine_test.dart' as engine;
+import 'daily_todos_test.dart' as daily;
+import 'dua_test.dart' as dua;
+import 'my_duas_test.dart' as mydua;
+import 'more_features_test.dart' as morefeat;
 import 'halal_test.dart' as halal;
+import 'seasons_test.dart' as seasons;
+import 'salah_log_test.dart' as salah;
+import 'juz_test.dart' as juz;
 import 'more_test.dart' as more;
 import 'practice_test.dart' as practice;
 import 'support.dart';
@@ -19,5 +26,12 @@ Future<void> main() async {
   practice.run();
   more.run();
   halal.run();
+  seasons.run();
+  salah.run();
+  dua.run();
+  daily.run();
+  mydua.run();
+  morefeat.run();
+  juz.run();
   report();
 }

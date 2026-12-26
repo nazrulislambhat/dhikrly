@@ -15,11 +15,12 @@ Future<AppearanceController> controllerWith(Map<String, Object> values) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('reads the web’s settings: the mode, or the older dark flag', () async {
-    expect((await controllerWith({})).mode, AppearanceMode.light);
+  test('reads the web’s mode, following the phone until one is chosen', () async {
+    expect((await controllerWith({})).mode, AppearanceMode.system);
     expect((await controllerWith({settingsKey: '{"themeMode":"system"}'})).mode, AppearanceMode.system);
-    expect((await controllerWith({settingsKey: '{"dark":true}'})).mode, AppearanceMode.dark);
-    expect((await controllerWith({settingsKey: 'not json'})).mode, AppearanceMode.light);
+    expect((await controllerWith({settingsKey: '{"themeMode":"glaze"}'})).mode, AppearanceMode.light);
+    expect((await controllerWith({settingsKey: '{"dark":true}'})).mode, AppearanceMode.system);
+    expect((await controllerWith({settingsKey: 'not json'})).mode, AppearanceMode.system);
   });
 
   test('reads the accent, with green and unknown ids falling back to emerald', () async {
@@ -68,12 +69,16 @@ void main() {
 
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Dark'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('Rose'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Rose'));
     await tester.pumpAndSettle();
 
-    final theme = Theme.of(tester.element(find.text('Appearance')));
+    final theme = Theme.of(tester.element(find.text('Look and feel')));
     expect(theme.brightness, Brightness.dark);
     expect(theme.colorScheme.primary, const Color(0xFFFF8AA6));
     expect(c.mode, AppearanceMode.dark);

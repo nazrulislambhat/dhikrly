@@ -11,6 +11,7 @@ import {
   type AdhkarItem,
 } from '@/lib/adhkarData';
 import { playCheck, playComplete } from '@/lib/sounds';
+import { getDateKey } from '@/lib/dates';
 
 const COMPLETED_ADHKAR_STORAGE_KEY = 'dhikrly_adhkar_completed_v1';
 
@@ -27,7 +28,7 @@ export default function AdhkarLibraryPage() {
   const [itemCounts, setItemCounts] = useState<Record<string, number>>(() => {
     if (typeof window === 'undefined') return {};
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getDateKey(new Date());
       const raw = window.localStorage.getItem(`${COMPLETED_ADHKAR_STORAGE_KEY}_${today}`);
       return raw ? (JSON.parse(raw) as Record<string, number>) : {};
     } catch {
@@ -48,7 +49,7 @@ export default function AdhkarLibraryPage() {
   const saveCounts = (updated: Record<string, number>) => {
     setItemCounts(updated);
     try {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getDateKey(new Date());
       window.localStorage.setItem(`${COMPLETED_ADHKAR_STORAGE_KEY}_${today}`, JSON.stringify(updated));
     } catch {}
   };

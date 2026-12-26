@@ -93,7 +93,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="Dhikrly" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var md=s.themeMode;var isD=md==='night'||(md==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)||(!md&&!!s.dark);var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';var a=localStorage.getItem('dhikrly_accent_v1');if(a&&a!=='emerald'&&a!=='green'&&/^[a-z]+$/.test(a)){root.setAttribute('data-accent',a);}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
+            __html: `(function(){try{var s=JSON.parse(localStorage.getItem('duas_settings_v3')||'{}');var md=s.themeMode;var isD=md==='night'||(md!=='glaze'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);var root=document.documentElement;root.dataset.theme=isD?'night':'glaze';root.classList.toggle('dark',isD);root.style.colorScheme=isD?'dark':'light';var a=localStorage.getItem('dhikrly_accent_v1');if(a&&a!=='emerald'&&a!=='green'&&/^[a-z]+$/.test(a)){root.setAttribute('data-accent',a);}var m=document.querySelectorAll('meta[name="theme-color"]');m.forEach(function(el){el.setAttribute('content',isD?'#0e1116':'#ffffff');});}catch(e){}})();`,
           }}
         />
       </head>

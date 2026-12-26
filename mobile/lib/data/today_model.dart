@@ -39,6 +39,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   late QadaState qada;
   late PrayerAlerts alerts;
   late AdhkarReminders adhkar;
+  late ExtraReminders extra;
 
   /// The prayer just ticked from the hero, so it can offer Undo for a moment.
   PrayerName? justMarked;
@@ -63,6 +64,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     qada = QadaState.fromStored(storage.read(qadaKey), now: now);
     alerts = PrayerAlerts.fromStored(storage.read(prayerAlertsKey));
     adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
+    extra = ExtraReminders.fromStored(storage.read(extraRemindersKey));
     _timesFor = null;
     _advance(notify: false);
     notifyListeners();
@@ -95,6 +97,24 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   bool get isFridayNow => now.weekday == DateTime.friday;
+
+  /// Your masjid (the chosen one of settings.localMasjids), or null.
+  Map<String, Object?>? get masjid {
+    final list = settings.raw['localMasjids'];
+    final masjids = list is List
+        ? list.whereType<Map>().map((m) => m.cast<String, Object?>()).toList()
+        : const <Map<String, Object?>>[];
+    if (masjids.isEmpty) return null;
+    final id = settings.raw['selectedMasjidId'];
+    return masjids.firstWhere((m) => m['id'] == id, orElse: () => masjids.first);
+  }
+
+  /// The iqamah time ("HH:mm") your masjid has for [p], if any.
+  String? iqamahOf(PrayerName p) {
+    final t = (masjid?['timings'] as Map?)?[p.name];
+    final v = t is Map ? t['iqamahTime'] : null;
+    return v is String && v.isNotEmpty ? v : null;
+  }
 
   /// The active local masjid's Friday time, as the website reads it.
   String? _khutbahTime() {
@@ -137,6 +157,17 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void setLocation(SalahLocation l) => _saveSettings(settings.copyWith(location: l));
+
+  /// Saves the settings with some of the website's fields changed (such as
+  /// localMasjids and selectedMasjidId), keeping the rest.
+  void setSettingsFields(Map<String, Object?> fields) => _saveSettings({...settings.copyWith(), ...fields});
+
+  /// A day of the log changed (sunnah, nafl, tahajjud or a past prayer).
+  void saveLog(Map<String, Object?> logs) {
+    storage.write(salahLogKey, logs);
+    _advance();
+  }
+
   void setMethod(CalcMethod m) => _saveSettings(settings.copyWith(method: m));
   void setAsrMethod(AsrMethod m) => _saveSettings(settings.copyWith(asrMethod: m));
 
@@ -159,6 +190,22 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  /// Al-Kahf, tahajjud, suhoor and iftar, and the chime's timing and sound.
+  void setExtraReminders(ExtraReminders next) {
+    storage.write(extraRemindersKey, next.toStored());
+    extra = ExtraReminders.fromStored(storage.read(extraRemindersKey));
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
+  SunnahReminders get sunnah => SunnahReminders.fromStored(storage.read(sunnahRemindersKey));
+
+  void setSunnahReminders(SunnahReminders next) {
+    storage.write(sunnahRemindersKey, next.toStored());
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
   void setAdhkarReminders({bool? morningEnabled, String? morningTime, bool? eveningEnabled, String? eveningTime}) {
     storage.write(
       adhkarRemindersKey,
@@ -174,16 +221,58 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  Timer? _scheduleTimer;
+  Completer<void>? _scheduleDone;
+  String? _widgetJson;
+
+  /// Reminders and the widget, worked out again a moment after the last
+  /// change, so a burst of changes (a sync, a resume) does it once.
   Future<void> _schedule() async {
-    await reminders.reschedule(planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar));
-    // The home-screen widget gets the same times, three days ahead.
-    await Phone.updateWidget(jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city)));
+    _scheduleTimer?.cancel();
+    final done = _scheduleDone ??= Completer<void>();
+    _scheduleTimer = Timer(const Duration(milliseconds: 600), () async {
+      _scheduleDone = null;
+      try {
+        reminders.phoneSound = extra.phoneSound;
+        await reminders.reschedule(
+          planReminders(
+            now: _clock(),
+            // A week ahead, so reminders keep coming if the app isn't
+            // opened for a few days; each opening tops it up again.
+            days: 7,
+            timesFor: timesOn,
+            alerts: alerts,
+            adhkar: adhkar,
+            extra: extra,
+            sunnah: SunnahReminders.fromStored(storage.read(sunnahRemindersKey)),
+          ),
+        );
+        // The home-screen widget gets the same times, three days ahead.
+        final json = jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city));
+        if (json != _widgetJson) {
+          _widgetJson = json;
+          await Phone.updateWidget(json);
+        }
+      } finally {
+        done.complete();
+      }
+    });
+    return done.future;
   }
 
   // ── Keeping current ──────────────────────────────────────────────────────
 
   void _onApplied(Set<String> keys) {
     if (keys.contains(salahLogKey) || keys.contains(qadaKey)) _load();
+    // Settings from another device: the location and method change the
+    // times, and the reminders follow.
+    if (keys.contains(salahSettingsKey) ||
+        keys.contains(prayerAlertsKey) ||
+        keys.contains(extraRemindersKey) ||
+        keys.contains(sunnahRemindersKey)) {
+      _load();
+      unawaited(_schedule());
+    }
     if (keys.contains(adhkarRemindersKey)) {
       adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
       notifyListeners();
@@ -207,6 +296,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    _scheduleTimer?.cancel();
     _justMarkedTimer?.cancel();
     unawaited(_appliedSub?.cancel());
     super.dispose();

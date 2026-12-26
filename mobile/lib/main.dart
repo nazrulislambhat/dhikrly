@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,7 +11,11 @@ import 'auth/session.dart';
 import 'core/config.dart';
 import 'data/today_model.dart';
 import 'data/app_storage.dart';
+import 'services/feedback.dart';
+import 'services/profile.dart';
 import 'services/problems.dart';
+import 'services/safe_start.dart';
+import 'services/quran_offline.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'theme/app_theme.dart';
@@ -27,29 +32,43 @@ Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   Problems.attach(prefs);
+  AppFeedback.attach(prefs);
+  // Safe start: if the last launch never got a tap through or went to the
+  // background, it froze. This launch then leaves out sync and background
+  // recitation, so the app can be used and the problem reported.
+  final safe = SafeStart.begin(prefs);
+  if (safe) Problems.record(StateError('The last launch of ${Config.version} stopped responding'), StackTrace.current);
   FlutterError.onError = (details) {
     FlutterError.presentError(details);
     Problems.record(details.exception, details.stack);
   };
   // The Qur'an plays on with the screen off, with controls on the lock screen.
-  try {
-    await JustAudioBackground.init(
-      androidNotificationChannelId: 'com.stacknothing.dhikrly.quran',
-      androidNotificationChannelName: 'Qur’an recitation',
-      androidNotificationOngoing: true,
-      androidNotificationIcon: 'drawable/ic_stat_dhikrly',
-    );
-  } catch (e, st) {
-    Problems.record(e, st);
+  if (!safe) {
+    try {
+      await JustAudioBackground.init(
+        androidNotificationChannelId: 'com.stacknothing.dhikrly.quran',
+        androidNotificationChannelName: 'Qur’an recitation',
+        androidNotificationOngoing: true,
+        androidNotificationIcon: 'drawable/ic_stat_dhikrly',
+      );
+    } catch (e, st) {
+      Problems.record(e, st);
+    }
   }
   final storage = AppStorage(prefs);
+  AppFeedback.useStorage(storage);
   final appearance = AppearanceController(storage);
+  await QuranOffline.init(storage);
   AppSession? session;
   if (Config.hasBackend) {
     await Supabase.initialize(url: Config.supabaseUrl, publishableKey: Config.supabaseKey);
     session = AppSession(storage: storage, appearance: appearance);
-    await session.start();
+    if (!safe) await session.start();
   }
+  Profile.apply(storage);
+  session?.applied.listen((keys) {
+    if (keys.contains(Profile.key)) Profile.apply(storage);
+  });
   final reminders = Reminders();
   await reminders.init();
   final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
@@ -58,6 +77,7 @@ Future<void> _start() async {
   final updater = Config.selfUpdate ? Updater(prefs) : null;
   unawaited(updater?.start());
   final onboarded = ValueNotifier(prefs.getBool(onboardedKey) ?? false);
+  SafeStart.watch(prefs);
   runApp(
     DhikrlyApp(
       appearance: appearance,

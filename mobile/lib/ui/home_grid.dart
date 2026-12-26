@@ -12,6 +12,7 @@ import 'names_page.dart';
 import 'qada_page.dart';
 import 'qibla_page.dart';
 import 'sunnah_page.dart';
+import 'widgets.dart';
 
 String _thousands(int n) => n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 
@@ -23,7 +24,7 @@ class HomeGrid extends StatelessWidget {
   final TodayModel model;
   final Stream<Set<String>>? applied;
 
-  /// Opens a tab: 1 Qur'an, 2 Dhikr.
+  /// Opens a tab: 1 Prayer, 2 Qur'an, 3 Dhikr.
   final ValueChanged<int>? onTab;
 
   @override
@@ -63,13 +64,14 @@ class HomeGrid extends StatelessWidget {
                     ? 'Arabic with its meaning'
                     : '${last.number}:${progress.lastAyah}${today > 0 ? ', $today read today' : ''}',
                 feature: true,
-                onTap: () => onTab?.call(1),
+                onTap: () => onTab?.call(2),
               ),
             ),
             (
               2,
               _Tile(
                 label: 'Qibla',
+                compact: true,
                 icon: DhikrlyIconName.qibla,
                 figure: '$bearing°',
                 line: getCompassDirection(bearing.toDouble()).en,
@@ -104,16 +106,18 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: cat == 'morning' ? 'Morning adhkār' : 'Evening adhkār',
+                compact: true,
                 icon: cat == 'morning' ? DhikrlyIconName.wake : DhikrlyIconName.sleep,
                 figure: '$adhkarDone/${dueAdhkar.length}',
                 line: 'read today',
-                onTap: () => onTab?.call(2),
+                onTap: () => onTab?.call(3),
               ),
             ),
             (
               1,
               _Tile(
                 label: 'Tasbīḥ',
+                compact: true,
                 icon: DhikrlyIconName.beads,
                 figure: lifetime > 0 ? _thousands(lifetime) : 'Count',
                 line: lifetime > 0 ? 'counts in all' : 'Tap to count',
@@ -135,6 +139,7 @@ class HomeGrid extends StatelessWidget {
               1,
               _Tile(
                 label: 'Qaḍāʾ',
+                compact: true,
                 icon: DhikrlyIconName.qada,
                 figure: qada > 0 ? _thousands(qada) : '0',
                 line: qada > 0 ? 'to make up' : 'None owed',
@@ -194,6 +199,7 @@ class _Tile extends StatelessWidget {
     required this.line,
     required this.onTap,
     this.feature = false,
+    this.compact = false,
   });
 
   final String label;
@@ -204,6 +210,10 @@ class _Tile extends StatelessWidget {
 
   /// The one tile in tint: the Qur'an, where you left off.
   final bool feature;
+
+  /// A third of the row or less: the label goes under the icon, where it has
+  /// the whole width, instead of being squeezed beside it.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -220,32 +230,42 @@ class _Tile extends StatelessWidget {
         borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
         child: InkWell(
           borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
-          onTap: onTap,
+          onTap: withTap(onTap),
+          enableFeedback: false,
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: feature ? 132 : 112),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+              padding: compact ? const EdgeInsets.fromLTRB(12, 12, 10, 12) : const EdgeInsets.fromLTRB(16, 14, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      ToolIcon(
-                        icon,
-                        size: 36,
-                        background: feature ? c.onTint.withValues(alpha: 0.16) : c.bg,
-                        color: feature ? c.onTint : c.tint,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 2,
-                          style: DhikrlyType.small.copyWith(color: ink, fontWeight: FontWeight.w600),
+                  if (compact) ...[
+                    ToolIcon(icon, size: 32, background: c.bg, color: c.tint),
+                    const SizedBox(height: 8),
+                    Text(
+                      label,
+                      maxLines: 2,
+                      style: DhikrlyType.small.copyWith(color: ink, fontWeight: FontWeight.w600),
+                    ),
+                  ] else
+                    Row(
+                      children: [
+                        ToolIcon(
+                          icon,
+                          size: 36,
+                          background: feature ? c.onTint.withValues(alpha: 0.16) : c.bg,
+                          color: feature ? c.onTint : c.tint,
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            label,
+                            maxLines: 2,
+                            style: DhikrlyType.small.copyWith(color: ink, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
                   const SizedBox(height: 14),
                   const Spacer(),
                   Text(
@@ -254,7 +274,7 @@ class _Tile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: DhikrlyType.number.copyWith(
                       color: ink,
-                      fontSize: feature ? 30 : 26,
+                      fontSize: feature ? 30 : (compact ? 22 : 26),
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

@@ -58,7 +58,8 @@ class UpdateBanner extends StatelessWidget {
         borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
         child: InkWell(
           borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
-          onTap: open,
+          onTap: withTap(open),
+          enableFeedback: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
             child: Row(

@@ -12,7 +12,6 @@ import '../theme/tokens.dart';
 /// comes from planReminders in dhikrly_core.
 class Reminders extends ChangeNotifier {
   final _plugin = FlutterLocalNotificationsPlugin();
-  Future<void> _queue = Future.value();
 
   /// Whether Android lets the app notify, and on the minute.
   bool allowed = true;
@@ -29,6 +28,24 @@ class Reminders extends ChangeNotifier {
     sound: RawResourceAndroidNotificationSound('adhan_chime'),
   );
 
+  /// The same, with the phone's own notification sound.
+  static const _prayerPhone = AndroidNotificationChannel(
+    'prayer_phone_sound',
+    'Prayer times (phone sound)',
+    description: 'When a prayer you chose begins. Plays the phone’s notification sound.',
+    importance: Importance.high,
+  );
+
+  static const _more = AndroidNotificationChannel(
+    'more_reminders',
+    'Al-Kahf, tahajjud, suhoor and iftar',
+    description: 'Sūrat al-Kahf on Friday, the last third of the night, and suhoor and iftar in Ramadan.',
+    importance: Importance.high,
+  );
+
+  /// Whether the prayer chime uses the phone's sound instead of the Dhikrly chime.
+  bool phoneSound = false;
+
   static const _adhkar = AndroidNotificationChannel(
     'adhkar',
     'Morning and evening adhkār',
@@ -44,6 +61,8 @@ class Reminders extends ChangeNotifier {
     try {
       await _android?.createNotificationChannel(_prayer);
       await _android?.createNotificationChannel(_adhkar);
+      await _android?.createNotificationChannel(_prayerPhone);
+      await _android?.createNotificationChannel(_more);
     } catch (e) {
       debugPrint('Could not make the notification channels: $e');
     }
@@ -69,20 +88,47 @@ class Reminders extends ChangeNotifier {
     await refreshStatus();
   }
 
-  /// Replaces everything pending. Calls queue up so two can't interleave.
-  Future<void> reschedule(List<PlannedReminder> plan) {
-    if (kIsWeb) return _queue;
-    return _queue = _queue.then((_) => _reschedule(plan)).catchError((Object e) {
-      debugPrint('Could not schedule reminders: $e');
-    });
+  List<PlannedReminder>? _next;
+  bool _running = false;
+  String? _scheduled;
+
+  /// Replaces everything pending. Only one runs at a time; calls that arrive
+  /// meanwhile collapse into one with the newest plan, and a plan the same as
+  /// the one already with Android is skipped. (Each run asks Android for up to
+  /// 60 alarms on its main thread, so repeats made the app stop responding.)
+  Future<void> reschedule(List<PlannedReminder> plan) async {
+    if (kIsWeb) return;
+    _next = plan;
+    if (_running) return;
+    _running = true;
+    try {
+      while (_next != null) {
+        final p = _next!;
+        _next = null;
+        final sig = '$allowed$exact$phoneSound|${p.take(60).join('|')}';
+        if (sig == _scheduled) continue;
+        try {
+          await _reschedule(p);
+          _scheduled = sig;
+        } catch (e) {
+          debugPrint('Could not schedule reminders: $e');
+        }
+      }
+    } finally {
+      _running = false;
+    }
   }
 
   Future<void> _reschedule(List<PlannedReminder> plan) async {
     final canBeExact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.cancelAllPendingNotifications();
-    // Android keeps up to 500 alarms per app; two or three days is a few dozen.
-    for (final r in plan.take(60)) {
-      final channel = r.kind == ReminderKind.prayer ? _prayer : _adhkar;
+    // Android keeps up to 500 alarms per app; a week is well under that.
+    for (final r in plan.take(250)) {
+      final channel = switch (r.kind) {
+        ReminderKind.prayer => phoneSound ? _prayerPhone : _prayer,
+        ReminderKind.morning || ReminderKind.evening => _adhkar,
+        _ => _more,
+      };
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,

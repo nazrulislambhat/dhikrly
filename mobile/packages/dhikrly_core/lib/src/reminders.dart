@@ -2,6 +2,8 @@
 // prayer begins (kept on this phone), and the morning and evening adhkār
 // reminders the person set on any device (duas_notifications_v1, synced).
 
+import 'civil_date.dart';
+import 'hijri.dart';
 import 'prayer_day.dart';
 import 'today.dart';
 
@@ -55,7 +57,7 @@ class AdhkarReminders {
       morningEnabled: m['morningEnabled'] == true,
       morningTime: _time(m['morningTime'], '06:00'),
       eveningEnabled: m['eveningEnabled'] == true,
-      eveningTime: _time(m['eveningTime'], '18:00'),
+      eveningTime: _time(m['eveningTime'], '21:00'),
     );
   }
 
@@ -70,7 +72,134 @@ class AdhkarReminders {
       };
 }
 
-enum ReminderKind { prayer, morning, evening }
+/// The other reminders, kept on this phone: Sūrat al-Kahf on Friday, the
+/// last third of the night for tahajjud, suhoor and iftar in Ramadan, how
+/// early the prayer chime comes, and whether it plays the chime or the
+/// phone's own sound.
+const extraRemindersKey = 'dhikrly_extra_reminders_v1';
+
+class ExtraReminders {
+  const ExtraReminders({
+    this.kahf = false,
+    this.kahfTime = '10:00',
+    this.tahajjud = false,
+    this.suhoor = false,
+    this.suhoorBefore = 30,
+    this.iftar = false,
+    this.chimeBefore = 0,
+    this.phoneSound = false,
+  });
+
+  final bool kahf;
+  final String kahfTime;
+  final bool tahajjud;
+  final bool suhoor;
+
+  /// Minutes before Fajr.
+  final int suhoorBefore;
+  final bool iftar;
+
+  /// Minutes before each chosen prayer begins.
+  final int chimeBefore;
+  final bool phoneSound;
+
+  static const chimeChoices = [0, 5, 10, 15, 30];
+  static const suhoorChoices = [15, 30, 45, 60];
+
+  static int _pick(Object? v, List<int> choices, int fallback) =>
+      v is num && choices.contains(v.toInt()) ? v.toInt() : fallback;
+
+  static ExtraReminders fromStored(Object? v) {
+    final m = v is Map ? v : const {};
+    return ExtraReminders(
+      kahf: m['kahf'] == true,
+      kahfTime: AdhkarReminders._time(m['kahfTime'], '10:00'),
+      tahajjud: m['tahajjud'] == true,
+      suhoor: m['suhoor'] == true,
+      suhoorBefore: _pick(m['suhoorBefore'], suhoorChoices, 30),
+      iftar: m['iftar'] == true,
+      chimeBefore: _pick(m['chimeBefore'], chimeChoices, 0),
+      phoneSound: m['phoneSound'] == true,
+    );
+  }
+
+  Map<String, Object?> toStored() => {
+        'kahf': kahf,
+        'kahfTime': kahfTime,
+        'tahajjud': tahajjud,
+        'suhoor': suhoor,
+        'suhoorBefore': suhoorBefore,
+        'iftar': iftar,
+        'chimeBefore': chimeBefore,
+        'phoneSound': phoneSound,
+      };
+
+  ExtraReminders copyWith({
+    bool? kahf,
+    String? kahfTime,
+    bool? tahajjud,
+    bool? suhoor,
+    int? suhoorBefore,
+    bool? iftar,
+    int? chimeBefore,
+    bool? phoneSound,
+  }) =>
+      ExtraReminders(
+        kahf: kahf ?? this.kahf,
+        kahfTime: kahfTime ?? this.kahfTime,
+        tahajjud: tahajjud ?? this.tahajjud,
+        suhoor: suhoor ?? this.suhoor,
+        suhoorBefore: suhoorBefore ?? this.suhoorBefore,
+        iftar: iftar ?? this.iftar,
+        chimeBefore: chimeBefore ?? this.chimeBefore,
+        phoneSound: phoneSound ?? this.phoneSound,
+      );
+}
+
+/// Whether [day] falls in Ramadan by the Umm al-Qura table.
+bool isRamadanOn(DateTime day) => toHijri(CivilDate(day.year, day.month, day.day))?.month == 9;
+
+/// The website's Sunnah reminders (lib/sunnahData.ts, dhikrly_sunnah_notifs_v1).
+/// Off on the phone until set, on the website or here.
+const sunnahRemindersKey = 'dhikrly_sunnah_notifs_v1';
+
+class SunnahReminders {
+  const SunnahReminders({
+    this.fajr = false,
+    this.dhuhr = false,
+    this.duha = false,
+    this.sleep = false,
+    this.friday = false,
+    this.fasting = false,
+  });
+
+  final bool fajr, dhuhr, duha, sleep, friday, fasting;
+
+  static SunnahReminders fromStored(Object? v) {
+    final m = v is Map ? v : const {};
+    return SunnahReminders(
+      fajr: m['fajrEnabled'] == true,
+      dhuhr: m['dhuhrEnabled'] == true,
+      duha: m['duhaEnabled'] == true,
+      sleep: m['sleepEnabled'] == true,
+      friday: m['fridayEnabled'] == true,
+      fasting: m['fastingEnabled'] == true,
+    );
+  }
+
+  Map<String, Object?> toStored() => {
+        'fajrEnabled': fajr,
+        'dhuhrEnabled': dhuhr,
+        'duhaEnabled': duha,
+        'sleepEnabled': sleep,
+        'fridayEnabled': friday,
+        'fastingEnabled': fasting,
+      };
+
+  bool get any => fajr || dhuhr || duha || sleep || friday || fasting;
+}
+
+enum ReminderKind { prayer, morning, evening, kahf, tahajjud, suhoor, iftar, sunnah }
 
 class PlannedReminder {
   const PlannedReminder(
@@ -94,6 +223,8 @@ List<PlannedReminder> planReminders({
   required DayPrayerTimes Function(DateTime localDay) timesFor,
   required PrayerAlerts alerts,
   required AdhkarReminders adhkar,
+  ExtraReminders extra = const ExtraReminders(),
+  SunnahReminders sunnah = const SunnahReminders(),
   int days = 2,
 }) {
   final out = <PlannedReminder>[];
@@ -101,7 +232,8 @@ List<PlannedReminder> planReminders({
     final day = DateTime(now.year, now.month, now.day + d);
     final friday = day.weekday == DateTime.friday;
     // yyMMdd of the day keeps ids distinct across days and stable on reschedule.
-    final base = ((day.year % 100) * 10000 + day.month * 100 + day.day) * 10;
+    final base = ((day.year % 100) * 10000 + day.month * 100 + day.day) * 20;
+    final early = Duration(minutes: extra.chimeBefore);
     if (alerts.on.isNotEmpty) {
       final t = timesFor(day);
       for (final p in PrayerName.values) {
@@ -110,9 +242,9 @@ List<PlannedReminder> planReminders({
         final label = prayerLabel(p, friday: friday);
         out.add(PlannedReminder(
           id: base + p.index,
-          at: at,
+          at: at.subtract(early),
           kind: ReminderKind.prayer,
-          title: 'Time for $label',
+          title: extra.chimeBefore == 0 ? 'Time for $label' : '$label in ${extra.chimeBefore} minutes',
           body: '$label begins at ${formatClock(at.toLocal())}.',
         ));
       }
@@ -128,6 +260,74 @@ List<PlannedReminder> planReminders({
         'Time for your morning adhkār and duʿāʾ.');
     adhkarAt(adhkar.eveningEnabled, adhkar.eveningTime, ReminderKind.evening, 7, 'Evening adhkār',
         'Time for your evening adhkār and duʿāʾ.');
+    if (friday) {
+      adhkarAt(extra.kahf, extra.kahfTime, ReminderKind.kahf, 10, 'Sūrat al-Kahf',
+          'It is Friday, the day to read Sūrat al-Kahf.');
+    }
+    if (sunnah.any) {
+      final t = timesFor(day);
+      void at(bool on, DateTime? when, int slot, String title, String body) {
+        if (on && when != null)
+          out.add(PlannedReminder(id: base + slot, at: when, kind: ReminderKind.sunnah, title: title, body: body));
+      }
+
+      at(sunnah.fajr, t.fajr?.add(const Duration(minutes: 1)), 14, 'Sunnah of Fajr',
+          'Two rakʿahs before Fajr, better than the world and all in it (Ṣaḥīḥ Muslim 725).');
+      if (!friday) {
+        at(sunnah.dhuhr, t.dhuhr?.add(const Duration(minutes: 1)), 15, 'Sunnah of Dhuhr',
+            'Four rakʿahs before Dhuhr and two after.');
+      }
+      at(sunnah.duha, t.sunrise?.add(const Duration(minutes: 20)), 16, 'Ḍuḥā',
+          'The time for the Ḍuḥā prayer has begun, until shortly before Dhuhr.');
+      at(sunnah.sleep, DateTime(day.year, day.month, day.day, 22), 17, 'Before sleep',
+          'Wuḍūʾ, Āyat al-Kursī, the three Quls, and sleeping on the right side.');
+      final tomorrow = DateTime(day.year, day.month, day.day + 1);
+      if (sunnah.fasting && (tomorrow.weekday == DateTime.monday || tomorrow.weekday == DateTime.thursday)) {
+        at(true, DateTime(day.year, day.month, day.day, 21), 18, 'A sunnah fast tomorrow',
+            'Tomorrow is ${tomorrow.weekday == DateTime.monday ? 'Monday' : 'Thursday'}, a day the Prophet ﷺ fasted.');
+      }
+      if (friday) {
+        at(sunnah.friday, DateTime(day.year, day.month, day.day, 8), 19, 'Jumuʿah',
+            'Ghusl, clean clothes, al-Kahf, abundant ṣalawāt and an early start to the masjid.');
+      }
+    }
+    final needTimes = extra.tahajjud || extra.suhoor || extra.iftar;
+    if (needTimes) {
+      final t = timesFor(day);
+      // The last third of the night that ends with this day's Fajr starts
+      // the evening before, so it is worked out from yesterday's times.
+      final night = timesFor(DateTime(day.year, day.month, day.day - 1)).lastThirdOfNight;
+      if (extra.tahajjud && night != null) {
+        out.add(PlannedReminder(
+          id: base + 11,
+          at: night,
+          kind: ReminderKind.tahajjud,
+          title: 'The last third of the night',
+          body:
+              'A time for tahajjud and duʿāʾ, until Fajr${t.fajr == null ? '' : ' at ${formatClock(t.fajr!.toLocal())}'}.',
+        ));
+      }
+      if (isRamadanOn(day)) {
+        if (extra.suhoor && t.fajr != null) {
+          out.add(PlannedReminder(
+            id: base + 12,
+            at: t.fajr!.subtract(Duration(minutes: extra.suhoorBefore)),
+            kind: ReminderKind.suhoor,
+            title: 'Suhoor',
+            body: 'Fajr is at ${formatClock(t.fajr!.toLocal())}, in ${extra.suhoorBefore} minutes.',
+          ));
+        }
+        if (extra.iftar && t.maghrib != null) {
+          out.add(PlannedReminder(
+            id: base + 13,
+            at: t.maghrib!,
+            kind: ReminderKind.iftar,
+            title: 'Iftar',
+            body: 'Maghrib has come. Time to break your fast.',
+          ));
+        }
+      }
+    }
   }
   out.removeWhere((r) => !r.at.isAfter(now));
   out.sort((a, b) => a.at.compareTo(b.at));

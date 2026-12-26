@@ -6,6 +6,7 @@ import type {
   LocalMasjidItem,
 } from '@/types/salah';
 import { MAX_LOCAL_MASJIDS } from '@/types/salah';
+import { getDateKey } from './dates';
 
 /** Delayed counts as prayed — the prayer was performed, just not on time */
 export const isPrayed = (s: PrayerStatus): boolean =>
@@ -265,7 +266,7 @@ export function getRecentLogs(days: number): DayLog[] {
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
+    const key = getDateKey(d);
     result.push(normalizeDayLog(all[key], key));
   }
   return result;

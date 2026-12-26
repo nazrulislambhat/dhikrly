@@ -5,7 +5,7 @@ name: Android app
 # later stage.
 on:
   pull_request:
-    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "lib/sync/**", "lib/todayView.ts", "lib/dayPeriod.ts", "lib/salahStorage.ts", "lib/qadaStorage.ts", "lib/dailySanctuary.ts", "lib/adhkarData.ts", "lib/tasbihPresets.ts", "data/surahs.json", "lib/namesData.ts", "lib/sunnahData.ts", "data/fiqhBooksData.ts", "lib/halalData.ts", "components/icons/DhikrlyIcon.tsx", "scripts/mobile/**", ".github/workflows/mobile.yml"]
+    paths: ["mobile/**", "public/app-icons/android/**", "app/swiss/tokens.css", "app/swiss/accents.css", "lib/accent.ts", "lib/prayerTimes.ts", "lib/makroohTimes.ts", "lib/qibla.ts", "lib/dates.ts", "lib/sync/**", "lib/todayView.ts", "lib/dayPeriod.ts", "lib/salahStorage.ts", "lib/qadaStorage.ts", "lib/dailySanctuary.ts", "lib/adhkarData.ts", "lib/tasbihPresets.ts", "data/surahs.json", "lib/namesData.ts", "lib/sunnahData.ts", "data/fiqhBooksData.ts", "lib/halalData.ts", "components/icons/DhikrlyIcon.tsx", "lib/situationsData.ts", "lib/istighfar10k.ts", "lib/ramadan.ts", "lib/umrahData.ts", "scripts/mobile/**", ".github/workflows/mobile.yml"]
   push:
     branches: [develop, main]
     paths: ["mobile/**", "public/app-icons/android/**", ".github/workflows/mobile.yml"]
@@ -44,6 +44,8 @@ jobs:
           node scripts/mobile/gen-practice-data.mjs --check
           node scripts/mobile/gen-more-data.mjs --check
           node scripts/mobile/gen-icons.mjs --check
+          node scripts/mobile/gen-dua-data.mjs --check
+          node scripts/mobile/gen-my-duas.mjs --check
           TZ=UTC node scripts/mobile/gen-core-fixtures.mjs
           node scripts/mobile/gen-sync-fixtures.mjs
           node scripts/mobile/gen-halal-fixtures.mjs

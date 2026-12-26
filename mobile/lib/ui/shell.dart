@@ -6,11 +6,14 @@ import '../services/updater.dart';
 import '../theme/app_theme.dart';
 import '../theme/appearance.dart';
 import 'dhikr_page.dart';
+import 'dhikrly_icon.dart';
+import 'prayer_page.dart';
 import 'more_page.dart';
 import 'placeholder_page.dart';
 import 'quran_page.dart';
 import 'update_sheet.dart';
 import 'today_page.dart';
+import 'widgets.dart';
 
 /// The app's frame: one floating pill at the bottom, as on the web (Today,
 /// Qur'an, Dhikr, More). Pages keep their place when you switch between them.
@@ -29,7 +32,14 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> {
   int _index = 0;
 
-  static const _labels = ['Today', 'Qur’an', 'Dhikr', 'More'];
+  static const _labels = ['Today', 'Prayer', 'Qur’an', 'Dhikr', 'More'];
+  static const _icons = [
+    DhikrlyIconName.today,
+    DhikrlyIconName.mat,
+    DhikrlyIconName.book,
+    DhikrlyIconName.beads,
+    DhikrlyIconName.more,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +48,10 @@ class _ShellState extends State<Shell> {
         TodayPage(model: t, applied: widget.session?.applied, onTab: (i) => setState(() => _index = i))
       else
         const PlaceholderPage(title: 'Today'),
+      if (widget.today case final t?)
+        PrayerPage(model: t, applied: widget.session?.applied)
+      else
+        const PlaceholderPage(title: 'Prayer'),
       if (widget.today case final t?)
         QuranPage(storage: t.storage, applied: widget.session?.applied)
       else
@@ -48,35 +62,44 @@ class _ShellState extends State<Shell> {
         const PlaceholderPage(title: 'Dhikr'),
       MorePage(appearance: widget.appearance, session: widget.session, today: widget.today, updater: widget.updater),
     ];
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: IndexedStack(index: _index, children: pages),
-          ),
-          if (widget.updater case final u?)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 24 + 60 + 12 + MediaQuery.paddingOf(context).bottom,
-              child: UpdateBanner(updater: u),
+    // Back from another tab goes to Today first, as Android apps with tabs do;
+    // from Today it leaves the app.
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _index = 0);
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: IndexedStack(index: _index, children: pages),
             ),
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            child: _Pill(labels: _labels, index: _index, onSelect: (i) => setState(() => _index = i)),
-          ),
-        ],
+            if (widget.updater case final u?)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 24 + 60 + 12 + MediaQuery.paddingOf(context).bottom,
+                child: UpdateBanner(updater: u),
+              ),
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24 + MediaQuery.paddingOf(context).bottom,
+              child: _Pill(labels: _labels, icons: _icons, index: _index, onSelect: (i) => setState(() => _index = i)),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.labels, required this.index, required this.onSelect});
+  const _Pill({required this.labels, required this.icons, required this.index, required this.onSelect});
 
   final List<String> labels;
+  final List<DhikrlyIconName> icons;
   final int index;
   final ValueChanged<int> onSelect;
 
@@ -90,7 +113,7 @@ class _Pill extends StatelessWidget {
       container: true,
       label: 'Main',
       child: Container(
-        height: 60,
+        height: 64,
         padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(color: bar, borderRadius: BorderRadius.circular(30)),
         child: Row(
@@ -102,7 +125,7 @@ class _Pill extends StatelessWidget {
                   selected: i == index,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onSelect(i),
+                    onTap: withTap(() => onSelect(i)),
                     child: AnimatedContainer(
                       duration: MediaQuery.disableAnimationsOf(context)
                           ? Duration.zero
@@ -113,9 +136,21 @@ class _Pill extends StatelessWidget {
                         color: i == index ? onBar : const Color(0x00000000),
                         borderRadius: BorderRadius.circular(25),
                       ),
-                      child: Text(
-                        labels[i],
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: i == index ? bar : onBar),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DhikrlyIcon(icons[i], color: i == index ? bar : onBar, size: 20),
+                          const SizedBox(height: 2),
+                          Text(
+                            labels[i],
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: i == index ? bar : onBar,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

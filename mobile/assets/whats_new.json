@@ -1,5 +1,233 @@
 [
   {
+    "version": "1.13.1",
+    "improved": [
+      "Today’s band has a colour for each prayer again: dawn pink at Fajr, gold after sunrise, green at Dhuhr, blue at ʿAṣr, red at Maghrib and night blue at ʿIshāʾ"
+    ]
+  },
+  {
+    "version": "1.13.0",
+    "added": [
+      "Today asks where you are until your city is set, with one tap to use your location"
+    ],
+    "improved": [
+      "Dhikrly follows your phone’s light or dark until you choose one in Look and feel"
+    ]
+  },
+  {
+    "version": "1.12.3",
+    "improved": [
+      "Reminders are set a week ahead, so they keep coming if you don’t open Dhikrly for a few days",
+      "Back from another tab goes to Today before it leaves the app"
+    ],
+    "fixed": [
+      "Small tiles on Today no longer cut their names short",
+      "Buttons with long words or big text grow to fit instead of squeezing the words"
+    ]
+  },
+  {
+    "version": "1.12.2",
+    "fixed": [
+      "Offline downloads show the space used as they go",
+      "The whole-Qur’an download no longer asks you to keep Dhikrly open"
+    ]
+  },
+  {
+    "version": "1.12.1",
+    "fixed": [
+      "Offline downloads no longer ask you to keep Dhikrly open"
+    ]
+  },
+  {
+    "version": "1.12.0",
+    "added": [
+      "Qur’an downloads keep going when you leave the app or turn the screen off, with their progress in a notification"
+    ],
+    "improved": [
+      "Downloads also save the timing of each word, so words light up in time with no connection",
+      "A downloaded surah still shows its text offline after you change reciter"
+    ]
+  },
+  {
+    "version": "1.11.1",
+    "improved": [
+      "Choices such as Silver and Gold in Zakāt sit side by side instead of one per line, across the app"
+    ]
+  },
+  {
+    "version": "1.11.0",
+    "added": [
+      "Tasbīḥ keeps your count, rounds, dhikr and goal, and they sync with dhikrly.com",
+      "Zakāt: save a calculation and see your saved ones here and on dhikrly.com",
+      "Support Dhikrly, the website’s page on what stays free and what gifts pay for"
+    ]
+  },
+  {
+    "version": "1.10.0",
+    "added": [
+      "Jumuʿah: the sunnahs of Friday with their hadith, a ṣalawāt count and al-Kahf, on Today from Thursday evening and in More",
+      "Qur’an bookmarks, and a daily reading goal with today’s progress on the Qur’an tab",
+      "Adhkār with a count (3, 7, 33, 100) have +1 and Complete all, and the count syncs with the website’s Adhkār Library",
+      "Sunnah reminders, the same as on dhikrly.com: before Fajr, Dhuhr, Ḍuḥā, before sleep, Friday, and Monday and Thursday fasts",
+      "Insights: prayers kept, the Qur’an, the 10,000 Istighfār, and the website’s milestones"
+    ],
+    "improved": [
+      "Reminders, Prayer times and the lists across the app are laid out in grouped cards, like Settings",
+      "The Qur’an tab opens with where you left off and today’s goal, with Settings and Offline beside it"
+    ]
+  },
+  {
+    "version": "1.9.0",
+    "added": [
+      "Qur’an settings: Arabic and translation size, translation and transliteration on or off, and the reciter, shared with dhikrly.com",
+      "Offline downloads follow the reciter you choose, each in a folder of its own. Maher Al Muaiqly joins the reciters",
+      "Profile: your Google photo, a photo of your own or an icon, and your name, niyyah, madhhab, daily goals, 12 or 24-hour clock and Hijri adjustment, the same as on dhikrly.com"
+    ]
+  },
+  {
+    "version": "1.8.1",
+    "added": [
+      "Offline downloads can be paused and resumed",
+      "Download the rest: one button at the top fetches every surah not on the phone yet, after a download that stopped"
+    ],
+    "improved": [
+      "Surahs and juzʾ say Download and Downloaded instead of Save and Saved"
+    ]
+  },
+  {
+    "version": "1.8.0",
+    "added": [
+      "My duʿāʾ in Dhikr: your collection from the website by session, one at a time, with Complete, or a count with +1 and Complete all for those read 3, 7, 100 or 1,000 times. Each shows its source"
+    ],
+    "improved": [
+      "The band at the top of Today names the next prayer and counts down to it, and says until when the current prayer can still be prayed",
+      "Days start at midnight where you are, on the app and on dhikrly.com. A Fajr marked before 5:30 in India now counts for that day"
+    ],
+    "fixed": [
+      "Today showed times like Dhuhr at 6:51, which was the time in UTC"
+    ]
+  },
+  {
+    "version": "1.7.4",
+    "improved": [
+      "More is kept with your account and shared with dhikrly.com: your location and prayer calculation, masjids, the Qur’an reciter, where you are in the Qur’an, haptics and touch sound, today’s list, prayer chimes and the other reminders",
+      "Settings that were only on this phone before join your account the next time you open the app signed in"
+    ]
+  },
+  {
+    "version": "1.7.3",
+    "improved": [
+      "The band at the top of Today counts down to the end of the prayer whose time it is, and says when it ends"
+    ]
+  },
+  {
+    "version": "1.7.2",
+    "added": [
+      "Sunrise sits in the list between Fajr and Dhuhr, as the end of Fajr’s time",
+      "While a prayer’s time is running, Today and Prayer show how long is left, such as Fajr ends in 42 min"
+    ],
+    "improved": [
+      "Haptics now use the phone’s vibration motor, so taps buzz on phones that ignored them before. Turn them on in More, Settings, Look and feel",
+      "Tools in More are tiles, like on Today"
+    ]
+  },
+  {
+    "version": "1.7.1",
+    "improved": [
+      "Choices in Reminders sit side by side instead of one per line"
+    ]
+  },
+  {
+    "version": "1.7.0",
+    "added": [
+      "More reminders: Sūrat al-Kahf on Friday, the last third of the night for tahajjud, and suhoor and iftar in Ramadan",
+      "The prayer chime can come up to 30 minutes early, and play the phone’s own sound instead of the Dhikrly chime",
+      "Today’s list from the website, on Today: the daily practices and your own, synced with your account"
+    ],
+    "improved": [
+      "The evening adhkār reminder starts at 9:00 PM, as the morning one starts at 6:00 AM. You can still change both"
+    ]
+  },
+  {
+    "version": "1.6.1",
+    "improved": [
+      "Settings are laid out in groups: Prayer, Reminders, Look and feel, and Offline and about, with the switches right in the list"
+    ]
+  },
+  {
+    "version": "1.6.0",
+    "added": [
+      "Ramadan: suhoor and iftar times, a 30-day tracker for fasting, tarāwīḥ, Qur’an and ṣadaqah, the khatmah by juzʾ, and Ramadan’s duʿāʾ. It syncs with the website",
+      "Zakāt calculator: your wealth against the nisāb of silver or gold at today’s price",
+      "ʿUmrah guide: every step with its duʿāʾ, and counters for ṭawāf and saʿī"
+    ]
+  },
+  {
+    "version": "1.5.2",
+    "fixed": [
+      "Signing in with Google comes straight back to Dhikrly, signed in, instead of leaving the sign-in page open"
+    ]
+  },
+  {
+    "version": "1.5.1",
+    "fixed": [
+      "Turning on haptics made Dhikrly freeze and close on the next tap. Haptics now work, and stay off until you turn them on"
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "added": [
+      "A Prayer tab: mark each prayer as prayed, in jamāʿah, late or missed, and fill in days you missed",
+      "The Sunnah before and after each prayer, Ishrāq, Ḍuḥā, Awwābīn and tahajjud, day by day",
+      "Insights over 7, 30 and 90 days: prayers kept, your streak, each prayer, and a day-by-day view",
+      "Your masjid’s iqamah times, shown beside each prayer on Today"
+    ],
+    "improved": [
+      "The bar at the bottom has icons as well as words"
+    ]
+  },
+  {
+    "version": "1.4.2",
+    "fixed": [
+      "Dhikrly could stop responding when reminders were set again many times in a row, such as during a sync. They are now set once, and only when they change",
+      "If Dhikrly ever stops responding, it starts in safe mode next time, so you can use it and send a report"
+    ]
+  },
+  {
+    "version": "1.4.1",
+    "added": [
+      "The word being recited is highlighted as the Qur’an plays",
+      "Haptics and touch sound, in More under Touch. Both are off until you turn them on"
+    ],
+    "improved": [
+      "The Qur’an player has play, pause, next, previous and repeat buttons you can see at a glance"
+    ],
+    "fixed": [
+      "Recitation should now show in the notification and on the lock screen while it plays in the background"
+    ]
+  },
+  {
+    "version": "1.4.0",
+    "added": [
+      "Duʿāʾ for what you’re going through, from anxiety and grief to exams and decisions, each with its source",
+      "Add your own duʿāʾ; they sync with the website",
+      "The 10,000 Istighfār, with today’s count, the words you’re saying and why they matter",
+      "Choose a reciter for the Qur’an",
+      "Change the recitation speed, or repeat one verse"
+    ]
+  },
+  {
+    "version": "1.3.0",
+    "added": [
+      "Offline: save a surah, a juzʾ or the whole Qur’an, with its recitation, to read and listen with no connection",
+      "Save offline from the top of any surah",
+      "The Offline page shows the space used and removes what you no longer need"
+    ],
+    "improved": [
+      "Saved surahs play from the phone, so recitation starts at once"
+    ]
+  },
+  {
     "version": "1.2.0",
     "added": [
       "Listen to the Qur’an: play a surah or start from any verse, recited by Mishary Rashid Alafasy",

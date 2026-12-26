@@ -3,6 +3,7 @@
 import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { getAllLogs, computeDayScore, isPrayed } from '@/lib/salahStorage';
 import type { HeatmapCell } from '@/types/salah';
+import { getDateKey } from '@/lib/dates';
 
 interface SalahHeatmapProps { dark: boolean; }
 
@@ -34,7 +35,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
     const all = mounted ? getAllLogs() : {};
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const todayStr = today.toISOString().slice(0, 10);
+    const todayStr = getDateKey(today);
 
     const cells: HeatmapCell[] = [];
     let fardSum = 0;
@@ -43,7 +44,7 @@ export default function SalahHeatmap({ dark }: SalahHeatmapProps) {
     for (let i = WEEKS * 7 - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(d.getDate() - i);
-      const date = d.toISOString().slice(0, 10);
+      const date = getDateKey(d);
       const log = all[date];
       const score = log ? computeDayScore(log) : 0;
       const prayers = log ? Object.values(log.prayers ?? {}) : [];

@@ -63,9 +63,11 @@ ThemeData buildTheme({required bool dark, required DhikrlyAccent accent}) {
     outline: p.line2,
     outlineVariant: p.line,
   );
-  final text = (dark ? ThemeData.dark() : ThemeData.light())
-      .textTheme
-      .apply(fontFamily: 'Inter', bodyColor: p.ink, displayColor: p.ink);
+  final text = (dark ? ThemeData.dark() : ThemeData.light()).textTheme.apply(
+    fontFamily: 'Inter',
+    bodyColor: p.ink,
+    displayColor: p.ink,
+  );
 
   return ThemeData(
     useMaterial3: true,

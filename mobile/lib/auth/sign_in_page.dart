@@ -19,6 +19,22 @@ class SignInPage extends StatefulWidget {
 }
 
 class _SignInPageState extends State<SignInPage> {
+  bool _closed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Google sign-in finishes outside this page: when the account comes back
+    // signed in, close the form instead of leaving it showing.
+    widget.session.addListener(_closeWhenSignedIn);
+  }
+
+  void _closeWhenSignedIn() {
+    if (_closed || !mounted || !widget.session.signedIn) return;
+    _closed = true;
+    Navigator.of(context).maybePop();
+  }
+
   final _email = TextEditingController();
   final _password = TextEditingController();
   _Mode _mode = _Mode.signIn;
@@ -28,6 +44,7 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   void dispose() {
+    widget.session.removeListener(_closeWhenSignedIn);
     _email.dispose();
     _password.dispose();
     super.dispose();
@@ -52,7 +69,7 @@ class _SignInPageState extends State<SignInPage> {
       switch (_mode) {
         case _Mode.signIn:
           await widget.session.signIn(email, _password.text);
-          if (mounted) Navigator.of(context).pop();
+          _closeWhenSignedIn();
         case _Mode.signUp:
           final confirm = await widget.session.signUp(email, _password.text);
           if (confirm) {
@@ -96,14 +113,14 @@ class _SignInPageState extends State<SignInPage> {
       _Mode.reset => ('Reset your password', 'Send reset link'),
     };
     InputDecoration field(String label) => InputDecoration(
-          labelText: label,
-          filled: true,
-          fillColor: c.alt,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
-            borderSide: BorderSide.none,
-          ),
-        );
+      labelText: label,
+      filled: true,
+      fillColor: c.alt,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton),
+        borderSide: BorderSide.none,
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(backgroundColor: c.bg, surfaceTintColor: c.bg, elevation: 0),
@@ -111,7 +128,10 @@ class _SignInPageState extends State<SignInPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
           children: [
-            Semantics(header: true, child: Text(title, style: DhikrlyType.title.copyWith(color: c.ink))),
+            Semantics(
+              header: true,
+              child: Text(title, style: DhikrlyType.title.copyWith(color: c.ink)),
+            ),
             const SizedBox(height: 8),
             Text(
               'Your prayers, adhkār and settings stay the same on your phone and on dhikrly.com.',
@@ -137,11 +157,17 @@ class _SignInPageState extends State<SignInPage> {
             ],
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(_error!, style: DhikrlyType.small.copyWith(color: c.danger))),
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!, style: DhikrlyType.small.copyWith(color: c.danger)),
+              ),
             ],
             if (_note != null) ...[
               const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(_note!, style: DhikrlyType.small.copyWith(color: c.ink2))),
+              Semantics(
+                liveRegion: true,
+                child: Text(_note!, style: DhikrlyType.small.copyWith(color: c.ink2)),
+              ),
             ],
             const SizedBox(height: 20),
             SizedBox(
@@ -183,10 +209,10 @@ class _SignInPageState extends State<SignInPage> {
                 onPressed: _busy
                     ? null
                     : () => setState(() {
-                          _mode = mode;
-                          _error = null;
-                          _note = null;
-                        }),
+                        _mode = mode;
+                        _error = null;
+                        _note = null;
+                      }),
                 style: TextButton.styleFrom(foregroundColor: c.tint, minimumSize: const Size.fromHeight(44)),
                 child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
               ),

@@ -1,13 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+import '../services/feedback.dart';
 import '../data/app_storage.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'duas_view.dart';
+import 'my_duas_view.dart';
+import 'istighfar_view.dart';
 import 'widgets.dart';
 
 /// Dhikr: the adhkār to recite, ticked per day as on the website
@@ -28,8 +32,10 @@ class DhikrPage extends StatefulWidget {
   State<DhikrPage> createState() => _DhikrPageState();
 }
 
+enum _View { adhkar, mine, tasbih, duas, istighfar }
+
 class _DhikrPageState extends State<DhikrPage> {
-  late bool _counter = widget.startOnCounter;
+  late _View _view = widget.startOnCounter ? _View.tasbih : _View.adhkar;
 
   @override
   Widget build(BuildContext context) {
@@ -39,20 +45,34 @@ class _DhikrPageState extends State<DhikrPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TopBar(title: 'Dhikr', onBack: widget.onBack),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
-            child: Row(
+          SizedBox(
+            height: 52,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
               children: [
-                OptionChip(label: 'Adhkār', selected: !_counter, onTap: () => setState(() => _counter = false)),
-                const SizedBox(width: 8),
-                OptionChip(label: 'Tasbīḥ', selected: _counter, onTap: () => setState(() => _counter = true)),
+                for (final (v, label) in const [
+                  (_View.adhkar, 'Adhkār'),
+                  (_View.mine, 'My duʿāʾ'),
+                  (_View.tasbih, 'Tasbīḥ'),
+                  (_View.duas, 'Duʿāʾ'),
+                  (_View.istighfar, '10k Istighfār'),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: OptionChip(label: label, selected: _view == v, onTap: () => setState(() => _view = v)),
+                  ),
               ],
             ),
           ),
           Expanded(
-            child: _counter
-                ? _Tasbih(storage: widget.storage, applied: widget.applied)
-                : _Adhkar(storage: widget.storage, applied: widget.applied),
+            child: switch (_view) {
+              _View.tasbih => _Tasbih(storage: widget.storage, applied: widget.applied),
+              _View.adhkar => _Adhkar(storage: widget.storage, applied: widget.applied),
+              _View.duas => DuasView(storage: widget.storage, applied: widget.applied),
+              _View.mine => MyDuasView(storage: widget.storage, applied: widget.applied),
+              _View.istighfar => IstighfarView(storage: widget.storage, applied: widget.applied),
+            },
           ),
         ],
       ),
@@ -75,23 +95,48 @@ class _Adhkar extends StatefulWidget {
 class _AdhkarState extends State<_Adhkar> {
   late String _category = periodCategory(DateTime.now());
 
+  /// Today's counts, as the website's Adhkār Library keeps them.
+  String get _countsKey => 'dhikrly_adhkar_completed_v1_${dayKey(DateTime.now())}';
+
+  Map<String, int> get _counts {
+    final v = widget.storage.read(_countsKey);
+    return {
+      if (v is Map)
+        for (final e in v.entries)
+          if (e.key is String && e.value is num) e.key as String: (e.value as num).toInt(),
+    };
+  }
+
+  void _count(AdhkarItem a, int n) {
+    widget.storage.write(_countsKey, {..._counts, a.id: n});
+    final day = dayKey(DateTime.now());
+    final recited = checkedOn(widget.storage.read(adhkarCheckedKey), day)[a.id] == true;
+    if (n >= a.targetCount && !recited) {
+      _toggle(a.id);
+      AppFeedback.medium();
+    } else {
+      setState(() {});
+    }
+  }
+
   void _toggle(String id) {
     final day = dayKey(DateTime.now());
     final next = toggleChecked(widget.storage.read(adhkarCheckedKey), day, id);
     widget.storage.write(adhkarCheckedKey, next);
     final on = (next[day] as Map?)?[id] == true;
-    if (on) HapticFeedback.lightImpact();
+    if (on) AppFeedback.light();
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     return WatchKeys(
-      keys: const {adhkarCheckedKey},
+      keys: {adhkarCheckedKey, _countsKey},
       applied: widget.applied,
       builder: (context) {
         final c = context.colors;
         final items = adhkarIn(_category);
+        final counts = _counts;
         final checked = checkedOn(widget.storage.read(adhkarCheckedKey), dayKey(DateTime.now()));
         final done = items.where((a) => checked[a.id] == true).length;
         final meta = adhkarCategories.firstWhere((m) => m.key == _category);
@@ -122,7 +167,14 @@ class _AdhkarState extends State<_Adhkar> {
               child: Text(meta.description, style: DhikrlyType.small.copyWith(color: c.ink2)),
             ),
             SectionHead(meta.label, trailing: Text('$done of ${items.length} read today')),
-            for (final a in items) _AdhkarBlock(item: a, recited: checked[a.id] == true, onToggle: () => _toggle(a.id)),
+            for (final a in items)
+              _AdhkarBlock(
+                item: a,
+                recited: checked[a.id] == true,
+                count: checked[a.id] == true ? a.targetCount : (counts[a.id] ?? 0),
+                onToggle: () => _toggle(a.id),
+                onCount: (n) => _count(a, n),
+              ),
           ],
         );
       },
@@ -132,11 +184,13 @@ class _AdhkarState extends State<_Adhkar> {
 
 /// One dhikr: its Arabic in Amiri, transliteration, meaning and named source.
 class _AdhkarBlock extends StatelessWidget {
-  const _AdhkarBlock({required this.item, required this.recited, required this.onToggle});
+  const _AdhkarBlock({required this.item, required this.recited, required this.onToggle, this.count = 0, this.onCount});
 
   final AdhkarItem item;
   final bool recited;
   final VoidCallback onToggle;
+  final int count;
+  final ValueChanged<int>? onCount;
 
   @override
   Widget build(BuildContext context) {
@@ -179,17 +233,57 @@ class _AdhkarBlock extends StatelessWidget {
           const SizedBox(height: 6),
           Text(item.source.replaceAll(' · ', ', '), style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5)),
           const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              toggled: recited,
-              child: BlockButton(
-                label: recited ? 'Recited today' : 'Mark recited',
-                kind: recited ? ButtonKind.secondary : ButtonKind.primary,
-                onPressed: onToggle,
+          if (item.targetCount > 1 && !recited && onCount != null) ...[
+            Text(
+              '$count of ${item.targetCount}',
+              style: DhikrlyType.number.copyWith(
+                color: c.ink,
+                fontSize: 26,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-          ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: count / item.targetCount,
+                minHeight: 5,
+                color: c.tint,
+                backgroundColor: c.fill,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: BlockButton(
+                    label: 'Complete all (${item.targetCount}×)',
+                    kind: ButtonKind.secondary,
+                    onPressed: () => onCount!(item.targetCount),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 96,
+                  child: BlockButton(label: '+1', onPressed: () => onCount!(count + 1)),
+                ),
+              ],
+            ),
+          ] else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                toggled: recited,
+                child: BlockButton(
+                  label: recited ? 'Recited today' : 'Mark recited',
+                  kind: recited ? ButtonKind.secondary : ButtonKind.primary,
+                  onPressed: () {
+                    if (recited) onCount?.call(0);
+                    onToggle();
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -211,6 +305,60 @@ class _Tasbih extends StatefulWidget {
 class _TasbihState extends State<_Tasbih> {
   final _session = TasbihSession();
   bool _done = false;
+  StreamSubscription<Set<String>>? _sub;
+
+  /// The running count, preset and goal, synced with the account and the
+  /// website's Tasbīḥ (tasbih_counter_v1).
+  static const _counterKey = 'tasbih_counter_v1';
+
+  void _restore() {
+    final v = widget.storage.read(_counterKey);
+    if (v is! Map) return;
+    final s = _session;
+    final preset = dhikrPresets.where((p) => p.id == v['presetId']).firstOrNull;
+    if (preset != null) s.preset = preset;
+    if (v['target'] is num) s.target = (v['target'] as num).toInt();
+    if (v['count'] is num) s.count = (v['count'] as num).toInt().clamp(0, 1 << 30);
+    if (v['rounds'] is num) s.rounds = (v['rounds'] as num).toInt().clamp(0, 1 << 30);
+    if (v['sequence'] is bool) s.sequence = v['sequence'] as bool;
+    if (v['sequenceStep'] is num) s.sequenceStep = (v['sequenceStep'] as num).toInt() % 3;
+  }
+
+  void _persist() {
+    final s = _session;
+    final v = widget.storage.read(_counterKey);
+    widget.storage.write(_counterKey, {
+      if (v is Map) ...v.cast<String, Object?>(),
+      'count': s.count,
+      'rounds': s.rounds,
+      'target': s.target,
+      'presetId': s.preset.id,
+      'sequence': s.sequence,
+      'sequenceStep': s.sequenceStep,
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+    _sub = widget.applied?.listen((keys) {
+      if (keys.contains(_counterKey) && mounted) setState(_restore);
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  /// Every change to the count, the preset or the goal is kept.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _persist();
+  }
 
   int get _lifetime => lifetimeOf(widget.storage.read(tasbihLifetimeKey));
 
@@ -219,13 +367,13 @@ class _TasbihState extends State<_Tasbih> {
     // The lifetime total is a counter, so taps on two devices both count.
     widget.storage.write(tasbihLifetimeKey, _lifetime + 1);
     if (round) {
-      HapticFeedback.heavyImpact();
+      AppFeedback.heavy();
       _done = true;
       Future<void>.delayed(const Duration(milliseconds: 2200), () {
         if (mounted) setState(() => _done = false);
       });
     } else {
-      HapticFeedback.selectionClick();
+      AppFeedback.tap();
     }
     setState(() {});
   }

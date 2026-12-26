@@ -1,3 +1,5 @@
+import '../services/feedback.dart';
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -57,12 +59,64 @@ class SubPage extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 48),
           children: [
             TopBar(title: title, subtitle: subtitle, onBack: () => Navigator.of(context).maybePop()),
-            ...children,
+            ...groupRows(context, children),
           ],
         ),
       ),
     );
   }
+}
+
+/// Rows that follow one another sit together on one grey card with hairline
+/// dividers, the grouped look of Settings. Anything else stays as it is.
+List<Widget> groupRows(BuildContext context, List<Widget> children) {
+  final c = context.colors;
+  final out = <Widget>[];
+  var run = <Widget>[];
+  void flush() {
+    if (run.isEmpty) return;
+    final rows = <Widget>[];
+    for (var i = 0; i < run.length; i++) {
+      if (i > 0) rows.add(Divider(height: 1, thickness: 1, color: c.line, indent: 18));
+      rows.add(run[i]);
+    }
+    out.add(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
+          child: ColoredBox(
+            color: c.alt,
+            child: _InGroup(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+            ),
+          ),
+        ),
+      ),
+    );
+    run = [];
+  }
+
+  for (final w in children) {
+    if (w is RowTile) {
+      run.add(w);
+    } else {
+      flush();
+      out.add(w);
+    }
+  }
+  flush();
+  return out;
+}
+
+/// Marks rows drawn inside a grouped card.
+class _InGroup extends InheritedWidget {
+  const _InGroup({required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+
+  @override
+  bool updateShouldNotify(_InGroup oldWidget) => false;
 }
 
 class SectionHead extends StatelessWidget {
@@ -97,6 +151,14 @@ class SectionHead extends StatelessWidget {
 }
 
 /// A full-width row with a hairline under it, at least 60 high.
+/// [f], with the tap feedback the person chose (off unless they turned it on).
+VoidCallback? withTap(VoidCallback? f) => f == null
+    ? null
+    : () {
+        AppFeedback.tap();
+        f();
+      };
+
 class RowTile extends StatelessWidget {
   const RowTile({
     super.key,
@@ -122,11 +184,12 @@ class RowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final grouped = _InGroup.of(context);
     final row = Container(
       constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: grouped ? 18 : DhikrlyTokens.gutter, vertical: 10),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.line)),
+        border: grouped ? null : Border(bottom: BorderSide(color: c.line)),
       ),
       child: Row(
         children: [
@@ -169,7 +232,7 @@ class RowTile extends StatelessWidget {
       label: semanticLabel,
       // A switch at the end keeps its own meaning for screen readers.
       excludeSemantics: semanticLabel != null && trailing == null,
-      child: InkWell(onTap: onTap, child: row),
+      child: InkWell(onTap: withTap(onTap), enableFeedback: false, child: row),
     );
   }
 }
@@ -280,11 +343,16 @@ class BlockButton extends StatelessWidget {
       ButtonKind.secondary => (c.alt, c.ink),
       ButtonKind.danger => (c.danger, c.bg),
     };
-    return SizedBox(
-      height: large ? 56 : 48,
+    // At least this tall, and taller when big text or a long label needs two
+    // lines, so the words never sit cramped against the edges.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: large ? 56 : 48),
       child: FilledButton(
-        onPressed: onPressed,
+        onPressed: withTap(onPressed),
         style: FilledButton.styleFrom(
+          enableFeedback: false,
+          minimumSize: Size(0, large ? 56 : 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           backgroundColor: bg,
           foregroundColor: fg,
           disabledBackgroundColor: c.fill,
@@ -292,7 +360,7 @@ class BlockButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton)),
           textStyle: TextStyle(fontSize: large ? 17 : 15.5, fontWeight: FontWeight.w700),
         ),
-        child: Text(label),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }
@@ -311,8 +379,9 @@ class QuietButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return TextButton(
-      onPressed: onPressed,
+      onPressed: withTap(onPressed),
       style: TextButton.styleFrom(
+        enableFeedback: false,
         foregroundColor: muted ? c.ink2 : c.tint,
         minimumSize: const Size(44, 44),
         padding: padding ?? const EdgeInsets.symmetric(horizontal: 8),
@@ -345,7 +414,8 @@ class RoundButton extends StatelessWidget {
         width: 44,
         height: 44,
         child: IconButton(
-          onPressed: onPressed,
+          onPressed: withTap(onPressed),
+          enableFeedback: false,
           style: IconButton.styleFrom(backgroundColor: c.alt, disabledBackgroundColor: c.alt),
           icon: Text(
             symbol,
@@ -423,16 +493,19 @@ class OptionChip extends StatelessWidget {
       checked: selected,
       button: true,
       child: GestureDetector(
-        onTap: onTap,
+        onTap: withTap(onTap),
         child: AnimatedContainer(
           duration: motion(context),
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(color: selected ? c.tint : c.alt, borderRadius: BorderRadius.circular(22)),
-          child: Text(
-            label,
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: selected ? c.onTint : c.ink),
+          // As wide as its words: a chip in a Wrap sits beside the next one.
+          child: Align(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: selected ? c.onTint : c.ink),
+            ),
           ),
         ),
       ),

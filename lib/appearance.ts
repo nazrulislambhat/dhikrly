@@ -24,10 +24,14 @@ export function isThemeMode(v: unknown): v is ThemeMode {
   return v === 'glaze' || v === 'night' || v === 'system';
 }
 
-/** The chosen mode; older settings only have `dark`. */
+/**
+ * The chosen mode. Until someone picks one, the app follows the device's own
+ * light or dark. `dark` is not read here: it is worked out on each device
+ * from the mode, so it says nothing about a choice.
+ */
 export function themeModeOf(s: AppearanceSettings): ThemeMode {
   if (isThemeMode(s.themeMode)) return s.themeMode;
-  return s.dark ? 'night' : 'glaze';
+  return 'system';
 }
 
 export function systemPrefersDark(): boolean {

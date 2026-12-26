@@ -29,6 +29,20 @@ abstract final class Phone {
   /// signed with the same key, and asks before replacing the app.
   static Future<bool> install(String path) async => await _ask<bool>('install', path) ?? false;
 
+  /// A short buzz: tick (a tap), click (a count or tick) or heavy (a goal).
+  /// Never awaited, so a slow answer can't hold up the tap.
+  static void vibrate(String kind) {
+    _channel.invokeMethod<void>('vibrate', kind).catchError((Object e) => debugPrint('vibrate failed: $e'));
+  }
+
+  /// Keeps the app running while the Qur'an downloads, with a progress
+  /// notification (DownloadService.kt). Called again to update the progress.
+  static Future<void> downloadProgress(String title, int done, int total) =>
+      _ask<void>('downloadProgress', {'title': title, 'done': done, 'total': total});
+
+  /// Ends the download notification and lets Android pause the app again.
+  static Future<void> downloadDone() => _ask<void>('downloadDone');
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }

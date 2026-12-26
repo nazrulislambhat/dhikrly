@@ -27,6 +27,12 @@
   --logo-sun-day: #ffffff;
   --logo-sun-dusk: #ffc64a;
   --logo-dawn-ink: #3b1420;
+  /* After sunrise (gold, dark words) and ʿAṣr (afternoon blue): Today's band
+     has a sky for each part of the day. */
+  --logo-morning: #f6d27a;
+  --logo-morning-ink: #3b2a0a;
+  --logo-afternoon: #1f6e8c;
+  --logo-sun-afternoon: #ffe6a8;
 }
 
 /* Dhikrly Swiss tokens. See docs/design/swiss/PLAN.md.

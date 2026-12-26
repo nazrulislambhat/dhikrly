@@ -212,7 +212,7 @@ export default function DuasTracker() {
     morningEnabled: false,
     morningTime: '06:00',
     eveningEnabled: false,
-    eveningTime: '18:00',
+    eveningTime: '21:00',
   });
   const [istighfarCount, setIstighfarCount] = useState(0);
 
@@ -249,7 +249,7 @@ export default function DuasTracker() {
           morningEnabled: false,
           morningTime: '06:00',
           eveningEnabled: false,
-          eveningTime: '18:00',
+          eveningTime: '21:00',
         }),
       ),
     );
@@ -286,7 +286,7 @@ export default function DuasTracker() {
       morningEnabled: false,
       morningTime: '06:00',
       eveningEnabled: false,
-      eveningTime: '18:00',
+      eveningTime: '21:00',
     });
     scheduleNotifications(s);
 
@@ -296,7 +296,7 @@ export default function DuasTracker() {
           morningEnabled: false,
           morningTime: '06:00',
           eveningEnabled: false,
-          eveningTime: '18:00',
+          eveningTime: '21:00',
         });
         scheduleNotifications(latest);
       }

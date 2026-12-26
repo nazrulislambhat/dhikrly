@@ -4,12 +4,18 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
-/// The reciter the website plays by default.
-const quranReciterName = 'Mishary Rashid Alafasy';
-
 /// What the Qur'an player is doing, for the reader and the mini player.
 class QuranPlayback {
-  const QuranPlayback({this.surah, this.verse, this.playing = false, this.loading = false, this.error});
+  const QuranPlayback({
+    this.surah,
+    this.verse,
+    this.playing = false,
+    this.loading = false,
+    this.error,
+    this.reciter = '',
+    this.speed = 1,
+    this.repeatVerse = false,
+  });
 
   /// The surah that's loaded, or null when nothing is.
   final int? surah;
@@ -19,6 +25,11 @@ class QuranPlayback {
   final bool playing;
   final bool loading;
   final String? error;
+
+  /// The reciter's name, for the mini player.
+  final String reciter;
+  final double speed;
+  final bool repeatVerse;
 }
 
 /// One player for the whole app, so a surah keeps playing when you leave the
@@ -47,9 +58,14 @@ class QuranPlayer {
   int? _surah;
   List<int> _numbers = const [];
   String? _error;
+  String _reciter = '';
   QuranPlayback _last = const QuranPlayback();
 
   Stream<QuranPlayback> get changes => _state.stream;
+
+  /// Where the current verse's recitation is, for highlighting its words.
+  Stream<Duration> get position => _player.positionStream;
+  Duration? get duration => _player.duration;
   QuranPlayback get now => _last;
 
   void _emit() {
@@ -61,6 +77,9 @@ class QuranPlayer {
       playing: s.playing && s.processingState != ProcessingState.completed,
       loading: s.processingState == ProcessingState.loading || s.processingState == ProcessingState.buffering,
       error: _error,
+      reciter: _reciter,
+      speed: _player.speed,
+      repeatVerse: _player.loopMode == LoopMode.one,
     );
     if (s.processingState == ProcessingState.completed && s.playing) unawaited(_player.pause());
     _state.add(_last);
@@ -68,7 +87,12 @@ class QuranPlayer {
 
   /// Plays [meta] from verse [from] to the end. [audio] maps each verse
   /// number to its recitation's address (a web address or a file on the phone).
-  Future<void> play({required SurahMeta meta, required Map<int, String> audio, int from = 1}) async {
+  Future<void> play({
+    required SurahMeta meta,
+    required Map<int, String> audio,
+    required String reciter,
+    int from = 1,
+  }) async {
     final numbers = audio.keys.toList()..sort();
     if (numbers.isEmpty) {
       _error = 'This surah’s recitation isn’t available just now.';
@@ -76,7 +100,9 @@ class QuranPlayer {
       return;
     }
     _error = null;
-    if (_surah == meta.number && _numbers.length == numbers.length) {
+    final sameReciter = _reciter == reciter;
+    _reciter = reciter;
+    if (sameReciter && _surah == meta.number && _numbers.length == numbers.length) {
       final at = numbers.indexOf(from);
       await _player.seek(Duration.zero, index: at < 0 ? 0 : at);
       unawaited(_player.play());
@@ -92,7 +118,7 @@ class QuranPlayer {
             id: '${meta.number}:$n',
             title: '${meta.englishName}, verse $n',
             album: 'Qur’an',
-            artist: quranReciterName,
+            artist: reciter,
             displaySubtitle: '${meta.englishNameTranslation}, verse $n of ${meta.numberOfAyahs}',
           ),
         ),
@@ -110,6 +136,20 @@ class QuranPlayer {
   static Uri _uri(String a) => a.startsWith('/') ? Uri.file(a) : Uri.parse(a);
 
   Future<void> pause() => _player.pause();
+
+  /// The next speed in 0.75, 1, 1.25, 1.5.
+  Future<void> nextSpeed() async {
+    const speeds = [0.75, 1.0, 1.25, 1.5];
+    final i = speeds.indexWhere((s) => (s - _player.speed).abs() < 0.01);
+    await _player.setSpeed(speeds[(i + 1) % speeds.length]);
+    _emit();
+  }
+
+  /// Plays the same verse again and again, or goes on through the surah.
+  Future<void> toggleRepeatVerse() async {
+    await _player.setLoopMode(_player.loopMode == LoopMode.one ? LoopMode.off : LoopMode.one);
+    _emit();
+  }
 
   Future<void> resume() async {
     if (_player.processingState == ProcessingState.completed) await _player.seek(Duration.zero, index: 0);

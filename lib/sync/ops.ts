@@ -119,7 +119,42 @@ export const KEY_SPECS: KeySpec[] = [
   // Reminder settings
   { name: 'reminders', key: 'duas_notifications_v1', depth: 1, routes: ['/settings', '/adhkar'] },
   { name: 'sunnah-reminders', key: 'dhikrly_sunnah_notifs_v1', depth: 1, routes: ['/settings', '/sunnah'] },
+  // Prayer settings: the location, the calculation and Asr method, and the
+  // masjids with their iqāmah times.
+  { name: 'salah-settings', key: 'salah_settings_v1', depth: 1, routes: ['/settings', '/salah', '/masjids', '/'] },
+  { name: 'jumuah', prefix: 'dhikrly_jumuah_', depth: 1, routes: [], event: 'dhikrly:jumuah-updated' },
+  // Qur'an reading: where you are, the verses read each day, bookmarks, the
+  // daily goal and the reader's settings (reciter, translation, sizes).
+  {
+    name: 'quran-progress',
+    key: 'quran_reading_progress_v1',
+    depth: 2,
+    sets: ['dailyVerses.*'],
+    routes: ['/quran', '/'],
+  },
+  { name: 'quran-bookmarks', key: 'quran_bookmarks_v1', depth: 0, sets: [''], routes: ['/quran'] },
+  { name: 'quran-goal', key: 'quran_daily_goal_v1', depth: 0, routes: ['/quran', '/'] },
+  { name: 'quran-settings', key: 'quran_settings_v1', depth: 1, routes: ['/quran', '/settings'] },
+  // Profile: name, picture, madhhab, clock, haptics and touch sound.
+  { name: 'profile', key: 'dhikrly_profile_settings_v1', depth: 1, routes: ['/settings', '/'] },
+  // Today's list, ʿUmrah counters and zakāt.
+  { name: 'daily-list', key: 'dhikrly_daily_todos_v1', depth: 1, routes: ['/adhkar', '/'] },
+  { name: 'tawaf', key: 'dhikrly_tawaf_circuit_v1', depth: 0, routes: ['/umrah'] },
+  { name: 'sai', key: 'dhikrly_sai_laps_v1', depth: 0, routes: ['/umrah'] },
+  // Saved zakāt calculations: { history: [{ date, net, nisab, owed, standard, year }] }.
+  { name: 'zakat', key: 'dhikrly_zakat_v1', depth: 1, sets: ['history'], routes: ['/zakat'] },
+  // The Android app's own reminders: which prayers chime, and al-Kahf,
+  // tahajjud, suhoor and iftar. The website keeps them but has no use for them.
+  { name: 'prayer-alerts', key: 'dhikrly_prayer_alerts_v1', depth: 1, routes: [] },
+  { name: 'extra-reminders', key: 'dhikrly_extra_reminders_v1', depth: 1, routes: [] },
 ];
+
+/**
+ * Changes whenever the list above does. A device that joined under another
+ * list joins again, so values it already had under newly synced keys are
+ * merged with the account's instead of staying on the device.
+ */
+export const SPECS_VERSION = KEY_SPECS.map((s) => s.name).join(',');
 
 export function specFor(key: string): KeySpec | null {
   for (const s of KEY_SPECS) {

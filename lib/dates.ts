@@ -1,7 +1,12 @@
-export const getTodayKey = (): string => new Date().toISOString().slice(0, 10);
-
+/**
+ * The calendar day a date falls on where the person is, as YYYY-MM-DD. Days
+ * start at local midnight, not UTC midnight: a Fajr marked at 5:20 in India
+ * belongs to that day, not the one before.
+ */
 export const getDateKey = (date: Date): string =>
-  date.toISOString().slice(0, 10);
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+export const getTodayKey = (): string => getDateKey(new Date());
 
 /** “9 Rajab 1448”: day, month, year, no era. */
 export const getHijriDayMonthYear = (date: Date = new Date(), timeZone?: string): string => {
@@ -75,7 +80,7 @@ export const getRecentDayKeys = (n: number): string[] => {
   const keys: string[] = [];
   for (let i = n; i >= 1; i--) {
     const d = new Date(Date.now() - i * 86_400_000);
-    keys.push(d.toISOString().slice(0, 10));
+    keys.push(getDateKey(d));
   }
   return keys;
 };

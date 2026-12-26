@@ -1,6 +1,11 @@
 package com.stacknothing.dhikrly
 
+import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.net.Uri
 import android.provider.Settings
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -25,6 +30,18 @@ class MainActivity : AudioServiceActivity() {
                         "openSettings" -> { openSettings(); result.success(null) }
                         "filesDir" -> result.success(filesDir.path)
                         "install" -> { install(call.arguments as String); result.success(true) }
+                        "vibrate" -> { vibrate(call.arguments as? String ?: "tick"); result.success(null) }
+                        "downloadProgress" -> {
+                            val a = call.arguments as Map<*, *>
+                            DownloadService.show(
+                                applicationContext,
+                                a["title"] as String,
+                                (a["done"] as Number).toInt(),
+                                (a["total"] as Number).toInt(),
+                            )
+                            result.success(null)
+                        }
+                        "downloadDone" -> { DownloadService.stop(applicationContext); result.success(null) }
                         "updateWidget" -> {
                             PrayerWidget.save(this, call.arguments as String)
                             result.success(null)
@@ -45,6 +62,39 @@ class MainActivity : AudioServiceActivity() {
                 .setDataAndType(apk, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
         )
+    }
+
+    private val vibrator: Vibrator? by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    }
+
+    /**
+     * A short buzz from the vibration motor. Flutter's HapticFeedback asks the
+     * view for touch feedback, which many phones play faintly or not at all,
+     * so taps use the phone's own tick and click effects instead.
+     */
+    private fun vibrate(kind: String) {
+        val v = vibrator ?: return
+        if (!v.hasVibrator()) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val effect = when (kind) {
+                "click" -> VibrationEffect.EFFECT_CLICK
+                "heavy" -> VibrationEffect.EFFECT_HEAVY_CLICK
+                else -> VibrationEffect.EFFECT_TICK
+            }
+            v.vibrate(VibrationEffect.createPredefined(effect))
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val ms = when (kind) { "click" -> 20L; "heavy" -> 40L; else -> 12L }
+            v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            v.vibrate(if (kind == "heavy") 40L else 15L)
+        }
     }
 
     /** Android's notification settings for this app. */

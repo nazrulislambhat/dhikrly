@@ -85,6 +85,10 @@ const List<KeySpec> keySpecs = [
 ${rows.join('\n')}
 ];
 
+/// Changes whenever the list does (SPECS_VERSION in lib/sync/ops.ts). A
+/// device that joined under another list joins again.
+const String specsVersion = '${KEY_SPECS.map((s) => s.name).join(',')}';
+
 /// The spec for a stored key, or null if the key doesn't sync.
 KeySpec? specFor(String key) {
   for (final s in keySpecs) {

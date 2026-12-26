@@ -118,6 +118,10 @@ abstract final class LogoSky {
   static const sunDay = Color(0xFFFFFFFF);
   static const sunDusk = Color(0xFFFFC64A);
   static const dawnInk = Color(0xFF3B1420);
+  static const morning = Color(0xFFF6D27A);
+  static const morningInk = Color(0xFF3B2A0A);
+  static const afternoon = Color(0xFF1F6E8C);
+  static const sunAfternoon = Color(0xFFFFE6A8);
 }
 
 /// An accent colour the person can choose. Ids match the web (lib/accent.ts), and
