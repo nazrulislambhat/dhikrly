@@ -1,0 +1,128 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+== light more
+== light-Zakt
+tapped 'Zakāt' at 87 446: alive
+light-Zakt: alive
+== light-Umrah
+tapped 'ʿUmrah' at 232 446: alive
+light-Umrah: alive
+== light-Books
+tapped 'Books' at 87 364: alive
+light-Books: alive
+== light-Qa
+tapped 'Qaḍāʾ' at 232 364: alive
+light-Qa: alive
+== light-Sunnah
+tapped 'Sunnah' at 87 380: alive
+light-Sunnah: alive
+== light-Ramadan
+tapped 'Ramadan' at 232 380: alive
+light-Ramadan: alive
+== light-Jumuah
+tapped 'Jumuʿah' at 87 378: alive
+light-Jumuah: alive
+== light-Insights
+tapped 'Insights' at 232 378: alive
+light-Insights: alive
+== light-Location
+tapped 'Location' at 160 487: alive
+light-Location: alive
+== light-Calculation
+tapped 'Calculation' at 160 419: alive
+light-Calculation: alive
+== light-Prayerchimes
+tapped 'Prayer chimes' at 160 359: alive
+light-Prayerchimes: alive
+== light-Morningadhk
+tapped 'Morning adhk' at 160 405: alive
+light-Morningadhk: alive
+== light-Morereminders
+tapped 'More reminders' at 160 480: alive
+light-Morereminders: alive
+== light-Quransettings
+tapped 'Qur’an settings' at 160 369: alive
+light-Quransettings: alive
+== light-OfflineQur
+tapped 'Offline Qur' at 160 371: alive
+light-OfflineQur: alive
+== light-Whatsnew
+tapped 'What’s new' at 160 492: alive
+light-Whatsnew: alive
+== light-SupportDhikrly
+tapped 'Support Dhikrly' at 160 390: alive
+light-SupportDhikrly: alive
+== light-Reportaproblem
+tapped 'Report a problem' at 160 397: alive
+light-Reportaproblem: alive
+== light-Profile
+NOT FOUND 'Profile'
+light-Profile: alive
+== light qibla-from-today
+== big text and dark
+Night mode: yes
+== dark more
+== dark-Zakt
+tapped 'Zakāt' at 87 389: alive
+dark-Zakt: alive
+== dark-Umrah
+tapped 'ʿUmrah' at 232 389: alive
+dark-Umrah: alive
+== dark-Books
+tapped 'Books' at 87 475: alive
+dark-Books: alive
+== dark-Qa
+tapped 'Qaḍāʾ' at 232 475: alive
+dark-Qa: alive
+== dark-Sunnah
+tapped 'Sunnah' at 87 437: alive
+dark-Sunnah: alive
+== dark-Ramadan
+tapped 'Ramadan' at 232 437: alive
+dark-Ramadan: alive
+== dark-Jumuah
+tapped 'Jumuʿah' at 87 373: alive
+dark-Jumuah: alive
+== dark-Insights
+tapped 'Insights' at 232 373: alive
+dark-Insights: alive
+== dark-Location
+tapped 'Location' at 160 476: alive
+dark-Location: alive
+== dark-Calculation
+tapped 'Calculation' at 160 447: alive
+dark-Calculation: alive
+== dark-Prayerchimes
+tapped 'Prayer chimes' at 160 495: alive
+dark-Prayerchimes: alive
+== dark-Morningadhk
+tapped 'Morning adhk' at 160 367: alive
+dark-Morningadhk: alive
+== dark-Morereminders
+tapped 'More reminders' at 160 477: alive
+dark-Morereminders: alive
+== dark-Quransettings
+tapped 'Qur’an settings' at 160 469: alive
+dark-Quransettings: alive
+== dark-OfflineQur
+tapped 'Offline Qur' at 160 406: alive
+dark-OfflineQur: alive
+== dark-Whatsnew
+tapped 'What’s new' at 160 387: alive
+dark-Whatsnew: alive
+== dark-SupportDhikrly
+tapped 'Support Dhikrly' at 160 495: alive
+dark-SupportDhikrly: alive
+== dark-Reportaproblem
+tapped 'Report a problem' at 160 490: alive
+dark-Reportaproblem: alive
+== dark-Profile
+NOT FOUND 'Profile'
+dark-Profile: alive
+== dark qibla-from-today
+end: alive
