@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.10.0",
+    "added": [
+      "Jumuʿah: the sunnahs of Friday with their hadith, a ṣalawāt count and al-Kahf, on Today from Thursday evening and in More",
+      "Qur’an bookmarks, and a daily reading goal with today’s progress on the Qur’an tab",
+      "Adhkār with a count (3, 7, 33, 100) have +1 and Complete all, and the count syncs with the website’s Adhkār Library",
+      "Sunnah reminders, the same as on dhikrly.com: before Fajr, Dhuhr, Ḍuḥā, before sleep, Friday, and Monday and Thursday fasts",
+      "Insights: prayers kept, the Qur’an, the 10,000 Istighfār, and the website’s milestones"
+    ],
+    "improved": [
+      "Reminders, Prayer times and the lists across the app are laid out in grouped cards, like Settings",
+      "The Qur’an tab opens with where you left off and today’s goal, with Settings and Offline beside it"
+    ]
+  },
+  {
     "version": "1.9.0",
     "added": [
       "Qur’an settings: Arabic and translation size, translation and transliteration on or off, and the reciter, shared with dhikrly.com",

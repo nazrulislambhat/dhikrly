@@ -159,7 +159,47 @@ class ExtraReminders {
 /// Whether [day] falls in Ramadan by the Umm al-Qura table.
 bool isRamadanOn(DateTime day) => toHijri(CivilDate(day.year, day.month, day.day))?.month == 9;
 
-enum ReminderKind { prayer, morning, evening, kahf, tahajjud, suhoor, iftar }
+/// The website's Sunnah reminders (lib/sunnahData.ts, dhikrly_sunnah_notifs_v1).
+/// Off on the phone until set, on the website or here.
+const sunnahRemindersKey = 'dhikrly_sunnah_notifs_v1';
+
+class SunnahReminders {
+  const SunnahReminders({
+    this.fajr = false,
+    this.dhuhr = false,
+    this.duha = false,
+    this.sleep = false,
+    this.friday = false,
+    this.fasting = false,
+  });
+
+  final bool fajr, dhuhr, duha, sleep, friday, fasting;
+
+  static SunnahReminders fromStored(Object? v) {
+    final m = v is Map ? v : const {};
+    return SunnahReminders(
+      fajr: m['fajrEnabled'] == true,
+      dhuhr: m['dhuhrEnabled'] == true,
+      duha: m['duhaEnabled'] == true,
+      sleep: m['sleepEnabled'] == true,
+      friday: m['fridayEnabled'] == true,
+      fasting: m['fastingEnabled'] == true,
+    );
+  }
+
+  Map<String, Object?> toStored() => {
+        'fajrEnabled': fajr,
+        'dhuhrEnabled': dhuhr,
+        'duhaEnabled': duha,
+        'sleepEnabled': sleep,
+        'fridayEnabled': friday,
+        'fastingEnabled': fasting,
+      };
+
+  bool get any => fajr || dhuhr || duha || sleep || friday || fasting;
+}
+
+enum ReminderKind { prayer, morning, evening, kahf, tahajjud, suhoor, iftar, sunnah }
 
 class PlannedReminder {
   const PlannedReminder(
@@ -184,6 +224,7 @@ List<PlannedReminder> planReminders({
   required PrayerAlerts alerts,
   required AdhkarReminders adhkar,
   ExtraReminders extra = const ExtraReminders(),
+  SunnahReminders sunnah = const SunnahReminders(),
   int days = 2,
 }) {
   final out = <PlannedReminder>[];
@@ -222,6 +263,33 @@ List<PlannedReminder> planReminders({
     if (friday) {
       adhkarAt(extra.kahf, extra.kahfTime, ReminderKind.kahf, 10, 'Sūrat al-Kahf',
           'It is Friday, the day to read Sūrat al-Kahf.');
+    }
+    if (sunnah.any) {
+      final t = timesFor(day);
+      void at(bool on, DateTime? when, int slot, String title, String body) {
+        if (on && when != null)
+          out.add(PlannedReminder(id: base + slot, at: when, kind: ReminderKind.sunnah, title: title, body: body));
+      }
+
+      at(sunnah.fajr, t.fajr?.add(const Duration(minutes: 1)), 14, 'Sunnah of Fajr',
+          'Two rakʿahs before Fajr, better than the world and all in it (Ṣaḥīḥ Muslim 725).');
+      if (!friday) {
+        at(sunnah.dhuhr, t.dhuhr?.add(const Duration(minutes: 1)), 15, 'Sunnah of Dhuhr',
+            'Four rakʿahs before Dhuhr and two after.');
+      }
+      at(sunnah.duha, t.sunrise?.add(const Duration(minutes: 20)), 16, 'Ḍuḥā',
+          'The time for the Ḍuḥā prayer has begun, until shortly before Dhuhr.');
+      at(sunnah.sleep, DateTime(day.year, day.month, day.day, 22), 17, 'Before sleep',
+          'Wuḍūʾ, Āyat al-Kursī, the three Quls, and sleeping on the right side.');
+      final tomorrow = DateTime(day.year, day.month, day.day + 1);
+      if (sunnah.fasting && (tomorrow.weekday == DateTime.monday || tomorrow.weekday == DateTime.thursday)) {
+        at(true, DateTime(day.year, day.month, day.day, 21), 18, 'A sunnah fast tomorrow',
+            'Tomorrow is ${tomorrow.weekday == DateTime.monday ? 'Monday' : 'Thursday'}, a day the Prophet ﷺ fasted.');
+      }
+      if (friday) {
+        at(sunnah.friday, DateTime(day.year, day.month, day.day, 8), 19, 'Jumuʿah',
+            'Ghusl, clean clothes, al-Kahf, abundant ṣalawāt and an early start to the masjid.');
+      }
     }
     final needTimes = extra.tahajjud || extra.suhoor || extra.iftar;
     if (needTimes) {
