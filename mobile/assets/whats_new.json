@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.7.3",
+    "improved": [
+      "The band at the top of Today counts down to the end of the prayer whose time it is, and says when it ends"
+    ]
+  },
+  {
     "version": "1.7.2",
     "added": [
       "Sunrise sits in the list between Fajr and Dhuhr, as the end of Fajr’s time",
