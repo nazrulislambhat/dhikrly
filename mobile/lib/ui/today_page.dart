@@ -87,6 +87,10 @@ class _Sky extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = model.period;
+    final t = model.today;
+    // While a prayer's time is running the band counts down to its end.
+    final running = t == null ? null : prayerInTime(t, model.now);
+    final heading = running != null ? prayerLabel(running.prayer, friday: model.isFridayNow) : p?.heading;
     final colors = _skyColors(p == null ? Sky.day : skyFor(p.period));
     final night = p?.period == DayPeriod.isha;
     final d = motion(context, 380);
@@ -124,14 +128,39 @@ class _Sky extends StatelessWidget {
                       const Spacer(),
                       Semantics(
                         header: true,
-                        label: p == null ? 'Today' : 'Today, ${p.heading}',
+                        label: heading == null ? 'Today' : 'Today, $heading',
                         excludeSemantics: true,
                         child: Text(
-                          p?.heading ?? 'Today',
+                          heading ?? 'Today',
                           style: DhikrlyType.display.copyWith(color: colors.ink, fontSize: 56, letterSpacing: -2.2),
                         ),
                       ),
-                      if (p != null) ...[
+                      if (running != null) ...[
+                        const SizedBox(height: 2),
+                        Semantics(
+                          label:
+                              '${formatCountdown(running.minutesLeft)} left, ends at ${formatClock(running.ends.toLocal())}',
+                          excludeSemantics: true,
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '${formatCountdown(running.minutesLeft)} left',
+                                  style: DhikrlyType.number.copyWith(
+                                    color: colors.ink,
+                                    fontSize: 24,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '\nEnds at ${formatClock(running.ends.toLocal())}',
+                                  style: DhikrlyType.body.copyWith(color: colors.ink),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ] else if (p != null) ...[
                         const SizedBox(height: 4),
                         Text(p.untilText, style: DhikrlyType.body.copyWith(color: colors.ink)),
                       ],
