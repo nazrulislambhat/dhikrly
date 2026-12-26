@@ -1,0 +1,11 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Settings' at 87 351: alive
+tapped 'Insights' at 232 218: alive
+tapped 'The sunnahs of Friday' at 87 218: alive
+end: alive
