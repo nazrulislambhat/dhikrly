@@ -196,6 +196,18 @@ class QuranOffline extends ChangeNotifier {
     final j = job = OfflineJob(label, total);
     notifyListeners();
     final client = http.Client();
+    // Leaving the app doesn't stop the download: Android keeps Dhikrly
+    // running while this notification shows.
+    var shown = DateTime(0);
+    void progress({bool now = false}) {
+      final t = DateTime.now();
+      if (!now && t.difference(shown) < const Duration(seconds: 1)) return;
+      shown = t;
+      unawaited(Phone.downloadProgress(j.paused ? 'Download paused' : 'Downloading $label', j.done, total));
+    }
+
+    progress(now: true);
+    final ticker = Timer.periodic(const Duration(seconds: 2), (_) => progress());
     try {
       for (final g in segments) {
         while (j.paused && !j.cancelled) {
@@ -208,6 +220,8 @@ class QuranOffline extends ChangeNotifier {
         } catch (_) {
           verses = null;
         }
+        // The word timings too, so words light up in time offline.
+        if (verses != null) await loadWordTimings(storage, g.surah, reciter);
         if (verses == null) {
           j.failed += g.to - g.from + 1;
           j.done += g.to - g.from + 1;
@@ -236,6 +250,8 @@ class QuranOffline extends ChangeNotifier {
         _saveCounts();
       }
     } finally {
+      ticker.cancel();
+      unawaited(Phone.downloadDone());
       client.close();
       _saveCounts();
       if (j.failed > 0 && !j.cancelled) {

@@ -148,6 +148,12 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
     unawaited(_loadTimings());
   }
 
+  /// The verse's recitation on the phone, for the reciter shown.
+  String? _savedAudio(int ayah) {
+    final off = QuranOffline.instance;
+    return _reciter == off.reciter ? off.localAudio(widget.surah, ayah) : null;
+  }
+
   Future<void> _load() async {
     setState(() => _error = null);
     try {
@@ -377,7 +383,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                       verse: v,
                       reciting: _mine && _pb.verse == v.number,
                       timings: _timings[v.number],
-                      onPlay: v.audio == null ? null : () => _playFrom(v.number),
+                      onPlay: v.audio == null && _savedAudio(v.number) == null ? null : () => _playFrom(v.number),
                       bookmarked: isBookmarked(widget.storage.read(quranBookmarksKey), m.number, v.number),
                       onBookmark: () => setState(
                         () => widget.storage.write(
