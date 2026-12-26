@@ -14,6 +14,7 @@ import {
 import { load, save, NOTIFICATION_KEY } from '@/lib/storage';
 import { usePushSubscription } from '@/hooks/usePushSubscription';
 import type { NotifSettings } from '@/types';
+import { getDateKey } from '@/lib/dates';
 
 const DEFAULT_SETTINGS: NotifSettings = {
   morningEnabled: false,
@@ -99,7 +100,7 @@ export async function checkAndFireInApp(settings: NotifSettings) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
 
   const now = new Date();
-  const todayKey = now.toISOString().slice(0, 10);
+  const todayKey = getDateKey(now);
   const firedKey = `dhikrly_notif_fired_${todayKey}`;
   const fired = load<Record<string, boolean>>(firedKey, {});
   const nowMinutes = now.getHours() * 60 + now.getMinutes();

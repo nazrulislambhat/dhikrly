@@ -88,9 +88,13 @@ class _Sky extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = model.period;
     final t = model.today;
-    // While a prayer's time is running the band counts down to its end.
+    // The band names the next prayer and counts down to it. While a prayer's
+    // time is still running, it also says until when that one can be prayed.
+    final pr = model.prayer;
+    final friday = model.isFridayNow;
     final running = t == null ? null : prayerInTime(t, model.now);
-    final heading = running != null ? prayerLabel(running.prayer, friday: model.isFridayNow) : p?.heading;
+    final nextTime = pr == null ? null : (pr.nextTime ?? t?.of(pr.next));
+    final heading = pr == null ? null : prayerLabel(pr.next, friday: friday);
     final colors = _skyColors(p == null ? Sky.day : skyFor(p.period));
     final night = p?.period == DayPeriod.isha;
     final d = motion(context, 380);
@@ -126,26 +130,26 @@ class _Sky extends StatelessWidget {
                     children: [
                       Text(_dateLine(model.now), style: DhikrlyType.small.copyWith(color: colors.ink)),
                       const Spacer(),
+                      if (heading != null) Text('Next prayer', style: DhikrlyType.small.copyWith(color: colors.ink)),
                       Semantics(
                         header: true,
-                        label: heading == null ? 'Today' : 'Today, $heading',
+                        label: heading == null ? 'Today' : 'Next prayer, $heading',
                         excludeSemantics: true,
                         child: Text(
                           heading ?? 'Today',
                           style: DhikrlyType.display.copyWith(color: colors.ink, fontSize: 56, letterSpacing: -2.2),
                         ),
                       ),
-                      if (running != null) ...[
+                      if (pr != null && nextTime != null) ...[
                         const SizedBox(height: 2),
                         Semantics(
-                          label:
-                              '${formatCountdown(running.minutesLeft)} left, ends at ${formatClock(running.ends.toLocal())}',
+                          label: 'in ${formatCountdown(pr.minutesUntilNext)}, at ${formatClock(nextTime.toLocal())}',
                           excludeSemantics: true,
                           child: Text.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '${formatCountdown(running.minutesLeft)} left',
+                                  text: 'in ${formatCountdown(pr.minutesUntilNext)}',
                                   style: DhikrlyType.number.copyWith(
                                     color: colors.ink,
                                     fontSize: 24,
@@ -153,16 +157,20 @@ class _Sky extends StatelessWidget {
                                   ),
                                 ),
                                 TextSpan(
-                                  text: '\nEnds at ${formatClock(running.ends.toLocal())}',
+                                  text: '  at ${formatClock(nextTime.toLocal())}',
                                   style: DhikrlyType.body.copyWith(color: colors.ink),
                                 ),
                               ],
                             ),
                           ),
                         ),
-                      ] else if (p != null) ...[
-                        const SizedBox(height: 4),
-                        Text(p.untilText, style: DhikrlyType.body.copyWith(color: colors.ink)),
+                        if (running != null && running.prayer != pr.next) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            '${prayerLabel(running.prayer, friday: friday)} can be prayed until ${formatClock(running.ends.toLocal())}, ${formatCountdown(running.minutesLeft)} left',
+                            style: DhikrlyType.body.copyWith(color: colors.ink, fontWeight: FontWeight.w600),
+                          ),
+                        ],
                       ],
                     ],
                   ),
@@ -187,8 +195,6 @@ class _NextPrayer extends StatelessWidget {
     final pr = model.prayer;
     final friday = model.isFridayNow;
     if (pr == null || model.today == null) return const SizedBox.shrink();
-    final next = pr.next;
-    final nextTime = pr.nextTime ?? model.today!.of(next);
     final current = pr.current;
     final currentDone = current == null || isPrayed(model.statusOf(current));
     final makrooh = model.makrooh;
@@ -203,7 +209,7 @@ class _NextPrayer extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Next prayer', style: DhikrlyType.small.copyWith(color: c.ink2)),
+                  child: Text('Prayer times for', style: DhikrlyType.small.copyWith(color: c.ink2)),
                 ),
                 if (model.guessed)
                   QuietButton(
@@ -221,32 +227,6 @@ class _NextPrayer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      prayerLabel(next, friday: friday),
-                      style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 28),
-                    ),
-                    const SizedBox(width: 10),
-                    if (nextTime != null)
-                      Text(formatClock(nextTime.toLocal()), style: DhikrlyType.body.copyWith(color: c.ink2)),
-                  ],
-                ),
-                Semantics(
-                  label: 'in ${formatCountdown(pr.minutesUntilNext)}',
-                  excludeSemantics: true,
-                  child: BigNumber(formatCountdown(pr.minutesUntilNext)),
-                ),
-                if (prayerInTime(model.today!, model.now) case final r?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(
-                      '${prayerLabel(r.prayer, friday: friday)} ends in ${formatCountdown(r.minutesLeft)}, at ${formatClock(r.ends.toLocal())}.',
-                      style: DhikrlyType.small.copyWith(color: c.ink2, fontWeight: FontWeight.w500),
-                    ),
-                  ),
                 if (makrooh != null && makrooh.isMakrooh)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),

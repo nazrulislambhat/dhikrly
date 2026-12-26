@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { load, save, STORAGE_KEY } from '@/lib/storage';
-import { getTodayKey, formatDateLabel } from '@/lib/dates';
+import { getTodayKey, formatDateLabel, getDateKey } from '@/lib/dates';
 
 interface MissedDay {
   key: string;
@@ -39,7 +39,7 @@ export default function MissedDayRecovery({
     const missed: MissedDay[] = [];
     for (let i = 1; i <= 7; i++) {
       const d = new Date(baseMs - i * 86_400_000);
-      const key = d.toISOString().slice(0, 10);
+      const key = getDateKey(d);
       const dayData = allData[key] ?? {};
       const cnt = Object.values(dayData).filter(Boolean).length;
       const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;

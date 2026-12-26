@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { load, STORAGE_KEY, STREAK_KEY } from '@/lib/storage';
-import { formatDateLabel } from '@/lib/dates';
+import { formatDateLabel, getDateKey } from '@/lib/dates';
 import type { Dua, Streak } from '@/types';
 
 interface ExportReportProps {
@@ -31,7 +31,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
 
       for (let i = days - 1; i >= 0; i--) {
         const d = new Date(Date.now() - i * 86_400_000);
-        const key = d.toISOString().slice(0, 10);
+        const key = getDateKey(d);
         const dayData = allData[key] ?? {};
         const cnt = Object.values(dayData).filter(Boolean).length;
         const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;

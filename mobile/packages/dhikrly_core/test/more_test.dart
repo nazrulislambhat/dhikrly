@@ -35,8 +35,8 @@ void run() {
       expect(flagsOf(null).length, 0);
       expect(jsonEncode(toggleFlag(null, '7')), '{"7":true}');
     });
-    test('Sunnah ticks live under the UTC day', () {
-      expect(sunnahKeyFor(DateTime.utc(2026, 12, 25, 23)), 'dhikrly_sunnah_completed_2026-12-25');
+    test('Sunnah ticks live under the local day', () {
+      expect(sunnahKeyFor(DateTime(2026, 12, 25, 23)), 'dhikrly_sunnah_completed_2026-12-25');
     });
     test('saving and unsaving a book or masjid', () {
       expect(toggleId(['a', 'b'], 'c').join(','), 'a,b,c');

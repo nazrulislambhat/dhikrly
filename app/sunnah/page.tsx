@@ -17,6 +17,7 @@ import {
 } from '@/lib/sunnahData';
 import { sunnahAudioEngine } from '@/lib/sunnahAudio';
 import { fireNotification } from '@/components/NotificationSettings';
+import { getDateKey } from '@/lib/dates';
 
 const CHECKLIST_OVERRIDES: Array<{ id: string; label: string }> = [
   { id: 'miswak-sunnah', label: 'Miswāk before ṣalāh' },
@@ -52,13 +53,13 @@ function getHijriDayMonth(date: Date): { day: number; month: string } {
 }
 
 export default function SunnahPage() {
-  const todayKey = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const todayKey = useMemo(() => getDateKey(new Date()), []);
 
   const [dark, setDark] = useState<boolean>(
     () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
   );
   const [completed, setCompleted] = useState<Record<string, boolean>>(
-    () => load<Record<string, boolean>>(`${SUNNAH_STORAGE_KEY}${new Date().toISOString().slice(0, 10)}`, {}),
+    () => load<Record<string, boolean>>(`${SUNNAH_STORAGE_KEY}${getDateKey(new Date())}`, {}),
   );
 
   const [activeCategory, setActiveCategory] = useState<SunnahCategory>('all');
@@ -192,7 +193,7 @@ export default function SunnahPage() {
       const isWhite = hijri.day >= 13 && hijri.day <= 15;
       if (isWhite && hijri.month) monthName = hijri.month;
       list.push({
-        key: d.toISOString().slice(0, 10),
+        key: getDateKey(d),
         dow: d.toLocaleDateString('en-US', { weekday: 'short' }),
         num: d.getDate(),
         isMonThu,

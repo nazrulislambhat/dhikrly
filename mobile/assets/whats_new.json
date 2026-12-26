@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.8.0",
+    "added": [
+      "My duʿāʾ in Dhikr: your collection from the website by session, one at a time, with Complete, or a count with +1 and Complete all for those read 3, 7, 100 or 1,000 times. Each shows its source"
+    ],
+    "improved": [
+      "The band at the top of Today names the next prayer and counts down to it, and says until when the current prayer can still be prayed",
+      "Days start at midnight where you are, on the app and on dhikrly.com. A Fajr marked before 5:30 in India now counts for that day"
+    ],
+    "fixed": [
+      "Today showed times like Dhuhr at 6:51, which was the time in UTC"
+    ]
+  },
+  {
     "version": "1.7.4",
     "improved": [
       "More is kept with your account and shared with dhikrly.com: your location and prayer calculation, masjids, the Qur’an reciter, where you are in the Qur’an, haptics and touch sound, today’s list, prayer chimes and the other reminders",

@@ -17,6 +17,7 @@ import {
   getQuranTrackerData,
   toggleSurahCompleted,
   } from '@/lib/quranTracker';
+import { getDateKey } from '@/lib/dates';
 
 interface QuranTrackerModalProps {
   dark: boolean;
@@ -51,7 +52,7 @@ function QuranTrackerModalContent({
     const s = ALL_SURAHS.find((surah) => surah.number === initialSurahNumber);
     return s ? s.numberOfAyahs : 7;
   });
-  const [date, setDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState<string>(() => getDateKey(new Date()));
   const [isCompletedSurah, setIsCompletedSurah] = useState<boolean>(true);
   const [notes, setNotes] = useState<string>('');
   const [checklistSearch, setChecklistSearch] = useState<string>('');
