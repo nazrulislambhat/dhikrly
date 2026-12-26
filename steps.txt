@@ -1,0 +1,16 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Dhikr' at 212 584: alive
+tapped 'My du' at 160 103: alive
+tapped 'Start with' at 160 314: alive
+tapped 'Complete' at 173 596: alive
+tapped 'Skip' at 276 596: alive
+tapped '+1' at 240 596: alive
+tapped '+1' at 240 596: alive
+tapped 'Complete all' at 95 596: alive
+end: alive
