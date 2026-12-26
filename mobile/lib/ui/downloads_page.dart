@@ -213,7 +213,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
                 if (!job.paused) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'Keep Dhikrly open while it downloads. If it stops, Download the rest picks up where it left off.',
+                    'It keeps going if you leave Dhikrly or turn the screen off. If it stops, Download the rest picks up where it left off.',
                     style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
                   ),
                 ],
