@@ -1,0 +1,174 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+== light today
+== light prayer
+tapped 'Insights' at 135 126: alive
+tapped 'Your masjid' at 245 126: alive
+tapped 'Log' at 53 126: alive
+== light quran
+== light dhikr
+tapped 'Adhk' at 65 103: alive
+tapped 'My du' at 160 103: alive
+tapped 'Tasb' at 254 103: alive
+no '10k' on screen: alive
+tapped 'Duʿāʾ' at 135 103: alive
+== light-Qibla
+tapped 'Qibla' at 87 210: alive
+light-Qibla: alive
+== light-Masjids
+tapped 'Masjids' at 232 210: alive
+light-Masjids: alive
+== light-Halalcheck
+tapped 'Halal check' at 87 370: alive
+light-Halalcheck: alive
+== light-The99Names
+tapped 'The 99 Names' at 232 370: alive
+light-The99Names: alive
+== light-Sunnah
+tapped 'Sunnah' at 87 530: alive
+light-Sunnah: alive
+== light-Ramadan
+tapped 'Ramadan' at 232 530: alive
+light-Ramadan: alive
+== light-Jumuah
+tapped 'Jumuʿah' at 87 624: alive
+light-Jumuah: alive
+== light-Insights
+tapped 'Insights' at 232 624: alive
+light-Insights: alive
+== light-Zakt
+tapped 'Zakāt' at 87 583: alive
+light-Zakt: alive
+== light-Umrah
+NOT FOUND 'ʿUmrah'
+light-Umrah: alive
+== light-Books
+NOT FOUND 'Books'
+light-Books: alive
+== light-Qa
+NOT FOUND 'Qaḍāʾ'
+light-Qa: alive
+== light-Location
+NOT FOUND 'Location'
+light-Location: alive
+== light-Calculation
+NOT FOUND 'Calculation'
+light-Calculation: alive
+== light-Prayerchimes
+NOT FOUND 'Prayer chimes'
+light-Prayerchimes: alive
+== light-Morningadhk
+NOT FOUND 'Morning adhk'
+light-Morningadhk: alive
+== light-Morereminders
+NOT FOUND 'More reminders'
+light-Morereminders: alive
+== light-Quransettings
+NOT FOUND 'Qur’an settings'
+light-Quransettings: alive
+== light-OfflineQur
+NOT FOUND 'Offline Qur'
+light-OfflineQur: alive
+== light-Whatsnew
+NOT FOUND 'What’s new'
+light-Whatsnew: alive
+== light-SupportDhikrly
+NOT FOUND 'Support Dhikrly'
+light-SupportDhikrly: alive
+== light-Reportaproblem
+NOT FOUND 'Report a problem'
+light-Reportaproblem: alive
+== light-Profile
+NOT FOUND 'Profile'
+light-Profile: alive
+== light qibla-from-today
+== big text and dark
+Night mode: yes
+== dark today
+== dark prayer
+tapped 'Insights' at 152 132: alive
+tapped 'Your masjid' at 264 132: alive
+tapped 'Log' at 57 132: alive
+== dark quran
+== dark dhikr
+tapped 'Adhk' at 73 103: alive
+tapped 'My du' at 185 103: alive
+tapped 'Tasb' at 282 103: alive
+no '10k' on screen: alive
+tapped 'Duʿāʾ' at 117 103: alive
+== dark-Qibla
+tapped 'Qibla' at 87 225: alive
+dark-Qibla: alive
+== dark-Masjids
+tapped 'Masjids' at 232 225: alive
+dark-Masjids: alive
+== dark-Halalcheck
+tapped 'Halal check' at 87 406: alive
+dark-Halalcheck: alive
+== dark-The99Names
+tapped 'The 99 Names' at 232 406: alive
+dark-The99Names: alive
+== dark-Sunnah
+tapped 'Sunnah' at 87 574: alive
+dark-Sunnah: alive
+== dark-Ramadan
+NOT FOUND 'Ramadan'
+dark-Ramadan: alive
+== dark-Jumuah
+NOT FOUND 'Jumuʿah'
+dark-Jumuah: alive
+== dark-Insights
+NOT FOUND 'Insights'
+dark-Insights: alive
+== dark-Zakt
+NOT FOUND 'Zakāt'
+dark-Zakt: alive
+== dark-Umrah
+NOT FOUND 'ʿUmrah'
+dark-Umrah: alive
+== dark-Books
+NOT FOUND 'Books'
+dark-Books: alive
+== dark-Qa
+NOT FOUND 'Qaḍāʾ'
+dark-Qa: alive
+== dark-Location
+NOT FOUND 'Location'
+dark-Location: alive
+== dark-Calculation
+NOT FOUND 'Calculation'
+dark-Calculation: alive
+== dark-Prayerchimes
+NOT FOUND 'Prayer chimes'
+dark-Prayerchimes: alive
+== dark-Morningadhk
+NOT FOUND 'Morning adhk'
+dark-Morningadhk: alive
+== dark-Morereminders
+NOT FOUND 'More reminders'
+dark-Morereminders: alive
+== dark-Quransettings
+NOT FOUND 'Qur’an settings'
+dark-Quransettings: alive
+== dark-OfflineQur
+NOT FOUND 'Offline Qur'
+dark-OfflineQur: alive
+== dark-Whatsnew
+NOT FOUND 'What’s new'
+dark-Whatsnew: alive
+== dark-SupportDhikrly
+NOT FOUND 'Support Dhikrly'
+dark-SupportDhikrly: alive
+== dark-Reportaproblem
+NOT FOUND 'Report a problem'
+dark-Reportaproblem: alive
+== dark-Profile
+NOT FOUND 'Profile'
+dark-Profile: alive
+== dark qibla-from-today
+end: alive
