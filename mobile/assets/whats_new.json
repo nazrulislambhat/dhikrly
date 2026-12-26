@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.9.0",
+    "added": [
+      "Qur’an settings: Arabic and translation size, translation and transliteration on or off, and the reciter, shared with dhikrly.com",
+      "Offline downloads follow the reciter you choose, each in a folder of its own. Maher Al Muaiqly joins the reciters",
+      "Profile: your Google photo, a photo of your own or an icon, and your name, niyyah, madhhab, daily goals, 12 or 24-hour clock and Hijri adjustment, the same as on dhikrly.com"
+    ]
+  },
+  {
     "version": "1.8.1",
     "added": [
       "Offline downloads can be paused and resumed",
