@@ -2,7 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { load, SETTINGS_KEY } from '@/lib/storage';
+import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { formatSafeDate } from '@/lib/dates';
+
+/** Saved calculations, synced with the account (shared with the Android app). */
+const ZAKAT_KEY = 'dhikrly_zakat_v1';
+
+interface ZakatRecord {
+  date: string;
+  net: number;
+  nisab: number;
+  owed: number;
+  standard: 'silver' | 'gold';
+  year: 'lunar' | 'solar';
+  currency?: string;
+}
 
 interface CurrencyInfo {
   code: string;
@@ -51,6 +65,19 @@ export default function ZakatPage() {
   const [moneyOwedToYou, setMoneyOwedToYou] = useState<number | ''>('');
   const [debtsDue, setDebtsDue] = useState<number | ''>('');
   const [showRates, setShowRates] = useState(false);
+  const [history, setHistory] = useState<ZakatRecord[]>([]);
+
+  useEffect(() => {
+    const read = () => setHistory(load<{ history?: ZakatRecord[] }>(ZAKAT_KEY, {}).history ?? []);
+    queueMicrotask(read);
+    window.addEventListener('storage', read);
+    return () => window.removeEventListener('storage', read);
+  }, []);
+
+  const writeHistory = (next: ZakatRecord[]) => {
+    setHistory(next);
+    save(ZAKAT_KEY, { ...load<Record<string, unknown>>(ZAKAT_KEY, {}), history: next });
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -285,8 +312,57 @@ export default function ZakatPage() {
                 </div>
               </section>
 
+              <button
+                type="button"
+                className="s-btn s-btn--secondary h-12 w-full text-[15px]"
+                disabled={netZakatableWealth <= 0}
+                onClick={() =>
+                  writeHistory([
+                    {
+                      date: new Date().toISOString(),
+                      net: netZakatableWealth,
+                      nisab: currentNisabThreshold,
+                      owed: zakatOwed,
+                      standard: nisabStandard,
+                      year: yearType,
+                      currency: curr.code,
+                    },
+                    ...history,
+                  ])
+                }
+              >
+                Save this calculation
+              </button>
+
+              {history.length > 0 && (
+                <section className="z-tile p-5 divide-y divide-line" aria-label="Saved calculations">
+                  <h2 className="pb-2 text-[13px] font-semibold text-ink-2">Saved calculations</h2>
+                  {history.map((h) => (
+                    <div key={h.date} className="z-row py-3 gap-3">
+                      <span className="text-[13px] text-ink-2">
+                        {formatSafeDate(h.date, { day: 'numeric', month: 'short', year: 'numeric' })}, on{' '}
+                        {h.net.toLocaleString(undefined, { maximumFractionDigits: 2 })} {h.currency ?? ''}
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <span className="text-[14px] font-bold text-ink tabular-nums">
+                          {h.owed.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                        </span>
+                        <button
+                          type="button"
+                          className="s-quiet text-[13px]"
+                          onClick={() => writeHistory(history.filter((x) => x.date !== h.date))}
+                        >
+                          Remove
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                </section>
+              )}
+
               <div className="rounded-[18px] bg-tint-soft border border-tint/40 p-4 text-[13px] text-ink leading-relaxed">
-                This is an estimate. For shares, property and business stock, ask a scholar you trust.
+                This is an estimate. For shares, property and business stock, ask a scholar you trust. Only
+                calculations you save are kept, and they sync with your account.
               </div>
             </aside>
           </div>

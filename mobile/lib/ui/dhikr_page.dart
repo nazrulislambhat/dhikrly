@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
@@ -304,6 +305,60 @@ class _Tasbih extends StatefulWidget {
 class _TasbihState extends State<_Tasbih> {
   final _session = TasbihSession();
   bool _done = false;
+  StreamSubscription<Set<String>>? _sub;
+
+  /// The running count, preset and goal, synced with the account and the
+  /// website's Tasbīḥ (tasbih_counter_v1).
+  static const _counterKey = 'tasbih_counter_v1';
+
+  void _restore() {
+    final v = widget.storage.read(_counterKey);
+    if (v is! Map) return;
+    final s = _session;
+    final preset = dhikrPresets.where((p) => p.id == v['presetId']).firstOrNull;
+    if (preset != null) s.preset = preset;
+    if (v['target'] is num) s.target = (v['target'] as num).toInt();
+    if (v['count'] is num) s.count = (v['count'] as num).toInt().clamp(0, 1 << 30);
+    if (v['rounds'] is num) s.rounds = (v['rounds'] as num).toInt().clamp(0, 1 << 30);
+    if (v['sequence'] is bool) s.sequence = v['sequence'] as bool;
+    if (v['sequenceStep'] is num) s.sequenceStep = (v['sequenceStep'] as num).toInt() % 3;
+  }
+
+  void _persist() {
+    final s = _session;
+    final v = widget.storage.read(_counterKey);
+    widget.storage.write(_counterKey, {
+      if (v is Map) ...v.cast<String, Object?>(),
+      'count': s.count,
+      'rounds': s.rounds,
+      'target': s.target,
+      'presetId': s.preset.id,
+      'sequence': s.sequence,
+      'sequenceStep': s.sequenceStep,
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _restore();
+    _sub = widget.applied?.listen((keys) {
+      if (keys.contains(_counterKey) && mounted) setState(_restore);
+    });
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  /// Every change to the count, the preset or the goal is kept.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _persist();
+  }
 
   int get _lifetime => lifetimeOf(widget.storage.read(tasbihLifetimeKey));
 

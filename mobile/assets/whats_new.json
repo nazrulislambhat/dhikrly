@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.11.0",
+    "added": [
+      "Tasbīḥ keeps your count, rounds, dhikr and goal, and they sync with dhikrly.com",
+      "Zakāt: save a calculation and see your saved ones here and on dhikrly.com",
+      "Support Dhikrly, the website’s page on what stays free and what gifts pay for"
+    ]
+  },
+  {
     "version": "1.10.0",
     "added": [
       "Jumuʿah: the sunnahs of Friday with their hadith, a ṣalawāt count and al-Kahf, on Today from Thursday evening and in More",
