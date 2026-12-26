@@ -20,7 +20,6 @@ class RemindersPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([model, r]),
       builder: (context, _) {
-        final c = context.colors;
         final a = model.adhkar;
         final e = model.extra;
         final sn = model.sunnah;
