@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.12.2",
+    "fixed": [
+      "Offline downloads show the space used as they go",
+      "The whole-Qur’an download no longer asks you to keep Dhikrly open"
+    ]
+  },
+  {
     "version": "1.12.1",
     "fixed": [
       "Offline downloads no longer ask you to keep Dhikrly open"

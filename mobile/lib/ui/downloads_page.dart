@@ -44,14 +44,20 @@ class _DownloadsPageState extends State<DownloadsPage> {
     super.dispose();
   }
 
+  DateTime _measured = DateTime(0);
+
   void _changed() {
     final busy = _off.job != null;
-    if (_wasBusy && !busy) unawaited(_measure());
+    // While it downloads, the size keeps up every few seconds.
+    if ((_wasBusy && !busy) || (busy && DateTime.now().difference(_measured) > const Duration(seconds: 5))) {
+      unawaited(_measure());
+    }
     _wasBusy = busy;
     if (mounted) setState(() {});
   }
 
   Future<void> _measure() async {
+    _measured = DateTime.now();
     final b = await _off.bytesUsed();
     if (mounted) setState(() => _bytes = b);
   }
@@ -109,8 +115,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
     }
     if (await _confirm(
       'Download the whole Qur’an?',
-      'All 6,236 verses with ${reciterName(_off.reciter)}’s recitation. That is over a gigabyte, so use Wi-Fi and '
-          'keep Dhikrly open while it downloads. You can pause it. Verses already on the phone are skipped.',
+      'All 6,236 verses with ${reciterName(_off.reciter)}’s recitation. That is over a gigabyte, so use Wi-Fi. '
+          'It keeps going if you leave Dhikrly. You can pause it. Verses already on the phone are skipped.',
       'Download the whole Qur’an',
     )) {
       unawaited(_off.saveAll());

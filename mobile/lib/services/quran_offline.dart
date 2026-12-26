@@ -144,7 +144,7 @@ class QuranOffline extends ChangeNotifier {
 
   Future<void> saveJuz(int juz) => _download('Juzʾ $juz', juzSegments(juz));
 
-  Future<void> saveAll() => _download('The whole Qur’an', [
+  Future<void> saveAll() => _download('the whole Qur’an', [
     for (var s = 1; s <= 114; s++) (surah: s, from: 1, to: surahByNumber(s)!.numberOfAyahs),
   ]);
 
