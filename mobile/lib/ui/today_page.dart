@@ -1,5 +1,6 @@
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart' hide DayPeriod;
+import 'package:flutter/services.dart';
 
 import '../data/today_model.dart';
 import '../services/place.dart';
@@ -79,11 +80,16 @@ String _dateLine(DateTime now, [int hijriOffset = 0]) {
   return hijri == null ? g : '$g, ${hijri.dayMonthYear}';
 }
 
-({Color sky, Color sun, Color ink}) _skyColors(Sky s) => switch (s) {
-  Sky.night => (sky: LogoSky.night, sun: LogoSky.sunNight, ink: LogoSky.sunNight),
-  Sky.dawn => (sky: LogoSky.dawn, sun: LogoSky.sunDawn, ink: LogoSky.dawnInk),
-  Sky.day => (sky: LogoSky.day, sun: LogoSky.sunDay, ink: LogoSky.sunDay),
-  Sky.dusk => (sky: LogoSky.dusk, sun: LogoSky.sunDusk, ink: LogoSky.sunDay),
+/// A sky of its own for each part of the day, so the band says which prayer's
+/// time it is at a glance: dawn pink at Fajr, gold after sunrise, the green of
+/// the mark at Dhuhr, afternoon blue at ʿAṣr, red at Maghrib, night at ʿIshāʾ.
+({Color sky, Color sun, Color ink}) _skyColors(DayPeriod? p) => switch (p) {
+  DayPeriod.fajr => (sky: LogoSky.dawn, sun: LogoSky.sunDawn, ink: LogoSky.dawnInk),
+  DayPeriod.duha => (sky: LogoSky.morning, sun: LogoSky.sunDay, ink: LogoSky.morningInk),
+  DayPeriod.dhuhr || null => (sky: LogoSky.day, sun: LogoSky.sunDay, ink: LogoSky.sunDay),
+  DayPeriod.asr => (sky: LogoSky.afternoon, sun: LogoSky.sunAfternoon, ink: LogoSky.sunDay),
+  DayPeriod.maghrib => (sky: LogoSky.dusk, sun: LogoSky.sunDusk, ink: LogoSky.sunDay),
+  DayPeriod.isha => (sky: LogoSky.night, sun: LogoSky.sunNight, ink: LogoSky.sunNight),
 };
 
 /// Where the sun sits in the band: low at dawn and dusk, high by day, and a
@@ -116,91 +122,95 @@ class _Sky extends StatelessWidget {
     final running = t == null ? null : prayerInTime(t, model.now);
     final nextTime = pr == null ? null : (pr.nextTime ?? t?.of(pr.next));
     final heading = pr == null ? null : prayerLabel(pr.next, friday: friday);
-    final colors = _skyColors(p == null ? Sky.day : skyFor(p.period));
+    final colors = _skyColors(p?.period);
     final night = p?.period == DayPeriod.isha;
     final d = motion(context, 380);
-    return AnimatedContainer(
-      duration: d,
-      curve: Curves.easeInOut,
-      color: colors.sky,
-      child: SafeArea(
-        bottom: false,
-        child: SizedBox(
-          height: 232,
-          child: Stack(
-            children: [
-              AnimatedAlign(
-                duration: d,
-                curve: Curves.easeInOut,
-                alignment: p == null ? const Alignment(0.8, -0.6) : _sunAt(p.period),
-                child: ExcludeSemantics(
-                  child: AnimatedContainer(
-                    duration: d,
-                    width: night ? 44 : 84,
-                    height: night ? 44 : 84,
-                    margin: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: colors.sun, shape: BoxShape.circle),
+    // Dark status bar icons on the light skies (dawn and morning).
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: colors.ink.computeLuminance() < 0.4 ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
+      child: AnimatedContainer(
+        duration: d,
+        curve: Curves.easeInOut,
+        color: colors.sky,
+        child: SafeArea(
+          bottom: false,
+          child: SizedBox(
+            height: 232,
+            child: Stack(
+              children: [
+                AnimatedAlign(
+                  duration: d,
+                  curve: Curves.easeInOut,
+                  alignment: p == null ? const Alignment(0.8, -0.6) : _sunAt(p.period),
+                  child: ExcludeSemantics(
+                    child: AnimatedContainer(
+                      duration: d,
+                      width: night ? 44 : 84,
+                      height: night ? 44 : 84,
+                      margin: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(color: colors.sun, shape: BoxShape.circle),
+                    ),
                   ),
                 ),
-              ),
-              Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 14, DhikrlyTokens.gutter, 22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _dateLine(model.now, Profile.of(model.storage).hijriOffset),
-                        style: DhikrlyType.small.copyWith(color: colors.ink),
-                      ),
-                      const Spacer(),
-                      if (heading != null) Text('Next prayer', style: DhikrlyType.small.copyWith(color: colors.ink)),
-                      Semantics(
-                        header: true,
-                        label: heading == null ? 'Today' : 'Next prayer, $heading',
-                        excludeSemantics: true,
-                        child: Text(
-                          heading ?? 'Today',
-                          style: DhikrlyType.display.copyWith(color: colors.ink, fontSize: 56, letterSpacing: -2.2),
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 14, DhikrlyTokens.gutter, 22),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _dateLine(model.now, Profile.of(model.storage).hijriOffset),
+                          style: DhikrlyType.small.copyWith(color: colors.ink),
                         ),
-                      ),
-                      if (pr != null && nextTime != null) ...[
-                        const SizedBox(height: 2),
+                        const Spacer(),
+                        if (heading != null) Text('Next prayer', style: DhikrlyType.small.copyWith(color: colors.ink)),
                         Semantics(
-                          label: 'in ${formatCountdown(pr.minutesUntilNext)}, at ${formatClock(nextTime.toLocal())}',
+                          header: true,
+                          label: heading == null ? 'Today' : 'Next prayer, $heading',
                           excludeSemantics: true,
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: 'in ${formatCountdown(pr.minutesUntilNext)}',
-                                  style: DhikrlyType.number.copyWith(
-                                    color: colors.ink,
-                                    fontSize: 24,
-                                    fontFeatures: const [FontFeature.tabularFigures()],
+                          child: Text(
+                            heading ?? 'Today',
+                            style: DhikrlyType.display.copyWith(color: colors.ink, fontSize: 56, letterSpacing: -2.2),
+                          ),
+                        ),
+                        if (pr != null && nextTime != null) ...[
+                          const SizedBox(height: 2),
+                          Semantics(
+                            label: 'in ${formatCountdown(pr.minutesUntilNext)}, at ${formatClock(nextTime.toLocal())}',
+                            excludeSemantics: true,
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'in ${formatCountdown(pr.minutesUntilNext)}',
+                                    style: DhikrlyType.number.copyWith(
+                                      color: colors.ink,
+                                      fontSize: 24,
+                                      fontFeatures: const [FontFeature.tabularFigures()],
+                                    ),
                                   ),
-                                ),
-                                TextSpan(
-                                  text: '  at ${formatClock(nextTime.toLocal())}',
-                                  style: DhikrlyType.body.copyWith(color: colors.ink),
-                                ),
-                              ],
+                                  TextSpan(
+                                    text: '  at ${formatClock(nextTime.toLocal())}',
+                                    style: DhikrlyType.body.copyWith(color: colors.ink),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                        if (running != null && running.prayer != pr.next) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            '${prayerLabel(running.prayer, friday: friday)} can be prayed until ${formatClock(running.ends.toLocal())}, ${formatCountdown(running.minutesLeft)} left',
-                            style: DhikrlyType.body.copyWith(color: colors.ink, fontWeight: FontWeight.w600),
-                          ),
+                          if (running != null && running.prayer != pr.next) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              '${prayerLabel(running.prayer, friday: friday)} can be prayed until ${formatClock(running.ends.toLocal())}, ${formatCountdown(running.minutesLeft)} left',
+                              style: DhikrlyType.body.copyWith(color: colors.ink, fontWeight: FontWeight.w600),
+                            ),
+                          ],
                         ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

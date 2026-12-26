@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.13.1",
+    "improved": [
+      "Today’s band has a colour for each prayer again: dawn pink at Fajr, gold after sunrise, green at Dhuhr, blue at ʿAṣr, red at Maghrib and night blue at ʿIshāʾ"
+    ]
+  },
+  {
     "version": "1.13.0",
     "added": [
       "Today asks where you are until your city is set, with one tap to use your location"
