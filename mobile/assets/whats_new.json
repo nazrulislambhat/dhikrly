@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.12.3",
+    "improved": [
+      "Reminders are set a week ahead, so they keep coming if you don’t open Dhikrly for a few days",
+      "Back from another tab goes to Today before it leaves the app"
+    ],
+    "fixed": [
+      "Small tiles on Today no longer cut their names short",
+      "Buttons with long words or big text grow to fit instead of squeezing the words"
+    ]
+  },
+  {
     "version": "1.12.2",
     "fixed": [
       "Offline downloads show the space used as they go",
