@@ -8,16 +8,17 @@ import 'widgets.dart';
 /// The daily list on Today: the website's six practices and your own, ticked
 /// off each day and the same on every device when signed in.
 class DailyListView extends StatefulWidget {
-  const DailyListView({super.key, required this.storage});
+  const DailyListView({super.key, required this.storage, this.applied});
 
   final AppStorage storage;
+  final Stream<Set<String>>? applied;
 
   @override
   State<DailyListView> createState() => _DailyListViewState();
 }
 
 class _DailyListViewState extends State<DailyListView> {
-  late final DailyList _list = DailyList(widget.storage);
+  late final DailyList _list = DailyList(widget.storage, applied: widget.applied);
 
   @override
   void dispose() {

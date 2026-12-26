@@ -256,7 +256,7 @@ class SyncEngine {
     final uid = _userId;
     final m = _meta;
     if (uid == null || m == null) return;
-    store.set(metaKey(uid), jsStringify({'cursor': m.cursor, 'snapshotAt': m.snapshotAt}));
+    store.set(metaKey(uid), jsStringify({'cursor': m.cursor, 'snapshotAt': m.snapshotAt, 'specs': specsVersion}));
   }
 
   String _nowIso() => _clock().toUtc().toIso8601String().replaceFirstMapped(RegExp(r'\.(\d{3})\d*Z$'), (m) => '.${m[1]}Z');
@@ -538,7 +538,11 @@ class SyncEngine {
     if (rawMeta != null) {
       try {
         final m = (jsParse(rawMeta)! as Map).cast<String, Object?>();
-        _meta = (cursor: (m['cursor']! as num).toInt(), snapshotAt: ((m['snapshotAt'] as num?) ?? 0).toInt());
+        // Keys were added to the sync since this device joined: join again,
+        // which merges what it has under them with the account.
+        _meta = m['specs'] == specsVersion
+            ? (cursor: (m['cursor']! as num).toInt(), snapshotAt: ((m['snapshotAt'] as num?) ?? 0).toInt())
+            : null;
       } on Object {
         _meta = null;
       }

@@ -37,7 +37,7 @@ class TodayPage extends StatelessWidget {
           _NextPrayer(model: model),
           HomeGrid(model: model, applied: applied, onTab: onTab),
           _Prayers(model: model),
-          DailyListView(storage: model.storage),
+          DailyListView(storage: model.storage, applied: applied),
           _Tools(model: model),
         ],
       ),

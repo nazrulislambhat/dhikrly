@@ -153,6 +153,31 @@ Future<void> runEngine() async {
     await b.engine.dispose();
   });
 
+  await asyncTest('a device that joined before a key synced shares what it has under it', () async {
+    final server = FakeServer();
+    final a = device(server, 'phone');
+    final b = device(server, 'web');
+    await a.engine.start(uid);
+    await a.engine.dispose();
+    // The phone joined under an older list: its meta has no specs, and it kept
+    // its prayer settings to itself.
+    final meta = a.store.data.keys.firstWhere((k) => k.contains('meta'));
+    a.store.set(meta, a.store.get(meta)!.replaceFirst(RegExp(r',"specs":"[^"]*"'), ''));
+    a.store.set('salah_settings_v1', '{"calcMethod":"Karachi","location":{"city":"Srinagar","lat":34.08,"lng":74.8}}');
+    final again = device(server, 'phone');
+    again.store.data.addAll(a.store.data);
+    await again.engine.start(uid);
+    await settle();
+    await b.engine.start(uid);
+    await settle();
+    final s = b.engine.read('salah_settings_v1')! as Map;
+    expect((s['location']! as Map)['city'], 'Srinagar');
+    expect(jsParse(again.store.get(meta)!) is Map && (jsParse(again.store.get(meta)!)! as Map)['specs'] == specsVersion,
+        true);
+    await again.engine.dispose();
+    await b.engine.dispose();
+  });
+
   await asyncTest('taps on two devices both count', () async {
     final server = FakeServer();
     final a = device(server, 'phone');
@@ -305,12 +330,14 @@ Future<void> runEngine() async {
     a.engine.write('dhikrly_bookmarked_books_v1', ['x']);
     await settle();
     final row = server.ops.firstWhere((o) => o['key'] == 'salah_log_v1');
-    expect(jsStringify(row.keys.toList()..sort()), '["client_ts","device_id","id","key","op_id","path","type","user_id","value"]');
+    expect(jsStringify(row.keys.toList()..sort()),
+        '["client_ts","device_id","id","key","op_id","path","type","user_id","value"]');
     expect(row['type'], 'set');
     expect(jsStringify(row['path']), '["2026-12-25","dhuhr"]');
     expect(row['value'], null, reason: '“not prayed” is a real null');
     expect(row['user_id'], uid);
-    expectTrue(RegExp(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$').hasMatch(row['client_ts']! as String), reason: '${row['client_ts']}');
+    expectTrue(RegExp(r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$').hasMatch(row['client_ts']! as String),
+        reason: '${row['client_ts']}');
     expect(a.store.get(deviceKey), row['device_id']);
     await a.engine.dispose();
   });
@@ -325,7 +352,8 @@ Future<void> runEngine() async {
     await settle(200);
     await a.engine.syncNow();
     await settle(50);
-    expectTrue(((server.snapshot?['last_op_id'] as num?) ?? 0) >= 500, reason: 'snapshot at ${server.snapshot?['last_op_id']}');
+    expectTrue(((server.snapshot?['last_op_id'] as num?) ?? 0) >= 500,
+        reason: 'snapshot at ${server.snapshot?['last_op_id']}');
     final b = device(server, 'web');
     await b.engine.start(uid);
     await settle();

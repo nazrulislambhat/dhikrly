@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.7.4",
+    "improved": [
+      "More is kept with your account and shared with dhikrly.com: your location and prayer calculation, masjids, the Qur’an reciter, where you are in the Qur’an, haptics and touch sound, today’s list, prayer chimes and the other reminders",
+      "Settings that were only on this phone before join your account the next time you open the app signed in"
+    ]
+  },
+  {
     "version": "1.7.3",
     "improved": [
       "The band at the top of Today counts down to the end of the prayer whose time it is, and says when it ends"
