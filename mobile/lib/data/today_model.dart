@@ -237,6 +237,9 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
         await reminders.reschedule(
           planReminders(
             now: _clock(),
+            // A week ahead, so reminders keep coming if the app isn't
+            // opened for a few days; each opening tops it up again.
+            days: 7,
             timesFor: timesOn,
             alerts: alerts,
             adhkar: adhkar,

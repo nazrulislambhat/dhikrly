@@ -122,8 +122,8 @@ class Reminders extends ChangeNotifier {
   Future<void> _reschedule(List<PlannedReminder> plan) async {
     final canBeExact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.cancelAllPendingNotifications();
-    // Android keeps up to 500 alarms per app; two or three days is a few dozen.
-    for (final r in plan.take(60)) {
+    // Android keeps up to 500 alarms per app; a week is well under that.
+    for (final r in plan.take(250)) {
       final channel = switch (r.kind) {
         ReminderKind.prayer => phoneSound ? _prayerPhone : _prayer,
         ReminderKind.morning || ReminderKind.evening => _adhkar,

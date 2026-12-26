@@ -343,12 +343,16 @@ class BlockButton extends StatelessWidget {
       ButtonKind.secondary => (c.alt, c.ink),
       ButtonKind.danger => (c.danger, c.bg),
     };
-    return SizedBox(
-      height: large ? 56 : 48,
+    // At least this tall, and taller when big text or a long label needs two
+    // lines, so the words never sit cramped against the edges.
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: large ? 56 : 48),
       child: FilledButton(
         onPressed: withTap(onPressed),
         style: FilledButton.styleFrom(
           enableFeedback: false,
+          minimumSize: Size(0, large ? 56 : 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           backgroundColor: bg,
           foregroundColor: fg,
           disabledBackgroundColor: c.fill,
@@ -356,7 +360,7 @@ class BlockButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(DhikrlyTokens.radiusButton)),
           textStyle: TextStyle(fontSize: large ? 17 : 15.5, fontWeight: FontWeight.w700),
         ),
-        child: Text(label),
+        child: Text(label, textAlign: TextAlign.center),
       ),
     );
   }

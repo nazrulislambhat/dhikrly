@@ -62,26 +62,34 @@ class _ShellState extends State<Shell> {
         const PlaceholderPage(title: 'Dhikr'),
       MorePage(appearance: widget.appearance, session: widget.session, today: widget.today, updater: widget.updater),
     ];
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: IndexedStack(index: _index, children: pages),
-          ),
-          if (widget.updater case final u?)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 24 + 60 + 12 + MediaQuery.paddingOf(context).bottom,
-              child: UpdateBanner(updater: u),
+    // Back from another tab goes to Today first, as Android apps with tabs do;
+    // from Today it leaves the app.
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _index = 0);
+      },
+      child: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: IndexedStack(index: _index, children: pages),
             ),
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 24 + MediaQuery.paddingOf(context).bottom,
-            child: _Pill(labels: _labels, icons: _icons, index: _index, onSelect: (i) => setState(() => _index = i)),
-          ),
-        ],
+            if (widget.updater case final u?)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 24 + 60 + 12 + MediaQuery.paddingOf(context).bottom,
+                child: UpdateBanner(updater: u),
+              ),
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24 + MediaQuery.paddingOf(context).bottom,
+              child: _Pill(labels: _labels, icons: _icons, index: _index, onSelect: (i) => setState(() => _index = i)),
+            ),
+          ],
+        ),
       ),
     );
   }
