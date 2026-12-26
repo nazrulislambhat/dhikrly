@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.12.1",
+    "fixed": [
+      "Offline downloads no longer ask you to keep Dhikrly open"
+    ]
+  },
+  {
     "version": "1.12.0",
     "added": [
       "Qur’an downloads keep going when you leave the app or turn the screen off, with their progress in a notification"
