@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 source .github/smoke.sh
+down() { adb shell input swipe 160 450 160 220 500; sleep 1; }
 {
 adb install -r -g dhikrly.apk; launch; onboard
-shot today-top
-tap_text "Dhikr"; sleep 3
-tap_text "My du"; sleep 3; shot mine-list
-tap_text "Start with"; sleep 3; shot flow-1
-tap_text "Complete"; sleep 2; shot flow-2
-for i in 1 2 3 4 5 6; do find_text "Complete all" && break; tap_text "Skip"; sleep 1; done
-shot counted
-tap_text "+1"; sleep 1; tap_text "+1"; sleep 1; shot counted-2
-tap_text "Complete all"; sleep 2; shot after-all
+tap_text "Qur"; sleep 3; shot quran-tab
+tap_text "Settings"; sleep 3; shot quran-settings
+down; shot quran-settings-2
+adb shell input keyevent 4; sleep 2
+tap_text "More"; sleep 3; shot more-tools
+down; down; shot more-tools-2
+tap_text "Insights"; sleep 3; shot insights
+adb shell input keyevent 4; sleep 2
+tap_text "Jumu"; sleep 3; shot jumuah
+adb shell input keyevent 4; sleep 2
+tap_text "Dhikr"; sleep 3; down; down; shot adhkar-count
 echo "end: $(alive)"
 } 2>&1 | tee steps.txt
 adb logcat -d > logcat.txt
