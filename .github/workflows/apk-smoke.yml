@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: v1121b, first: '', tag: android-27, run: '' }
+          - { name: crawl, first: '', tag: android-28, run: '' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
