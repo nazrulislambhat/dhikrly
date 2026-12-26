@@ -118,7 +118,7 @@ class MorePage extends StatelessWidget {
               children: [
                 SettingsRow(
                   title: 'Offline Qur’an',
-                  sub: 'Save the recitation to this phone',
+                  sub: 'Download the recitation to this phone',
                   action: 'Open',
                   onTap: () =>
                       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsPage())),
