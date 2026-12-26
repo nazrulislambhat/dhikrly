@@ -1,0 +1,70 @@
+12-26 04:53:53.076   334   334 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-26 04:53:53.084   334   334 I AndroidRuntime: Using default boot image
+12-26 04:53:53.084   334   334 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:06.761   941   941 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 04:54:11.958  2054  2054 I AstreaGrpcService: AstreaGrpcService#onCreate called with the following services: [com.google.android.apps.miphone.astrea.pd.api.ProtectedDownloadService, com.google.android.apps.miphone.astrea.http.api.HttpService, com.google.android.apps.miphone.astrea.fl.api.TrainingService, com.google.android.apps.miphone.astrea.pir.api.PirService]
+12-26 04:54:12.710  1546  1949 I AiAiCaptions: Enable com.google.android.apps.miphone.aiai.captions.downloadservice.CaptionsDownloadService
+12-26 04:54:15.009   517  1922 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<f8e4fe android.intent.action.LOCKED_BOOT_COMPLETED/u0,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-26 04:54:16.993   517   535 W system_server: Long monitor contention with owner ActivityManager (545) at void com.android.server.am.BroadcastQueueModernImpl.checkPendingColdStartValidity()(BroadcastQueueModernImpl.java:559) waiters=2 in android.app.ActivityManagerInternal$ServiceNotificationPolicy com.android.server.am.ActivityManagerService$LocalService.applyForegroundServiceNotification(android.app.Notification, java.lang.String, int, java.lang.String, int) for 141ms
+12-26 04:54:17.993  3218  3218 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:17.995  3218  3218 I AndroidRuntime: Using default boot image
+12-26 04:54:17.995  3218  3218 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:18.112  3218  3218 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 04:54:18.919  3218  3218 I AndroidRuntime: VM exiting with result code 0.
+12-26 04:54:19.078   517  1807 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<7e1a9c com.google.android.apps.wellbeing.action.SCREEN_TURNING_OFF/u0,reasonCode:UNKNOWN,duration:20000,callingUid:10119>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-26 04:54:20.036  3356  3489 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-26 04:54:20.783  3356  3356 D FlutterGeolocator: Creating service.
+12-26 04:54:20.784  3356  3356 D FlutterGeolocator: Binding to location service.
+12-26 04:54:20.953  3356  3356 I System.out: flutterEngine warmed up
+12-26 04:54:20.962  3356  3356 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+12-26 04:54:29.697   517   890 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10129; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-26 04:54:29.704   517  2537 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-26 04:54:33.116  1546  2482 I AiAiCaptions: Would enable com.google.android.apps.miphone.aiai.captions.downloadservice.CaptionsDownloadService but already enabled
+12-26 04:54:33.117  1546  2482 I AiAiCaptions: Enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService
+12-26 04:54:34.217  4624  4624 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:34.231  4624  4624 I AndroidRuntime: Using default boot image
+12-26 04:54:34.231  4624  4624 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:34.419  4624  4624 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:54:35.493  4624  4624 D AndroidRuntime: Shutting down VM
+12-26 04:54:37.166   517  2944 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10132; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<87e44e6 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-26 04:54:39.591  4803  4803 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:39.597  4803  4803 I AndroidRuntime: Using default boot image
+12-26 04:54:39.597  4803  4803 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:39.732  4803  4803 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:54:40.803  4803  4803 D AndroidRuntime: Shutting down VM
+12-26 04:54:45.015  5037  5037 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:45.022  5037  5037 I AndroidRuntime: Using default boot image
+12-26 04:54:45.023  5037  5037 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:45.228  5037  5037 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:54:46.334  5037  5037 D AndroidRuntime: Shutting down VM
+12-26 04:54:50.393  5377  5377 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:50.396  5377  5377 I AndroidRuntime: Using default boot image
+12-26 04:54:50.396  5377  5377 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:50.502  5377  5377 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:54:51.590  5377  5377 D AndroidRuntime: Shutting down VM
+12-26 04:54:58.739  5815  5815 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:54:58.745  5815  5815 I AndroidRuntime: Using default boot image
+12-26 04:54:58.745  5815  5815 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:54:58.846  5815  5815 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:54:59.916  5815  5815 D AndroidRuntime: Shutting down VM
+12-26 04:55:11.285  5951  5951 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:55:11.291  5951  5951 I AndroidRuntime: Using default boot image
+12-26 04:55:11.291  5951  5951 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:55:11.387  5951  5951 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:55:12.427  5951  5951 D AndroidRuntime: Shutting down VM
+12-26 04:55:13.316  5970  5970 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:55:13.319  5970  5970 I AndroidRuntime: Using default boot image
+12-26 04:55:13.319  5970  5970 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:55:13.380  5970  5970 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:55:14.409  5970  5970 D AndroidRuntime: Shutting down VM
+12-26 04:55:20.330  6010  6010 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:55:20.332  6010  6010 I AndroidRuntime: Using default boot image
+12-26 04:55:20.332  6010  6010 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:55:20.393  6010  6010 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 04:55:21.421  6010  6010 D AndroidRuntime: Shutting down VM
+12-26 04:55:27.427   517  1838 I ActivityManager: Background started FGS: Allowed [callingPackage: com.stacknothing.dhikrly; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.stacknothing.dhikrly/.DownloadService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-26 04:57:46.831  6523  6523 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-26 04:57:46.836  6523  6523 I AndroidRuntime: Using default boot image
+12-26 04:57:46.836  6523  6523 I AndroidRuntime: Leaving lock profiling enabled
+12-26 04:57:46.977  6523  6523 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-26 04:57:47.022  6523  6523 I AndroidRuntime: VM exiting with result code 0.

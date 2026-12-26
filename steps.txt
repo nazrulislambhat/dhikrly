@@ -1,0 +1,15 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Offline' at 232 351: alive
+tapped 'Download the whole Qur' at 160 311: alive
+== leave the app and turn the screen off
+  * ServiceRecord{b7a5ca1 u0 com.stacknothing.dhikrly/.DownloadService}
+    intent={cmp=com.stacknothing.dhikrly/.DownloadService}
+    infoAllowStartForeground=[callingPackage: com.stacknothing.dhikrly; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.stacknothing.dhikrly/.DownloadService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7301 types=00000001 foregroundNoti=Notification(channel=dhikrly_downloads shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 vis=PRIVATE)
+end: alive
