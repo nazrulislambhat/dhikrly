@@ -42,6 +42,7 @@ import {
   type KeySpec,
   type OpDraft,
   type SyncOp,
+  SPECS_VERSION,
 } from './ops';
 import { readLegacyState } from './legacy';
 
@@ -76,6 +77,8 @@ interface Meta {
   cursor: number;
   /** Op number the newest snapshot this device knows of goes up to. */
   snapshotAt: number;
+  /** The list of synced keys this device joined under (SPECS_VERSION). */
+  specs?: string;
 }
 
 /* ---------- state ---------- */
@@ -578,7 +581,7 @@ async function join(uid: string, mySession: number): Promise<boolean> {
   }
 
   const cursor = Math.max(base?.last_op_id ?? 0, ...ops.map((o) => o.id ?? 0));
-  meta = { cursor, snapshotAt: base?.last_op_id ?? 0 };
+  meta = { cursor, snapshotAt: base?.last_op_id ?? 0, specs: SPECS_VERSION };
   saveMeta();
   // The same catch-up always gets the same ids, so sending it twice adds nothing.
   if (drafts.length > 0) {
@@ -618,6 +621,9 @@ async function lead(uid: string, mySession: number) {
   try {
     const m = localStorage.getItem(metaKey(uid));
     meta = m ? (JSON.parse(m) as Meta) : null;
+    // Keys were added to the sync since this device joined: join again, which
+    // merges what it has under them with the account and changes nothing else.
+    if (meta && meta.specs !== SPECS_VERSION) meta = null;
   } catch {
     meta = null;
   }
@@ -715,18 +721,46 @@ export function startSync(uid: string): void {
     void lead(uid, mySession);
     return;
   }
+  claimLeader(locks, uid, mySession, false);
+  // A tab in the background can be frozen by the browser (Android does this to
+  // a PWA or tab you switch away from) while it still holds the lock, and then
+  // nothing on this device fetches. The tab the person is looking at takes over.
+  onVisibleClaim = () => {
+    if (document.visibilityState !== 'visible' || isLeader || stealing || session !== mySession) return;
+    stealing = true;
+    claimLeader(locks, uid, mySession, true);
+  };
+  document.addEventListener('visibilitychange', onVisibleClaim);
+  window.addEventListener('pageshow', onVisibleClaim);
+  if (document.visibilityState === 'visible') setTimeout(() => onVisibleClaim?.(), 1_500);
+}
+
+let onVisibleClaim: (() => void) | null = null;
+let stealing = false;
+
+function claimLeader(locks: LockManager, uid: string, mySession: number, steal: boolean) {
   void locks
-    .request(`dhikrly-sync-${uid}`, async () => {
-      if (session !== mySession) return;
+    .request(`dhikrly-sync-${uid}`, steal ? { steal: true } : {}, async () => {
+      if (steal) stealing = false;
+      if (session !== mySession || isLeader) return;
       await lead(uid, mySession);
       if (session !== mySession) return;
       await new Promise<void>((resolve) => {
         releaseLeader = resolve;
       });
     })
-    .catch(() => {
+    .catch((err: unknown) => {
+      if (steal) stealing = false;
+      if (session !== mySession) return;
+      if ((err as { name?: string })?.name === 'AbortError') {
+        // Another tab took over: stop here and wait for the lock again.
+        if (isLeader) unlead();
+        releaseLeader = null;
+        claimLeader(locks, uid, mySession, false);
+        return;
+      }
       // Locks unavailable (private mode in some browsers): run here.
-      if (session === mySession && !isLeader) void lead(uid, mySession);
+      if (!isLeader) void lead(uid, mySession);
     });
 }
 
@@ -736,6 +770,11 @@ export function stopSync(): void {
   if (isLeader) unlead();
   releaseLeader?.();
   releaseLeader = null;
+  if (onVisibleClaim) {
+    document.removeEventListener('visibilitychange', onVisibleClaim);
+    window.removeEventListener('pageshow', onVisibleClaim);
+    onVisibleClaim = null;
+  }
   window.removeEventListener('storage', onStorage);
   window.removeEventListener('offline', refreshStatus);
   unwatchStorage();

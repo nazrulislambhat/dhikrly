@@ -55,6 +55,7 @@ Future<void> _start() async {
     }
   }
   final storage = AppStorage(prefs);
+  AppFeedback.useStorage(storage);
   final appearance = AppearanceController(storage);
   await QuranOffline.init(storage);
   AppSession? session;

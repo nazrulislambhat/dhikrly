@@ -246,6 +246,12 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
 
   void _onApplied(Set<String> keys) {
     if (keys.contains(salahLogKey) || keys.contains(qadaKey)) _load();
+    // Settings from another device: the location and method change the
+    // times, and the reminders follow.
+    if (keys.contains(salahSettingsKey) || keys.contains(prayerAlertsKey) || keys.contains(extraRemindersKey)) {
+      _load();
+      unawaited(_schedule());
+    }
     if (keys.contains(adhkarRemindersKey)) {
       adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
       notifyListeners();

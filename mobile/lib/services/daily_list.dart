@@ -11,8 +11,16 @@ import '../data/app_storage.dart';
 /// phone in dhikrly_daily_todos_v1, and in the account's user metadata
 /// (daily_todos) when signed in.
 class DailyList extends ChangeNotifier {
-  DailyList(this._storage, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now {
+  DailyList(this._storage, {Stream<Set<String>>? applied, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now {
     _list = DailyTodos.forDay(_storage.read(dailyTodosKey), _today());
+    // The list also syncs through the account's change log (the website reads
+    // the same key): a change from another device arrives here.
+    _appliedSub = applied?.listen((keys) {
+      if (!keys.contains(dailyTodosKey)) return;
+      _list = DailyTodos.forDay(_storage.read(dailyTodosKey), _today());
+      notifyListeners();
+    });
     if (Config.hasBackend) {
       _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((_) => _mergeRemote(), onError: (Object _) {});
       _mergeRemote();
@@ -22,6 +30,7 @@ class DailyList extends ChangeNotifier {
   final AppStorage _storage;
   final DateTime Function() _clock;
   StreamSubscription<AuthState>? _authSub;
+  StreamSubscription<Set<String>>? _appliedSub;
   late DailyTodos _list;
 
   String _today() {
@@ -71,6 +80,7 @@ class DailyList extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_authSub?.cancel());
+    unawaited(_appliedSub?.cancel());
     super.dispose();
   }
 }

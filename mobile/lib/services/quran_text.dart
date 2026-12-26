@@ -22,13 +22,23 @@ const quranReciters = <({String id, String name})>[
 
 const _reciterKey = 'dhikrly_app_quran_reciter_v1';
 
-/// The reciter chosen on this phone.
+/// The reader's settings shared with the website (quran_settings_v1), where
+/// the reciter is kept, so a choice made on either shows on both.
+const quranSettingsKey = 'quran_settings_v1';
+
 String chosenReciter(AppStorage storage) {
+  final s = storage.read(quranSettingsKey);
+  final shared = s is Map ? s['reciter'] : null;
+  if (shared is String && quranReciters.any((r) => r.id == shared)) return shared;
   final r = storage.store.get(_reciterKey);
-  return quranReciters.any((x) => x.id == r) ? r! : quranReciter;
+  return quranReciters.any((x) => x.id == r) ? r! : quranReciters.first.id;
 }
 
-void chooseReciter(AppStorage storage, String id) => storage.store.set(_reciterKey, id);
+void chooseReciter(AppStorage storage, String id) {
+  final s = storage.read(quranSettingsKey);
+  storage.write(quranSettingsKey, {if (s is Map) ...s.cast<String, Object?>(), 'reciter': id});
+  storage.store.set(_reciterKey, id);
+}
 
 String reciterName(String id) => quranReciters.firstWhere((x) => x.id == id, orElse: () => quranReciters.first).name;
 
