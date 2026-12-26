@@ -13,6 +13,8 @@ export interface Dua {
   transliteration: string;
   en: string;
   ar: string;
+  /** Where the text comes from: a hadith collection and number, or Qurʾān sūrah:āyah. */
+  source?: string;
   custom?: boolean;
 }
 

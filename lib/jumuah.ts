@@ -1,3 +1,4 @@
+import { getDateKey } from './dates';
 export interface JumuahSunnahItem {
   id: string;
   title: string;
@@ -98,7 +99,7 @@ export function isJumuahTimeWindow(date = new Date()): {
     return {
       isJumuah: true,
       isEve: false,
-      fridayDateStr: date.toISOString().slice(0, 10),
+      fridayDateStr: getDateKey(date),
     };
   }
 
@@ -109,14 +110,14 @@ export function isJumuahTimeWindow(date = new Date()): {
     return {
       isJumuah: true,
       isEve: true,
-      fridayDateStr: nextDay.toISOString().slice(0, 10),
+      fridayDateStr: getDateKey(nextDay),
     };
   }
 
   return {
     isJumuah: false,
     isEve: false,
-    fridayDateStr: date.toISOString().slice(0, 10),
+    fridayDateStr: getDateKey(date),
   };
 }
 

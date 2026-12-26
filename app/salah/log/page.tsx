@@ -19,7 +19,7 @@ import {
   RefreshCw,
   Save,
 } from '@/components/icons/glyphs';
-import { getTodayKey, formatSafeDate } from '@/lib/dates';
+import { getTodayKey, formatSafeDate, getDateKey } from '@/lib/dates';
 import {
   getSalahSettings,
   saveSalahSettings,
@@ -112,7 +112,7 @@ export default function SalahPage() {
   const isToday = selectedDate === today;
 
   const yesterdayStr = useMemo(
-    () => new Date(Date.now() - 86_400_000).toISOString().slice(0, 10),
+    () => getDateKey(new Date(Date.now() - 86_400_000)),
     [],
   );
   const isYesterday = selectedDate === yesterdayStr;
@@ -141,7 +141,7 @@ export default function SalahPage() {
     setSelectedDate((curr) => {
       const d = new Date(`${curr}T12:00:00`);
       d.setDate(d.getDate() - 1);
-      return d.toISOString().slice(0, 10);
+      return getDateKey(d);
     });
   }, []);
 
@@ -150,7 +150,7 @@ export default function SalahPage() {
       if (curr >= today) return today;
       const d = new Date(`${curr}T12:00:00`);
       d.setDate(d.getDate() + 1);
-      const nextStr = d.toISOString().slice(0, 10);
+      const nextStr = getDateKey(d);
       return nextStr > today ? today : nextStr;
     });
   }, [today]);

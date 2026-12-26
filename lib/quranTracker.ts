@@ -1,4 +1,5 @@
 import surahsData from '@/data/surahs.json';
+import { getDateKey } from './dates';
 
 export interface SurahMeta {
   number: number;
@@ -108,7 +109,7 @@ export function addReadingLog(
   const to = Math.max(from, Math.min(input.toAyah, surah.numberOfAyahs));
   const ayahsCount = to - from + 1;
   const isFullSurah = input.isCompletedSurah ?? (from === 1 && to === surah.numberOfAyahs);
-  const date = input.date || new Date().toISOString().slice(0, 10);
+  const date = input.date || getDateKey(new Date());
 
   const newLog: QuranReadingLog = {
     id: `ql_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -158,7 +159,7 @@ export function toggleSurahCompleted(surahNumber: number, forceCompleted?: boole
       current.completedSurahs.sort((a, b) => a - b);
 
       // Also create a reading log for this completion
-      const date = new Date().toISOString().slice(0, 10);
+      const date = getDateKey(new Date());
       current.logs.unshift({
         id: `ql_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         date,
@@ -186,7 +187,7 @@ export function toggleSurahCompleted(surahNumber: number, forceCompleted?: boole
  */
 export function batchSetSurahsCompleted(surahNumbers: number[], completed: boolean): void {
   const current = getQuranTrackerData();
-  const date = new Date().toISOString().slice(0, 10);
+  const date = getDateKey(new Date());
   const now = new Date().toISOString();
 
   if (completed) {
@@ -286,7 +287,7 @@ export function computeQuranStats(data?: QuranTrackerData, daysRange = 30, refer
   for (let i = daysRange - 1; i >= 0; i--) {
     const d = new Date(refDate);
     d.setDate(d.getDate() - i);
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = getDateKey(d);
     dailyTrend.push({
       date: dateStr,
       ayahs: ayahsByDate[dateStr] || 0,

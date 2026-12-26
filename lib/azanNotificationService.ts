@@ -4,6 +4,7 @@ import { load, save } from '@/lib/storage';
 import { formatTimeString } from '@/lib/prayerTimes';
 import { fireNotification } from '@/components/NotificationSettings';
 import { playAzanChime } from '@/lib/sounds';
+import { getDateKey } from './dates';
 
 export const AZAN_NOTIF_FIRED_PREFIX = 'dhikrly_azan_fired_';
 
@@ -43,13 +44,13 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 
 /** Get record of prayers whose Azan notification fired today */
 export function getAzanFiredToday(date = new Date()): Record<string, boolean> {
-  const todayKey = date.toISOString().slice(0, 10);
+  const todayKey = getDateKey(date);
   return load<Record<string, boolean>>(`${AZAN_NOTIF_FIRED_PREFIX}${todayKey}`, {});
 }
 
 /** Mark a prayer's Azan notification as fired today */
 export function markAzanFired(prayer: PrayerName, date = new Date()): void {
-  const todayKey = date.toISOString().slice(0, 10);
+  const todayKey = getDateKey(date);
   const key = `${AZAN_NOTIF_FIRED_PREFIX}${todayKey}`;
   const current = load<Record<string, boolean>>(key, {});
   current[prayer] = true;

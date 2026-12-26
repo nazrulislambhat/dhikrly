@@ -9,6 +9,7 @@ import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'duas_view.dart';
+import 'my_duas_view.dart';
 import 'istighfar_view.dart';
 import 'widgets.dart';
 
@@ -30,7 +31,7 @@ class DhikrPage extends StatefulWidget {
   State<DhikrPage> createState() => _DhikrPageState();
 }
 
-enum _View { adhkar, tasbih, duas, istighfar }
+enum _View { adhkar, mine, tasbih, duas, istighfar }
 
 class _DhikrPageState extends State<DhikrPage> {
   late _View _view = widget.startOnCounter ? _View.tasbih : _View.adhkar;
@@ -51,6 +52,7 @@ class _DhikrPageState extends State<DhikrPage> {
               children: [
                 for (final (v, label) in const [
                   (_View.adhkar, 'Adhkār'),
+                  (_View.mine, 'My duʿāʾ'),
                   (_View.tasbih, 'Tasbīḥ'),
                   (_View.duas, 'Duʿāʾ'),
                   (_View.istighfar, '10k Istighfār'),
@@ -67,6 +69,7 @@ class _DhikrPageState extends State<DhikrPage> {
               _View.tasbih => _Tasbih(storage: widget.storage, applied: widget.applied),
               _View.adhkar => _Adhkar(storage: widget.storage, applied: widget.applied),
               _View.duas => DuasView(storage: widget.storage, applied: widget.applied),
+              _View.mine => MyDuasView(storage: widget.storage, applied: widget.applied),
               _View.istighfar => IstighfarView(storage: widget.storage, applied: widget.applied),
             },
           ),

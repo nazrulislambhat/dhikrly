@@ -171,9 +171,12 @@ void run() {
       expect(m.containsKey('2025-01-05'), false);
       expect(m.containsKey('2025-01-06'), true);
     });
-    test('uses the UTC date, as the website does', () {
-      expect(dayKey(DateTime.utc(2026, 12, 24, 20)), '2026-12-24');
-      expect(dayKey(DateTime.parse('2026-12-25T04:00:00+05:30')), '2026-12-24');
+    test('uses the local date, as the website does', () {
+      expect(dayKey(DateTime(2026, 12, 24, 23, 59)), '2026-12-24');
+      expect(dayKey(DateTime(2026, 12, 25, 0, 1)), '2026-12-25');
+      // A UTC time counts on the day it is where the phone is.
+      final u = DateTime.utc(2026, 12, 24, 20);
+      expect(dayKey(u), localDateKey(u.toLocal()));
     });
     test('clock text', () {
       expect(formatClock(DateTime.utc(2026, 1, 1, 0, 5)), '12:05 AM');
@@ -288,7 +291,7 @@ void run() {
       expect(kahf.single.at, DateTime(2026, 12, 25, 10));
       final nights = plan.where((r) => r.kind == ReminderKind.tahajjud).toList();
       expect(nights.length, 3);
-      expectTrue(nights.every((r) => r.at.toLocal().hour < 6), reason: 'before dawn');
+      expectTrue(nights.every((r) => r.at.toUtc().hour < 6), reason: 'before dawn in Accra');
       expect(plan.map((r) => r.id).toSet().length, plan.length, reason: 'distinct ids');
     });
     test('suhoor and iftar only in Ramadan', () {

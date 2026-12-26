@@ -1,4 +1,4 @@
-import { getTodayKey } from '@/lib/dates';
+import { getTodayKey, getDateKey } from '@/lib/dates';
 import type { Streak } from '@/types';
 
 export const DEFAULT_STREAK: Streak = { current: 0, best: 0, lastComplete: '' };
@@ -13,7 +13,7 @@ export function sanitizeStreak(s?: Partial<Streak> | null, todayStr = getTodayKe
 
   const todayDate = new Date(`${todayStr}T12:00:00`);
   const yesterdayDate = new Date(todayDate.getTime() - 86_400_000);
-  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+  const yesterday = getDateKey(yesterdayDate);
 
   const lastComplete = s.lastComplete || '';
   const isCurrentActive = lastComplete === todayStr || lastComplete === yesterday;
@@ -111,7 +111,7 @@ export function computeStreakFromHistory(
 
   // 2. Calculate current active streak ending today or yesterday
   const checkDate = new Date(`${todayStr}T12:00:00`);
-  const yesterday = new Date(checkDate.getTime() - 86_400_000).toISOString().slice(0, 10);
+  const yesterday = getDateKey(new Date(checkDate.getTime() - 86_400_000));
   let current = 0;
   let lastComplete = '';
 
@@ -123,7 +123,7 @@ export function computeStreakFromHistory(
     // Walk backwards from yesterday
     const d = new Date(checkDate);
     d.setDate(d.getDate() - 1);
-    while (completedDates.has(d.toISOString().slice(0, 10))) {
+    while (completedDates.has(getDateKey(d))) {
       current += 1;
       d.setDate(d.getDate() - 1);
     }
@@ -132,7 +132,7 @@ export function computeStreakFromHistory(
     current = 1;
     const d = new Date(checkDate);
     d.setDate(d.getDate() - 2);
-    while (completedDates.has(d.toISOString().slice(0, 10))) {
+    while (completedDates.has(getDateKey(d))) {
       current += 1;
       d.setDate(d.getDate() - 1);
     }

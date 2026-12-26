@@ -45,6 +45,7 @@ jobs:
           node scripts/mobile/gen-more-data.mjs --check
           node scripts/mobile/gen-icons.mjs --check
           node scripts/mobile/gen-dua-data.mjs --check
+          node scripts/mobile/gen-my-duas.mjs --check
           TZ=UTC node scripts/mobile/gen-core-fixtures.mjs
           node scripts/mobile/gen-sync-fixtures.mjs
           node scripts/mobile/gen-halal-fixtures.mjs

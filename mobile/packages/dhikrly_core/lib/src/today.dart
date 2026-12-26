@@ -36,7 +36,13 @@ bool isPrayed(PrayerStatus? s) => s == PrayerStatus.prayed || s == PrayerStatus.
 
 /// The website's `getTodayKey()`: the UTC date. The phone uses the same key so
 /// a prayer ticked on one shows on the other.
-String dayKey(DateTime now) => now.toUtc().toIso8601String().substring(0, 10);
+/// The calendar day [now] falls on where the person is, as YYYY-MM-DD, as
+/// getTodayKey on the website. Days start at local midnight, so a Fajr marked
+/// at 5:20 in India belongs to that day, not the one before.
+String dayKey(DateTime now) {
+  final d = now.toLocal();
+  return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
 
 Map<String, Object?> emptyDay(String date) => {
       'date': date,

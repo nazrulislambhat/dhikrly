@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { load, STORAGE_KEY } from '@/lib/storage';
-import { getTodayKey } from '@/lib/dates';
+import { getTodayKey, getDateKey } from '@/lib/dates';
 import type { HeatmapCell } from '@/types';
 
 interface StreakHeatmapProps {
@@ -62,7 +62,7 @@ export default function StreakHeatmap({ dark, total }: StreakHeatmapProps) {
     for (let i = 0; i < WEEKS * 7; i++) {
       const d = new Date(startDate);
       d.setDate(d.getDate() + i);
-      const key = d.toISOString().slice(0, 10);
+      const key = getDateKey(d);
       const dayData = allData[key] ?? {};
       const cnt = Object.values(dayData).filter(Boolean).length;
       const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
