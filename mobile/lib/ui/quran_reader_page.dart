@@ -378,6 +378,13 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                       reciting: _mine && _pb.verse == v.number,
                       timings: _timings[v.number],
                       onPlay: v.audio == null ? null : () => _playFrom(v.number),
+                      bookmarked: isBookmarked(widget.storage.read(quranBookmarksKey), m.number, v.number),
+                      onBookmark: () => setState(
+                        () => widget.storage.write(
+                          quranBookmarksKey,
+                          toggleBookmark(widget.storage.read(quranBookmarksKey), m.number, v.number, DateTime.now()),
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -410,7 +417,19 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
 }
 
 class _Verse extends StatelessWidget {
-  const _Verse({super.key, required this.surah, required this.verse, this.reciting = false, this.timings, this.onPlay});
+  const _Verse({
+    super.key,
+    required this.surah,
+    required this.verse,
+    this.reciting = false,
+    this.timings,
+    this.onPlay,
+    this.bookmarked = false,
+    this.onBookmark,
+  });
+
+  final bool bookmarked;
+  final VoidCallback? onBookmark;
 
   final List<WordTiming>? timings;
 
@@ -449,6 +468,8 @@ class _Verse extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (onBookmark != null)
+                  QuietButton(label: bookmarked ? 'Bookmarked' : 'Bookmark', muted: !bookmarked, onPressed: onBookmark),
                 if (onPlay != null && !reciting)
                   QuietButton(label: 'Play from here', onPressed: onPlay)
                 else

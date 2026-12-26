@@ -355,3 +355,68 @@ class IstighfarState {
 }
 
 const Object _keep = Object();
+
+/// One sunnah of Friday, with its hadith.
+class JumuahItem {
+  const JumuahItem({
+    required this.id,
+    required this.title,
+    required this.arabicTitle,
+    required this.desc,
+    required this.hadith,
+  });
+
+  final String id;
+  final String title;
+  final String arabicTitle;
+  final String desc;
+  final String hadith;
+}
+
+/// Each Friday's ticks, as the website keeps them (lib/jumuah.ts).
+const jumuahPrefix = 'dhikrly_jumuah_';
+
+/// The Friday a day belongs to: Friday itself, or Thursday from 18:00 (the
+/// Islamic day begins at Maghrib); null on other days.
+DateTime? jumuahFriday(DateTime now) {
+  if (now.weekday == DateTime.friday) return DateTime(now.year, now.month, now.day);
+  if (now.weekday == DateTime.thursday && now.hour >= 18) return DateTime(now.year, now.month, now.day + 1);
+  return null;
+}
+
+/// The coming Friday, or today when it is Friday.
+DateTime nextFriday(DateTime now) {
+  final d = DateTime(now.year, now.month, now.day);
+  return d.add(Duration(days: (DateTime.friday - d.weekday) % 7));
+}
+
+class JumuahState {
+  const JumuahState({this.completed = const {}, this.salawat = 0, this.kahfRead = false});
+
+  final Map<String, bool> completed;
+  final int salawat;
+  final bool kahfRead;
+
+  static JumuahState fromStored(Object? v) {
+    final m = v is Map ? v : const {};
+    final c = m['completedSunnahs'];
+    return JumuahState(
+      completed: {
+        if (c is Map)
+          for (final e in c.entries)
+            if (e.key is String && e.value == true) e.key as String: true,
+      },
+      salawat: (m['salawatCount'] as num?)?.toInt() ?? 0,
+      kahfRead: m['kahfRead'] == true,
+    );
+  }
+
+  Map<String, Object?> toStored() => {'completedSunnahs': completed, 'salawatCount': salawat, 'kahfRead': kahfRead};
+
+  JumuahState toggled(String id) => JumuahState(
+      completed: {...completed, id: !(completed[id] ?? false)}..removeWhere((k, v) => !v),
+      salawat: salawat,
+      kahfRead: id == 'surah_kahf' ? !(completed[id] ?? false) : kahfRead);
+
+  JumuahState withSalawat(int n) => JumuahState(completed: completed, salawat: n < 0 ? 0 : n, kahfRead: kahfRead);
+}

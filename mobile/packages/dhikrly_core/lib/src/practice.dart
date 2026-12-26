@@ -295,3 +295,43 @@ List<QuranVerse>? versesFromChapter(Object? editions,
   }
   return out;
 }
+
+// ── Qur'an bookmarks and daily goal (lib/quran.ts) ───────────────────────────
+
+const quranBookmarksKey = 'quran_bookmarks_v1';
+const quranDailyGoalKey = 'quran_daily_goal_v1';
+const defaultQuranDailyGoal = 10;
+
+typedef QuranMark = ({int surah, int ayah, String createdAt});
+
+List<QuranMark> bookmarksOf(Object? stored) => [
+      if (stored is List)
+        for (final b in stored)
+          if (b is Map && b['surah'] is num && b['ayah'] is num)
+            (
+              surah: (b['surah'] as num).toInt(),
+              ayah: (b['ayah'] as num).toInt(),
+              createdAt: b['createdAt'] is String ? b['createdAt'] as String : '',
+            ),
+    ];
+
+bool isBookmarked(Object? stored, int surah, int ayah) =>
+    bookmarksOf(stored).any((b) => b.surah == surah && b.ayah == ayah);
+
+/// The list with the verse added (newest first) or taken out.
+List<Map<String, Object?>> toggleBookmark(Object? stored, int surah, int ayah, DateTime now) {
+  final list = bookmarksOf(stored);
+  final had = list.any((b) => b.surah == surah && b.ayah == ayah);
+  final rest = [
+    for (final b in list)
+      if (!(b.surah == surah && b.ayah == ayah)) {'surah': b.surah, 'ayah': b.ayah, 'createdAt': b.createdAt},
+  ];
+  return had
+      ? rest
+      : [
+          {'surah': surah, 'ayah': ayah, 'createdAt': now.toUtc().toIso8601String()},
+          ...rest
+        ];
+}
+
+int dailyGoalOf(Object? stored) => stored is num && stored > 0 ? stored.toInt() : defaultQuranDailyGoal;

@@ -59,12 +59,64 @@ class SubPage extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 48),
           children: [
             TopBar(title: title, subtitle: subtitle, onBack: () => Navigator.of(context).maybePop()),
-            ...children,
+            ...groupRows(context, children),
           ],
         ),
       ),
     );
   }
+}
+
+/// Rows that follow one another sit together on one grey card with hairline
+/// dividers, the grouped look of Settings. Anything else stays as it is.
+List<Widget> groupRows(BuildContext context, List<Widget> children) {
+  final c = context.colors;
+  final out = <Widget>[];
+  var run = <Widget>[];
+  void flush() {
+    if (run.isEmpty) return;
+    final rows = <Widget>[];
+    for (var i = 0; i < run.length; i++) {
+      if (i > 0) rows.add(Divider(height: 1, thickness: 1, color: c.line, indent: 18));
+      rows.add(run[i]);
+    }
+    out.add(
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard),
+          child: ColoredBox(
+            color: c.alt,
+            child: _InGroup(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+            ),
+          ),
+        ),
+      ),
+    );
+    run = [];
+  }
+
+  for (final w in children) {
+    if (w is RowTile) {
+      run.add(w);
+    } else {
+      flush();
+      out.add(w);
+    }
+  }
+  flush();
+  return out;
+}
+
+/// Marks rows drawn inside a grouped card.
+class _InGroup extends InheritedWidget {
+  const _InGroup({required super.child});
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<_InGroup>() != null;
+
+  @override
+  bool updateShouldNotify(_InGroup oldWidget) => false;
 }
 
 class SectionHead extends StatelessWidget {
@@ -132,11 +184,12 @@ class RowTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final grouped = _InGroup.of(context);
     final row = Container(
       constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: grouped ? 18 : DhikrlyTokens.gutter, vertical: 10),
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: c.line)),
+        border: grouped ? null : Border(bottom: BorderSide(color: c.line)),
       ),
       child: Row(
         children: [

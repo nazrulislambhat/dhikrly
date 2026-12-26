@@ -198,6 +198,14 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  SunnahReminders get sunnah => SunnahReminders.fromStored(storage.read(sunnahRemindersKey));
+
+  void setSunnahReminders(SunnahReminders next) {
+    storage.write(sunnahRemindersKey, next.toStored());
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
   void setAdhkarReminders({bool? morningEnabled, String? morningTime, bool? eveningEnabled, String? eveningTime}) {
     storage.write(
       adhkarRemindersKey,
@@ -227,7 +235,14 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       try {
         reminders.phoneSound = extra.phoneSound;
         await reminders.reschedule(
-          planReminders(now: _clock(), timesFor: timesOn, alerts: alerts, adhkar: adhkar, extra: extra),
+          planReminders(
+            now: _clock(),
+            timesFor: timesOn,
+            alerts: alerts,
+            adhkar: adhkar,
+            extra: extra,
+            sunnah: SunnahReminders.fromStored(storage.read(sunnahRemindersKey)),
+          ),
         );
         // The home-screen widget gets the same times, three days ahead.
         final json = jsonEncode(widgetSchedule(now: _clock(), timesFor: timesOn, city: location.city));
@@ -248,7 +263,10 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     if (keys.contains(salahLogKey) || keys.contains(qadaKey)) _load();
     // Settings from another device: the location and method change the
     // times, and the reminders follow.
-    if (keys.contains(salahSettingsKey) || keys.contains(prayerAlertsKey) || keys.contains(extraRemindersKey)) {
+    if (keys.contains(salahSettingsKey) ||
+        keys.contains(prayerAlertsKey) ||
+        keys.contains(extraRemindersKey) ||
+        keys.contains(sunnahRemindersKey)) {
       _load();
       unawaited(_schedule());
     }

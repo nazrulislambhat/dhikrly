@@ -94,6 +94,30 @@ class _Adhkar extends StatefulWidget {
 class _AdhkarState extends State<_Adhkar> {
   late String _category = periodCategory(DateTime.now());
 
+  /// Today's counts, as the website's Adhkār Library keeps them.
+  String get _countsKey => 'dhikrly_adhkar_completed_v1_${dayKey(DateTime.now())}';
+
+  Map<String, int> get _counts {
+    final v = widget.storage.read(_countsKey);
+    return {
+      if (v is Map)
+        for (final e in v.entries)
+          if (e.key is String && e.value is num) e.key as String: (e.value as num).toInt(),
+    };
+  }
+
+  void _count(AdhkarItem a, int n) {
+    widget.storage.write(_countsKey, {..._counts, a.id: n});
+    final day = dayKey(DateTime.now());
+    final recited = checkedOn(widget.storage.read(adhkarCheckedKey), day)[a.id] == true;
+    if (n >= a.targetCount && !recited) {
+      _toggle(a.id);
+      AppFeedback.medium();
+    } else {
+      setState(() {});
+    }
+  }
+
   void _toggle(String id) {
     final day = dayKey(DateTime.now());
     final next = toggleChecked(widget.storage.read(adhkarCheckedKey), day, id);
@@ -106,11 +130,12 @@ class _AdhkarState extends State<_Adhkar> {
   @override
   Widget build(BuildContext context) {
     return WatchKeys(
-      keys: const {adhkarCheckedKey},
+      keys: {adhkarCheckedKey, _countsKey},
       applied: widget.applied,
       builder: (context) {
         final c = context.colors;
         final items = adhkarIn(_category);
+        final counts = _counts;
         final checked = checkedOn(widget.storage.read(adhkarCheckedKey), dayKey(DateTime.now()));
         final done = items.where((a) => checked[a.id] == true).length;
         final meta = adhkarCategories.firstWhere((m) => m.key == _category);
@@ -141,7 +166,14 @@ class _AdhkarState extends State<_Adhkar> {
               child: Text(meta.description, style: DhikrlyType.small.copyWith(color: c.ink2)),
             ),
             SectionHead(meta.label, trailing: Text('$done of ${items.length} read today')),
-            for (final a in items) _AdhkarBlock(item: a, recited: checked[a.id] == true, onToggle: () => _toggle(a.id)),
+            for (final a in items)
+              _AdhkarBlock(
+                item: a,
+                recited: checked[a.id] == true,
+                count: checked[a.id] == true ? a.targetCount : (counts[a.id] ?? 0),
+                onToggle: () => _toggle(a.id),
+                onCount: (n) => _count(a, n),
+              ),
           ],
         );
       },
@@ -151,11 +183,13 @@ class _AdhkarState extends State<_Adhkar> {
 
 /// One dhikr: its Arabic in Amiri, transliteration, meaning and named source.
 class _AdhkarBlock extends StatelessWidget {
-  const _AdhkarBlock({required this.item, required this.recited, required this.onToggle});
+  const _AdhkarBlock({required this.item, required this.recited, required this.onToggle, this.count = 0, this.onCount});
 
   final AdhkarItem item;
   final bool recited;
   final VoidCallback onToggle;
+  final int count;
+  final ValueChanged<int>? onCount;
 
   @override
   Widget build(BuildContext context) {
@@ -198,17 +232,57 @@ class _AdhkarBlock extends StatelessWidget {
           const SizedBox(height: 6),
           Text(item.source.replaceAll(' · ', ', '), style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5)),
           const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              toggled: recited,
-              child: BlockButton(
-                label: recited ? 'Recited today' : 'Mark recited',
-                kind: recited ? ButtonKind.secondary : ButtonKind.primary,
-                onPressed: onToggle,
+          if (item.targetCount > 1 && !recited && onCount != null) ...[
+            Text(
+              '$count of ${item.targetCount}',
+              style: DhikrlyType.number.copyWith(
+                color: c.ink,
+                fontSize: 26,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-          ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: count / item.targetCount,
+                minHeight: 5,
+                color: c.tint,
+                backgroundColor: c.fill,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: BlockButton(
+                    label: 'Complete all (${item.targetCount}×)',
+                    kind: ButtonKind.secondary,
+                    onPressed: () => onCount!(item.targetCount),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                SizedBox(
+                  width: 96,
+                  child: BlockButton(label: '+1', onPressed: () => onCount!(count + 1)),
+                ),
+              ],
+            ),
+          ] else
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                toggled: recited,
+                child: BlockButton(
+                  label: recited ? 'Recited today' : 'Mark recited',
+                  kind: recited ? ButtonKind.secondary : ButtonKind.primary,
+                  onPressed: () {
+                    if (recited) onCount?.call(0);
+                    onToggle();
+                  },
+                ),
+              ),
+            ),
         ],
       ),
     );

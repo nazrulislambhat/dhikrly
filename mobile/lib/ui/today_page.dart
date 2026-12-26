@@ -9,6 +9,8 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'daily_list_view.dart';
 import 'home_grid.dart';
+import 'jumuah_page.dart';
+import 'quran_reader_page.dart';
 import 'prayer_settings_page.dart';
 import 'reminders_page.dart';
 import 'sunrise_row.dart';
@@ -36,6 +38,22 @@ class TodayPage extends StatelessWidget {
           _Sky(model: model),
           if (SafeStart.active) const _SafeNotice(),
           _NextPrayer(model: model),
+          if (jumuahFriday(model.now) != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 20, DhikrlyTokens.gutter, 0),
+              child: BlockButton(
+                label: 'Jumuʿah: the sunnahs of Friday',
+                kind: ButtonKind.secondary,
+                onPressed: () => _open(
+                  context,
+                  JumuahPage(
+                    storage: model.storage,
+                    applied: applied,
+                    onReadKahf: () => _open(context, QuranReaderPage(storage: model.storage, surah: 18)),
+                  ),
+                ),
+              ),
+            ),
           HomeGrid(model: model, applied: applied, onTab: onTab),
           _Prayers(model: model),
           DailyListView(storage: model.storage, applied: applied),

@@ -19,7 +19,10 @@ import '../theme/tokens.dart';
 import 'books_page.dart';
 import 'dhikrly_icon.dart';
 import 'downloads_page.dart';
+import 'insights_page.dart';
+import 'jumuah_page.dart';
 import 'profile_page.dart';
+import 'quran_reader_page.dart';
 import 'quran_settings_page.dart';
 import 'settings_group.dart';
 import 'ramadan_page.dart';
@@ -314,6 +317,24 @@ class MorePage extends StatelessWidget {
         'Ramadan',
         'Suhoor, iftar and your fasts',
         () => open(RamadanPage(model: t, applied: applied)),
+      ),
+      (
+        DhikrlyIconName.kahf,
+        'Jumuʿah',
+        'The sunnahs of Friday',
+        () => open(
+          JumuahPage(
+            storage: t.storage,
+            applied: applied,
+            onReadKahf: () => open(QuranReaderPage(storage: t.storage, surah: 18)),
+          ),
+        ),
+      ),
+      (
+        DhikrlyIconName.insights,
+        'Insights',
+        'Milestones and progress',
+        () => open(InsightsPage(storage: t.storage, applied: applied)),
       ),
       (DhikrlyIconName.zakat, 'Zakāt', 'Your wealth and the nisāb', () => open(const ZakatPage())),
       (DhikrlyIconName.kaaba, 'ʿUmrah', 'The steps and their duʿāʾ', () => open(UmrahPage(storage: t.storage))),
