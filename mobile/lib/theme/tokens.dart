@@ -42,22 +42,22 @@ class DhikrlyPalette {
 
   /// The same palette with another accent in place of the default tint.
   DhikrlyPalette withAccent(Color tint, Color onTint, Color tintSoft) => DhikrlyPalette(
-        bg: bg,
-        alt: alt,
-        fill: fill,
-        line: line,
-        line2: line2,
-        ink: ink,
-        ink2: ink2,
-        ink3: ink3,
-        tint: tint,
-        onTint: onTint,
-        tintSoft: tintSoft,
-        danger: danger,
-        dangerSoft: dangerSoft,
-        scrim: scrim,
-        device: device,
-      );
+    bg: bg,
+    alt: alt,
+    fill: fill,
+    line: line,
+    line2: line2,
+    ink: ink,
+    ink2: ink2,
+    ink3: ink3,
+    tint: tint,
+    onTint: onTint,
+    tintSoft: tintSoft,
+    danger: danger,
+    dangerSoft: dangerSoft,
+    scrim: scrim,
+    device: device,
+  );
 }
 
 /// Light ("glaze") and dark ("night"), as on the web.
@@ -113,6 +113,14 @@ abstract final class LogoSky {
   static const dawn = Color(0xFFF8BBA3);
   static const day = Color(0xFF0B7A50);
   static const dusk = Color(0xFFC2391B);
+
+  /// After sunrise: a soft gold morning, with dark words.
+  static const morning = Color(0xFFF6D27A);
+  static const morningInk = Color(0xFF3B2A0A);
+
+  /// ʿAṣr: the clear blue of the afternoon, before the sky reddens.
+  static const afternoon = Color(0xFF1F6E8C);
+  static const sunAfternoon = Color(0xFFFFE6A8);
   static const sunNight = Color(0xFFF3F1E4);
   static const sunDawn = Color(0xFFFFF1C9);
   static const sunDay = Color(0xFFFFFFFF);
