@@ -1,0 +1,12 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Offline' at 232 351: alive
+tapped 'Download the whole Qur' at 160 311: alive
+tapped 'Download the whole Qur' at 160 353: alive
+== leave the app and turn the screen off
+end: alive
