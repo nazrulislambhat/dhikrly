@@ -117,14 +117,39 @@ Future<List<QuranVerse>?> loadChapter(
       storage.store.remove(key);
     }
   }
-  if (phoneOnly) return null;
+  // The text is the same for every reciter, so offline, a copy saved with
+  // another reciter still shows it (the recitation then comes from the
+  // phone's downloads, when there are any).
+  List<QuranVerse>? savedWithAnother() {
+    for (final r in quranReciters) {
+      if (r.id == reciter) continue;
+      final other = storage.store.get(_cacheKey(surah, r.id));
+      if (other == null) continue;
+      try {
+        final v = versesFromChapter(jsonDecode(other), reciter: reciter);
+        if (v != null && v.isNotEmpty) return v;
+      } on FormatException {
+        continue;
+      }
+    }
+    return null;
+  }
+
+  if (phoneOnly) return savedWithAnother();
   final url = Uri.parse(
     '${Config.webBase}/api/quran?resource=chapter&number=$surah'
     '&translation=$quranTranslation&reciter=$reciter&includeTransliteration=true',
   );
-  final res = await http.get(url).timeout(const Duration(seconds: 20));
+  final http.Response res;
+  try {
+    res = await http.get(url).timeout(const Duration(seconds: 20));
+  } catch (_) {
+    final saved = savedWithAnother();
+    if (saved != null) return saved;
+    rethrow;
+  }
   final verses = res.statusCode == 200 ? versesFromChapter(jsonDecode(res.body), reciter: reciter) : null;
-  if (verses == null || verses.isEmpty) return null;
+  if (verses == null || verses.isEmpty) return savedWithAnother();
   storage.store.set(key, res.body);
   return verses;
 }

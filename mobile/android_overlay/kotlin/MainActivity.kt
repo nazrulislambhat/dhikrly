@@ -31,6 +31,17 @@ class MainActivity : AudioServiceActivity() {
                         "filesDir" -> result.success(filesDir.path)
                         "install" -> { install(call.arguments as String); result.success(true) }
                         "vibrate" -> { vibrate(call.arguments as? String ?: "tick"); result.success(null) }
+                        "downloadProgress" -> {
+                            val a = call.arguments as Map<*, *>
+                            DownloadService.show(
+                                applicationContext,
+                                a["title"] as String,
+                                (a["done"] as Number).toInt(),
+                                (a["total"] as Number).toInt(),
+                            )
+                            result.success(null)
+                        }
+                        "downloadDone" -> { DownloadService.stop(applicationContext); result.success(null) }
                         "updateWidget" -> {
                             PrayerWidget.save(this, call.arguments as String)
                             result.success(null)

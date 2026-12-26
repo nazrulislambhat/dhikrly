@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.12.0",
+    "added": [
+      "Qur’an downloads keep going when you leave the app or turn the screen off, with their progress in a notification"
+    ],
+    "improved": [
+      "Downloads also save the timing of each word, so words light up in time with no connection",
+      "A downloaded surah still shows its text offline after you change reciter"
+    ]
+  },
+  {
     "version": "1.11.1",
     "improved": [
       "Choices such as Silver and Gold in Zakāt sit side by side instead of one per line, across the app"
