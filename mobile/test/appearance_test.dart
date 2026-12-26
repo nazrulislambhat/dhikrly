@@ -15,11 +15,12 @@ Future<AppearanceController> controllerWith(Map<String, Object> values) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('reads the web’s settings: the mode, or the older dark flag', () async {
-    expect((await controllerWith({})).mode, AppearanceMode.light);
+  test('reads the web’s mode, following the phone until one is chosen', () async {
+    expect((await controllerWith({})).mode, AppearanceMode.system);
     expect((await controllerWith({settingsKey: '{"themeMode":"system"}'})).mode, AppearanceMode.system);
-    expect((await controllerWith({settingsKey: '{"dark":true}'})).mode, AppearanceMode.dark);
-    expect((await controllerWith({settingsKey: 'not json'})).mode, AppearanceMode.light);
+    expect((await controllerWith({settingsKey: '{"themeMode":"glaze"}'})).mode, AppearanceMode.light);
+    expect((await controllerWith({settingsKey: '{"dark":true}'})).mode, AppearanceMode.system);
+    expect((await controllerWith({settingsKey: 'not json'})).mode, AppearanceMode.system);
   });
 
   test('reads the accent, with green and unknown ids falling back to emerald', () async {

@@ -6,8 +6,8 @@ describe('appearance', () => {
 
   it('reads the mode, falling back to the older dark flag', () => {
     expect(themeModeOf({ themeMode: 'system', dark: true })).toBe('system');
-    expect(themeModeOf({ dark: true })).toBe('night');
-    expect(themeModeOf({})).toBe('glaze');
+    expect(themeModeOf({ dark: true })).toBe('system');
+    expect(themeModeOf({})).toBe('system');
     expect(isThemeMode('sepia')).toBe(false);
   });
 

@@ -2,6 +2,7 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart' hide DayPeriod;
 
 import '../data/today_model.dart';
+import '../services/place.dart';
 import '../services/problems.dart';
 import '../services/profile.dart';
 import '../services/safe_start.dart';
@@ -227,6 +228,7 @@ class _NextPrayer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (model.guessed) _WhereCard(model: model),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
             child: Row(
@@ -234,14 +236,7 @@ class _NextPrayer extends StatelessWidget {
                 Expanded(
                   child: Text('Prayer times for', style: DhikrlyType.small.copyWith(color: c.ink2)),
                 ),
-                if (model.guessed)
-                  QuietButton(
-                    label: '${model.location.city}? Set your city',
-                    onPressed: () => _open(context, PrayerSettingsPage(model: model)),
-                    padding: EdgeInsets.zero,
-                  )
-                else
-                  Text(model.location.city, style: DhikrlyType.small.copyWith(color: c.ink2)),
+                Text(model.location.city, style: DhikrlyType.small.copyWith(color: c.ink2)),
               ],
             ),
           ),
@@ -538,6 +533,77 @@ class _SafeNotice extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           BlockButton(label: 'Report a problem', onPressed: () => Problems.report()),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown on Today until the city is set: the times come from a guess based on
+/// the phone's time zone, which can be hundreds of kilometres out. One tap
+/// finds the phone, or the city can be chosen or the guess kept.
+class _WhereCard extends StatefulWidget {
+  const _WhereCard({required this.model});
+
+  final TodayModel model;
+
+  @override
+  State<_WhereCard> createState() => _WhereCardState();
+}
+
+class _WhereCardState extends State<_WhereCard> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _locate() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      widget.model.setLocation(await locateMe());
+    } on PlaceError catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Couldn’t find your location. Choose your city instead.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final m = widget.model;
+    final city = m.location.city.isEmpty ? 'a nearby city' : m.location.city;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 20),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: c.alt, borderRadius: BorderRadius.circular(DhikrlyTokens.radiusCard)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Are these times for you?', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 18)),
+          const SizedBox(height: 6),
+          Text(
+            'They’re for $city, a guess from your phone’s time zone. Prayer times change from city to city, '
+            'so set where you are.',
+            style: DhikrlyType.small.copyWith(color: c.ink2),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Text(_error!, style: DhikrlyType.small.copyWith(color: c.danger)),
+          ],
+          const SizedBox(height: 14),
+          BlockButton(label: _busy ? 'Finding you' : 'Use my location', onPressed: _busy ? null : _locate),
+          const SizedBox(height: 8),
+          BlockButton(
+            label: 'Choose my city',
+            kind: ButtonKind.secondary,
+            onPressed: () => _open(context, PrayerSettingsPage(model: m)),
+          ),
+          const SizedBox(height: 4),
+          QuietButton(label: 'Keep $city', muted: true, onPressed: () => m.setLocation(m.location)),
         ],
       ),
     );

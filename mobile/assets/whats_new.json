@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.13.0",
+    "added": [
+      "Today asks where you are until your city is set, with one tap to use your location"
+    ],
+    "improved": [
+      "Dhikrly follows your phone’s light or dark until you choose one in Look and feel"
+    ]
+  },
+  {
     "version": "1.12.3",
     "improved": [
       "Reminders are set a week ahead, so they keep coming if you don’t open Dhikrly for a few days",
