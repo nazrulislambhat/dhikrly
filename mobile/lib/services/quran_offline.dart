@@ -20,6 +20,9 @@ class OfflineJob {
   int failed = 0;
   bool cancelled = false;
 
+  /// Paused by the person: the workers wait, keeping their place.
+  bool paused = false;
+
   double get progress => total == 0 ? 1 : done / total;
 }
 
@@ -123,15 +126,46 @@ class QuranOffline extends ChangeNotifier {
     for (var s = 1; s <= 114; s++) (surah: s, from: 1, to: surahByNumber(s)!.numberOfAyahs),
   ]);
 
+  /// Surahs not fully on the phone yet.
+  List<int> get missingSurahs => [
+    for (var s = 1; s <= 114; s++)
+      if (!surahSaved(s)) s,
+  ];
+
+  /// Verses not on the phone yet.
+  int get missingVerses => 6236 - savedVerses;
+
+  /// Everything not on the phone yet, in one go: picks up after a download
+  /// that stopped (the app closed, the connection dropped) without going
+  /// surah by surah. Verses already on the phone are skipped.
+  Future<void> downloadRest() => _download('the rest of the Qur’an', [
+    for (final s in missingSurahs) (surah: s, from: 1, to: surahByNumber(s)!.numberOfAyahs),
+  ]);
+
+  void pause() {
+    final j = job;
+    if (j == null) return;
+    j.paused = true;
+    notifyListeners();
+  }
+
+  void resume() {
+    final j = job;
+    if (j == null) return;
+    j.paused = false;
+    notifyListeners();
+  }
+
   void cancel() {
     job?.cancelled = true;
+    job?.paused = false;
     notifyListeners();
   }
 
   Future<void> _download(String label, List<JuzSegment> segments) async {
     if (job != null) return;
     if (_root == null) {
-      error = 'This phone didn’t give Dhikrly a folder to save into.';
+      error = 'This phone didn’t give Dhikrly a folder to download into.';
       notifyListeners();
       return;
     }
@@ -142,6 +176,9 @@ class QuranOffline extends ChangeNotifier {
     final client = http.Client();
     try {
       for (final g in segments) {
+        while (j.paused && !j.cancelled) {
+          await Future<void>.delayed(const Duration(milliseconds: 300));
+        }
         if (j.cancelled) break;
         List<QuranVerse>? verses;
         try {
@@ -159,6 +196,10 @@ class QuranOffline extends ChangeNotifier {
         final queue = [for (var a = g.from; a <= g.to; a++) a];
         Future<void> worker() async {
           while (queue.isNotEmpty && !j.cancelled) {
+            while (j.paused && !j.cancelled) {
+              await Future<void>.delayed(const Duration(milliseconds: 300));
+            }
+            if (j.cancelled) break;
             final a = queue.removeAt(0);
             final ok = await _fetch(client, g.surah, a, byNumber[a]);
             if (!ok) j.failed++;
@@ -169,13 +210,15 @@ class QuranOffline extends ChangeNotifier {
 
         await Future.wait([for (var i = 0; i < 4; i++) worker()]);
         _recount(g.surah, verses.length);
+        // Saved as it goes, so a download that stops keeps what it fetched.
+        _saveCounts();
       }
     } finally {
       client.close();
       _saveCounts();
       if (j.failed > 0 && !j.cancelled) {
         error =
-            '${j.failed} ${j.failed == 1 ? 'verse' : 'verses'} of $label didn’t download. Try again to fetch the rest.';
+            '${j.failed} ${j.failed == 1 ? 'verse' : 'verses'} of $label didn’t download. Use Download the rest to try them again.';
       }
       job = null;
       notifyListeners();

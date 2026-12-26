@@ -290,16 +290,24 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                             Expanded(
                               child: Text(
                                 saved
-                                    ? 'Saved on this phone, with its recitation.'
+                                    ? 'Downloaded to this phone, with its recitation.'
                                     : mine
-                                    ? 'Saving, ${off.job!.done} of ${off.job!.total} verses'
-                                    : 'Save it to read and listen with no connection.',
+                                    ? '${off.job!.paused ? 'Paused' : 'Downloading'}, ${off.job!.done} of ${off.job!.total} verses'
+                                    : 'Download it to read and listen with no connection.',
                                 style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
                               ),
                             ),
                             if (!saved && !busy)
-                              QuietButton(label: 'Save offline', onPressed: () => unawaited(off.saveSurah(m.number))),
-                            if (mine) QuietButton(label: 'Stop', onPressed: off.cancel),
+                              QuietButton(
+                                label: 'Download for offline',
+                                onPressed: () => unawaited(off.saveSurah(m.number)),
+                              ),
+                            if (mine)
+                              QuietButton(
+                                label: off.job!.paused ? 'Resume' : 'Pause',
+                                onPressed: off.job!.paused ? off.resume : off.pause,
+                              ),
+                            if (mine) QuietButton(label: 'Stop', muted: true, onPressed: off.cancel),
                           ],
                         ),
                       );

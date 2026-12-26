@@ -81,10 +81,10 @@ class _QuranPageState extends State<QuranPage> {
               ],
               const SizedBox(height: 4),
               RowTile(
-                title: 'Offline',
+                title: 'Offline downloads',
                 sub: QuranOffline.instance.savedVerses == 0
-                    ? 'Save surahs, a juzʾ or the whole Qur’an to this phone'
-                    : '${QuranOffline.instance.savedVerses} of 6,236 verses saved on this phone',
+                    ? 'Download surahs, a juzʾ or the whole Qur’an to this phone'
+                    : '${QuranOffline.instance.savedVerses} of 6,236 verses downloaded to this phone',
                 onTap: () async {
                   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DownloadsPage()));
                   if (mounted) setState(() {});

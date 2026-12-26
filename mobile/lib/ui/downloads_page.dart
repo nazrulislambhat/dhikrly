@@ -15,8 +15,9 @@ String _size(int bytes) {
   return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} GB';
 }
 
-/// Offline: the Qur'an's text and recitation saved on this phone, by surah,
-/// by juz' or whole, with the space it takes and a way to remove it.
+/// Offline: the Qur'an's text and recitation downloaded to this phone, by
+/// surah, by juz' or whole, with the space it takes, pause, and a way to pick
+/// up the rest in one go.
 class DownloadsPage extends StatefulWidget {
   const DownloadsPage({super.key});
 
@@ -97,7 +98,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
     if (_off.savedVerses >= 6236) {
       if (await _confirm(
         'Remove the whole Qur’an?',
-        'The text and recitation saved on this phone are deleted. You can save them again any time.',
+        'The text and recitation on this phone are deleted. You can download them again any time.',
         'Remove everything',
         danger: true,
       )) {
@@ -106,10 +107,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
       return;
     }
     if (await _confirm(
-      'Save the whole Qur’an?',
+      'Download the whole Qur’an?',
       'All 6,236 verses with Mishary Rashid Alafasy’s recitation. That is over a gigabyte, so use Wi-Fi and '
-          'keep Dhikrly open while it saves. Verses already saved are skipped.',
-      'Save the whole Qur’an',
+          'keep Dhikrly open while it downloads. You can pause it. Verses already on the phone are skipped.',
+      'Download the whole Qur’an',
     )) {
       unawaited(_off.saveAll());
     }
@@ -154,7 +155,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
     final busy = job != null;
     final saved = _off.savedVerses;
     return SubPage(
-      title: 'Offline',
+      title: 'Offline downloads',
       subtitle: 'The Qur’an on this phone, to read and hear with no connection',
       children: [
         GreyCard(
@@ -162,24 +163,26 @@ class _DownloadsPageState extends State<DownloadsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Saved',
+                'On this phone',
                 style: DhikrlyType.small.copyWith(color: c.ink2, fontWeight: FontWeight.w500),
               ),
               BigNumber(_bytes == null ? '…' : _size(_bytes!), size: 40),
               const SizedBox(height: 4),
               Text(
-                saved == 0 ? 'Nothing saved yet.' : '$saved of 6,236 verses, with Mishary Rashid Alafasy’s recitation.',
+                saved == 0
+                    ? 'Nothing downloaded yet.'
+                    : '$saved of 6,236 verses, with Mishary Rashid Alafasy’s recitation.',
                 style: DhikrlyType.small.copyWith(color: c.ink2),
               ),
               if (busy) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Saving ${job.label}, ${job.done} of ${job.total} verses',
+                  '${job.paused ? 'Paused' : 'Downloading'} ${job.label}, ${job.done} of ${job.total} verses',
                   style: DhikrlyType.small.copyWith(color: c.ink, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 Semantics(
-                  label: 'Saving ${job.label}',
+                  label: '${job.paused ? 'Paused' : 'Downloading'} ${job.label}',
                   value: '${(job.progress * 100).round()}%',
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(3),
@@ -191,8 +194,45 @@ class _DownloadsPageState extends State<DownloadsPage> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                BlockButton(label: 'Stop saving', kind: ButtonKind.secondary, onPressed: _off.cancel),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: BlockButton(
+                        label: job.paused ? 'Resume' : 'Pause',
+                        onPressed: job.paused ? _off.resume : _off.pause,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: BlockButton(label: 'Stop', kind: ButtonKind.secondary, onPressed: _off.cancel),
+                    ),
+                  ],
+                ),
+                if (!job.paused) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Keep Dhikrly open while it downloads. If it stops, Download the rest picks up where it left off.',
+                    style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+                  ),
+                ],
+              ] else if (saved < 6236) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: BlockButton(
+                    label: saved == 0 ? 'Download the whole Qur’an' : 'Download the rest',
+                    onPressed: saved == 0 ? _all : () => unawaited(_off.downloadRest()),
+                  ),
+                ),
+                if (saved > 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    '${_off.missingSurahs.length} ${_off.missingSurahs.length == 1 ? 'surah' : 'surahs'} '
+                    'and ${_off.missingVerses} verses are not on the phone yet. Verses already here are skipped.',
+                    style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
+                  ),
+                ],
               ],
               if (_off.error != null) ...[
                 const SizedBox(height: 12),
@@ -206,8 +246,8 @@ class _DownloadsPageState extends State<DownloadsPage> {
         ),
         const SectionHead('Whole Qur’an'),
         RowTile(
-          title: saved >= 6236 ? 'The whole Qur’an is saved' : 'Save the whole Qur’an',
-          sub: saved >= 6236 ? 'Tap to remove it' : 'Over a gigabyte; use Wi-Fi',
+          title: saved >= 6236 ? 'The whole Qur’an is downloaded' : 'Download the whole Qur’an',
+          sub: saved >= 6236 ? 'Tap to remove it from this phone' : 'Over a gigabyte; use Wi-Fi',
           onTap: busy ? null : _all,
         ),
         const SectionHead('By juzʾ'),
@@ -220,7 +260,7 @@ class _DownloadsPageState extends State<DownloadsPage> {
               return RowTile(
                 title: 'Juzʾ $j, ${start.name}',
                 sub: '$total verses, from ${surahByNumber(start.surah)!.englishName} ${start.surah}:${start.ayah}',
-                detail: have >= total ? 'Saved' : (have > 0 ? '$have of $total' : 'Save'),
+                detail: have >= total ? 'Downloaded' : (have > 0 ? '$have of $total, download' : 'Download'),
                 emphasis: have >= total,
                 onTap: busy ? null : () => _juz(j),
               );
@@ -232,8 +272,10 @@ class _DownloadsPageState extends State<DownloadsPage> {
             title: '${s.number}. ${s.englishName}',
             sub: '${s.numberOfAyahs} verses',
             detail: _off.surahSaved(s.number)
-                ? 'Saved'
-                : (_off.savedIn(s.number) > 0 ? '${_off.savedIn(s.number)} of ${s.numberOfAyahs}' : 'Save'),
+                ? 'Downloaded'
+                : (_off.savedIn(s.number) > 0
+                      ? '${_off.savedIn(s.number)} of ${s.numberOfAyahs}, download'
+                      : 'Download'),
             emphasis: _off.surahSaved(s.number),
             onTap: busy ? null : () => _surah(s),
           ),

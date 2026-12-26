@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.8.1",
+    "added": [
+      "Offline downloads can be paused and resumed",
+      "Download the rest: one button at the top fetches every surah not on the phone yet, after a download that stopped"
+    ],
+    "improved": [
+      "Surahs and juzʾ say Download and Downloaded instead of Save and Saved"
+    ]
+  },
+  {
     "version": "1.8.0",
     "added": [
       "My duʿāʾ in Dhikr: your collection from the website by session, one at a time, with Complete, or a count with +1 and Complete all for those read 3, 7, 100 or 1,000 times. Each shows its source"
