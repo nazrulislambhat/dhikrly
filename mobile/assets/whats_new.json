@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.11.1",
+    "improved": [
+      "Choices such as Silver and Gold in Zakāt sit side by side instead of one per line, across the app"
+    ]
+  },
+  {
     "version": "1.11.0",
     "added": [
       "Tasbīḥ keeps your count, rounds, dhikr and goal, and they sync with dhikrly.com",

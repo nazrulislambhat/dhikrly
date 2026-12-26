@@ -494,11 +494,14 @@ class OptionChip extends StatelessWidget {
           duration: motion(context),
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.center,
           decoration: BoxDecoration(color: selected ? c.tint : c.alt, borderRadius: BorderRadius.circular(22)),
-          child: Text(
-            label,
-            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: selected ? c.onTint : c.ink),
+          // As wide as its words: a chip in a Wrap sits beside the next one.
+          child: Align(
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500, color: selected ? c.onTint : c.ink),
+            ),
           ),
         ),
       ),
