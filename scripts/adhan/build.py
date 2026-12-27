@@ -37,8 +37,16 @@ model = WhisperModel('small', device='cpu', compute_type='int8')
 TAKBIR = re.compile('[اأآ]ك[بي]ر')
 
 
+def pcm(p):
+    """16 kHz mono floats, decoded by ffmpeg (no PyAV needed)."""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
 def words(p):
-    segs, _ = model.transcribe(p, language='ar', beam_size=5, word_timestamps=True, vad_filter=False)
+    segs, _ = model.transcribe(pcm(p), language='ar', beam_size=5, word_timestamps=True, vad_filter=False)
     return [(round(w.start, 2), round(w.end, 2), w.word.strip()) for seg in segs for w in (seg.words or [])]
 
 

@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-      - run: pip install faster-whisper==1.1.1 "av==13.1.0"
+      - run: pip install "faster-whisper>=1.2" numpy
       - run: python3 scripts/adhan/build.py
       - name: Commit the files
         run: |
