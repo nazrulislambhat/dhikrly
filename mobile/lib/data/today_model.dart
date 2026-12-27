@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/widgets.dart';
 
+import '../services/adhan.dart';
 import '../services/phone.dart';
 import '../services/reminders.dart';
 import 'app_storage.dart';
@@ -191,6 +192,18 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   /// Al-Kahf, tahajjud, suhoor and iftar, and the chime's timing and sound.
+  /// This phone's adhān (lib/services/adhan.dart).
+  AdhanPrefs get adhan => AdhanPrefs.fromStored(storage.read(adhanKey));
+
+  void setAdhan(AdhanPrefs next) {
+    storage.write(adhanKey, next.toStored());
+    notifyListeners();
+    unawaited(_schedule());
+  }
+
+  /// After a voice finishes downloading: set the adhāns with it.
+  void adhanFilesChanged() => unawaited(_schedule());
+
   void setExtraReminders(ExtraReminders next) {
     storage.write(extraRemindersKey, next.toStored());
     extra = ExtraReminders.fromStored(storage.read(extraRemindersKey));
@@ -234,6 +247,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       _scheduleDone = null;
       try {
         reminders.phoneSound = extra.phoneSound;
+        reminders.adhan = adhan;
         await reminders.reschedule(
           planReminders(
             now: _clock(),

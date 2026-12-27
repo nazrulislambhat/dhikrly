@@ -202,8 +202,15 @@ class SunnahReminders {
 enum ReminderKind { prayer, morning, evening, kahf, tahajjud, suhoor, iftar, sunnah }
 
 class PlannedReminder {
-  const PlannedReminder(
-      {required this.id, required this.at, required this.kind, required this.title, required this.body});
+  const PlannedReminder({
+    required this.id,
+    required this.at,
+    required this.kind,
+    required this.title,
+    required this.body,
+    this.prayer,
+    this.begins,
+  });
 
   /// Stable for the same reminder on the same day, so rescheduling replaces it.
   final int id;
@@ -211,6 +218,11 @@ class PlannedReminder {
   final ReminderKind kind;
   final String title;
   final String body;
+
+  /// For a prayer reminder: which prayer, and when it begins (the reminder
+  /// itself can come a few minutes earlier). The adhān plays at [begins].
+  final PrayerName? prayer;
+  final DateTime? begins;
 
   @override
   String toString() => '$id ${at.toIso8601String()} $title';
@@ -246,6 +258,8 @@ List<PlannedReminder> planReminders({
           kind: ReminderKind.prayer,
           title: extra.chimeBefore == 0 ? 'Time for $label' : '$label in ${extra.chimeBefore} minutes',
           body: '$label begins at ${formatClock(at.toLocal())}.',
+          prayer: p,
+          begins: at,
         ));
       }
     }

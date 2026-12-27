@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 import '../theme/tokens.dart';
+import 'adhan.dart';
+import 'phone.dart';
 
 /// Schedules prayer chimes and adhkār reminders with Android itself, so they
 /// arrive offline, with the app closed, and after a restart. What to schedule
@@ -45,6 +48,9 @@ class Reminders extends ChangeNotifier {
 
   /// Whether the prayer chime uses the phone's sound instead of the Dhikrly chime.
   bool phoneSound = false;
+
+  /// The adhān instead of the chime, when it's on and its voice is on the phone.
+  AdhanPrefs adhan = const AdhanPrefs();
 
   static const _adhkar = AndroidNotificationChannel(
     'adhkar',
@@ -105,7 +111,7 @@ class Reminders extends ChangeNotifier {
       while (_next != null) {
         final p = _next!;
         _next = null;
-        final sig = '$allowed$exact$phoneSound|${p.take(60).join('|')}';
+        final sig = '$allowed$exact$phoneSound|$adhan|${_adhanReady()}|${p.take(250).join('|')}';
         if (sig == _scheduled) continue;
         try {
           await _reschedule(p);
@@ -119,11 +125,32 @@ class Reminders extends ChangeNotifier {
     }
   }
 
+  /// Which voices are on the phone, so a finished download reschedules.
+  String _adhanReady() =>
+      adhan.on ? [adhan.voice, adhan.fajr].map((id) => AdhanFiles.instance.has(adhanVoice(id)!)).join() : '';
+
   Future<void> _reschedule(List<PlannedReminder> plan) async {
     final canBeExact = await _android?.canScheduleExactNotifications() ?? false;
     await _plugin.cancelAllPendingNotifications();
+    // Prayers with an adhān: Android plays it when the prayer begins
+    // (AdhanAlarms.kt). A reminder set to come early still chimes first.
+    final adhans = <Map<String, Object>>[];
     // Android keeps up to 500 alarms per app; a week is well under that.
     for (final r in plan.take(250)) {
+      if (adhan.on && r.kind == ReminderKind.prayer && r.prayer != null && r.begins != null) {
+        final pick = adhan.forPrayer(r.prayer!);
+        if (AdhanFiles.instance.has(pick.voice)) {
+          final label = r.body.split(' begins').first;
+          adhans.add({
+            'id': r.id,
+            'at': r.begins!.millisecondsSinceEpoch,
+            'title': 'Time for $label',
+            'body': r.body,
+            'path': AdhanFiles.instance.pathOf(pick.voice, short: pick.short)!,
+          });
+          if (!r.at.isBefore(r.begins!)) continue;
+        }
+      }
       final channel = switch (r.kind) {
         ReminderKind.prayer => phoneSound ? _prayerPhone : _prayer,
         ReminderKind.morning || ReminderKind.evening => _adhkar,
@@ -154,5 +181,6 @@ class Reminders extends ChangeNotifier {
             : AndroidScheduleMode.inexactAllowWhileIdle,
       );
     }
+    await Phone.adhanSchedule(jsonEncode(adhans));
   }
 }
