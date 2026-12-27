@@ -108,7 +108,7 @@ class _AdhanPageState extends State<AdhanPage> with WidgetsBindingObserver {
             ),
             SettingsGroup(
               label: 'Fajr',
-              note: 'Fajr has its own adhān, with «الصلاة خير من النوم», prayer is better than sleep.',
+              note: 'Fajr has its own adhān, with \u2067«الصلاة خير من النوم»\u2069, prayer is better than sleep.',
               children: [
                 for (final v in adhanVoices.where((v) => v.kind == AdhanKind.fajr))
                   _VoiceRow(voice: v, chosen: a.fajr == v.id, playing: _playing == '${v.id}false', page: this),
@@ -116,7 +116,7 @@ class _AdhanPageState extends State<AdhanPage> with WidgetsBindingObserver {
             ),
             SettingsGroup(
               label: 'Full or short',
-              note: 'Short is the opening «الله أكبر، الله أكبر». Fajr always plays in full.',
+              note: 'Short is the opening \u2067«الله أكبر، الله أكبر»\u2069. Fajr always plays in full.',
               children: [
                 for (final p in [PrayerName.dhuhr, PrayerName.asr, PrayerName.maghrib, PrayerName.isha])
                   SettingsRow(
