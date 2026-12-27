@@ -1,5 +1,23 @@
 [
   {
+    "version": "1.14.1",
+    "fixed": [
+      "Adhān voices download from dhikrly.com",
+      "Arabic phrases on the Adhān page read in the right order"
+    ]
+  },
+  {
+    "version": "1.14.0",
+    "added": [
+      "The adhān at prayer times, in full, even with the phone locked: choose it under Reminders, Sound",
+      "Voices from Makkah, Madinah, Aaqib Azeez and Ahmed Khalaf, and Fajr’s own adhān with “prayer is better than sleep”",
+      "Full or short (the opening takbīr) for each prayer, a button to hear it first, and Stop on the notification"
+    ],
+    "improved": [
+      "Dhikrly says when battery saving, alarm permissions or a silent alarm volume could keep the adhān from playing"
+    ]
+  },
+  {
     "version": "1.13.1",
     "improved": [
       "Today’s band has a colour for each prayer again: dawn pink at Fajr, gold after sunrise, green at Dhuhr, blue at ʿAṣr, red at Maghrib and night blue at ʿIshāʾ"

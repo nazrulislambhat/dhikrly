@@ -16,6 +16,7 @@ import 'services/profile.dart';
 import 'services/problems.dart';
 import 'services/safe_start.dart';
 import 'services/quran_offline.dart';
+import 'services/adhan.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'theme/app_theme.dart';
@@ -71,8 +72,16 @@ Future<void> _start() async {
   });
   final reminders = Reminders();
   await reminders.init();
+  await AdhanFiles.instance.init();
   final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
   await today.start();
+  // A voice finished downloading, so its adhāns can be set.
+  var adhanBusy = false;
+  AdhanFiles.instance.addListener(() {
+    final busy = AdhanFiles.instance.progress.isNotEmpty;
+    if (adhanBusy && !busy) today.adhanFilesChanged();
+    adhanBusy = busy;
+  });
   // Copies from GitHub look for newer builds; the Play Store's updates itself.
   final updater = Config.selfUpdate ? Updater(prefs) : null;
   unawaited(updater?.start());

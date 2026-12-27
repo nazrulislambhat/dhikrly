@@ -101,6 +101,16 @@ m = insert(
         <!-- Qur'an downloads keep going with the app in the background
              (android_overlay/kotlin/DownloadService.kt). -->
         <service android:name=".DownloadService" android:foregroundServiceType="dataSync" android:exported="false"/>
+        <!-- The adhān at prayer time (android_overlay/kotlin/AdhanAlarms.kt). -->
+        <service android:name=".AdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+        <receiver android:name=".AdhanReceiver" android:exported="false"/>
+        <receiver android:name=".AdhanBoot" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver"/>
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">

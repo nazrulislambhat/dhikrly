@@ -2,8 +2,10 @@ import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
 
 import '../data/today_model.dart';
+import '../services/adhan.dart';
 import '../services/phone.dart';
 import '../theme/app_theme.dart';
+import 'adhan_page.dart';
 import 'settings_group.dart';
 import 'widgets.dart';
 
@@ -76,19 +78,37 @@ class RemindersPage extends StatelessWidget {
                     ),
                   ),
                 _Choices(
-                  title: 'The chime comes',
-                  child: chips<int>(
-                    [for (final m in ExtraReminders.chimeChoices) (m, m == 0 ? 'At the time' : '$m min before')],
-                    e.chimeBefore,
-                    (v) => model.setExtraReminders(e.copyWith(chimeBefore: v)),
+                  title: 'Sound',
+                  child: chips<String>(
+                    const [('chime', 'Dhikrly chime'), ('phone', 'Phone’s sound'), ('adhan', 'Adhān')],
+                    model.adhan.on ? 'adhan' : (e.phoneSound ? 'phone' : 'chime'),
+                    (v) {
+                      if (v == 'adhan') {
+                        model.setAdhan(model.adhan.copyWith(on: true));
+                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdhanPage(model: model)));
+                        return;
+                      }
+                      model.setAdhan(model.adhan.copyWith(on: false));
+                      model.setExtraReminders(e.copyWith(phoneSound: v == 'phone'));
+                    },
                   ),
                 ),
+                if (model.adhan.on)
+                  SettingsRow(
+                    title: 'Adhān',
+                    value: adhanVoice(model.adhan.voice)!.name,
+                    onTap: () =>
+                        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AdhanPage(model: model))),
+                  ),
                 _Choices(
-                  title: 'Sound',
-                  child: chips<bool>(
-                    const [(false, 'Dhikrly chime'), (true, 'Phone’s sound')],
-                    e.phoneSound,
-                    (v) => model.setExtraReminders(e.copyWith(phoneSound: v)),
+                  title: model.adhan.on ? 'A reminder before the adhān' : 'The chime comes',
+                  child: chips<int>(
+                    [
+                      for (final m in ExtraReminders.chimeChoices)
+                        (m, m == 0 ? (model.adhan.on ? 'None' : 'At the time') : '$m min before'),
+                    ],
+                    e.chimeBefore,
+                    (v) => model.setExtraReminders(e.copyWith(chimeBefore: v)),
                   ),
                 ),
               ],

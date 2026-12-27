@@ -42,6 +42,16 @@ class MainActivity : AudioServiceActivity() {
                             result.success(null)
                         }
                         "downloadDone" -> { DownloadService.stop(applicationContext); result.success(null) }
+                        "adhanSchedule" -> { AdhanAlarms.schedule(applicationContext, call.arguments as String); result.success(null) }
+                        "adhanPlay" -> {
+                            val a = call.arguments as Map<*, *>
+                            AdhanService.play(applicationContext, a["title"] as String, a["body"] as String, a["path"] as String)
+                            result.success(null)
+                        }
+                        "adhanStop" -> { AdhanService.stop(applicationContext); result.success(null) }
+                        "adhanStatus" -> result.success(AdhanAlarms.status(applicationContext))
+                        "openBatterySettings" -> { openBatterySettings(); result.success(null) }
+                        "openExactAlarmSettings" -> { openExactAlarmSettings(); result.success(null) }
                         "updateWidget" -> {
                             PrayerWidget.save(this, call.arguments as String)
                             result.success(null)
@@ -52,6 +62,30 @@ class MainActivity : AudioServiceActivity() {
                     result.error("phone", e.message, null)
                 }
             }
+    }
+
+    /** The list of apps Android may pause to save battery, where Dhikrly can be allowed. */
+    private fun openBatterySettings() {
+        val tries = listOf(
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        )
+        for (i in tries) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    /** "Alarms & reminders" for Dhikrly, so adhāns come on the minute. */
+    private fun openExactAlarmSettings() {
+        val i = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+        }
+        startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /** Android's own installer checks the signature, asks, and replaces the app. */
