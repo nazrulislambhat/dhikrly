@@ -1,0 +1,25 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Prayer chimes' at 160 359: alive
+tapped 'Adhān' at 224 435: alive
+adhan alarms set: 39
+    RTC_WAKEUP #22: Alarm{6d22071 type 0 origWhen 1798363380000 whenElapsed 18051088 com.stacknothing.dhikrly}
+      tag=*walarm*:com.stacknothing.dhikrly.ADHAN
+      type=RTC_WAKEUP origWhen=2026-12-27 09:23:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      whenElapsed=+4h58m3s213ms maxWhenElapsed=+5h58m3s213ms
+    ELAPSED_WAKEUP #23: Alarm{9513c4 type 2 origWhen 21600000 whenElapsed 21600000 com.android.providers.calendar}
+    RTC_WAKEUP #27: Alarm{354033a type 0 origWhen 1798374360000 whenElapsed 29031087 com.stacknothing.dhikrly}
+tapped 'Play' at 160 87: alive
+  muted player piids due to call/ring:
+12-27 04:22:35:089 new player piid:79 uid/pid:1000/520 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:22:36:438 new player piid:87 uid/pid:10168/830 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:22:46:767 new player piid:95 uid/pid:10128/2889 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:89
+12-27 04:22:58:639 new player piid:103 uid/pid:10168/830 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:105
+12-27 04:22:58:640 player piid:103 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+tapped 'Stop' at 160 204: alive
+end: alive
