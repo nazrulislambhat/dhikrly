@@ -68,14 +68,15 @@ for s in json.load(open('scripts/adhan/sources.json')):
         'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.3,'
         'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.5,areverse',
         trimmed)
-    # Field recordings have crowd sound around the adhān: start a second
-    # before the first «الله أكبر» and end two seconds after the last word.
+    # Field recordings have crowd sound before the adhān: start a second
+    # before the first «الله أكبر».
     w = words(trimmed)
     if s.get('trim_to_words') and w:
         first = next((a for a, b, t in w if TAKBIR.search(t)), w[0][0])
-        last = w[-1][1]
         tight = f"build-adhan/{s['id']}.tight.wav"
-        run('ffmpeg', '-y', '-i', trimmed, '-ss', f'{max(first - 1, 0):.2f}', '-to', f'{last + 2:.2f}', tight)
+        # Only the start: the transcript of a crowded recording can stop
+        # short of the last words, so the end keeps the silence trim.
+        run('ffmpeg', '-y', '-i', trimmed, '-ss', f'{max(first - 1, 0):.2f}', tight)
         trimmed = tight
         w = words(trimmed)
     full = f"{OUT}/{s['id']}.mp3"
