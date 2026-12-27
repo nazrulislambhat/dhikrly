@@ -1,0 +1,286 @@
+[
+ {
+  "id": "makkah",
+  "kind": "regular",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Adhan%2C_Great_Mosque_of_Mecca_-_Jan_21%2C_2013.webm",
+  "sha1": "818becd553dde887095641bd1c86549db44060bc",
+  "sha1_seen": "818becd553dde887095641bd1c86549db44060bc",
+  "file": "public/adhan/makkah.mp3",
+  "seconds": 197.1,
+  "bytes": 1577132,
+  "silences": [],
+  "short": {
+   "file": "public/adhan/makkah-short.mp3",
+   "seconds": 118.2,
+   "cut_at": 117.8
+  }
+ },
+ {
+  "id": "madinah",
+  "kind": "regular",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg",
+  "sha1": "4aa432b9e44804e7d72af4429bd743aa5fa9e3a4",
+  "sha1_seen": "4aa432b9e44804e7d72af4429bd743aa5fa9e3a4",
+  "file": "public/adhan/madinah.mp3",
+  "seconds": 185.8,
+  "bytes": 1487084,
+  "silences": [
+   [
+    17.86,
+    19.69
+   ],
+   [
+    34.03,
+    37.68
+   ],
+   [
+    49.96,
+    52.34
+   ],
+   [
+    69.33,
+    71.54
+   ],
+   [
+    83.52,
+    85.86
+   ],
+   [
+    103.12,
+    106.93
+   ],
+   [
+    116.29,
+    118.39
+   ],
+   [
+    131.44,
+    133.59
+   ],
+   [
+    142.18,
+    145.19
+   ],
+   [
+    158.4,
+    160.63
+   ],
+   [
+    173.86,
+    176.35
+   ],
+   [
+    185.04,
+    185.82
+   ]
+  ],
+  "short": {
+   "file": "public/adhan/madinah-short.mp3",
+   "seconds": 17.9,
+   "cut_at": 17.46
+  }
+ },
+ {
+  "id": "aaqib",
+  "kind": "regular",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
+  "sha1": "971bced4b0bf6067358afc78cac6e9d219226c19",
+  "sha1_seen": "971bced4b0bf6067358afc78cac6e9d219226c19",
+  "file": "public/adhan/aaqib.mp3",
+  "seconds": 84.4,
+  "bytes": 675500,
+  "silences": [
+   [
+    4.84,
+    5.8
+   ],
+   [
+    10.5,
+    11.16
+   ],
+   [
+    18.08,
+    18.82
+   ],
+   [
+    26.24,
+    28.51
+   ],
+   [
+    36.41,
+    37.3
+   ],
+   [
+    45.05,
+    47.51
+   ],
+   [
+    52.11,
+    53.32
+   ],
+   [
+    58.56,
+    59.85
+   ],
+   [
+    64.18,
+    65.35
+   ],
+   [
+    69.91,
+    71.68
+   ],
+   [
+    76.33,
+    77.29
+   ],
+   [
+    83.46,
+    84.38
+   ]
+  ],
+  "short": {
+   "file": "public/adhan/aaqib-short.mp3",
+   "seconds": 5.2,
+   "cut_at": 4.82
+  }
+ },
+ {
+  "id": "khalaf",
+  "kind": "regular",
+  "url": "https://raw.githubusercontent.com/nandxorandor/Athan/ad2bf1799add51cca4aaf1f123b1c212378c7786/app/src/main/assets/athan/developer/Developer_Athan-1.mp3",
+  "sha1_seen": "b59ea280615007d4c2f3521f0efd6907172cb811",
+  "file": "public/adhan/khalaf.mp3",
+  "seconds": 144.5,
+  "bytes": 1156460,
+  "silences": [
+   [
+    11.33,
+    11.95
+   ],
+   [
+    11.95,
+    13.24
+   ],
+   [
+    13.8,
+    14.42
+   ],
+   [
+    14.43,
+    15.38
+   ],
+   [
+    27.7,
+    29.19
+   ],
+   [
+    30.0,
+    30.74
+   ],
+   [
+    42.68,
+    44.12
+   ],
+   [
+    44.12,
+    44.99
+   ],
+   [
+    45.38,
+    47.02
+   ],
+   [
+    57.78,
+    58.8
+   ],
+   [
+    58.81,
+    60.47
+   ],
+   [
+    60.8,
+    61.89
+   ]
+  ],
+  "short": {
+   "file": "public/adhan/khalaf-short.mp3",
+   "seconds": 11.2,
+   "cut_at": 10.75
+  }
+ },
+ {
+  "id": "malmo-fajr",
+  "kind": "fajr",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
+  "sha1": "bc75d5cee271efb67f03d3f35474a9362fce103f",
+  "end": 235,
+  "sha1_seen": "bc75d5cee271efb67f03d3f35474a9362fce103f",
+  "file": "public/adhan/malmo-fajr.mp3",
+  "seconds": 235.0,
+  "bytes": 1880492,
+  "silences": [
+   [
+    26.89,
+    30.96
+   ],
+   [
+    47.25,
+    48.39
+   ],
+   [
+    49.29,
+    52.29
+   ],
+   [
+    66.87,
+    68.33
+   ],
+   [
+    68.33,
+    69.93
+   ],
+   [
+    71.3,
+    72.45
+   ],
+   [
+    89.11,
+    93.09
+   ],
+   [
+    106.71,
+    107.37
+   ],
+   [
+    107.37,
+    108.04
+   ],
+   [
+    110.99,
+    112.62
+   ],
+   [
+    128.33,
+    132.33
+   ],
+   [
+    145.14,
+    146.05
+   ]
+  ]
+ },
+ {
+  "id": "khalaf-fajr",
+  "kind": "fajr",
+  "url": "https://raw.githubusercontent.com/nandxorandor/Athan/ad2bf1799add51cca4aaf1f123b1c212378c7786/app/src/main/assets/athan/fajr/Developer_Athan-3_Fajr.mp3",
+  "sha1_seen": "deb914243d02f53dde75d79c3b0605bd3ce8e9b8",
+  "file": "public/adhan/khalaf-fajr.mp3",
+  "seconds": 99.0,
+  "bytes": 792671,
+  "silences": []
+ },
+ {
+  "transcript_error": "TypeError(\"open() got an unexpected keyword argument 'metadata_errors'\")"
+ }
+]
