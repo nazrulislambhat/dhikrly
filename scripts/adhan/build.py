@@ -31,6 +31,17 @@ def silences(p, noise='-32dB', d='0.6'):
     return list(zip(starts, ends + [None] * (len(starts) - len(ends))))
 
 
+from faster_whisper import WhisperModel
+
+model = WhisperModel('small', device='cpu', compute_type='int8')
+TAKBIR = re.compile('[اأآ]ك[بي]ر')
+
+
+def words(p):
+    segs, _ = model.transcribe(p, language='ar', beam_size=5, word_timestamps=True, vad_filter=False)
+    return [(round(w.start, 2), round(w.end, 2), w.word.strip()) for seg in segs for w in (seg.words or [])]
+
+
 report = []
 for s in json.load(open('scripts/adhan/sources.json')):
     raw = f"build-adhan/{s['id']}.src"
@@ -49,6 +60,16 @@ for s in json.load(open('scripts/adhan/sources.json')):
         'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.3,'
         'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.5,areverse',
         trimmed)
+    # Field recordings have crowd sound around the adhān: start a second
+    # before the first «الله أكبر» and end two seconds after the last word.
+    w = words(trimmed)
+    if s.get('trim_to_words') and w:
+        first = next((a for a, b, t in w if TAKBIR.search(t)), w[0][0])
+        last = w[-1][1]
+        tight = f"build-adhan/{s['id']}.tight.wav"
+        run('ffmpeg', '-y', '-i', trimmed, '-ss', f'{max(first - 1, 0):.2f}', '-to', f'{last + 2:.2f}', tight)
+        trimmed = tight
+        w = words(trimmed)
     full = f"{OUT}/{s['id']}.mp3"
     norm = 'loudnorm=I=-16:TP=-1.5:LRA=11'
     run('ffmpeg', '-y', '-i', trimmed, '-af', f'{norm},afade=t=out:st={max(duration(trimmed) - 1.5, 0)}:d=1.5',
@@ -56,26 +77,20 @@ for s in json.load(open('scripts/adhan/sources.json')):
     entry = {**s, 'sha1_seen': sha, 'file': full, 'seconds': round(duration(full), 1),
              'bytes': os.path.getsize(full), 'silences': [(round(a, 2), round(b, 2) if b else None)
                                                           for a, b in silences(full)][:12]}
+    entry['words'] = w
     if s['kind'] == 'regular':
-        # The first «الله أكبر، الله أكبر» ends at the first real pause after 4 s.
-        pause = next((a for a, b in silences(full, '-30dB', '0.7') if a > 4), None)
+        # The short adhān is the opening «الله أكبر، الله أكبر»: up to the end of
+        # the second «أكبر», or the cut set by hand in sources.json.
+        takbirs = [b for a, b, t in w if TAKBIR.search(t)]
+        pause = s.get('short_end') or (takbirs[1] + 0.5 if len(takbirs) >= 2 else None)
+        entry['short_from'] = 'sources.json' if s.get('short_end') else 'words' if pause else None
         if pause:
             short = f"{OUT}/{s['id']}-short.mp3"
             run('ffmpeg', '-y', '-i', full, '-t', f'{pause + 0.4:.2f}', '-af',
                 f'afade=t=out:st={max(pause - 0.2, 0):.2f}:d=0.6', '-b:a', '64k', short)
-            entry['short'] = {'file': short, 'seconds': round(duration(short), 1), 'cut_at': round(pause, 2)}
+            entry['short'] = {'file': short, 'seconds': round(duration(short), 1), 'cut_at': round(pause, 2),
+                              'words': words(short)}
     report.append(entry)
-
-# Transcripts, to check each cut and that the Fajr adhāns say «الصلاة خير من النوم».
-try:
-    from faster_whisper import WhisperModel
-    model = WhisperModel('small', device='cpu', compute_type='int8')
-    for e in report:
-        for key, path in [('transcript', e['file'])] + ([('short_transcript', e['short']['file'])] if 'short' in e else []):
-            segs, _ = model.transcribe(path, language='ar', beam_size=1)
-            e[key] = [(round(x.start, 1), round(x.end, 1), x.text.strip()) for x in segs]
-except Exception as ex:  # transcripts are a check, not part of the files
-    report.append({'transcript_error': repr(ex)})
 
 json.dump(report, open(f'build-adhan/report.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(report, ensure_ascii=False, indent=1))

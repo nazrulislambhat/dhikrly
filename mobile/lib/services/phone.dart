@@ -43,6 +43,24 @@ abstract final class Phone {
   /// Ends the download notification and lets Android pause the app again.
   static Future<void> downloadDone() => _ask<void>('downloadDone');
 
+  /// Hands Android the week's adhāns (AdhanAlarms.kt): a JSON list of
+  /// {id, at (ms), title, body, path}. An empty list cancels them.
+  static Future<void> adhanSchedule(String json) => _ask<void>('adhanSchedule', json);
+
+  /// Plays an adhān now, as at prayer time, with its Stop notification.
+  static Future<void> adhanPlay({required String title, required String body, required String path}) =>
+      _ask<void>('adhanPlay', {'title': title, 'body': body, 'path': path});
+
+  static Future<void> adhanStop() => _ask<void>('adhanStop');
+
+  /// Whether Android may hold the adhān back: battery saving for Dhikrly,
+  /// exact alarms, who made the phone, and the alarm volume.
+  static Future<Map<Object?, Object?>?> adhanStatus() => _ask<Map<Object?, Object?>>('adhanStatus');
+
+  static Future<void> openBatterySettings() => _ask<void>('openBatterySettings');
+
+  static Future<void> openExactAlarmSettings() => _ask<void>('openExactAlarmSettings');
+
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
 }
