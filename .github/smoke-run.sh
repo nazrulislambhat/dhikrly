@@ -22,11 +22,14 @@ shot toggles
 find_tap "Adhān"; sleep 25; shot adhan-page
 adb shell dumpsys alarm | grep -c "com.stacknothing.dhikrly.ADHAN" | sed 's/^/adhan alarms set: /'
 adb shell dumpsys alarm | grep -B2 -A6 "com.stacknothing.dhikrly.ADHAN" | grep -E "when|origWhen|ADHAN" | head -6
-find_tap "Play"; sleep 5; shot playing; adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
+find_text "Malmö Mosque"; y=$(ypos "Malmö Mosque"); echo "malmo row at $y"; adb shell input tap 290 $y; sleep 5; shot playing
+adb shell dumpsys activity services com.stacknothing.dhikrly | grep -iE "AdhanService|isForeground" | head -4
+adb shell dumpsys audio | grep -iE "usage=USAGE_ALARM" | tail -3; adb shell cmd statusbar expand-notifications; sleep 2; shot notification; adb shell cmd statusbar collapse
 adb shell dumpsys notification --noredact | grep -A3 "dhikrly_adhan" | head -8
 adb shell dumpsys audio | grep -iE "USAGE_ALARM|player piid" | head -6
 down; down; down; down; shot adhan-low; down; down; down; shot adhan-credits
-find_tap "Stop"; sleep 1
+find_text "Malmö Mosque"; y=$(ypos "Malmö Mosque"); adb shell input tap 290 $y; sleep 2
+adb shell dumpsys activity services com.stacknothing.dhikrly | grep -ic AdhanService | sed "s/^/services named AdhanService after Stop: /"
 echo "end: $(alive)"
 } 2>&1 | tee steps.txt
 adb logcat -d > logcat.txt
