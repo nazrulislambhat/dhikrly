@@ -219,10 +219,7 @@ class AdhanFiles extends ChangeNotifier {
     try {
       final names = ['${v.id}.mp3', if (v.hasShort) '${v.id}-short.mp3'];
       for (var i = 0; i < names.length; i++) {
-        final res = await http
-            .get(Uri.parse('${Config.webBase}/adhan/${names[i]}'))
-            .timeout(const Duration(minutes: 2));
-        if (res.statusCode != 200 || res.bodyBytes.length < 10000) throw HttpException('${res.statusCode}');
+        final res = await _get(names[i]);
         // Written beside the final name first, so a half file never plays.
         final tmp = File('$_dir/${names[i]}.part');
         await tmp.writeAsBytes(res.bodyBytes, flush: true);
@@ -240,6 +237,24 @@ class AdhanFiles extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  /// From dhikrly.com, or the same file in the public repository if the site
+  /// can't be reached.
+  static Future<http.Response> _get(String name) async {
+    Object? last;
+    for (final base in ['${Config.webBase}/adhan', _repo]) {
+      try {
+        final res = await http.get(Uri.parse('$base/$name')).timeout(const Duration(minutes: 2));
+        if (res.statusCode == 200 && res.bodyBytes.length > 10000) return res;
+        last = HttpException('${res.statusCode} from $base');
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last ?? const HttpException('no source');
+  }
+
+  static const _repo = 'https://raw.githubusercontent.com/nazrulislambhat/dhikrly/main/public/adhan';
 
   void play(AdhanVoice v, {bool short = false}) {
     final path = pathOf(v, short: short);
