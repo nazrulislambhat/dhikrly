@@ -1,0 +1,26 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Prayer chimes' at 160 443: alive
+/tmp/makkah.mp3: 1 file pushed, 0 skipped. 35.1 MB/s (1525868 bytes in 0.042s)
+run-as: package not debuggable: com.stacknothing.dhikrly
+/tmp/makkah-short.mp3: 1 file pushed, 0 skipped. 177.9 MB/s (119660 bytes in 0.001s)
+run-as: package not debuggable: com.stacknothing.dhikrly
+/tmp/malmo-fajr.mp3: 1 file pushed, 0 skipped. 308.8 MB/s (1896236 bytes in 0.006s)
+run-as: package not debuggable: com.stacknothing.dhikrly
+tapped 'Adhān' at 224 435: alive
+adhan alarms set: 0
+voices on the phone: 
+tapped 'Play' at 160 87: alive
+  muted player piids due to call/ring:
+12-27 03:55:00:127 new player piid:87 uid/pid:1000/519 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 03:55:01:465 new player piid:95 uid/pid:10168/834 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 03:55:07:787 new player piid:103 uid/pid:10128/2376 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:89
+12-27 03:55:23:842 new player piid:111 uid/pid:10168/834 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:121
+12-27 03:55:23:843 player piid:111 new AudioAttributes:AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+tapped 'Stop' at 160 204: alive
+end: alive
