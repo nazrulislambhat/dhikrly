@@ -19,7 +19,14 @@ tab 265; find_tap "Prayer chimes"; sleep 2; shot reminders
 # Turn on Dhuhr and ʿAsr reminders (the toggle sits at the row's right edge).
 for p in Dhuhr "ʿAṣr"; do find_text "$p" && y=$(ypos "$p") && adb shell input tap 285 $y; sleep 1; done
 shot toggles
-find_tap "Adhān"; sleep 20; shot adhan-page
+# The voices aren't on dhikrly.com until main is released: put them on the
+# phone the way a download would.
+for f in makkah makkah-short malmo-fajr; do
+  curl -sL -o /tmp/$f.mp3 "https://raw.githubusercontent.com/nazrulislambhat/dhikrly/develop/public/adhan/$f.mp3"
+  adb push /tmp/$f.mp3 /data/local/tmp/$f.mp3 >/dev/null
+  adb shell run-as com.stacknothing.dhikrly sh -c "mkdir -p files/adhan && cp /data/local/tmp/$f.mp3 files/adhan/$f.mp3"
+done
+find_tap "Adhān"; sleep 8; shot adhan-page
 adb shell dumpsys alarm | grep -c "com.stacknothing.dhikrly.ADHAN" | sed 's/^/adhan alarms set: /'
 ls_files=$(adb shell run-as com.stacknothing.dhikrly ls files/adhan 2>/dev/null | tr '\n' ' '); echo "voices on the phone: $ls_files"
 find_tap "Play"; sleep 4; shot playing
