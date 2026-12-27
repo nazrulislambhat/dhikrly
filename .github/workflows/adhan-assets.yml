@@ -1,0 +1,26 @@
+# Builds public/adhan/ from the sources in scripts/adhan/sources.json and
+# commits the files back to this branch. Only runs on the assets/adhan branch.
+name: Adhan assets
+on:
+  push:
+    branches: [assets/adhan]
+    paths: [scripts/adhan/**, .github/workflows/adhan-assets.yml]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install faster-whisper==1.1.1
+      - run: python3 scripts/adhan/build.py
+      - name: Commit the files
+        run: |
+          cp build-adhan/report.json scripts/adhan/report.json
+          git config user.name "Nazrul Islam"
+          git config user.email "nazrul@nazrulislam.dev"
+          git add public/adhan scripts/adhan/report.json
+          git commit -m "Adhan files built from scripts/adhan/sources.json" || echo "no changes"
+          git push
