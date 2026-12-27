@@ -1,13 +1,33 @@
 #!/usr/bin/env bash
 source .github/smoke.sh
-down() { adb shell input swipe 160 450 160 220 400; sleep 0.7; }
+down() { adb shell input swipe 160 450 160 220 400; sleep 0.8; }
+tab() { adb shell input tap $1 584; sleep 2; }
+ypos() { python3 - "$1" <<'PY'
+import re,sys
+t=sys.argv[1]; x=open('ui.xml',encoding='utf-8').read()
+for m in re.finditer(r'<node [^>]*>', x):
+    n=m.group(0)
+    txt=(re.search(r'text="([^"]*)"',n) or [None,''])[1]+' '+(re.search(r'content-desc="([^"]*)"',n) or [None,''])[1]
+    if t in txt:
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n); print((int(b.group(2))+int(b.group(4)))//2); break
+PY
+}
+find_tap() { for i in $(seq 1 14); do if find_text "$1"; then y=$(ypos "$1"); if [ -n "$y" ] && [ "$y" -gt 500 ]; then adb shell input swipe 160 400 160 250 400; sleep 1; continue; fi; tap_text "$1"; return 0; fi; down; done; echo "NOT FOUND '$1'"; return 1; }
 {
-adb shell cmd uimode night yes; sleep 2
 adb install -r -g dhikrly.apk; launch; onboard
-shot today-dark; down; shot where-card
-tap_text "Use my location"; sleep 8; shot after-locate
-echo "card after locate: $(find_text 'Are these times' && echo still-there || echo gone)"
+tab 265; find_tap "Prayer chimes"; sleep 2; shot reminders
+# Turn on Dhuhr and ʿAsr reminders (the toggle sits at the row's right edge).
+for p in Dhuhr "ʿAṣr"; do find_text "$p" && y=$(ypos "$p") && adb shell input tap 285 $y; sleep 1; done
+shot toggles
+find_tap "Adhān"; sleep 20; shot adhan-page
+adb shell dumpsys alarm | grep -c "com.stacknothing.dhikrly.ADHAN" | sed 's/^/adhan alarms set: /'
+ls_files=$(adb shell run-as com.stacknothing.dhikrly ls files/adhan 2>/dev/null | tr '\n' ' '); echo "voices on the phone: $ls_files"
+find_tap "Play"; sleep 4; shot playing
+adb shell dumpsys notification --noredact | grep -A3 "dhikrly_adhan" | head -8
+adb shell dumpsys audio | grep -iE "USAGE_ALARM|player piid" | head -6
+down; down; down; down; shot adhan-low; down; down; down; shot adhan-credits
+find_tap "Stop"; sleep 1
 echo "end: $(alive)"
 } 2>&1 | tee steps.txt
 adb logcat -d > logcat.txt
-grep -E "flutter|FATAL|AndroidRuntime" logcat.txt | tail -100 > logcat-short.txt || true
+grep -iE "flutter|FATAL|AndroidRuntime|Adhan|ForegroundService" logcat.txt | tail -200 > logcat-short.txt || true
