@@ -1,0 +1,40 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Prayer chimes' at 160 359: alive
+tapped 'Adhān' at 224 435: alive
+adhan alarms set: 39
+    RTC_WAKEUP #22: Alarm{9e2f5b8 type 0 origWhen 1798363380000 whenElapsed 16819026 com.stacknothing.dhikrly}
+      tag=*walarm*:com.stacknothing.dhikrly.ADHAN
+      type=RTC_WAKEUP origWhen=2026-12-27 09:23:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      whenElapsed=+4h37m26s560ms maxWhenElapsed=+5h37m26s560ms
+    ELAPSED_WAKEUP #23: Alarm{bc702f7 type 2 origWhen 21600000 whenElapsed 21600000 com.android.providers.calendar}
+    RTC_WAKEUP #27: Alarm{d75bf85 type 0 origWhen 1798374360000 whenElapsed 27799025 com.stacknothing.dhikrly}
+row at 345
+  * ServiceRecord{395d708 u0 com.stacknothing.dhikrly/.AdhanService}
+    intent={cmp=com.stacknothing.dhikrly/.AdhanService}
+    infoAllowStartForeground=[callingPackage: com.stacknothing.dhikrly; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.stacknothing.dhikrly/.AdhanService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7302 types=00000002 foregroundNoti=Notification(channel=dhikrly_adhan shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x60 color=0x00000000 category=alarm actions=1 vis=PRIVATE)
+  AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.MediaPlayer u/pid:10192/3315 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
+12-27 04:45:48:215 player piid:119 new AudioAttributes:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+    NotificationRecord(0x023e590a: pkg=com.stacknothing.dhikrly user=UserHandle{0} id=7302 tag=null importance=4 key=0|com.stacknothing.dhikrly|7302|null|10192: Notification(channel=dhikrly_adhan shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x60 color=0x00000000 category=alarm actions=1 vis=PRIVATE))
+      uid=10192 userId=0
+      opPkg=com.stacknothing.dhikrly
+      icon=Icon(typ=RESOURCE pkg=com.stacknothing.dhikrly id=0x7f07007a)
+--
+      effectiveNotificationChannel=NotificationChannel{mId='dhikrly_adhan', mName=Adhān, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedDefaultApp=false, mOriginalImp=4, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      mAdjustments=[]
+      shortcut=null found valid? false
+  AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.MediaPlayer u/pid:10192/3315 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null sessionId:129 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
+  muted player piids due to call/ring:
+12-27 04:43:09:700 new player piid:87 uid/pid:1000/519 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:43:11:630 new player piid:95 uid/pid:10168/829 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:43:22:743 new player piid:103 uid/pid:10128/2809 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:97
+12-27 04:43:37:133 new player piid:111 uid/pid:10168/829 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:113
+services named AdhanService after Stop: 3
+end: alive
