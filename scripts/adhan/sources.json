@@ -30,7 +30,8 @@
     "id": "malmo-fajr",
     "kind": "fajr",
     "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm",
-    "sha1": "bc75d5cee271efb67f03d3f35474a9362fce103f"
+    "sha1": "bc75d5cee271efb67f03d3f35474a9362fce103f",
+    "end": 238
   },
   {
     "id": "khalaf-fajr",
