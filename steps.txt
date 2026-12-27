@@ -1,0 +1,53 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Prayer chimes' at 160 324: alive
+tapped 'Adhān' at 224 435: alive
+adhan alarms set: 39
+    RTC_WAKEUP #23: Alarm{cb60b51 type 0 origWhen 1798363380000 whenElapsed 17752185 com.stacknothing.dhikrly}
+      tag=*walarm*:com.stacknothing.dhikrly.ADHAN
+      type=RTC_WAKEUP origWhen=2026-12-27 09:23:00.000 window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x20
+      whenElapsed=+4h52m53s476ms maxWhenElapsed=+5h52m53s476ms
+    ELAPSED_WAKEUP #24: Alarm{a96a424 type 2 origWhen 21600000 whenElapsed 21600000 com.android.providers.calendar}
+    RTC_WAKEUP #28: Alarm{bad869a type 0 origWhen 1798374360000 whenElapsed 28732185 com.stacknothing.dhikrly}
+malmo row at 
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "290"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:378)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+  muted player piids due to call/ring:
+12-27 04:27:40:020 new player piid:95 uid/pid:1000/521 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:27:41:889 new player piid:103 uid/pid:10168/836 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null session:0
+12-27 04:27:54:297 new player piid:111 uid/pid:10128/2911 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null session:105
+	AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null forVolume: true stream: STREAM_ALARM(4)
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "290"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:378)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+services named AdhanService after Stop: 0
+end: alive
