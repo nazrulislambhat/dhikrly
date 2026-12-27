@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.14.1",
+    "fixed": [
+      "Adhān voices download from dhikrly.com",
+      "Arabic phrases on the Adhān page read in the right order"
+    ]
+  },
+  {
     "version": "1.14.0",
     "added": [
       "The adhān at prayer times, in full, even with the phone locked: choose it under Reminders, Sound",
