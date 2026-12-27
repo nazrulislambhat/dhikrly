@@ -77,7 +77,7 @@ const adhanVoices = <AdhanVoice>[
     licence: 'CC0',
     licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
     source: 'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',
-    megabytes: 0.8,
+    megabytes: 0.7,
   ),
   AdhanVoice(
     id: 'khalaf',
@@ -99,7 +99,7 @@ const adhanVoices = <AdhanVoice>[
     licence: 'CC BY 3.0',
     licenceUrl: 'https://creativecommons.org/licenses/by/3.0/',
     source: 'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
-    megabytes: 1.8,
+    megabytes: 1.9,
   ),
   AdhanVoice(
     id: 'khalaf-fajr',
