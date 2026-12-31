@@ -256,7 +256,10 @@ input[type="checkbox"]:not([role="switch"]):disabled { background-color: var(--l
 
 /* Styled Leaflet map matching Dhikrly's flat Swiss tokens & Mark squares. */
 .dhikrly-leaflet { background: var(--tint-soft); font-family: var(--font-sans); }
-.dhikrly-leaflet .leaflet-tile-pane { filter: saturate(0.55) contrast(0.96); }
+.dhikrly-leaflet .leaflet-tile-pane { filter: grayscale(0.82) brightness(1.03) contrast(0.92); }
+:is(html.dark, [data-theme="night"], [data-theme="dark"]) .dhikrly-leaflet .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.85) brightness(0.9) contrast(0.95);
+}
 .dhikrly-map-pin-wrap { background: transparent; border: 0; }
 .dhikrly-map-you {
   display: grid; place-items: center;

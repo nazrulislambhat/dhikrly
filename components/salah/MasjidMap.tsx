@@ -22,19 +22,13 @@ interface MasjidMapProps {
   onSelect: (id: string) => void;
 }
 
-const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-
-function isDarkMode(): boolean {
-  if (typeof document === 'undefined') return false;
-  const root = document.documentElement;
-  return root.classList.contains('dark') || root.getAttribute('data-theme') === 'night';
-}
+const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 /**
  * Interactive Leaflet map styled with Dhikrly's previous flat Swiss design:
- * muted light/dark Carto basemap, "You" next-state square marker, numbered
- * masjid Mark squares, flat zoom controls, and bottom-left summary badge.
+ * OpenStreetMap tiles (free, no API key — same source as Android's FlutterMap)
+ * toned with CSS filters for light and dark themes, "You" next-state square
+ * marker, numbered masjid Mark squares, flat zoom controls, and summary badge.
  */
 export default function MasjidMap({
   centre,
@@ -47,7 +41,6 @@ export default function MasjidMap({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const layerRef = useRef<import('leaflet').LayerGroup | null>(null);
-  const tileRef = useRef<import('leaflet').TileLayer | null>(null);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -55,7 +48,6 @@ export default function MasjidMap({
 
   useEffect(() => {
     let cancelled = false;
-    let themeObserver: MutationObserver | null = null;
 
     async function init() {
       const L = await import('leaflet');
@@ -70,24 +62,13 @@ export default function MasjidMap({
 
         L.control.zoom({ position: 'topright' }).addTo(map);
 
-        const tiles = L.tileLayer(isDarkMode() ? DARK_TILES : LIGHT_TILES, {
+        L.tileLayer(OSM_TILES, {
           maxZoom: 19,
-          subdomains: 'abcd',
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          attribution: '&copy; OpenStreetMap contributors',
         }).addTo(map);
 
-        tileRef.current = tiles;
         layerRef.current = L.layerGroup().addTo(map);
         mapRef.current = map;
-
-        // Live-switch basemap when user toggles light/dark theme.
-        themeObserver = new MutationObserver(() => {
-          tileRef.current?.setUrl(isDarkMode() ? DARK_TILES : LIGHT_TILES);
-        });
-        themeObserver.observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ['class', 'data-theme'],
-        });
       }
 
       const map = mapRef.current;
@@ -148,7 +129,6 @@ export default function MasjidMap({
 
     return () => {
       cancelled = true;
-      themeObserver?.disconnect();
     };
   }, [centre.lat, centre.lng, exact, masjids, selectedId]);
 
@@ -158,7 +138,6 @@ export default function MasjidMap({
         mapRef.current.remove();
         mapRef.current = null;
         layerRef.current = null;
-        tileRef.current = null;
       }
     };
   }, []);

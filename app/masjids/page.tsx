@@ -353,20 +353,16 @@ export default function MasjidsPage() {
     setTimeout(() => setLoggedStatusToast(null), 4000);
   };
 
-  const openNavigation = (m: Masjid) => {
+  const getDirectionsUrl = (m: Masjid) => {
     const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
     // Only lock origin when live GPS is active; otherwise let Maps route from the user's actual position (matching Android).
     const originParam = isLiveGPS && location ? `&origin=${location.lat},${location.lng}` : '';
     if (isIOS) {
-      const appleUrl =
-        isLiveGPS && location
-          ? `maps://maps.apple.com/?saddr=${location.lat},${location.lng}&daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`
-          : `maps://maps.apple.com/?daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`;
-      window.open(appleUrl, '_blank');
-    } else {
-      const googleUrl = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${m.lat},${m.lng}&travelmode=walking`;
-      window.open(googleUrl, '_blank');
+      return isLiveGPS && location
+        ? `maps://maps.apple.com/?saddr=${location.lat},${location.lng}&daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`
+        : `maps://maps.apple.com/?daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`;
     }
+    return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${m.lat},${m.lng}&travelmode=walking`;
   };
 
   const handleShareMasjid = async (m: Masjid) => {
@@ -852,14 +848,15 @@ export default function MasjidsPage() {
                       Log Jamā‘ah
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => openNavigation(masjid)}
-                      className="z-pill z-pill-primary h-9 px-3.5 text-xs shrink-0"
+                    <a
+                      href={getDirectionsUrl(masjid)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="z-pill z-pill-primary h-9 px-3.5 text-xs shrink-0 no-underline"
                     >
                       <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Directions</span>
-                    </button>
+                    </a>
                   </div>
                 </div>
               );

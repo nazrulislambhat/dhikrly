@@ -85,13 +85,12 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     }
   };
 
-  const openInMaps = (m: Masjid) => {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const getMapsUrl = (m: Masjid) => {
+    const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (isIOS) {
-      window.open(`maps://maps.apple.com/?q=${encodeURIComponent(m.name)}&ll=${m.lat},${m.lng}`, '_blank');
-    } else {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.name)}&query_place_id=${m.placeId}&center=${m.lat},${m.lng}`, '_blank');
+      return `maps://maps.apple.com/?daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`;
     }
+    return `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=walking`;
   };
 
   return (
@@ -216,14 +215,15 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
                     <span>Use masjid</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => openInMaps(m)}
-                  className="z-pill z-pill-ghost h-9 px-3 text-xs"
+                <a
+                  href={getMapsUrl(m)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="z-pill z-pill-ghost h-9 px-3 text-xs no-underline"
                 >
                   <span>Directions</span>
                   <Navigation className="h-3 w-3" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           ))}
