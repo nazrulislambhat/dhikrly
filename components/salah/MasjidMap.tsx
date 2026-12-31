@@ -18,23 +18,36 @@ interface MasjidMapProps {
   masjids: MasjidMapPoint[];
   selectedId?: string | null;
   exact?: boolean;
+  summaryText?: string;
   onSelect: (id: string) => void;
 }
 
+const LIGHT_TILES = 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+const DARK_TILES = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+function isDarkMode(): boolean {
+  if (typeof document === 'undefined') return false;
+  const root = document.documentElement;
+  return root.classList.contains('dark') || root.getAttribute('data-theme') === 'night';
+}
+
 /**
- * Interactive OpenStreetMap view matching Android's FlutterMap (_MasjidMap):
- * user dot in ink, numbered rounded-square pins in tint, fitted to the pins.
+ * Interactive Leaflet map styled with Dhikrly's previous flat Swiss design:
+ * muted light/dark Carto basemap, "You" next-state square marker, numbered
+ * masjid Mark squares, flat zoom controls, and bottom-left summary badge.
  */
 export default function MasjidMap({
   centre,
   masjids,
   selectedId,
   exact = false,
+  summaryText,
   onSelect,
 }: MasjidMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import('leaflet').Map | null>(null);
   const layerRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const tileRef = useRef<import('leaflet').TileLayer | null>(null);
   const onSelectRef = useRef(onSelect);
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -42,6 +55,7 @@ export default function MasjidMap({
 
   useEffect(() => {
     let cancelled = false;
+    let themeObserver: MutationObserver | null = null;
 
     async function init() {
       const L = await import('leaflet');
@@ -49,18 +63,31 @@ export default function MasjidMap({
 
       if (!mapRef.current) {
         const map = L.map(containerRef.current, {
-          zoomControl: true,
+          zoomControl: false,
           scrollWheelZoom: false,
           attributionControl: true,
         }).setView([centre.lat, centre.lng], 14);
 
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.control.zoom({ position: 'topright' }).addTo(map);
+
+        const tiles = L.tileLayer(isDarkMode() ? DARK_TILES : LIGHT_TILES, {
           maxZoom: 19,
-          attribution: '&copy; OpenStreetMap contributors',
+          subdomains: 'abcd',
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
         }).addTo(map);
 
+        tileRef.current = tiles;
         layerRef.current = L.layerGroup().addTo(map);
         mapRef.current = map;
+
+        // Live-switch basemap when user toggles light/dark theme.
+        themeObserver = new MutationObserver(() => {
+          tileRef.current?.setUrl(isDarkMode() ? DARK_TILES : LIGHT_TILES);
+        });
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class', 'data-theme'],
+        });
       }
 
       const map = mapRef.current;
@@ -69,11 +96,12 @@ export default function MasjidMap({
 
       layer.clearLayers();
 
+      // User pin styled like <Mark state="next" size={34}>You</Mark>
       const userIcon = L.divIcon({
-        className: 'dhikrly-map-user-pin',
-        html: `<div style="width:20px;height:20px;border-radius:9999px;background:var(--ink);border:3px solid #ffffff;"></div>`,
-        iconSize: [20, 20],
-        iconAnchor: [10, 10],
+        className: 'dhikrly-map-pin-wrap',
+        html: `<div class="dhikrly-map-you">You</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
       });
       L.marker([centre.lat, centre.lng], {
         icon: userIcon,
@@ -92,30 +120,25 @@ export default function MasjidMap({
             ? `${m.routeDistance.toFixed(1)} km walk`
             : `${m.distance.toFixed(1)} km straight line`;
 
+        // Numbered masjid pin styled like <Mark state="prayed" | "qibla" size={28}>
         const pinIcon = L.divIcon({
-          className: 'dhikrly-map-masjid-pin',
-          html: `<div style="width:32px;height:32px;border-radius:10px;background:${
-            isSelected ? 'var(--ink)' : 'var(--tint)'
-          };color:${
-            isSelected ? 'var(--bg)' : 'var(--on-tint)'
-          };border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;font-family:var(--font-sans);cursor:pointer;">${
-            idx + 1
-          }</div>`,
-          iconSize: [32, 32],
-          iconAnchor: [16, 16],
+          className: 'dhikrly-map-pin-wrap',
+          html: `<div class="dhikrly-map-pin${isSelected ? ' is-selected' : ''}">${idx + 1}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
         });
 
         const marker = L.marker([m.lat, m.lng], {
           icon: pinIcon,
           title: `${m.name} (${distLabel})`,
-          zIndexOffset: isSelected ? 400 : 100 + (masjids.length - idx),
+          zIndexOffset: isSelected ? 600 : 100 + (masjids.length - idx),
         });
         marker.on('click', () => onSelectRef.current(m.id));
         marker.addTo(layer);
       });
 
       if (boundsPoints.length > 1) {
-        map.fitBounds(boundsPoints, { padding: [36, 36], maxZoom: 16 });
+        map.fitBounds(boundsPoints, { padding: [38, 38], maxZoom: 16 });
       } else {
         map.setView([centre.lat, centre.lng], 14);
       }
@@ -125,6 +148,7 @@ export default function MasjidMap({
 
     return () => {
       cancelled = true;
+      themeObserver?.disconnect();
     };
   }, [centre.lat, centre.lng, exact, masjids, selectedId]);
 
@@ -134,16 +158,24 @@ export default function MasjidMap({
         mapRef.current.remove();
         mapRef.current = null;
         layerRef.current = null;
+        tileRef.current = null;
       }
     };
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      role="region"
-      aria-label={`Map of ${masjids.length} masjids near ${exact ? 'you' : 'your city'}`}
-      className="h-[300px] sm:h-[340px] w-full overflow-hidden rounded-[var(--radius-card)] bg-fill z-0"
-    />
+    <div className="relative h-64 sm:h-80 w-full overflow-hidden rounded-[18px] border border-line bg-tint-soft">
+      <div
+        ref={containerRef}
+        role="region"
+        aria-label={`Map of ${masjids.length} masjids near ${exact ? 'you' : 'your city'}`}
+        className="dhikrly-leaflet h-full w-full z-0"
+      />
+      {summaryText && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] inline-flex items-center gap-2 rounded-[12px] border border-line bg-alt px-3 py-1.5 text-xs font-medium text-ink">
+          <span>{summaryText}</span>
+        </div>
+      )}
+    </div>
   );
 }

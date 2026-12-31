@@ -27,7 +27,7 @@ import { playCheck } from '@/lib/sounds';
 const MasjidMap = dynamic(() => import('@/components/salah/MasjidMap'), {
   ssr: false,
   loading: () => (
-    <div className="h-[300px] sm:h-[340px] w-full rounded-[var(--radius-card)] bg-fill grid place-items-center text-xs text-ink-3">
+    <div className="h-64 sm:h-80 w-full rounded-[18px] border border-line bg-tint-soft grid place-items-center text-xs text-ink-3">
       Loading map…
     </div>
   ),
@@ -678,26 +678,24 @@ export default function MasjidsPage() {
             )}
           </div>
 
-          {/* OpenStreetMap (Leaflet) matching Android's FlutterMap */}
-          <div className="order-1 lg:order-2 z-tile p-3 space-y-2">
+          {/* Interactive Leaflet map wearing Dhikrly's flat Swiss design */}
+          <div className="order-1 lg:order-2 z-tile p-4">
             {location ? (
               <MasjidMap
                 centre={{ lat: location.lat, lng: location.lng }}
                 masjids={filteredMasjids.slice(0, 20)}
                 selectedId={selectedMasjidId}
                 exact={isLiveGPS}
+                summaryText={`${filteredMasjids.length} nearest first${
+                  radiusKm > 0 ? `, within ${radiusKm} km` : searchedKm ? `, searched ${searchedKm} km` : ''
+                }`}
                 onSelect={handleSelectRadarMasjid}
               />
             ) : (
-              <div className="h-[300px] sm:h-[340px] w-full rounded-[var(--radius-card)] bg-fill grid place-items-center text-xs text-ink-3">
+              <div className="h-64 sm:h-80 w-full rounded-[18px] border border-line bg-tint-soft grid place-items-center text-xs text-ink-3">
                 Set your location to view masjids on the map.
               </div>
             )}
-            <p className="px-1 text-xs text-ink-3">
-              <strong>{filteredMasjids.length}</strong> nearest first
-              {radiusKm > 0 ? `, within ${radiusKm} km` : searchedKm ? `, searched ${searchedKm} km` : ''}.
-              {' '}From MasjidNearMe and OpenStreetMap.
-            </p>
           </div>
         </section>
 
