@@ -402,5 +402,80 @@ describe('Masjid Discovery Engine', () => {
       });
       expect(getCachedMasjidDiscovery(failKey)).toBeNull();
     });
+
+    it('accepts South Asian / J&K masjids missing religion tag and honors explicit Muslim tags with Sahib', () => {
+      expect(
+        isMuslimPrayerSpace({
+          type: 'node',
+          id: 701,
+          lat: 34.0837,
+          lon: 74.7973,
+          tags: { amenity: 'place_of_worship', name: 'Masjid Noor' },
+        }),
+      ).toBe(true);
+
+      expect(
+        isMuslimPrayerSpace({
+          type: 'node',
+          id: 702,
+          lat: 34.084,
+          lon: 74.798,
+          tags: { amenity: 'place_of_worship', religion: 'muslim', name: 'Jamia Masjid Sahib' },
+        }),
+      ).toBe(true);
+
+      expect(
+        isMuslimPrayerSpace({
+          type: 'node',
+          id: 703,
+          lat: 34.085,
+          lon: 74.799,
+          tags: { amenity: 'place_of_worship', name: 'Ziarat Sharif' },
+        }),
+      ).toBe(true);
+
+      expect(
+        isValidMasjidNearMeRecord({
+          masjidName: 'Dargah Hazratbal Sahib',
+          masjidLocation: { coordinates: [74.843, 34.129] },
+          notMasjid: false,
+        }),
+      ).toBe(true);
+
+      // Still reject unmistakable non-Muslim names even if another word appears
+      expect(
+        isMuslimPrayerSpace({
+          type: 'node',
+          id: 704,
+          lat: 34.085,
+          lon: 74.799,
+          tags: { amenity: 'place_of_worship', name: 'Gurudwara Bangla Sahib' },
+        }),
+      ).toBe(false);
+    });
+
+    it('attaches walking routeDistance and walkMinutes from routing enrichment when available', async () => {
+      const m1 = makeNormalized({ id: 'mnm:1', name: 'Masjid Behind Wall', lat: 12.972, lng: 77.595 });
+      const res = await discoverNearbyMasjids(
+        { lat: 12.9716, lng: 77.5946, widen: false, bypassCache: true },
+        {
+          fetchMasjidNearMe: okProvider('masjidnearme', [m1]),
+          fetchOverpass: okProvider('overpass', []),
+          enrichWalkingDistances: async (_lat, _lng, recs) =>
+            recs.map((r) => ({
+              ...r,
+              routeDistance: 2.3,
+              walkMinutes: 30,
+              distanceSource: 'route' as const,
+            })),
+        },
+      );
+      expect(res.ok).toBe(true);
+      expect(res.masjids[0].routeDistance).toBe(2.3);
+      expect(res.masjids[0].walkMinutes).toBe(30);
+      expect(res.masjids[0].distanceSource).toBe('route');
+      // Original straight-line distance is still preserved for reference
+      expect(res.masjids[0].distance).toBeGreaterThan(0);
+    });
   });
 });

@@ -14,7 +14,8 @@ import type {
 } from '../types';
 
 const MASJID_NEAR_ME_BASE = 'https://api.masjidnear.me/v1/masjids';
-const MASJID_NEAR_ME_ZOOM = 13;
+// Zoom 16 avoids city-level clustering so adjacent neighborhood masjids are returned.
+const MASJID_NEAR_ME_ZOOM = 16;
 const REQUEST_TIMEOUT_MS = 8_000;
 
 function extractRecordsArray(payload: unknown): MasjidNearMeRaw[] | null {

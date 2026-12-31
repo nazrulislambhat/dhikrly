@@ -238,7 +238,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="updating-dialog-title"
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--ink)]/55"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[var(--scrim)]"
         >
           <div className="w-full max-w-sm rounded-[22px] border border-line bg-alt p-6 text-center text-ink shadow-dialog">
             <div className="relative mx-auto mb-4 grid h-14 w-14 place-items-center rounded-[16px] bg-tint-soft text-tint">
@@ -276,7 +276,7 @@ export default function UpdateBanner({ dark }: UpdateBannerProps) {
           role="dialog"
           aria-modal="true"
           aria-label="What's New in Dhikrly"
-          className="fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center bg-[var(--ink)]/45"
+          className="fixed inset-0 z-[9995] flex items-end justify-center p-4 sm:items-center bg-[var(--scrim)]"
           onClick={(e) => e.target === e.currentTarget && setShowModal(false)}
         >
           <div className="w-full max-w-md rounded-[22px] border border-line bg-alt text-ink shadow-dialog overflow-hidden">

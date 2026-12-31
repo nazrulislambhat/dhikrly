@@ -109,8 +109,9 @@ export async function fetchOverpassMasjids(
   const query = `[out:json][timeout:18];
 (
   nwr["amenity"="place_of_worship"]["religion"~"^(muslim|islam|islamic)$",i](around:${r},${userLat},${userLng});
+  nwr["amenity"="place_of_worship"]["name"~"masjid|mosque|jamia|jama|musalla|idgah|eidgah|dargah|ziarat|ziyarat|khankah|khanqah|imambara|imambargah|islamic|مسجد|جامع|مصلى|خانقاہ|درگاہ|زیارت|मस्जिद|दरगाह|ईदगाह",i](around:${r},${userLat},${userLng});
   nwr["building"="mosque"](around:${r},${userLat},${userLng});
-  nwr["amenity"~"^(prayer_room|musalla)$",i]["religion"~"^(muslim|islam|islamic)$",i](around:${r},${userLat},${userLng});
+  nwr["amenity"~"^(prayer_room|musalla|islamic_centre)$",i](around:${r},${userLat},${userLng});
 );
 out center tags;`;
 

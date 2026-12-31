@@ -50,6 +50,9 @@ class Masjid {
     required this.lat,
     required this.lng,
     required this.distanceKm,
+    this.routeDistanceKm,
+    this.routeWalkMinutes,
+    this.distanceSource,
     required this.bearing,
     required this.cardinal,
     required this.facilities,
@@ -62,17 +65,29 @@ class Masjid {
   final double lat;
   final double lng;
   final double distanceKm;
+  final double? routeDistanceKm;
+  final int? routeWalkMinutes;
+  final String? distanceSource;
   final int bearing;
   final String cardinal;
   final List<String> facilities;
 
-  /// At 4.5 km an hour, as the website works it out.
-  int get walkMinutes => (distanceKm / 4.5 * 60 + 0.5).floor();
+  /// True when the server enriched this masjid with an actual walking route distance.
+  bool get isRouted => distanceSource == 'route' && routeDistanceKm != null;
 
-  /// "1.2 km", as the website prints the number it was sent.
+  /// Best available distance in km: walking route when known, else straight-line.
+  double get displayDistanceKm => isRouted ? routeDistanceKm! : distanceKm;
+
+  /// Walking duration from the routing API, or at 4.5 km/h straight-line estimate.
+  int get walkMinutes =>
+      isRouted && routeWalkMinutes != null ? routeWalkMinutes! : (distanceKm / 4.5 * 60 + 0.5).floor();
+
+  /// "1.2 km walk" when routed, else "1.2 km straight line".
   String get distanceText {
-    final d = distanceKm;
-    return '${d == d.roundToDouble() ? d.toInt() : d} km';
+    final d = displayDistanceKm;
+    final numText = d < 1 ? '${(d * 1000).round()} m' : d.toStringAsFixed(1);
+    final unit = d < 1 ? '' : ' km';
+    return '$numText$unit ${isRouted ? 'walk' : 'straight line'}';
   }
 
   /// Walking directions in Google Maps, from [fromLat],[fromLng] when known.
@@ -108,6 +123,9 @@ MasjidSearch? masjidsFromApi(Object? body) {
       lat: lat,
       lng: lng,
       distanceKm: n(m['distance']) ?? 0,
+      routeDistanceKm: n(m['routeDistance']),
+      routeWalkMinutes: n(m['walkMinutes'])?.round(),
+      distanceSource: m['distanceSource'] is String ? m['distanceSource'] as String : null,
       bearing: (n(m['bearing']) ?? 0).round(),
       cardinal: m['cardinal'] is String ? m['cardinal'] as String : '',
       facilities: m['facilities'] is List ? (m['facilities'] as List).whereType<String>().toList() : const [],

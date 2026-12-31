@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  BookOpen,
-  BookOpenText,
   Bookmark,
   ChevronLeft,
   ChevronRight,
@@ -30,11 +28,10 @@ import {
   getSurahTextFromIDB,
   getCachedAudioBlobUrl,
   getCachedReciterCatalog,
-  getMushafPageFromOfflinePacks,
   isSurahOfflineReady,
   offlineDownloadManager,
 } from '@/lib/offlineQuran';
-import { AyahReaderSkeleton, MushafPageSkeleton } from '@/components/Skeleton';
+import { AyahReaderSkeleton } from '@/components/Skeleton';
 import {
   updateMediaMetadata,
   setMediaPlaybackState,
@@ -55,7 +52,6 @@ import {
   DEFAULT_QURAN_SETTINGS,
   DEFAULT_QURAN_DAILY_GOAL,
   DEFAULT_RECITERS,
-  getSurahStartPage,
   isOfflineQuranEnabled,
   QURAN_BOOKMARK_KEY,
   QURAN_BOOKMARKS_KEY,
@@ -95,39 +91,6 @@ interface ChapterCache {
 interface QuranEditionSurah extends QuranSurah {
   edition: QuranEdition;
   ayahs: { number: number; numberInSurah: number; text: string; audio?: string; page: number }[];
-}
-
-interface QuranEditionPage {
-  edition: QuranEdition;
-  ayahs: {
-    number: number;
-    numberInSurah: number;
-    text: string;
-    audio?: string;
-    page?: number;
-    surah: QuranSurah;
-  }[];
-}
-
-interface MushafPageCache {
-  page: number;
-  endPage: number;
-  translation: string;
-  reciter: string;
-  dualTranslation?: boolean;
-  verses: QuranVerse[];
-}
-
-const MIN_MUSHAF_VISIBLE_AYAHS = 10;
-
-interface QuranIndopakVerse {
-  verse_key: string;
-  text_indopak: string;
-}
-
-interface MushafPageResponse {
-  editions: QuranEditionPage[];
-  indopak: QuranIndopakVerse[];
 }
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
@@ -175,8 +138,6 @@ function localDateKey(date = new Date()) {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
-
-const TOTAL_MUSHAF_PAGES = 604;
 
 const JUZ_START_PAGES = [
   1, 22, 42, 62, 82, 102, 122, 142, 162, 182,
@@ -269,24 +230,7 @@ export default function QuranPage() {
   const [activeWordIndex, setActiveWordIndex] = useState<number | null>(null);
   const [audioError, setAudioError] = useState('');
   const [jumpToAyah, setJumpToAyah] = useState<QuranLocation | null>(null);
-  const [mushafPageNumber, setMushafPageNumber] = useState(1);
-  const [mushafPage, setMushafPage] = useState<MushafPageCache | null>(null);
-  const [mushafPageLoading, setMushafPageLoading] = useState(false);
-  const [mushafPageError, setMushafPageError] = useState('');
-  const [pageFlipDirection, setPageFlipDirection] = useState<'next' | 'previous'>('next');
-  const [pendingPagePlayback, setPendingPagePlayback] = useState(false);
-  const mushafRawPageCacheRef = useRef<Map<string, QuranVerse[]>>(new Map());
-  const mushafContainerRef = useRef<HTMLElement>(null);
-  const pendingSurahJump = useRef(false);
-  const mushafPageNumberRef = useRef(mushafPageNumber);
-  useEffect(() => {
-    mushafPageNumberRef.current = mushafPageNumber;
-  }, [mushafPageNumber]);
 
-  const currentSurahRef = useRef(DEFAULT_QURAN_SETTINGS.surah);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
-  const touchStartTime = useRef<number>(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const activeBlobUrlRef = useRef<string | null>(null);
   const playRequestIdRef = useRef(0);
@@ -402,19 +346,12 @@ export default function QuranPage() {
     chapter.arabicScript === 'indopak'
       ? chapter
       : null;
-  const currentJuz = useMemo(() => getJuzForPage(mushafPageNumber), [mushafPageNumber]);
   const translationFontSize =
     settings.translationFontSize ?? DEFAULT_QURAN_SETTINGS.translationFontSize ?? 15;
   const translitFontSize =
     settings.transliterationFontSize ?? DEFAULT_QURAN_SETTINGS.transliterationFontSize ?? 13;
   const urduFontSize = translationFontSize + 3;
-  const playbackVerses = useMemo(() => {
-    if (settings.viewMode !== 'mushaf') return visibleChapter?.verses ?? [];
-    return mushafPage?.translation === settings.translation &&
-      mushafPage.reciter === settings.reciter
-      ? mushafPage.verses
-      : [];
-  }, [mushafPage, settings.reciter, settings.translation, settings.viewMode, visibleChapter]);
+  const playbackVerses = useMemo(() => visibleChapter?.verses ?? [], [visibleChapter]);
   const playbackVerseIndex = playbackVerses.findIndex(
     (verse) => verse.number === activeAyah && verse.surahNumber === activeSurah,
   );
@@ -445,7 +382,6 @@ export default function QuranPage() {
         typeof saved.surah === 'number' && Number.isInteger(saved.surah) && saved.surah >= 1 && saved.surah <= 114
           ? saved.surah
           : DEFAULT_QURAN_SETTINGS.surah;
-      const nextViewMode = saved.viewMode === 'mushaf' ? 'mushaf' : 'reader';
       setSettings((prev) => ({
         ...prev,
         ...saved,
@@ -482,11 +418,8 @@ export default function QuranPage() {
         playbackRate:
           PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
           prev.playbackRate,
-        viewMode: nextViewMode,
+        viewMode: 'reader',
       }));
-      if (nextViewMode === 'mushaf') {
-        setMushafPageNumber(getSurahStartPage(nextSurah));
-      }
     }
     const cached = load<ChapterCache | null>(QURAN_CACHE_KEY, null);
     if (cached && cached.surah && typeof cached.surah.number === 'number') {
@@ -697,10 +630,6 @@ export default function QuranPage() {
           };
           setChapter(offlineChapter);
           setChapterLoading(false);
-          if (idbData.verses[0]?.page && (settings.viewMode !== 'mushaf' || pendingSurahJump.current)) {
-            setMushafPageNumber(idbData.verses[0].page);
-            pendingSurahJump.current = false;
-          }
           if (typeof navigator !== 'undefined' && !navigator.onLine) {
             return;
           }
@@ -781,15 +710,6 @@ export default function QuranPage() {
         };
         setChapter(loadedChapter);
         save(QURAN_CACHE_KEY, loadedChapter);
-        if (verses[0]?.page && (settings.viewMode !== 'mushaf' || pendingSurahJump.current)) {
-          const jumpPage = getSurahStartPage(settings.surah);
-          const resolvedPage =
-            settings.viewMode === 'mushaf' ? jumpPage : verses[0].page;
-          if (resolvedPage !== mushafPageNumberRef.current) {
-            setMushafPageNumber(resolvedPage);
-          }
-          pendingSurahJump.current = false;
-        }
       } catch (error) {
         if (controller.signal.aborted) return;
         console.warn('Could not load the selected Quran surah from network:', error);
@@ -850,13 +770,8 @@ export default function QuranPage() {
     settings.showTransliteration,
     settings.surah,
     settings.translation,
-    settings.viewMode,
     translationsLanguage,
   ]);
-
-  useEffect(() => {
-    currentSurahRef.current = settings.surah;
-  }, [settings.surah]);
 
   const updateSetting = useCallback(
     <K extends keyof QuranSettings>(key: K, value: QuranSettings[K]) => {
@@ -864,205 +779,6 @@ export default function QuranPage() {
     },
     [],
   );
-
-  const loadSingleMushafPage = useCallback(
-    async (pageNum: number, signal?: AbortSignal): Promise<QuranVerse[]> => {
-      const showDual = settings.showDualTranslation ?? true;
-      const showTranslit = settings.showTransliteration ?? true;
-      const secondaryTranslation = showDual
-        ? settings.translation.startsWith('ur.')
-          ? 'en.sahih'
-          : 'ur.jalandhry'
-        : '';
-      const cacheKey = `${pageNum}|${settings.translation}|${secondaryTranslation}|${showTranslit ? 'tr' : 'notr'}|${settings.reciter}`;
-      const cached = mushafRawPageCacheRef.current.get(cacheKey);
-      if (cached && cached.length > 0) return cached;
-
-      if (typeof navigator !== 'undefined' && !navigator.onLine) {
-        const offlinePageVerses = await getMushafPageFromOfflinePacks(
-          pageNum,
-          settings.reciter,
-        ).catch(() => []);
-        if (offlinePageVerses.length > 0) {
-          mushafRawPageCacheRef.current.set(cacheKey, offlinePageVerses);
-          return offlinePageVerses;
-        }
-      }
-
-      try {
-        const secondaryParam = secondaryTranslation
-          ? `&secondaryTranslation=${encodeURIComponent(secondaryTranslation)}`
-          : '';
-        const translitParam = showTranslit ? '&includeTransliteration=true' : '';
-        const pageData = await fetchQuran<MushafPageResponse>(
-          `resource=page&number=${pageNum}&translation=${encodeURIComponent(settings.translation)}&reciter=${encodeURIComponent(settings.reciter)}${secondaryParam}${translitParam}`,
-          signal,
-        );
-        const editions = pageData.editions;
-        const arabic = editions.find((item) => item.edition.identifier === 'quran-uthmani');
-        const translated = editions.find(
-          (item) => item.edition.identifier === settings.translation,
-        );
-        const secondaryTranslated = secondaryTranslation
-          ? editions.find((item) => item.edition.identifier === secondaryTranslation)
-          : undefined;
-        const translitEdition = showTranslit
-          ? editions.find((item) => item.edition.identifier === 'en.transliteration')
-          : undefined;
-        const recitation = editions.find(
-          (item) => item.edition.identifier === settings.reciter,
-        );
-        if (!arabic || !translated || !recitation) {
-          throw new Error('The selected Mushaf page, translation, or recitation is unavailable.');
-        }
-        const isPrimaryUrdu = settings.translation.startsWith('ur.');
-        const indopakByVerse = new Map(
-          pageData.indopak.map((ayah) => [ayah.verse_key, ayah.text_indopak]),
-        );
-        const verses = arabic.ayahs.map((ayah, index) => {
-          const ayahSurahNum =
-            ayah.surah?.number ??
-            (pageData.indopak[index]?.verse_key
-              ? Number(pageData.indopak[index].verse_key.split(':')[0])
-              : currentSurahRef.current);
-          const surahMeta =
-            surahs.find((s) => s.number === ayahSurahNum) ?? ayah.surah;
-          const indopakText =
-            indopakByVerse.get(`${ayahSurahNum}:${ayah.numberInSurah}`) ||
-            ayah.text;
-          const primaryText = translated.ayahs[index]?.text ?? '';
-          const secondaryText = secondaryTranslated?.ayahs[index]?.text ?? '';
-          const translitText = translitEdition?.ayahs[index]?.text
-            ?.replace(/<[^>]+>/g, '')
-            .trim();
-          return {
-            number: ayah.numberInSurah,
-            arabic: indopakText,
-            translation: isPrimaryUrdu ? (secondaryText || primaryText) : primaryText,
-            translationUrdu: showDual
-              ? isPrimaryUrdu
-                ? primaryText
-                : secondaryText || undefined
-              : undefined,
-            transliteration: translitText || undefined,
-            audio: recitation.ayahs[index]?.audio,
-            page: ayah.page ?? pageNum,
-            surahNumber: ayahSurahNum,
-            surahName: surahMeta?.englishName ?? ayah.surah?.englishName ?? '',
-            surahArabicName: surahMeta?.name ?? ayah.surah?.name ?? '',
-            globalNumber: ayah.number,
-          };
-        });
-        if (verses.length > 0) {
-          mushafRawPageCacheRef.current.set(cacheKey, verses);
-        }
-        return verses;
-      } catch (error) {
-        if (signal?.aborted) throw error;
-        const offlinePageVerses = await getMushafPageFromOfflinePacks(
-          pageNum,
-          settings.reciter,
-        ).catch(() => []);
-        if (offlinePageVerses.length > 0) {
-          mushafRawPageCacheRef.current.set(cacheKey, offlinePageVerses);
-          return offlinePageVerses;
-        }
-        throw error;
-      }
-    },
-    [
-      settings.reciter,
-      settings.showDualTranslation,
-      settings.showTransliteration,
-      settings.translation,
-      surahs,
-    ],
-  );
-
-  useEffect(() => {
-    if (settings.viewMode !== 'mushaf' || catalogLoading) return;
-    const controller = new AbortController();
-
-    async function loadMushafSheet() {
-      const showDual = settings.showDualTranslation ?? true;
-      const showTranslit = settings.showTransliteration ?? true;
-      const secondaryTranslation = showDual
-        ? settings.translation.startsWith('ur.')
-          ? 'en.sahih'
-          : 'ur.jalandhry'
-        : '';
-      const startKey = `${mushafPageNumber}|${settings.translation}|${secondaryTranslation}|${showTranslit ? 'tr' : 'notr'}|${settings.reciter}`;
-      const hasImmediateStart = mushafRawPageCacheRef.current.has(startKey);
-      if (!hasImmediateStart) {
-        setMushafPageLoading(true);
-      }
-      setMushafPageError('');
-
-      try {
-        const firstPageVerses = await loadSingleMushafPage(mushafPageNumber, controller.signal);
-        const combinedVerses = [...firstPageVerses];
-        let endPage = mushafPageNumber;
-
-        // Guarantee at least 10 ayahs per full Mushaf sheet whenever subsequent pages exist
-        while (combinedVerses.length < MIN_MUSHAF_VISIBLE_AYAHS && endPage < TOTAL_MUSHAF_PAGES) {
-          if (controller.signal.aborted) return;
-          endPage += 1;
-          const nextPageVerses = await loadSingleMushafPage(endPage, controller.signal);
-          combinedVerses.push(...nextPageVerses);
-        }
-
-        if (controller.signal.aborted) return;
-
-        setMushafPage({
-          page: mushafPageNumber,
-          endPage,
-          translation: settings.translation,
-          reciter: settings.reciter,
-          dualTranslation: showDual,
-          verses: combinedVerses,
-        });
-
-        const selectedSurah = currentSurahRef.current;
-        const pageContainsSelectedSurah = combinedVerses.some(
-          (v) => v.surahNumber === selectedSurah,
-        );
-        if (pageContainsSelectedSurah) {
-          pendingSurahJump.current = false;
-        } else if (!pendingSurahJump.current) {
-          const pageFirstSurah = combinedVerses[0]?.surahNumber;
-          if (pageFirstSurah && pageFirstSurah !== selectedSurah) {
-            updateSetting('surah', pageFirstSurah);
-          }
-        }
-
-        // Background-prefetch the next page so page flips on recitation completion are instantaneous
-        if (endPage < TOTAL_MUSHAF_PAGES) {
-          void loadSingleMushafPage(endPage + 1, controller.signal).catch(() => {});
-        }
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        console.warn('Could not load the selected Mushaf page:', error);
-        setMushafPageError(
-          error instanceof Error ? error.message : 'Could not load this Mushaf page.',
-        );
-      } finally {
-        if (!controller.signal.aborted) setMushafPageLoading(false);
-      }
-    }
-
-    void loadMushafSheet();
-    return () => controller.abort();
-  }, [
-    catalogLoading,
-    loadSingleMushafPage,
-    mushafPageNumber,
-    settings.reciter,
-    settings.showDualTranslation,
-    settings.showTransliteration,
-    settings.translation,
-    settings.viewMode,
-    updateSetting,
-  ]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = settings.playbackRate;
@@ -1146,7 +862,7 @@ export default function QuranPage() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [activeAyah, activeSurah, mushafPage?.page, shouldPlay]);
+  }, [activeAyah, activeSurah, shouldPlay]);
 
   useEffect(() => {
     if (
@@ -1242,7 +958,7 @@ export default function QuranPage() {
     return () => observer.disconnect();
     // Re-observe when the rendered page changes, not on every surah setting write.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chapterLoading, mushafPage?.page, recordRead, visibleChapter]);
+  }, [chapterLoading, recordRead, visibleChapter]);
 
   const languageOptions = useMemo(
     () => languages.filter((language) => /^[a-z]{2,3}$/i.test(language)),
@@ -1273,12 +989,11 @@ export default function QuranPage() {
     setActiveSurah(null);
     setShouldPlay(false);
     setContinuousSurah(false);
-    setPendingPagePlayback(false);
   }, [revokeActiveBlobUrl]);
 
   const playVerse = useCallback((
     verse: QuranVerse,
-    continuous = settings.playbackMode === 'surah' || settings.autoPlayNext || settings.viewMode === 'mushaf',
+    continuous = settings.playbackMode === 'surah' || settings.autoPlayNext,
   ) => {
     if (!verse.audio) {
       setAudioError('Audio is not available for this verse.');
@@ -1314,76 +1029,11 @@ export default function QuranPage() {
       setContinuousSurah(continuous);
       recordRead({ surah: verseSurah, ayah: verse.number });
     });
-  }, [activeAyah, activeSurah, recordRead, revokeActiveBlobUrl, settings.autoPlayNext, settings.playbackMode, settings.surah, settings.viewMode, shouldPlay]);
-
-  useEffect(() => {
-    if (settings.viewMode !== 'mushaf' || !pendingPagePlayback || mushafPageLoading) return;
-    if (mushafPageError) {
-      setPendingPagePlayback(false);
-      setShouldPlay(false);
-      setContinuousSurah(false);
-      return;
-    }
-    if (
-      !mushafPage ||
-      mushafPage.page !== mushafPageNumber ||
-      mushafPage.translation !== settings.translation ||
-      mushafPage.reciter !== settings.reciter
-    ) {
-      return;
-    }
-    const nextVerse =
-      mushafPage.verses.find(
-        (verse) =>
-          verse.surahNumber === activeSurah &&
-          verse.number > (activeAyah ?? 0),
-      ) ?? mushafPage.verses[0];
-    setPendingPagePlayback(false);
-    if (nextVerse) {
-      playVerse(nextVerse, true);
-      const rect = mushafContainerRef.current?.getBoundingClientRect();
-      if (rect && rect.top < 0) {
-        mushafContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    } else {
-      setShouldPlay(false);
-      setContinuousSurah(false);
-    }
-  }, [
-    activeAyah,
-    activeSurah,
-    mushafPage,
-    mushafPageError,
-    mushafPageLoading,
-    mushafPageNumber,
-    pendingPagePlayback,
-    playVerse,
-    settings.reciter,
-    settings.translation,
-    settings.viewMode,
-  ]);
+  }, [activeAyah, activeSurah, recordRead, revokeActiveBlobUrl, settings.autoPlayNext, settings.playbackMode, settings.surah, shouldPlay]);
 
   const playFullSurah = () => {
     const firstVerse = visibleChapter?.verses[0];
     if (firstVerse) playVerse(firstVerse, true);
-  };
-
-  const playMushafPage = () => {
-    const firstVerse = mushafPage?.verses[0];
-    if (!firstVerse) return;
-    const isPlayingFirstOrSheet =
-      shouldPlay &&
-      Boolean(
-        mushafPage?.verses.some(
-          (v) => v.surahNumber === activeSurah && v.number === activeAyah,
-        ),
-      );
-    if (isPlayingFirstOrSheet) {
-      audioRef.current?.pause();
-      setShouldPlay(false);
-      return;
-    }
-    playVerse(firstVerse, true);
   };
 
   // Fetch real Quran.com word-level timestamps for the active surah & reciter
@@ -1541,7 +1191,7 @@ export default function QuranPage() {
     if (nextVerse) {
       playVerse(
         nextVerse,
-        continuousSurah || settings.playbackMode === 'surah' || settings.autoPlayNext || settings.viewMode === 'mushaf',
+        continuousSurah || settings.playbackMode === 'surah' || settings.autoPlayNext,
       );
     }
   };
@@ -1607,27 +1257,12 @@ export default function QuranPage() {
     );
     const candidateNextVerse = playbackVerses[index + 1];
     const nextVerse =
-      settings.viewMode === 'mushaf'
+      candidateNextVerse?.surahNumber === activeSurah
         ? candidateNextVerse
-        : candidateNextVerse?.surahNumber === activeSurah
-          ? candidateNextVerse
-          : undefined;
-    const currentSheetEnd =
-      settings.viewMode === 'mushaf'
-        ? (mushafPage?.endPage ?? mushafPageNumber)
-        : mushafPageNumber;
+        : undefined;
     if ((continuousSurah || settings.autoPlayNext) && nextVerse) {
       setCurrentAyahRepeat(1);
       playVerse(nextVerse, continuousSurah);
-    } else if (
-      settings.viewMode === 'mushaf' &&
-      (continuousSurah || settings.autoPlayNext) &&
-      currentSheetEnd < TOTAL_MUSHAF_PAGES
-    ) {
-      setCurrentAyahRepeat(1);
-      setPendingPagePlayback(true);
-      setPageFlipDirection('next');
-      setMushafPageNumber(Math.min(TOTAL_MUSHAF_PAGES, currentSheetEnd + 1));
     } else {
       setShouldPlay(false);
       setContinuousSurah(false);
@@ -1639,8 +1274,6 @@ export default function QuranPage() {
     continuousSurah,
     currentAyahRepeat,
     currentRangeLoop,
-    mushafPage?.endPage,
-    mushafPageNumber,
     playbackVerses,
     playVerse,
     rangeEndAyah,
@@ -1651,7 +1284,6 @@ export default function QuranPage() {
     settings.autoPlayNext,
     settings.repeatVerse,
     settings.surah,
-    settings.viewMode,
     updatePlaybackPosition,
   ]);
 
@@ -1795,112 +1427,11 @@ export default function QuranPage() {
   const saveBookmark = (ayah: number) =>
     toggleBookmark({ surah: settings.surah, ayah });
 
-  const turnMushafPage = useCallback(
-    (direction: -1 | 1) => {
-      const sheetEnd = mushafPage?.endPage ?? mushafPageNumber;
-      const target =
-        direction > 0
-          ? Math.min(TOTAL_MUSHAF_PAGES, sheetEnd + 1)
-          : Math.max(1, mushafPageNumber - 1);
-      if (target === mushafPageNumber || target < 1 || target > TOTAL_MUSHAF_PAGES) return;
-      pendingSurahJump.current = false;
-      setPageFlipDirection(direction > 0 ? 'next' : 'previous');
-      setPendingPagePlayback(false);
-      setMushafPageNumber(target);
-      const rect = mushafContainerRef.current?.getBoundingClientRect();
-      if (rect && rect.top < 0) {
-        mushafContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    },
-    [mushafPage?.endPage, mushafPageNumber],
-  );
-
-  const goToMushafPage = useCallback(
-    (page: number) => {
-      const target = Math.min(TOTAL_MUSHAF_PAGES, Math.max(1, Math.round(page)));
-      if (target === mushafPageNumber || Number.isNaN(target)) return;
-      pendingSurahJump.current = false;
-      setPageFlipDirection(target > mushafPageNumber ? 'next' : 'previous');
-      setPendingPagePlayback(false);
-      setMushafPageNumber(target);
-    },
-    [mushafPageNumber],
-  );
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length !== 1) return;
-    touchStartX.current = e.touches[0].clientX;
-    touchStartY.current = e.touches[0].clientY;
-    touchStartTime.current = Date.now();
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null || touchStartY.current === null) return;
-    const touch = e.changedTouches[0];
-    const deltaX = touch.clientX - touchStartX.current;
-    const deltaY = touch.clientY - touchStartY.current;
-    const deltaTime = Date.now() - touchStartTime.current;
-
-    touchStartX.current = null;
-    touchStartY.current = null;
-
-    // Detect fast, deliberate horizontal swipe (> 40px horizontal, predominantly horizontal, < 750ms)
-    if (
-      deltaTime < 750 &&
-      Math.abs(deltaX) > 40 &&
-      Math.abs(deltaX) > Math.abs(deltaY) * 1.2
-    ) {
-      if (deltaX < 0) {
-        // Swiped Left -> Advance to next page (1 -> 2)
-        if (mushafPageNumber < TOTAL_MUSHAF_PAGES) {
-          turnMushafPage(1);
-        }
-      } else {
-        // Swiped Right -> Return to previous page (2 -> 1)
-        if (mushafPageNumber > 1) {
-          turnMushafPage(-1);
-        }
-      }
-    }
-  };
-
-  useEffect(() => {
-    if (settings.viewMode !== 'mushaf') return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = document.activeElement?.tagName.toLowerCase();
-      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
-        return;
-      }
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        turnMushafPage(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        turnMushafPage(-1);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [settings.viewMode, turnMushafPage]);
-
-  const selectViewMode = (viewMode: QuranSettings['viewMode']) => {
-    if (viewMode === 'mushaf') {
-      const targetPage = visibleChapter?.verses[0]?.page ?? getSurahStartPage(settings.surah);
-      setMushafPageNumber(targetPage);
-      setPageFlipDirection('next');
-    }
-    updateSetting('viewMode', viewMode);
-  };
-
   const jumpToSurah = useCallback(
     (surahNumber: number) => {
       const clamped = Math.min(114, Math.max(1, surahNumber));
-      pendingSurahJump.current = true;
       stopPlayback();
       updateSetting('surah', clamped);
-      const startPage = getSurahStartPage(clamped);
-      setPageFlipDirection(startPage >= mushafPageNumberRef.current ? 'next' : 'previous');
-      setMushafPageNumber(startPage);
     },
     [stopPlayback, updateSetting],
   );
@@ -1908,8 +1439,6 @@ export default function QuranPage() {
   const openLocation = (location: QuranLocation) => {
     if (location.surah !== settings.surah) {
       jumpToSurah(location.surah);
-    } else if (settings.viewMode === 'mushaf') {
-      setMushafPageNumber(getSurahStartPage(location.surah));
     }
     setJumpToAyah(location);
   };
@@ -1946,7 +1475,7 @@ export default function QuranPage() {
           title={currentSurah?.englishName ?? 'Qur’an'}
           subtitle={
             <span suppressHydrationWarning>
-              Juzʾ {settings.viewMode === 'mushaf' ? currentJuz : getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)}
+              Juzʾ {getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)}
             </span>
           }
           action={
@@ -1985,7 +1514,7 @@ export default function QuranPage() {
           <button
             type="button"
             onClick={() => {
-              if (settings.viewMode === 'reader' && typeof window !== 'undefined' && window.innerWidth >= 1024) {
+              if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
                 setSurahIndexOpen(true);
                 document.getElementById('surah-index-search')?.focus();
               } else {
@@ -2030,24 +1559,14 @@ export default function QuranPage() {
             </div>
           )}
 
-          {/* ── Two-Column Zellige Reader Workspace (Full width by default in Muṣḥaf view) ── */}
-          <div
-            className={`grid grid-cols-1 gap-4 items-start ${
-              settings.viewMode === 'mushaf' && !surahIndexOpen
-                ? 'lg:grid-cols-1'
-                : 'lg:grid-cols-[276px_minmax(0,1fr)]'
-            }`}
-          >
+          {/* ── Two-Column Reader Workspace ── */}
+          <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-[276px_minmax(0,1fr)]">
             {/* Left Sūrah / Juz’ / Saved Index Column */}
             <aside
               id="surah-index-panel"
               aria-label="Qur’ān index"
               className={`z-tile p-4 space-y-3 lg:sticky lg:top-6 ${
-                surahIndexOpen
-                  ? 'block'
-                  : settings.viewMode === 'mushaf'
-                    ? 'hidden'
-                    : 'hidden lg:block'
+                surahIndexOpen ? 'block' : 'hidden lg:block'
               }`}
             >
               <div className="relative">
@@ -2171,14 +1690,7 @@ export default function QuranPage() {
                         key={entry.juz}
                         type="button"
                         onClick={() => {
-                          if (settings.viewMode === 'mushaf') {
-                            pendingSurahJump.current = true;
-                            stopPlayback();
-                            updateSetting('surah', entry.surah);
-                            setMushafPageNumber(JUZ_START_PAGES[entry.juz - 1] ?? getSurahStartPage(entry.surah));
-                          } else {
-                            openLocation({ surah: entry.surah, ayah: entry.ayah });
-                          }
+                          openLocation({ surah: entry.surah, ayah: entry.ayah });
                           setSurahIndexOpen(false);
                         }}
                         className="w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-[12px] text-left hover:bg-bg text-ink cursor-pointer transition-colors"
@@ -2244,27 +1756,6 @@ export default function QuranPage() {
               {/* Compact Reader Controls + Goal Bar */}
               <div className="z-tile p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-1 rounded-[14px] border border-line bg-bg p-1" role="group" aria-label="Quran reading view">
-                    <button
-                      type="button"
-                      aria-pressed={settings.viewMode === 'reader'}
-                      className={`s-opt min-h-9 rounded-[10px] px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 ${settings.viewMode === 'reader' ? 'is-on' : ''}`}
-                      onClick={() => selectViewMode('reader')}
-                    >
-                      <BookOpenText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Verse reader</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={settings.viewMode === 'mushaf'}
-                      className={`s-opt min-h-9 rounded-[10px] px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 ${settings.viewMode === 'mushaf' ? 'is-on' : ''}`}
-                      onClick={() => selectViewMode('mushaf')}
-                    >
-                      <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span>Muṣḥaf pages</span>
-                    </button>
-                  </div>
-
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -2303,7 +1794,9 @@ export default function QuranPage() {
                               : 'Loop'}
                       </span>
                     </button>
+                  </div>
 
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       aria-label="Previous surah"
@@ -2382,354 +1875,8 @@ export default function QuranPage() {
                 </div>
               )}
 
-              {/* Muṣḥaf Mode Controls */}
-              {settings.viewMode === 'mushaf' && (
-                <div
-                  className="z-tile p-3 sm:px-4 sm:py-3 space-y-2.5"
-                  aria-label={`Mushaf page navigation, page ${mushafPageNumber} of ${TOTAL_MUSHAF_PAGES}`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-sans font-bold text-ink">
-                        Muṣḥaf, Juz’ {currentJuz}
-                      </span>
-                      <label className="inline-flex items-center">
-                        <span className="sr-only">Select Surah in Mushaf</span>
-                        <select
-                          aria-label="Select Surah in Mushaf"
-                          data-testid="mushaf-surah-select"
-                          value={settings.surah}
-                          onChange={(e) => jumpToSurah(Number(e.target.value))}
-                          className="h-8 max-w-[220px] rounded-[10px] border border-line bg-bg px-2.5 text-xs font-semibold text-ink outline-none focus:border-tint cursor-pointer"
-                        >
-                          {surahs.map((s) => (
-                            <option className="bg-alt text-ink" key={s.number} value={s.number}>
-                              {s.number}. {s.englishName}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {mushafPage && mushafPage.verses.length > 0 && (
-                        <span className="rounded-full bg-tint-soft px-2.5 py-0.5 text-[11px] font-semibold text-tint tabular-nums">
-                          {mushafPage.verses.length} āyāt visible
-                        </span>
-                      )}
-                      <span className="text-ink-2 tabular-nums">
-                        {mushafPage && mushafPage.endPage > mushafPage.page
-                          ? `Pages ${mushafPage.page}–${mushafPage.endPage} of ${TOTAL_MUSHAF_PAGES}`
-                          : `Page ${mushafPageNumber} of ${TOTAL_MUSHAF_PAGES}`}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-                      <button
-                        type="button"
-                        aria-label="Previous Mushaf page"
-                        onClick={() => turnMushafPage(-1)}
-                        disabled={mushafPageNumber <= 1}
-                        className="z-pill z-pill-ghost h-9 px-3 text-xs disabled:opacity-40"
-                      >
-                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                        <span>Prev</span>
-                      </button>
-
-                      <div className="flex-1 max-w-xs flex items-center gap-2">
-                        <input
-                          className="h-8 w-16 rounded-[10px] border border-line bg-bg text-center text-xs font-bold tabular-nums text-ink outline-none focus:border-tint"
-                          type="number"
-                          min={1}
-                          max={TOTAL_MUSHAF_PAGES}
-                          value={mushafPageNumber}
-                          aria-label="Mushaf page number"
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            if (Number.isInteger(val) && val >= 1 && val <= TOTAL_MUSHAF_PAGES) {
-                              goToMushafPage(val);
-                            }
-                          }}
-                        />
-                        <input
-                          type="range"
-                          min={1}
-                          max={TOTAL_MUSHAF_PAGES}
-                          value={mushafPageNumber}
-                          aria-label="Quran page scrubber"
-                          onChange={(e) => goToMushafPage(Number(e.target.value))}
-                          className="w-full cursor-pointer accent-tint"
-                        />
-                      </div>
-
-                      <button
-                        type="button"
-                        aria-label="Next Mushaf page"
-                        onClick={() => turnMushafPage(1)}
-                        disabled={(mushafPage?.endPage ?? mushafPageNumber) >= TOTAL_MUSHAF_PAGES}
-                        className="z-pill z-pill-ghost h-9 px-3 text-xs disabled:opacity-40"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        data-testid="mushaf-continuous-toggle"
-                        aria-pressed={settings.playbackMode === 'surah'}
-                        onClick={() => {
-                          const nextMode = settings.playbackMode === 'surah' ? 'verse' : 'surah';
-                          updateSetting('playbackMode', nextMode);
-                          updateSetting('autoPlayNext', nextMode === 'surah');
-                          if (nextMode === 'surah') setContinuousSurah(true);
-                        }}
-                        title="Continuous recitation across ayahs and Mushaf pages"
-                        className={`z-pill h-9 px-3 text-xs ${
-                          settings.playbackMode === 'surah' ? 'bg-tint-soft border-tint/35 text-tint' : 'z-pill-ghost'
-                        }`}
-                      >
-                        <Repeat2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>Continuous</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={playMushafPage}
-                        disabled={!mushafPage?.verses.length}
-                        data-testid="mushaf-recite-page-btn"
-                        className="z-pill z-pill-primary h-9 px-4 text-xs disabled:opacity-40"
-                      >
-                        {shouldPlay &&
-                        mushafPage?.verses.some(
-                          (v) => v.surahNumber === activeSurah && v.number === activeAyah,
-                        ) ? (
-                          <>
-                            <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Pause page</span>
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Recite page</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="z-bar">
-                    <span style={{ width: `${((mushafPage?.endPage ?? mushafPageNumber) / TOTAL_MUSHAF_PAGES) * 100}%` }} />
-                  </div>
-                </div>
-              )}
-
-              {/* Muṣḥaf Page Reader (Continuous Script Sheet showing >=10 Āyāt cleanly + smooth flip) */}
-              {settings.viewMode === 'mushaf' && (
-                <section
-                  ref={mushafContainerRef}
-                  className="z-tile min-h-[420px] p-4 sm:p-5 touch-pan-y overflow-hidden"
-                  onTouchStart={handleTouchStart}
-                  onTouchEnd={handleTouchEnd}
-                  aria-label={`Mushaf page ${mushafPageNumber}`}
-                >
-                  {mushafPageLoading && !mushafPage && (
-                    <div className="mb-6" role="status">
-                      <MushafPageSkeleton />
-                    </div>
-                  )}
-                  {mushafPageError && (
-                    <div className="rounded-[16px] border border-danger/35 bg-danger-soft px-5 py-6 text-center text-sm text-danger" role="alert">
-                      {mushafPageError}
-                    </div>
-                  )}
-                  {!mushafPageError &&
-                    mushafPage &&
-                    mushafPage.verses.length > 0 && (
-                      <div
-                        className={`space-y-5 transition-opacity duration-200 ${
-                          mushafPageLoading || mushafPage.page !== mushafPageNumber
-                            ? 'opacity-65'
-                            : 'opacity-100'
-                        }`}
-                      >
-                        <article
-                          key={`${mushafPage.page}-${pageFlipDirection}`}
-                          className={`mx-auto max-w-4xl space-y-3 ${
-                            pageFlipDirection === 'next' ? 'z-mushaf-flip-next' : 'z-mushaf-flip-prev'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between border-b border-line pb-2 text-xs font-semibold text-ink-3">
-                            <span>{mushafPage.verses[0]?.surahName ?? 'Al-Qur’ān'}</span>
-                            <span className="text-tint">
-                              Juz’ {currentJuz}, {' '}
-                              {mushafPage.endPage > mushafPage.page
-                                ? `Pages ${mushafPage.page}–${mushafPage.endPage}`
-                                : `Page ${mushafPage.page}`}
-                            </span>
-                            <span className="font-quran text-base text-ink" dir="rtl" lang="ar">
-                              {mushafPage.verses[0]?.surahArabicName ?? 'القرآن الكريم'}
-                            </span>
-                          </div>
-
-                          <div className="divide-y divide-line">
-                            {mushafPage.verses.map((verse, idx) => {
-                              const surahNumber = verse.surahNumber ?? settings.surah;
-                              const prevVerse = idx > 0 ? mushafPage.verses[idx - 1] : null;
-                              const pageChanged =
-                                prevVerse?.page && verse.page && prevVerse.page !== verse.page;
-                              const isActiveAyah = activeSurah === surahNumber && activeAyah === verse.number;
-                              const arabicWords = tokenizeArabicWords(verse.arabic);
-                              const startsSurah = verse.number === 1;
-                              const showBismillah = startsSurah && surahNumber !== 1 && surahNumber !== 9;
-                              const sName =
-                                surahs.find((item) => item.number === surahNumber)?.name ??
-                                verse.surahArabicName ??
-                                '';
-                              const showUrdu = (settings.showDualTranslation ?? true) && Boolean(verse.translationUrdu);
-                              const isVeiled = hifzMode && !isVerseRevealed(surahNumber, verse.number);
-                              return (
-                                <div key={`${surahNumber}:${verse.number}`} className="py-5 first:pt-2 last:pb-2 space-y-3">
-                                  {pageChanged && (
-                                    <div
-                                      className="my-1.5 border-t border-dashed border-line pt-2 text-center font-sans text-[10px] font-medium text-ink-3"
-                                      dir="ltr"
-                                    >
-                                      Page {verse.page}
-                                    </div>
-                                  )}
-                                  {startsSurah && (
-                                    <div className="my-2 rounded-[14px] bg-alt px-3 py-1.5 text-center">
-                                      <div className="mx-auto inline-block px-4 py-1 text-ink">
-                                        <h3 className="font-quran text-lg sm:text-xl font-normal leading-tight" lang="ar">
-                                          {sName}
-                                        </h3>
-                                      </div>
-                                    </div>
-                                  )}
-                                  {showBismillah && (
-                                    <div className="my-1 text-center font-quran text-lg text-ink" dir="rtl" lang="ar">
-                                      بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
-                                    </div>
-                                  )}
-
-                                  <div
-                                    className={`scroll-my-[40vh] rounded-[14px] px-3.5 py-3 transition-colors space-y-3 ${
-                                      isActiveAyah ? 'bg-tint-soft/55 ring-1 ring-tint/35' : ''
-                                    }`}
-                                    data-ayah-key={`${surahNumber}:${verse.number}`}
-                                    data-ayah={verse.number}
-                                    data-surah={surahNumber}
-                                    aria-current={isActiveAyah ? 'true' : undefined}
-                                  >
-                                    {isVeiled ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => toggleRevealVerse(surahNumber, verse.number)}
-                                        className="s-btn s-btn--secondary inline-flex items-center gap-1 px-3 py-1 font-sans text-xs"
-                                      >
-                                        <Eye className="h-3.5 w-3.5 shrink-0" />
-                                        <span>Ayah {surahNumber}:{verse.number}, Tap to reveal</span>
-                                      </button>
-                                    ) : (
-                                      <>
-                                        <div className="flex items-start justify-between gap-3">
-                                          <button
-                                            type="button"
-                                            onClick={() => playVerse(verse, true)}
-                                            aria-label={`Play ${verse.surahName ?? 'surah'} verse ${verse.number}`}
-                                            className={`mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums cursor-pointer ${
-                                              isActiveAyah
-                                                ? 'bg-tint text-on-tint'
-                                                : 'bg-tint-soft text-tint hover:bg-tint hover:text-on-tint'
-                                            }`}
-                                          >
-                                            {surahNumber}:{verse.number}
-                                          </button>
-                                          <p
-                                            className="flex-1 font-quran text-right leading-[2.45] text-ink [overflow-wrap:anywhere]"
-                                            dir="rtl"
-                                            lang="ar"
-                                            style={{ fontSize: `${settings.arabicFontSize}px` }}
-                                          >
-                                            {arabicWords.map((word, wordIndex) => (
-                                              <span
-                                                key={`${surahNumber}:${verse.number}:${wordIndex}`}
-                                                data-word-index={wordIndex}
-                                                data-word-key={`${surahNumber}:${verse.number}:${wordIndex}`}
-                                                onClick={(e) => {
-                                                  e.stopPropagation();
-                                                  void handleWordClick(surahNumber, verse.number, wordIndex, arabicWords, word);
-                                                }}
-                                                title="Tap for root meaning & pronunciation"
-                                                className={`inline-block cursor-pointer rounded-[6px] px-0.5 hover:bg-tint-soft ${
-                                                  isActiveAyah && activeWordIndex === wordIndex && activeAudio
-                                                    ? 'bg-tint text-on-tint'
-                                                    : ''
-                                                }`}
-                                              >
-                                                {word}{' '}
-                                              </span>
-                                            ))}
-                                            <span className="font-sans text-[0.6em] text-tint mx-1">
-                                              ۝{verse.number}
-                                            </span>
-                                          </p>
-                                        </div>
-
-                                        {(settings.showTransliteration ?? true) && verse.transliteration && (
-                                          <p
-                                            data-testid={`mushaf-translit-${surahNumber}-${verse.number}`}
-                                            className="pt-0.5 italic leading-[1.85] text-tint"
-                                            dir="ltr"
-                                            style={{ fontSize: `${translitFontSize}px` }}
-                                          >
-                                            {verse.transliteration}
-                                          </p>
-                                        )}
-
-                                        {settings.showTranslation && (
-                                          <div className="space-y-2">
-                                            <p
-                                              data-testid={`mushaf-translation-en-${surahNumber}-${verse.number}`}
-                                              className="leading-[1.8] text-ink-2"
-                                              dir="ltr"
-                                              lang={settings.translation.startsWith('ur.') ? 'en' : settings.language}
-                                              style={{ fontSize: `${translationFontSize}px` }}
-                                            >
-                                              {verse.translation || 'Translation unavailable.'}
-                                            </p>
-                                            {showUrdu && (
-                                              <p
-                                                data-testid={`mushaf-translation-ur-${surahNumber}-${verse.number}`}
-                                                className="border-t border-line/60 pt-2 font-quran text-right leading-[2.2] text-ink-2"
-                                                dir="rtl"
-                                                lang="ur"
-                                                style={{ fontSize: `${urduFontSize}px` }}
-                                              >
-                                                {verse.translationUrdu}
-                                              </p>
-                                            )}
-                                          </div>
-                                        )}
-                                      </>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </article>
-                      </div>
-                    )}
-                </section>
-              )}
-
-              {/* Verse Reader Card matching 06-quran mockup */}
-              {settings.viewMode === 'reader' && (
-                <div className="z-tile p-5 sm:p-7 space-y-6">
+              {/* Single Verse Reader matching Android */}
+              <div className="z-tile p-5 sm:p-7 space-y-6">
                   {visibleChapter && (
                     <>
                       {/* Tiled Zellige Sūrah Banner */}
@@ -2857,7 +2004,7 @@ export default function QuranPage() {
                             key={verse.number}
                             aria-current={isActiveAyah ? 'true' : undefined}
                             className={`py-6 first:pt-2 last:pb-2 rounded-[14px] transition-colors ${
-                              isActiveAyah ? 'bg-tint-soft/45 px-4 -mx-4' : ''
+                              isActiveAyah ? 'bg-tint-soft px-4 -mx-4' : ''
                             }`}
                           >
                             <div className="mb-4 flex items-center justify-between gap-3">
@@ -2983,8 +2130,7 @@ export default function QuranPage() {
                       })}
                     </div>
                   )}
-                </div>
-              )}
+              </div>
 
               <QuranTrackerModal
                 dark={dark}
@@ -2995,7 +2141,7 @@ export default function QuranPage() {
 
               {settingsOpen && (
                 <div
-                  className="fixed inset-0 z-[60] flex items-end bg-[var(--ink)]/45 min-[900px]:items-stretch min-[900px]:justify-end"
+                  className="fixed inset-0 z-[60] flex items-end bg-[var(--scrim)] min-[900px]:items-stretch min-[900px]:justify-end"
                   onClick={(event) => {
                     if (event.target === event.currentTarget) setSettingsOpen(false);
                   }}
