@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   aab:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     timeout-minutes: 40
     defaults:
       run:
@@ -27,7 +27,7 @@ jobs:
         with:
           flutter-version: 3.50.4
           channel: stable
-          cache: true
+          cache: false
 
       - name: Generate the Android project (no self-updater)
         run: |
