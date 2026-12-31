@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanOrigin, hostRoute, isSitePath } from './hosts';
+import { cleanOrigin, hostRoute, isNonProductionEnv, isSitePath } from './hosts';
 
 const origins = { site: 'https://dhikrly.com', app: 'https://app.dhikrly.com' };
 const route = (host: string, path: string, search = '') => hostRoute(host, path, search, origins);
@@ -62,5 +62,12 @@ describe('two hosts', () => {
     expect(cleanOrigin(' https://dhikrly.com ')).toBe('https://dhikrly.com');
     expect(cleanOrigin('not a url')).toBe('');
     expect(cleanOrigin(undefined)).toBe('');
+  });
+
+  it('detects preview and development environments to disable production host splitting', () => {
+    expect(isNonProductionEnv({ nextPublicVercelEnv: 'preview' })).toBe(true);
+    expect(isNonProductionEnv({ vercelEnv: 'development' })).toBe(true);
+    expect(isNonProductionEnv({ nextPublicVercelEnv: 'production' })).toBe(false);
+    expect(isNonProductionEnv({ nextPublicVercelEnv: '', vercelEnv: '' })).toBe(false);
   });
 });
