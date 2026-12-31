@@ -9,7 +9,10 @@ export interface MasjidItem {
   address: string;
   lat: number;
   lng: number;
-  distance: number; // in km
+  distance: number; // straight-line distance in km
+  routeDistance?: number; // walking route distance in km (when available)
+  walkMinutes?: number; // walking route duration in minutes (when available)
+  distanceSource?: 'route' | 'straight_line';
   bearing: number; // in degrees
   cardinal: string; // 'N', 'NE', etc.
   facilities: string[];

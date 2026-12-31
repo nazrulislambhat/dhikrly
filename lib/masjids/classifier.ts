@@ -174,50 +174,17 @@ const REJECTED_NON_WORSHIP_AMENITIES = new Set([
   'cinema',
 ]);
 
-const NON_MUSLIM_WORD_KEYWORDS = [
+const STRONG_NON_MUSLIM_WORD_KEYWORDS = [
   'temple',
   'mandir',
   'mandiram',
   'kovil',
   'devasthanam',
-  'shri',
-  'sri',
-  'swami',
-  'devi',
-  'shiva',
-  'shiv',
-  'mahadev',
-  'hanuman',
-  'durga',
-  'ganesh',
-  'ganpati',
-  'krishna',
-  'radha',
   'ram mandir',
   'ram temple',
   'shri ram',
   'sri ram',
-  'mata',
-  'sanatan',
-  'dham',
-  'ashram',
-  'balaji',
-  'samadhi',
-  'matha',
-  'peeth',
-  'tirath',
-  'teerth',
-  'bhagwan',
   'iskcon',
-  'vaishno',
-  'kali',
-  'jagannath',
-  'sai baba',
-  'ayappa',
-  'murugan',
-  'venkateshwara',
-  'brahma',
-  'vishnu',
   'church',
   'cathedral',
   'chapel',
@@ -237,7 +204,6 @@ const NON_MUSLIM_WORD_KEYWORDS = [
   'monastery',
   'gurdwara',
   'gurudwara',
-  'sahib',
   'singh sabha',
   'jain',
   'derasar',
@@ -250,6 +216,49 @@ const NON_MUSLIM_WORD_KEYWORDS = [
   'pagoda',
   'stupa',
   'gompa',
+  'ashram',
+  'shivalay',
+];
+
+const WEAK_NON_MUSLIM_WORD_KEYWORDS = [
+  'shri',
+  'sri',
+  'swami',
+  'devi',
+  'shiva',
+  'shiv',
+  'mahadev',
+  'hanuman',
+  'durga',
+  'ganesh',
+  'ganpati',
+  'krishna',
+  'radha',
+  'mata',
+  'sanatan',
+  'dham',
+  'balaji',
+  'samadhi',
+  'matha',
+  'peeth',
+  'tirath',
+  'teerth',
+  'bhagwan',
+  'vaishno',
+  'kali',
+  'jagannath',
+  'sai baba',
+  'ayappa',
+  'murugan',
+  'venkateshwara',
+  'brahma',
+  'vishnu',
+  'sahib',
+];
+
+const NON_MUSLIM_WORD_KEYWORDS = [
+  ...STRONG_NON_MUSLIM_WORD_KEYWORDS,
+  ...WEAK_NON_MUSLIM_WORD_KEYWORDS,
 ];
 
 const NON_MUSLIM_SCRIPT_KEYWORDS = [
@@ -280,9 +289,14 @@ const MUSLIM_POSITIVE_KEYWORDS = [
   'namaz',
   'jumah',
   'khanqah',
+  'khankah',
   'imambara',
   'imambargah',
   'dargah',
+  'ziarat',
+  'ziyarat',
+  'asthan',
+  'astana',
   'islamic',
   'islam',
   'muslim',
@@ -301,8 +315,11 @@ const MUSLIM_POSITIVE_KEYWORDS = [
   'حسينية',
   'مركز',
   'خانقاه',
+  'خانقاہ',
   'حسینیہ',
   'درگاہ',
+  'زیارت',
+  'آستان',
   'نماز',
   'إسلامي',
   'اسلامی',
@@ -335,6 +352,18 @@ const EXCLUDED_UNRELATED_BUSINESS_OR_CENTER_WORDS = [
   'fitness centre',
   'fitness center',
 ];
+
+export function hasStrongNonMuslimText(text: string): boolean {
+  if (!text) return false;
+  const normalizedWords = ` ${text.toLowerCase().replace(/[^a-z0-9]/g, ' ')} `;
+  for (const kw of STRONG_NON_MUSLIM_WORD_KEYWORDS) {
+    if (normalizedWords.includes(` ${kw} `)) return true;
+  }
+  for (const kw of NON_MUSLIM_SCRIPT_KEYWORDS) {
+    if (text.includes(kw)) return true;
+  }
+  return false;
+}
 
 export function hasNonMuslimText(text: string): boolean {
   if (!text) return false;
@@ -424,10 +453,23 @@ export function isMuslimPrayerSpace(item: OsmElement | NominatimItem): boolean {
     }
   }
 
-  // Reject non-Muslim keywords in the element's own name or amenity
+  // Reject non-Muslim keywords in the element's own name or amenity.
+  // When an explicit Muslim tag (religion=muslim or building=mosque) or a strong
+  // Muslim name (e.g. "Jamia Masjid Sahib", "Ziarat ... Sahib") is present,
+  // only reject unmistakable non-Muslim words (temple, mandir, church, gurdwara…)
+  // so South Asian / J&K honorifics like "Sahib" do not drop real masjids.
   const rawName = (nom.name || tags['name:en'] || tags.name || tags['name:ur'] || '').trim();
   const combined = `${rawName} ${rawAmenity}`;
-  if (hasNonMuslimText(combined)) return false;
+  const hasExplicitMuslimTag =
+    MUSLIM_RELIGIONS.has(religion) ||
+    buildingTag === 'mosque' ||
+    itemType === 'mosque';
+  const hasStrongMuslimName = hasMuslimPositiveIndicator(rawName);
+  if (hasExplicitMuslimTag || hasStrongMuslimName) {
+    if (hasStrongNonMuslimText(combined)) return false;
+  } else if (hasNonMuslimText(combined)) {
+    return false;
+  }
 
   // Reject unrelated community centres unless positively marked as Islamic/muslim prayer space
   if (rawAmenity === 'community_centre' && !MUSLIM_RELIGIONS.has(religion) && !hasMuslimPositiveIndicator(rawName)) {
@@ -481,10 +523,11 @@ export function isValidMasjidNearMeRecord(raw: MasjidNearMeRaw): boolean {
     return true;
   }
 
-  if (hasNonMuslimText(name)) return false;
-
   const lowerName = name.toLowerCase();
   const isPositiveMuslim = hasMuslimPositiveIndicator(name);
+  if (isPositiveMuslim ? hasStrongNonMuslimText(name) : hasNonMuslimText(name)) {
+    return false;
+  }
   if (!isPositiveMuslim) {
     for (const badTerm of EXCLUDED_UNRELATED_BUSINESS_OR_CENTER_WORDS) {
       if (lowerName.includes(badTerm)) return false;

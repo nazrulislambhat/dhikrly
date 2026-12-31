@@ -819,13 +819,13 @@ export default function SettingsClient({
     : effectiveProfile.city || 'Not set';
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
+    <>
       <AppShell
         active="settings"
         dark={dark}
         onToggleDark={() => applyThemePreference(dark ? 'glaze' : 'night')}
       >
-        <main className="px-[var(--gutter)] pb-6 space-y-5">
+        <div className="px-[var(--gutter)] pb-6 space-y-5">
           <TopBar
             title="Settings"
             subtitle={user ? `Signed in as ${user.email}` : 'Saved on this device'}
@@ -1002,7 +1002,7 @@ export default function SettingsClient({
                             return updated;
                           });
                         }}
-                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
+                        className="min-w-0 max-w-[55%] truncate rounded-[8px] bg-alt text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {CALC_METHODS.map((m) => (
                           <option
@@ -1133,7 +1133,7 @@ export default function SettingsClient({
                             Number(e.target.value),
                           )
                         }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
+                        className="rounded-[8px] bg-alt text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         <option value={0} className="bg-alt text-ink">
                           At adhān
@@ -1477,7 +1477,7 @@ export default function SettingsClient({
                         onChange={(e) =>
                           updateProfileField('quranReciter', e.target.value)
                         }
-                        className="min-w-0 max-w-[55%] truncate bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
+                        className="min-w-0 max-w-[55%] truncate rounded-[8px] bg-alt text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {RECITERS_LIST.map((r) => (
                           <option
@@ -1545,7 +1545,7 @@ export default function SettingsClient({
                             Number(e.target.value),
                           )
                         }
-                        className="bg-transparent text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
+                        className="rounded-[8px] bg-alt text-right text-[13px] font-medium text-ink-2 outline-none cursor-pointer"
                       >
                         {[5, 10, 20, 50, 100].map((v) => (
                           <option
@@ -1711,7 +1711,7 @@ export default function SettingsClient({
                 )}
             </div>
           </div>
-        </main>
+        </div>
       </AppShell>
 
       {showDeleteConfirm && (
@@ -1719,7 +1719,7 @@ export default function SettingsClient({
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)]"
         >
           <div className="w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog text-ink space-y-4">
             <h3
@@ -1782,7 +1782,7 @@ export default function SettingsClient({
           reciters={DEFAULT_RECITERS}
         />
       )}
-    </div>
+    </>
   );
 }
 

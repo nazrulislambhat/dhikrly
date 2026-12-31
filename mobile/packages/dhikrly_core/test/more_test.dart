@@ -70,11 +70,33 @@ void run() {
       expect(r.radiusKm, 5);
       expect(m.nameAr, null);
       expect(m.bearing, 242);
-      expect(m.distanceText, '1.2 km');
+      expect(m.distanceText, '1.2 km straight line');
       expect(m.walkMinutes, 16);
       expect(m.facilities.join(','), 'Wuḍūʾ');
       expect(m.directions(fromLat: 34, fromLng: 74.7).toString(),
           'https://www.google.com/maps/dir/?api=1&origin=34.0,74.7&destination=34.1,74.8&travelmode=walking');
+      final routed = masjidsFromApi({
+        'ok': true,
+        'radiusKm': 5,
+        'masjids': [
+          {
+            'id': 'osm-2',
+            'name': 'Masjid Behind Wall',
+            'lat': 34.1,
+            'lng': 74.8,
+            'distance': 1.0,
+            'routeDistance': 2.3,
+            'walkMinutes': 31,
+            'distanceSource': 'route',
+            'bearing': 90,
+            'cardinal': 'E',
+            'facilities': [],
+          },
+        ],
+      })!.masjids.single;
+      expect(routed.isRouted, true);
+      expect(routed.distanceText, '2.3 km walk');
+      expect(routed.walkMinutes, 31);
       expect(masjidsFromApi({'error': 'x'}), null);
     });
   });

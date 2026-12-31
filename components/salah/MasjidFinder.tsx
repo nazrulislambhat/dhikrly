@@ -11,6 +11,8 @@ interface Masjid {
   lat: number;
   lng: number;
   distance: number;
+  routeDistance?: number;
+  distanceSource?: 'route' | 'straight_line';
   placeId: string;
 }
 
@@ -25,6 +27,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
+  const [radiusKm, setRadiusKm] = useState<number | null>(null);
 
   const mapPoint = (masjid: Masjid) => {
     if (!location) return { x: 50, y: 50 };
@@ -46,17 +49,29 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/masjids?lat=${location.lat}&lng=${location.lng}&min=10`);
+      const res = await fetch(`/api/masjids?lat=${location.lat}&lng=${location.lng}&min=30`);
       if (!res.ok) throw new Error('Failed to fetch masjids');
       const data = await res.json();
 
+      setRadiusKm(typeof data.radiusKm === 'number' ? data.radiusKm : null);
       const results: Masjid[] = (data.masjids ?? [])
-        .map((m: { name: string; address?: string; lat: number; lng: number; distance: number; id: string }) => ({
+        .map((m: {
+          name: string;
+          address?: string;
+          lat: number;
+          lng: number;
+          distance: number;
+          routeDistance?: number;
+          distanceSource?: 'route' | 'straight_line';
+          id: string;
+        }) => ({
           name: m.name,
           vicinity: m.address || '',
           lat: m.lat,
           lng: m.lng,
           distance: m.distance,
+          routeDistance: m.routeDistance,
+          distanceSource: m.distanceSource,
           placeId: m.id,
         }))
         .slice(0, 10);
@@ -70,13 +85,12 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
     }
   };
 
-  const openInMaps = (m: Masjid) => {
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const getMapsUrl = (m: Masjid) => {
+    const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
     if (isIOS) {
-      window.open(`maps://maps.apple.com/?q=${encodeURIComponent(m.name)}&ll=${m.lat},${m.lng}`, '_blank');
-    } else {
-      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.name)}&query_place_id=${m.placeId}&center=${m.lat},${m.lng}`, '_blank');
+      return `maps://maps.apple.com/?daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`;
     }
+    return `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}&travelmode=walking`;
   };
 
   return (
@@ -87,7 +101,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
             Masjids near you
           </h3>
           <p className="mt-0.5 text-xs text-ink-3">
-            Find a masjid within 3 km and add it to your schedule
+            {radiusKm ? `Nearest masjids within ${radiusKm} km` : 'Find nearby masjids and add one to your schedule'}
           </p>
         </div>
         {location && (
@@ -161,7 +175,7 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
 
         <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-line bg-alt px-3 py-1.5 text-xs font-medium text-ink">
           <Mark state="qibla" size={14} />
-          <span>{masjids.length ? `${masjids.length} masjids within 3 km` : 'Area within 3 km'}</span>
+          <span>{masjids.length ? `${masjids.length} nearest${radiusKm ? ` within ${radiusKm} km` : ''}` : 'Nearby area'}</span>
         </div>
       </div>
 
@@ -182,9 +196,12 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink">{m.name}</p>
                 <p className="text-xs text-ink-3 tabular-nums">
-                  {m.distance < 1
-                    ? `${Math.round(m.distance * 1000)} m away`
-                    : `${m.distance.toFixed(1)} km away`}
+                  {(() => {
+                    const isRouted = m.distanceSource === 'route' && typeof m.routeDistance === 'number';
+                    const km = isRouted ? (m.routeDistance as number) : m.distance;
+                    const label = km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+                    return `${label} ${isRouted ? 'walk' : 'straight line'}`;
+                  })()}
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -198,14 +215,15 @@ export default function MasjidFinder({ location, onSelectLocalMasjid }: MasjidFi
                     <span>Use masjid</span>
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => openInMaps(m)}
-                  className="z-pill z-pill-ghost h-9 px-3 text-xs"
+                <a
+                  href={getMapsUrl(m)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="z-pill z-pill-ghost h-9 px-3 text-xs no-underline"
                 >
                   <span>Directions</span>
                   <Navigation className="h-3 w-3" aria-hidden="true" />
-                </button>
+                </a>
               </div>
             </div>
           ))}

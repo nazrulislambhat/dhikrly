@@ -56,7 +56,7 @@ export interface QuranSettings {
   playbackRate: number;
   repeatVerse: boolean;
   surah: number;
-  viewMode: 'reader' | 'mushaf';
+  viewMode: 'reader';
   continuousRecitationDefaulted?: boolean;
   inlineLayoutDefaulted?: boolean;
 }

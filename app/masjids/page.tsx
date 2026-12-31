@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Car,
   Compass,
@@ -23,6 +24,15 @@ import { getTodayKey } from '@/lib/dates';
 import type { PrayerName, SalahLocation } from '@/types/salah';
 import { playCheck } from '@/lib/sounds';
 
+const MasjidMap = dynamic(() => import('@/components/salah/MasjidMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 sm:h-80 w-full rounded-[18px] border border-line bg-tint-soft grid place-items-center text-xs text-ink-3">
+      Loading map…
+    </div>
+  ),
+});
+
 interface Masjid {
   id: string;
   name: string;
@@ -31,6 +41,9 @@ interface Masjid {
   lat: number;
   lng: number;
   distance: number;
+  routeDistance?: number;
+  walkMinutes?: number;
+  distanceSource?: 'route' | 'straight_line';
   bearing: number;
   cardinal?: string;
   facilities: string[];
@@ -340,22 +353,20 @@ export default function MasjidsPage() {
     setTimeout(() => setLoggedStatusToast(null), 4000);
   };
 
-  const openNavigation = (m: Masjid) => {
+  const getDirectionsUrl = (m: Masjid) => {
     const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const originParam = location ? `&origin=${location.lat},${location.lng}` : '';
+    // Only lock origin when live GPS is active; otherwise let Maps route from the user's actual position (matching Android).
+    const originParam = isLiveGPS && location ? `&origin=${location.lat},${location.lng}` : '';
     if (isIOS) {
-      const appleUrl = location
+      return isLiveGPS && location
         ? `maps://maps.apple.com/?saddr=${location.lat},${location.lng}&daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`
-        : (m.appleMapsUrl || `maps://maps.apple.com/?q=${encodeURIComponent(m.name)}&ll=${m.lat},${m.lng}`);
-      window.open(appleUrl, '_blank');
-    } else {
-      const googleUrl = `https://www.google.com/maps/dir/?api=1${originParam}&destination=${m.lat},${m.lng}&travelmode=walking`;
-      window.open(googleUrl, '_blank');
+        : `maps://maps.apple.com/?daddr=${m.lat},${m.lng}&q=${encodeURIComponent(m.name)}&dirflg=w`;
     }
+    return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${m.lat},${m.lng}&travelmode=walking`;
   };
 
   const handleShareMasjid = async (m: Masjid) => {
-    const originParam = location ? `&origin=${location.lat},${location.lng}` : '';
+    const originParam = isLiveGPS && location ? `&origin=${location.lat},${location.lng}` : '';
     const shareText = `${m.name}\n${m.address}\nDirections: https://www.google.com/maps/dir/?api=1${originParam}&destination=${m.lat},${m.lng}&travelmode=walking`;
 
     if (navigator.share) {
@@ -436,24 +447,20 @@ export default function MasjidsPage() {
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === 'distance') return a.distance - b.distance;
+        if (sortBy === 'distance') {
+          // Pin saved masjids first when sorting by distance (matching Android).
+          const aFav = favorites.includes(a.id) ? 0 : 1;
+          const bFav = favorites.includes(b.id) ? 0 : 1;
+          if (aFav !== bFav) return aFav - bFav;
+          const aDist = a.distanceSource === 'route' && typeof a.routeDistance === 'number' ? a.routeDistance : a.distance;
+          const bDist = b.distanceSource === 'route' && typeof b.routeDistance === 'number' ? b.routeDistance : b.distance;
+          return aDist - bDist;
+        }
         if (sortBy === 'name') return a.name.localeCompare(b.name);
         if (sortBy === 'facilities') return b.facilities.length - a.facilities.length;
         return 0;
       });
   }, [masjids, searchQuery, activeFilter, selectedFacilities, sortBy, favorites, radiusKm]);
-
-  // The map fits the twelve pins it shows.
-  const mapScaleKm = Math.max(0, ...filteredMasjids.slice(0, 12).map((m) => m.distance));
-
-  const mapPoint = (m: Masjid) => {
-    const rad = ((m.bearing - 90) * Math.PI) / 180;
-    const distRatio = Math.min(1, m.distance / Math.max(0.5, mapScaleKm));
-    return {
-      x: Math.max(10, Math.min(90, 50 + distRatio * 38 * Math.cos(rad))),
-      y: Math.max(12, Math.min(88, 50 + distRatio * 38 * Math.sin(rad))),
-    };
-  };
 
   return (
     <AppShell active="masjids" dark={dark} onToggleDark={() => setDark((v) => !v)}>
@@ -667,66 +674,24 @@ export default function MasjidsPage() {
             )}
           </div>
 
-          {/* Flat Zellige Tile Map (matching 13-masjids mockup) */}
+          {/* Interactive Leaflet map wearing Dhikrly's flat Swiss design */}
           <div className="order-1 lg:order-2 z-tile p-4">
-            <div
-              className="relative h-64 sm:h-80 overflow-hidden rounded-[18px] border border-line bg-tint-soft"
-              role="img"
-              aria-label={`Map of the ${Math.min(12, filteredMasjids.length)} nearest masjids`}
-            >
-              <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-3 p-4 opacity-85" aria-hidden="true">
-                <div className="rounded-[14px] bg-alt" />
-                <div className="rounded-[14px] bg-alt col-span-2" />
-                <div className="rounded-[14px] bg-alt" />
-                <div className="rounded-[14px] bg-alt" />
-                <div className="rounded-[14px] bg-alt" />
-                <div className="rounded-[14px] bg-alt" />
-                <div className="rounded-[14px] bg-alt row-span-2" />
-                <div className="rounded-[14px] bg-alt col-span-2" />
-                <div className="rounded-[14px] bg-alt" />
+            {location ? (
+              <MasjidMap
+                centre={{ lat: location.lat, lng: location.lng }}
+                masjids={filteredMasjids.slice(0, 20)}
+                selectedId={selectedMasjidId}
+                exact={isLiveGPS}
+                summaryText={`${filteredMasjids.length} nearest first${
+                  radiusKm > 0 ? `, within ${radiusKm} km` : searchedKm ? `, searched ${searchedKm} km` : ''
+                }`}
+                onSelect={handleSelectRadarMasjid}
+              />
+            ) : (
+              <div className="h-64 sm:h-80 w-full rounded-[18px] border border-line bg-tint-soft grid place-items-center text-xs text-ink-3">
+                Set your location to view masjids on the map.
               </div>
-
-              {/* User Center Saffron Star Pin */}
-              <div
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
-                title={location?.city || 'You'}
-                aria-label="Your location"
-              >
-                <Mark state="next" size={34}>
-                  You
-                </Mark>
-              </div>
-
-              {/* Numbered Masjid Star Pins */}
-              {filteredMasjids.slice(0, 12).map((m, idx) => {
-                const pt = mapPoint(m);
-                const isSelected = selectedMasjidId === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => handleSelectRadarMasjid(m.id)}
-                    style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform ${
-                      isSelected ? 'scale-125 z-30' : 'z-20 hover:scale-110'
-                    }`}
-                    title={`${m.name} (${m.distance} km)`}
-                    aria-label={`${idx + 1}. ${m.name}`}
-                  >
-                    <Mark state={isSelected ? 'qibla' : 'prayed'} size={28}>
-                      {idx + 1}
-                    </Mark>
-                  </button>
-                );
-              })}
-
-              <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-[12px] border border-line bg-alt px-3 py-1.5 text-xs font-medium text-ink">
-                <span>
-                  <strong>{filteredMasjids.length}</strong> nearest first
-                  {radiusKm > 0 ? `, within ${radiusKm} km` : searchedKm ? `, searched ${searchedKm} km` : ''}
-                </span>
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
@@ -772,8 +737,12 @@ export default function MasjidsPage() {
           <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
             {filteredMasjids.map((masjid, idx) => {
               const isFav = favorites.includes(masjid.id);
-              const walkMins = Math.round((masjid.distance / 4.5) * 60);
-              const driveMins = Math.max(2, Math.round((masjid.distance / 30) * 60));
+              const isRouted = masjid.distanceSource === 'route' && typeof masjid.routeDistance === 'number';
+              const shownKm = isRouted ? (masjid.routeDistance as number) : masjid.distance;
+              const walkMins = isRouted && typeof masjid.walkMinutes === 'number'
+                ? masjid.walkMinutes
+                : Math.max(1, Math.round((masjid.distance / 4.5) * 60));
+              const driveMins = Math.max(2, Math.round((shownKm / 30) * 60));
               const isSelected = selectedMasjidId === masjid.id;
 
               return (
@@ -836,7 +805,8 @@ export default function MasjidsPage() {
 
                     <div className="flex flex-wrap items-center gap-2 mb-3 text-xs tabular-nums">
                       <span className="rounded-[10px] bg-tint-soft px-2.5 py-1 font-semibold text-tint">
-                        {masjid.distance} km
+                        {shownKm < 1 ? `${Math.round(shownKm * 1000)} m` : `${shownKm.toFixed(1)} km`}{' '}
+                        {isRouted ? 'walk' : 'straight line'}
                       </span>
                       <span className="inline-flex items-center gap-1 text-ink-2">
                         <Navigation
@@ -878,14 +848,15 @@ export default function MasjidsPage() {
                       Log Jamā‘ah
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => openNavigation(masjid)}
-                      className="z-pill z-pill-primary h-9 px-3.5 text-xs shrink-0"
+                    <a
+                      href={getDirectionsUrl(masjid)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="z-pill z-pill-primary h-9 px-3.5 text-xs shrink-0 no-underline"
                     >
                       <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Directions</span>
-                    </button>
+                    </a>
                   </div>
                 </div>
               );
@@ -915,7 +886,7 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="jamah-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)]"
         >
           <div className="relative w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4">
             <div className="flex items-start justify-between gap-3">
@@ -996,7 +967,7 @@ export default function MasjidsPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="city-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)]"
         >
           <div className="relative w-full max-w-lg rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4 max-h-[85vh] flex flex-col">
             <div className="flex items-start justify-between gap-3">

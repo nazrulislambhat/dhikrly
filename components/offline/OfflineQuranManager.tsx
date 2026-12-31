@@ -1315,7 +1315,7 @@ export default function OfflineQuranManager({
           </div>
 
           {!storage || storage.byReciter.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-line bg-bg/50 p-6 text-center text-xs text-ink/70">
+            <div className="rounded-2xl border border-dashed border-line bg-bg p-6 text-center text-xs text-ink-2">
               No offline Qur’an audio packs downloaded yet. Select a Surah or Juz to download for offline listening.
             </div>
           ) : (
@@ -1330,7 +1330,7 @@ export default function OfflineQuranManager({
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-bold text-ink">{bucket.reciterName}</h3>
                         {bucket.unavailableUpstream && (
-                          <span className="rounded-full border border-[#DDB771]/50 bg-[#DDB771]/15 px-2 py-0.5 text-[10px] font-bold text-ink dark:text-[#DDB771]">
+                          <span className="rounded-full bg-tint-soft px-2 py-0.5 text-[10px] font-bold text-tint">
                             Archived locally (unavailable upstream)
                           </span>
                         )}
@@ -1350,14 +1350,14 @@ export default function OfflineQuranManager({
                           reciterName: bucket.reciterName,
                         })
                       }
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-[#FF3A20] hover:border-[#FF3A20]/50 hover:bg-[#FF3A20]/10 transition cursor-pointer"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-bg px-3 text-xs font-bold text-danger hover:bg-danger-soft transition cursor-pointer"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Purge Reciter</span>
                     </button>
                   </div>
 
-                  <div className="divide-y divide-border/50 rounded-xl border border-line/70 bg-bg/60 max-h-60 overflow-y-auto overscroll-contain">
+                  <div className="divide-y divide-line rounded-xl border border-line bg-bg max-h-60 overflow-y-auto overscroll-contain">
                     {bucket.surahs.map((s) => (
                       <div
                         key={`${bucket.reciterId}-${s.surahNumber}`}
@@ -1491,7 +1491,7 @@ export default function OfflineQuranManager({
             type="button"
             onClick={() => setStatusBanner(null)}
             aria-label="Dismiss status message"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-black/5 dark:hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-tint cursor-pointer"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl hover:bg-fill focus-visible:outline-2 focus-visible:outline-tint cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

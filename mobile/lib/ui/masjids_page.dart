@@ -287,7 +287,7 @@ class _MasjidsPageState extends State<MasjidsPage> {
         Padding(
           padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 24, DhikrlyTokens.gutter, 0),
           child: Text(
-            'From MasjidNearMe and OpenStreetMap. Distances are in a straight line.',
+            'From MasjidNearMe and OpenStreetMap. Walking distances use OpenStreetMap paths where available, otherwise a straight line.',
             style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
           ),
         ),

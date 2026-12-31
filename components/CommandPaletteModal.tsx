@@ -85,8 +85,8 @@ const COMMAND_ITEMS: CommandItem[] = [
   },
   {
     id: 'quran',
-    title: 'Noble Qur’an (Mushaf & Audio)',
-    subtitle: 'Read, listen with reciters, word-by-word and khatmah tracker',
+    title: 'Noble Qur’an',
+    subtitle: 'Read verse by verse, listen with reciters, and track reading',
     category: 'Pillars',
     href: '/quran',
     Icon: BookOpen,
@@ -94,7 +94,6 @@ const COMMAND_ITEMS: CommandItem[] = [
       'surah',
       'ayah',
       'recitation',
-      'mushaf',
       'khatam',
       'fatiha',
       'kahf',
@@ -419,7 +418,7 @@ export default function CommandPaletteModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--ink)]/40"
+      className="fixed inset-0 z-50 flex items-start justify-center p-3 pt-16 sm:p-6 sm:pt-24 bg-[var(--scrim)]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

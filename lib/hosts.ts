@@ -18,8 +18,25 @@ export function cleanOrigin(v: string | undefined): string {
   }
 }
 
-export const SITE_ORIGIN = cleanOrigin(process.env.NEXT_PUBLIC_SITE_ORIGIN);
-export const APP_ORIGIN = cleanOrigin(process.env.NEXT_PUBLIC_APP_ORIGIN);
+/**
+ * True on Vercel Preview / Development (e.g. `develop` branch previews),
+ * where the site and app must stay on the same preview host rather than
+ * jumping to production `app.dhikrly.com`.
+ */
+export function isNonProductionEnv(
+  env: { nextPublicVercelEnv?: string; vercelEnv?: string } = {
+    nextPublicVercelEnv: process.env.NEXT_PUBLIC_VERCEL_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+  },
+): boolean {
+  const mode = (env.nextPublicVercelEnv || env.vercelEnv || '').trim().toLowerCase();
+  return mode === 'preview' || mode === 'development';
+}
+
+const SPLIT_DISABLED = isNonProductionEnv();
+
+export const SITE_ORIGIN = SPLIT_DISABLED ? '' : cleanOrigin(process.env.NEXT_PUBLIC_SITE_ORIGIN);
+export const APP_ORIGIN = SPLIT_DISABLED ? '' : cleanOrigin(process.env.NEXT_PUBLIC_APP_ORIGIN);
 
 /** Website pages. Everything else that isn't shared belongs to the app. */
 const SITE_PATHS = [

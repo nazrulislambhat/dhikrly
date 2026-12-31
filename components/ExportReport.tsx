@@ -180,7 +180,7 @@ export default function ExportReport({ dark: _dark, duas, onClose }: ExportRepor
       role="dialog"
       aria-modal="true"
       aria-label="Export Progress Report"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--ink)]/45"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim)]"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div className="w-full max-w-sm rounded-[22px] border border-line bg-alt p-6 text-ink shadow-dialog">

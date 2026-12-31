@@ -7,6 +7,7 @@ import { deduplicateMasjids } from './dedupe';
 import { haversineDistanceMeters, isValidCoordinate } from './geo';
 import { fetchMasjidNearMe } from './providers/masjidNearMe';
 import { fetchNominatimMasjids, fetchOverpassMasjids } from './providers/openStreetMap';
+import { enrichWalkingDistances } from './routing';
 import type {
   DiscoveryResult,
   DiscoverySourceLabel,
@@ -44,6 +45,11 @@ export interface DiscoveryProviders {
     lng: number,
     radiusMeters: number,
   ) => Promise<ProviderFetchResult>;
+  enrichWalkingDistances?: (
+    originLat: number,
+    originLng: number,
+    records: NormalizedMasjid[],
+  ) => Promise<NormalizedMasjid[]>;
 }
 
 /** Adapter mapping internal normalized mosque records into the existing UI contract. */
@@ -56,6 +62,9 @@ export function toUiMasjidItem(record: NormalizedMasjid): MasjidItem {
     lat: record.lat,
     lng: record.lng,
     distance: Math.round((record.distanceMeters / 1000) * 100) / 100,
+    ...(record.routeDistance !== undefined ? { routeDistance: record.routeDistance } : {}),
+    ...(record.walkMinutes !== undefined ? { walkMinutes: record.walkMinutes } : {}),
+    ...(record.distanceSource ? { distanceSource: record.distanceSource } : {}),
     bearing: record.bearing,
     cardinal: record.cardinal,
     facilities: record.facilities,
@@ -221,7 +230,16 @@ export async function discoverNearbyMasjids(
     }
   }
 
-  const uiMasjids = finalRecords.slice(0, maxResults).map(toUiMasjidItem);
+  const topRecords = finalRecords.slice(0, maxResults);
+  let enrichedRecords = topRecords;
+  const routingFn =
+    providers.enrichWalkingDistances ??
+    (process.env.NODE_ENV === 'test' ? undefined : enrichWalkingDistances);
+  if (routingFn && topRecords.length > 0) {
+    enrichedRecords = await routingFn(lat, lng, topRecords);
+  }
+
+  const uiMasjids = enrichedRecords.map(toUiMasjidItem);
   const result: DiscoveryResult = {
     ok: true,
     source: resolveSourceLabel(providersUsed),

@@ -297,7 +297,7 @@ export default function NotificationSettings({
     setTimeout(() => setStatus('idle'), 2500);
   }, [settings, permission, userId, subscribe, unsubscribe]);
 
-  const overlay = 'bg-[var(--ink)]/45';
+  const overlay = 'bg-[var(--scrim)]';
   const panel = 'bg-alt border-line text-ink shadow-dialog';
   const input =
     'bg-bg border-line text-ink focus:border-tint';

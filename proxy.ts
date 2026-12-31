@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { hostRoute } from '@/lib/hosts';
+import { APP_ORIGIN, SITE_ORIGIN, hostRoute, isNonProductionEnv } from '@/lib/hosts';
 
 /**
  * dhikrly.com serves the website and app.dhikrly.com the app (lib/hosts.ts).
- * Off until NEXT_PUBLIC_SITE_ORIGIN and NEXT_PUBLIC_APP_ORIGIN are set.
+ * Always disabled on Vercel Preview / Development so `develop` stays on its own host.
  */
 export function proxy(request: NextRequest) {
+  if (isNonProductionEnv() || !SITE_ORIGIN || !APP_ORIGIN) {
+    return NextResponse.next();
+  }
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? '';
   const { pathname, search } = request.nextUrl;
   const route = hostRoute(host, pathname, search);
