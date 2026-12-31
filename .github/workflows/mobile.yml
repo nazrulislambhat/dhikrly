@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   app:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
       run:
@@ -60,7 +60,7 @@ jobs:
         with:
           flutter-version: 3.50.4
           channel: stable
-          cache: false
+          cache: true
 
       - name: Generate the Android project
         run: |
