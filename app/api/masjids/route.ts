@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { discoverNearbyMasjids } from '@/lib/masjids/discovery';
+import { fetchNearbyCommunityMasjids } from '@/lib/masjids/community';
+import { discoverNearbyMasjids, toUiMasjidItem } from '@/lib/masjids/discovery';
+import { areSameMasjid } from '@/lib/masjids/dedupe';
 import { isValidCoordinate } from '@/lib/masjids/geo';
 
 export const runtime = 'nodejs';
@@ -61,22 +63,26 @@ export async function GET(req: Request) {
   const widen = minParam !== null || !hasExplicitRadius;
   const bypassCache = refreshParam === '1' || refreshParam === 'true';
 
-  const result = await discoverNearbyMasjids({
-    lat: userLat,
-    lng: userLng,
-    startRadiusMeters,
-    minCount,
-    widen,
-    bypassCache,
-  });
+  const [result, community] = await Promise.all([
+    discoverNearbyMasjids({
+      lat: userLat,
+      lng: userLng,
+      startRadiusMeters,
+      minCount,
+      widen,
+      bypassCache,
+    }),
+    fetchNearbyCommunityMasjids(userLat, userLng, Math.max(startRadiusMeters, 25_000)),
+  ]);
 
-  if (!result.ok) {
+  if (!result.ok && community.approved.length === 0 && community.pending.length === 0) {
     return NextResponse.json(
       {
         error: result.error || 'Masjid discovery providers are unavailable',
         source: result.source,
         providerErrors: result.providerErrors,
         masjids: [],
+        pendingMasjids: [],
       },
       {
         status: 502,
@@ -85,17 +91,47 @@ export async function GET(req: Request) {
     );
   }
 
+  // Merge approved community masjids (deduped against OSM/MNM) and sort nearest-first.
+  const mergedMasjids = [...result.masjids];
+  for (const cm of community.approved) {
+    const alreadyPresent = mergedMasjids.some((existing) =>
+      areSameMasjid(
+        {
+          ...existing,
+          distanceMeters: existing.distance * 1000,
+          provider: 'overpass',
+          providerIds: [existing.id],
+          googleMapsUrl: existing.googleMapsUrl || '',
+          appleMapsUrl: existing.appleMapsUrl || '',
+        },
+        cm,
+      ),
+    );
+    if (!alreadyPresent) {
+      mergedMasjids.push(toUiMasjidItem(cm));
+    }
+  }
+  mergedMasjids.sort((a, b) => {
+    const aD = a.distanceSource === 'route' && typeof a.routeDistance === 'number' ? a.routeDistance : a.distance;
+    const bD = b.distanceSource === 'route' && typeof b.routeDistance === 'number' ? b.routeDistance : b.distance;
+    return aD - bD;
+  });
+
+  const hasCommunity = community.approved.length > 0 || community.pending.length > 0;
   return NextResponse.json(
     {
-      source: result.source,
-      count: result.count,
+      source: result.ok ? result.source : 'community',
+      count: mergedMasjids.length,
       radiusKm: result.radiusKm,
       radiusMeters: result.radiusMeters,
-      masjids: result.masjids,
+      masjids: mergedMasjids,
+      pendingMasjids: community.pending,
     },
     {
       headers: {
-        'Cache-Control': 'public, s-maxage=600, stale-while-revalidate=1800',
+        'Cache-Control': hasCommunity
+          ? 'no-store'
+          : 'public, s-maxage=600, stale-while-revalidate=1800',
       },
     },
   );

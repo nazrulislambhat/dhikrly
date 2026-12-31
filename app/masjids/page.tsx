@@ -21,8 +21,28 @@ import { Mark } from '@/components/ui/Mark';
 import { load, SETTINGS_KEY } from '@/lib/storage';
 import { getDayLog, getSalahSettings, saveDayLog, saveSalahSettings } from '@/lib/salahStorage';
 import { getTodayKey } from '@/lib/dates';
+import { supabase } from '@/lib/supabase';
 import type { PrayerName, SalahLocation } from '@/types/salah';
 import { playCheck } from '@/lib/sounds';
+
+const CommunityMasjidModal = dynamic(() => import('@/components/salah/CommunityMasjidModal'), {
+  ssr: false,
+});
+
+interface PendingMasjid {
+  id: string;
+  name: string;
+  nameAr?: string;
+  address: string;
+  lat: number;
+  lng: number;
+  distance: number;
+  facilities: string[];
+  confirmations: number;
+  rejections: number;
+  neededConfirmations: number;
+  submittedBy?: string | null;
+}
 
 const MasjidMap = dynamic(() => import('@/components/salah/MasjidMap'), {
   ssr: false,
@@ -110,6 +130,10 @@ export default function MasjidsPage() {
   /** How far the search had to go to find at least 30. */
   const [searchedKm, setSearchedKm] = useState<number | null>(null);
   const [masjids, setMasjids] = useState<Masjid[]>([]);
+  const [pendingMasjids, setPendingMasjids] = useState<PendingMasjid[]>([]);
+  const [addMasjidOpen, setAddMasjidOpen] = useState(false);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewMessage, setReviewMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -143,15 +167,16 @@ export default function MasjidsPage() {
   }, [dark]);
 
   /** The 30 or more masjids nearest to a point, nearest first (the server widens its search until it has them). */
-  const fetchNearbyMasjids = async (loc: SalahLocation) => {
+  const fetchNearbyMasjids = async (loc: SalahLocation, refresh = false) => {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`/api/masjids?lat=${loc.lat}&lng=${loc.lng}&min=30`);
+      const res = await fetch(`/api/masjids?lat=${loc.lat}&lng=${loc.lng}&min=30${refresh ? '&refresh=1' : ''}`);
       if (!res.ok) throw new Error('the search service did not answer');
       const data = await res.json();
       const results: Masjid[] = data.masjids ?? [];
       setMasjids(results);
+      setPendingMasjids(Array.isArray(data.pendingMasjids) ? data.pendingMasjids : []);
       setSearchedKm(typeof data.radiusKm === 'number' ? data.radiusKm : null);
       if (results.length === 0) {
         setError(`No masjids found within ${data.radiusKm ?? 50} km of ${loc.city || 'this spot'}. Try another city.`);
@@ -160,8 +185,53 @@ export default function MasjidsPage() {
       const msg = err instanceof Error ? err.message : 'unknown error';
       setError(`Could not load nearby masjids (${msg}). Check your connection and try again.`);
       setMasjids([]);
+      setPendingMasjids([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleReviewVote = async (pending: PendingMasjid, vote: 'confirm' | 'reject') => {
+    setReviewingId(pending.id);
+    setReviewMessage('');
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        window.dispatchEvent(new Event('dhikrly:open-auth'));
+        return;
+      }
+      const res = await fetch(`/api/masjids/community/${pending.id}/vote`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
+          vote,
+          ...(isLiveGPS && location ? { lat: location.lat, lng: location.lng } : {}),
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string; status?: string };
+      if (!res.ok) {
+        setReviewMessage(data.error || 'Could not save your vote.');
+        return;
+      }
+      if (data.status === 'approved') {
+        setReviewMessage(`${pending.name} is now confirmed and added to Dhikrly.`);
+      } else if (data.status === 'rejected') {
+        setReviewMessage(`${pending.name} has been removed from review.`);
+      } else {
+        setReviewMessage(`Thank you. Your response for ${pending.name} has been recorded.`);
+      }
+      if (location) {
+        await fetchNearbyMasjids(location, true);
+      }
+    } catch {
+      setReviewMessage('Could not save your vote. Check your connection.');
+    } finally {
+      setReviewingId(null);
     }
   };
 
@@ -501,6 +571,14 @@ export default function MasjidsPage() {
               <Compass className="h-4 w-4 text-tint" aria-hidden="true" />
               <span>{location?.city || 'Choose city'}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setAddMasjidOpen(true)}
+              className="s-btn s-btn--secondary h-10 text-xs"
+            >
+              Add a masjid
+            </button>
           </div>
         </header>
 
@@ -694,6 +772,71 @@ export default function MasjidsPage() {
             )}
           </div>
         </section>
+
+        {/* Nearby Community Submissions Up For Review */}
+        {reviewMessage && (
+          <div role="status" className="mb-5 flex items-center justify-between rounded-[14px] bg-tint-soft px-4 py-3 text-xs font-medium text-ink">
+            <span>{reviewMessage}</span>
+            <button
+              type="button"
+              onClick={() => setReviewMessage('')}
+              aria-label="Dismiss message"
+              className="p-1 text-ink-2 hover:text-ink cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {pendingMasjids.length > 0 && (
+          <section className="mb-6 rounded-[var(--radius-card)] bg-alt p-5 space-y-3" aria-labelledby="pending-masjids-heading">
+            <div>
+              <h2 id="pending-masjids-heading" className="text-base font-bold text-ink">
+                Help confirm nearby masjids
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-2">
+                Submitted by people in this area. Once confirmed, they show up for everyone on Dhikrly.
+              </p>
+            </div>
+            <div className="divide-y divide-line">
+              {pendingMasjids.map((pm) => {
+                const distLabel = pm.distance < 1 ? `${Math.round(pm.distance * 1000)} m` : `${pm.distance.toFixed(1)} km`;
+                const busy = reviewingId === pm.id;
+                return (
+                  <div key={pm.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 first:pt-1 last:pb-0">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink">{pm.name}</p>
+                      {pm.nameAr && (
+                        <p className="font-quran text-xs text-ink-2" dir="rtl" lang="ar">{pm.nameAr}</p>
+                      )}
+                      <p className="mt-0.5 text-xs text-ink-2 tabular-nums">
+                        {pm.address ? `${pm.address}, ` : ''}{distLabel} straight line, {pm.confirmations} of {pm.neededConfirmations} confirmed
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleReviewVote(pm, 'confirm')}
+                        className="s-btn s-btn--primary min-h-9 h-9 px-3.5 text-xs"
+                      >
+                        Yes, it’s here
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleReviewVote(pm, 'reject')}
+                        className="s-btn s-btn--secondary min-h-9 h-9 px-3.5 text-xs bg-bg"
+                      >
+                        Not a masjid
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* Masjids List Grid */}
         {filteredMasjids.length === 0 && !loading ? (
@@ -1063,6 +1206,18 @@ export default function MasjidsPage() {
             </div>
           </div>
         </div>
+      )}
+      {addMasjidOpen && (
+        <CommunityMasjidModal
+          initialLocation={
+            location ? { lat: location.lat, lng: location.lng } : { lat: 34.0837, lng: 74.7973 }
+          }
+          onClose={() => setAddMasjidOpen(false)}
+          onSubmitted={(msg) => {
+            setReviewMessage(msg);
+            if (location) void fetchNearbyMasjids(location, true);
+          }}
+        />
       )}
     </AppShell>
   );

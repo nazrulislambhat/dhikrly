@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/config.dart';
@@ -29,6 +30,8 @@ class MasjidsPage extends StatefulWidget {
 
 class _MasjidsPageState extends State<MasjidsPage> {
   List<Masjid>? _masjids;
+  List<PendingMasjid> _pending = const [];
+  String? _reviewingId;
   num? _radiusKm;
   String? _error;
   bool _loading = false;
@@ -58,20 +61,21 @@ class _MasjidsPageState extends State<MasjidsPage> {
   /// The place shown at the top: the named spot you are in, else the city.
   String get _placeName => _exact ? (_here ?? 'your location') : (_savedCity.isEmpty ? 'this spot' : _savedCity);
 
-  Future<void> _fetch() async {
+  Future<void> _fetch({bool refresh = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final res = await http
-          .get(Uri.parse('${Config.webBase}/api/masjids?lat=$_lat&lng=$_lng&min=30'))
+          .get(Uri.parse('${Config.webBase}/api/masjids?lat=$_lat&lng=$_lng&min=30${refresh ? '&refresh=1' : ''}'))
           .timeout(const Duration(seconds: 30));
       if (res.statusCode != 200) throw const FormatException('the search service did not answer');
       final r = masjidsFromApi(jsonDecode(res.body));
       if (r == null) throw const FormatException('the answer was not readable');
       setState(() {
         _masjids = r.masjids;
+        _pending = r.pendingMasjids;
         _radiusKm = r.radiusKm;
         if (r.masjids.isEmpty)
           _error = 'No masjids found within ${r.radiusKm ?? 50} km of $_placeName. Try another city.';
@@ -80,10 +84,183 @@ class _MasjidsPageState extends State<MasjidsPage> {
       final why = e is FormatException ? e.message : 'no connection';
       setState(() {
         _masjids = const [];
+        _pending = const [];
         _error = 'Couldn’t load nearby masjids ($why). Check your connection and try again.';
       });
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String? get _accessToken =>
+      Config.hasBackend ? Supabase.instance.client.auth.currentSession?.accessToken : null;
+
+  Future<void> _votePending(PendingMasjid p, String vote) async {
+    final token = _accessToken;
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in from More to confirm nearby masjids.')),
+      );
+      return;
+    }
+    setState(() => _reviewingId = p.id);
+    try {
+      final res = await http
+          .post(
+            Uri.parse('${Config.webBase}/api/masjids/community/${p.id}/vote'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'vote': vote,
+              if (_exact) 'lat': _lat,
+              if (_exact) 'lng': _lng,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      final body = jsonDecode(res.body) as Map;
+      if (!mounted) return;
+      if (res.statusCode != 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(body['error']?.toString() ?? 'Could not save your vote.')),
+        );
+        return;
+      }
+      final status = body['status']?.toString();
+      final msg = status == 'approved'
+          ? '${p.name} is confirmed and added to Dhikrly.'
+          : status == 'rejected'
+          ? '${p.name} has been removed from review.'
+          : 'Thank you. Your response for ${p.name} has been recorded.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      await _fetch(refresh: true);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save your vote. Check your connection.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _reviewingId = null);
+    }
+  }
+
+  Future<void> _openAddMasjid() async {
+    final token = _accessToken;
+    if (token == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sign in from More to add a masjid.')),
+      );
+      return;
+    }
+    final nameCtrl = TextEditingController();
+    final addressCtrl = TextEditingController();
+    String? formError;
+    bool sending = false;
+    final submitted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: context.colors.bg,
+      builder: (sheet) => StatefulBuilder(
+        builder: (sheet, setSheet) {
+          final c = sheet.colors;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              DhikrlyTokens.gutter,
+              0,
+              DhikrlyTokens.gutter,
+              MediaQuery.viewInsetsOf(sheet).bottom + 24,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Add a masjid', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 22)),
+                const SizedBox(height: 4),
+                Text(
+                  'Uses $_placeName (${_lat.toStringAsFixed(4)}, ${_lng.toStringAsFixed(4)}). '
+                  'Once one more person nearby confirms it, it shows up for everyone.',
+                  style: DhikrlyType.small.copyWith(color: c.ink2),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Masjid name'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: addressCtrl,
+                  decoration: const InputDecoration(labelText: 'Area or landmark (optional)'),
+                ),
+                if (formError != null) ...[
+                  const SizedBox(height: 10),
+                  Text(formError!, style: DhikrlyType.small.copyWith(color: c.danger)),
+                ],
+                const SizedBox(height: 16),
+                BlockButton(
+                  label: sending ? 'Submitting' : 'Submit for review',
+                  onPressed: sending
+                      ? null
+                      : () async {
+                          final name = nameCtrl.text.trim();
+                          if (name.length < 3) {
+                            setSheet(() => formError = 'Enter the masjid name (at least 3 characters).');
+                            return;
+                          }
+                          setSheet(() {
+                            sending = true;
+                            formError = null;
+                          });
+                          try {
+                            final res = await http
+                                .post(
+                                  Uri.parse('${Config.webBase}/api/masjids/community'),
+                                  headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': 'Bearer $token',
+                                  },
+                                  body: jsonEncode({
+                                    'name': name,
+                                    if (addressCtrl.text.trim().isNotEmpty) 'address': addressCtrl.text.trim(),
+                                    'lat': _lat,
+                                    'lng': _lng,
+                                  }),
+                                )
+                                .timeout(const Duration(seconds: 15));
+                            final body = jsonDecode(res.body) as Map;
+                            if (res.statusCode == 201) {
+                              if (sheet.mounted) Navigator.of(sheet).pop(true);
+                            } else {
+                              setSheet(() {
+                                sending = false;
+                                formError = body['error']?.toString() ?? 'Could not submit masjid.';
+                              });
+                            }
+                          } catch (_) {
+                            setSheet(() {
+                              sending = false;
+                              formError = 'Check your connection and try again.';
+                            });
+                          }
+                        },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    nameCtrl.dispose();
+    addressCtrl.dispose();
+    if (submitted == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Submitted for review. Once one more nearby person confirms it, it shows up for everyone.'),
+        ),
+      );
+      await _fetch(refresh: true);
     }
   }
 
@@ -240,16 +417,60 @@ class _MasjidsPageState extends State<MasjidsPage> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 8),
-          child: BlockButton(
-            label: _locating
-                ? 'Finding you'
-                : _exact
-                ? (_savedCity.isEmpty ? 'Search again here' : 'Use $_savedCity instead')
-                : 'Use my location',
-            kind: ButtonKind.secondary,
-            onPressed: _loading ? null : (_exact ? (_savedCity.isEmpty ? _fetch : _useSavedCity) : () => _locate()),
+          child: Row(
+            children: [
+              Expanded(
+                child: BlockButton(
+                  label: _locating
+                      ? 'Finding you'
+                      : _exact
+                      ? (_savedCity.isEmpty ? 'Search again' : 'Use $_savedCity')
+                      : 'Use my location',
+                  kind: ButtonKind.secondary,
+                  onPressed: _loading ? null : (_exact ? (_savedCity.isEmpty ? _fetch : _useSavedCity) : () => _locate()),
+                ),
+              ),
+              const SizedBox(width: 8),
+              QuietButton(label: 'Add a masjid', onPressed: _openAddMasjid),
+            ],
           ),
         ),
+        if (_pending.isNotEmpty) ...[
+          const SectionHead('Help confirm nearby masjids'),
+          for (final p in _pending)
+            Container(
+              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 14, DhikrlyTokens.gutter, 8),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.line))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(p.name, style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600)),
+                  if (p.nameAr != null)
+                    Text(p.nameAr!, textDirection: TextDirection.rtl, style: DhikrlyType.small.copyWith(color: c.ink2)),
+                  Text(
+                    '${p.address.isNotEmpty ? '${p.address}, ' : ''}${p.distanceText} straight line, '
+                    '${p.confirmations} of ${p.neededConfirmations} confirmed',
+                    style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
+                  ),
+                  Row(
+                    children: [
+                      QuietButton(
+                        label: 'Yes, it’s here',
+                        onPressed: _reviewingId == p.id ? null : () => _votePending(p, 'confirm'),
+                        padding: EdgeInsets.zero,
+                      ),
+                      const SizedBox(width: 16),
+                      QuietButton(
+                        label: 'Not a masjid',
+                        muted: true,
+                        onPressed: _reviewingId == p.id ? null : () => _votePending(p, 'reject'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
         if (_error != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 0),

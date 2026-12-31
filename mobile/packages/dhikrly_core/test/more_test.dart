@@ -97,6 +97,26 @@ void run() {
       expect(routed.isRouted, true);
       expect(routed.distanceText, '2.3 km walk');
       expect(routed.walkMinutes, 31);
+      final withPending = masjidsFromApi({
+        'ok': true,
+        'radiusKm': 5,
+        'masjids': [],
+        'pendingMasjids': [
+          {
+            'id': '11111111-1111-4111-8111-111111111111',
+            'name': 'Abu Hanifa Masjid',
+            'address': 'Budshah Nagar, Natipora',
+            'lat': 34.0394,
+            'lng': 74.8146,
+            'distance': 0.2,
+            'confirmations': 1,
+            'rejections': 0,
+            'neededConfirmations': 2,
+          },
+        ],
+      })!;
+      expect(withPending.pendingMasjids.single.name, 'Abu Hanifa Masjid');
+      expect(withPending.pendingMasjids.single.distanceText, '200 m');
       expect(masjidsFromApi({'error': 'x'}), null);
     });
   });

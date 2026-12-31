@@ -20,7 +20,7 @@ export interface MasjidItem {
   appleMapsUrl: string;
 }
 
-export type ProviderSource = 'masjidnearme' | 'overpass' | 'nominatim';
+export type ProviderSource = 'masjidnearme' | 'overpass' | 'nominatim' | 'community';
 
 export interface MasjidTimings {
   fajr?: string;
@@ -55,7 +55,23 @@ export type DiscoverySourceLabel =
   | 'overpass'
   | 'masjidnearme+overpass'
   | 'nominatim'
+  | 'community'
   | 'cache';
+
+export interface PendingCommunityMasjid {
+  id: string;
+  name: string;
+  nameAr?: string;
+  address: string;
+  lat: number;
+  lng: number;
+  distance: number; // straight-line km from viewer
+  facilities: string[];
+  confirmations: number;
+  rejections: number;
+  neededConfirmations: number;
+  submittedBy?: string | null;
+}
 
 export interface DiscoveryResult {
   ok: boolean;
