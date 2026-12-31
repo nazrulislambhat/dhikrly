@@ -98,11 +98,45 @@ class Masjid {
       );
 }
 
+class PendingMasjid {
+  const PendingMasjid({
+    required this.id,
+    required this.name,
+    this.nameAr,
+    required this.address,
+    required this.lat,
+    required this.lng,
+    required this.distanceKm,
+    required this.confirmations,
+    required this.rejections,
+    required this.neededConfirmations,
+  });
+
+  final String id;
+  final String name;
+  final String? nameAr;
+  final String address;
+  final double lat;
+  final double lng;
+  final double distanceKm;
+  final int confirmations;
+  final int rejections;
+  final int neededConfirmations;
+
+  String get distanceText =>
+      distanceKm < 1 ? '${(distanceKm * 1000).round()} m' : '${distanceKm.toStringAsFixed(1)} km';
+}
+
 class MasjidSearch {
-  const MasjidSearch({required this.masjids, required this.radiusKm});
+  const MasjidSearch({
+    required this.masjids,
+    required this.radiusKm,
+    this.pendingMasjids = const [],
+  });
 
   final List<Masjid> masjids;
   final num? radiusKm;
+  final List<PendingMasjid> pendingMasjids;
 }
 
 /// The answer from `/api/masjids?lat=&lng=&min=30`, nearest first. Null when
@@ -131,7 +165,31 @@ MasjidSearch? masjidsFromApi(Object? body) {
       facilities: m['facilities'] is List ? (m['facilities'] as List).whereType<String>().toList() : const [],
     ));
   }
-  return MasjidSearch(masjids: out, radiusKm: body['radiusKm'] is num ? body['radiusKm'] as num : null);
+  final pending = <PendingMasjid>[];
+  if (body['pendingMasjids'] is List) {
+    for (final p in body['pendingMasjids'] as List) {
+      if (p is! Map) continue;
+      final lat = n(p['lat']), lng = n(p['lng']);
+      if (p['id'] is! String || p['name'] is! String || lat == null || lng == null) continue;
+      pending.add(PendingMasjid(
+        id: p['id'] as String,
+        name: p['name'] as String,
+        nameAr: p['nameAr'] is String && (p['nameAr'] as String).isNotEmpty ? p['nameAr'] as String : null,
+        address: p['address'] is String ? p['address'] as String : '',
+        lat: lat,
+        lng: lng,
+        distanceKm: n(p['distance']) ?? 0,
+        confirmations: (n(p['confirmations']) ?? 1).round(),
+        rejections: (n(p['rejections']) ?? 0).round(),
+        neededConfirmations: (n(p['neededConfirmations']) ?? 2).round(),
+      ));
+    }
+  }
+  return MasjidSearch(
+    masjids: out,
+    radiusKm: body['radiusKm'] is num ? body['radiusKm'] as num : null,
+    pendingMasjids: pending,
+  );
 }
 
 // ── Qibla (app/qibla) ────────────────────────────────────────────────────────
