@@ -9,6 +9,7 @@
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "mobile:bump": "node scripts/mobile/bump-version.mjs",
     "backup:db": "bash scripts/backup-db.sh"
   },
   "dependencies": {

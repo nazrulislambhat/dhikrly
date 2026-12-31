@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.14.2",
+    "added": [
+      "Add a missing masjid directly from the Masjids screen, with nearby peer review so confirmed masjids appear for everyone"
+    ],
+    "improved": [
+      "Masjids show walking route distances and times where available, and clearly say straight line when a path isn't available"
+    ]
+  },
+  {
     "version": "1.14.1",
     "fixed": [
       "Adhān voices download from dhikrly.com",
