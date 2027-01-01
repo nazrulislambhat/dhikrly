@@ -62,6 +62,11 @@ class MainActivity : AudioServiceActivity() {
                         "adhanStatus" -> result.success(AdhanAlarms.status(applicationContext))
                         "openBatterySettings" -> { openBatterySettings(); result.success(null) }
                         "openExactAlarmSettings" -> { openExactAlarmSettings(); result.success(null) }
+                        "updateTasbihWidget" -> {
+                            DhikrlyWidgets.saveTasbih(this, call.arguments as String)
+                            result.success(null)
+                        }
+                        "takeTasbihTaps" -> result.success(DhikrlyWidgets.takeTaps(this))
                         "updateWidget" -> {
                             PrayerWidget.save(this, call.arguments as String)
                             result.success(null)

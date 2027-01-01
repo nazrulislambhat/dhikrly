@@ -22,6 +22,12 @@ abstract final class Phone {
   /// dhikrly_core's widgetSchedule).
   static Future<void> updateWidget(String json) => _ask<void>('updateWidget', json);
 
+  /// The tasbīḥ widget's count and dhikr (dhikrly_core tasbihWidgetState).
+  static Future<void> updateTasbihWidget(String json) => _ask<void>('updateTasbihWidget', json);
+
+  /// Taps on the tasbīḥ widget since last asked, now taken.
+  static Future<int> takeTasbihTaps() async => await _ask<int>('takeTasbihTaps') ?? 0;
+
   /// Where the app may keep its own files (downloaded updates).
   static Future<String?> filesDir() => _ask<String>('filesDir');
 

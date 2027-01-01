@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ramadan: ifṭār or suḥūr with a countdown; before Ramadan, the days to it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/if_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_tinted"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/if_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="Ramadan"
+        android:textColor="@color/widget_on_tint2"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/if_what"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="1"
+        android:text=""
+        android:textColor="@color/widget_on_tint2"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/if_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:text="Open Dhikrly"
+        android:textColor="@color/widget_on_tint"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <Chronometer
+        android:id="@+id/if_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:countDown="true"
+        android:textColor="@color/widget_on_tint"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+</LinearLayout>

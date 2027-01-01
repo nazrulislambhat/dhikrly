@@ -375,6 +375,38 @@ void run() {
       }
       expect(ps[1]['name'], 'Dhuhr');
       expect(ps[6]['name'], 'Jumuʿah');
+      final r = w['ramadan']! as Map;
+      expect(r['year'], 1448);
+      expect(r['length'], 29);
+      expect(DateTime.fromMillisecondsSinceEpoch(r['start']! as int), DateTime(2027, 2, 8));
+      final dhikr = (w['dhikr']! as List).cast<Map<String, Object?>>();
+      expect(dhikr.length, 7);
+      expect(dhikr.first['date'], '2026-12-24');
+      expect(dhikr.every((d) => (d['source']! as String).isNotEmpty && !(d['source']! as String).contains('·')), true);
+      expect(dhikr[0]['ar'] != dhikr[1]['ar'], true);
+    });
+    test('duʿāʾ of the day: the same all day, each with a source', () {
+      expect(widgetAdhkar.length >= 10, true);
+      expect(dhikrOfTheDay(CivilDate(2027, 2, 19)).id, dhikrOfTheDay(CivilDate(2027, 2, 19)).id);
+    });
+  });
+
+  group('tasbīḥ widget', () {
+    test('taps count on and roll into rounds at the goal', () {
+      var r = tasbihAfterTaps({'presetId': 'subhanallah', 'target': 33, 'count': 30, 'rounds': 1, 'other': 1}, 5);
+      expect(r.stored['count'], 2);
+      expect(r.stored['rounds'], 2);
+      expect(r.stored['other'], 1);
+      r = tasbihAfterTaps(null, 3);
+      expect(r.stored['count'], 3);
+      expect(r.taps, 3);
+    });
+    test('the after-prayer sequence moves on to the next dhikr', () {
+      final r = tasbihAfterTaps(
+          {'presetId': 'subhanallah', 'target': 33, 'count': 32, 'sequence': true, 'sequenceStep': 0}, 1);
+      expect(r.stored['presetId'], 'alhamdulillah');
+      expect(r.stored['sequenceStep'], 1);
+      expect(tasbihWidgetState(r.stored)['name'], 'Al-ḥamdu lillāh');
     });
   });
 

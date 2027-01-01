@@ -86,6 +86,31 @@ m = insert(
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/prayer_widget_info"/>
         </receiver>
+        <!-- Widgets B (android_overlay/kotlin/DhikrlyWidgets.kt). -->
+        <receiver android:exported="false" android:name=".NextPrayerWidget" android:label="Next prayer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/next_prayer_widget_info"/>
+        </receiver>
+        <receiver android:exported="false" android:name=".TasbihWidget" android:label="Tasbīḥ">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tasbih_widget_info"/>
+        </receiver>
+        <receiver android:exported="false" android:name=".IftarWidget" android:label="Ramadan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/iftar_widget_info"/>
+        </receiver>
+        <receiver android:exported="false" android:name=".DhikrWidget" android:label="Duʿāʾ of the day">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dhikr_widget_info"/>
+        </receiver>
         <!-- The Qur'an keeps playing with the screen off, with lock-screen and
              notification controls (just_audio_background, audio_service). -->
         <service android:name="com.ryanheise.audioservice.AudioService" android:foregroundServiceType="mediaPlayback" android:exported="true">
