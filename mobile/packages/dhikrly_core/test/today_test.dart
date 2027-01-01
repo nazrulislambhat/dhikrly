@@ -89,6 +89,7 @@ void run() {
             'totalInitial',
             'totalMadeUp',
             'dailyTarget',
+            'fasts',
             'updatedAt'
           ]));
     });
