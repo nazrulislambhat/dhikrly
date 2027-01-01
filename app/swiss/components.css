@@ -309,3 +309,8 @@ input[type="checkbox"]:not([role="switch"]):disabled { background-color: var(--l
 @media (prefers-reduced-motion: reduce) {
   .dhikrly-map-pin { transition: none; }
 }
+
+/* Pop-ups: while any dialog is open, the page behind it stays still, so the
+   dialog is always what you see and scrolling moves only the dialog. */
+html:has([aria-modal="true"]),
+html:has([aria-modal="true"]) body { overflow: hidden; }
