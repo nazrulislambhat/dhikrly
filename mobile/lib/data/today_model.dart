@@ -52,7 +52,31 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _tick = Timer.periodic(const Duration(seconds: 15), (_) => _advance());
     unawaited(_schedule());
+    unawaited(takeWidgetTaps());
   }
+
+  // ── The tasbīḥ widget ────────────────────────────────────────────────────
+
+  static const tasbihCounterKey = 'tasbih_counter_v1';
+
+  /// Moves when widget taps are added, so an open Tasbīḥ screen reloads.
+  static final tasbihTaken = ValueNotifier<int>(0);
+
+  /// Adds the taps made on the tasbīḥ widget to the count (and the lifetime
+  /// total), then shows the widget the count as it now stands.
+  Future<void> takeWidgetTaps() async {
+    final n = await Phone.takeTasbihTaps();
+    if (n > 0) {
+      final r = tasbihAfterTaps(storage.read(tasbihCounterKey), n);
+      storage.write(tasbihCounterKey, r.stored);
+      storage.write(tasbihLifetimeKey, lifetimeOf(storage.read(tasbihLifetimeKey)) + n);
+      tasbihTaken.value++;
+    }
+    await showTasbihOnWidget();
+  }
+
+  Future<void> showTasbihOnWidget() =>
+      Phone.updateTasbihWidget(jsonEncode(tasbihWidgetState(storage.read(tasbihCounterKey))));
 
   // ── Reading ──────────────────────────────────────────────────────────────
 
@@ -310,6 +334,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       _load();
       unawaited(_schedule());
     }
+    if (keys.contains(tasbihCounterKey)) unawaited(showTasbihOnWidget());
     if (keys.contains(adhkarRemindersKey)) {
       adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
       notifyListeners();
@@ -319,7 +344,10 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Leaving: the widget shows the count as the app left it.
+    if (state == AppLifecycleState.paused) unawaited(showTasbihOnWidget());
     if (state != AppLifecycleState.resumed) return;
+    unawaited(takeWidgetTaps());
     // Back on screen: the time zone or the day may have changed meanwhile.
     unawaited(() async {
       _zone = await Phone.timeZone() ?? _zone;

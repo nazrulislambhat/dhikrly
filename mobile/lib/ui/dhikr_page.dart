@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../services/feedback.dart';
 import '../data/app_storage.dart';
+import '../data/today_model.dart';
 import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -345,10 +346,17 @@ class _TasbihState extends State<_Tasbih> {
     _sub = widget.applied?.listen((keys) {
       if (keys.contains(_counterKey) && mounted) setState(_restore);
     });
+    TodayModel.tasbihTaken.addListener(_fromWidget);
+  }
+
+  /// Taps on the home-screen widget were added to the count.
+  void _fromWidget() {
+    if (mounted) setState(_restore);
   }
 
   @override
   void dispose() {
+    TodayModel.tasbihTaken.removeListener(_fromWidget);
     unawaited(_sub?.cancel());
     super.dispose();
   }

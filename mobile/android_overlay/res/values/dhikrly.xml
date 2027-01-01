@@ -7,5 +7,13 @@
     <color name="widget_ink">#121A2B</color>
     <color name="widget_ink2">#555C6C</color>
     <color name="widget_tint">#0B7A50</color>
+    <color name="widget_tint_bg">#0B7A50</color>
+    <color name="widget_on_tint">#FFFFFF</color>
+    <color name="widget_on_tint2">#E8F3EE</color>
+    <color name="widget_on_tint_track">#3E9A74</color>
+    <string name="widget_next_prayer_description">The next prayer, with a countdown</string>
+    <string name="widget_tasbih_description">A tasbīḥ you tap without opening the app</string>
+    <string name="widget_iftar_description">Ifṭār and suḥūr in Ramadan, with a countdown</string>
+    <string name="widget_dhikr_description">A duʿāʾ a day, with its source</string>
     <string name="widget_description">The next prayer and its time, and the day\'s five prayers</string>
 </resources>

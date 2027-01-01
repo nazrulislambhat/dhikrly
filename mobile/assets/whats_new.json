@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.19.0",
+    "added": [
+      "Four new home screen widgets: the next prayer with a countdown, a tasbīḥ you tap without opening the app, ifṭār and suḥūr in Ramadan, and a duʿāʾ a day with its source"
+    ]
+  },
+  {
     "version": "1.18.0",
     "added": [
       "Ramadan has Today, Month and Khatmah tabs: mark each fast as fasted or missed, and a missed fast goes into qaḍāʾ. The khatmah gives each day's pages and catches up after a missed day. Ifṭār reminders carry the duʿāʾ and an I fasted today button, suḥūr can ring like an alarm, and the odd nights of the last ten can remind you"

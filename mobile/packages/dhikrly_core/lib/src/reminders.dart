@@ -4,6 +4,8 @@
 
 import 'civil_date.dart';
 import 'hijri.dart';
+import 'practice.dart';
+import 'practice_data.dart';
 import 'prayer_day.dart';
 import 'ramadan_plan.dart';
 import 'today.dart';
@@ -418,9 +420,92 @@ Map<String, Object?> widgetSchedule({
       if (at != null) prayers.add(WidgetPrayer(prayerLabel(p, friday: day.weekday == DateTime.friday), at));
     }
   }
+  final today = CivilDate(now.year, now.month, now.day);
+  final ramadan = ramadanWhen(today);
   return {
     'city': city,
     'madeAt': now.millisecondsSinceEpoch,
     'prayers': [for (final p in prayers) p.toJson()],
+    // The Ramadan to count down to or through, from local midnight of day 1.
+    if (ramadan != null)
+      'ramadan': {
+        'year': ramadan.year,
+        'start': DateTime(ramadan.start.year, ramadan.start.month, ramadan.start.day).millisecondsSinceEpoch,
+        'length': ramadan.length,
+      },
+    // A week of the duʿāʾ of the day, so the widget moves on with the app closed.
+    'dhikr': [
+      for (var d = 0; d < 7; d++)
+        () {
+          final day = DateTime(now.year, now.month, now.day + d);
+          final a = dhikrOfTheDay(CivilDate(day.year, day.month, day.day));
+          return {
+            'date': CivilDate(day.year, day.month, day.day).toString(),
+            'title': a.title,
+            'ar': a.ar,
+            'en': a.en,
+            'source': a.source.replaceAll(' · ', ', ').replaceAll('`', 'ʿ'),
+          };
+        }(),
+    ],
+  };
+}
+
+/// The adhkār short enough for a widget, each with its named source.
+final List<AdhkarItem> widgetAdhkar = [
+  for (final a in allAdhkar)
+    if (a.ar.length <= 150 && a.en.length <= 200) a,
+];
+
+/// One of [widgetAdhkar], a different one each day, the same all day.
+AdhkarItem dhikrOfTheDay(CivilDate day) {
+  final n = DateTime.utc(day.year, day.month, day.day).millisecondsSinceEpoch ~/ 86400000;
+  return widgetAdhkar[n % widgetAdhkar.length];
+}
+
+/// The tasbīḥ counter (tasbih_counter_v1) after [taps] more taps, as the
+/// Tasbīḥ screen counts them: a round ends at the goal, and the after-prayer
+/// sequence moves on to its next dhikr.
+({Map<String, Object?> stored, int taps}) tasbihAfterTaps(Object? stored, int taps) {
+  final v = stored is Map ? stored.cast<String, Object?>() : const <String, Object?>{};
+  final s = TasbihSession();
+  final preset = dhikrPresets.where((p) => p.id == v['presetId']).firstOrNull;
+  if (preset != null) s.preset = preset;
+  if (v['target'] is num) s.target = (v['target'] as num).toInt();
+  if (v['count'] is num) s.count = (v['count'] as num).toInt().clamp(0, 1 << 30);
+  if (v['rounds'] is num) s.rounds = (v['rounds'] as num).toInt().clamp(0, 1 << 30);
+  if (v['sequence'] is bool) s.sequence = v['sequence'] as bool;
+  if (v['sequenceStep'] is num) s.sequenceStep = (v['sequenceStep'] as num).toInt() % 3;
+  final n = taps < 0 ? 0 : taps;
+  for (var i = 0; i < n; i++) {
+    s.increment();
+  }
+  return (
+    stored: {
+      ...v,
+      'count': s.count,
+      'rounds': s.rounds,
+      'target': s.target,
+      'presetId': s.preset.id,
+      'sequence': s.sequence,
+      'sequenceStep': s.sequenceStep,
+    },
+    taps: n,
+  );
+}
+
+/// What the tasbīḥ widget shows: the count, the goal (0 for none) and the dhikr.
+Map<String, Object?> tasbihWidgetState(Object? stored) {
+  final v = stored is Map ? stored : const {};
+  final preset = dhikrPresets.where((p) => p.id == v['presetId']).firstOrNull ?? dhikrPresets.first;
+  return {
+    'count': v['count'] is num ? (v['count'] as num).toInt() : 0,
+    'target': v['target'] is num ? (v['target'] as num).toInt() : preset.defaultTarget,
+    'name': preset.transliteration,
+    'presetId': preset.id,
+    'sequence': v['sequence'] == true,
+    'sequenceStep': v['sequenceStep'] is num ? (v['sequenceStep'] as num).toInt() % 3 : 0,
+    // The after-prayer sequence's three, so the widget can move on by itself.
+    'sequenceNames': [for (final p in dhikrPresets.take(3)) p.transliteration],
   };
 }
