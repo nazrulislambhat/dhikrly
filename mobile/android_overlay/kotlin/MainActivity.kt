@@ -28,6 +28,14 @@ class MainActivity : AudioServiceActivity() {
                     when (call.method) {
                         "timeZone" -> result.success(TimeZone.getDefault().id)
                         "openSettings" -> { openSettings(); result.success(null) }
+                        "shareText" -> {
+                            val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(android.content.Intent.EXTRA_TEXT, call.arguments as String)
+                            }
+                            startActivity(android.content.Intent.createChooser(send, null))
+                            result.success(null)
+                        }
                         "filesDir" -> result.success(filesDir.path)
                         "install" -> { install(call.arguments as String); result.success(true) }
                         "vibrate" -> { vibrate(call.arguments as? String ?: "tick"); result.success(null) }

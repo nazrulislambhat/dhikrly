@@ -56,7 +56,9 @@ export interface QuranSettings {
   playbackRate: number;
   repeatVerse: boolean;
   surah: number;
-  viewMode: 'reader';
+  viewMode: 'reader' | 'mushaf';
+  /** Page of the Madīnah muṣḥaf last open in the page view. */
+  mushafPage?: number;
   continuousRecitationDefaulted?: boolean;
   inlineLayoutDefaulted?: boolean;
 }

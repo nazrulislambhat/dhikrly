@@ -11,6 +11,7 @@ import '../services/quran_text.dart';
 import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import 'mushaf_page.dart';
 import 'quran_settings_page.dart';
 import 'widgets.dart';
 
@@ -88,6 +89,20 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   }
 
   SurahMeta get _meta => surahByNumber(widget.surah)!;
+
+  /// Opens the muṣḥaf at the page of the verse being recited or read.
+  void _toPages() {
+    final ayah = _mine && _pb.verse != null ? _pb.verse! : _from;
+    final page = _verses?.where((v) => v.number == ayah).firstOrNull?.page;
+    QuranPrefs.save(widget.storage, {'viewMode': 'mushaf', if (page != null) 'mushafPage': page});
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => MushafPage(storage: widget.storage, page: page, surah: widget.surah, ayah: ayah),
+        ),
+      ),
+    );
+  }
 
   void _prefsChanged() {
     if (mounted) setState(() {});
@@ -217,7 +232,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
     final verses = _verses;
     final done = completedSurahs(widget.storage.read(quranTrackerKey)).contains(m.number);
     return Scaffold(
-      bottomNavigationBar: _mine ? _MiniPlayer(meta: m, playback: _pb, player: _player) : null,
+      bottomNavigationBar: _mine ? QuranMiniPlayer(meta: m, playback: _pb, player: _player) : null,
       body: SafeArea(
         child: NotificationListener<ScrollEndNotification>(
           onNotification: (_) {
@@ -247,6 +262,18 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                       ),
                     ),
                   ],
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 10),
+                  child: Row(
+                    children: [
+                      OptionChip(label: 'Verses', selected: true, onTap: () {}),
+                      const SizedBox(width: 8),
+                      OptionChip(label: 'Pages', selected: false, onTap: _toPages),
+                    ],
+                  ),
                 ),
               ),
               SliverToBoxAdapter(
@@ -518,8 +545,8 @@ class _Verse extends StatelessWidget {
 /// the controls, as words.
 String _speed(double s) => '${s == s.roundToDouble() ? s.toInt() : s}×';
 
-class _MiniPlayer extends StatelessWidget {
-  const _MiniPlayer({required this.meta, required this.playback, required this.player});
+class QuranMiniPlayer extends StatelessWidget {
+  const QuranMiniPlayer({super.key, required this.meta, required this.playback, required this.player});
 
   final SurahMeta meta;
   final QuranPlayback playback;

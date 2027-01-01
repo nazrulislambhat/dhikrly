@@ -9,7 +9,6 @@ import {
   Download,
   Eye,
   EyeOff,
-  Headphones,
   Pause,
   Play,
   Repeat2,
@@ -49,6 +48,9 @@ import {
   type NormalizedWordSegment,
 } from '@/lib/quranWordSync';
 import { load, save } from '@/lib/storage';
+import MushafView from '@/components/quran/MushafView';
+import { juzForPage, loadMushafPage, surahEnglishName, type MushafVerse } from '@/lib/mushaf';
+import { Tabs } from '@/components/ui';
 import {
   DEFAULT_QURAN_SETTINGS,
   DEFAULT_QURAN_DAILY_GOAL,
@@ -67,6 +69,7 @@ import {
   type QuranSettings,
   type QuranSurah,
   type QuranVerse,
+  getSurahStartPage,
 } from '@/lib/quran';
 
 const OFFLINE_QURAN_ENABLED = isOfflineQuranEnabled();
@@ -352,7 +355,20 @@ export default function QuranPage() {
   const translitFontSize =
     settings.transliterationFontSize ?? DEFAULT_QURAN_SETTINGS.transliterationFontSize ?? 13;
   const urduFontSize = translationFontSize + 3;
-  const playbackVerses = useMemo(() => visibleChapter?.verses ?? [], [visibleChapter]);
+  const [mushafVerses, setMushafVerses] = useState<Record<number, QuranVerse[]>>({});
+  const isMushaf = settings.viewMode === 'mushaf';
+  const mushafQueue = useMemo(
+    () =>
+      Object.keys(mushafVerses)
+        .map(Number)
+        .sort((a, b) => a - b)
+        .flatMap((p) => mushafVerses[p]),
+    [mushafVerses],
+  );
+  const playbackVerses = useMemo(
+    () => (isMushaf && mushafQueue.length ? mushafQueue : visibleChapter?.verses ?? []),
+    [isMushaf, mushafQueue, visibleChapter],
+  );
   const playbackVerseIndex = playbackVerses.findIndex(
     (verse) => verse.number === activeAyah && verse.surahNumber === activeSurah,
   );
@@ -402,7 +418,11 @@ export default function QuranPage() {
         playbackRate:
           PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
           prev.playbackRate,
-        viewMode: 'reader',
+        viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
+        mushafPage:
+          typeof saved.mushafPage === 'number' && saved.mushafPage >= 1 && saved.mushafPage <= 604
+            ? saved.mushafPage
+            : undefined,
       }));
     }
     const cached = load<ChapterCache | null>(QURAN_CACHE_KEY, null);
@@ -1416,9 +1436,85 @@ export default function QuranPage() {
       const clamped = Math.min(114, Math.max(1, surahNumber));
       stopPlayback();
       updateSetting('surah', clamped);
+      updateSetting('mushafPage', getSurahStartPage(clamped));
     },
     [stopPlayback, updateSetting],
   );
+
+  const mushafPage = settings.mushafPage ?? getSurahStartPage(settings.surah);
+
+  const toPlayable = useCallback(
+    (v: MushafVerse, page: number): QuranVerse => ({
+      number: v.ayah,
+      arabic: v.arabic,
+      translation: v.translation,
+      audio: v.audio,
+      page,
+      surahNumber: v.surah,
+    }),
+    [],
+  );
+
+  const addMushafPage = useCallback(
+    (page: number, verses: MushafVerse[]) => {
+      setMushafVerses((current) =>
+        current[page] ? current : { ...current, [page]: verses.map((v) => toPlayable(v, page)) },
+      );
+    },
+    [toPlayable],
+  );
+
+  const setViewMode = useCallback(
+    (mode: 'reader' | 'mushaf') => {
+      if (mode === 'mushaf' && settings.viewMode !== 'mushaf') {
+        // Open the page of the verse being read or recited, else the sūrah's first page.
+        const verse =
+          playbackVerses.find((v) => v.number === activeAyah && (v.surahNumber ?? settings.surah) === activeSurah) ??
+          (progress.lastRead?.surah === settings.surah
+            ? visibleChapter?.verses.find((v) => v.number === progress.lastRead?.ayah)
+            : undefined);
+        updateSetting('mushafPage', verse?.page ?? getSurahStartPage(settings.surah));
+      }
+      updateSetting('viewMode', mode);
+    },
+    [activeAyah, activeSurah, playbackVerses, progress.lastRead, settings.surah, settings.viewMode, updateSetting, visibleChapter],
+  );
+
+  const playFromMushaf = useCallback(
+    (verse: MushafVerse, pageVerses: MushafVerse[]) => {
+      const page = Object.entries(mushafVerses).find(([, vs]) =>
+        vs.some((v) => v.number === verse.ayah && v.surahNumber === verse.surah),
+      )?.[0];
+      const playable = toPlayable(verse, Number(page ?? mushafPage));
+      if (!page) addMushafPage(mushafPage, pageVerses);
+      playVerse(playable, true);
+    },
+    [addMushafPage, mushafPage, mushafVerses, playVerse, toPlayable],
+  );
+
+  // While reciting in the page view, keep the next page ready and turn to it when the recitation gets there.
+  useEffect(() => {
+    if (!isMushaf || activeAyah === null) return;
+    const entry = Object.entries(mushafVerses).find(([, vs]) =>
+      vs.some((v) => v.number === activeAyah && v.surahNumber === activeSurah),
+    );
+    if (!entry) return;
+    const page = Number(entry[0]);
+    if (!mushafVerses[page + 1] && page < 604) {
+      void loadMushafPage(page + 1, { translation: settings.translation, reciter: settings.reciter })
+        .then((data) => addMushafPage(page + 1, data.verses))
+        .catch(() => {});
+    }
+    const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
+    const shownFirst = wide ? (mushafPage % 2 === 1 ? mushafPage : mushafPage - 1) : mushafPage;
+    const shownLast = wide ? shownFirst + 1 : shownFirst;
+    if (shouldPlay && (page < shownFirst || page > shownLast)) updateSetting('mushafPage', page);
+  }, [activeAyah, activeSurah, addMushafPage, isMushaf, mushafPage, mushafVerses, settings.reciter, settings.translation, shouldPlay, updateSetting]);
+
+  // A new translation or reciter means new page data.
+  useEffect(() => {
+    setMushafVerses({});
+  }, [settings.translation, settings.reciter]);
 
   const openLocation = (location: QuranLocation) => {
     if (location.surah !== settings.surah) {
@@ -1456,10 +1552,14 @@ export default function QuranPage() {
         onToggleDark={toggleDark}
       >
         <TopBar
-          title={currentSurah?.englishName ?? 'Qur’an'}
+          title={
+            isMushaf
+              ? surahEnglishName(mushafVerses[mushafPage]?.[0]?.surahNumber ?? settings.surah) || 'Qur’an'
+              : currentSurah?.englishName ?? 'Qur’an'
+          }
           subtitle={
             <span suppressHydrationWarning>
-              Juzʾ {getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)}
+              Juzʾ {isMushaf ? juzForPage(mushafPage) : getJuzForPage(visibleChapter?.verses[0]?.page ?? 1)}
             </span>
           }
           action={
@@ -1474,7 +1574,19 @@ export default function QuranPage() {
           }
         />
 
-        {mounted && progress.lastRead && lastReadSurah && (
+        <div className="px-[var(--gutter)] md:px-8">
+          <Tabs
+            label="How to read"
+            value={isMushaf ? 'mushaf' : 'reader'}
+            onChange={(v) => setViewMode(v)}
+            items={[
+              { value: 'reader', label: 'Verses' },
+              { value: 'mushaf', label: 'Pages' },
+            ]}
+          />
+        </div>
+
+        {mounted && !isMushaf && progress.lastRead && lastReadSurah && (
           <Card className="mb-1">
             <button
               type="button"
@@ -1498,7 +1610,7 @@ export default function QuranPage() {
           <button
             type="button"
             onClick={() => {
-              if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+              if (!isMushaf && typeof window !== 'undefined' && window.innerWidth >= 1024) {
                 setSurahIndexOpen(true);
                 document.getElementById('surah-index-search')?.focus();
               } else {
@@ -1544,13 +1656,17 @@ export default function QuranPage() {
           )}
 
           {/* ── Two-Column Reader Workspace ── */}
-          <div className="grid grid-cols-1 gap-4 items-start lg:grid-cols-[276px_minmax(0,1fr)]">
+          <div
+            className={`grid grid-cols-1 gap-4 items-start ${
+              isMushaf && !surahIndexOpen ? '' : 'lg:grid-cols-[276px_minmax(0,1fr)]'
+            }`}
+          >
             {/* Left Sūrah / Juz’ / Saved Index Column */}
             <aside
               id="surah-index-panel"
               aria-label="Qur’ān index"
               className={`z-tile p-4 space-y-3 lg:sticky lg:top-6 ${
-                surahIndexOpen ? 'block' : 'hidden lg:block'
+                surahIndexOpen ? 'block' : isMushaf ? 'hidden' : 'hidden lg:block'
               }`}
             >
               <div className="relative">
@@ -1737,6 +1853,21 @@ export default function QuranPage() {
 
             {/* Right Main Reader Column */}
             <section className="min-w-0 space-y-4" aria-label="Quran reader">
+              {isMushaf ? (
+                <MushafView
+                  page={mushafPage}
+                  onPageChange={(p) => updateSetting('mushafPage', p)}
+                  translation={settings.translation}
+                  translationName={translations.find((t) => t.identifier === settings.translation)?.englishName}
+                  reciter={settings.reciter}
+                  activeKey={activeAyah !== null && activeAudio ? `${activeSurah}:${activeAyah}` : undefined}
+                  onPlay={playFromMushaf}
+                  isBookmarked={(surah, ayah) => bookmarks.some((b) => b.surah === surah && b.ayah === ayah)}
+                  onToggleBookmark={(surah, ayah) => toggleBookmark({ surah, ayah })}
+                  onVersesLoaded={addMushafPage}
+                />
+              ) : (
+                <>
               {/* Compact Reader Controls + Goal Bar */}
               <div className="z-tile p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -1992,9 +2123,25 @@ export default function QuranPage() {
                             }`}
                           >
                             <div className="mb-4 flex items-center justify-between gap-3">
-                              <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
-                                {verse.number}
-                              </NumberMark>
+                              {verse.audio ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!isPlaying) playVerse(verse);
+                                  }}
+                                  aria-label={`Play from verse ${verse.number}`}
+                                  title="Play from this verse"
+                                  className="cursor-pointer rounded-[10px]"
+                                >
+                                  <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
+                                    {verse.number}
+                                  </NumberMark>
+                                </button>
+                              ) : (
+                                <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
+                                  {verse.number}
+                                </NumberMark>
+                              )}
 
                               <div className="flex items-center gap-2">
                                 {hifzMode && (
@@ -2006,28 +2153,6 @@ export default function QuranPage() {
                                   >
                                     <EyeOff className="h-3.5 w-3.5 shrink-0" />
                                     <span>Hide</span>
-                                  </button>
-                                )}
-                                {verse.audio && (
-                                  <button
-                                    type="button"
-                                    onClick={() => playVerse(verse)}
-                                    className={`z-pill h-8 px-3.5 text-xs ${
-                                      isPlaying ? 'z-pill-primary' : 'z-pill-ghost'
-                                    }`}
-                                    aria-label={`${isPlaying ? 'Pause' : 'Play'} verse ${verse.number}`}
-                                  >
-                                    {isPlaying ? (
-                                      <>
-                                        <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                        <span>Pause</span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                                        <span>Listen</span>
-                                      </>
-                                    )}
                                   </button>
                                 )}
                                 <button
@@ -2115,6 +2240,8 @@ export default function QuranPage() {
                     </div>
                   )}
               </div>
+                </>
+              )}
 
               <QuranTrackerModal
                 dark={dark}

@@ -55,12 +55,20 @@ class QuranPrefs {
     this.translationSize = 15,
     this.showTranslation = true,
     this.showTransliteration = true,
+    this.pages = false,
+    this.mushafPage,
   });
 
   final double arabicSize;
   final double translationSize;
   final bool showTranslation;
   final bool showTransliteration;
+
+  /// Read page by page, as in a printed muṣḥaf (the website's "Pages").
+  final bool pages;
+
+  /// The muṣḥaf page last open, 1 to 604.
+  final int? mushafPage;
 
   static const arabicSizes = [24.0, 28.0, 32.0, 36.0, 40.0, 44.0];
   static const translationSizes = [13.0, 15.0, 17.0, 19.0];
@@ -77,6 +85,10 @@ class QuranPrefs {
       translationSize: num0(m['translationFontSize'], 15),
       showTranslation: m['showTranslation'] != false,
       showTransliteration: m['showTransliteration'] != false,
+      pages: m['viewMode'] == 'mushaf',
+      mushafPage: m['mushafPage'] is int && (m['mushafPage'] as int) >= 1 && (m['mushafPage'] as int) <= 604
+          ? m['mushafPage'] as int
+          : null,
     );
     current.value = p;
     return p;

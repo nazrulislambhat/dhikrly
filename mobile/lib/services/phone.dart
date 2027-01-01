@@ -63,4 +63,7 @@ abstract final class Phone {
 
   /// Android's notification settings for this app.
   static Future<void> openSettings() => _ask<void>('openSettings');
+
+  /// Android's share sheet with [text].
+  static Future<void> shareText(String text) => _ask<void>('shareText', text);
 }
