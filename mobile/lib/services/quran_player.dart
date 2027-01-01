@@ -145,6 +145,12 @@ class QuranPlayer {
     _emit();
   }
 
+  /// Plays at [speed], one of 0.75, 1, 1.25 and 1.5.
+  Future<void> setSpeed(double speed) async {
+    await _player.setSpeed(speed);
+    _emit();
+  }
+
   /// Plays the same verse again and again, or goes on through the surah.
   Future<void> toggleRepeatVerse() async {
     await _player.setLoopMode(_player.loopMode == LoopMode.one ? LoopMode.off : LoopMode.one);

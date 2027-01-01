@@ -55,12 +55,44 @@ class QuranPrefs {
     this.translationSize = 15,
     this.showTranslation = true,
     this.showTransliteration = true,
+    this.pages = false,
+    this.mushafPage,
+    this.wordByWord = true,
+    this.highlightWords = true,
+    this.followRecitation = true,
+    this.mushafTranslation = false,
+    this.mushafTransliteration = false,
+    this.mushafNoteSize = 14,
   });
 
   final double arabicSize;
   final double translationSize;
   final bool showTranslation;
   final bool showTransliteration;
+
+  /// Read page by page, as in a printed muṣḥaf (the website's "Pages").
+  final bool pages;
+
+  /// The muṣḥaf page last open, 1 to 604.
+  final int? mushafPage;
+
+  /// Each word's meaning under it.
+  final bool wordByWord;
+
+  /// The word the reciter is saying is marked.
+  final bool highlightWords;
+
+  /// The reader keeps the verse being recited on screen.
+  final bool followRecitation;
+
+  /// Each verse's translation under it on the muṣḥaf page. Off keeps pages Arabic only.
+  final bool mushafTranslation;
+
+  /// Each verse's transliteration under it on the muṣḥaf page.
+  final bool mushafTransliteration;
+
+  /// Size of that text on the page, 12 to 18.
+  final double mushafNoteSize;
 
   static const arabicSizes = [24.0, 28.0, 32.0, 36.0, 40.0, 44.0];
   static const translationSizes = [13.0, 15.0, 17.0, 19.0];
@@ -77,6 +109,19 @@ class QuranPrefs {
       translationSize: num0(m['translationFontSize'], 15),
       showTranslation: m['showTranslation'] != false,
       showTransliteration: m['showTransliteration'] != false,
+      pages: m['viewMode'] == 'mushaf',
+      wordByWord: m['showWordByWord'] != false,
+      highlightWords: m['highlightWords'] != false,
+      followRecitation: m['followRecitation'] != false,
+      mushafTranslation: m['mushafTranslation'] == true,
+      mushafTransliteration: m['mushafTransliteration'] == true,
+      mushafNoteSize:
+          m['mushafNoteSize'] is num && (m['mushafNoteSize'] as num) >= 12 && (m['mushafNoteSize'] as num) <= 18
+          ? (m['mushafNoteSize'] as num).toDouble()
+          : 14,
+      mushafPage: m['mushafPage'] is int && (m['mushafPage'] as int) >= 1 && (m['mushafPage'] as int) <= 604
+          ? m['mushafPage'] as int
+          : null,
     );
     current.value = p;
     return p;
@@ -203,6 +248,40 @@ Future<Map<int, List<WordTiming>>> loadWordTimings(AppStorage storage, int surah
     final parsed = parse(res.body);
     if (parsed.isNotEmpty) storage.store.set(key, res.body);
     return _segmentMemo[key] = parsed;
+  } catch (_) {
+    return const {};
+  }
+}
+
+final _wordsMemo = <int, Map<int, List<VerseWord>>>{};
+
+/// Each verse's words with their meanings, for [surah]: from the phone once
+/// loaded, otherwise from the website's word-by-word data. Empty when neither
+/// is there; the reader then shows the verse's text without meanings.
+Map<int, List<VerseWord>>? cachedChapterWords(int surah) => _wordsMemo[surah];
+
+Future<Map<int, List<VerseWord>>> loadChapterWords(AppStorage storage, int surah) async {
+  final memo = _wordsMemo[surah];
+  if (memo != null) return memo;
+  final key = 'dhikrly_quran_words_${surah}_v1';
+  final cached = storage.store.get(key);
+  if (cached != null) {
+    try {
+      final parsed = chapterWords(jsonDecode(cached));
+      if (parsed.isNotEmpty) return _wordsMemo[surah] = parsed;
+    } catch (_) {}
+  }
+  try {
+    final res = await http
+        .get(Uri.parse('${Config.webBase}/api/quran?resource=wbw&number=$surah'))
+        .timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) return const {};
+    final parsed = chapterWords(jsonDecode(res.body));
+    if (parsed.isNotEmpty) {
+      storage.store.set(key, res.body);
+      _wordsMemo[surah] = parsed;
+    }
+    return parsed;
   } catch (_) {
     return const {};
   }

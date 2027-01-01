@@ -51,12 +51,26 @@ export interface QuranSettings {
   showTranslation: boolean;
   showDualTranslation?: boolean;
   showTransliteration?: boolean;
+  /** Each word's meaning under it. */
+  showWordByWord?: boolean;
+  /** The word being recited is marked. */
+  highlightWords?: boolean;
+  /** The reader scrolls to the verse being recited. */
+  followRecitation?: boolean;
   autoPlayNext: boolean;
   playbackMode: 'verse' | 'surah';
   playbackRate: number;
   repeatVerse: boolean;
   surah: number;
-  viewMode: 'reader';
+  viewMode: 'reader' | 'mushaf';
+  /** Page of the Madīnah muṣḥaf last open in the page view. */
+  mushafPage?: number;
+  /** Each verse's translation under it in the page view. Off keeps pages Arabic only. */
+  mushafTranslation?: boolean;
+  /** Each verse's transliteration under it in the page view. */
+  mushafTransliteration?: boolean;
+  /** Size of that text in the page view, 12 to 18px. */
+  mushafNoteSize?: number;
   continuousRecitationDefaulted?: boolean;
   inlineLayoutDefaulted?: boolean;
 }
@@ -93,6 +107,9 @@ export const DEFAULT_QURAN_SETTINGS: QuranSettings = {
   showTranslation: true,
   showDualTranslation: true,
   showTransliteration: true,
+  showWordByWord: true,
+  highlightWords: true,
+  followRecitation: true,
   autoPlayNext: true,
   playbackMode: 'surah',
   playbackRate: 1,

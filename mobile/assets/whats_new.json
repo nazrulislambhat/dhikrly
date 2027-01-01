@@ -1,5 +1,37 @@
 [
   {
+    "version": "1.17.0",
+    "added": [
+      "Pages can show each verse's translation and transliteration under it. Turn them on in Reading settings, under Pages, and choose the size of that text"
+    ]
+  },
+  {
+    "version": "1.16.0",
+    "added": [
+      "Word-by-word meanings under every word of the Qur'an, and the word being recited marked as you listen"
+    ],
+    "improved": [
+      "A new reader: Play, Back, Next and the speed sit in a toolbar at the top, and tapping a verse number starts the recitation there",
+      "The reader follows the recitation and keeps the verse on screen. Scroll yourself to stop following, then tap Go to verse",
+      "Reading settings in one place, with Display and Recitation: meanings, translation, highlighting, following, reciter and speed"
+    ]
+  },
+  {
+    "version": "1.15.1",
+    "improved": [
+      "Muṣḥaf pages use type sized to your screen, so a whole page fits on smaller phones"
+    ]
+  },
+  {
+    "version": "1.15.0",
+    "added": [
+      "Read the Qur'an page by page, as in the 604-page Madīnah muṣḥaf. Choose Pages at the top of any surah. Swipe right for the next page, and tap a verse to play, save, copy or share it"
+    ],
+    "improved": [
+      "Pages work offline for surahs you've downloaded, and turn by themselves as the recitation moves on"
+    ]
+  },
+  {
     "version": "1.14.2",
     "added": [
       "Add a missing masjid directly from the Masjids screen, with nearby peer review so confirmed masjids appear for everyone"

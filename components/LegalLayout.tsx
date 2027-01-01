@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { useState } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 import { SiteShell } from '@/components/site/SiteShell';
 
@@ -27,16 +26,6 @@ export default function LegalLayout({
 }: LegalLayoutProps) {
   const [dark, toggleDark] = useTheme();
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
-    const existing = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
-      dark,
-      sound: true,
-    });
-    save(SETTINGS_KEY, { ...existing, dark });
-  }, [dark]);
 
   return (
     <SiteShell active="legal" dark={dark} onToggleDark={toggleDark}>

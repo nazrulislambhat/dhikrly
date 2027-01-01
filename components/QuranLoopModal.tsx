@@ -69,7 +69,7 @@ export default function QuranLoopModal({
       className={`fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim ${overlay}`}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={`w-full max-w-md sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] p-6 ${panel} relative`}>
+      <div role="dialog" aria-modal="true" aria-label="Repeat and loop" className={`w-full max-w-md sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] p-6 ${panel} relative`}>
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[var(--line)]">
           <div className="flex items-center gap-2">

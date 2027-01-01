@@ -14,6 +14,8 @@ export 'src/dua.dart';
 export 'src/dua_data.dart';
 export 'src/halal.dart';
 export 'src/juz.dart';
+export 'src/mushaf.dart';
+export 'src/words.dart';
 export 'src/more.dart';
 export 'src/more_data.dart';
 export 'src/practice.dart';

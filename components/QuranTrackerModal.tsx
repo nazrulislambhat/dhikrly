@@ -129,6 +129,9 @@ function QuranTrackerModalContent({
   return (
     <div className="fixed inset-0 z-[9990] flex items-end justify-center sm:items-center sm:p-4 sheet-scrim bg-[var(--scrim)]">
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Qur’an reading tracker"
         className={`w-full max-w-xl max-h-[92vh] flex flex-col sheet-panel rounded-t-[24px] sm:rounded-[var(--radius-card)] border-0 overflow-hidden ${modalBg}`}
       >
         {/* Header */}
