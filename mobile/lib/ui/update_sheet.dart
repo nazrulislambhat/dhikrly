@@ -138,6 +138,12 @@ Future<void> showUpdate(BuildContext context, Updater updater) => _sheet(
               textAlign: TextAlign.center,
               style: DhikrlyType.body.copyWith(color: c.ink),
             ),
+            const SizedBox(height: 4),
+            Text(
+              'You can leave Dhikrly. It keeps downloading, and asks to install when you come back.',
+              textAlign: TextAlign.center,
+              style: DhikrlyType.small.copyWith(color: c.ink2),
+            ),
             const SizedBox(height: 18),
           ] else ...[
             BlockButton(
@@ -152,7 +158,7 @@ Future<void> showUpdate(BuildContext context, Updater updater) => _sheet(
             const SizedBox(height: 12),
             Text(
               step == UpdateStep.failed
-                  ? 'That didn’t work. Check your connection and free space.'
+                  ? 'That didn’t work. Check your connection and free space. Trying again carries on where it stopped.'
                   : 'Android asks you to confirm. Your prayers, adhkār and settings stay.',
               textAlign: TextAlign.center,
               style: DhikrlyType.small.copyWith(color: step == UpdateStep.failed ? c.danger : c.ink2),

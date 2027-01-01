@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.17.2",
+    "improved": [
+      "Updates keep downloading when you leave Dhikrly, pick up where they stopped if cut off, and ask to install when you come back"
+    ]
+  },
+  {
     "version": "1.17.1",
     "improved": [
       "Qur'an words no longer show stray Chinese-looking characters, as in the last verse of Al-Fātiḥah"

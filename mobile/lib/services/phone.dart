@@ -37,11 +37,25 @@ abstract final class Phone {
 
   /// Keeps the app running while the Qur'an downloads, with a progress
   /// notification (DownloadService.kt). Called again to update the progress.
-  static Future<void> downloadProgress(String title, int done, int total) =>
-      _ask<void>('downloadProgress', {'title': title, 'done': done, 'total': total});
+  /// [by] names who is downloading, so the Qur'an and an update can share
+  /// the one notification; [text] replaces the "done of total verses" line.
+  static Future<void> downloadProgress(String title, int done, int total, {String? text, String by = 'quran'}) {
+    _downloading.add(by);
+    return _ask<void>('downloadProgress', {'title': title, 'done': done, 'total': total, 'text': text});
+  }
 
   /// Ends the download notification and lets Android pause the app again.
-  static Future<void> downloadDone() => _ask<void>('downloadDone');
+  /// Only once nobody else is downloading. [finished] leaves a note behind,
+  /// such as an update ready to install.
+  static Future<void> downloadDone({String by = 'quran', String? finished}) async {
+    _downloading.remove(by);
+    if (_downloading.isEmpty) await _ask<void>('downloadDone', finished);
+  }
+
+  static final _downloading = <String>{};
+
+  /// Takes away the note [downloadDone] left.
+  static Future<void> downloadNoteClear() => _ask<void>('downloadNoteClear');
 
   /// Hands Android the week's adhāns (AdhanAlarms.kt): a JSON list of
   /// {id, at (ms), title, body, path}. An empty list cancels them.
