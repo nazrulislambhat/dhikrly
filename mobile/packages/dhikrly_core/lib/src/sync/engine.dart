@@ -49,7 +49,8 @@ abstract class SyncBackend {
 
   /// Join the person's channel. [onNudge] runs when another device sent ops;
   /// [onLive] when the connection comes up or goes down. Returns a closer.
-  Future<void Function()> connect(String userId, {required void Function() onNudge, required void Function(bool live) onLive});
+  Future<void Function()> connect(String userId,
+      {required void Function() onNudge, required void Function(bool live) onLive});
 
   /// Tell the person's other devices that ops were saved.
   Future<void> nudge();
@@ -259,7 +260,8 @@ class SyncEngine {
     store.set(metaKey(uid), jsStringify({'cursor': m.cursor, 'snapshotAt': m.snapshotAt, 'specs': specsVersion}));
   }
 
-  String _nowIso() => _clock().toUtc().toIso8601String().replaceFirstMapped(RegExp(r'\.(\d{3})\d*Z$'), (m) => '.${m[1]}Z');
+  String _nowIso() =>
+      _clock().toUtc().toIso8601String().replaceFirstMapped(RegExp(r'\.(\d{3})\d*Z$'), (m) => '.${m[1]}Z');
 
   void _enqueue(List<SyncOp> drafts, {String Function(SyncOp d, int i)? idFor}) {
     final at = _nowIso();

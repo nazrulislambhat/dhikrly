@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.17.1",
+    "improved": [
+      "Qur'an words no longer show stray Chinese-looking characters, as in the last verse of Al-Fātiḥah"
+    ]
+  },
+  {
     "version": "1.17.0",
     "added": [
       "Pages can show each verse's translation and transliteration under it. Turn them on in Reading settings, under Pages, and choose the size of that text"

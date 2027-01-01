@@ -49,7 +49,8 @@ class DhikrPreset {
 }
 
 class SurahMeta {
-  const SurahMeta(this.number, this.name, this.englishName, this.englishNameTranslation, this.numberOfAyahs, this.revelationType);
+  const SurahMeta(
+      this.number, this.name, this.englishName, this.englishNameTranslation, this.numberOfAyahs, this.revelationType);
   final int number;
 
   /// The Arabic name.
@@ -61,14 +62,22 @@ class SurahMeta {
 }
 
 const adhkarCategories = <AdhkarCategory>[
-  AdhkarCategory("morning", "Morning Adhkār", "أذكار الصباح", "Recited after Fajr until sunrise for protection, barakah, and clarity"),
-  AdhkarCategory("evening", "Evening Adhkār", "أذكار المساء", "Recited between Asr and Maghrib for safety through the night"),
-  AdhkarCategory("post-salah", "After Farḍ Ṣalāh", "أذكار بعد الصلاة المفروضة", "Sunnah remembrance prescribed immediately following each obligatory prayer"),
-  AdhkarCategory("sleep", "Before Sleep", "أذكار النوم", "Supplications of peaceful rest, angelic protection, and surrendering the soul"),
-  AdhkarCategory("waking", "Upon Waking", "أذكار الاستيقاظ", "Gratitude for the renewal of life and praising the Ever-Living Sustainer"),
-  AdhkarCategory("protection", "Protection & Refuge", "الحفظ والتحصين", "Shield against anxiety, evil eye, illness, harm, and devilish whispers"),
-  AdhkarCategory("istighfar", "Istighfār & Repentance", "الاستغفار والتوبة", "Seeking cleansing, forgiveness, and mercy from the All-Forgiving"),
-  AdhkarCategory("quran", "Qur’anic Supplications", "أدعية من القرآن الكريم", "Timeless duas taught by the Prophets in the Noble Qur’an"),
+  AdhkarCategory("morning", "Morning Adhkār", "أذكار الصباح",
+      "Recited after Fajr until sunrise for protection, barakah, and clarity"),
+  AdhkarCategory(
+      "evening", "Evening Adhkār", "أذكار المساء", "Recited between Asr and Maghrib for safety through the night"),
+  AdhkarCategory("post-salah", "After Farḍ Ṣalāh", "أذكار بعد الصلاة المفروضة",
+      "Sunnah remembrance prescribed immediately following each obligatory prayer"),
+  AdhkarCategory("sleep", "Before Sleep", "أذكار النوم",
+      "Supplications of peaceful rest, angelic protection, and surrendering the soul"),
+  AdhkarCategory("waking", "Upon Waking", "أذكار الاستيقاظ",
+      "Gratitude for the renewal of life and praising the Ever-Living Sustainer"),
+  AdhkarCategory("protection", "Protection & Refuge", "الحفظ والتحصين",
+      "Shield against anxiety, evil eye, illness, harm, and devilish whispers"),
+  AdhkarCategory("istighfar", "Istighfār & Repentance", "الاستغفار والتوبة",
+      "Seeking cleansing, forgiveness, and mercy from the All-Forgiving"),
+  AdhkarCategory("quran", "Qur’anic Supplications", "أدعية من القرآن الكريم",
+      "Timeless duas taught by the Prophets in the Noble Qur’an"),
 ];
 
 const allAdhkar = <AdhkarItem>[
@@ -80,7 +89,8 @@ const allAdhkar = <AdhkarItem>[
     title: "We have entered the morning upon the natural disposition of Islam",
     titleAr: "أَصْبَحْنَا عَلَى فِطْرَةِ الإِسْلاَمِ",
     ar: "أَصْبَحْنَا عَلَى فِطْرَةِ الإِسْلاَمِ، وَعَلَى كَلِمَةِ الإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ.",
-    transliteration: "Aṣbaḥnā 'alā fiṭratil-Islām, wa 'alā kalimatil-ikhlāṣ, wa 'alā dīni nabiyyinā Muḥammadin ṣallallāhu 'alayhi wa sallam, wa 'alā millati abīnā Ibrāhīma ḥanīfan musliman wa mā kāna minal-mushrikīn.",
+    transliteration:
+        "Aṣbaḥnā 'alā fiṭratil-Islām, wa 'alā kalimatil-ikhlāṣ, wa 'alā dīni nabiyyinā Muḥammadin ṣallallāhu 'alayhi wa sallam, wa 'alā millati abīnā Ibrāhīma ḥanīfan musliman wa mā kāna minal-mushrikīn.",
     en: "We have entered the morning upon the natural religion of Islam, the word of sincere faith, the religion of our Prophet Muhammad (ﷺ), and the creed of our father Ibrahim, upright and submitting to Allah, and he was not among the polytheists.",
     virtue: "Renews pure monotheism and connection with the prophetic lineage each morning.",
     source: "Musnad Ahmad (3/406) · Sahih",
@@ -93,9 +103,11 @@ const allAdhkar = <AdhkarItem>[
     title: "Sayyid al-Istighfār (The Master Supplication for Forgiveness)",
     titleAr: "سَيِّدُ الاِسْتِغْفَارِ",
     ar: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",
-    transliteration: "Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mastata'tu, a'ūdhu bika min sharri mā ṣana'tu, abū'u laka bini'matika 'alayya, wa abū'u bidhanbī faghfir lī fa-innahu lā yaghfirudh-dhunūba illā ant.",
+    transliteration:
+        "Allāhumma anta Rabbī lā ilāha illā anta, khalaqtanī wa anā 'abduka, wa anā 'alā 'ahdika wa wa'dika mastata'tu, a'ūdhu bika min sharri mā ṣana'tu, abū'u laka bini'matika 'alayya, wa abū'u bidhanbī faghfir lī fa-innahu lā yaghfirudh-dhunūba illā ant.",
     en: "O Allah, You are my Lord; there is no deity worthy of worship except You. You created me and I am Your servant, and I uphold Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge before You Your blessing upon me, and I acknowledge my sin, so forgive me, for none forgives sins except You.",
-    virtue: "Whoever recites this during the day with conviction and dies before evening will be among the people of Paradise (and likewise at night).",
+    virtue:
+        "Whoever recites this during the day with conviction and dies before evening will be among the people of Paradise (and likewise at night).",
     source: "Sahih al-Bukhari (6306)",
   ),
   AdhkarItem(
@@ -106,7 +118,8 @@ const allAdhkar = <AdhkarItem>[
     title: "Praise by the weight of His Throne and ink of His words",
     titleAr: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ",
     ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.",
-    transliteration: "Subḥānallāhi wa biḥamdih: 'adada khalqih, wa riḍā nafsih, wa zinata 'arshih, wa midāda kalimātih.",
+    transliteration:
+        "Subḥānallāhi wa biḥamdih: 'adada khalqih, wa riḍā nafsih, wa zinata 'arshih, wa midāda kalimātih.",
     en: "Glory be to Allah and His praise, according to the count of His creation, according to His pleasure, according to the weight of His Throne, and according to the ink of His words.",
     virtue: "Outweighs hours of continuous recitation according to the Prophet ﷺ speaking to Juwayriyah (ra).",
     source: "Sahih Muslim (2726)",
@@ -132,9 +145,11 @@ const allAdhkar = <AdhkarItem>[
     title: "Pleasure with Allah as Lord, Islam as Religion & Muhammad as Prophet",
     titleAr: "رَضِيتُ بِاللَّهِ رَبًّا",
     ar: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالإِسْلاَمِ دِينًا، وَبِمُحَمَّدٍ صلى الله عليه وسلم نَبِيًّا.",
-    transliteration: "Raḍītu billāhi Rabban, wa bil-Islāmi dīnan, wa bi-Muḥammadin (ṣallallāhu 'alayhi wa sallam) nabiyyā.",
+    transliteration:
+        "Raḍītu billāhi Rabban, wa bil-Islāmi dīnan, wa bi-Muḥammadin (ṣallallāhu 'alayhi wa sallam) nabiyyā.",
     en: "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet.",
-    virtue: "Allah takes it upon Himself to please whoever recites this three times morning and evening on the Day of Resurrection.",
+    virtue:
+        "Allah takes it upon Himself to please whoever recites this three times morning and evening on the Day of Resurrection.",
     source: "Jami` at-Tirmidhi (3389) · Hasan Sahih",
   ),
   AdhkarItem(
@@ -145,7 +160,8 @@ const allAdhkar = <AdhkarItem>[
     title: "We have reached the evening and dominion belongs to Allah",
     titleAr: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ",
     ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
-    transliteration: "Amsaynā wa amsal-mulku lillāh, wal-ḥamdu lillāh, lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa Huwa 'alā kulli shay'in Qadīr.",
+    transliteration:
+        "Amsaynā wa amsal-mulku lillāh, wal-ḥamdu lillāh, lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa Huwa 'alā kulli shay'in Qadīr.",
     en: "We have reached the evening and the kingdom belongs to Allah, and all praise is for Allah. None has the right to be worshipped except Allah alone, without partner; to Him belongs all dominion and praise, and He has power over all things.",
     virtue: "Affirms that the sovereignty of the universe belongs only to Allah as the shadows fall.",
     source: "Sahih Muslim (2723)",
@@ -171,7 +187,8 @@ const allAdhkar = <AdhkarItem>[
     title: "Supplication for Health in Body, Hearing & Sight",
     titleAr: "اللَّهُمَّ عَافِنِي فِي بَدَنِي",
     ar: "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.",
-    transliteration: "Allāhumma 'āfinī fī badanī, Allāhumma 'āfinī fī sam'ī, Allāhumma 'āfinī fī baṣarī, lā ilāha illā ant.",
+    transliteration:
+        "Allāhumma 'āfinī fī badanī, Allāhumma 'āfinī fī sam'ī, Allāhumma 'āfinī fī baṣarī, lā ilāha illā ant.",
     en: "O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. There is no deity worthy of worship except You.",
     virtue: "A plea for physical, mental and spiritual preservation against decay and afflictions.",
     source: "Sunan Abi Dawud (5090) · Hasan",
@@ -197,9 +214,11 @@ const allAdhkar = <AdhkarItem>[
     title: "The Great Post-Prayer Tasbīḥ (100 Remembrance)",
     titleAr: "التَّسْبِيحُ عَقِبَ الصَّلَوَاتِ",
     ar: "سُبْحَانَ اللَّهِ (٣٣)، الْحَمْدُ لِلَّهِ (٣٣)، اللَّهُ أَكْبَرُ (٣٣). لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
-    transliteration: "Subḥānallāh (33×), Al-ḥamdu lillāh (33×), Allāhu Akbar (33×). Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa Huwa 'alā kulli shay'in Qadīr.",
+    transliteration:
+        "Subḥānallāh (33×), Al-ḥamdu lillāh (33×), Allāhu Akbar (33×). Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa Huwa 'alā kulli shay'in Qadīr.",
     en: "Glory be to Allah (33×), Praise be to Allah (33×), Allah is the Greatest (33×). None has the right to be worshipped except Allah alone, without partner; to Him belongs all dominion and praise, and He has power over all things.",
-    virtue: "Whoever says this after every prayer, their sins will be forgiven even if they are like the foam of the sea.",
+    virtue:
+        "Whoever says this after every prayer, their sins will be forgiven even if they are like the foam of the sea.",
     source: "Sahih Muslim (597)",
   ),
   AdhkarItem(
@@ -210,9 +229,11 @@ const allAdhkar = <AdhkarItem>[
     title: "Āyat al-Kursī (The Verse of the Throne)",
     titleAr: "آيَةُ الْكُرْسِيِّ",
     ar: "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ.",
-    transliteration: "Allāhu lā ilāha illā Huwal-Ḥayyul-Qayyūm, lā ta'khudhuhū sinatun wa lā nawm, lahū mā fis-samāwāti wa mā fil-arḍ, man dhal-ladhī yashfa'u 'indahū illā bi-idhnih...",
+    transliteration:
+        "Allāhu lā ilāha illā Huwal-Ḥayyul-Qayyūm, lā ta'khudhuhū sinatun wa lā nawm, lahū mā fis-samāwāti wa mā fil-arḍ, man dhal-ladhī yashfa'u 'indahū illā bi-idhnih...",
     en: "Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep...",
-    virtue: "Whoever recites it after every obligatory prayer, nothing stands between him and entering Paradise except death.",
+    virtue:
+        "Whoever recites it after every obligatory prayer, nothing stands between him and entering Paradise except death.",
     source: "Sunan an-Nasa’i al-Kubra (9928) · Sahih",
   ),
   AdhkarItem(
@@ -236,7 +257,8 @@ const allAdhkar = <AdhkarItem>[
     title: "In Your Name I place my side and in Your Name I raise it",
     titleAr: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي",
     ar: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ.",
-    transliteration: "Bismika Rabbī waḍa'tu jambī, wa bika arfa'uh, fa-in amsakta nafsī farḥam-hā, wa in arsaltahā faḥfaẓhā bimā taḥfaẓu bihī 'ibādakaṣ-ṣāliḥīn.",
+    transliteration:
+        "Bismika Rabbī waḍa'tu jambī, wa bika arfa'uh, fa-in amsakta nafsī farḥam-hā, wa in arsaltahā faḥfaẓhā bimā taḥfaẓu bihī 'ibādakaṣ-ṣāliḥīn.",
     en: "In Your Name, my Lord, I lay down my side and in Your Name I raise it. If You hold back my soul, then have mercy on it, and if You release it, then protect it with that wherewith You protect Your righteous servants.",
     virtue: "Offers the soul to Allah’s care during sleep.",
     source: "Sahih al-Bukhari (6320) & Muslim (2714)",
@@ -264,7 +286,8 @@ const allAdhkar = <AdhkarItem>[
     ar: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.",
     transliteration: "Ḥasbiyallāhu lā ilāha illā Huwa, 'alayhi tawakkaltu wa Huwa Rabbul-'Arshil-'Aẓīm.",
     en: "Allah is sufficient for me. There is no deity except Him. Upon Him I have relied, and He is the Lord of the Great Throne.",
-    virtue: "Whoever says it 7 times morning and evening, Allah will suffice him in whatever worries him in this world and the Hereafter.",
+    virtue:
+        "Whoever says it 7 times morning and evening, Allah will suffice him in whatever worries him in this world and the Hereafter.",
     source: "Sunan Abi Dawud (5081) · Mawquf Sahih",
   ),
   AdhkarItem(
@@ -290,7 +313,8 @@ const allAdhkar = <AdhkarItem>[
     ar: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.",
     transliteration: "Astaghfirullāha wa atūbu ilayh.",
     en: "I seek Allah’s forgiveness and I repent to Him.",
-    virtue: "The Prophet ﷺ said: \"By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day.\"",
+    virtue:
+        "The Prophet ﷺ said: \"By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day.\"",
     source: "Sahih al-Bukhari (6307)",
   ),
   AdhkarItem(
@@ -351,10 +375,14 @@ const dhikrPresets = <DhikrPreset>[
   DhikrPreset("subhanallah", "Subḥān Allāh", "سُبْحَانَ اللَّهِ", "Subḥān Allāh", "Glory be to Allah", 33),
   DhikrPreset("alhamdulillah", "Al-ḥamdu lillāh", "الْحَمْدُ لِلَّهِ", "Al-ḥamdu lillāh", "Praise be to Allah", 33),
   DhikrPreset("allahuakbar", "Allāhu akbar", "اللَّهُ أَكْبَرُ", "Allāhu akbar", "Allah is the Greatest", 34),
-  DhikrPreset("astaghfirullah", "Astaghfirullāh", "أَسْتَغْفِرُ اللَّهَ", "Astaghfirullāh", "I seek Allah’s forgiveness", 100),
-  DhikrPreset("lailahaillallah", "Lā ilāha illallāh", "لَا إِلَهَ إِلَّا اللَّهُ", "Lā ilāha illallāh", "There is no god except Allah", 100),
-  DhikrPreset("salawat", "Ṣalawāt ‘alā an-Nabī", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", "Allāhumma ṣalli ‘alā Muḥammad", "O Allah, send blessings upon Muhammad", 100),
-  DhikrPreset("subhanallahi-wabihamdihi", "Subḥānallāhi wa bi-ḥamdihi", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", "Subḥānallāhi wa bi-ḥamdihi", "Glory be to Allah and praise Him", 100),
+  DhikrPreset(
+      "astaghfirullah", "Astaghfirullāh", "أَسْتَغْفِرُ اللَّهَ", "Astaghfirullāh", "I seek Allah’s forgiveness", 100),
+  DhikrPreset("lailahaillallah", "Lā ilāha illallāh", "لَا إِلَهَ إِلَّا اللَّهُ", "Lā ilāha illallāh",
+      "There is no god except Allah", 100),
+  DhikrPreset("salawat", "Ṣalawāt ‘alā an-Nabī", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", "Allāhumma ṣalli ‘alā Muḥammad",
+      "O Allah, send blessings upon Muhammad", 100),
+  DhikrPreset("subhanallahi-wabihamdihi", "Subḥānallāhi wa bi-ḥamdihi", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      "Subḥānallāhi wa bi-ḥamdihi", "Glory be to Allah and praise Him", 100),
   DhikrPreset("free", "Open counter", "ذِكْرٌ مُطْلَقٌ", "Dhikr Muṭlaq", "Counting without a set limit", 0),
 ];
 

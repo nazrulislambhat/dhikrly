@@ -93,7 +93,9 @@ void run() {
             'facilities': [],
           },
         ],
-      })!.masjids.single;
+      })!
+          .masjids
+          .single;
       expect(routed.isRouted, true);
       expect(routed.distanceText, '2.3 km walk');
       expect(routed.walkMinutes, 31);

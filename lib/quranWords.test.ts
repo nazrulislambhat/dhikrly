@@ -26,4 +26,21 @@ describe('word-by-word words', () => {
   it('gives the word-sync code the same positions', () => {
     expect(asSyncWords(parseChapterWords(body)[5]).map((w) => w.position)).toEqual([1, 2]);
   });
+
+  it('takes out the Private Use Area marks that showed as Chinese characters', () => {
+    // Al-Fātiḥah 1:7, words 4 and 9, as Quran.com sends them.
+    const words = parseChapterWords({
+      verses: [
+        {
+          verse_number: 7,
+          words: [
+            { position: 4, char_type_name: 'word', text_uthmani: 'عَلَيْهِمْ', text_indopak: 'عَلَيۡهِمۡ \ue021ۙ\u200f' },
+            { position: 9, char_type_name: 'word', text_uthmani: 'ٱلضَّآلِّينَ', text_indopak: 'الضَّآلِّيۡنَ\ue022\u200f' },
+          ],
+        },
+      ],
+    })[7];
+    expect(words.some((w) => /[\uE000-\uF8FF]/.test(w.text))).toBe(false);
+    expect(words[0].text.startsWith('عَلَيۡهِمۡۙ')).toBe(true);
+  });
 });
