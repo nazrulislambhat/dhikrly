@@ -22,289 +22,46 @@ class AdditiveInfo {
 
 /// Keyed as on the website (e120), in the website's order.
 const commonAdditives = <String, AdditiveInfo>{
-  "e120": AdditiveInfo(
-      code: "E120",
-      name: "Carmine / Cochineal / Carminic Acid",
-      status: "haram",
-      category: "Coloring",
-      source: "Crushed female cochineal insects",
-      reason: "Derived from insects/bugs; prohibited in majority of Sunni jurisprudence (Hanafi, Shafi’i, Hanbali)."),
-  "e441": AdditiveInfo(
-      code: "E441",
-      name: "Gelatin",
-      status: "mushbooh",
-      category: "Gelling agent / Emulsifier",
-      source: "Collagen from animal skins and bones (porcine/pork or bovine/beef)",
-      reason:
-          "Haram if derived from pork or non-dhabihah cattle. Only Halal if certified 100% plant/fish or Halal-dhabihah bovine."),
-  "e542": AdditiveInfo(
-      code: "E542",
-      name: "Bone Phosphate (Edible Bone Phosphate)",
-      status: "mushbooh",
-      category: "Anti-caking agent",
-      source: "Bones of slaughtered animals (cattle/pork)",
-      reason: "Prohibited if derived from non-dhabihah animals or porcine bones."),
-  "e904": AdditiveInfo(
-      code: "E904",
-      name: "Shellac",
-      status: "mushbooh",
-      category: "Glazing agent",
-      source: "Resinous secretion of the female lac bug (Kerria lacca)",
-      reason:
-          "Insect secretion. Some scholars deem it permissible as it is an exudate, while others consider it doubtful (Mushbooh)."),
-  "e920": AdditiveInfo(
-      code: "E920",
-      name: "L-Cysteine",
-      status: "mushbooh",
-      category: "Flour treatment agent",
-      source: "Human hair, duck feathers, or synthetic",
-      reason: "Haram if derived from human hair or non-halal animal hair; Halal if synthetic or microbial."),
-  "e921": AdditiveInfo(
-      code: "E921",
-      name: "L-Cysteine Hydrochloride",
-      status: "mushbooh",
-      category: "Flour treatment agent",
-      source: "Animal/human hair or synthetic",
-      reason: "Same ruling as E920."),
-  "e100": AdditiveInfo(
-      code: "E100",
-      name: "Curcumin (Turmeric)",
-      status: "halal",
-      category: "Coloring",
-      source: "Plant (Turmeric root)",
-      reason: "100% plant-derived natural yellow spice color."),
-  "e101": AdditiveInfo(
-      code: "E101",
-      name: "Riboflavin (Vitamin B2)",
-      status: "halal",
-      category: "Coloring / Vitamin",
-      source: "Microbial fermentation or synthetic",
-      reason: "Typically produced via bacterial yeast fermentation."),
-  "e150a": AdditiveInfo(
-      code: "E150a",
-      name: "Plain Caramel",
-      status: "halal",
-      category: "Coloring",
-      source: "Controlled heating of carbohydrates (sugar/corn)",
-      reason: "Pure plant sugar caramelization."),
-  "e160a": AdditiveInfo(
-      code: "E160a",
-      name: "Carotenes (Alpha, Beta, Gamma)",
-      status: "halal",
-      category: "Coloring",
-      source: "Carrots, palm oil, or algae",
-      reason: "100% vegetable/plant origin."),
-  "e162": AdditiveInfo(
-      code: "E162",
-      name: "Beetroot Red (Betanin)",
-      status: "halal",
-      category: "Coloring",
-      source: "Red beets",
-      reason: "Pure natural plant extract."),
-  "e170": AdditiveInfo(
-      code: "E170",
-      name: "Calcium Carbonate",
-      status: "halal",
-      category: "Coloring / Acidity regulator",
-      source: "Mineral (chalk, limestone)",
-      reason: "Natural mineral origin."),
-  "e200": AdditiveInfo(
-      code: "E200",
-      name: "Sorbic Acid",
-      status: "halal",
-      category: "Preservative",
-      source: "Berries of rowan tree or synthetic",
-      reason: "Plant or synthetic organic acid."),
-  "e202": AdditiveInfo(
-      code: "E202",
-      name: "Potassium Sorbate",
-      status: "halal",
-      category: "Preservative",
-      source: "Synthetic salt of sorbic acid",
-      reason: "Safe synthetic chemical preservative."),
-  "e211": AdditiveInfo(
-      code: "E211",
-      name: "Sodium Benzoate",
-      status: "halal",
-      category: "Preservative",
-      source: "Synthetic benzoic acid salt",
-      reason: "Permissible synthetic preservative."),
-  "e300": AdditiveInfo(
-      code: "E300",
-      name: "Ascorbic Acid (Vitamin C)",
-      status: "halal",
-      category: "Antioxidant",
-      source: "Citrus fruit or corn glucose fermentation",
-      reason: "Plant / microbial source."),
-  "e322": AdditiveInfo(
-      code: "E322",
-      name: "Lecithins (Soy / Sunflower / Egg)",
-      status: "halal",
-      category: "Emulsifier",
-      source: "Soybeans, sunflower seeds, or egg yolks",
-      reason: "Generally derived from soy or sunflower oil; 100% Halal unless explicitly animal-fat based."),
-  "e330": AdditiveInfo(
-      code: "E330",
-      name: "Citric Acid",
-      status: "halal",
-      category: "Acidity regulator",
-      source: "Fermentation of molasses or citrus",
-      reason: "Plant-derived organic acid."),
-  "e406": AdditiveInfo(
-      code: "E406",
-      name: "Agar-Agar",
-      status: "halal",
-      category: "Gelling agent",
-      source: "Red seaweed / marine algae",
-      reason: "100% plant/algae vegetarian gelatin substitute."),
-  "e407": AdditiveInfo(
-      code: "E407",
-      name: "Carrageenan",
-      status: "halal",
-      category: "Thickener / Gelling agent",
-      source: "Edible red seaweeds",
-      reason: "100% plant/marine origin."),
-  "e410": AdditiveInfo(
-      code: "E410",
-      name: "Locust Bean Gum (Carob Gum)",
-      status: "halal",
-      category: "Thickener",
-      source: "Carob tree seeds",
-      reason: "Natural plant seed gum."),
-  "e412": AdditiveInfo(
-      code: "E412",
-      name: "Guar Gum",
-      status: "halal",
-      category: "Thickener",
-      source: "Guar beans (cyamopsis tetragonoloba)",
-      reason: "Natural vegetable legume gum."),
-  "e415": AdditiveInfo(
-      code: "E415",
-      name: "Xanthan Gum",
-      status: "halal",
-      category: "Thickener / Stabilizer",
-      source: "Bacterial fermentation of corn sugar",
-      reason: "Microbial fermentation; completely Halal."),
-  "e422": AdditiveInfo(
-      code: "E422",
-      name: "Glycerol / Glycerin",
-      status: "mushbooh",
-      category: "Humectant / Sweetener",
-      source: "Vegetable oils (palm/soy) or animal tallow (pork/beef)",
-      reason: "Mushbooh unless explicitly labeled as \"Vegetable Glycerin\" or Halal certified."),
-  "e471": AdditiveInfo(
-      code: "E471",
-      name: "Mono- and Diglycerides of Fatty Acids",
-      status: "mushbooh",
-      category: "Emulsifier",
-      source: "Plant oils (palm) or animal fat (pork tallow, beef lard)",
-      reason: "Most common doubtful emulsifier in baked goods. Halal only if plant-based."),
-  "e472a": AdditiveInfo(
-      code: "E472a",
-      name: "Acetic Acid Esters of Mono- and Diglycerides",
-      status: "mushbooh",
-      category: "Emulsifier",
-      source: "Plant or animal fats",
-      reason: "May contain animal fats unless plant source specified."),
-  "e472b": AdditiveInfo(
-      code: "E472b",
-      name: "Lactic Acid Esters of Mono- and Diglycerides",
-      status: "mushbooh",
-      category: "Emulsifier",
-      source: "Plant or animal fats",
-      reason: "Mushbooh unless vegetable origin confirmed."),
-  "e472e": AdditiveInfo(
-      code: "E472e",
-      name: "DATEM (Diacetyl Tartaric Acid Esters)",
-      status: "mushbooh",
-      category: "Emulsifier / Bread dough conditioner",
-      source: "Vegetable or animal fats",
-      reason: "Common in commercial breads. Verify vegetable origin."),
-  "e476": AdditiveInfo(
-      code: "E476",
-      name: "Polyglycerol Polyricinoleate (PGPR)",
-      status: "mushbooh",
-      category: "Emulsifier in chocolates",
-      source: "Castor beans & glycerol (which may be animal or plant)",
-      reason: "Mushbooh due to the glycerol component."),
-  "e481": AdditiveInfo(
-      code: "E481",
-      name: "Sodium Stearoyl-2-Lactylate",
-      status: "mushbooh",
-      category: "Emulsifier / Dough strengthener",
-      source: "Stearic acid (vegetable palm or animal tallow)",
-      reason: "Mushbooh unless certified plant-derived."),
-  "e621": AdditiveInfo(
-      code: "E621",
-      name: "Monosodium Glutamate (MSG)",
-      status: "halal",
-      category: "Flavor enhancer",
-      source: "Bacterial fermentation of sugar beet/cane or corn",
-      reason: "Vegetable / microbial fermentation origin."),
-  "e631": AdditiveInfo(
-      code: "E631",
-      name: "Disodium Inosinate",
-      status: "mushbooh",
-      category: "Flavor enhancer",
-      source: "Fermented tapioca or meat/fish extracts",
-      reason: "May be sourced from meat extracts unless plant-derived or fish-derived."),
-  "e635": AdditiveInfo(
-      code: "E635",
-      name: "Disodium 5′-Ribonucleotides",
-      status: "mushbooh",
-      category: "Flavor enhancer in chips & noodles",
-      source: "Mixture of E627 & E631 (possibly meat extracts)",
-      reason: "Often used with MSG; mushbooh unless verified vegan or halal certified."),
-  "e901": AdditiveInfo(
-      code: "E901",
-      name: "Beeswax (White & Yellow)",
-      status: "halal",
-      category: "Glazing agent",
-      source: "Honey bee comb secretion",
-      reason: "Pure natural insect excretion permitted by Islamic consensus."),
-  "e903": AdditiveInfo(
-      code: "E903",
-      name: "Carnauba Wax",
-      status: "halal",
-      category: "Glazing agent",
-      source: "Leaves of Copernicia prunifera palm tree",
-      reason: "100% plant origin."),
-  "pepsin": AdditiveInfo(
-      code: "PEPSIN",
-      name: "Pepsin Enzyme",
-      status: "mushbooh",
-      category: "Enzyme",
-      source: "Stomachs of pigs or calves",
-      reason: "Commercial pepsin is predominantly extracted from porcine stomach mucosa (Haram)."),
-  "rennet": AdditiveInfo(
-      code: "RENNET",
-      name: "Animal Rennet",
-      status: "mushbooh",
-      category: "Cheese enzyme",
-      source: "Stomachs of unweaned calves",
-      reason: "Permissible if microbial or vegetarian rennet; doubtful if animal rennet from non-dhabihah calves."),
-  "cochineal": AdditiveInfo(
-      code: "COCHINEAL",
-      name: "Cochineal Extract",
-      status: "haram",
-      category: "Coloring",
-      source: "Insects",
-      reason: "Derived from insects (same as E120 Carmine)."),
-  "pork": AdditiveInfo(
-      code: "PORK",
-      name: "Pork / Swine Fat / Lard / Ham / Bacon",
-      status: "haram",
-      category: "Meat / Animal fat",
-      source: "Swine (Pork)",
-      reason: "Explicitly prohibited in the Holy Qur’an (Surah Al-Baqarah 2:173)."),
-  "alcohol": AdditiveInfo(
-      code: "ALCOHOL",
-      name: "Ethyl Alcohol / Wine / Liqueur / Spirits",
-      status: "haram",
-      category: "Beverage / Solvent",
-      source: "Fermented intoxicants",
-      reason:
-          "Prohibited intoxicants in foods; small traces in natural vanilla extract have scholarly differences, but added wines/spirits are strictly Haram."),
+  "e120": AdditiveInfo(code: "E120", name: "Carmine / Cochineal / Carminic Acid", status: "haram", category: "Coloring", source: "Crushed female cochineal insects", reason: "Derived from insects/bugs; prohibited in majority of Sunni jurisprudence (Hanafi, Shafi’i, Hanbali)."),
+  "e441": AdditiveInfo(code: "E441", name: "Gelatin", status: "mushbooh", category: "Gelling agent / Emulsifier", source: "Collagen from animal skins and bones (porcine/pork or bovine/beef)", reason: "Haram if derived from pork or non-dhabihah cattle. Only Halal if certified 100% plant/fish or Halal-dhabihah bovine."),
+  "e542": AdditiveInfo(code: "E542", name: "Bone Phosphate (Edible Bone Phosphate)", status: "mushbooh", category: "Anti-caking agent", source: "Bones of slaughtered animals (cattle/pork)", reason: "Prohibited if derived from non-dhabihah animals or porcine bones."),
+  "e904": AdditiveInfo(code: "E904", name: "Shellac", status: "mushbooh", category: "Glazing agent", source: "Resinous secretion of the female lac bug (Kerria lacca)", reason: "Insect secretion. Some scholars deem it permissible as it is an exudate, while others consider it doubtful (Mushbooh)."),
+  "e920": AdditiveInfo(code: "E920", name: "L-Cysteine", status: "mushbooh", category: "Flour treatment agent", source: "Human hair, duck feathers, or synthetic", reason: "Haram if derived from human hair or non-halal animal hair; Halal if synthetic or microbial."),
+  "e921": AdditiveInfo(code: "E921", name: "L-Cysteine Hydrochloride", status: "mushbooh", category: "Flour treatment agent", source: "Animal/human hair or synthetic", reason: "Same ruling as E920."),
+  "e100": AdditiveInfo(code: "E100", name: "Curcumin (Turmeric)", status: "halal", category: "Coloring", source: "Plant (Turmeric root)", reason: "100% plant-derived natural yellow spice color."),
+  "e101": AdditiveInfo(code: "E101", name: "Riboflavin (Vitamin B2)", status: "halal", category: "Coloring / Vitamin", source: "Microbial fermentation or synthetic", reason: "Typically produced via bacterial yeast fermentation."),
+  "e150a": AdditiveInfo(code: "E150a", name: "Plain Caramel", status: "halal", category: "Coloring", source: "Controlled heating of carbohydrates (sugar/corn)", reason: "Pure plant sugar caramelization."),
+  "e160a": AdditiveInfo(code: "E160a", name: "Carotenes (Alpha, Beta, Gamma)", status: "halal", category: "Coloring", source: "Carrots, palm oil, or algae", reason: "100% vegetable/plant origin."),
+  "e162": AdditiveInfo(code: "E162", name: "Beetroot Red (Betanin)", status: "halal", category: "Coloring", source: "Red beets", reason: "Pure natural plant extract."),
+  "e170": AdditiveInfo(code: "E170", name: "Calcium Carbonate", status: "halal", category: "Coloring / Acidity regulator", source: "Mineral (chalk, limestone)", reason: "Natural mineral origin."),
+  "e200": AdditiveInfo(code: "E200", name: "Sorbic Acid", status: "halal", category: "Preservative", source: "Berries of rowan tree or synthetic", reason: "Plant or synthetic organic acid."),
+  "e202": AdditiveInfo(code: "E202", name: "Potassium Sorbate", status: "halal", category: "Preservative", source: "Synthetic salt of sorbic acid", reason: "Safe synthetic chemical preservative."),
+  "e211": AdditiveInfo(code: "E211", name: "Sodium Benzoate", status: "halal", category: "Preservative", source: "Synthetic benzoic acid salt", reason: "Permissible synthetic preservative."),
+  "e300": AdditiveInfo(code: "E300", name: "Ascorbic Acid (Vitamin C)", status: "halal", category: "Antioxidant", source: "Citrus fruit or corn glucose fermentation", reason: "Plant / microbial source."),
+  "e322": AdditiveInfo(code: "E322", name: "Lecithins (Soy / Sunflower / Egg)", status: "halal", category: "Emulsifier", source: "Soybeans, sunflower seeds, or egg yolks", reason: "Generally derived from soy or sunflower oil; 100% Halal unless explicitly animal-fat based."),
+  "e330": AdditiveInfo(code: "E330", name: "Citric Acid", status: "halal", category: "Acidity regulator", source: "Fermentation of molasses or citrus", reason: "Plant-derived organic acid."),
+  "e406": AdditiveInfo(code: "E406", name: "Agar-Agar", status: "halal", category: "Gelling agent", source: "Red seaweed / marine algae", reason: "100% plant/algae vegetarian gelatin substitute."),
+  "e407": AdditiveInfo(code: "E407", name: "Carrageenan", status: "halal", category: "Thickener / Gelling agent", source: "Edible red seaweeds", reason: "100% plant/marine origin."),
+  "e410": AdditiveInfo(code: "E410", name: "Locust Bean Gum (Carob Gum)", status: "halal", category: "Thickener", source: "Carob tree seeds", reason: "Natural plant seed gum."),
+  "e412": AdditiveInfo(code: "E412", name: "Guar Gum", status: "halal", category: "Thickener", source: "Guar beans (cyamopsis tetragonoloba)", reason: "Natural vegetable legume gum."),
+  "e415": AdditiveInfo(code: "E415", name: "Xanthan Gum", status: "halal", category: "Thickener / Stabilizer", source: "Bacterial fermentation of corn sugar", reason: "Microbial fermentation; completely Halal."),
+  "e422": AdditiveInfo(code: "E422", name: "Glycerol / Glycerin", status: "mushbooh", category: "Humectant / Sweetener", source: "Vegetable oils (palm/soy) or animal tallow (pork/beef)", reason: "Mushbooh unless explicitly labeled as \"Vegetable Glycerin\" or Halal certified."),
+  "e471": AdditiveInfo(code: "E471", name: "Mono- and Diglycerides of Fatty Acids", status: "mushbooh", category: "Emulsifier", source: "Plant oils (palm) or animal fat (pork tallow, beef lard)", reason: "Most common doubtful emulsifier in baked goods. Halal only if plant-based."),
+  "e472a": AdditiveInfo(code: "E472a", name: "Acetic Acid Esters of Mono- and Diglycerides", status: "mushbooh", category: "Emulsifier", source: "Plant or animal fats", reason: "May contain animal fats unless plant source specified."),
+  "e472b": AdditiveInfo(code: "E472b", name: "Lactic Acid Esters of Mono- and Diglycerides", status: "mushbooh", category: "Emulsifier", source: "Plant or animal fats", reason: "Mushbooh unless vegetable origin confirmed."),
+  "e472e": AdditiveInfo(code: "E472e", name: "DATEM (Diacetyl Tartaric Acid Esters)", status: "mushbooh", category: "Emulsifier / Bread dough conditioner", source: "Vegetable or animal fats", reason: "Common in commercial breads. Verify vegetable origin."),
+  "e476": AdditiveInfo(code: "E476", name: "Polyglycerol Polyricinoleate (PGPR)", status: "mushbooh", category: "Emulsifier in chocolates", source: "Castor beans & glycerol (which may be animal or plant)", reason: "Mushbooh due to the glycerol component."),
+  "e481": AdditiveInfo(code: "E481", name: "Sodium Stearoyl-2-Lactylate", status: "mushbooh", category: "Emulsifier / Dough strengthener", source: "Stearic acid (vegetable palm or animal tallow)", reason: "Mushbooh unless certified plant-derived."),
+  "e621": AdditiveInfo(code: "E621", name: "Monosodium Glutamate (MSG)", status: "halal", category: "Flavor enhancer", source: "Bacterial fermentation of sugar beet/cane or corn", reason: "Vegetable / microbial fermentation origin."),
+  "e631": AdditiveInfo(code: "E631", name: "Disodium Inosinate", status: "mushbooh", category: "Flavor enhancer", source: "Fermented tapioca or meat/fish extracts", reason: "May be sourced from meat extracts unless plant-derived or fish-derived."),
+  "e635": AdditiveInfo(code: "E635", name: "Disodium 5′-Ribonucleotides", status: "mushbooh", category: "Flavor enhancer in chips & noodles", source: "Mixture of E627 & E631 (possibly meat extracts)", reason: "Often used with MSG; mushbooh unless verified vegan or halal certified."),
+  "e901": AdditiveInfo(code: "E901", name: "Beeswax (White & Yellow)", status: "halal", category: "Glazing agent", source: "Honey bee comb secretion", reason: "Pure natural insect excretion permitted by Islamic consensus."),
+  "e903": AdditiveInfo(code: "E903", name: "Carnauba Wax", status: "halal", category: "Glazing agent", source: "Leaves of Copernicia prunifera palm tree", reason: "100% plant origin."),
+  "pepsin": AdditiveInfo(code: "PEPSIN", name: "Pepsin Enzyme", status: "mushbooh", category: "Enzyme", source: "Stomachs of pigs or calves", reason: "Commercial pepsin is predominantly extracted from porcine stomach mucosa (Haram)."),
+  "rennet": AdditiveInfo(code: "RENNET", name: "Animal Rennet", status: "mushbooh", category: "Cheese enzyme", source: "Stomachs of unweaned calves", reason: "Permissible if microbial or vegetarian rennet; doubtful if animal rennet from non-dhabihah calves."),
+  "cochineal": AdditiveInfo(code: "COCHINEAL", name: "Cochineal Extract", status: "haram", category: "Coloring", source: "Insects", reason: "Derived from insects (same as E120 Carmine)."),
+  "pork": AdditiveInfo(code: "PORK", name: "Pork / Swine Fat / Lard / Ham / Bacon", status: "haram", category: "Meat / Animal fat", source: "Swine (Pork)", reason: "Explicitly prohibited in the Holy Qur’an (Surah Al-Baqarah 2:173)."),
+  "alcohol": AdditiveInfo(code: "ALCOHOL", name: "Ethyl Alcohol / Wine / Liqueur / Spirits", status: "haram", category: "Beverage / Solvent", source: "Fermented intoxicants", reason: "Prohibited intoxicants in foods; small traces in natural vanilla extract have scholarly differences, but added wines/spirits are strictly Haram."),
 };
 
 class DivineName {
@@ -409,8 +166,7 @@ const divineNames = <DivineName>[
     meaning: "The Entirely Merciful",
     explanation: "He whose boundless mercy encompasses all creation in this world.",
     quranicReference: "Surah Al-Fatihah 1:3",
-    reflection:
-        "Reflect on how Allah sustains every living creature, believer and non-believer alike, with rain, breath, and sustenance.",
+    reflection: "Reflect on how Allah sustains every living creature, believer and non-believer alike, with rain, breath, and sustenance.",
     category: "Mercy",
   ),
   DivineName(
@@ -421,8 +177,7 @@ const divineNames = <DivineName>[
     meaning: "The Especially Merciful",
     explanation: "He whose specific, eternal mercy is bestowed especially upon the believers in the Hereafter.",
     quranicReference: "Surah Al-Ahzab 33:43",
-    reflection:
-        "Cultivate hope in your heart knowing Allah reserves an exclusive ocean of grace for those who strive towards Him.",
+    reflection: "Cultivate hope in your heart knowing Allah reserves an exclusive ocean of grace for those who strive towards Him.",
     category: "Mercy",
   ),
   DivineName(
@@ -433,8 +188,7 @@ const divineNames = <DivineName>[
     meaning: "The King and Absolute Sovereign",
     explanation: "The Supreme Ruler to whom belongs all dominion, authority, and kingship over the heavens and earth.",
     quranicReference: "Surah Al-Hashr 59:23",
-    reflection:
-        "All earthly titles, possessions, and kingdoms are fleeting; place your trust only in the Eternal King.",
+    reflection: "All earthly titles, possessions, and kingdoms are fleeting; place your trust only in the Eternal King.",
     category: "Majesty",
   ),
   DivineName(
@@ -456,8 +210,7 @@ const divineNames = <DivineName>[
     meaning: "The Source of Peace & Perfection",
     explanation: "The Giver of peace and safety who is free from all flaws, through whom serenity enters hearts.",
     quranicReference: "Surah Al-Hashr 59:23",
-    reflection:
-        "Spread peace (Salam) among those you know and do not know, and seek peaceful resolution in your disputes.",
+    reflection: "Spread peace (Salam) among those you know and do not know, and seek peaceful resolution in your disputes.",
     category: "Mercy",
   ),
   DivineName(
@@ -466,8 +219,7 @@ const divineNames = <DivineName>[
     nameAr: "المُؤْمِنُ",
     transliteration: "Al-Mu’min",
     meaning: "The Granter of Security and Faith",
-    explanation:
-        "He who affirms the truth of His words and messengers, and grants safety to those who take shelter in Him.",
+    explanation: "He who affirms the truth of His words and messengers, and grants safety to those who take shelter in Him.",
     quranicReference: "Surah Al-Hashr 59:23",
     reflection: "Never violate trust (Amanah); let people feel safe from your hands, tongue, and betrayal.",
     category: "Power",
@@ -491,8 +243,7 @@ const divineNames = <DivineName>[
     meaning: "The Almighty, The Invincible",
     explanation: "The All-Mighty who can never be defeated or overcome, and from whom all true honor derives.",
     quranicReference: "Surah Al-Baqarah 2:209",
-    reflection:
-        "Whoever seeks honor in created things will be humiliated; true dignity is found only in obedience to Al-Aziz.",
+    reflection: "Whoever seeks honor in created things will be humiliated; true dignity is found only in obedience to Al-Aziz.",
     category: "Power",
   ),
   DivineName(
@@ -503,8 +254,7 @@ const divineNames = <DivineName>[
     meaning: "The Compeller, The Restorer of Broken Hearts",
     explanation: "He who mends the brokenhearted, compels all tyrants to submission, and enforces His divine will.",
     quranicReference: "Surah Al-Hashr 59:23",
-    reflection:
-        "When your heart is fractured by grief or disappointment, turn to Al-Jabbar to mend and strengthen you.",
+    reflection: "When your heart is fractured by grief or disappointment, turn to Al-Jabbar to mend and strengthen you.",
     category: "Power",
   ),
   DivineName(
@@ -513,8 +263,7 @@ const divineNames = <DivineName>[
     nameAr: "المُتَكَبِّرُ",
     transliteration: "Al-Mutakabbir",
     meaning: "The Supreme, The Tremendously Great",
-    explanation:
-        "The possessor of true greatness and glory, elevated above any flaw or pride that does not belong to Him.",
+    explanation: "The possessor of true greatness and glory, elevated above any flaw or pride that does not belong to Him.",
     quranicReference: "Surah Al-Hashr 59:23",
     reflection: "Rid yourself of arrogance; pride is a garment that belongs exclusively to Allah.",
     category: "Majesty",
@@ -527,8 +276,7 @@ const divineNames = <DivineName>[
     meaning: "The Creator",
     explanation: "He who brings everything into existence from nonexistence with exact measure and design.",
     quranicReference: "Surah Al-An'am 6:102",
-    reflection:
-        "Gaze at the cosmos, the complexity of a single cell, and your own body to marvel at the Creator’s ingenuity.",
+    reflection: "Gaze at the cosmos, the complexity of a single cell, and your own body to marvel at the Creator’s ingenuity.",
     category: "Creation",
   ),
   DivineName(
@@ -561,8 +309,7 @@ const divineNames = <DivineName>[
     meaning: "The Repeatedly Forgiving",
     explanation: "He who repeatedly shields and forgives the sins of His servants time and time again.",
     quranicReference: "Surah Nuh 71:10",
-    reflection:
-        "No matter how many times you stumble, never despair; return immediately to Al-Ghaffar in sincere Tawbah.",
+    reflection: "No matter how many times you stumble, never despair; return immediately to Al-Ghaffar in sincere Tawbah.",
     category: "Forgiveness",
   ),
   DivineName(
@@ -595,8 +342,7 @@ const divineNames = <DivineName>[
     meaning: "The Ultimate Provider",
     explanation: "The Sustainer who creates sustenance and delivers it to every creature on earth.",
     quranicReference: "Surah Adh-Dhariyat 51:58",
-    reflection:
-        "Do not compromise your moral principles for wealth; what is written for you by Ar-Razzaq will reach you regardless.",
+    reflection: "Do not compromise your moral principles for wealth; what is written for you by Ar-Razzaq will reach you regardless.",
     category: "Mercy",
   ),
   DivineName(
@@ -607,8 +353,7 @@ const divineNames = <DivineName>[
     meaning: "The Opener, The Supreme Decider",
     explanation: "He who opens all doors of blessings, victory, guidance, and clarifies the truth.",
     quranicReference: "Surah Saba 34:26",
-    reflection:
-        "When every door in life seems locked and obstacles surround you, call upon Al-Fattah to open a path of light.",
+    reflection: "When every door in life seems locked and obstacles surround you, call upon Al-Fattah to open a path of light.",
     category: "Knowledge",
   ),
   DivineName(
@@ -696,8 +441,7 @@ const divineNames = <DivineName>[
     meaning: "The All-Hearing",
     explanation: "He who hears every sound, prayer, whisper, and silent sigh across all realms simultaneously.",
     quranicReference: "Surah Al-Baqarah 2:127",
-    reflection:
-        "Never feel unheard; when your voice cracks in du‘ā in the dead of night, As-Sami‘ listens with perfect intimacy.",
+    reflection: "Never feel unheard; when your voice cracks in du‘ā in the dead of night, As-Sami‘ listens with perfect intimacy.",
     category: "Knowledge",
   ),
   DivineName(
@@ -730,8 +474,7 @@ const divineNames = <DivineName>[
     meaning: "The Utterly Just",
     explanation: "The embodiment of pure justice who wrongs nobody by even the weight of a dust speck.",
     quranicReference: "Surah Al-An'am 6:115",
-    reflection:
-        "Rest assured that every ounce of injustice you endured will be rectified with absolute precision on the Day of Judgment.",
+    reflection: "Rest assured that every ounce of injustice you endured will be rectified with absolute precision on the Day of Judgment.",
     category: "Majesty",
   ),
   DivineName(
@@ -740,8 +483,7 @@ const divineNames = <DivineName>[
     nameAr: "اللَّطِيفُ",
     transliteration: "Al-Laṭīf",
     meaning: "The Subtle, The Most Gentle",
-    explanation:
-        "He who is subtle in His grace, orchestrating relief for His servants from avenues they never imagined.",
+    explanation: "He who is subtle in His grace, orchestrating relief for His servants from avenues they never imagined.",
     quranicReference: "Surah Al-Mulk 67:14",
     reflection: "Trust the unseen ways Allah protects you; many hardships are secretly divine shields in disguise.",
     category: "Mercy",
@@ -763,8 +505,7 @@ const divineNames = <DivineName>[
     nameAr: "الحَلِيمُ",
     transliteration: "Al-Ḥalīm",
     meaning: "The Most Forbearing",
-    explanation:
-        "He who is patient with sinners, giving them respite and time to repent rather than striking immediately.",
+    explanation: "He who is patient with sinners, giving them respite and time to repent rather than striking immediately.",
     quranicReference: "Surah Al-Baqarah 2:225",
     reflection: "Practice patience and forbearance when others wrong you; do not rush to retaliate.",
     category: "Mercy",
@@ -799,8 +540,7 @@ const divineNames = <DivineName>[
     meaning: "The Most Appreciative",
     explanation: "He who rewards the smallest good deeds with bountiful, everlasting reward in Paradise.",
     quranicReference: "Surah Fatir 35:30",
-    reflection:
-        "Never belittle a good deed—even a smile or removing harm from a path—for Ash-Shakur records and multiplies it.",
+    reflection: "Never belittle a good deed—even a smile or removing harm from a path—for Ash-Shakur records and multiplies it.",
     category: "Mercy",
   ),
   DivineName(
@@ -822,8 +562,7 @@ const divineNames = <DivineName>[
     meaning: "The Greatest",
     explanation: "Incomparably grand; everything beside Him is minuscule and dependent.",
     quranicReference: "Surah Ar-Ra'd 13:9",
-    reflection:
-        "Whenever you utter “Allahu Akbar” in prayer, remind yourself that Allah is greater than whatever worries you carry.",
+    reflection: "Whenever you utter “Allahu Akbar” in prayer, remind yourself that Allah is greater than whatever worries you carry.",
     category: "Majesty",
   ),
   DivineName(
@@ -856,8 +595,7 @@ const divineNames = <DivineName>[
     meaning: "The Reckoner, The Sufficient",
     explanation: "He who suffices His servants in every need and takes exact account of all deeds.",
     quranicReference: "Surah An-Nisa 4:6",
-    reflection:
-        "Say with conviction: “Hasbunallahu wa ni‘mal-wakeel” (Allah is sufficient for us, and He is the best Disposer of affairs).",
+    reflection: "Say with conviction: “Hasbunallahu wa ni‘mal-wakeel” (Allah is sufficient for us, and He is the best Disposer of affairs).",
     category: "Knowledge",
   ),
   DivineName(
@@ -890,8 +628,7 @@ const divineNames = <DivineName>[
     meaning: "The Watchful",
     explanation: "The One from whom nothing is absent; He observes every blink, thought, and heartbeat.",
     quranicReference: "Surah Al-Ahzab 33:52",
-    reflection:
-        "Achieve the state of Ihsan: worshipping Allah as though you see Him, for if you do not see Him, He sees you.",
+    reflection: "Achieve the state of Ihsan: worshipping Allah as though you see Him, for if you do not see Him, He sees you.",
     category: "Knowledge",
   ),
   DivineName(
@@ -902,8 +639,7 @@ const divineNames = <DivineName>[
     meaning: "The Responsive",
     explanation: "The One who answers the prayers of those who call upon Him with faith and sincerity.",
     quranicReference: "Surah Hud 11:61",
-    reflection:
-        "Never say “My du‘ā was not answered”; Al-Mujib responds either by granting it, delaying it for something better, or warding off an equal harm.",
+    reflection: "Never say “My du‘ā was not answered”; Al-Mujib responds either by granting it, delaying it for something better, or warding off an equal harm.",
     category: "Mercy",
   ),
   DivineName(
@@ -914,8 +650,7 @@ const divineNames = <DivineName>[
     meaning: "The All-Encompassing, The Boundless",
     explanation: "His capacity, mercy, knowledge, and sovereignty are limitless and encompass all.",
     quranicReference: "Surah Al-Baqarah 2:268",
-    reflection:
-        "Do not despair when circumstances feel tight; the grace and provision of Al-Wasi‘ is wider than the universe.",
+    reflection: "Do not despair when circumstances feel tight; the grace and provision of Al-Wasi‘ is wider than the universe.",
     category: "Knowledge",
   ),
   DivineName(
@@ -937,8 +672,7 @@ const divineNames = <DivineName>[
     meaning: "The Most Loving, The Affectionate",
     explanation: "He who loves His righteous servants and fills the hearts of His lovers with deep tenderness.",
     quranicReference: "Surah Al-Buruj 85:14",
-    reflection:
-        "Allah does not merely tolerate the believer; He genuinely loves the one who turns back to Him in repentance.",
+    reflection: "Allah does not merely tolerate the believer; He genuinely loves the one who turns back to Him in repentance.",
     category: "Mercy",
   ),
   DivineName(
@@ -971,8 +705,7 @@ const divineNames = <DivineName>[
     meaning: "The Universal Witness",
     explanation: "The One from whom nothing is hidden; He witnesses all actions and states of creation.",
     quranicReference: "Surah An-Nisa 4:79",
-    reflection:
-        "Find solace in knowing that every sacrifice you made in secret for Allah was directly witnessed by Him.",
+    reflection: "Find solace in knowing that every sacrifice you made in secret for Allah was directly witnessed by Him.",
     category: "Knowledge",
   ),
   DivineName(
@@ -1047,8 +780,7 @@ const divineNames = <DivineName>[
     nameAr: "المُحْصِي",
     transliteration: "Al-Muḥṣī",
     meaning: "The Accounter, The Numberer of All",
-    explanation:
-        "He who counts and knows the precise quantity of every drop of rain, sand grain, and leaf in existence.",
+    explanation: "He who counts and knows the precise quantity of every drop of rain, sand grain, and leaf in existence.",
     quranicReference: "Surah Maryam 19:94",
     reflection: "Every good deed and every breath is counted; spend your allotted breaths in righteousness.",
     category: "Knowledge",
@@ -1116,8 +848,7 @@ const divineNames = <DivineName>[
     meaning: "The Self-Sustaining, The Sustainer of All",
     explanation: "Self-sufficient in Himself, while all creation depends continuously on Him every millisecond.",
     quranicReference: "Surah Al-Baqarah 2:255",
-    reflection:
-        "Recite often: “Ya Hayyu Ya Qayyum, bi-rahmatika astagheeth” (O Ever-Living, O Sustainer, by Your mercy I seek assistance).",
+    reflection: "Recite often: “Ya Hayyu Ya Qayyum, bi-rahmatika astagheeth” (O Ever-Living, O Sustainer, by Your mercy I seek assistance).",
     category: "Majesty",
   ),
   DivineName(
@@ -1150,8 +881,7 @@ const divineNames = <DivineName>[
     meaning: "The One, The Unique",
     explanation: "Single without any peer, partner, rival, or companion in His essence and lordship.",
     quranicReference: "Surah Al-Baqarah 2:163",
-    reflection:
-        "Direct your devotion, fear, and love solely to the One, freeing yourself from the slavery of public opinion.",
+    reflection: "Direct your devotion, fear, and love solely to the One, freeing yourself from the slavery of public opinion.",
     category: "Majesty",
   ),
   DivineName(
@@ -1305,8 +1035,7 @@ const divineNames = <DivineName>[
     meaning: "The Accepter of Repentance",
     explanation: "He who continually accepts the sincere return of His servants and guides them to repent.",
     quranicReference: "Surah Al-Baqarah 2:37",
-    reflection:
-        "Allah rejoices at the repentance of His servant more than a traveler who finds his lost mount in a vast desert.",
+    reflection: "Allah rejoices at the repentance of His servant more than a traveler who finds his lost mount in a vast desert.",
     category: "Forgiveness",
   ),
   DivineName(
@@ -1317,8 +1046,7 @@ const divineNames = <DivineName>[
     meaning: "The Retributor, The Avenger",
     explanation: "He who justly penalizes unrepentant oppressors and tyrants who violated the rights of the weak.",
     quranicReference: "Surah As-Sajdah 32:22",
-    reflection:
-        "Never oppress anyone; the du‘ā of the oppressed is answered directly by Al-Muntaqim without any barrier.",
+    reflection: "Never oppress anyone; the du‘ā of the oppressed is answered directly by Al-Muntaqim without any barrier.",
     category: "Power",
   ),
   DivineName(
@@ -1329,8 +1057,7 @@ const divineNames = <DivineName>[
     meaning: "The Pardoner, The Eraser of Sins",
     explanation: "He who does not merely forgive sins, but wipes them out of existence as if they never happened.",
     quranicReference: "Surah An-Nisa 4:99",
-    reflection:
-        "Recite on the Night of Qadr: “Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa‘fu ‘anni” (O Allah, You are the Pardoner, You love to pardon, so pardon me).",
+    reflection: "Recite on the Night of Qadr: “Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa‘fu ‘anni” (O Allah, You are the Pardoner, You love to pardon, so pardon me).",
     category: "Forgiveness",
   ),
   DivineName(
@@ -1352,8 +1079,7 @@ const divineNames = <DivineName>[
     meaning: "The Owner of All Sovereignty",
     explanation: "He gives kingship and dominion to whom He wills and removes it from whom He wills.",
     quranicReference: "Surah Ali 'Imran 3:26",
-    reflection:
-        "Never be deceived by worldly authority; all power is an ephemeral loan from the Master of the Kingdom.",
+    reflection: "Never be deceived by worldly authority; all power is an ephemeral loan from the Master of the Kingdom.",
     category: "Majesty",
   ),
   DivineName(
@@ -1419,8 +1145,7 @@ const divineNames = <DivineName>[
     meaning: "The Withholder, The Preventer",
     explanation: "He who protects by withholding harm or trial according to His divine wisdom.",
     quranicReference: "Hadith Tirmidhi 3507",
-    reflection:
-        "When Allah prevents something you desperately wanted, understand it is divine protection, not deprivation.",
+    reflection: "When Allah prevents something you desperately wanted, understand it is divine protection, not deprivation.",
     category: "Power",
   ),
   DivineName(
@@ -1442,8 +1167,7 @@ const divineNames = <DivineName>[
     meaning: "The Bestower of Benefit",
     explanation: "The source of all goodness, advantage, and benefit to creation.",
     quranicReference: "Surah Al-An'am 6:17",
-    reflection:
-        "Strive to be of service and benefit to others, embodying the prophetic teaching: “The best of people are those most beneficial to people.”",
+    reflection: "Strive to be of service and benefit to others, embodying the prophetic teaching: “The best of people are those most beneficial to people.”",
     category: "Mercy",
   ),
   DivineName(
@@ -1452,11 +1176,9 @@ const divineNames = <DivineName>[
     nameAr: "النُّورُ",
     transliteration: "An-Nūr",
     meaning: "The Light",
-    explanation:
-        "The Illuminator of the heavens and the earth, guiding hearts out of darkness into divine illumination.",
+    explanation: "The Illuminator of the heavens and the earth, guiding hearts out of darkness into divine illumination.",
     quranicReference: "Surah An-Nur 24:35",
-    reflection:
-        "Ask Allah in your prayers: “O Allah, place light in my heart, light in my sight, and light in my speech.”",
+    reflection: "Ask Allah in your prayers: “O Allah, place light in my heart, light in my sight, and light in my speech.”",
     category: "Knowledge",
   ),
   DivineName(
@@ -1467,8 +1189,7 @@ const divineNames = <DivineName>[
     meaning: "The Guide",
     explanation: "He who directs and illuminates the path of truth, guidance, and faith.",
     quranicReference: "Surah Al-Hajj 22:54",
-    reflection:
-        "Constantly seek guidance in Surat Al-Fatihah: “Ihdinas-sirat al-mustaqeem” (Guide us to the straight path).",
+    reflection: "Constantly seek guidance in Surat Al-Fatihah: “Ihdinas-sirat al-mustaqeem” (Guide us to the straight path).",
     category: "Knowledge",
   ),
   DivineName(
@@ -1479,8 +1200,7 @@ const divineNames = <DivineName>[
     meaning: "The Incomparable Originator",
     explanation: "He who created the cosmos in astounding beauty and perfection without any precedent.",
     quranicReference: "Surah Al-Baqarah 2:117",
-    reflection:
-        "Appreciate the sublime artistry in sunsets, mountain ranges, and bird plumage as reflections of Al-Badi‘.",
+    reflection: "Appreciate the sublime artistry in sunsets, mountain ranges, and bird plumage as reflections of Al-Badi‘.",
     category: "Creation",
   ),
   DivineName(
@@ -1491,8 +1211,7 @@ const divineNames = <DivineName>[
     meaning: "The Everlasting",
     explanation: "He whose existence has no conclusion; the Ever-Remaining when everything vanishes.",
     quranicReference: "Surah Ar-Rahman 55:27",
-    reflection:
-        "“Everything upon the earth will perish, and there will remain the Face of your Lord, Owner of Majesty and Honor.”",
+    reflection: "“Everything upon the earth will perish, and there will remain the Face of your Lord, Owner of Majesty and Honor.”",
     category: "Majesty",
   ),
   DivineName(
@@ -1514,8 +1233,7 @@ const divineNames = <DivineName>[
     meaning: "The Righteous Guide, The Infallible Teacher",
     explanation: "He who orchestrates all things with supreme precision, directing to what is right without error.",
     quranicReference: "Surah Al-Kahf 18:10",
-    reflection:
-        "Pray the du‘ā of the youth of the cave: “Our Lord, grant us from Yourself mercy and prepare for us our affair with guidance.”",
+    reflection: "Pray the du‘ā of the youth of the cave: “Our Lord, grant us from Yourself mercy and prepare for us our affair with guidance.”",
     category: "Knowledge",
   ),
   DivineName(
@@ -1608,13 +1326,10 @@ const sunnahItems = <SunnahItem>[
     titleAr: "صَلَاةُ الضُّحَى (صَلَاةُ الأَوَّابِينَ)",
     desc: "Two to eight rak‘ahs prayed between sunrise (+15 mins) and 15 minutes before Dhuhr.",
     virtue: "Fulfills the daily charity required for every one of the 360 joints in the human body.",
-    hadith:
-        "“In the morning, charity is due for every joint in the body of each of you... and two rak‘ahs of Duḥā suffice for all of that.”",
+    hadith: "“In the morning, charity is due for every joint in the body of each of you... and two rak‘ahs of Duḥā suffice for all of that.”",
     reference: "Sahih Muslim 720",
-    arabicText:
-        "يُصْبِحُ عَلَى كُلِّ سُلَامَى مِنْ أَحَدِكُمْ صَدَقَةٌ... وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى",
-    transliteration:
-        "Yusbihu ‘ala kulli sulama min ahadikum sadaqah... wa yujzi’u min dhalika rak‘atani yarka‘uhuma mina ad-Duha.",
+    arabicText: "يُصْبِحُ عَلَى كُلِّ سُلَامَى مِنْ أَحَدِكُمْ صَدَقَةٌ... وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى",
+    transliteration: "Yusbihu ‘ala kulli sulama min ahadikum sadaqah... wa yujzi’u min dhalika rak‘atani yarka‘uhuma mina ad-Duha.",
     translation: "Every joint requires charity each day; two rak‘ahs of Duḥā suffice for all of that.",
     rakats: 2,
     timeOfDay: "Mid-morning (08:00 - 11:30)",
@@ -1625,16 +1340,12 @@ const sunnahItems = <SunnahItem>[
     title: "Sayyid al-Istighfār (Master Du‘ā for Forgiveness)",
     titleAr: "سَيِّدُ الاِسْتِغْفَارِ",
     desc: "The most sublime and comprehensive prophetic supplication for repentance and Divine pardon.",
-    virtue:
-        "Whoever recites it with conviction during the day or night and dies before sunset/sunrise will be among the people of Paradise.",
+    virtue: "Whoever recites it with conviction during the day or night and dies before sunset/sunrise will be among the people of Paradise.",
     hadith: "“The master of supplications for forgiveness is: Allahumma Anta Rabbi la ilaha illa Ant...”",
     reference: "Sahih al-Bukhari 6306",
-    arabicText:
-        "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
-    transliteration:
-        "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘oodhu bika min sharri ma sana‘tu, aboo’u laka bini‘matika ‘alayya, wa aboo’u bidhanbi faghfir li fa-innahu la yaghfiru adh-dhunooba illa Ant.",
-    translation:
-        "O Allah, You are my Lord; there is no deity worthy of worship except You. You created me and I am Your slave, and I uphold Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me, and I confess my sin, so forgive me, for none forgives sins except You.",
+    arabicText: "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+    transliteration: "Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu, a‘oodhu bika min sharri ma sana‘tu, aboo’u laka bini‘matika ‘alayya, wa aboo’u bidhanbi faghfir li fa-innahu la yaghfiru adh-dhunooba illa Ant.",
+    translation: "O Allah, You are my Lord; there is no deity worthy of worship except You. You created me and I am Your slave, and I uphold Your covenant and promise as much as I am able. I seek refuge in You from the evil of what I have done. I acknowledge Your favor upon me, and I confess my sin, so forgive me, for none forgives sins except You.",
     rakats: null,
     timeOfDay: "Morning and Evening",
   ),
@@ -1645,14 +1356,11 @@ const sunnahItems = <SunnahItem>[
     titleAr: "آيَةُ الكُرْسِيِّ دُبُرَ كُلِّ صَلَاةٍ",
     desc: "Reciting Surah Al-Baqarah verse 255 immediately after concluding each obligatory Ṣalāh.",
     virtue: "Nothing stands between the person and entering Paradise except physical death.",
-    hadith:
-        "“Whoever recites Āyat al-Kursī after every obligatory prayer, nothing will prevent him from entering Paradise except death.”",
+    hadith: "“Whoever recites Āyat al-Kursī after every obligatory prayer, nothing will prevent him from entering Paradise except death.”",
     reference: "Sunan an-Nasa’i al-Kubra 9848 (Sahih)",
-    arabicText:
-        "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ",
+    arabicText: "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ",
     transliteration: "Allahu la ilaha illa Huwa al-Hayyul Qayyoom, la ta’khudhuhu sinatuw-wa la nawm...",
-    translation:
-        "Allah! There is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep...",
+    translation: "Allah! There is no deity except Him, the Ever-Living, the Sustainer of all existence. Neither drowsiness overtakes Him nor sleep...",
     rakats: null,
     timeOfDay: "After each of the 5 prayers",
   ),
@@ -1692,10 +1400,8 @@ const sunnahItems = <SunnahItem>[
     title: "Tahajjud & Night Vigil (Qiyām al-Layl)",
     titleAr: "قِيَامُ اللَّيْلِ وَالتَّهَجُّد",
     desc: "Voluntary night prayers offered after sleeping, ideally in the last third of the night before Fajr.",
-    virtue:
-        "The most virtuous prayer after obligatory prayer; the time when Allah descends to the lowest heaven answering du‘ā.",
-    hadith:
-        "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: ‘Who is calling upon Me that I may answer him?’...”",
+    virtue: "The most virtuous prayer after obligatory prayer; the time when Allah descends to the lowest heaven answering du‘ā.",
+    hadith: "“Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: ‘Who is calling upon Me that I may answer him?’...”",
     reference: "Sahih al-Bukhari 1145",
     arabicText: null,
     transliteration: null,
@@ -1708,19 +1414,13 @@ const sunnahItems = <SunnahItem>[
     category: "night",
     title: "Night Sleep Sunnahs & 3 Quls in Hands",
     titleAr: "سُنَنُ النَّوْمِ وَالنَّفْثُ بِالمُعَوِّذَاتِ",
-    desc:
-        "Performing wudu before bed, dusting the sheets thrice, cupping the hands to blow into them while reciting Surah Al-Ikhlas, Al-Falaq, and An-Nas, and wiping over the body.",
-    virtue:
-        "Provides complete divine armor and protection from nightmares, evil, and afflictions throughout the night.",
-    hadith:
-        "“Whenever the Prophet ﷺ went to bed every night, he would cup his hands together and blow over them after reciting Surat Al-Ikhlas, Surat Al-Falaq, and Surat An-Nas...”",
+    desc: "Performing wudu before bed, dusting the sheets thrice, cupping the hands to blow into them while reciting Surah Al-Ikhlas, Al-Falaq, and An-Nas, and wiping over the body.",
+    virtue: "Provides complete divine armor and protection from nightmares, evil, and afflictions throughout the night.",
+    hadith: "“Whenever the Prophet ﷺ went to bed every night, he would cup his hands together and blow over them after reciting Surat Al-Ikhlas, Surat Al-Falaq, and Surat An-Nas...”",
     reference: "Sahih al-Bukhari 5017",
-    arabicText:
-        "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
-    transliteration:
-        "Bismika Rabbi wada‘tu janbi wa bika arfa‘uh, fa-in amsakta nafsi farhamha, wa in arsaltaha fahfazha bima tahfazu bihi ‘ibadakas-saliheen.",
-    translation:
-        "In Your name my Lord, I lay down my side and in Your name I raise it. If You take my soul, have mercy upon it, and if You release it, protect it with that which You protect Your righteous slaves.",
+    arabicText: "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+    transliteration: "Bismika Rabbi wada‘tu janbi wa bika arfa‘uh, fa-in amsakta nafsi farhamha, wa in arsaltaha fahfazha bima tahfazu bihi ‘ibadakas-saliheen.",
+    translation: "In Your name my Lord, I lay down my side and in Your name I raise it. If You take my soul, have mercy upon it, and if You release it, protect it with that which You protect Your righteous slaves.",
     rakats: null,
     timeOfDay: "Right before sleeping",
   ),
@@ -1731,8 +1431,7 @@ const sunnahItems = <SunnahItem>[
     titleAr: "قِرَاءَةُ سُورَةِ المُلْكِ كُلَّ لَيْلَةٍ",
     desc: "Reciting all 30 verses of Surah 67 each evening before sleep.",
     virtue: "Intercedes for its reciter until his sins are forgiven and protects against the punishment of the grave.",
-    hadith:
-        "“There is a chapter of thirty verses in the Qur’an which will intercede for a man until he is forgiven: Tabarakal-ladhi bi-yadihi al-Mulk.”",
+    hadith: "“There is a chapter of thirty verses in the Qur’an which will intercede for a man until he is forgiven: Tabarakal-ladhi bi-yadihi al-Mulk.”",
     reference: "Sunan Abi Dawud 1400",
     arabicText: null,
     transliteration: null,
@@ -1747,8 +1446,7 @@ const sunnahItems = <SunnahItem>[
     titleAr: "قِرَاءَةُ سُورَةِ الكَهْفِ يَوْمَ الجُمُعَةِ",
     desc: "Reciting Surah 18 from Thursday sunset through Friday sunset.",
     virtue: "A divine celestial light will illuminate the reciter until the following Friday.",
-    hadith:
-        "“Whoever reads Surah Al-Kahf on Friday will have a light shining from under his feet to the clouds of heaven...”",
+    hadith: "“Whoever reads Surah Al-Kahf on Friday will have a light shining from under his feet to the clouds of heaven...”",
     reference: "Al-Mustadrak al-Hakim 3392 (Sahih)",
     arabicText: null,
     transliteration: null,
@@ -1762,17 +1460,12 @@ const sunnahItems = <SunnahItem>[
     title: "Abundant Salawāt on Prophet Muhammad ﷺ",
     titleAr: "الإِكْثَارُ مِنَ الصَّلَاةِ عَلَى النَّبِيِّ ﷺ",
     desc: "Sending continuous blessings and salutations upon the Prophet ﷺ throughout Friday.",
-    virtue:
-        "Blessings are presented directly to the Prophet ﷺ, and Allah sends ten blessings in return for every one sent.",
-    hadith:
-        "“The best of your days is Friday... so send abundant blessings upon me on it, for your blessings are shown to me.”",
+    virtue: "Blessings are presented directly to the Prophet ﷺ, and Allah sends ten blessings in return for every one sent.",
+    hadith: "“The best of your days is Friday... so send abundant blessings upon me on it, for your blessings are shown to me.”",
     reference: "Sunan Abi Dawud 1047",
-    arabicText:
-        "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
-    transliteration:
-        "Allahumma salli ‘ala Muhammadin wa ‘ala aali Muhammadin kama sallayta ‘ala Ibrahima wa ‘ala aali Ibrahima innaka Hameedun Majeed.",
-    translation:
-        "O Allah, send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Abraham and upon the family of Abraham; indeed You are Praiseworthy, Glorious.",
+    arabicText: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+    transliteration: "Allahumma salli ‘ala Muhammadin wa ‘ala aali Muhammadin kama sallayta ‘ala Ibrahima wa ‘ala aali Ibrahima innaka Hameedun Majeed.",
+    translation: "O Allah, send blessings upon Muhammad and upon the family of Muhammad, as You sent blessings upon Abraham and upon the family of Abraham; indeed You are Praiseworthy, Glorious.",
     rakats: null,
     timeOfDay: "Throughout the entirety of Friday",
   ),
@@ -1782,10 +1475,8 @@ const sunnahItems = <SunnahItem>[
     title: "Fasting on Mondays and Thursdays",
     titleAr: "صِيَامُ الإِثْنَيْنِ وَالخَمِيسِ",
     desc: "Observing voluntary fasts on Mondays and Thursdays as practiced by the Prophet ﷺ.",
-    virtue:
-        "The days when deeds are presented before Allah, and the Prophet ﷺ loved for his deeds to be presented while fasting.",
-    hadith:
-        "“Deeds are shown (to Allah) on Mondays and Thursdays, and I love for my deeds to be shown while I am fasting.”",
+    virtue: "The days when deeds are presented before Allah, and the Prophet ﷺ loved for his deeds to be presented while fasting.",
+    hadith: "“Deeds are shown (to Allah) on Mondays and Thursdays, and I love for my deeds to be shown while I am fasting.”",
     reference: "Jami` at-Tirmidhi 747",
     arabicText: null,
     transliteration: null,
@@ -1823,30 +1514,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Beginner / Essentials",
     levelKey: "beginner",
     topics: ["Tahārah (Purification)", "Ṣalāh (Prayer)", "Janā’iz (Funerals)", "Sawm (Fasting)", "Zakāh", "Ḥajj"],
-    description:
-        "The premier classical primer of the Ḥanafī school of jurisprudence studied across the Muslim world. It systematically codifies personal obligations (Farḍ ‘Ayn) for worship with unmatched clarity and pedagogical elegance.",
-    whyEssential:
-        "Provides the definitive relied-upon (mu‘tamad) positions of the Ḥanafī school for daily worship, eliminating guesswork and doubt in purification and prayer.",
-    keyFeatures: [
-      "Covers all 5 pillars of ‘Ibādāt with clear conditions, integrals, and invalidators",
-      "Preserves the soundest positions of Imām Abū Ḥanīfah and his two prime companions",
-      "Over 400 years of unbroken pedagogical transmission in traditional madrasahs"
-    ],
+    description: "The premier classical primer of the Ḥanafī school of jurisprudence studied across the Muslim world. It systematically codifies personal obligations (Farḍ ‘Ayn) for worship with unmatched clarity and pedagogical elegance.",
+    whyEssential: "Provides the definitive relied-upon (mu‘tamad) positions of the Ḥanafī school for daily worship, eliminating guesswork and doubt in purification and prayer.",
+    keyFeatures: ["Covers all 5 pillars of ‘Ibādāt with clear conditions, integrals, and invalidators", "Preserves the soundest positions of Imām Abū Ḥanīfah and his two prime companions", "Over 400 years of unbroken pedagogical transmission in traditional madrasahs"],
     englishTranslation: "Nur al-Idah: The Light of Clarification",
     translator: "Translated with commentary by Wesam Charkawi",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/152-nur-al-idah-light-of-clarification-9780987096418.html",
-        region: "Worldwide"
-      ),
-      (
-        storeName: "White Thread Press",
-        url: "https://www.whitethreadpress.com/publication/nur-al-idah/",
-        region: "UK / USA"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/0987096415", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/152-nur-al-idah-light-of-clarification-9780987096418.html", region: "Worldwide"), (storeName: "White Thread Press", url: "https://www.whitethreadpress.com/publication/nur-al-idah/", region: "UK / USA"), (storeName: "Amazon", url: "https://www.amazon.com/dp/0987096415", region: "Global")],
   ),
   FiqhBook(
     id: "mukhtasar-al-quduri",
@@ -1859,38 +1532,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "hanafi",
     level: "Intermediate",
     levelKey: "intermediate",
-    topics: [
-      "Worship (‘Ibādāt)",
-      "Commercial Law (Buyū‘)",
-      "Marriage & Family (Nikāḥ)",
-      "Inheritance (Farā’iḍ)",
-      "Judicial Ethics (Qaḍā)"
-    ],
-    description:
-        "Celebrated for a millennium as \"The Book\" (al-Kitāb) in Ḥanafī scholarship. Spanning over 12,000 legal rulings, it covers the complete expanse of Islamic private and public law.",
-    whyEssential:
-        "The foundational core of the Dars-e-Nizami syllabus. Memorizing and studying Quduri equips the student with the full terminology and legal architecture of Ḥanafī jurisprudence.",
-    keyFeatures: [
-      "Covers both devotional worship and complex financial and contractual ethics",
-      "Written with razor-sharp legal precision without excessive dialectics",
-      "Subject of dozens of celebrated classical commentaries like Al-Lubāb and Al-Jawharah"
-    ],
+    topics: ["Worship (‘Ibādāt)", "Commercial Law (Buyū‘)", "Marriage & Family (Nikāḥ)", "Inheritance (Farā’iḍ)", "Judicial Ethics (Qaḍā)"],
+    description: "Celebrated for a millennium as \"The Book\" (al-Kitāb) in Ḥanafī scholarship. Spanning over 12,000 legal rulings, it covers the complete expanse of Islamic private and public law.",
+    whyEssential: "The foundational core of the Dars-e-Nizami syllabus. Memorizing and studying Quduri equips the student with the full terminology and legal architecture of Ḥanafī jurisprudence.",
+    keyFeatures: ["Covers both devotional worship and complex financial and contractual ethics", "Written with razor-sharp legal precision without excessive dialectics", "Subject of dozens of celebrated classical commentaries like Al-Lubāb and Al-Jawharah"],
     englishTranslation: "The Mukhtasar of Al-Quduri: A Manual of Islamic Law",
     translator: "Translated by Shaykh Muhammad Tahir Kiani",
-    buyLinks: [
-      (
-        storeName: "Ta-Ha Publishers",
-        url: "https://www.taha.co.uk/products/the-mukhtasar-of-al-quduri",
-        region: "UK / Europe"
-      ),
-      (
-        storeName: "Mecca Books",
-        url:
-            "https://www.meccabooks.com/488-the-mukhtasar-of-al-quduri-a-manual-of-islamic-law-according-to-the-hanafi-school-9781842001189.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1842001183", region: "Global")
-    ],
+    buyLinks: [(storeName: "Ta-Ha Publishers", url: "https://www.taha.co.uk/products/the-mukhtasar-of-al-quduri", region: "UK / Europe"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/488-the-mukhtasar-of-al-quduri-a-manual-of-islamic-law-according-to-the-hanafi-school-9781842001189.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1842001183", region: "Global")],
   ),
   FiqhBook(
     id: "ascent-to-felicity",
@@ -1904,30 +1552,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Intermediate",
     levelKey: "intermediate",
     topics: ["Purification", "Prayer Mechanics", "Sunnah Etiquettes", "Spiritual Evidences"],
-    description:
-        "The author’s own comprehensive commentary on Nur al-Idah, elaborating upon scriptural Hadith evidences, spiritual reasoning, and comparative nuances among early Ḥanafī masters.",
-    whyEssential:
-        "Faraz A. Khan’s lucid translation provides detailed footnotes elucidating contemporary applications, making classical jurisprudence immensely relatable.",
-    keyFeatures: [
-      "Bridges exact legal technicalities with inward presence of heart (Khushū‘)",
-      "Explains why specific practices are recommended, disliked (Makrūh), or invalidating",
-      "Beautiful contemporary typesetting by White Thread Press"
-    ],
+    description: "The author’s own comprehensive commentary on Nur al-Idah, elaborating upon scriptural Hadith evidences, spiritual reasoning, and comparative nuances among early Ḥanafī masters.",
+    whyEssential: "Faraz A. Khan’s lucid translation provides detailed footnotes elucidating contemporary applications, making classical jurisprudence immensely relatable.",
+    keyFeatures: ["Bridges exact legal technicalities with inward presence of heart (Khushū‘)", "Explains why specific practices are recommended, disliked (Makrūh), or invalidating", "Beautiful contemporary typesetting by White Thread Press"],
     englishTranslation: "Ascent to Felicity (Maraqi ’l-Falah)",
     translator: "Translated and annotated by Faraz A. Khan",
-    buyLinks: [
-      (
-        storeName: "White Thread Press",
-        url: "https://www.whitethreadpress.com/publication/ascent-to-felicity-maraqi-l-falah/",
-        region: "UK / USA"
-      ),
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/129-ascent-to-felicity-maraqi-l-falah-9781933764092.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1933764098", region: "Global")
-    ],
+    buyLinks: [(storeName: "White Thread Press", url: "https://www.whitethreadpress.com/publication/ascent-to-felicity-maraqi-l-falah/", region: "UK / USA"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/129-ascent-to-felicity-maraqi-l-falah-9781933764092.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1933764098", region: "Global")],
   ),
   FiqhBook(
     id: "al-hidayah",
@@ -1941,25 +1571,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Advanced Reference",
     levelKey: "advanced",
     topics: ["Full Legal Corpus", "Comparative Evidence", "Jurisprudential Deduction (Qiyās)", "Legal Philosophy"],
-    description:
-        "The undisputed masterpiece and pinnacle of Ḥanafī legal literature. Blending Jam‘ bayna al-Uṣūl wa al-Furū‘, it demonstrates the deductive reasoning of the Ḥanafī school alongside opposing views.",
-    whyEssential:
-        "Studied at the highest tier of Islamic legal education worldwide. It trains the juristic mind in rigorous logic, textual analysis, and contextual adaptation.",
-    keyFeatures: [
-      "Detailed dialectical analysis between Abū Ḥanīfah, Imām ash-Shāfi‘ī, and Imām Mālik",
-      "Encyclopedic depth relied upon by Muslim supreme courts for centuries",
-      "Extensively annotated English translation with comparative analysis"
-    ],
+    description: "The undisputed masterpiece and pinnacle of Ḥanafī legal literature. Blending Jam‘ bayna al-Uṣūl wa al-Furū‘, it demonstrates the deductive reasoning of the Ḥanafī school alongside opposing views.",
+    whyEssential: "Studied at the highest tier of Islamic legal education worldwide. It trains the juristic mind in rigorous logic, textual analysis, and contextual adaptation.",
+    keyFeatures: ["Detailed dialectical analysis between Abū Ḥanīfah, Imām ash-Shāfi‘ī, and Imām Mālik", "Encyclopedic depth relied upon by Muslim supreme courts for centuries", "Extensively annotated English translation with comparative analysis"],
     englishTranslation: "Al-Hidayah: The Guidance (Volumes 1 & 2)",
     translator: "Translated by Dr. Imran Ahsan Khan Nyazee",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/445-al-hidayah-the-guidance-volume-1-9780954054496.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/0954054490", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/445-al-hidayah-the-guidance-volume-1-9780954054496.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/0954054490", region: "Global")],
   ),
   FiqhBook(
     id: "safinat-an-najah",
@@ -1972,32 +1589,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "shafii",
     level: "Beginner / Essentials",
     levelKey: "beginner",
-    topics: [
-      "Pillars of Faith & Islam",
-      "Ablution & Ghusl",
-      "Prayer Integrals & Conditions",
-      "Fasting Rules",
-      "Janāzah"
-    ],
-    description:
-        "The introductory textbook of choice across the Shāfi‘ī world (Yemen, East Africa, Egypt, Malaysia, Indonesia). Structured in numbered lists that are exceptionally easy to memorize and review.",
-    whyEssential:
-        "Covers what every believer is personally obligated to know about valid worship according to the verified Shāfi‘ī tradition in just a few dozen pages.",
-    keyFeatures: [
-      "Numbered lists of integrals (Arkān), conditions (Shurūṭ), and nullifiers (Mubṭilāt)",
-      "Memorized by tens of thousands of students across traditional Ribāṭs and universities",
-      "Accessible to children and adult beginners alike"
-    ],
+    topics: ["Pillars of Faith & Islam", "Ablution & Ghusl", "Prayer Integrals & Conditions", "Fasting Rules", "Janāzah"],
+    description: "The introductory textbook of choice across the Shāfi‘ī world (Yemen, East Africa, Egypt, Malaysia, Indonesia). Structured in numbered lists that are exceptionally easy to memorize and review.",
+    whyEssential: "Covers what every believer is personally obligated to know about valid worship according to the verified Shāfi‘ī tradition in just a few dozen pages.",
+    keyFeatures: ["Numbered lists of integrals (Arkān), conditions (Shurūṭ), and nullifiers (Mubṭilāt)", "Memorized by tens of thousands of students across traditional Ribāṭs and universities", "Accessible to children and adult beginners alike"],
     englishTranslation: "The Ship of Salvation (Safinat al-Naja)",
     translator: "Translated by Ustadh Abdullah Salih al-Farsi",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/1125-safinat-al-naja-the-ship-of-salvation-9780993516603.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/0993516601", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/1125-safinat-al-naja-the-ship-of-salvation-9780993516603.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/0993516601", region: "Global")],
   ),
   FiqhBook(
     id: "matn-abi-shuja",
@@ -2011,27 +1609,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Intermediate",
     levelKey: "intermediate",
     topics: ["Full Shāfi‘ī Fiqh", "Purity & Prayer", "Trade & Finance", "Marriage & Family", "Penalties & Judiciary"],
-    description:
-        "The undisputed foundational standard curriculum text taught at Al-Azhar University and traditional seminaries for over 800 years. It summarizes the entire school in systematic order.",
-    whyEssential:
-        "Serves as the bridge between basic worship manuals and advanced multi-volume works. Famously commented upon in *Kifāyat al-Akhyār* and *Fatḥ al-Qarīb*.",
-    keyFeatures: [
-      "Comprehensive coverage of every major chapter of Islamic jurisprudence",
-      "Unsurpassed categorizations that form the mental template for the Shāfi‘ī jurist",
-      "Clear, accessible English translation with bilingual Arabic text"
-    ],
+    description: "The undisputed foundational standard curriculum text taught at Al-Azhar University and traditional seminaries for over 800 years. It summarizes the entire school in systematic order.",
+    whyEssential: "Serves as the bridge between basic worship manuals and advanced multi-volume works. Famously commented upon in *Kifāyat al-Akhyār* and *Fatḥ al-Qarīb*.",
+    keyFeatures: ["Comprehensive coverage of every major chapter of Islamic jurisprudence", "Unsurpassed categorizations that form the mental template for the Shāfi‘ī jurist", "Clear, accessible English translation with bilingual Arabic text"],
     englishTranslation: "The Accessible Conspectus: A Summary of Islamic Jurisprudence",
     translator: "Translated by Musa Furber",
-    buyLinks: [
-      (storeName: "Islamosaic", url: "https://islamosaic.com/products/accessible-conspectus", region: "Worldwide"),
-      (
-        storeName: "Mecca Books",
-        url:
-            "https://www.meccabooks.com/1090-the-accessible-conspectus-a-summary-of-islamic-jurisprudence-9781944820015.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820017", region: "Global")
-    ],
+    buyLinks: [(storeName: "Islamosaic", url: "https://islamosaic.com/products/accessible-conspectus", region: "Worldwide"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/1090-the-accessible-conspectus-a-summary-of-islamic-jurisprudence-9781944820015.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820017", region: "Global")],
   ),
   FiqhBook(
     id: "reliance-of-the-traveller",
@@ -2045,31 +1628,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Intermediate to Advanced",
     levelKey: "intermediate",
     topics: ["Complete Shāfi‘ī Sacred Law", "Theology & Creed", "Sufism & Heart Purity", "Personal Status & Ethics"],
-    description:
-        "A complete, rigorously certified manual of Islamic Sacred Law. Bearing the official seal of approval of the Al-Azhar Islamic Research Academy, it is celebrated as the foremost English presentation of classical Sunni Fiqh.",
-    whyEssential:
-        "Beyond jurisprudence, it includes encyclopedic appendices on biographical notices, orthodox Sunni creed, spiritual etiquettes, and modern practical legal questions.",
-    keyFeatures: [
-      "Complete facing Arabic and English legal manual over 1,200 pages",
-      "Includes relied-upon positions of Imām an-Nawawī and Imām ar-Rāfi‘ī",
-      "The single most frequently cited classical Islamic law manual in Western academia and seminaries"
-    ],
+    description: "A complete, rigorously certified manual of Islamic Sacred Law. Bearing the official seal of approval of the Al-Azhar Islamic Research Academy, it is celebrated as the foremost English presentation of classical Sunni Fiqh.",
+    whyEssential: "Beyond jurisprudence, it includes encyclopedic appendices on biographical notices, orthodox Sunni creed, spiritual etiquettes, and modern practical legal questions.",
+    keyFeatures: ["Complete facing Arabic and English legal manual over 1,200 pages", "Includes relied-upon positions of Imām an-Nawawī and Imām ar-Rāfi‘ī", "The single most frequently cited classical Islamic law manual in Western academia and seminaries"],
     englishTranslation: "Reliance of the Traveller: The Classic Manual of Islamic Sacred Law",
     translator: "Translated and edited by Shaykh Nuh Ha Mim Keller",
-    buyLinks: [
-      (
-        storeName: "Amana Publications",
-        url: "https://amana-publications.com/products/reliance-of-the-traveller",
-        region: "USA / Direct"
-      ),
-      (
-        storeName: "Mecca Books",
-        url:
-            "https://www.meccabooks.com/102-reliance-of-the-traveller-a-classic-manual-of-islamic-sacred-law-9780915957729.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/0915957728", region: "Global")
-    ],
+    buyLinks: [(storeName: "Amana Publications", url: "https://amana-publications.com/products/reliance-of-the-traveller", region: "USA / Direct"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/102-reliance-of-the-traveller-a-classic-manual-of-islamic-sacred-law-9780915957729.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/0915957728", region: "Global")],
   ),
   FiqhBook(
     id: "minhaj-at-talibin",
@@ -2083,26 +1647,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Advanced Reference",
     levelKey: "advanced",
     topics: ["Decisive Fatwa Mu‘tamad", "Full Law Corpus", "Comparative Intra-Madhhab Positions"],
-    description:
-        "The ultimate arbiter of the Shāfi‘ī school. Written by the reviver of the school, Imām an-Nawawī, to establish the singular soundest fatwa position across all chapters of law.",
-    whyEssential:
-        "Any serious researcher of Shāfi‘ī Fiqh must reference the Minhaj; it is the basis of monumental commentaries like Tuhfat al-Muhtaj and Nihayat al-Muhtaj.",
-    keyFeatures: [
-      "Establishes the precise legal grading hierarchy of Shāfi‘ī opinions",
-      "Classic translation preserving historical legal terminology",
-      "Essential reference for researchers and advanced students"
-    ],
+    description: "The ultimate arbiter of the Shāfi‘ī school. Written by the reviver of the school, Imām an-Nawawī, to establish the singular soundest fatwa position across all chapters of law.",
+    whyEssential: "Any serious researcher of Shāfi‘ī Fiqh must reference the Minhaj; it is the basis of monumental commentaries like Tuhfat al-Muhtaj and Nihayat al-Muhtaj.",
+    keyFeatures: ["Establishes the precise legal grading hierarchy of Shāfi‘ī opinions", "Classic translation preserving historical legal terminology", "Essential reference for researchers and advanced students"],
     englishTranslation: "Minhaj et Talibin: A Manual of Muhammadan Law According to the School of Shafii",
     translator: "Translated by E.C. Howard",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url:
-            "https://www.meccabooks.com/2165-minhaj-et-talibin-a-manual-of-muhammadan-law-according-to-the-school-of-shafii-9789675062223.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/9675062226", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/2165-minhaj-et-talibin-a-manual-of-muhammadan-law-according-to-the-school-of-shafii-9789675062223.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/9675062226", region: "Global")],
   ),
   FiqhBook(
     id: "al-murshid-al-muin",
@@ -2116,26 +1666,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Beginner / Essentials",
     levelKey: "beginner",
     topics: ["Ash‘arī Creed", "Mālikī Worship (Purity, Prayer, Zakat, Fasting, Hajj)", "Tazkiyah & Sufism of Junayd"],
-    description:
-        "The foundational didactic poem (Manẓūmah) forming the educational spine of North and West Africa, Andalusia, and Morocco. Synthesizes Creed, Law, and Spiritual Purification in accordance with the Hadith of Jibril.",
-    whyEssential:
-        "Mastering Ibn ‘Āshir provides the student with an integrated understanding of the outer obligations of law and the inner states of spiritual sincerity.",
-    keyFeatures: [
-      "Composed in rhyming verses designed for easy memorization and recitation",
-      "Clear, unadulterated presentation of traditional North African Mālikī jurisprudence",
-      "Includes extensive commentaries in English explaining practical daily cases"
-    ],
+    description: "The foundational didactic poem (Manẓūmah) forming the educational spine of North and West Africa, Andalusia, and Morocco. Synthesizes Creed, Law, and Spiritual Purification in accordance with the Hadith of Jibril.",
+    whyEssential: "Mastering Ibn ‘Āshir provides the student with an integrated understanding of the outer obligations of law and the inner states of spiritual sincerity.",
+    keyFeatures: ["Composed in rhyming verses designed for easy memorization and recitation", "Clear, unadulterated presentation of traditional North African Mālikī jurisprudence", "Includes extensive commentaries in English explaining practical daily cases"],
     englishTranslation: "The Guiding Helper: Main Text and Explanatory Notes",
     translator: "Translated with notes by Asadullah Yate",
-    buyLinks: [
-      (storeName: "Diwan Press", url: "https://diwanpress.com/product/the-guiding-helper/", region: "UK / Europe"),
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/1319-the-guiding-helper-main-text-and-explanatory-notes-9781908892348.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1908892340", region: "Global")
-    ],
+    buyLinks: [(storeName: "Diwan Press", url: "https://diwanpress.com/product/the-guiding-helper/", region: "UK / Europe"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/1319-the-guiding-helper-main-text-and-explanatory-notes-9781908892348.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1908892340", region: "Global")],
   ),
   FiqhBook(
     id: "al-risalah-qayrawani",
@@ -2148,33 +1684,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "maliki",
     level: "Intermediate",
     levelKey: "intermediate",
-    topics: [
-      "Orthodox Sunni Creed",
-      "Worship Rituals",
-      "Transactions & Commercial Ethics",
-      "Marriage, Divorce & Family",
-      "Islamic Social Adab"
-    ],
-    description:
-        "Written by the scholar known as \"Younger Mālik\" (Mālik al-Ṣaghīr) over 1,000 years ago in Kairouan, Tunisia. It has remained the standard comprehensive textbook of the school from Mauritania to Cairo.",
-    whyEssential:
-        "Opens with a profoundly moving statement of Sunni ‘Aqīdah, followed by a complete manual of practical living and sacred law.",
-    keyFeatures: [
-      "One of the oldest surviving comprehensive Sunni law compendiums",
-      "Beautiful English translations available from traditional publishers",
-      "Covers practical modern situations alongside classical rulings"
-    ],
+    topics: ["Orthodox Sunni Creed", "Worship Rituals", "Transactions & Commercial Ethics", "Marriage, Divorce & Family", "Islamic Social Adab"],
+    description: "Written by the scholar known as \"Younger Mālik\" (Mālik al-Ṣaghīr) over 1,000 years ago in Kairouan, Tunisia. It has remained the standard comprehensive textbook of the school from Mauritania to Cairo.",
+    whyEssential: "Opens with a profoundly moving statement of Sunni ‘Aqīdah, followed by a complete manual of practical living and sacred law.",
+    keyFeatures: ["One of the oldest surviving comprehensive Sunni law compendiums", "Beautiful English translations available from traditional publishers", "Covers practical modern situations alongside classical rulings"],
     englishTranslation: "The Risala: A Treatise on Maliki Fiqh",
     translator: "Translated by Aisha Bewley",
-    buyLinks: [
-      (storeName: "Diwan Press", url: "https://diwanpress.com/product/the-risala/", region: "UK / Europe"),
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/1770-the-risala-a-treatise-on-maliki-fiqh-9781908892607.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/190889260X", region: "Global")
-    ],
+    buyLinks: [(storeName: "Diwan Press", url: "https://diwanpress.com/product/the-risala/", region: "UK / Europe"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/1770-the-risala-a-treatise-on-maliki-fiqh-9781908892607.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/190889260X", region: "Global")],
   ),
   FiqhBook(
     id: "al-muwatta-malik",
@@ -2187,36 +1703,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "maliki",
     level: "Advanced Reference",
     levelKey: "advanced",
-    topics: [
-      "Early Madīnah Practice (‘Amal)",
-      "Authentic Prophetic Hadith",
-      "Foundational Legal Verdicts",
-      "Sahabah Consensus"
-    ],
-    description:
-        "The earliest existing record of the living Sunnah and judicial verdicts of the Prophet ﷺ and his companions. Imam ash-Shafi‘i remarked: \"There is no book on earth after the Book of Allah more sound than Malik’s Muwatta.\"",
-    whyEssential:
-        "Provides direct access to the living practice of the Prophet’s city (Madīnah al-Munawwarah) and the bedrock upon which Islamic jurisprudence was built.",
-    keyFeatures: [
-      "The foundational Hadith-Fiqh synthesis in Islamic intellectual history",
-      "Narrated through the legendary Golden Chain (Mālik from Nāfi‘ from Ibn ‘Umar)",
-      "Rich bilingual translations with comprehensive commentary"
-    ],
+    topics: ["Early Madīnah Practice (‘Amal)", "Authentic Prophetic Hadith", "Foundational Legal Verdicts", "Sahabah Consensus"],
+    description: "The earliest existing record of the living Sunnah and judicial verdicts of the Prophet ﷺ and his companions. Imam ash-Shafi‘i remarked: \"There is no book on earth after the Book of Allah more sound than Malik’s Muwatta.\"",
+    whyEssential: "Provides direct access to the living practice of the Prophet’s city (Madīnah al-Munawwarah) and the bedrock upon which Islamic jurisprudence was built.",
+    keyFeatures: ["The foundational Hadith-Fiqh synthesis in Islamic intellectual history", "Narrated through the legendary Golden Chain (Mālik from Nāfi‘ from Ibn ‘Umar)", "Rich bilingual translations with comprehensive commentary"],
     englishTranslation: "Al-Muwatta of Imam Malik ibn Anas",
     translator: "Translated by Aisha Bewley (Diwan Press)",
-    buyLinks: [
-      (
-        storeName: "Diwan Press",
-        url: "https://diwanpress.com/product/al-muwatta-of-imam-malik-ibn-anas/",
-        region: "UK / Europe"
-      ),
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/645-al-muwatta-of-imam-malik-9781908892430.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/190889243X", region: "Global")
-    ],
+    buyLinks: [(storeName: "Diwan Press", url: "https://diwanpress.com/product/al-muwatta-of-imam-malik-ibn-anas/", region: "UK / Europe"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/645-al-muwatta-of-imam-malik-9781908892430.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/190889243X", region: "Global")],
   ),
   FiqhBook(
     id: "bidayat-al-abid",
@@ -2229,34 +1722,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "hanbali",
     level: "Beginner / Essentials",
     levelKey: "beginner",
-    topics: [
-      "Purification (Tahārah)",
-      "Prayer (Ṣalāh)",
-      "Funerals (Janā’iz)",
-      "Zakāh",
-      "Fasting (Ṣiyām)",
-      "Pilgrimage (Ḥajj)"
-    ],
-    description:
-        "The ideal premier text for anyone embarking on the study of Ḥanbalī jurisprudence. Extracted from the larger work *Kashshāf al-Qinā‘*, it delivers the soundest (mu‘tamad) ruling on every issue concisely.",
-    whyEssential:
-        "Avoids confusing divergences, enabling the beginner to establish their personal worship firmly upon the relied-upon position of Imām Aḥmad ibn Ḥanbal.",
-    keyFeatures: [
-      "Focused strictly on acts of worship (‘Ibādāt) needed by every Muslim daily",
-      "Modern bilingual English edition with diagrammatic outlines and glossary",
-      "Authored by a renowned Damascene Ḥanbalī jurist and Hadith scholar"
-    ],
+    topics: ["Purification (Tahārah)", "Prayer (Ṣalāh)", "Funerals (Janā’iz)", "Zakāh", "Fasting (Ṣiyām)", "Pilgrimage (Ḥajj)"],
+    description: "The ideal premier text for anyone embarking on the study of Ḥanbalī jurisprudence. Extracted from the larger work *Kashshāf al-Qinā‘*, it delivers the soundest (mu‘tamad) ruling on every issue concisely.",
+    whyEssential: "Avoids confusing divergences, enabling the beginner to establish their personal worship firmly upon the relied-upon position of Imām Aḥmad ibn Ḥanbal.",
+    keyFeatures: ["Focused strictly on acts of worship (‘Ibādāt) needed by every Muslim daily", "Modern bilingual English edition with diagrammatic outlines and glossary", "Authored by a renowned Damascene Ḥanbalī jurist and Hadith scholar"],
     englishTranslation: "The Beginning of the Worshipper (Bidayat al-Abid)",
     translator: "Translated with commentary by Shaykh Joe Bradford & Musa Furber",
-    buyLinks: [
-      (storeName: "Islamosaic", url: "https://islamosaic.com/products/bidayat-al-abid", region: "Worldwide"),
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/2091-the-beginning-of-the-worshipper-bidayat-al-abid-9781944820787.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820785", region: "Global")
-    ],
+    buyLinks: [(storeName: "Islamosaic", url: "https://islamosaic.com/products/bidayat-al-abid", region: "Worldwide"), (storeName: "Mecca Books", url: "https://www.meccabooks.com/2091-the-beginning-of-the-worshipper-bidayat-al-abid-9781944820787.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820785", region: "Global")],
   ),
   FiqhBook(
     id: "umdat-al-fiqh",
@@ -2270,27 +1742,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Intermediate",
     levelKey: "intermediate",
     topics: ["Complete Fiqh of Imām Aḥmad", "Single-Position Rulings (Qawl Wāḥid)", "Evidential Foundations"],
-    description:
-        "The first tier in Ibn Qudāmah’s four-stage curriculum (Umdah -> Muqni‘ -> Kāfī -> Mughnī). It is distinguished by stating only one relied-upon position per issue without overwhelming variations.",
-    whyEssential:
-        "Ibn Qudāmah is the supreme compiler of the Ḥanbalī school. This text introduces students to complete legal chapters in a structured, accessible format.",
-    keyFeatures: [
-      "Covers both worship and commercial/social transactions",
-      "Supplies scriptural Qur’anic and Hadith proofs for core rulings",
-      "Contemporary English translations with comprehensive pedagogical notes"
-    ],
+    description: "The first tier in Ibn Qudāmah’s four-stage curriculum (Umdah -> Muqni‘ -> Kāfī -> Mughnī). It is distinguished by stating only one relied-upon position per issue without overwhelming variations.",
+    whyEssential: "Ibn Qudāmah is the supreme compiler of the Ḥanbalī school. This text introduces students to complete legal chapters in a structured, accessible format.",
+    keyFeatures: ["Covers both worship and commercial/social transactions", "Supplies scriptural Qur’anic and Hadith proofs for core rulings", "Contemporary English translations with comprehensive pedagogical notes"],
     englishTranslation: "Umdat al-Fiqh: A General Treatise on Islamic Jurisprudence",
     translator: "Translated by Dr. Hatem al-Haj",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url:
-            "https://www.meccabooks.com/1779-umdat-al-fiqh-a-general-treatise-on-islamic-jurisprudence-9781842001394.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1842001396", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/1779-umdat-al-fiqh-a-general-treatise-on-islamic-jurisprudence-9781842001394.html", region: "Worldwide"), (storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1842001396", region: "Global")],
   ),
   FiqhBook(
     id: "zad-al-mustaqni",
@@ -2304,22 +1761,12 @@ const fiqhBooks = <FiqhBook>[
     level: "Intermediate to Advanced",
     levelKey: "intermediate",
     topics: ["Exhaustive Ḥanbalī Rulings", "Mu‘tamad Fatwa Reference", "Dense Juristic Aphorisms"],
-    description:
-        "The most celebrated and memorized text of the late Ḥanbalī school across the Arabian Peninsula. Condensed from Ibn Qudāmah’s *Al-Muqni‘*, it contains over 3,000 explicit rulings and thousands more derived implicitly.",
-    whyEssential:
-        "The subject of Shaykh Muḥammad ibn ‘Uthaymīn’s monumental 15-volume commentary *Al-Sharḥ al-Mumti‘*. Memorizing Zād was historically considered the qualification of a Ḥanbalī jurist.",
-    keyFeatures: [
-      "Extraordinary density: every phrase packs critical conditions and exemptions",
-      "The foundation of Islamic university curricula in Makkah, Madinah, and Riyadh",
-      "Widely referenced across contemporary international Islamic fatwa councils"
-    ],
+    description: "The most celebrated and memorized text of the late Ḥanbalī school across the Arabian Peninsula. Condensed from Ibn Qudāmah’s *Al-Muqni‘*, it contains over 3,000 explicit rulings and thousands more derived implicitly.",
+    whyEssential: "The subject of Shaykh Muḥammad ibn ‘Uthaymīn’s monumental 15-volume commentary *Al-Sharḥ al-Mumti‘*. Memorizing Zād was historically considered the qualification of a Ḥanbalī jurist.",
+    keyFeatures: ["Extraordinary density: every phrase packs critical conditions and exemptions", "The foundation of Islamic university curricula in Makkah, Madinah, and Riyadh", "Widely referenced across contemporary international Islamic fatwa councils"],
     englishTranslation: null,
     translator: null,
-    buyLinks: [
-      (storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"),
-      (storeName: "Jarir Bookstore", url: "https://www.jarir.com", region: "Middle East"),
-      (storeName: "Amazon", url: "https://www.amazon.com", region: "Global")
-    ],
+    buyLinks: [(storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"), (storeName: "Jarir Bookstore", url: "https://www.jarir.com", region: "Middle East"), (storeName: "Amazon", url: "https://www.amazon.com", region: "Global")],
   ),
   FiqhBook(
     id: "al-waraqat",
@@ -2332,33 +1779,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "comparative",
     level: "Beginner / Essentials",
     levelKey: "beginner",
-    topics: [
-      "Principles of Jurisprudence (Uṣūl)",
-      "Commands & Prohibitions",
-      "General vs Specific Texts",
-      "Qiyās (Analogy)",
-      "Ijmā‘ (Consensus)",
-      "Conditions of Ijtihād"
-    ],
-    description:
-        "The universally accepted introductory portal into Uṣūl al-Fiqh across all four Sunni madhhabs for over 900 years. It defines how jurists derive practical rulings from sacred Revelation.",
-    whyEssential:
-        "Studying Fiqh without Usūl leaves one unable to understand how scholars reach verdicts. Al-Waraqāt demystifies legal deduction in a brief, digestible tract.",
-    keyFeatures: [
-      "Accessible to any student without requiring prior background in advanced logic",
-      "Neutral, cross-madhhab consensus definitions of fundamental terms",
-      "Includes contemporary English translation with illustrative modern examples"
-    ],
+    topics: ["Principles of Jurisprudence (Uṣūl)", "Commands & Prohibitions", "General vs Specific Texts", "Qiyās (Analogy)", "Ijmā‘ (Consensus)", "Conditions of Ijtihād"],
+    description: "The universally accepted introductory portal into Uṣūl al-Fiqh across all four Sunni madhhabs for over 900 years. It defines how jurists derive practical rulings from sacred Revelation.",
+    whyEssential: "Studying Fiqh without Usūl leaves one unable to understand how scholars reach verdicts. Al-Waraqāt demystifies legal deduction in a brief, digestible tract.",
+    keyFeatures: ["Accessible to any student without requiring prior background in advanced logic", "Neutral, cross-madhhab consensus definitions of fundamental terms", "Includes contemporary English translation with illustrative modern examples"],
     englishTranslation: "Al-Waraqat in Usul al-Fiqh",
     translator: "Translated and commented by Musa Furber",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/1296-al-waraqat-in-usul-al-fiqh-9781944820404.html",
-        region: "Worldwide"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820408", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/1296-al-waraqat-in-usul-al-fiqh-9781944820404.html", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1944820408", region: "Global")],
   ),
   FiqhBook(
     id: "bidayat-al-mujtahid",
@@ -2371,36 +1798,13 @@ const fiqhBooks = <FiqhBook>[
     madhhabKey: "comparative",
     level: "Advanced Reference",
     levelKey: "advanced",
-    topics: [
-      "Comparative Sunni Fiqh",
-      "Reasons for Differences (Asbāb al-Ikhtilāf)",
-      "Hadith Evaluation",
-      "Linguistic Divergence"
-    ],
-    description:
-        "The premier classical comparative jurisprudence treatise. Rather than merely stating rulings, Ibn Rushd explains the profound Hadith and hermeneutic reasons behind the divergent opinions of the 4 Imāms.",
-    whyEssential:
-        "Fosters deep respect, tolerance, and understanding of the breadth of the orthodox Sunni tradition (*Adab al-Ikhtilāf*), curing narrow-minded fanaticism.",
-    keyFeatures: [
-      "Published in a magnificent two-volume English set by the Center for Muslim Contribution to Civilization",
-      "Examines the grammatical and hadith principles causing scholars to arrive at different conclusions",
-      "Indispensable for jurists, academics, and serious seekers of knowledge"
-    ],
+    topics: ["Comparative Sunni Fiqh", "Reasons for Differences (Asbāb al-Ikhtilāf)", "Hadith Evaluation", "Linguistic Divergence"],
+    description: "The premier classical comparative jurisprudence treatise. Rather than merely stating rulings, Ibn Rushd explains the profound Hadith and hermeneutic reasons behind the divergent opinions of the 4 Imāms.",
+    whyEssential: "Fosters deep respect, tolerance, and understanding of the breadth of the orthodox Sunni tradition (*Adab al-Ikhtilāf*), curing narrow-minded fanaticism.",
+    keyFeatures: ["Published in a magnificent two-volume English set by the Center for Muslim Contribution to Civilization", "Examines the grammatical and hadith principles causing scholars to arrive at different conclusions", "Indispensable for jurists, academics, and serious seekers of knowledge"],
     englishTranslation: "The Distinguished Jurist’s Primer (Bidayat al-Mujtahid, 2 Volumes)",
     translator: "Translated by Dr. Imran Ahsan Khan Nyazee",
-    buyLinks: [
-      (
-        storeName: "Mecca Books",
-        url: "https://www.meccabooks.com/469-the-distinguished-jurist-s-primer-2-vol-set-9781859641385.html",
-        region: "Worldwide"
-      ),
-      (
-        storeName: "Garnet Publishing",
-        url: "https://www.garnetpublishing.co.uk/product/bidayat-al-mujtahid/",
-        region: "UK / Europe"
-      ),
-      (storeName: "Amazon", url: "https://www.amazon.com/dp/1859641385", region: "Global")
-    ],
+    buyLinks: [(storeName: "Mecca Books", url: "https://www.meccabooks.com/469-the-distinguished-jurist-s-primer-2-vol-set-9781859641385.html", region: "Worldwide"), (storeName: "Garnet Publishing", url: "https://www.garnetpublishing.co.uk/product/bidayat-al-mujtahid/", region: "UK / Europe"), (storeName: "Amazon", url: "https://www.amazon.com/dp/1859641385", region: "Global")],
   ),
   FiqhBook(
     id: "al-fiqh-al-muyassar",
@@ -2414,20 +1818,11 @@ const fiqhBooks = <FiqhBook>[
     level: "Beginner / Essentials",
     levelKey: "beginner",
     topics: ["Direct Qur’an & Sunnah Proofs", "Devotional Worship", "Financial Transactions", "Marriage & Family Life"],
-    description:
-        "A widely circulated, accessible contemporary compilation that presents daily Islamic jurisprudence with straightforward evidence from the Qur’an and authentic Hadith in uncomplicated modern Arabic and English.",
-    whyEssential:
-        "Perfect for readers looking for quick, authentic answers to day-to-day worship questions without navigating dense medieval grammatical prose.",
-    keyFeatures: [
-      "Straightforward formatting with bullet points and clear chapter divisions",
-      "Provides direct Hadith references for every stated rule",
-      "Available in numerous translations worldwide"
-    ],
+    description: "A widely circulated, accessible contemporary compilation that presents daily Islamic jurisprudence with straightforward evidence from the Qur’an and authentic Hadith in uncomplicated modern Arabic and English.",
+    whyEssential: "Perfect for readers looking for quick, authentic answers to day-to-day worship questions without navigating dense medieval grammatical prose.",
+    keyFeatures: ["Straightforward formatting with bullet points and clear chapter divisions", "Provides direct Hadith references for every stated rule", "Available in numerous translations worldwide"],
     englishTranslation: "Al-Fiqh Al-Muyassar: Simplified Jurisprudence",
     translator: null,
-    buyLinks: [
-      (storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"),
-      (storeName: "Amazon", url: "https://www.amazon.com", region: "Global")
-    ],
+    buyLinks: [(storeName: "Darussalam", url: "https://darussalam.com", region: "Worldwide"), (storeName: "Amazon", url: "https://www.amazon.com", region: "Global")],
   ),
 ];

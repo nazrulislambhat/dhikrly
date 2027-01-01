@@ -8,8 +8,7 @@ const myDuas = <MyDua>[
     id: "hamm",
     title: "Refuge from Worry & Debt",
     ar: "اللّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ",
-    transliteration:
-        "Allāhumma innī a'ūdhu bika minal-hammi wal-ḥazan, wa a'ūdhu bika minal-'ajzi wal-kasal, wa a'ūdhu bika minal-jubni wal-bukhl, wa a'ūdhu bika min ghalabatid-dayni wa qahrir-rijāl.",
+    transliteration: "Allāhumma innī a'ūdhu bika minal-hammi wal-ḥazan, wa a'ūdhu bika minal-'ajzi wal-kasal, wa a'ūdhu bika minal-jubni wal-bukhl, wa a'ūdhu bika min ghalabatid-dayni wa qahrir-rijāl.",
     en: "O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from cowardice and miserliness, and from the overpowering of debt and the subjugation of men.",
     source: "Ṣaḥīḥ al-Bukhārī 6369",
     countLabel: "1× morning & evening",
@@ -29,8 +28,7 @@ const myDuas = <MyDua>[
     id: "ayat-kursi",
     title: "Ayat al-Kursi",
     ar: "اللّهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
-    transliteration:
-        "Allāhu lā ilāha illā huwal-ḥayyul-qayyūm, lā ta'khudhuhū sinatun wa lā nawm, lahū mā fis-samāwāti wa mā fil-arḍ, man dhal-ladhī yashfa'u 'indahū illā bi'idhnih, ya'lamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bishay'in min 'ilmihī illā bimā shā', wasi'a kursiyyuhus-samāwāti wal-arḍ, wa lā ya'ūduhū ḥifẓuhumā, wa huwal-'aliyyul-'aẓīm.",
+    transliteration: "Allāhu lā ilāha illā huwal-ḥayyul-qayyūm, lā ta'khudhuhū sinatun wa lā nawm, lahū mā fis-samāwāti wa mā fil-arḍ, man dhal-ladhī yashfa'u 'indahū illā bi'idhnih, ya'lamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bishay'in min 'ilmihī illā bimā shā', wasi'a kursiyyuhus-samāwāti wal-arḍ, wa lā ya'ūduhū ḥifẓuhumā, wa huwal-'aliyyul-'aẓīm.",
     en: "Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
     source: "Qurʾān 2:255",
     countLabel: "After every Fard Ṣalāh · Before sleep",
@@ -40,8 +38,7 @@ const myDuas = <MyDua>[
     id: "tasbih",
     title: "Tasbīḥ of the Heart",
     ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ عَدَدَ خَلْقِهِ وَرِضَا نَفْسِهِ وَزِنَةَ عَرْشِهِ وَمِدَادَ كَلِمَاتِهِ",
-    transliteration:
-        "Subḥānallāhi wa biḥamdihī 'adada khalqihī wa riḍā nafsihī wa zinata 'arshihī wa midāda kalimātih.",
+    transliteration: "Subḥānallāhi wa biḥamdihī 'adada khalqihī wa riḍā nafsihī wa zinata 'arshihī wa midāda kalimātih.",
     en: "Glory be to Allah and His praise, by the number of His creation, His pleasure, the weight of His Throne, and the ink of His words.",
     source: "Ṣaḥīḥ Muslim 2726",
     countLabel: "3× every morning",
@@ -81,8 +78,7 @@ const myDuas = <MyDua>[
     id: "ism-azam",
     title: "Du'ā by the Greatest Name",
     ar: "اللَّهُمَّ إِنِّي أَسْأَلُكَ بِأَنِّي أَشْهَدُ أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلَّا أَنْتَ الْأَحَدُ الصَّمَدُ الَّذِي لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
-    transliteration:
-        "Allāhumma innī as'aluka bi-annī ashhadu annaka antallāhu lā ilāha illā antal-aḥaduṣ-ṣamad, alladhī lam yalid wa lam yūlad, wa lam yakun lahū kufuwan aḥad.",
+    transliteration: "Allāhumma innī as'aluka bi-annī ashhadu annaka antallāhu lā ilāha illā antal-aḥaduṣ-ṣamad, alladhī lam yalid wa lam yūlad, wa lam yakun lahū kufuwan aḥad.",
     en: "O Allah, I ask You, bearing witness that You are Allah — there is no deity except You — the One, the Self-Sufficient, who neither begets nor was born, and to whom no one is equal.",
     source: "Sunan Abī Dāwūd 1493",
     countLabel: "1× with full presence of heart",
@@ -122,8 +118,7 @@ const myDuas = <MyDua>[
     id: "ikhlas",
     title: "Surah Al-Ikhlāṣ",
     ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
-    transliteration:
-        "Bismillāhir-raḥmānir-raḥīm. Qul huwal-lāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.",
+    transliteration: "Bismillāhir-raḥmānir-raḥīm. Qul huwal-lāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahū kufuwan aḥad.",
     en: "Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born. Nor is there to Him any equivalent.",
     source: "Qurʾān 112; three times morning and evening, Sunan Abī Dāwūd 5082",
     countLabel: "3× morning & evening · equals ⅓ Qur'ān",
@@ -133,8 +128,7 @@ const myDuas = <MyDua>[
     id: "falaq",
     title: "Surah Al-Falaq",
     ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
-    transliteration:
-        "Bismillāhir-raḥmānir-raḥīm. Qul a'ūdhu birabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-'uqad. Wa min sharri ḥāsidin idhā ḥasad.",
+    transliteration: "Bismillāhir-raḥmānir-raḥīm. Qul a'ūdhu birabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-'uqad. Wa min sharri ḥāsidin idhā ḥasad.",
     en: "Say: I seek refuge in the Lord of daybreak. From the evil of that which He created. From the evil of darkness when it settles. From the evil of those who blow on knots. And from the evil of an envier when he envies.",
     source: "Qurʾān 113; three times morning and evening, Sunan Abī Dāwūd 5082",
     countLabel: "3× morning & evening",
@@ -144,8 +138,7 @@ const myDuas = <MyDua>[
     id: "nas",
     title: "Surah An-Nās",
     ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
-    transliteration:
-        "Bismillāhir-raḥmānir-raḥīm. Qul a'ūdhu birabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.",
+    transliteration: "Bismillāhir-raḥmānir-raḥīm. Qul a'ūdhu birabbin-nās. Malikin-nās. Ilāhin-nās. Min sharril-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wan-nās.",
     en: "Say: I seek refuge in the Lord of mankind. The Sovereign of mankind. The God of mankind. From the evil of the retreating whisperer. Who whispers in the breasts of mankind. From among the jinn and mankind.",
     source: "Qurʾān 114; three times morning and evening, Sunan Abī Dāwūd 5082",
     countLabel: "3× morning & evening",
@@ -165,8 +158,7 @@ const myDuas = <MyDua>[
     id: "allahumma-aslih-li",
     title: "Du'ā for All Affairs to Be Set Right",
     ar: "اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي",
-    transliteration:
-        "Allāhumma aṣliḥ lī dīnī alladhī huwa 'iṣmatu amrī, wa aṣliḥ lī dunyāya allatī fīhā ma'āshī, wa aṣliḥ lī ākhiratī allatī ilayhā ma'ādī.",
+    transliteration: "Allāhumma aṣliḥ lī dīnī alladhī huwa 'iṣmatu amrī, wa aṣliḥ lī dunyāya allatī fīhā ma'āshī, wa aṣliḥ lī ākhiratī allatī ilayhā ma'ādī.",
     en: "O Allah, set right for me my religion, which is the safeguard of my affairs; set right for me my worldly life, in which is my livelihood; and set right for me my Hereafter, to which is my return.",
     source: "Ṣaḥīḥ Muslim 2720",
     countLabel: "Anytime",
@@ -206,8 +198,7 @@ const myDuas = <MyDua>[
     id: "heart-guidance",
     title: "Du'ā for a Steadfast Heart",
     ar: "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ",
-    transliteration:
-        "Rabbanā lā tuzigh qulūbanā ba'da idh hadaytanā wa hab lanā milladunka raḥmah, innaka antal-wahhāb.",
+    transliteration: "Rabbanā lā tuzigh qulūbanā ba'da idh hadaytanā wa hab lanā milladunka raḥmah, innaka antal-wahhāb.",
     en: "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from You. Indeed, You are the Bestower.",
     source: "Qurʾān 3:8",
     countLabel: "Anytime",
@@ -237,8 +228,7 @@ const myDuas = <MyDua>[
     id: "salawat",
     title: "Ṣalawāt upon the Prophet ﷺ",
     ar: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَىٰ إِبْرَاهِيمَ وَعَلَىٰ آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
-    transliteration:
-        "Allāhumma ṣalli 'alā Muḥammadin wa 'alā āli Muḥammad, kamā ṣallayta 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd. Allāhumma bārik 'alā Muḥammadin wa 'alā āli Muḥammad, kamā bārakta 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd.",
+    transliteration: "Allāhumma ṣalli 'alā Muḥammadin wa 'alā āli Muḥammad, kamā ṣallayta 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd. Allāhumma bārik 'alā Muḥammadin wa 'alā āli Muḥammad, kamā bārakta 'alā Ibrāhīma wa 'alā āli Ibrāhīm, innaka ḥamīdun majīd.",
     en: "O Allah, send Your prayers upon Muhammad and upon the family of Muhammad, as You sent prayers upon Ibrahim and upon the family of Ibrahim. Indeed, You are Praiseworthy and Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed Ibrahim and the family of Ibrahim. Indeed, You are Praiseworthy and Glorious.",
     source: "Ṣaḥīḥ al-Bukhārī 3370",
     countLabel: "100× daily",
