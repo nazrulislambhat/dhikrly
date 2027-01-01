@@ -23,6 +23,7 @@ export 'src/practice_data.dart';
 export 'src/qibla.dart';
 export 'src/reminders.dart';
 export 'src/salah_log.dart';
+export 'src/ramadan_plan.dart';
 export 'src/seasons.dart';
 export 'src/today.dart';
 export 'src/updates.dart';

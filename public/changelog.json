@@ -1,6 +1,18 @@
 {
-  "current": "2.18.1",
+  "current": "2.19.0",
   "releases": [
+    {
+      "version": "2.19.0",
+      "date": "2027-01-01",
+      "title": "Ramadan mode",
+      "added": [
+        "Ramadan has Today, Month, Khatmah and Duʿāʾ tabs. Mark each fast as fasted or missed; a missed fast goes into your qaḍāʾ",
+        "The khatmah gives each day’s pages, to finish by the end of Ramadan, by night 27 or twice, and shares a missed day’s pages over the days left",
+        "Qaḍāʾ counts fasts as well as prayers"
+      ],
+      "improved": [],
+      "removed": []
+    },
     {
       "version": "2.18.1",
       "date": "2027-01-01",

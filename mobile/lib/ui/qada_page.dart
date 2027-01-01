@@ -48,7 +48,7 @@ class QadaPage extends StatelessWidget {
                     Expanded(
                       child: TopBar(
                         title: 'Qaḍāʾ',
-                        subtitle: 'Prayers to make up',
+                        subtitle: 'Prayers and fasts to make up',
                         onBack: () => Navigator.of(context).maybePop(),
                       ),
                     ),
@@ -122,6 +122,39 @@ class QadaPage extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 0),
                   child: Text('Tap minus each time you make one up.', style: DhikrlyType.small.copyWith(color: c.ink2)),
+                ),
+                const SectionHead('Fasts'),
+                Container(
+                  constraints: const BoxConstraints(minHeight: 60),
+                  padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: c.line)),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text('Fasts owed', style: DhikrlyType.body.copyWith(color: c.ink)),
+                      ),
+                      RoundButton(
+                        symbol: '−',
+                        label: 'Made up one fast',
+                        onPressed: s.fasts > 0 ? () => model.changeQada(s.changeFasts(-1)) : null,
+                      ),
+                      SizedBox(width: 64, child: Center(child: BigNumber('${s.fasts}', size: 19, tint: false))),
+                      RoundButton(
+                        symbol: '+',
+                        label: 'Add one fast owed',
+                        onPressed: () => model.changeQada(s.changeFasts(1)),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 0),
+                  child: Text(
+                    'A day of Ramadan marked missed adds one here. Marking it fasted again takes it off.',
+                    style: DhikrlyType.small.copyWith(color: c.ink2),
+                  ),
                 ),
                 const SectionHead('Daily pace'),
                 Padding(

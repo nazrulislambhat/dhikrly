@@ -89,6 +89,7 @@ void run() {
             'totalInitial',
             'totalMadeUp',
             'dailyTarget',
+            'fasts',
             'updatedAt'
           ]));
     });
@@ -310,6 +311,29 @@ void run() {
       final t = accra(DateTime(2027, 2, 20));
       expect(r.first.at, t.fajr!.subtract(const Duration(minutes: 45)));
       expect(r.last.at, t.maghrib);
+      expect(r.last.body.contains('Sunan Abī Dāwūd 2357'), true);
+      expect(r.last.body.startsWith('Day '), true);
+      expect(r.first.body.contains('Ṣaḥīḥ al-Bukhārī 1923'), true);
+    });
+    test('odd nights of the last ten, after ʿIshāʾ', () {
+      List<PlannedReminder> on(DateTime now) => planReminders(
+            now: now,
+            timesFor: accra,
+            alerts: PrayerAlerts.fromStored(null),
+            adhkar: AdhkarReminders.fromStored(null),
+            extra: const ExtraReminders(qadrNights: true),
+            days: 0,
+          );
+      final start = fromHijri(1448, 9, 1)!;
+      DateTime dayOf(int n) => DateTime(start.year, start.month, start.day + n - 1, 0, 1);
+      // Day 20 leads into night 21; day 21 into night 22.
+      final r = on(dayOf(20));
+      expect(r.length, 1);
+      expect(r.single.title, 'Night 21 of Ramadan');
+      expect(r.single.at, accra(dayOf(20)).isha!.add(const Duration(minutes: 30)));
+      expect(on(dayOf(21)).length, 0);
+      expect(on(dayOf(26)).single.title, 'Night 27 of Ramadan');
+      expect(on(dayOf(5)).length, 0);
     });
     test('extra reminders round-trip and refuse odd values', () {
       final e = ExtraReminders.fromStored({'kahf': true, 'chimeBefore': 7, 'suhoorBefore': 60});
@@ -317,6 +341,9 @@ void run() {
       expect(e.chimeBefore, 0);
       expect(e.suhoorBefore, 60);
       expect(ExtraReminders.fromStored(e.copyWith(phoneSound: true).toStored()).phoneSound, true);
+      expect(e.suhoorAlarm, true);
+      expect(ExtraReminders.fromStored({'suhoorAlarm': false, 'qadrNights': true}).suhoorAlarm, false);
+      expect(ExtraReminders.fromStored(e.copyWith(qadrNights: true).toStored()).qadrNights, true);
       expect(AdhkarReminders.fromStored(null).eveningTime, '21:00');
     });
     test('website settings round-trip', () {

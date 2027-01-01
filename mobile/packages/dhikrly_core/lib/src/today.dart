@@ -389,9 +389,13 @@ class QadaState {
     required this.totalMadeUp,
     required this.dailyTarget,
     required this.updatedAt,
+    this.fasts = 0,
   });
 
   final Map<QadaPrayer, int> owed;
+
+  /// Fasts owed, from missed days of Ramadan or added by hand.
+  final int fasts;
   final int totalInitial;
   final int totalMadeUp;
   final int dailyTarget;
@@ -414,6 +418,7 @@ class QadaState {
       totalMadeUp: _n(m['totalMadeUp'], 0, 0),
       dailyTarget: _n(m['dailyTarget'], 1, 5),
       updatedAt: m['updatedAt'] is String ? m['updatedAt'] as String : now.toUtc().toIso8601String(),
+      fasts: _n(m['fasts'], 0, 0),
     );
   }
 
@@ -428,6 +433,9 @@ class QadaState {
 
   QadaState withPace(int perDay) => _with(dailyTarget: perDay);
 
+  /// One more fast owed, or one made up: never below none.
+  QadaState changeFasts(int delta) => _with(fasts: fasts + delta < 0 ? 0 : fasts + delta);
+
   /// Everything back to nothing owed and nothing made up; the pace stays.
   QadaState reset() => _with(owed: {for (final p in QadaPrayer.values) p: 0}, totalInitial: 0, totalMadeUp: 0);
 
@@ -438,12 +446,14 @@ class QadaState {
     return _with(owed: {for (final p in QadaPrayer.values) p: days}, totalInitial: days * 6, totalMadeUp: 0);
   }
 
-  QadaState _with({Map<QadaPrayer, int>? owed, int? totalInitial, int? totalMadeUp, int? dailyTarget}) => QadaState(
+  QadaState _with({Map<QadaPrayer, int>? owed, int? totalInitial, int? totalMadeUp, int? dailyTarget, int? fasts}) =>
+      QadaState(
         owed: owed ?? this.owed,
         totalInitial: totalInitial ?? this.totalInitial,
         totalMadeUp: totalMadeUp ?? this.totalMadeUp,
         dailyTarget: dailyTarget ?? this.dailyTarget,
         updatedAt: updatedAt,
+        fasts: fasts ?? this.fasts,
       );
 
   /// What `saveQadaState` stores, stamped now.
@@ -452,6 +462,7 @@ class QadaState {
         'totalInitial': totalInitial,
         'totalMadeUp': totalMadeUp,
         'dailyTarget': dailyTarget,
+        'fasts': fasts,
         'updatedAt': now.toUtc().toIso8601String(),
       };
 }

@@ -217,15 +217,36 @@ class RemindersPage extends StatelessWidget {
                       (v) => model.setExtraReminders(e.copyWith(suhoorBefore: v)),
                     ),
                   ),
+                if (e.suhoor)
+                  SettingsRow(
+                    title: 'Ring like an alarm',
+                    sub: 'On silent too, until you stop it',
+                    semanticLabel: 'Suhoor rings like an alarm, ${e.suhoorAlarm ? 'on' : 'off'}',
+                    trailing: Toggle(
+                      value: e.suhoorAlarm,
+                      onChanged: (v) => model.setExtraReminders(e.copyWith(suhoorAlarm: v)),
+                    ),
+                  ),
                 SettingsRow(
                   title: 'Iftar',
-                  sub: 'At Maghrib',
+                  sub: 'At Maghrib, with the ifṭār duʿāʾ',
                   semanticLabel: 'Iftar reminder, ${e.iftar ? 'on' : 'off'}',
                   trailing: Toggle(
                     value: e.iftar,
                     onChanged: (v) => v
                         ? turnOn(() => model.setExtraReminders(e.copyWith(iftar: true)))
                         : model.setExtraReminders(e.copyWith(iftar: false)),
+                  ),
+                ),
+                SettingsRow(
+                  title: 'Odd nights of the last ten',
+                  sub: 'After ʿIshāʾ on nights 21, 23, 25, 27 and 29',
+                  semanticLabel: 'Odd nights reminder, ${e.qadrNights ? 'on' : 'off'}',
+                  trailing: Toggle(
+                    value: e.qadrNights,
+                    onChanged: (v) => v
+                        ? turnOn(() => model.setExtraReminders(e.copyWith(qadrNights: true)))
+                        : model.setExtraReminders(e.copyWith(qadrNights: false)),
                   ),
                 ),
               ],
