@@ -1120,6 +1120,7 @@
     "totalInitial": 0,
     "totalMadeUp": 0,
     "dailyTarget": 5,
+    "fasts": 0,
     "updatedAt": null
    }
   },
@@ -1146,6 +1147,7 @@
     "totalInitial": 30,
     "totalMadeUp": 4,
     "dailyTarget": 5,
+    "fasts": 0,
     "updatedAt": "2026-01-01T00:00:00.000Z"
    }
   },
@@ -1164,6 +1166,7 @@
     "totalInitial": 0,
     "totalMadeUp": 0,
     "dailyTarget": 2,
+    "fasts": 0,
     "updatedAt": null
    }
   }
