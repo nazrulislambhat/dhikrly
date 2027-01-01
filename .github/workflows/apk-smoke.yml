@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: widgets190, first: '', tag: '', run: '53153691943' }
+          - { name: widgets190b, first: '', tag: '', run: '53153691943' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

@@ -21,15 +21,14 @@ adb shell setprop persist.sys.timezone Asia/Kolkata
 adb shell date 021910002027.00; sleep 2; echo "phone date: $(adb shell date)"
 adb install -r -g dhikrly.apk; launch; onboard
 echo "--- widgets registered"
-adb shell dumpsys appwidget | grep -oE "com.stacknothing.dhikrly/\.[A-Za-z]+Widget" | sort -u
+adb shell dumpsys appwidget | grep -oE "com.stacknothing.dhikrly[./A-Za-z]*Widget" | sort -u
 tab 280; sleep 2
 find_tap "Ramadan"; sleep 4; shot ramadan-today
 for i in 1 2 3 4; do adb shell input swipe 160 500 160 150 400; sleep 1; done
 tap_text "Ramadan reminders"; sleep 3
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 160 500 160 150 400; sleep 1; done
-for t in "Iftar reminder" "Odd nights reminder"; do
-  if find_text "$t"; then y=$(ypos "$t"); adb shell input tap 253 $y; sleep 3; echo "toggled $t at $y"; shot "after-$(echo $t | tr -dc a-zA-Z)"; tap_text "Allow"; fi
-done
+adb shell input tap 253 384; sleep 3; tap_text "Allow"; shot after-iftar
+adb shell input tap 253 488; sleep 3; tap_text "Allow"; shot after-odd
 shot reminders-on
 adb shell input keyevent 4; sleep 3
 for i in 1 2 3 4; do adb shell input swipe 160 150 160 550 300; sleep 1; done
@@ -54,13 +53,14 @@ if [ -n "$IFTAR" ]; then
   HH=${IFTAR:0:2}; MM=$((10#${IFTAR:2:2})); if [ $MM -eq 0 ]; then HH=$(printf %02d $((10#$HH-1))); MM=59; else MM=$((MM-1)); fi
   adb shell input keyevent 3; sleep 2
   adb shell date 0219${HH}$(printf %02d $MM)2027.30; echo "phone date: $(adb shell date)"
-  sleep 75
+  sleep 75; echo "phone date now: $(adb shell date)"
   echo "--- notifications"
   adb shell dumpsys notification --noredact | grep -E "android.title=|android.bigText=|android.text=" | grep -viE "console|keyboard" | head -12
   adb shell cmd statusbar expand-notifications; sleep 3; shot iftar-shade
   adb shell input swipe 160 200 160 450 300; sleep 2; shot iftar-shade-open
   adb shell cmd statusbar collapse; sleep 1
 fi
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
 launch; sleep 3
 tab 220; sleep 3; tap_text "Tasbīḥ"; sleep 2; shot dhikr-after-widget-taps
 echo "end: $(alive)"
