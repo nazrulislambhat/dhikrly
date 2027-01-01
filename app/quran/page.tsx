@@ -19,6 +19,7 @@ import {
 } from '@/components/icons/glyphs';
 import surahsData from '@/data/surahs.json';
 import AppShell from '@/components/AppShell';
+import { useTheme } from '@/hooks/useTheme';
 import { BigNumber, Card, TopBar } from '@/components/ui';
 import QuranTrackerModal from '@/components/QuranTrackerModal';
 import QuranWordModal from '@/components/QuranWordModal';
@@ -47,7 +48,7 @@ import {
   tokenizeArabicWords,
   type NormalizedWordSegment,
 } from '@/lib/quranWordSync';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { load, save } from '@/lib/storage';
 import {
   DEFAULT_QURAN_SETTINGS,
   DEFAULT_QURAN_DAILY_GOAL,
@@ -186,7 +187,7 @@ function getJuzForPage(page: number): number {
 }
 
 export default function QuranPage() {
-  const [dark, setDark] = useState<boolean>(false);
+  const [dark, toggleDark] = useTheme();
   const [settings, setSettings] = useState<QuranSettings>(DEFAULT_QURAN_SETTINGS);
   const [surahs, setSurahs] = useState<QuranSurah[]>(surahsData as QuranSurah[]);
   const [languages, setLanguages] = useState<string[]>(['en']);
@@ -357,23 +358,6 @@ export default function QuranPage() {
   );
 
   useEffect(() => {
-    if (!mounted) return;
-    document.documentElement.classList.toggle('dark', dark);
-    const currentSettings = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
-      dark,
-      sound: true,
-    });
-    save(SETTINGS_KEY, { ...currentSettings, dark });
-  }, [dark, mounted]);
-
-  useEffect(() => {
-    const savedDark = load<{ dark: boolean; sound?: boolean }>(SETTINGS_KEY, {
-      dark: false,
-      sound: true,
-    }).dark;
-    if (savedDark) {
-      setDark(true);
-    }
     const saved = load<Partial<QuranSettings>>(QURAN_SETTINGS_KEY, {});
     if (saved && Object.keys(saved).length > 0) {
       const shouldDefaultContinuous = !saved.continuousRecitationDefaulted;
@@ -1469,7 +1453,7 @@ export default function QuranPage() {
       <AppShell
         active="quran"
         dark={dark}
-        onToggleDark={() => setDark((value) => !value)}
+        onToggleDark={toggleDark}
       >
         <TopBar
           title={currentSurah?.englishName ?? 'Qur’an'}

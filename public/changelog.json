@@ -1,6 +1,22 @@
 {
-  "current": "2.14.0",
+  "current": "2.15.0",
   "releases": [
+    {
+      "version": "2.15.0",
+      "date": "2027-01-01",
+      "title": "Pop-ups fixed, and the plan brought up to date",
+      "added": [
+        "Masjid map — nearby masjids on a map, with walking directions",
+        "Add a missing masjid — people nearby confirm it before it shows for everyone"
+      ],
+      "improved": [
+        "Settings and other pop-ups — they now cover the whole screen, above the navigation, instead of opening inside the page",
+        "Qur’an page — light or dark now follows the rest of the site and your device, instead of keeping its own setting",
+        "What we’re building — the plan now shows what is really next: the muṣḥaf view, Ramadan mode, then Google Play",
+        "What runs Dhikrly — the tech page now covers the Android app and says plainly which services we use"
+      ],
+      "removed": []
+    },
     {
       "version": "2.14.0",
       "date": "2026-12-25",

@@ -35,7 +35,7 @@ import {
   formatTimeString,
   formatTime,
 } from '@/lib/prayerTimes';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
+import { useTheme } from '@/hooks/useTheme';
 import { startAzanNotificationScheduler } from '@/lib/azanNotificationService';
 import {
   pullLocalMasjidsFromSupabase,
@@ -86,11 +86,7 @@ export default function SalahPage() {
     () => true,
     () => false,
   );
-  const [dark, setDark] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark
-      : false,
-  );
+  const [dark, toggleDark] = useTheme();
   const [settings, setSettings] = useState<SalahSettings>(() =>
     getSalahSettings(),
   );
@@ -260,15 +256,6 @@ export default function SalahPage() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    const currentSettings = load<{ dark: boolean; sound?: boolean }>(
-      SETTINGS_KEY,
-      { dark, sound: true },
-    );
-    save(SETTINGS_KEY, { ...currentSettings, dark });
-  }, [dark]);
-
-  useEffect(() => {
     const cleanup = startAzanNotificationScheduler(() => settings.localMasjid);
     return cleanup;
   }, [settings.localMasjid]);
@@ -336,7 +323,7 @@ export default function SalahPage() {
         <AppShell
           active="salah"
           dark={dark}
-          onToggleDark={() => setDark((value) => !value)}
+          onToggleDark={toggleDark}
         >
           <div className="z-content-wrap pt-5 pb-10 sm:pt-6">
             <header className="mb-6">
@@ -360,7 +347,7 @@ export default function SalahPage() {
         <AppShell
           active="salah"
           dark={dark}
-          onToggleDark={() => setDark((value) => !value)}
+          onToggleDark={toggleDark}
         >
           <LocationSetup dark={dark} onLocation={handleLocation} />
         </AppShell>
@@ -407,7 +394,7 @@ export default function SalahPage() {
       <AppShell
         active="salah"
         dark={dark}
-        onToggleDark={() => setDark((value) => !value)}
+        onToggleDark={toggleDark}
       >
         <TopBar title="Prayer times" subtitle="Your prayer log, sunnah and nafl" />
         <Tabs
