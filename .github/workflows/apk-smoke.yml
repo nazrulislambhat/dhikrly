@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: mushaf150, first: '', tag: android-42, run: '' }
+          - { name: reader160, first: '', tag: '', run: '53108724394' }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
