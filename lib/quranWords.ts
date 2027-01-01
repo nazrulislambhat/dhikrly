@@ -5,6 +5,7 @@
  * them exactly. Kept in IndexedDB so a sūrah read once has its meanings offline.
  */
 import { get, set } from 'idb-keyval';
+import { cleanIndopak } from './indopak';
 import type { QuranWord } from '@/lib/quranWbw';
 
 export interface VerseWord {
@@ -36,7 +37,7 @@ interface RawVerse {
   words?: RawWord[];
 }
 
-const KEY = (surah: number) => `dhikrly_words_v1_${surah}`;
+const KEY = (surah: number) => `dhikrly_words_v2_${surah}`;
 const memory = new Map<number, ChapterWords>();
 const pending = new Map<number, Promise<ChapterWords>>();
 
@@ -51,7 +52,7 @@ export function parseChapterWords(body: unknown): ChapterWords {
         const uthmani = (w.text_uthmani || w.text || '').trim();
         return {
           position: w.position,
-          text: (w.text_indopak || uthmani).trim(),
+          text: cleanIndopak(w.text_indopak ?? '') || uthmani,
           uthmani,
           gloss: (w.translation?.text ?? '').trim(),
           transliteration: w.transliteration?.text || undefined,

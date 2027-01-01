@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { QuranEdition } from '@/lib/quran';
 import { DEFAULT_RECITERS } from '@/lib/quran';
+import { cleanIndopak } from '@/lib/indopak';
 import surahsData from '@/data/surahs.json';
 
 const API_BASE = 'https://api.alquran.cloud/v1';
@@ -42,7 +43,7 @@ interface QuranChapterEdition {
 function normalizeIndopakVerses(verses: QuranComIndopakVerse[]) {
   return verses.map((verse) => ({
     ...verse,
-    text_indopak: verse.text_indopak.replace(/[\uE000-\uF8FF]/g, ''),
+    text_indopak: cleanIndopak(verse.text_indopak),
   }));
 }
 
