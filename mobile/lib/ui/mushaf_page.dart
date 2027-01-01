@@ -322,7 +322,6 @@ class _MushafPageState extends State<MushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final first = _firstOn(_page);
     final meta = surahByNumber(first.surah)!;
     return Scaffold(
@@ -480,7 +479,7 @@ class _PageCardState extends State<_PageCard> {
   }
 
   /// A verse's text, tappable, with the word being recited marked when its words are known.
-  List<InlineSpan> _verseSpans(PageVerse pv, DhikrlyColors c) {
+  List<InlineSpan> _verseSpans(PageVerse pv, DhikrlyPalette c) {
     final key = '${pv.surah}:${pv.verse.number}';
     final tap = _tap(() => widget.onTapVerse(pv));
     final active = widget.active == key;
