@@ -10,6 +10,8 @@ export interface QadaState {
   totalInitial: number;
   totalMadeUp: number;
   dailyTarget: number; // Number of Qada prayers planned per day (default 5: one after each Fard)
+  /** Fasts owed, from missed days of Ramadan or added by hand. */
+  fasts: number;
   updatedAt: string;
 }
 
@@ -23,6 +25,7 @@ export const DEFAULT_QADA_STATE: QadaState = {
   totalInitial: 0,
   totalMadeUp: 0,
   dailyTarget: 5,
+  fasts: 0,
   updatedAt: new Date().toISOString(),
 };
 
@@ -44,6 +47,7 @@ export function getQadaState(): QadaState {
       totalInitial: Math.max(0, Number(parsed.totalInitial) || 0),
       totalMadeUp: Math.max(0, Number(parsed.totalMadeUp) || 0),
       dailyTarget: Math.max(1, Number(parsed.dailyTarget) || 5),
+      fasts: Math.max(0, Number(parsed.fasts) || 0),
       updatedAt: parsed.updatedAt || new Date().toISOString(),
     };
   } catch {

@@ -124,7 +124,7 @@ const List<KeySpec> keySpecs = [
     key: 'dhikrly_qada_tracker_v1',
     prefix: null,
     depth: 1,
-    counters: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'totalInitial', 'totalMadeUp'],
+    counters: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'totalInitial', 'totalMadeUp', 'fasts'],
     sets: null,
     local: null,
     raw: false,
