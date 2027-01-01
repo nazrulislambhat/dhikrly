@@ -89,6 +89,7 @@ void run() {
             'totalInitial',
             'totalMadeUp',
             'dailyTarget',
+            'fasts',
             'updatedAt'
           ]));
     });
@@ -310,6 +311,29 @@ void run() {
       final t = accra(DateTime(2027, 2, 20));
       expect(r.first.at, t.fajr!.subtract(const Duration(minutes: 45)));
       expect(r.last.at, t.maghrib);
+      expect(r.last.body.contains('Sunan Abī Dāwūd 2357'), true);
+      expect(r.last.body.startsWith('Day '), true);
+      expect(r.first.body.contains('Ṣaḥīḥ al-Bukhārī 1923'), true);
+    });
+    test('odd nights of the last ten, after ʿIshāʾ', () {
+      List<PlannedReminder> on(DateTime now) => planReminders(
+            now: now,
+            timesFor: accra,
+            alerts: PrayerAlerts.fromStored(null),
+            adhkar: AdhkarReminders.fromStored(null),
+            extra: const ExtraReminders(qadrNights: true),
+            days: 0,
+          );
+      final start = fromHijri(1448, 9, 1)!;
+      DateTime dayOf(int n) => DateTime(start.year, start.month, start.day + n - 1, 0, 1);
+      // Day 20 leads into night 21; day 21 into night 22.
+      final r = on(dayOf(20));
+      expect(r.length, 1);
+      expect(r.single.title, 'Night 21 of Ramadan');
+      expect(r.single.at, accra(dayOf(20)).isha!.add(const Duration(minutes: 30)));
+      expect(on(dayOf(21)).length, 0);
+      expect(on(dayOf(26)).single.title, 'Night 27 of Ramadan');
+      expect(on(dayOf(5)).length, 0);
     });
     test('extra reminders round-trip and refuse odd values', () {
       final e = ExtraReminders.fromStored({'kahf': true, 'chimeBefore': 7, 'suhoorBefore': 60});
@@ -317,6 +341,9 @@ void run() {
       expect(e.chimeBefore, 0);
       expect(e.suhoorBefore, 60);
       expect(ExtraReminders.fromStored(e.copyWith(phoneSound: true).toStored()).phoneSound, true);
+      expect(e.suhoorAlarm, true);
+      expect(ExtraReminders.fromStored({'suhoorAlarm': false, 'qadrNights': true}).suhoorAlarm, false);
+      expect(ExtraReminders.fromStored(e.copyWith(qadrNights: true).toStored()).qadrNights, true);
       expect(AdhkarReminders.fromStored(null).eveningTime, '21:00');
     });
     test('website settings round-trip', () {
@@ -348,6 +375,38 @@ void run() {
       }
       expect(ps[1]['name'], 'Dhuhr');
       expect(ps[6]['name'], 'Jumuʿah');
+      final r = w['ramadan']! as Map;
+      expect(r['year'], 1448);
+      expect(r['length'], 29);
+      expect(DateTime.fromMillisecondsSinceEpoch(r['start']! as int), DateTime(2027, 2, 8));
+      final dhikr = (w['dhikr']! as List).cast<Map<String, Object?>>();
+      expect(dhikr.length, 7);
+      expect(dhikr.first['date'], '2026-12-24');
+      expect(dhikr.every((d) => (d['source']! as String).isNotEmpty && !(d['source']! as String).contains('·')), true);
+      expect(dhikr[0]['ar'] != dhikr[1]['ar'], true);
+    });
+    test('duʿāʾ of the day: the same all day, each with a source', () {
+      expect(widgetAdhkar.length >= 10, true);
+      expect(dhikrOfTheDay(CivilDate(2027, 2, 19)).id, dhikrOfTheDay(CivilDate(2027, 2, 19)).id);
+    });
+  });
+
+  group('tasbīḥ widget', () {
+    test('taps count on and roll into rounds at the goal', () {
+      var r = tasbihAfterTaps({'presetId': 'subhanallah', 'target': 33, 'count': 30, 'rounds': 1, 'other': 1}, 5);
+      expect(r.stored['count'], 2);
+      expect(r.stored['rounds'], 2);
+      expect(r.stored['other'], 1);
+      r = tasbihAfterTaps(null, 3);
+      expect(r.stored['count'], 3);
+      expect(r.taps, 3);
+    });
+    test('the after-prayer sequence moves on to the next dhikr', () {
+      final r = tasbihAfterTaps(
+          {'presetId': 'subhanallah', 'target': 33, 'count': 32, 'sequence': true, 'sequenceStep': 0}, 1);
+      expect(r.stored['presetId'], 'alhamdulillah');
+      expect(r.stored['sequenceStep'], 1);
+      expect(tasbihWidgetState(r.stored)['name'], 'Al-ḥamdu lillāh');
     });
   });
 

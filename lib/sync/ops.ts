@@ -80,7 +80,7 @@ export const KEY_SPECS: KeySpec[] = [
     name: 'qada',
     key: 'dhikrly_qada_tracker_v1',
     depth: 1,
-    counters: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'totalInitial', 'totalMadeUp'],
+    counters: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha', 'witr', 'totalInitial', 'totalMadeUp', 'fasts'],
     routes: [],
     event: 'dhikrly:qada-updated',
   },

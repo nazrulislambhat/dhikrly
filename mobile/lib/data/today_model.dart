@@ -52,7 +52,31 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _tick = Timer.periodic(const Duration(seconds: 15), (_) => _advance());
     unawaited(_schedule());
+    unawaited(takeWidgetTaps());
   }
+
+  // ── The tasbīḥ widget ────────────────────────────────────────────────────
+
+  static const tasbihCounterKey = 'tasbih_counter_v1';
+
+  /// Moves when widget taps are added, so an open Tasbīḥ screen reloads.
+  static final tasbihTaken = ValueNotifier<int>(0);
+
+  /// Adds the taps made on the tasbīḥ widget to the count (and the lifetime
+  /// total), then shows the widget the count as it now stands.
+  Future<void> takeWidgetTaps() async {
+    final n = await Phone.takeTasbihTaps();
+    if (n > 0) {
+      final r = tasbihAfterTaps(storage.read(tasbihCounterKey), n);
+      storage.write(tasbihCounterKey, r.stored);
+      storage.write(tasbihLifetimeKey, lifetimeOf(storage.read(tasbihLifetimeKey)) + n);
+      tasbihTaken.value++;
+    }
+    await showTasbihOnWidget();
+  }
+
+  Future<void> showTasbihOnWidget() =>
+      Phone.updateTasbihWidget(jsonEncode(tasbihWidgetState(storage.read(tasbihCounterKey))));
 
   // ── Reading ──────────────────────────────────────────────────────────────
 
@@ -178,6 +202,28 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  /// "I fasted today" on the ifṭār notification: "fasted:<year>:<day>".
+  void markFastedFrom(String payload) {
+    final parts = payload.split(':');
+    if (parts.length != 3 || parts[0] != 'fasted') return;
+    final year = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || day == null || day < 1 || day > 30) return;
+    final r = markFast(
+      tracker: storage.read(ramadanTrackerKey),
+      qada: storage.read(qadaKey),
+      day: day,
+      year: year,
+      mark: FastMark.fasted,
+    );
+    storage.write(ramadanTrackerKey, r.tracker);
+    if (qadaFasts(r.qada) != qada.fasts) {
+      changeQada(QadaState.fromStored(r.qada, now: _clock()));
+    } else {
+      notifyListeners();
+    }
+  }
+
   void changeQada(QadaState next) {
     storage.write(qadaKey, next.toStored(_clock()));
     qada = QadaState.fromStored(storage.read(qadaKey), now: _clock());
@@ -247,6 +293,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       _scheduleDone = null;
       try {
         reminders.phoneSound = extra.phoneSound;
+        reminders.suhoorAlarm = extra.suhoorAlarm;
         reminders.adhan = adhan;
         await reminders.reschedule(
           planReminders(
@@ -287,6 +334,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       _load();
       unawaited(_schedule());
     }
+    if (keys.contains(tasbihCounterKey)) unawaited(showTasbihOnWidget());
     if (keys.contains(adhkarRemindersKey)) {
       adhkar = AdhkarReminders.fromStored(storage.read(adhkarRemindersKey));
       notifyListeners();
@@ -296,7 +344,10 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Leaving: the widget shows the count as the app left it.
+    if (state == AppLifecycleState.paused) unawaited(showTasbihOnWidget());
     if (state != AppLifecycleState.resumed) return;
+    unawaited(takeWidgetTaps());
     // Back on screen: the time zone or the day may have changed meanwhile.
     unawaited(() async {
       _zone = await Phone.timeZone() ?? _zone;

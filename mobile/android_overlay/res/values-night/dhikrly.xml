@@ -7,4 +7,8 @@
     <color name="widget_ink">#EEF0F5</color>
     <color name="widget_ink2">#B3B9C6</color>
     <color name="widget_tint">#3FCF95</color>
+    <color name="widget_tint_bg">#0A5C3D</color>
+    <color name="widget_on_tint">#FFFFFF</color>
+    <color name="widget_on_tint2">#D8EEE3</color>
+    <color name="widget_on_tint_track">#2F7A5A</color>
 </resources>

@@ -75,6 +75,7 @@ Future<void> _start() async {
   await AdhanFiles.instance.init();
   final today = TodayModel(storage: storage, reminders: reminders, applied: session?.applied);
   await today.start();
+  reminders.onAction = today.markFastedFrom;
   // A voice finished downloading, so its adhāns can be set.
   var adhanBusy = false;
   AdhanFiles.instance.addListener(() {

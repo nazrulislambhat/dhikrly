@@ -87,6 +87,13 @@ export default function QadaPage() {
     saveQadaState(nextState);
   };
 
+  const updateFasts = (delta: number) => {
+    if (!state) return;
+    const nextState: QadaState = { ...state, fasts: Math.max(0, (state.fasts ?? 0) + delta) };
+    setState(nextState);
+    saveQadaState(nextState);
+  };
+
   const applyWizardEstimate = () => {
     if (!state) return;
     const totalDays = wizardYears * 365 + wizardMonths * 30;
@@ -119,7 +126,7 @@ export default function QadaPage() {
     <AppShell active="qada" dark={dark} onToggleDark={() => setDark((v) => !v)}>
       <TopBar
         title="Qaḍāʾ"
-        subtitle="Prayers to make up"
+        subtitle="Prayers and fasts to make up"
         action={
           <button type="button" onClick={() => setShowWizard(true)}>
             Estimate
@@ -164,6 +171,23 @@ export default function QadaPage() {
             </div>
           ))}
           <p className="m-0 px-[var(--gutter)] pt-2.5 text-[13px] text-ink-2 md:px-8">Tap minus each time you make one up.</p>
+
+          <SectionHead>Fasts</SectionHead>
+          <div className="flex min-h-[60px] items-center border-b border-line px-[var(--gutter)] md:px-8">
+            <span className="flex-1 text-[16px]">Fasts owed</span>
+            <RoundButton aria-label="Made up one fast" disabled={(state.fasts ?? 0) <= 0} onClick={() => updateFasts(-1)}>
+              −
+            </RoundButton>
+            <span className="tabular w-[64px] text-center text-[19px] font-bold">
+              <span key={state.fasts} className="num-roll">{state.fasts ?? 0}</span>
+            </span>
+            <RoundButton aria-label="Add one fast owed" onClick={() => updateFasts(1)}>
+              +
+            </RoundButton>
+          </div>
+          <p className="m-0 px-[var(--gutter)] pt-2.5 text-[13px] text-ink-2 md:px-8">
+            A day of Ramadan marked missed adds one here. Marking it fasted again takes it off.
+          </p>
 
           <SectionHead>Daily pace</SectionHead>
           <div className="flex flex-wrap gap-2 px-[var(--gutter)] md:px-8" role="radiogroup" aria-label="Prayers to make up each day">

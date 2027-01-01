@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/foundation.dart';
@@ -49,8 +50,44 @@ class Reminders extends ChangeNotifier {
   /// Whether the prayer chime uses the phone's sound instead of the Dhikrly chime.
   bool phoneSound = false;
 
+  /// Whether suḥūr rings like an alarm.
+  bool suhoorAlarm = true;
+
   /// The adhān instead of the chime, when it's on and its voice is on the phone.
   AdhanPrefs adhan = const AdhanPrefs();
+
+  /// Suhoor as an alarm: it plays on the alarm volume, so on silent too, and
+  /// keeps ringing until it's stopped.
+  static const _suhoorAlarm = AndroidNotificationChannel(
+    'suhoor_alarm',
+    'Suḥūr alarm',
+    description: 'Rings before Fajr in Ramadan, on silent too, until you stop it.',
+    importance: Importance.max,
+    sound: UriAndroidNotificationSound('content://settings/system/alarm_alert'),
+    audioAttributesUsage: AudioAttributesUsage.alarm,
+  );
+
+  /// Called with a notification button's payload, such as "fasted:1448:12"
+  /// from ifṭār's "I fasted today". Taps that open the app before this is set
+  /// wait for it.
+  set onAction(void Function(String payload)? f) {
+    _onAction = f;
+    if (f == null) return;
+    for (final p in _pending) {
+      f(p);
+    }
+    _pending.clear();
+  }
+
+  void Function(String payload)? _onAction;
+  final _pending = <String>[];
+
+  void _handle(NotificationResponse r) {
+    final payload = r.payload;
+    if (r.actionId != 'fasted' || payload == null) return;
+    final f = _onAction;
+    f == null ? _pending.add(payload) : f(payload);
+  }
 
   static const _adhkar = AndroidNotificationChannel(
     'adhkar',
@@ -63,12 +100,22 @@ class Reminders extends ChangeNotifier {
     if (kIsWeb) return;
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('ic_stat_dhikrly')),
+      onDidReceiveNotificationResponse: _handle,
     );
+    try {
+      // "I fasted today" pressed while the app was closed opens it with this.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      final r = launch?.notificationResponse;
+      if (launch?.didNotificationLaunchApp == true && r != null) _handle(r);
+    } catch (e) {
+      debugPrint('Could not read the launch notification: $e');
+    }
     try {
       await _android?.createNotificationChannel(_prayer);
       await _android?.createNotificationChannel(_adhkar);
       await _android?.createNotificationChannel(_prayerPhone);
       await _android?.createNotificationChannel(_more);
+      await _android?.createNotificationChannel(_suhoorAlarm);
     } catch (e) {
       debugPrint('Could not make the notification channels: $e');
     }
@@ -111,7 +158,7 @@ class Reminders extends ChangeNotifier {
       while (_next != null) {
         final p = _next!;
         _next = null;
-        final sig = '$allowed$exact$phoneSound|$adhan|${_adhanReady()}|${p.take(250).join('|')}';
+        final sig = '$allowed$exact$phoneSound$suhoorAlarm|$adhan|${_adhanReady()}|${p.take(250).join('|')}';
         if (sig == _scheduled) continue;
         try {
           await _reschedule(p);
@@ -151,15 +198,20 @@ class Reminders extends ChangeNotifier {
           if (!r.at.isBefore(r.begins!)) continue;
         }
       }
+      final alarm = r.kind == ReminderKind.suhoor && suhoorAlarm;
       final channel = switch (r.kind) {
         ReminderKind.prayer => phoneSound ? _prayerPhone : _prayer,
         ReminderKind.morning || ReminderKind.evening => _adhkar,
+        ReminderKind.suhoor when alarm => _suhoorAlarm,
         _ => _more,
       };
+      final long = r.kind == ReminderKind.suhoor || r.kind == ReminderKind.iftar || r.kind == ReminderKind.qadr;
+      final hijri = r.kind == ReminderKind.iftar ? toHijri(CivilDate(r.at.year, r.at.month, r.at.day)) : null;
       await _plugin.zonedSchedule(
         id: r.id,
         title: r.title,
         body: r.body,
+        payload: hijri == null ? null : 'fasted:${hijri.year}:${hijri.day}',
         // An exact instant. Phones report zone names the tz database may not
         // know (Asia/Calcutta), so avoid names; the plan is rebuilt on resume.
         scheduledDate: tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
@@ -168,12 +220,26 @@ class Reminders extends ChangeNotifier {
             channel.id,
             channel.name,
             channelDescription: channel.description,
-            importance: Importance.high,
-            priority: Priority.high,
-            category: AndroidNotificationCategory.reminder,
+            importance: alarm ? Importance.max : Importance.high,
+            priority: alarm ? Priority.max : Priority.high,
+            category: alarm ? AndroidNotificationCategory.alarm : AndroidNotificationCategory.reminder,
             // The status-bar D is tinted with the brand's day sky.
             color: LogoSky.day,
             sound: channel.sound,
+            audioAttributesUsage: alarm ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+            // FLAG_INSISTENT: the alarm rings until it's stopped.
+            additionalFlags: alarm ? Int32List.fromList(const [4]) : null,
+            styleInformation: long ? BigTextStyleInformation(r.body) : null,
+            actions: [
+              if (alarm) const AndroidNotificationAction('stop', 'Stop', cancelNotification: true),
+              if (hijri != null)
+                const AndroidNotificationAction(
+                  'fasted',
+                  'I fasted today',
+                  showsUserInterface: true,
+                  cancelNotification: true,
+                ),
+            ],
           ),
         ),
         androidScheduleMode: canBeExact

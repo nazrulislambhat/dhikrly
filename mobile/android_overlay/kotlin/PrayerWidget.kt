@@ -48,6 +48,7 @@ class PrayerWidget : AppWidgetProvider() {
         fun save(context: Context, json: String) {
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, json).apply()
             refreshAll(context)
+            DhikrlyWidgets.refreshAll(context)
         }
 
         fun refreshAll(context: Context) {

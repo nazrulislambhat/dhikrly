@@ -1,534 +1,547 @@
 'use client';
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useRouter } from 'next/navigation';
 import AppShell from '@/components/AppShell';
-import { load, save, SETTINGS_KEY } from '@/lib/storage';
-import { getSalahSettings } from '@/lib/salahStorage';
+import { BigNumber, Card, Row, SectionHead, Tabs, Toggle, TopBar, cx } from '@/components/ui';
+import { useTheme } from '@/hooks/useTheme';
 import { usePrayerTimes } from '@/hooks/usePrayerTimes';
+import { load, save } from '@/lib/storage';
+import { getSalahSettings } from '@/lib/salahStorage';
+import { getQadaState, saveQadaState } from '@/lib/qadaStorage';
+import { QURAN_SETTINGS_KEY } from '@/lib/quran';
 import {
+  fastMarkOf,
   getKhatmahProgress,
   getRamadanTrackerData,
+  khatmahPlan,
+  markFast,
+  markKhatmahRead,
+  mushafPageOf,
+  ODD_NIGHTS,
+  QURAN_PAGES,
   RAMADAN_DUAS,
+  ramadanDayOf,
+  ramadanWhen,
   saveKhatmahProgress,
-  saveRamadanDayRecord,
-  type RamadanDayRecord,
+  saveRamadanTracker,
+  setRamadanField,
+  unmarkKhatmahRead,
+  withKhatmahGoal,
+  type FastMark,
+  type KhatmahGoal,
+  type KhatmahStored,
   type RamadanDua,
 } from '@/lib/ramadan';
 import { playCheck } from '@/lib/sounds';
 
-const subscribeNoop = () => () => {};
+type Tab = 'today' | 'month' | 'khatmah' | 'dua';
 
-function getHijriRamadanStatus(date: Date): {
-  isRamadan: boolean;
-  day: number;
-  hijriYear: number;
-} {
-  try {
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'numeric',
-      year: 'numeric',
-    }).formatToParts(date);
-    const month = Number(parts.find((p) => p.type === 'month')?.value ?? 0);
-    const day = Number(parts.find((p) => p.type === 'day')?.value ?? 1);
-    const yearRaw = parts.find((p) => p.type === 'year')?.value ?? '1448';
-    const hijriYear = Number.parseInt(yearRaw, 10) || 1448;
-    const isRamadan = month === 9;
-    return {
-      isRamadan,
-      day: isRamadan ? Math.min(30, Math.max(1, day)) : 13,
-      hijriYear: month >= 9 && !isRamadan ? hijriYear + 1 : hijriYear,
-    };
-  } catch {
-    return { isRamadan: false, day: 13, hijriYear: 1448 };
-  }
+const subscribeNoop = () => () => {};
+const DAY_MS = 86_400_000;
+
+const clock = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+function inHours(ms: number): string {
+  const mins = Math.max(0, Math.round(ms / 60_000));
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return h > 0 ? `in ${h} h ${m} min` : `in ${m} min`;
+}
+
+/** The calendar day of Ramadan's day n, as shown to people (local). */
+function dateOfDay(start: Date, n: number): Date {
+  const t = new Date(start.getTime() + (n - 1) * DAY_MS);
+  return new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
+}
+
+const localIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const GOALS: { value: KhatmahGoal; label: string }[] = [
+  { value: 'day30', label: 'End of Ramadan' },
+  { value: 'night27', label: 'Night 27' },
+  { value: 'twice', label: 'Twice' },
+];
+
+function pagesLabel(from: number, to: number, total: number): string {
+  if (total <= QURAN_PAGES) return `Pages ${from} to ${to}`;
+  const a = mushafPageOf(from);
+  const b = mushafPageOf(to);
+  if (from > QURAN_PAGES) return `Pages ${a} to ${b}, second khatmah`;
+  if (to > QURAN_PAGES) return `Pages ${a} to 604, then 1 to ${b}`;
+  return `Pages ${a} to ${b}`;
 }
 
 export default function RamadanPage() {
   const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
-  const [dark, setDark] = useState<boolean>(
-    () => load<{ dark: boolean }>(SETTINGS_KEY, { dark: false }).dark,
-  );
-
-  const salahSettings = useMemo(() => getSalahSettings(), []);
-  const { times } = usePrayerTimes(
-    salahSettings.location,
-    salahSettings.calcMethod,
-    salahSettings.asrMethod,
-  );
-
-  const [trackerData, setTrackerData] = useState<Record<number, RamadanDayRecord>>(() =>
-    getRamadanTrackerData(),
-  );
-  const [khatmah, setKhatmah] = useState<{ completedJuz: number[]; completedPages: number }>(() =>
-    getKhatmahProgress(),
-  );
-
-  const initialHijri = useMemo(() => getHijriRamadanStatus(new Date()), []);
-  const [selectedDay, setSelectedDay] = useState<number>(initialHijri.day);
-  const [showDayModal, setShowDayModal] = useState(false);
-  const [activeDuaTab, setActiveDuaTab] = useState<'all' | 'iftar' | 'qadr' | 'ashra'>('all');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [dark, toggleDark] = useTheme();
+  const router = useRouter();
+  const [tab, setTab] = useState<Tab>('today');
   const [now, setNow] = useState(() => new Date());
+  const [tracker, setTracker] = useState<unknown>(() => getRamadanTrackerData());
+  const [khatmah, setKhatmah] = useState<KhatmahStored>(() => getKhatmahProgress());
+  const [qada, setQada] = useState(() => getQadaState());
+
+  const salah = useMemo(() => getSalahSettings(), []);
+  const { times } = usePrayerTimes(salah.location, salah.calcMethod, salah.asrMethod);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    document.documentElement.setAttribute('data-theme', dark ? 'night' : 'glaze');
-  }, [dark]);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30_000);
-    return () => clearInterval(timer);
+    const t = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(t);
   }, []);
 
-  const handleToggleDark = () => {
-    setDark((prev) => {
-      const next = !prev;
-      save(SETTINGS_KEY, { ...load(SETTINGS_KEY, {}), dark: next });
-      return next;
-    });
-  };
+  useEffect(() => {
+    const onQada = () => setQada(getQadaState());
+    window.addEventListener('dhikrly:qada-updated', onQada);
+    return () => window.removeEventListener('dhikrly:qada-updated', onQada);
+  }, []);
 
-  const { iftarTimeText, countdownLabel, suhoorTimeText } = useMemo(() => {
-    if (!times || !mounted) {
-      return {
-        iftarTimeText: '6:31 PM',
-        countdownLabel: 'in 2 h 14 min',
-        suhoorTimeText: '5:21 AM',
-      };
-    }
+  const when = useMemo(() => ramadanWhen(now), [now]);
+  const today = when?.day ?? null;
+  const [picked, setPicked] = useState<number | null>(null);
+  const selected = picked ?? today ?? 1;
 
-    const fmt = (d: Date) =>
-      d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    const currentMs = now.getTime();
-    const fajrMs = times.fajr.getTime();
-    const maghribMs = times.maghrib.getTime();
+  if (!mounted) {
+    return (
+      <AppShell active="ramadan" dark={dark} onToggleDark={toggleDark}>
+        <TopBar title="Ramadan" />
+      </AppShell>
+    );
+  }
 
-    let diffMs = maghribMs - currentMs;
-    if (currentMs >= maghribMs) {
-      diffMs = fajrMs + 24 * 60 * 60 * 1000 - currentMs;
-    } else if (currentMs < fajrMs) {
-      diffMs = fajrMs - currentMs;
-    }
+  if (!when) {
+    return (
+      <AppShell active="ramadan" dark={dark} onToggleDark={toggleDark}>
+        <TopBar title="Ramadan" />
+        <p className="px-[var(--gutter)] text-[15px] text-ink-2 md:px-8">Ramadan dates aren’t available for this year.</p>
+      </AppShell>
+    );
+  }
 
-    const hrs = Math.floor(Math.max(0, diffMs) / (1000 * 60 * 60));
-    const mins = Math.floor((Math.max(0, diffMs) % (1000 * 60 * 60)) / (1000 * 60));
+  const year = when.year;
+  const plan = khatmahPlan(khatmah, year, today ?? 1, when.length);
 
-    return {
-      iftarTimeText: fmt(times.maghrib),
-      countdownLabel:
-        currentMs >= fajrMs && currentMs < maghribMs
-          ? `in ${hrs} h ${mins} min`
-          : currentMs >= maghribMs
-            ? `suḥūr in ${hrs} h ${mins} min`
-            : `fajr in ${hrs} h ${mins} min`,
-      suhoorTimeText: fmt(times.fajr),
-    };
-  }, [times, mounted, now]);
-
-  const makeRecord = (day: number): RamadanDayRecord =>
-    trackerData[day] ?? {
-      day,
-      fasted: false,
-      prayersCount: 5,
-      tarawih: false,
-      quranJuz: false,
-      sadaqah: false,
-    };
-
-  const handleToggleFastDay = (dayNum: number) => {
+  const setFast = (day: number, mark: FastMark) => {
+    const current = fastMarkOf(ramadanDayOf(tracker, day, year));
+    const next = current === mark ? 'none' : mark;
     playCheck();
-    const cur = makeRecord(dayNum);
-    const updated = { ...cur, fasted: !cur.fasted };
-    saveRamadanDayRecord(updated);
-    setTrackerData((prev) => ({ ...prev, [dayNum]: updated }));
-  };
-
-  const handleSaveDayDetails = (updated: RamadanDayRecord) => {
-    saveRamadanDayRecord(updated);
-    setTrackerData((prev) => ({ ...prev, [updated.day]: updated }));
-  };
-
-  const handleToggleJuz = (juz: number) => {
-    playCheck();
-    setKhatmah((prev) => {
-      const exists = prev.completedJuz.includes(juz);
-      const nextJuz = exists
-        ? prev.completedJuz.filter((j) => j !== juz)
-        : [...prev.completedJuz, juz].sort((a, b) => a - b);
-      const next = { completedJuz: nextJuz, completedPages: nextJuz.length * 20 };
-      saveKhatmahProgress(next);
-      return next;
-    });
-  };
-
-  const handleCopyDua = (dua: RamadanDua) => {
-    navigator.clipboard.writeText(`${dua.titleAr}\n${dua.ar}\n\n${dua.transliteration}\n\n${dua.en}`);
-    setCopiedId(dua.id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  const totalFasted = Object.values(trackerData).filter((d) => d.fasted).length;
-  const elapsedDays = initialHijri.isRamadan ? initialHijri.day : selectedDay;
-  const owedFasts = Math.max(0, elapsedDays - totalFasted);
-  const selectedRecord = makeRecord(selectedDay);
-
-  const filteredDuas = useMemo(() => {
-    if (activeDuaTab === 'all') return RAMADAN_DUAS;
-    if (activeDuaTab === 'iftar') {
-      return RAMADAN_DUAS.filter((d) => d.category === 'iftar' || d.category === 'suhoor');
+    const r = markFast(tracker, qada, day, year, next, day === today ? localIso(now) : undefined);
+    saveRamadanTracker(r.tracker);
+    setTracker(r.tracker);
+    if (r.qada.fasts !== qada.fasts) {
+      saveQadaState(r.qada);
+      setQada(r.qada);
     }
-    if (activeDuaTab === 'qadr') return RAMADAN_DUAS.filter((d) => d.category === 'qadr');
-    return RAMADAN_DUAS.filter((d) => d.category === 'ashra');
-  }, [activeDuaTab]);
+  };
 
-  const tonightDuaDone = Boolean(selectedRecord.notes?.includes('[iftar-dua]'));
+  const setField = (day: number, field: 'tarawih' | 'sadaqah', value: boolean) => {
+    playCheck();
+    const t = setRamadanField(tracker, day, year, field, value);
+    saveRamadanTracker(t);
+    setTracker(t);
+  };
+
+  const saveKhatmah = (next: KhatmahStored) => {
+    saveKhatmahProgress(next);
+    setKhatmah(next);
+  };
+
+  const readNow = () => {
+    if (!plan.today) return;
+    const s = load<Record<string, unknown>>(QURAN_SETTINGS_KEY, {});
+    save(QURAN_SETTINGS_KEY, { ...s, viewMode: 'mushaf', mushafPage: mushafPageOf(plan.today.from) });
+    router.push('/quran');
+  };
+
+  const fasted = Array.from({ length: when.length }, (_, i) => fastMarkOf(ramadanDayOf(tracker, i + 1, year)));
+  const fastedCount = fasted.filter((m) => m === 'fasted').length;
+  const missedCount = fasted.filter((m) => m === 'missed').length;
+
+  const startLabel = when.start.toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+  const daysUntil = Math.round((when.start.getTime() - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / DAY_MS);
+
+  // Ifṭār today, or the next one after Maghrib.
+  const maghrib = times?.maghrib ?? null;
+  const fajr = times?.fajr ?? null;
+  const iftarPassed = maghrib ? now.getTime() >= maghrib.getTime() : false;
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
-      <AppShell active="ramadan" dark={dark} onToggleDark={handleToggleDark}>
-        <main className="z-content-wrap py-4 sm:py-6 space-y-4">
-          <header>
-            <h1 className="text-[24px] md:text-[30px] font-bold leading-[1.15] tracking-[-0.02em] text-ink">
-              Ramaḍān
-            </h1>
-            <p className="mt-0.5 text-[13.5px] text-ink-2">
-              Day {selectedDay} of 30
-            </p>
-          </header>
+    <AppShell active="ramadan" dark={dark} onToggleDark={toggleDark}>
+      <TopBar
+        title="Ramadan"
+        subtitle={
+          today
+            ? `Day ${today} of ${when.length}`
+            : daysUntil === 1
+              ? `Ramaḍān ${year} begins tomorrow, ${startLabel}`
+              : `Ramaḍān ${year} begins ${startLabel}, in ${daysUntil} days`
+        }
+      />
+      <Tabs<Tab>
+        label="Ramadan"
+        value={tab}
+        onChange={setTab}
+        items={[
+          { value: 'today', label: 'Today' },
+          { value: 'month', label: 'Month' },
+          { value: 'khatmah', label: 'Khatmah' },
+          { value: 'dua', label: 'Duʿāʾ' },
+        ]}
+      />
 
-          {!initialHijri.isRamadan && (
-            <div className="rounded-[16px] bg-tint-soft border border-tint/40 px-4 py-3 text-[13px] text-ink">
-              Preview: Ramaḍān {initialHijri.hijriYear} is outside the current Hijri month. Showing day {selectedDay} layout with your saved logs.
-            </div>
-          )}
-
-          {/* Top 3-column bento matching Mockup 15-ramadan */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {/* Ifṭār today card (text sits inside inset bg-bg tiles over the Zellige pattern) */}
-            <section className="lg:col-span-4 rounded-[22px] bg-alt p-4 sm:p-5 flex flex-col justify-between gap-3">
-              <div className="rounded-[16px] bg-bg border border-tint/15 p-4 text-ink space-y-1">
-                <div className="text-[12px] font-semibold text-ink-2">Ifṭār today</div>
-                <div className="font-sans text-[36px] font-bold leading-none tabular-nums text-ink">
-                  {iftarTimeText}
+      <main className="mx-auto w-full max-w-[720px] pb-28">
+        {tab === 'today' && (
+          <>
+            {maghrib && fajr && (
+              <Card className="mt-5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <div>
+                    <div className="text-[13.5px] text-ink-2">{iftarPassed ? 'Ifṭār was at' : 'Ifṭār'}</div>
+                    <BigNumber size={44}>{clock(maghrib)}</BigNumber>
+                  </div>
+                  {!iftarPassed && (
+                    <span className="text-[15px] font-semibold text-tint tabular-nums">
+                      {inHours(maghrib.getTime() - now.getTime())}
+                    </span>
+                  )}
                 </div>
-                <div className="text-[13px] font-medium text-tint">{countdownLabel}</div>
-              </div>
-              <div className="rounded-[12px] bg-bg border border-tint/15 px-4 py-2.5 text-[13px] font-medium text-ink">
-                Suḥūr ends {suhoorTimeText} tomorrow
-              </div>
-            </section>
-
-            {/* Fasts 30-star grid */}
-            <section className="lg:col-span-4 z-tile p-5 space-y-3" aria-labelledby="fasts-heading">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 id="fasts-heading" className="font-sans text-[19px] font-bold text-ink">
-                    Fasts
-                  </h2>
-                  <p className="text-[12px] text-ink-2">
-                    {totalFasted} kept, {owedFasts} to make up
-                  </p>
+                <div className="mt-3 flex justify-between border-t border-line pt-3 text-[15px]">
+                  <span className="text-ink-2">{now < fajr ? 'Suḥūr ends' : 'Suḥūr ended'}</span>
+                  <span className="font-semibold tabular-nums">{clock(fajr)}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowDayModal(true)}
-                  className="text-[12px] font-semibold text-tint hover:underline cursor-pointer"
-                >
-                  Edit day {selectedDay}
-                </button>
-              </div>
+              </Card>
+            )}
 
-              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-10">
-                {Array.from({ length: 30 }, (_, idx) => {
-                  const day = idx + 1;
-                  const kept = Boolean(trackerData[day]?.fasted);
-                  const isToday = day === selectedDay;
+            {today ? (
+              <>
+                <FastChoice mark={fasted[today - 1]} onMark={(m) => setFast(today, m)} question="Did you fast today?" />
+                <DayToggles
+                  record={ramadanDayOf(tracker, today, year)}
+                  onChange={(f, v) => setField(today, f, v)}
+                />
+              </>
+            ) : (
+              <p className="px-[var(--gutter)] pt-5 text-[15px] leading-relaxed text-ink-2 md:px-8">
+                Each day of Ramadan you can mark your fast, tarāwīḥ and ṣadaqah here. A missed fast goes into your
+                qaḍāʾ, to make up after Ramadan.
+              </p>
+            )}
+
+            <KhatmahToday plan={plan} onRead={readNow} compact onOpen={() => setTab('khatmah')} canMark={today !== null} />
+
+            {today && (
+              <>
+                <SectionHead>Tonight</SectionHead>
+                <p className="px-[var(--gutter)] text-[15px] leading-relaxed text-ink-2 md:px-8">
+                  {ODD_NIGHTS.includes(today + 1)
+                    ? `Tonight is night ${today + 1}, one of the odd nights of the last ten. Seek Laylat al-Qadr in it.`
+                    : today >= 20
+                      ? `Tonight is night ${today + 1} of the last ten.`
+                      : 'The last ten nights begin on night 21. The odd nights, 21, 23, 25, 27 and 29, are marked in Month.'}
+                </p>
+              </>
+            )}
+
+            {qada.fasts > 0 && (
+              <div className="mt-5 border-t border-line">
+                <Row
+                  title={qada.fasts === 1 ? '1 fast to make up' : `${qada.fasts} fasts to make up`}
+                  sub="In your qaḍāʾ"
+                  href="/qada"
+                />
+              </div>
+            )}
+          </>
+        )}
+
+        {tab === 'month' && (
+          <>
+            <div className="px-[var(--gutter)] pt-5 md:px-8">
+              <div className="mb-2 flex items-baseline justify-between">
+                <h2 className="m-0 text-[17px] font-bold">Ramaḍān {year}</h2>
+                <span className="text-[13.5px] text-ink-2">
+                  {fastedCount} fasted{missedCount > 0 ? `, ${missedCount} missed` : ''}
+                </span>
+              </div>
+              <div className="grid grid-cols-7 gap-1 text-center text-[12px] text-ink-2">
+                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
+              </div>
+              <div className="mt-1 grid grid-cols-7 gap-1">
+                {Array.from({ length: (when.start.getUTCDay() + 6) % 7 }, (_, i) => (
+                  <span key={`pad${i}`} aria-hidden="true" />
+                ))}
+                {fasted.map((mark, i) => {
+                  const n = i + 1;
+                  const date = dateOfDay(when.start, n);
+                  const isToday = n === today;
+                  const odd = ODD_NIGHTS.includes(n);
+                  const isSelected = n === selected;
                   return (
                     <button
-                      key={day}
+                      key={n}
                       type="button"
-                      onClick={() => {
-                        setSelectedDay(day);
-                        handleToggleFastDay(day);
-                      }}
-                      aria-label={`Day ${day} ${kept ? 'fast kept' : 'mark fast'}`}
-                      aria-pressed={kept}
-                      className={`s-opt grid h-9 place-items-center rounded-[10px] text-[12px] font-bold tabular-nums ${kept ? 'is-on' : ''} ${
-                        isToday && !kept ? 'shadow-[inset_0_0_0_2px_var(--ink)] text-ink' : ''
-                      }`}
+                      onClick={() => setPicked(n)}
+                      aria-pressed={isSelected}
+                      aria-label={`Day ${n}, ${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}${
+                        mark === 'fasted' ? ', fasted' : mark === 'missed' ? ', missed' : ''
+                      }${odd ? ', an odd night' : ''}`}
+                      className={cx(
+                        'flex h-[52px] flex-col items-center justify-center rounded-[10px] tabular-nums transition-colors',
+                        mark === 'fasted'
+                          ? 'bg-tint text-on-tint'
+                          : mark === 'missed'
+                            ? 'bg-bg text-danger shadow-[inset_0_0_0_2px_var(--danger)]'
+                            : odd
+                              ? 'bg-tint-soft text-tint font-semibold'
+                              : 'bg-alt text-ink',
+                        isSelected && mark !== 'missed' && 'shadow-[inset_0_0_0_2px_var(--ink)]',
+                        isToday && 'font-bold',
+                      )}
                     >
-                      {day}
+                      <span className="text-[15px]">{n}</span>
+                      <span className="text-[10px] opacity-80">{date.getDate()}</span>
                     </button>
                   );
                 })}
               </div>
-            </section>
-
-            {/* Tonight switches */}
-            <section className="lg:col-span-4 z-tile p-5 space-y-2" aria-labelledby="tonight-heading">
-              <h2 id="tonight-heading" className="font-sans text-[19px] font-bold text-ink mb-2">
-                Tonight
-              </h2>
-              <div className="divide-y divide-line">
-                <div className="z-row py-2.5">
-                  <span className="text-[14px] text-ink">Tarāwīḥ prayed</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={selectedRecord.tarawih}
-                    onClick={() => {
-                      playCheck();
-                      handleSaveDayDetails({
-                        ...selectedRecord,
-                        tarawih: !selectedRecord.tarawih,
-                      });
-                    }}
-                    className="z-tog cursor-pointer"
-                  />
-                </div>
-                <div className="z-row py-2.5">
-                  <span className="text-[14px] text-ink">Read 1 juz’</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={selectedRecord.quranJuz}
-                    onClick={() => {
-                      playCheck();
-                      handleSaveDayDetails({
-                        ...selectedRecord,
-                        quranJuz: !selectedRecord.quranJuz,
-                      });
-                    }}
-                    className="z-tog cursor-pointer"
-                  />
-                </div>
-                <div className="z-row py-2.5">
-                  <span className="text-[14px] text-ink">Ṣadaqah given</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={selectedRecord.sadaqah}
-                    onClick={() => {
-                      playCheck();
-                      handleSaveDayDetails({
-                        ...selectedRecord,
-                        sadaqah: !selectedRecord.sadaqah,
-                      });
-                    }}
-                    className="z-tog cursor-pointer"
-                  />
-                </div>
-                <div className="z-row py-2.5">
-                  <span className="text-[14px] text-ink">Du‘ā’ at ifṭār</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={tonightDuaDone}
-                    onClick={() => {
-                      playCheck();
-                      const notes = tonightDuaDone
-                        ? (selectedRecord.notes ?? '').replace('[iftar-dua]', '').trim()
-                        : `${selectedRecord.notes ?? ''} [iftar-dua]`.trim();
-                      handleSaveDayDetails({ ...selectedRecord, notes });
-                    }}
-                    className="z-tog cursor-pointer"
-                  />
-                </div>
-              </div>
-            </section>
-          </div>
-
-          {/* The last ten nights */}
-          <section className="z-tile p-5 space-y-4" aria-labelledby="last-ten-heading">
-            <div>
-              <h2 id="last-ten-heading" className="font-sans text-[19px] font-bold text-ink">
-                The last ten nights
-              </h2>
-              <p className="text-[12px] text-ink-2 mt-0.5">
-                Seek Laylat al-Qadr in the odd nights
+              <p className="mt-2 text-[13px] leading-relaxed text-ink-2">
+                Big number is the day of Ramaḍān, small is the date. Green is fasted, a red ring is missed, and pale
+                green marks the odd nights of the last ten. Tap a day to change it.
               </p>
             </div>
 
-            <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-              {Array.from({ length: 10 }, (_, idx) => {
-                const night = 21 + idx;
-                const isOdd = night % 2 === 1;
-                return (
-                  <button
-                    key={night}
-                    type="button"
-                    onClick={() => {
-                      setSelectedDay(night);
-                      setShowDayModal(true);
-                    }}
-                    className={`s-opt rounded-[14px] py-3 px-2 text-center ${isOdd ? 'is-on' : ''}`}
-                  >
-                    <div className="font-sans text-[18px] font-bold tabular-nums">{night}</div>
-                    <div className="text-[11px] font-medium mt-0.5">
-                      {isOdd ? 'odd night' : '\u00A0'}
-                    </div>
-                  </button>
-                );
-              })}
+            <SectionHead>
+              {`Day ${selected}, ${dateOfDay(when.start, selected).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}`}
+            </SectionHead>
+            {today !== null && selected <= today ? (
+              <>
+                <FastChoice
+                  mark={fasted[selected - 1]}
+                  onMark={(m) => setFast(selected, m)}
+                  question={selected === today ? 'Did you fast today?' : `Did you fast on day ${selected}?`}
+                />
+                <DayToggles
+                  record={ramadanDayOf(tracker, selected, year)}
+                  onChange={(f, v) => setField(selected, f, v)}
+                />
+              </>
+            ) : (
+              <p className="px-[var(--gutter)] text-[15px] text-ink-2 md:px-8">
+                {today === null ? 'Ramadan hasn’t begun yet.' : 'This day hasn’t come yet.'}
+              </p>
+            )}
+          </>
+        )}
+
+        {tab === 'khatmah' && (
+          <>
+            <SectionHead>Finish by</SectionHead>
+            <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-2 px-[var(--gutter)] md:px-8" role="radiogroup" aria-label="Finish by">
+              {GOALS.map((g) => (
+                <button
+                  key={g.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={plan.goal === g.value}
+                  onClick={() => saveKhatmah(withKhatmahGoal(khatmah, g.value, year))}
+                  className={cx('s-opt min-h-[48px] whitespace-nowrap rounded-[12px] px-2 text-[15px]', plan.goal === g.value && 'is-on')}
+                >
+                  {g.label}
+                </button>
+              ))}
             </div>
-          </section>
-
-          {/* 30-Juz Khatmah Planner & Duas */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-5 z-tile p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="font-sans text-[18px] font-bold text-ink">30-Juz’ Khatmah</h2>
-                  <p className="text-[12px] text-ink-2">
-                    {khatmah.completedJuz.length} of 30 completed
-                  </p>
-                </div>
-                <span className="rounded-full bg-tint-soft px-3 py-1 text-[12px] font-bold text-tint tabular-nums">
-                  {Math.round((khatmah.completedJuz.length / 30) * 100)}%
-                </span>
-              </div>
-
-              <div className="z-bar">
-                <span style={{ width: `${Math.round((khatmah.completedJuz.length / 30) * 100)}%` }} />
-              </div>
-
-              <div className="grid grid-cols-6 gap-2">
-                {Array.from({ length: 30 }, (_, i) => i + 1).map((juz) => {
-                  const done = khatmah.completedJuz.includes(juz);
-                  return (
-                    <button
-                      key={juz}
-                      type="button"
-                      onClick={() => handleToggleJuz(juz)}
-                      className={`s-opt rounded-[12px] py-2 text-[12px] font-bold tabular-nums ${done ? 'is-on' : ''}`}
-                    >
-                      {juz}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className="lg:col-span-7 z-tile p-5 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-sans text-[18px] font-bold text-ink">Ramaḍān du‘āʾs</h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      ['all', 'All'],
-                      ['iftar', 'Ifṭār & Suḥūr'],
-                      ['qadr', 'Laylat al-Qadr'],
-                      ['ashra', 'Three Ashras'],
-                    ] as const
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setActiveDuaTab(id)}
-                      className={`z-chip ${activeDuaTab === id ? 'is-on' : ''}`}
-                    >
-                      {label}
-                    </button>
+            <KhatmahToday
+              plan={plan}
+              onRead={readNow}
+              onMark={() => {
+                playCheck();
+                saveKhatmah(
+                  plan.doneToday ? unmarkKhatmahRead(khatmah, plan) : markKhatmahRead(khatmah, plan, year, today ?? 1),
+                );
+              }}
+              canMark={today !== null}
+            />
+            {plan.coming.length > 0 && (
+              <>
+                <SectionHead>Coming days</SectionHead>
+                <div className="border-t border-line">
+                  {plan.coming.map((d) => (
+                    <Row key={d.day} title={`Day ${d.day}`} detail={pagesLabel(d.from, d.to, plan.total)} />
                   ))}
                 </div>
-              </div>
+              </>
+            )}
+            <Card className="mt-5">
+              <div className="text-[15px] font-semibold">If you miss a day</div>
+              <p className="m-0 mt-1 text-[14px] leading-relaxed text-ink-2">
+                Nothing is lost. The pages left are shared over the days left, so the next days are a page or two
+                longer, and you still finish on time.
+              </p>
+            </Card>
+          </>
+        )}
 
-              <div className="space-y-3">
-                {filteredDuas.map((dua) => (
-                  <article key={dua.id} className="rounded-[16px] border border-line bg-fill p-4 space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-sans text-[15px] font-bold text-ink">{dua.title}</h3>
-                        <span className="text-[11px] text-ink-3">{dua.reference}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyDua(dua)}
-                        className="text-[12px] font-semibold text-tint hover:underline cursor-pointer shrink-0"
-                      >
-                        {copiedId === dua.id ? 'Copied' : 'Copy'}
-                      </button>
-                    </div>
-                    <p dir="rtl" lang="ar" className="font-quran text-[22px] leading-loose text-ink text-right">
-                      {dua.ar}
-                    </p>
-                    <p className="text-[12px] text-ink-2 italic">{dua.transliteration}</p>
-                    <p className="text-[13px] text-ink">{dua.en}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
+        {tab === 'dua' && (
+          <div className="pt-2">
+            {RAMADAN_DUAS.map((dua) => (
+              <DuaBlock key={dua.id} dua={dua} />
+            ))}
           </div>
+        )}
+      </main>
+    </AppShell>
+  );
+}
 
-          {/* Day Details Modal */}
-          {showDayModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4">
-              <div className="fixed inset-0" onClick={() => setShowDayModal(false)} />
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="ramadan-day-heading"
-                className="relative z-10 w-full max-w-md rounded-[22px] border border-line bg-alt p-6 shadow-dialog space-y-4"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h2 id="ramadan-day-heading" className="font-sans text-[19px] font-bold text-ink">
-                      Day {selectedDay} log
-                    </h2>
-                    <p className="text-[12px] text-ink-2">Update worship checklist for day {selectedDay}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowDayModal(false)}
-                    className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-ink cursor-pointer"
-                  >
-                    Close
-                  </button>
-                </div>
+function FastChoice({ mark, onMark, question }: { mark: FastMark; onMark: (m: FastMark) => void; question: string }) {
+  return (
+    <section className="px-[var(--gutter)] pt-6 md:px-8">
+      <h2 className="m-0 mb-2.5 text-[17px] font-bold">{question}</h2>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          aria-pressed={mark === 'fasted'}
+          onClick={() => onMark('fasted')}
+          className={cx('s-btn min-h-[52px] text-[16px]', mark === 'fasted' ? 's-btn--primary' : 's-btn--secondary')}
+        >
+          Fasted
+        </button>
+        <button
+          type="button"
+          aria-pressed={mark === 'missed'}
+          onClick={() => onMark('missed')}
+          className={cx('s-btn min-h-[52px] text-[16px]', mark === 'missed' ? 's-btn--danger' : 's-btn--secondary')}
+        >
+          Missed
+        </button>
+      </div>
+      <p className="m-0 mt-2 text-[14px] text-ink-2">
+        {mark === 'missed'
+          ? 'Added to your qaḍāʾ, to make up after Ramadan.'
+          : 'A missed fast goes into your qaḍāʾ, to make up after Ramadan.'}
+      </p>
+    </section>
+  );
+}
 
-                <div className="divide-y divide-line">
-                  {(
-                    [
-                      ['fasted', 'Fast kept'],
-                      ['tarawih', 'Tarāwīḥ prayed'],
-                      ['sadaqah', 'Ṣadaqah given'],
-                      ['quranJuz', 'Daily Qur’an juz’'],
-                    ] as const
-                  ).map(([field, label]) => {
-                    const checked = Boolean(selectedRecord[field]);
-                    return (
-                      <div key={field} className="z-row py-3">
-                        <span className="text-[14px] text-ink">{label}</span>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={checked}
-                          onClick={() =>
-                            handleSaveDayDetails({
-                              ...selectedRecord,
-                              [field]: !checked,
-                            })
-                          }
-                          className="z-tog cursor-pointer"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowDayModal(false)}
-                  className="s-btn s-btn--primary w-full py-2.5 text-[13px]"
-                >
-                  Done
-                </button>
-              </div>
-            </div>
-          )}
-        </main>
-      </AppShell>
+function DayToggles({
+  record,
+  onChange,
+}: {
+  record: { tarawih?: boolean; sadaqah?: boolean };
+  onChange: (field: 'tarawih' | 'sadaqah', value: boolean) => void;
+}) {
+  return (
+    <div className="mt-4 border-t border-line">
+      <Row
+        title="Tarāwīḥ"
+        trailing={<Toggle checked={Boolean(record.tarawih)} onChange={(v) => onChange('tarawih', v)} label="Tarāwīḥ" />}
+      />
+      <Row
+        title="Ṣadaqah"
+        trailing={<Toggle checked={Boolean(record.sadaqah)} onChange={(v) => onChange('sadaqah', v)} label="Ṣadaqah" />}
+      />
     </div>
+  );
+}
+
+function KhatmahToday({
+  plan,
+  onRead,
+  onMark,
+  onOpen,
+  canMark,
+  compact,
+}: {
+  plan: ReturnType<typeof khatmahPlan>;
+  onRead: () => void;
+  onMark?: () => void;
+  onOpen?: () => void;
+  canMark?: boolean;
+  compact?: boolean;
+}) {
+  const pct = Math.round((plan.read / plan.total) * 100);
+  if (plan.finished && !plan.doneToday) {
+    return (
+      <Card className="mt-5">
+        <div className="text-[17px] font-bold">Khatmah finished</div>
+        <p className="m-0 mt-1 text-[14px] text-ink-2">
+          {plan.total > QURAN_PAGES ? 'You read the Qurʾān twice this Ramadan.' : 'You read the whole Qurʾān this Ramadan.'}
+        </p>
+      </Card>
+    );
+  }
+  const t = plan.today;
+  if (!t) return null;
+  return (
+    <Card className="mt-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="m-0 text-[17px] font-bold">{plan.doneToday ? 'Read today' : canMark === false ? 'Day 1’s reading' : 'Today’s reading'}</h2>
+        <span className={cx('text-[14px]', plan.behind > 0 ? 'text-ink-2' : 'font-semibold text-tint')}>
+          {plan.behind > 0 ? `${plan.behind} pages behind` : 'On track'}
+        </span>
+      </div>
+      <p className="m-0 mt-2 text-[22px] font-bold tabular-nums">{pagesLabel(t.from, t.to, plan.total)}</p>
+      <div className="z-bar mt-3">
+        <span style={{ width: `${pct}%` }} />
+      </div>
+      <p className="m-0 mt-2 text-[14px] text-ink-2">
+        {plan.read} of {plan.total} pages read
+        {plan.behind > 0 ? '. The pages left are shared over the days left.' : ''}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-x-5">
+        {!plan.doneToday && (
+          <button type="button" onClick={onRead} className="s-quiet min-h-[44px] text-[15px]">
+            Read now
+          </button>
+        )}
+        {onMark && canMark && (
+          <button type="button" onClick={onMark} className="s-quiet min-h-[44px] text-[15px]">
+            {plan.doneToday ? 'Not read after all' : 'Mark as read'}
+          </button>
+        )}
+        {compact && onOpen && (
+          <button type="button" onClick={onOpen} className="s-quiet min-h-[44px] text-[15px]">
+            Plan
+          </button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function DuaBlock({ dua }: { dua: RamadanDua }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <article className="border-b border-line px-[var(--gutter)] py-5 md:px-8">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="m-0 text-[16px] font-semibold">{dua.title}</h3>
+        <button
+          type="button"
+          className="s-quiet shrink-0 text-[14px]"
+          onClick={() => {
+            navigator.clipboard?.writeText(`${dua.ar}\n\n${dua.transliteration}\n\n${dua.en}\n${dua.reference}`);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+          }}
+        >
+          {copied ? 'Copied' : 'Copy'}
+        </button>
+      </div>
+      <p dir="rtl" lang="ar" className="m-0 mt-3 font-quran text-[24px] leading-loose">
+        {dua.ar}
+      </p>
+      <p className="m-0 mt-1 text-[14px] italic text-ink-2">{dua.transliteration}</p>
+      <p className="m-0 mt-2 text-[15px] leading-relaxed">{dua.en}</p>
+      <p className="m-0 mt-2 text-[13px] text-ink-2">{dua.reference}</p>
+    </article>
   );
 }

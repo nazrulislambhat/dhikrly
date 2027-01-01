@@ -8,6 +8,7 @@ import 'my_duas_test.dart' as mydua;
 import 'more_features_test.dart' as morefeat;
 import 'halal_test.dart' as halal;
 import 'seasons_test.dart' as seasons;
+import 'ramadan_test.dart' as ramadan;
 import 'salah_log_test.dart' as salah;
 import 'juz_test.dart' as juz;
 import 'mushaf_test.dart' as mushaf;
@@ -29,6 +30,7 @@ Future<void> main() async {
   more.run();
   halal.run();
   seasons.run();
+  ramadan.run();
   salah.run();
   dua.run();
   daily.run();
