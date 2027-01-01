@@ -48,28 +48,40 @@ class _ReaderSettingsState extends State<_ReaderSettings> {
   Widget _switch(String label, bool value, ValueChanged<bool> onChanged, {String? sub}) {
     final c = context.colors;
     return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: c.line)),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: DhikrlyType.body.copyWith(color: c.ink)),
-                  if (sub != null) Text(sub, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13)),
-                ],
+      child: InkWell(
+        onTap: withTap(() => onChanged(!value)),
+        enableFeedback: false,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.line)),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: DhikrlyType.body.copyWith(color: c.ink)),
+                    if (sub != null) Text(sub, style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13)),
+                  ],
+                ),
               ),
-            ),
-            Toggle(value: value, onChanged: onChanged),
-          ],
+              Toggle(value: value, onChanged: onChanged),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _section(String label) => Padding(
+    padding: const EdgeInsets.only(top: 16, bottom: 2),
+    child: Text(
+      label,
+      style: DhikrlyType.small.copyWith(color: context.colors.ink2, fontWeight: FontWeight.w600),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +162,7 @@ class _ReaderSettingsState extends State<_ReaderSettings> {
                     Text('ع', style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: 30, height: 1.4)),
                   ],
                 ),
+                _section('Verses'),
                 _switch('Word-by-word meanings', _p.wordByWord, (v) => _save({'showWordByWord': v})),
                 _switch(
                   'Translation',
@@ -170,6 +183,42 @@ class _ReaderSettingsState extends State<_ReaderSettings> {
                   (v) => _save({'followRecitation': v}),
                   sub: 'Keeps the verse being recited on screen',
                 ),
+                _section('Pages'),
+                _switch(
+                  'Translation on the page',
+                  _p.mushafTranslation,
+                  (v) => _save({'mushafTranslation': v}),
+                  sub: 'Under each verse. Off keeps the page Arabic only',
+                ),
+                _switch(
+                  'Transliteration on the page',
+                  _p.mushafTransliteration,
+                  (v) => _save({'mushafTransliteration': v}),
+                ),
+                if (_p.mushafTranslation || _p.mushafTransliteration)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Size of that text, ${_p.mushafNoteSize.round()}',
+                          style: DhikrlyType.body.copyWith(color: c.ink),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 180,
+                        child: Slider(
+                          value: _p.mushafNoteSize,
+                          min: 12,
+                          max: 18,
+                          divisions: 6,
+                          activeColor: c.tint,
+                          inactiveColor: c.fill,
+                          label: '${_p.mushafNoteSize.round()}',
+                          onChanged: (v) => _save({'mushafNoteSize': v.round()}),
+                        ),
+                      ),
+                    ],
+                  ),
               ] else ...[
                 StreamBuilder<QuranPlayback>(
                   stream: player.changes,

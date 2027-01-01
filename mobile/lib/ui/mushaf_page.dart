@@ -54,9 +54,15 @@ class _MushafPageState extends State<MushafPage> {
   StreamSubscription<Duration>? _posSub;
   Timer? _saveSoon;
 
+  void _prefsChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    QuranPrefs.load(widget.storage);
+    QuranPrefs.current.addListener(_prefsChanged);
     unawaited(_open());
     _pbSub = _player.changes.listen((p) {
       if (!mounted) return;
@@ -86,6 +92,7 @@ class _MushafPageState extends State<MushafPage> {
       _saveSoon!.cancel();
       _remember(_page);
     }
+    QuranPrefs.current.removeListener(_prefsChanged);
     unawaited(_pbSub?.cancel());
     unawaited(_posSub?.cancel());
     _controller?.dispose();
@@ -507,6 +514,8 @@ class _PageCardState extends State<_PageCard> {
     final c = context.colors;
     final first = verses.first;
     final short = widget.page <= 2;
+    final prefs = QuranPrefs.current.value;
+    final notes = prefs.mushafTranslation || prefs.mushafTransliteration;
     // Sized to the screen so most pages fit without scrolling: narrower phones get smaller type.
     final width = MediaQuery.sizeOf(context).width;
     final fit = width < 360 ? 0.82 : (width < 400 ? 0.9 : 1.0);
@@ -597,20 +606,75 @@ class _PageCardState extends State<_PageCard> {
                           style: style.copyWith(height: 1.8),
                         ),
                     ],
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          for (final pv in g) ...[
-                            ..._verseSpans(pv, c),
-                            marker(pv.verse.number),
-                            const TextSpan(text: ' '),
+                    if (notes)
+                      // Each verse, then its transliteration and translation under it.
+                      for (final pv in g)
+                        Container(
+                          padding: const EdgeInsets.only(bottom: 8, top: 2),
+                          margin: const EdgeInsets.only(bottom: 4),
+                          decoration: BoxDecoration(
+                            border: Border(bottom: BorderSide(color: c.line)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text.rich(
+                                TextSpan(children: [..._verseSpans(pv, c), marker(pv.verse.number)]),
+                                textAlign: TextAlign.justify,
+                                locale: const Locale('ar'),
+                                style: style.copyWith(fontSize: math.min(size, 22), height: 1.9),
+                              ),
+                              if (prefs.mushafTransliteration && (pv.verse.transliteration ?? '').isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    pv.verse.transliteration!,
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                      fontSize: prefs.mushafNoteSize,
+                                      height: 1.4,
+                                      fontStyle: FontStyle.italic,
+                                      color: c.ink2,
+                                    ),
+                                  ),
+                                ),
+                              if (prefs.mushafTranslation && pv.verse.translation.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 3),
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: '${pv.verse.number}  ',
+                                          style: TextStyle(fontWeight: FontWeight.w600, color: c.tint),
+                                        ),
+                                        TextSpan(text: pv.verse.translation),
+                                      ],
+                                    ),
+                                    textDirection: TextDirection.ltr,
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(fontSize: prefs.mushafNoteSize, height: 1.45, color: c.ink2),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        )
+                    else
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            for (final pv in g) ...[
+                              ..._verseSpans(pv, c),
+                              marker(pv.verse.number),
+                              const TextSpan(text: ' '),
+                            ],
                           ],
-                        ],
+                        ),
+                        textAlign: short ? TextAlign.center : TextAlign.justify,
+                        locale: const Locale('ar'),
+                        style: style,
                       ),
-                      textAlign: short ? TextAlign.center : TextAlign.justify,
-                      locale: const Locale('ar'),
-                      style: style,
-                    ),
                   ],
                 ],
               ),

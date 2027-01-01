@@ -65,6 +65,12 @@ export interface QuranSettings {
   viewMode: 'reader' | 'mushaf';
   /** Page of the Madīnah muṣḥaf last open in the page view. */
   mushafPage?: number;
+  /** Each verse's translation under it in the page view. Off keeps pages Arabic only. */
+  mushafTranslation?: boolean;
+  /** Each verse's transliteration under it in the page view. */
+  mushafTransliteration?: boolean;
+  /** Size of that text in the page view, 12 to 18px. */
+  mushafNoteSize?: number;
   continuousRecitationDefaulted?: boolean;
   inlineLayoutDefaulted?: boolean;
 }

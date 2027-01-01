@@ -413,6 +413,12 @@ export default function QuranPage() {
           PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
           prev.playbackRate,
         showWordByWord: saved.showWordByWord !== false,
+        mushafTranslation: saved.mushafTranslation === true,
+        mushafTransliteration: saved.mushafTransliteration === true,
+        mushafNoteSize:
+          typeof saved.mushafNoteSize === 'number' && saved.mushafNoteSize >= 12 && saved.mushafNoteSize <= 18
+            ? saved.mushafNoteSize
+            : 14,
         highlightWords: saved.highlightWords !== false,
         followRecitation: saved.followRecitation !== false,
         viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
@@ -1972,6 +1978,9 @@ export default function QuranPage() {
                   onVersesLoaded={addMushafPage}
                   activeWordIndex={settings.highlightWords !== false && shouldPlay ? activeWordIndex : null}
                   wordsFor={wordsFor}
+                  showTranslation={settings.mushafTranslation === true}
+                  showTransliteration={settings.mushafTransliteration === true}
+                  noteSize={settings.mushafNoteSize ?? 14}
                 />
               ) : (
                 <>

@@ -1,6 +1,16 @@
 {
-  "current": "2.17.0",
+  "current": "2.18.0",
   "releases": [
+    {
+      "version": "2.18.0",
+      "date": "2027-01-01",
+      "title": "Translation on the page",
+      "added": [
+        "Pages can show each verse’s translation and transliteration under it. Turn them on in Reading settings, under Pages, and choose the size of that text. Off, the page stays Arabic only"
+      ],
+      "improved": [],
+      "removed": []
+    },
     {
       "version": "2.17.0",
       "date": "2027-01-01",

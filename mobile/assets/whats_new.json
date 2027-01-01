@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.17.0",
+    "added": [
+      "Pages can show each verse's translation and transliteration under it. Turn them on in Reading settings, under Pages, and choose the size of that text"
+    ]
+  },
+  {
     "version": "1.16.0",
     "added": [
       "Word-by-word meanings under every word of the Qur'an, and the word being recited marked as you listen"
