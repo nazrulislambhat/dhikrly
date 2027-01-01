@@ -19,7 +19,9 @@ adb shell settings put global auto_time 0
 adb shell settings put global auto_time_zone 0
 adb shell setprop persist.sys.timezone Asia/Kolkata
 adb shell date 021910002027.00; sleep 2; echo "phone date: $(adb shell date)"
-adb install -r -g dhikrly.apk; launch; onboard
+adb install -r -g dhikrly.apk
+adb shell appops set com.stacknothing.dhikrly SCHEDULE_EXACT_ALARM allow; echo "exact alarms: $(adb shell appops get com.stacknothing.dhikrly SCHEDULE_EXACT_ALARM)"
+launch; onboard
 echo "--- widgets registered"
 adb shell dumpsys appwidget | grep -oE "com.stacknothing.dhikrly[./A-Za-z]*Widget" | sort -u
 tab 280; sleep 2
@@ -54,6 +56,7 @@ if [ -n "$IFTAR" ]; then
   adb shell input keyevent 3; sleep 2
   adb shell date 0219${HH}$(printf %02d $MM)2027.30; echo "phone date: $(adb shell date)"
   sleep 75; echo "phone date now: $(adb shell date)"
+  adb shell dumpsys alarm | grep -B1 -A3 "com.stacknothing.dhikrly" | grep -E "when|origWhen|ScheduledNotification" | head -6
   echo "--- notifications"
   adb shell dumpsys notification --noredact | grep -E "android.title=|android.bigText=|android.text=" | grep -viE "console|keyboard" | head -12
   adb shell cmd statusbar expand-notifications; sleep 3; shot iftar-shade
