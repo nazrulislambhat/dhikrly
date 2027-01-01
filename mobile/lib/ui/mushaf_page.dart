@@ -440,7 +440,10 @@ class _PageCardState extends State<_PageCard> {
     final c = context.colors;
     final first = verses.first;
     final short = widget.page <= 2;
-    final size = math.min(QuranPrefs.current.value.arabicPhone * (short ? 0.92 : 0.76), short ? 28.0 : 24.0);
+    // Sized to the screen so most pages fit without scrolling: narrower phones get smaller type.
+    final width = MediaQuery.sizeOf(context).width;
+    final fit = width < 360 ? 0.82 : (width < 400 ? 0.9 : 1.0);
+    final size = math.min(QuranPrefs.current.value.arabicPhone * (short ? 0.82 : 0.72), short ? 25.0 : 22.0) * fit;
     final style = DhikrlyType.quran.copyWith(color: c.ink, fontSize: size, height: short ? 2.1 : 1.95);
 
     // A surah that starts on this page gets its title band and the basmalah.
@@ -500,7 +503,6 @@ class _PageCardState extends State<_PageCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (short) SizedBox(height: size),
                   for (final g in groups) ...[
                     if (g.first.verse.number == 1) ...[
                       Container(

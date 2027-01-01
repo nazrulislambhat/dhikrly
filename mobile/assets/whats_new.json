@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.15.1",
+    "improved": [
+      "Muṣḥaf pages use type sized to your screen, so a whole page fits on smaller phones"
+    ]
+  },
+  {
     "version": "1.15.0",
     "added": [
       "Read the Qur'an page by page, as in the 604-page Madīnah muṣḥaf. Choose Pages at the top of any surah. Swipe right for the next page, and tap a verse to play, save, copy or share it"
