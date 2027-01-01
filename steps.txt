@@ -1,0 +1,21 @@
+restarting adbd as root
+Fri Feb 19 10:00:00 IST 2027
+phone date: Fri Feb 19 10:00:02 IST 2027
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Ramadan' at 232 380: alive
+tapped 'Missed' at 232 481: alive
+tapped 'fast to make up' at 160 552: alive
+tapped 'Month' at 111 172: alive
+tapped 'Khatmah' at 190 172: alive
+tapped 'Mark as read' at 185 564: alive
+tapped 'Reminders' at 160 407: alive
+tapped 'Ramadan' at 160 128: alive
+iftar at 
+dhikrly alarms: 117
+end: alive
