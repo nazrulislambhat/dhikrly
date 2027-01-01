@@ -280,9 +280,18 @@ export default function MushafView({
   return (
     <section ref={sectionRef} aria-label="Muṣḥaf" className="scroll-mt-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[14px] text-ink-2" aria-live="polite">
-          {label}
-        </p>
+        <div className="flex items-center gap-4">
+          <Button
+            disabled={!pageVerses[0]?.audio}
+            onClick={() => pageVerses[0] && onPlay(pageVerses[0], pageVerses)}
+            className="px-5"
+          >
+            Play from this page
+          </Button>
+          <p className="text-[14px] text-ink-2" aria-live="polite">
+            {label}
+          </p>
+        </div>
         <form
           className="flex items-center gap-2"
           onSubmit={(e) => {

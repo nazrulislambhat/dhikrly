@@ -149,6 +149,22 @@ class _MushafPageState extends State<MushafPage> {
     unawaited(_player.play(meta: surahByNumber(surah)!, audio: audio, reciter: reciterName(_reciter), from: ayah));
   }
 
+  /// Recites from the first verse on the page you're on, and on through the surah.
+  Future<void> _playPage() async {
+    final first = _firstOn(_page);
+    try {
+      await _chapter(first.surah);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Couldn’t load the recitation. Check your connection and try again.')),
+        );
+      }
+      return;
+    }
+    if (mounted) _play(first.surah, first.ayah);
+  }
+
   void _toVerses() {
     final first = _firstOn(_page);
     QuranPrefs.save(widget.storage, {'viewMode': 'reader'});
@@ -282,7 +298,15 @@ class _MushafPageState extends State<MushafPage> {
     final meta = surahByNumber(first.surah)!;
     final playing = _pb.surah != null ? surahByNumber(_pb.surah!) : null;
     return Scaffold(
-      bottomNavigationBar: playing != null ? QuranMiniPlayer(meta: playing, playback: _pb, player: _player) : null,
+      bottomNavigationBar: playing != null
+          ? QuranMiniPlayer(meta: playing, playback: _pb, player: _player)
+          : SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 12),
+                child: BlockButton(label: 'Play from this page', onPressed: _playPage),
+              ),
+            ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

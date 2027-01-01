@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.15.2",
+    "added": [
+      "A Play from this page button on the muṣḥaf pages starts the recitation from the top of the page"
+    ]
+  },
+  {
     "version": "1.15.1",
     "improved": [
       "Muṣḥaf pages use type sized to your screen, so a whole page fits on smaller phones"
