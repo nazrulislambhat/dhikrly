@@ -60,6 +60,9 @@ class QuranPrefs {
     this.wordByWord = true,
     this.highlightWords = true,
     this.followRecitation = true,
+    this.mushafTranslation = false,
+    this.mushafTransliteration = false,
+    this.mushafNoteSize = 14,
   });
 
   final double arabicSize;
@@ -82,6 +85,15 @@ class QuranPrefs {
   /// The reader keeps the verse being recited on screen.
   final bool followRecitation;
 
+  /// Each verse's translation under it on the muṣḥaf page. Off keeps pages Arabic only.
+  final bool mushafTranslation;
+
+  /// Each verse's transliteration under it on the muṣḥaf page.
+  final bool mushafTransliteration;
+
+  /// Size of that text on the page, 12 to 18.
+  final double mushafNoteSize;
+
   static const arabicSizes = [24.0, 28.0, 32.0, 36.0, 40.0, 44.0];
   static const translationSizes = [13.0, 15.0, 17.0, 19.0];
 
@@ -101,6 +113,12 @@ class QuranPrefs {
       wordByWord: m['showWordByWord'] != false,
       highlightWords: m['highlightWords'] != false,
       followRecitation: m['followRecitation'] != false,
+      mushafTranslation: m['mushafTranslation'] == true,
+      mushafTransliteration: m['mushafTransliteration'] == true,
+      mushafNoteSize:
+          m['mushafNoteSize'] is num && (m['mushafNoteSize'] as num) >= 12 && (m['mushafNoteSize'] as num) <= 18
+          ? (m['mushafNoteSize'] as num).toDouble()
+          : 14,
       mushafPage: m['mushafPage'] is int && (m['mushafPage'] as int) >= 1 && (m['mushafPage'] as int) <= 604
           ? m['mushafPage'] as int
           : null,
