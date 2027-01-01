@@ -28,6 +28,10 @@ interface MushafViewProps {
   onToggleBookmark: (surah: number, ayah: number) => void;
   /** Called with each page's verses once loaded, so playback can follow along. */
   onVersesLoaded?: (page: number, verses: MushafVerse[]) => void;
+  /** Index of the word being recited in the active verse, or null. */
+  activeWordIndex?: number | null;
+  /** The active verse's words, so the word being recited can be marked. */
+  wordsFor?: (surah: number, ayah: number) => string[] | undefined;
 }
 
 const WIDE = '(min-width: 900px)';
@@ -67,6 +71,8 @@ function PageCard({
   activeKey,
   selectedKey,
   onSelect,
+  activeWordIndex,
+  wordsFor,
 }: {
   page: number;
   data?: MushafPage;
@@ -74,6 +80,8 @@ function PageCard({
   activeKey?: string;
   selectedKey?: string;
   onSelect: (verse: MushafVerse) => void;
+  activeWordIndex?: number | null;
+  wordsFor?: (surah: number, ayah: number) => string[] | undefined;
 }) {
   const first = data?.verses[0];
   // Lines of the page grouped so a surah that starts here gets its title band and basmala.
@@ -132,7 +140,7 @@ function PageCard({
               >
                 {g.verses.map((v) => {
                   const key = `${v.surah}:${v.ayah}`;
-                  const on = key === activeKey || key === selectedKey;
+                  const on = key === selectedKey || (key === activeKey && !(activeWordIndex != null && wordsFor?.(v.surah, v.ayah)));
                   return (
                     <span key={key}>
                       <span
@@ -151,7 +159,16 @@ function PageCard({
                           on ? 'bg-tint-soft [box-shadow:0_0_0_3px_var(--tint-soft)]' : 'hover:bg-fill'
                         }`}
                       >
-                        {v.arabic}{' '}
+                        {(() => {
+                          const words = key === activeKey && activeWordIndex != null ? wordsFor?.(v.surah, v.ayah) : undefined;
+                          if (!words) return v.arabic;
+                          return words.map((w, i) => (
+                            <span key={i} className={i === activeWordIndex ? 'rounded-[6px] bg-tint-soft text-tint' : undefined}>
+                              {w}
+                              {i < words.length - 1 ? ' ' : ''}
+                            </span>
+                          ));
+                        })()}{' '}
                         <span
                           aria-hidden="true"
                           className="inline-grid h-[1.15em] w-[1.15em] place-items-center rounded-full border-[1.5px] border-tint align-middle text-[0.55em] leading-none text-tint"
@@ -186,6 +203,8 @@ export default function MushafView({
   isBookmarked,
   onToggleBookmark,
   onVersesLoaded,
+  activeWordIndex,
+  wordsFor,
 }: MushafViewProps) {
   const wide = useWide();
   const [right, left] = spreadFor(page);
@@ -330,6 +349,8 @@ export default function MushafView({
           activeKey={activeKey}
           selectedKey={selectedKey}
           onSelect={setSelected}
+          activeWordIndex={activeWordIndex}
+          wordsFor={wordsFor}
         />
         {shown[1] && (
           <PageCard
@@ -339,6 +360,8 @@ export default function MushafView({
             activeKey={activeKey}
             selectedKey={selectedKey}
             onSelect={setSelected}
+            activeWordIndex={activeWordIndex}
+            wordsFor={wordsFor}
           />
         )}
       </div>

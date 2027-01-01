@@ -332,7 +332,7 @@ export async function GET(request: Request) {
         return NextResponse.json({ error: 'Surah number must be from 1 to 114.' }, { status: 400 });
       }
       const wbwRes = await fetch(
-        `https://api.quran.com/api/v4/verses/by_chapter/${number}?words=true&fields=text_uthmani&word_fields=text_uthmani,translation,transliteration,audio_url&per_page=300`,
+        `https://api.quran.com/api/v4/verses/by_chapter/${number}?words=true&fields=text_uthmani&word_fields=text_uthmani,text_indopak,translation,transliteration,audio_url&per_page=300`,
         { next: { revalidate: DAY }, signal: AbortSignal.timeout(12_000) },
       );
       if (!wbwRes.ok) {
