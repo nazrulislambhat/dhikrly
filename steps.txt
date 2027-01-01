@@ -1,0 +1,48 @@
+restarting adbd as root
+Fri Feb 19 10:00:00 IST 2027
+phone date: Fri Feb 19 10:00:02 IST 2027
+Performing Streamed Install
+Success
+exact alarms: SCHEDULE_EXACT_ALARM: allow
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+--- widgets registered
+com.stacknothing.dhikrly/com.stacknothing.dhikrly.DhikrWidget
+com.stacknothing.dhikrly/com.stacknothing.dhikrly.IftarWidget
+com.stacknothing.dhikrly/com.stacknothing.dhikrly.NextPrayerWidget
+com.stacknothing.dhikrly/com.stacknothing.dhikrly.PrayerWidget
+com.stacknothing.dhikrly/com.stacknothing.dhikrly.TasbihWidget
+tapped 'Ramadan' at 232 380: alive
+tapped 'Ramadan reminders' at 160 552: alive
+no 'Allow' on screen: alive
+no 'Allow' on screen: alive
+iftar at 1818
+--- widget taps
+    <string name="tasbih">{&quot;count&quot;:5,&quot;target&quot;:33,&quot;name&quot;:&quot;Subḥān Allāh&quot;,&quot;presetId&quot;:&quot;subhanallah&quot;,&quot;sequence&quot;:false,&quot;sequenceStep&quot;:0,&quot;sequenceNames&quot;:[&quot;Subḥān Allāh&quot;,&quot;Al-ḥamdu lillāh&quot;,&quot;Allāhu akbar&quot;]}</string>
+    <int name="tasbih_pending" value="5" />
+Fri Feb 19 18:17:30 IST 2027
+phone date: Fri Feb 19 18:17:30 IST 2027
+phone date now: Fri Feb 19 18:18:45 IST 2027
+    RTC_WAKEUP #16: Alarm{ed4a8c3 type 0 origWhen 1803046320000 whenElapsed 5248192 com.stacknothing.dhikrly}
+      tag=*walarm*:com.stacknothing.dhikrly/com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver
+      type=RTC_WAKEUP origWhen=2027-02-19 14:12:00.000 window=0 exactAllowReason=permission repeatInterval=0 count=0 flags=0x5
+      whenElapsed=+1h23m14s904ms maxWhenElapsed=+1h23m14s904ms
+    ELAPSED #17: Alarm{685adbe type 3 origWhen 5603938 whenElapsed 5603938 com.google.android.gms}
+    RTC_WAKEUP #31: Alarm{965251b type 0 origWhen 1803082620000 whenElapsed 41548192 com.stacknothing.dhikrly}
+--- notifications
+                android.title=String (It’s Maghrib, time for ifṭār)
+                android.text=String (Day 12 of Ramadan. Break your fast.
+                android.bigText=String (Day 12 of Ramadan. Break your fast.
+                android.title=String (Time for Maghrib)
+                android.text=String (Maghrib begins at 6:18 PM.)
+                android.title=String (Time for Asr)
+                android.text=String (Asr begins at 3:53 PM.)
+                android.title=String (Time for Jumuʿah)
+                android.text=String (Jumuʿah begins at 12:46 PM.)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.text=String (Tap to select language and layout)
+no 'Tasbīḥ' on screen: alive
+end: alive
