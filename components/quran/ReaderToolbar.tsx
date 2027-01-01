@@ -51,13 +51,16 @@ export default function ReaderToolbar({
         >
           {playing ? 'Pause' : 'Play'}
         </button>
-        <span className="min-w-0 flex-1 truncate px-2 text-[14px] font-semibold text-ink" aria-live="polite">
-          {label}
-        </span>
-        {onFollow && (
-          <button type="button" onClick={onFollow} className={`${quiet} text-tint`}>
-            Go to verse
-          </button>
+        {onFollow ? (
+          <span className="min-w-0 flex-1">
+            <button type="button" onClick={onFollow} className={`${quiet} text-tint`}>
+              Go to verse
+            </button>
+          </span>
+        ) : (
+          <span className="min-w-0 flex-1 truncate px-2 text-[14px] font-semibold text-ink" aria-live="polite">
+            {label}
+          </span>
         )}
         <button type="button" onClick={onBack} disabled={!canBack} className={quiet}>
           Back

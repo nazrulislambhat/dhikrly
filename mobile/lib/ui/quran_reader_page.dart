@@ -486,9 +486,9 @@ class _PinnedToolbar extends SliverPersistentHeaderDelegate {
   final Color color;
 
   @override
-  double get minExtent => 68;
+  double get minExtent => 76;
   @override
-  double get maxExtent => 68;
+  double get maxExtent => 76;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => ColoredBox(

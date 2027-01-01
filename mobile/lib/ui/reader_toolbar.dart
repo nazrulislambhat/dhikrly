@@ -53,7 +53,7 @@ class ReaderToolbar extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: Text(
                 text,
                 style: TextStyle(
@@ -111,20 +111,24 @@ class ReaderToolbar extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink),
-                    ),
-                  ),
-                ),
+                child: onFollow != null
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: word('Go to verse', onFollow, color: c.tint),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: c.ink),
+                          ),
+                        ),
+                      ),
               ),
-              if (onFollow != null) word('Go to verse', onFollow, color: c.tint),
               word('Back', active ? () => unawaited(player.previous()) : null),
               word('Next', active ? () => unawaited(player.next()) : null),
               word(
