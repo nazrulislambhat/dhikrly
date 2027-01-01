@@ -46,10 +46,12 @@ class MainActivity : AudioServiceActivity() {
                                 a["title"] as String,
                                 (a["done"] as Number).toInt(),
                                 (a["total"] as Number).toInt(),
+                                a["text"] as? String,
                             )
                             result.success(null)
                         }
-                        "downloadDone" -> { DownloadService.stop(applicationContext); result.success(null) }
+                        "downloadNoteClear" -> { DownloadService.clearNote(applicationContext); result.success(null) }
+                        "downloadDone" -> { DownloadService.stop(applicationContext, call.arguments as? String); result.success(null) }
                         "adhanSchedule" -> { AdhanAlarms.schedule(applicationContext, call.arguments as String); result.success(null) }
                         "adhanPlay" -> {
                             val a = call.arguments as Map<*, *>
