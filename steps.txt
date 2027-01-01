@@ -1,0 +1,11 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Al-Fatihah' at 160 482: alive
+tapped 'Pages' at 147 172: alive
+tapped 'Verses' at 60 174: alive
+end: alive
