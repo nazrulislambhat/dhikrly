@@ -1,0 +1,32 @@
+restarting adbd as root
+Fri Feb 19 10:00:00 IST 2027
+phone date: Fri Feb 19 10:00:02 IST 2027
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+tapped 'Ramadan' at 232 380: alive
+tapped 'Missed' at 232 440: alive
+tapped 'fast to make up' at 160 552: alive
+tapped 'Month' at 111 172: alive
+tapped 'Khatmah' at 190 172: alive
+tapped 'Mark as read' at 185 564: alive
+tapped 'Today' at 42 172: alive
+tapped 'Ramadan reminders' at 160 472: alive
+toggled Odd nights at 402
+iftar at 1818
+dhikrly alarms: 117
+Fri Feb 19 18:17:30 IST 2027
+phone date: Fri Feb 19 18:17:30 IST 2027
+                android.title=String (Time for Asr)
+                android.text=String (Asr begins at 3:53 PM.)
+                android.title=String (Time for Jumuʿah)
+                android.text=String (Jumuʿah begins at 12:46 PM.)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)
+end: alive
