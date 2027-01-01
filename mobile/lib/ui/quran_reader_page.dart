@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../data/app_storage.dart';
 import '../services/quran_offline.dart';
@@ -12,12 +13,14 @@ import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'mushaf_page.dart';
-import 'quran_settings_page.dart';
+import 'reader_settings_sheet.dart';
+import 'reader_toolbar.dart';
 import 'widgets.dart';
 
-/// One surah: Arabic in Amiri, the transliteration and Saheeh International's
-/// translation, from the website's own Qur'an API, so the script and wording
-/// are the website's. Where you read to is saved as you go.
+/// One surah, verse by verse (design C): the controls in a toolbar at the
+/// top, verse numbers in the margin, each word with its meaning under it and
+/// the word being recited marked. The reader follows the recitation until you
+/// scroll yourself. Where you read to is saved as you go.
 class QuranReaderPage extends StatefulWidget {
   const QuranReaderPage({super.key, required this.storage, required this.surah, this.startAyah = 1});
 
@@ -35,73 +38,27 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   late int _from = math.max(1, widget.startAyah);
   final _keys = <int, GlobalKey>{};
   final _list = GlobalKey();
+  final _scroll = ScrollController();
   final _player = QuranPlayer.instance;
   late QuranPlayback _pb = _player.now;
   StreamSubscription<QuranPlayback>? _pbSub;
+  Map<int, List<VerseWord>> _words = const {};
+  bool _followPaused = false;
 
   bool get _mine => _pb.surah == widget.surah;
   late String _reciter = chosenReciter(widget.storage);
   Map<int, List<WordTiming>> _timings = const {};
+
+  SurahMeta get _meta => surahByNumber(widget.surah)!;
 
   Future<void> _loadTimings() async {
     final t = await loadWordTimings(widget.storage, widget.surah, _reciter);
     if (mounted) setState(() => _timings = t);
   }
 
-  Future<void> _chooseReciter() async {
-    final c = context.colors;
-    final picked = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: c.bg,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
-              child: Text('Reciter', style: DhikrlyType.title.copyWith(color: c.ink, fontSize: 22)),
-            ),
-            for (final r in quranReciters)
-              RowTile(
-                title: r.name,
-                sub: r.id == QuranOffline.instance.reciter ? 'Downloads follow this reciter' : null,
-                leading: StateTile(state: r.id == _reciter ? TileState.done : TileState.later, size: 22),
-                semanticLabel: '${r.name}${r.id == _reciter ? ', chosen' : ''}',
-                onTap: () => Navigator.of(sheet).pop(r.id),
-              ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-    if (picked == null || picked == _reciter || !mounted) return;
-    chooseReciter(widget.storage, picked);
-    final wasPlaying = _mine;
-    final at = _pb.verse ?? _from;
-    setState(() {
-      _reciter = picked;
-      _verses = null;
-    });
-    await _load();
-    if (wasPlaying && mounted) _playFrom(at);
-  }
-
-  SurahMeta get _meta => surahByNumber(widget.surah)!;
-
-  /// Opens the muṣḥaf at the page of the verse being recited or read.
-  void _toPages() {
-    final ayah = _mine && _pb.verse != null ? _pb.verse! : _from;
-    final page = _verses?.where((v) => v.number == ayah).firstOrNull?.page;
-    QuranPrefs.save(widget.storage, {'viewMode': 'mushaf', if (page != null) 'mushafPage': page});
-    unawaited(
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => MushafPage(storage: widget.storage, page: page, surah: widget.surah, ayah: ayah),
-        ),
-      ),
-    );
+  Future<void> _loadWords() async {
+    final w = cachedChapterWords(widget.surah) ?? await loadChapterWords(widget.storage, widget.surah);
+    if (mounted && w.isNotEmpty) setState(() => _words = w);
   }
 
   void _prefsChanged() {
@@ -114,6 +71,8 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
     QuranPrefs.load(widget.storage);
     QuranPrefs.current.addListener(_prefsChanged);
     unawaited(_load());
+    unawaited(_loadWords());
+    unawaited(_loadTimings());
     _pbSub = _player.changes.listen((p) {
       if (!mounted) return;
       final moved = p.surah == widget.surah && p.verse != null && p.verse != _pb.verse;
@@ -126,18 +85,57 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   void dispose() {
     QuranPrefs.current.removeListener(_prefsChanged);
     unawaited(_pbSub?.cancel());
+    _scroll.dispose();
     super.dispose();
   }
 
-  /// Keeps the verse being recited in view.
+  /// Keeps the verse being recited in view, unless you scrolled away.
   void _follow(int verse) {
+    if (!QuranPrefs.current.value.followRecitation || _followPaused) return;
+    unawaited(_scrollToVerse(verse));
+  }
+
+  /// Scrolls to [verse]. A verse far off screen isn't built yet, so the list
+  /// first jumps to where it should be, from the height of the verses that
+  /// are built, and then settles on it.
+  Future<void> _scrollToVerse(int verse) async {
     if (verse < _from) setState(() => _from = 1);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    for (var attempt = 0; attempt < 8 && mounted; attempt++) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_scroll.hasClients) return;
       final ctx = _keys[verse]?.currentContext;
       if (ctx != null && ctx.mounted) {
-        unawaited(Scrollable.ensureVisible(ctx, alignment: 0.15, duration: const Duration(milliseconds: 300)));
+        final reduce = MediaQuery.disableAnimationsOf(context);
+        await Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.18,
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 320),
+          curve: Curves.easeOutCubic,
+        );
+        return;
       }
-    });
+      // Estimate from the built verses.
+      int? nearest;
+      double? nearestOffset;
+      var heights = 0.0;
+      var count = 0;
+      for (final e in _keys.entries) {
+        final box = e.value.currentContext?.findRenderObject() as RenderBox?;
+        if (box == null || !box.attached) continue;
+        final viewport = RenderAbstractViewport.maybeOf(box);
+        if (viewport == null) continue;
+        final offset = viewport.getOffsetToReveal(box, 0).offset;
+        heights += box.size.height;
+        count++;
+        if (nearest == null || (e.key - verse).abs() < (nearest - verse).abs()) {
+          nearest = e.key;
+          nearestOffset = offset;
+        }
+      }
+      if (nearest == null || nearestOffset == null || count == 0) return;
+      final target = nearestOffset + (verse - nearest) * (heights / count);
+      _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+    }
   }
 
   void _playFrom(int verse) {
@@ -151,6 +149,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
       );
       return;
     }
+    _followPaused = false;
     // The downloaded reciter's recitation plays from the phone.
     final off = QuranOffline.instance;
     final useSaved = _reciter == off.reciter;
@@ -167,6 +166,31 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   String? _savedAudio(int ayah) {
     final off = QuranOffline.instance;
     return _reciter == off.reciter ? off.localAudio(widget.surah, ayah) : null;
+  }
+
+  Future<void> _reciterChanged() async {
+    final wasPlaying = _mine;
+    final at = _pb.verse ?? _from;
+    setState(() {
+      _reciter = chosenReciter(widget.storage);
+      _verses = null;
+    });
+    await _load();
+    if (wasPlaying && mounted) _playFrom(at);
+  }
+
+  /// Opens the muṣḥaf at the page of the verse being recited or read.
+  void _toPages() {
+    final ayah = _mine && _pb.verse != null ? _pb.verse! : _from;
+    final page = _verses?.where((v) => v.number == ayah).firstOrNull?.page;
+    QuranPrefs.save(widget.storage, {'viewMode': 'mushaf', if (page != null) 'mushafPage': page});
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => MushafPage(storage: widget.storage, page: page, surah: widget.surah, ayah: ayah),
+        ),
+      ),
+    );
   }
 
   Future<void> _load() async {
@@ -230,17 +254,28 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
     final c = context.colors;
     final m = _meta;
     final verses = _verses;
+    final prefs = QuranPrefs.current.value;
     final done = completedSurahs(widget.storage.read(quranTrackerKey)).contains(m.number);
+    final label = _mine && _pb.verse != null ? 'Verse ${_pb.verse} of ${m.numberOfAyahs}' : 'From verse $_from';
     return Scaffold(
-      bottomNavigationBar: _mine ? QuranMiniPlayer(meta: m, playback: _pb, player: _player) : null,
       body: SafeArea(
-        child: NotificationListener<ScrollEndNotification>(
-          onNotification: (_) {
-            _recordWhereYouAre();
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n is ScrollEndNotification) _recordWhereYouAre();
+            // Scrolling yourself while it recites stops the following until Go to verse.
+            if (n is UserScrollNotification &&
+                n.direction != ScrollDirection.idle &&
+                _mine &&
+                _pb.playing &&
+                prefs.followRecitation &&
+                !_followPaused) {
+              setState(() => _followPaused = true);
+            }
             return false;
           },
           child: CustomScrollView(
             key: _list,
+            controller: _scroll,
             slivers: [
               SliverToBoxAdapter(
                 child: Row(
@@ -249,7 +284,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                     Expanded(
                       child: TopBar(
                         title: m.englishName,
-                        subtitle: '${m.englishNameTranslation}, ${m.numberOfAyahs} verses, ${m.revelationType}',
+                        subtitle: '${m.englishNameTranslation}, ${m.numberOfAyahs} verses',
                         onBack: () => Navigator.of(context).maybePop(),
                       ),
                     ),
@@ -266,60 +301,43 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 10),
+                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, 8, 4),
                   child: Row(
                     children: [
                       OptionChip(label: 'Verses', selected: true, onTap: () {}),
                       const SizedBox(width: 8),
                       OptionChip(label: 'Pages', selected: false, onTap: _toPages),
-                    ],
-                  ),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Translation: Saheeh International. Recitation: ${reciterName(_reciter)}.',
-                          style: DhikrlyType.small.copyWith(color: c.ink3, fontSize: 12.5),
-                        ),
-                      ),
-                      QuietButton(label: 'Reciter', onPressed: _chooseReciter),
+                      const Spacer(),
                       QuietButton(
                         label: 'Settings',
-                        onPressed: () => Navigator.of(context)
-                            .push(MaterialPageRoute<void>(builder: (_) => QuranSettingsPage(storage: widget.storage))),
+                        onPressed: () =>
+                            showReaderSettings(context, widget.storage, onReciter: () => unawaited(_reciterChanged())),
                       ),
                     ],
                   ),
                 ),
               ),
-              if (verses != null)
-                SliverToBoxAdapter(
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _PinnedToolbar(
+                  color: c.bg,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 12),
-                    child: BlockButton(
-                      label: !_mine
-                          ? 'Play ${m.englishName}'
-                          : _pb.playing
-                          ? 'Pause recitation'
-                          : 'Resume recitation',
-                      kind: _mine ? ButtonKind.secondary : ButtonKind.primary,
-                      onPressed: () {
-                        if (!_mine) {
-                          _playFrom(_from);
-                        } else if (_pb.playing) {
-                          unawaited(_player.pause());
-                        } else {
-                          unawaited(_player.resume());
-                        }
-                      },
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                    child: ReaderToolbar(
+                      playback: _pb,
+                      active: _mine,
+                      label: label,
+                      onStart: () => _playFrom(_from),
+                      onFollow: _followPaused && _mine && _pb.playing && _pb.verse != null
+                          ? () {
+                              setState(() => _followPaused = false);
+                              unawaited(_scrollToVerse(_pb.verse!));
+                            }
+                          : null,
                     ),
                   ),
                 ),
+              ),
               if (verses != null)
                 SliverToBoxAdapter(
                   child: ListenableBuilder(
@@ -329,25 +347,21 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                       final saved = off.surahSaved(m.number);
                       final busy = off.job != null;
                       final mine = busy && off.job!.label == m.englishName;
+                      if (saved) return const SizedBox.shrink();
                       return Padding(
-                        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 8),
+                        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, 8, 0),
                         child: Row(
                           children: [
                             Expanded(
                               child: Text(
-                                saved
-                                    ? 'Downloaded to this phone, with its recitation.'
-                                    : mine
+                                mine
                                     ? '${off.job!.paused ? 'Paused' : 'Downloading'}, ${off.job!.done} of ${off.job!.total} verses'
                                     : 'Download it to read and listen with no connection.',
                                 style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
                               ),
                             ),
-                            if (!saved && !busy)
-                              QuietButton(
-                                label: 'Download for offline',
-                                onPressed: () => unawaited(off.saveSurah(m.number)),
-                              ),
+                            if (!busy)
+                              QuietButton(label: 'Download', onPressed: () => unawaited(off.saveSurah(m.number))),
                             if (mine)
                               QuietButton(
                                 label: off.job!.paused ? 'Resume' : 'Pause',
@@ -363,7 +377,7 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
               if (_mine && _pb.error != null)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 0, DhikrlyTokens.gutter, 12),
+                    padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 4, DhikrlyTokens.gutter, 8),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(_pb.error!, style: DhikrlyType.small.copyWith(color: c.danger)),
@@ -390,6 +404,18 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                   ),
                 ),
               if (verses != null) ...[
+                if (m.number != 1 && m.number != 9 && _from == 1)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 8, DhikrlyTokens.gutter, 4),
+                      child: Text(
+                        'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl,
+                        style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: 24, height: 1.8),
+                      ),
+                    ),
+                  ),
                 if (_from > 1)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -404,11 +430,14 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
                   itemCount: math.max(0, verses.length - (_from - 1)),
                   itemBuilder: (context, i) {
                     final v = verses[i + _from - 1];
+                    final reciting = _mine && _pb.verse == v.number;
                     return _Verse(
                       key: _keys.putIfAbsent(v.number, GlobalKey.new),
                       surah: m.number,
                       verse: v,
-                      reciting: _mine && _pb.verse == v.number,
+                      words: _words[v.number],
+                      reciting: reciting,
+                      highlight: reciting && prefs.highlightWords,
                       timings: _timings[v.number],
                       onPlay: v.audio == null && _savedAudio(v.number) == null ? null : () => _playFrom(v.number),
                       bookmarked: isBookmarked(widget.storage.read(quranBookmarksKey), m.number, v.number),
@@ -449,91 +478,155 @@ class _QuranReaderPageState extends State<QuranReaderPage> {
   }
 }
 
+/// Keeps the toolbar at the top while the verses scroll under it.
+class _PinnedToolbar extends SliverPersistentHeaderDelegate {
+  const _PinnedToolbar({required this.child, required this.color});
+
+  final Widget child;
+  final Color color;
+
+  @override
+  double get minExtent => 68;
+  @override
+  double get maxExtent => 68;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => ColoredBox(
+    color: color,
+    child: Align(alignment: Alignment.topCenter, child: child),
+  );
+
+  @override
+  bool shouldRebuild(covariant _PinnedToolbar old) => old.child != child || old.color != color;
+}
+
 class _Verse extends StatelessWidget {
   const _Verse({
     super.key,
     required this.surah,
     required this.verse,
+    this.words,
     this.reciting = false,
+    this.highlight = false,
     this.timings,
     this.onPlay,
     this.bookmarked = false,
     this.onBookmark,
   });
 
-  final bool bookmarked;
-  final VoidCallback? onBookmark;
-
-  final List<WordTiming>? timings;
-
   final int surah;
   final QuranVerse verse;
+  final List<VerseWord>? words;
   final bool reciting;
+  final bool highlight;
+  final List<WordTiming>? timings;
   final VoidCallback? onPlay;
+  final bool bookmarked;
+  final VoidCallback? onBookmark;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final t = verse.transliteration;
     final prefs = QuranPrefs.current.value;
+    final list = words;
+    Widget arabic;
+    if (list != null && list.isNotEmpty) {
+      arabic = highlight
+          ? StreamBuilder<Duration>(
+              stream: QuranPlayer.instance.position,
+              builder: (context, snap) {
+                final total = QuranPlayer.instance.duration?.inMilliseconds ?? 0;
+                final pos = snap.data?.inMilliseconds ?? 0;
+                final ratio = total > 0 ? (pos + 150) / total : 0.0;
+                final at = wordAt(ratio, [for (final w in list) w.text], timings);
+                return _Words(words: list, live: at, gloss: prefs.wordByWord);
+              },
+            )
+          : _Words(words: list, live: null, gloss: prefs.wordByWord);
+    } else if (highlight) {
+      arabic = _RecitedWords(surah: surah, verse: verse, timings: timings);
+    } else {
+      arabic = Text(
+        verse.arabic,
+        textDirection: TextDirection.rtl,
+        textAlign: TextAlign.right,
+        locale: const Locale('ar'),
+        style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: prefs.arabicPhone, height: 2.0),
+      );
+    }
     return Semantics(
       label: 'Verse $surah:${verse.number}${reciting ? ', being recited' : ''}',
-      child: AnimatedContainer(
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-        padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, DhikrlyTokens.gutter, 18),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 14, DhikrlyTokens.gutter, 6),
         decoration: BoxDecoration(
-          color: reciting ? c.tintSoft : null,
           border: Border(bottom: BorderSide(color: c.line)),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '$surah:${verse.number}',
-                    style: DhikrlyType.small.copyWith(
-                      color: reciting ? c.tint : c.ink3,
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+            // The verse number in the margin starts the recitation here.
+            Semantics(
+              button: onPlay != null,
+              label: onPlay != null ? 'Play from verse ${verse.number}' : 'Verse ${verse.number}',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: withTap(onPlay),
+                enableFeedback: false,
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: Center(
+                    child: Text(
+                      '${verse.number}',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: reciting ? c.tint : c.ink3,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
                   ),
                 ),
-                if (onBookmark != null)
-                  QuietButton(label: bookmarked ? 'Bookmarked' : 'Bookmark', muted: !bookmarked, onPressed: onBookmark),
-                if (onPlay != null && !reciting)
-                  QuietButton(label: 'Play from here', onPressed: onPlay)
-                else
-                  const SizedBox(height: 44),
-              ],
+              ),
             ),
-            const SizedBox(height: 8),
-            if (reciting)
-              _RecitedWords(surah: surah, verse: verse, timings: timings)
-            else
-              Text(
-                verse.arabic,
-                textDirection: TextDirection.rtl,
-                textAlign: TextAlign.right,
-                locale: const Locale('ar'),
-                style: DhikrlyType.quran.copyWith(color: c.ink, fontSize: prefs.arabicPhone, height: 2.0),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  arabic,
+                  if (prefs.showTransliteration && t != null && t.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      t,
+                      style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: prefs.translationSize - 1.5),
+                    ),
+                  ],
+                  if (prefs.showTranslation) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      verse.translation,
+                      style: DhikrlyType.body.copyWith(
+                        color: c.ink2,
+                        fontSize: prefs.translationSize + 0.5,
+                        height: 1.55,
+                      ),
+                    ),
+                  ],
+                  if (onBookmark != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: QuietButton(
+                        label: bookmarked ? 'Saved' : 'Save',
+                        muted: !bookmarked,
+                        onPressed: onBookmark,
+                      ),
+                    ),
+                ],
               ),
-            if (prefs.showTransliteration && t != null && t.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                t,
-                style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: prefs.translationSize - 1.5),
-              ),
-            ],
-            if (prefs.showTranslation) ...[
-              const SizedBox(height: 6),
-              Text(
-                verse.translation,
-                style: DhikrlyType.body.copyWith(color: c.ink, fontSize: prefs.translationSize + 0.5, height: 1.55),
-              ),
-            ],
+            ),
           ],
         ),
       ),
@@ -541,129 +634,70 @@ class _Verse extends StatelessWidget {
   }
 }
 
-/// Under the reader while its surah is loaded: where the recitation is, and
-/// the controls, as words.
-String _speed(double s) => '${s == s.roundToDouble() ? s.toInt() : s}×';
+/// A verse's words, right to left, each with its meaning under it. The word
+/// at [live] is the one being recited.
+class _Words extends StatelessWidget {
+  const _Words({required this.words, required this.live, required this.gloss});
 
-class QuranMiniPlayer extends StatelessWidget {
-  const QuranMiniPlayer({super.key, required this.meta, required this.playback, required this.player});
-
-  final SurahMeta meta;
-  final QuranPlayback playback;
-  final QuranPlayer player;
+  final List<VerseWord> words;
+  final int? live;
+  final bool gloss;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final v = playback.verse;
-    Widget icon(IconData i, String label, VoidCallback onTap, {bool on = false}) => Semantics(
-      button: true,
-      toggled: on ? true : null,
-      label: label,
-      excludeSemantics: true,
-      child: IconButton(
-        onPressed: withTap(onTap),
-        enableFeedback: false,
-        tooltip: label,
-        iconSize: 28,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-        color: on ? c.tint : c.ink,
-        icon: Icon(i),
-      ),
-    );
-    return Container(
-      decoration: BoxDecoration(
-        color: c.alt,
-        border: Border(top: BorderSide(color: c.line)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(DhikrlyTokens.gutter, 10, 8, 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          v == null ? meta.englishName : '${meta.englishName}, verse $v of ${meta.numberOfAyahs}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w600, fontSize: 15),
-                        ),
-                        Text(
-                          playback.loading ? 'Loading the recitation' : playback.reciter,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: DhikrlyType.small.copyWith(color: c.ink2, fontSize: 13),
-                        ),
-                      ],
-                    ),
-                  ),
-                  icon(Icons.close_rounded, 'Stop recitation', () => unawaited(player.stop())),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Semantics(
-                    button: true,
-                    label: 'Speed ${_speed(playback.speed)}',
-                    excludeSemantics: true,
-                    child: SizedBox(
-                      width: 56,
-                      child: QuietButton(label: _speed(playback.speed), onPressed: () => unawaited(player.nextSpeed())),
-                    ),
-                  ),
-                  icon(Icons.skip_previous_rounded, 'Previous verse', () => unawaited(player.previous())),
-                  Semantics(
-                    button: true,
-                    label: playback.playing ? 'Pause' : 'Play',
-                    excludeSemantics: true,
-                    child: SizedBox(
-                      width: 60,
-                      height: 60,
-                      child: IconButton.filled(
-                        onPressed: withTap(() => unawaited(playback.playing ? player.pause() : player.resume())),
-                        enableFeedback: false,
-                        iconSize: 34,
-                        style: IconButton.styleFrom(backgroundColor: c.tint, foregroundColor: c.onTint),
-                        icon: playback.loading
-                            ? SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(strokeWidth: 2.5, color: c.onTint),
-                              )
-                            : Icon(playback.playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+    final size = QuranPrefs.current.value.arabicPhone;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Wrap(
+        spacing: 4,
+        runSpacing: 4,
+        children: [
+          for (final (i, w) in words.indexed)
+            _maybeTooltip(
+              gloss || w.gloss.isEmpty ? null : w.gloss,
+              AnimatedContainer(
+                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 120),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: i == live ? c.tintSoft : null,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      w.text,
+                      locale: const Locale('ar'),
+                      style: DhikrlyType.quran.copyWith(
+                        color: i == live ? c.tint : c.ink,
+                        fontSize: size,
+                        height: 1.75,
                       ),
                     ),
-                  ),
-                  icon(Icons.skip_next_rounded, 'Next verse', () => unawaited(player.next())),
-                  icon(
-                    Icons.repeat_one_rounded,
-                    playback.repeatVerse ? 'Repeating this verse' : 'Repeat this verse',
-                    () => unawaited(player.toggleRepeatVerse()),
-                    on: playback.repeatVerse,
-                  ),
-                ],
+                    if (gloss && w.gloss.isNotEmpty)
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 120),
+                        child: Text(
+                          w.gloss,
+                          textAlign: TextAlign.center,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(fontSize: 11.5, height: 1.25, color: i == live ? c.tint : c.ink3),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
     );
   }
+
+  static Widget _maybeTooltip(String? message, Widget child) =>
+      message == null ? child : Tooltip(message: message, triggerMode: TooltipTriggerMode.longPress, child: child);
 }
 
-/// The verse being recited, with the word being said in tint. Words are timed
-/// from Quran.com's word timings when the website has them, otherwise by
-/// their length.
 class _RecitedWords extends StatelessWidget {
   const _RecitedWords({required this.surah, required this.verse, this.timings});
 
