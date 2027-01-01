@@ -1,19 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import {
   Bookmark,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Eye,
-  EyeOff,
-  Pause,
-  Play,
-  Repeat2,
-  SkipBack,
-  SkipForward,
   WifiOff,
 } from '@/components/icons/glyphs';
 import surahsData from '@/data/surahs.json';
@@ -49,6 +38,10 @@ import {
 } from '@/lib/quranWordSync';
 import { load, save } from '@/lib/storage';
 import MushafView from '@/components/quran/MushafView';
+import ReaderSettings from '@/components/quran/ReaderSettings';
+import ReaderToolbar from '@/components/quran/ReaderToolbar';
+import VerseList from '@/components/quran/VerseList';
+import { asSyncWords, loadChapterWords, type ChapterWords } from '@/lib/quranWords';
 import { juzForPage, loadMushafPage, surahEnglishName, type MushafVerse } from '@/lib/mushaf';
 import { Tabs } from '@/components/ui';
 import {
@@ -249,6 +242,8 @@ export default function QuranPage() {
   // Hifz (Memorization) Recite mode state
   const [hifzMode, setHifzMode] = useState(false);
   const [revealedVerses, setRevealedVerses] = useState<Record<string, boolean>>({});
+  const [chapterWords, setChapterWords] = useState<Record<number, ChapterWords>>({});
+  const [followPaused, setFollowPaused] = useState(false);
 
   // Audio Repeat & Range Looping state
   const [repeatCountTarget, setRepeatCountTarget] = useState<number>(1);
@@ -354,7 +349,6 @@ export default function QuranPage() {
     settings.translationFontSize ?? DEFAULT_QURAN_SETTINGS.translationFontSize ?? 15;
   const translitFontSize =
     settings.transliterationFontSize ?? DEFAULT_QURAN_SETTINGS.transliterationFontSize ?? 13;
-  const urduFontSize = translationFontSize + 3;
   const [mushafVerses, setMushafVerses] = useState<Record<number, QuranVerse[]>>({});
   const isMushaf = settings.viewMode === 'mushaf';
   const mushafQueue = useMemo(
@@ -418,6 +412,9 @@ export default function QuranPage() {
         playbackRate:
           PLAYBACK_RATES.find((rate) => rate === saved.playbackRate) ??
           prev.playbackRate,
+        showWordByWord: saved.showWordByWord !== false,
+        highlightWords: saved.highlightWords !== false,
+        followRecitation: saved.followRecitation !== false,
         viewMode: saved.viewMode === 'mushaf' ? 'mushaf' : 'reader',
         mushafPage:
           typeof saved.mushafPage === 'number' && saved.mushafPage >= 1 && saved.mushafPage <= 604
@@ -853,7 +850,7 @@ export default function QuranPage() {
   }, [settingsOpen]);
 
   useEffect(() => {
-    if (!shouldPlay || activeAyah === null) return;
+    if (!shouldPlay || activeAyah === null || settings.followRecitation === false || followPaused) return;
     const frame = requestAnimationFrame(() => {
       if (activeSurah === null) return;
       const el = document.querySelector<HTMLElement>(
@@ -861,19 +858,35 @@ export default function QuranPage() {
       );
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      if (rect.top < 88 || rect.bottom > window.innerHeight - 140) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      // Below the sticky toolbar, clear of the navigation at the bottom.
+      if (rect.top < 140 || rect.bottom > window.innerHeight - 120) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: rect.height > window.innerHeight - 260 ? 'start' : 'center' });
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [activeAyah, activeSurah, shouldPlay]);
+  }, [activeAyah, activeSurah, followPaused, settings.followRecitation, shouldPlay]);
+
+  // Scrolling yourself while it recites stops the following, until you tap Go to verse.
+  useEffect(() => {
+    if (!shouldPlay || settings.followRecitation === false) return;
+    const stop = () => setFollowPaused(true);
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchmove', stop, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchmove', stop);
+    };
+  }, [settings.followRecitation, shouldPlay]);
 
   useEffect(() => {
     if (
       !shouldPlay ||
       activeAyah === null ||
       activeSurah === null ||
-      activeWordIndex === null
+      activeWordIndex === null ||
+      settings.followRecitation === false ||
+      followPaused
     ) {
       return;
     }
@@ -882,10 +895,10 @@ export default function QuranPage() {
     );
     if (!word) return;
     const bounds = word.getBoundingClientRect();
-    if (bounds.top < 96 || bounds.bottom > window.innerHeight - 160) {
+    if (bounds.top < 140 || bounds.bottom > window.innerHeight - 120) {
       word.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
     }
-  }, [activeAyah, activeSurah, activeWordIndex, shouldPlay]);
+  }, [activeAyah, activeSurah, activeWordIndex, followPaused, settings.followRecitation, shouldPlay]);
 
   useEffect(() => {
     setPlaybackTime(0);
@@ -1090,7 +1103,8 @@ export default function QuranPage() {
       (item) => item.number === activeAyah && item.surahNumber === activeSurah,
     );
     if (!verse || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
-    const words = tokenizeArabicWords(verse.arabic);
+    const shown = chapterWords[verse.surahNumber ?? settings.surah]?.[verse.number];
+    const words = shown?.length ? shown.map((w) => w.text) : tokenizeArabicWords(verse.arabic);
     const segKey = `${verse.surahNumber ?? settings.surah}:${settings.reciter}`;
     const verseSegments = segmentsCache[segKey]?.[verse.number];
     const wbwKey = `${verse.surahNumber ?? settings.surah}:${verse.number}`;
@@ -1100,7 +1114,7 @@ export default function QuranPage() {
       playbackRate: audio.playbackRate || settings.playbackRate,
       arabicWords: words,
       segments: verseSegments,
-      wbwWords: wbwVerseCache[wbwKey],
+      wbwWords: shown?.length ? asSyncWords(shown) : wbwVerseCache[wbwKey],
     });
     if (activeWordIndexRef.current !== nextIdx) {
       activeWordIndexRef.current = nextIdx;
@@ -1109,6 +1123,7 @@ export default function QuranPage() {
   }, [
     activeAyah,
     activeSurah,
+    chapterWords,
     playbackVerses,
     segmentsCache,
     settings.playbackRate,
@@ -1309,39 +1324,6 @@ export default function QuranPage() {
     [],
   );
 
-  const revealAllVerses = useCallback(() => {
-    if (!visibleChapter) return;
-    const update: Record<string, boolean> = {};
-    visibleChapter.verses.forEach((v) => {
-      update[`${settings.surah}:${v.number}`] = true;
-    });
-    setRevealedVerses((prev) => ({ ...prev, ...update }));
-  }, [settings.surah, visibleChapter]);
-
-  const hideAllVerses = useCallback(() => {
-    if (!visibleChapter) return;
-    const update: Record<string, boolean> = {};
-    visibleChapter.verses.forEach((v) => {
-      update[`${settings.surah}:${v.number}`] = false;
-    });
-    setRevealedVerses((prev) => ({ ...prev, ...update }));
-  }, [settings.surah, visibleChapter]);
-
-  const revealNextAyah = useCallback(() => {
-    if (!visibleChapter) return;
-    const firstUnrevealed = visibleChapter.verses.find(
-      (v) => !revealedVerses[`${settings.surah}:${v.number}`],
-    );
-    if (firstUnrevealed) {
-      setRevealedVerses((prev) => ({
-        ...prev,
-        [`${settings.surah}:${firstUnrevealed.number}`]: true,
-      }));
-      const elem = document.getElementById(`quran-ayah-${firstUnrevealed.number}`);
-      elem?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }, [revealedVerses, settings.surah, visibleChapter]);
-
   const handleWordClick = useCallback(
     async (
       surahNum: number,
@@ -1399,14 +1381,6 @@ export default function QuranPage() {
     setRangeLoopActive(false);
   }, []);
 
-  const formatTime = (time: number) => {
-    if (!Number.isFinite(time) || time < 0) return '0:00';
-    const minutes = Math.floor(time / 60);
-    const seconds = Math.floor(time % 60).toString().padStart(2, '0');
-    return `${minutes}:${seconds}`;
-  };
-  const todayVerseCount = progress.dailyVerses[localDateKey()]?.length ?? 0;
-  const goalProgress = Math.min(100, (todayVerseCount / dailyGoal) * 100);
   const lastReadSurah = progress.lastRead
     ? surahs.find((surah) => surah.number === progress.lastRead?.surah)
     : undefined;
@@ -1427,9 +1401,6 @@ export default function QuranPage() {
           ];
     });
   };
-
-  const saveBookmark = (ayah: number) =>
-    toggleBookmark({ surah: settings.surah, ayah });
 
   const jumpToSurah = useCallback(
     (surahNumber: number) => {
@@ -1516,16 +1487,137 @@ export default function QuranPage() {
     setMushafVerses({});
   }, [settings.translation, settings.reciter]);
 
+  // Word meanings and word timings: the open sūrah's, and any on the open page.
+  const wordSurahs = useMemo(() => {
+    const need = new Set<number>([settings.surah]);
+    if (activeSurah) need.add(activeSurah);
+    if (isMushaf) for (const vs of Object.values(mushafVerses)) for (const v of vs) if (v.surahNumber) need.add(v.surahNumber);
+    return [...need].sort((a, b) => a - b).join(',');
+  }, [activeSurah, isMushaf, mushafVerses, settings.surah]);
+
+  useEffect(() => {
+    for (const n of wordSurahs.split(',').map(Number)) {
+      if (!n || chapterWords[n]) continue;
+      loadChapterWords(n)
+        .then((words) => setChapterWords((current) => (current[n] ? current : { ...current, [n]: words })))
+        .catch(() => {});
+    }
+  }, [chapterWords, wordSurahs]);
+
+  const wordsFor = useCallback(
+    (surah: number, ayah: number) => chapterWords[surah]?.[ayah]?.map((w) => w.text),
+    [chapterWords],
+  );
+
+  const goToActiveVerse = useCallback(() => {
+    setFollowPaused(false);
+    if (activeSurah === null || activeAyah === null) return;
+    document
+      .querySelector<HTMLElement>(`[data-ayah-key="${activeSurah}:${activeAyah}"]`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [activeAyah, activeSurah]);
+
+  const toolbarPlayPause = () => {
+    if (activeAudio) {
+      if (shouldPlay) {
+        audioRef.current?.pause();
+        setShouldPlay(false);
+      } else {
+        setAudioError('');
+        setFollowPaused(false);
+        setShouldPlay(true);
+      }
+      return;
+    }
+    setFollowPaused(false);
+    if (isMushaf) {
+      const wide = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px)').matches;
+      const first = wide && mushafPage % 2 === 0 ? mushafPage - 1 : mushafPage;
+      const verse = mushafVerses[first]?.[0];
+      if (verse) playVerse(verse, true);
+      return;
+    }
+    playFullSurah();
+  };
+
+  const activePage = useMemo(() => {
+    if (activeAyah === null) return null;
+    for (const [page, vs] of Object.entries(mushafVerses)) {
+      if (vs.some((v) => v.number === activeAyah && v.surahNumber === activeSurah)) return Number(page);
+    }
+    return null;
+  }, [activeAyah, activeSurah, mushafVerses]);
+
+  const toolbarLabel = (() => {
+    if (activeAudio && activeAyah !== null) {
+      if (isMushaf) return `${activeSurah}:${activeAyah}${activePage ? `, page ${activePage}` : ''}`;
+      const total = currentSurah?.numberOfAyahs ?? visibleChapter?.verses.length;
+      return `Verse ${activeAyah}${total ? ` of ${total}` : ''}`;
+    }
+    return isMushaf ? `From page ${mushafPage}` : 'From verse 1';
+  })();
+
+  const nextRate = () => {
+    const rates = [0.75, 1, 1.25, 1.5];
+    const i = rates.indexOf(settings.playbackRate);
+    updateSetting('playbackRate', rates[(i + 1) % rates.length] ?? 1);
+  };
+
+  const isAyahBookmarked = useCallback(
+    (ayah: number) => bookmarks.some((b) => b.surah === settings.surah && b.ayah === ayah),
+    [bookmarks, settings.surah],
+  );
+
+  const bookmarkAyah = useCallback(
+    (ayah: number) => {
+      const surah = settings.surah;
+      setBookmarks((current) =>
+        current.some((b) => b.surah === surah && b.ayah === ayah)
+          ? current.filter((b) => b.surah !== surah || b.ayah !== ayah)
+          : [...current, { surah, ayah, createdAt: new Date().toISOString() }],
+      );
+    },
+    [settings.surah],
+  );
+
+  const playFromVerse = useCallback(
+    (verse: QuranVerse) => {
+      setFollowPaused(false);
+      playVerse(verse, true);
+    },
+    [playVerse],
+  );
+
+  const openWord = useCallback(
+    (verse: QuranVerse, index: number, text: string) => {
+      const surah = verse.surahNumber ?? settings.surah;
+      const w = chapterWords[surah]?.[verse.number]?.[index];
+      if (w) {
+        setWordModalLocation({ surah, ayah: verse.number });
+        setSelectedWord({
+          id: index,
+          position: w.position,
+          text: w.uthmani || w.text,
+          translation: w.gloss,
+          transliteration: w.transliteration,
+          audioUrl: w.audioUrl,
+          charType: 'word',
+        });
+        return;
+      }
+      void handleWordClick(surah, verse.number, index, tokenizeArabicWords(verse.arabic), text);
+    },
+    [chapterWords, handleWordClick, settings.surah],
+  );
+
+  const isAyahRevealed = useCallback((ayah: number) => isVerseRevealed(settings.surah, ayah), [isVerseRevealed, settings.surah]);
+  const revealAyah = useCallback((ayah: number) => toggleRevealVerse(settings.surah, ayah), [settings.surah, toggleRevealVerse]);
+
   const openLocation = (location: QuranLocation) => {
     if (location.surah !== settings.surah) {
       jumpToSurah(location.surah);
     }
     setJumpToAyah(location);
-  };
-
-  const moveSurah = (direction: -1 | 1) => {
-    const next = Math.min(114, Math.max(1, settings.surah + direction));
-    jumpToSurah(next);
   };
 
   const handleCloseOfflineModal = useCallback(() => {
@@ -1539,8 +1631,6 @@ export default function QuranPage() {
     [jumpToSurah],
   );
 
-  const selectClass =
-    'min-h-11 w-full rounded-[14px] border border-line bg-bg text-ink px-3.5 text-sm outline-none focus:border-tint';
   const surahQueryTrimmed = surahIndexQuery.trim();
   const jumpMatch = surahQueryTrimmed.match(/^(\d{1,3}):(\d{1,3})$/);
 
@@ -1641,6 +1731,21 @@ export default function QuranPage() {
         </div>
 
         <main className="z-content-wrap py-5 pb-12 sm:py-7 space-y-4">
+          <ReaderToolbar
+            playing={shouldPlay && Boolean(activeAudio)}
+            label={toolbarLabel}
+            onPlayPause={toolbarPlayPause}
+            onBack={() => playAdjacentVerse(-1)}
+            onNext={() => playAdjacentVerse(1)}
+            canBack={Boolean(activeAudio) && playbackVerseIndex > 0}
+            canNext={Boolean(activeAudio) && playbackVerseIndex >= 0 && playbackVerseIndex < playbackVerses.length - 1}
+            rate={settings.playbackRate}
+            onRate={nextRate}
+            progress={activeAudio && playbackDuration > 0 ? Math.min(1, playbackTime / playbackDuration) : null}
+            onSeek={(ratio) => seekPlayback(ratio * playbackDuration)}
+            onFollow={followPaused && shouldPlay && settings.followRecitation !== false ? goToActiveVerse : undefined}
+            error={audioError || undefined}
+          />
 
           {isOfflineNetwork && (
             <div role="status" className="flex items-center gap-2 rounded-[16px] border border-tint/45 bg-tint-soft px-4 py-2.5 text-xs font-medium text-ink">
@@ -1865,380 +1970,65 @@ export default function QuranPage() {
                   isBookmarked={(surah, ayah) => bookmarks.some((b) => b.surah === surah && b.ayah === ayah)}
                   onToggleBookmark={(surah, ayah) => toggleBookmark({ surah, ayah })}
                   onVersesLoaded={addMushafPage}
+                  activeWordIndex={settings.highlightWords !== false && shouldPlay ? activeWordIndex : null}
+                  wordsFor={wordsFor}
                 />
               ) : (
                 <>
-              {/* Compact Reader Controls + Goal Bar */}
-              <div className="z-tile p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = !hifzMode;
-                        setHifzMode(next);
-                        if (next) hideAllVerses();
-                      }}
-                      className={`z-pill h-9 px-3.5 text-xs ${
-                        hifzMode ? 'z-pill-primary' : 'z-pill-ghost'
-                      }`}
-                      title="Toggle Hifz Mode to veil upcoming verses"
-                    >
-                      {hifzMode ? <EyeOff className="h-3.5 w-3.5 shrink-0" /> : <Eye className="h-3.5 w-3.5 shrink-0" />}
-                      <span>Hifz mode</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRepeatModalOpen(true)}
-                      className={`z-pill h-9 px-3.5 text-xs ${
-                        rangeLoopActive || repeatCountTarget > 1 || repeatCountTarget === -1
-                          ? 'z-pill-primary'
-                          : 'z-pill-ghost'
-                      }`}
-                      title="Configure Ayah repeat and range looping"
-                    >
-                      <Repeat2 className="h-3.5 w-3.5 shrink-0" />
-                      <span>
-                        {rangeLoopActive
-                          ? `Loop ${rangeStartAyah}–${rangeEndAyah}`
-                          : repeatCountTarget > 1
-                            ? `Repeat ${repeatCountTarget}×`
-                            : repeatCountTarget === -1
-                              ? 'Repeat ∞'
-                              : 'Loop'}
-                      </span>
-                    </button>
+              <div className="z-tile p-5 sm:p-7">
+                {visibleChapter && (
+                  <div className="space-y-3 border-b border-line pb-4 text-center">
+                    <h2 className="font-quran text-[28px] leading-[1.6] text-ink" dir="rtl" lang="ar">
+                      {visibleChapter.surah?.name ?? ''}
+                    </h2>
+                    <p className="text-[14px] text-ink-2">
+                      {visibleChapter.surah?.englishName ?? ''}, {visibleChapter.surah?.englishNameTranslation ?? ''},{' '}
+                      {visibleChapter.surah?.numberOfAyahs ?? ''} verses
+                      {OFFLINE_QURAN_ENABLED && isCurrentOffline ? ', saved offline' : ''}
+                    </p>
+                    {settings.surah !== 1 && settings.surah !== 9 && !chapterLoading && (
+                      <p className="font-quran text-[26px] text-ink" dir="rtl" lang="ar">
+                        بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+                      </p>
+                    )}
                   </div>
+                )}
 
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Previous surah"
-                      className="grid h-9 w-9 place-items-center rounded-full border border-line bg-bg text-ink hover:border-tint cursor-pointer disabled:opacity-40"
-                      onClick={() => moveSurah(-1)}
-                      disabled={settings.surah <= 1}
-                    >
-                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next surah"
-                      className="grid h-9 w-9 place-items-center rounded-full border border-line bg-bg text-ink hover:border-tint cursor-pointer disabled:opacity-40"
-                      onClick={() => moveSurah(1)}
-                      disabled={settings.surah >= 114}
-                    >
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    </button>
+                {chapterLoading && (
+                  <div role="status" className="pt-4">
+                    <AyahReaderSkeleton count={5} />
                   </div>
-                </div>
+                )}
 
-                {/* Inline Daily Progress Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line text-xs">
-                  <div className="flex items-center gap-3 flex-1 min-w-[200px]">
-                    <span className="font-semibold text-ink whitespace-nowrap">Today’s goal</span>
-                    <div
-                      suppressHydrationWarning
-                      className="z-bar flex-1 max-w-xs"
-                      role="progressbar"
-                      aria-label="Daily verse goal progress"
-                      aria-valuemin={0}
-                      aria-valuemax={dailyGoal}
-                      aria-valuenow={mounted ? Math.min(todayVerseCount, dailyGoal) : 0}
-                    >
-                      <span suppressHydrationWarning style={{ width: `${mounted ? goalProgress : 0}%` }} />
-                    </div>
-                    <span className="text-ink-2 tabular-nums whitespace-nowrap" suppressHydrationWarning>
-                      {mounted ? `${todayVerseCount}/${dailyGoal}` : `0/${dailyGoal}`}
-                    </span>
+                {chapterError && (
+                  <div role="status" className="mt-4 rounded-[16px] bg-danger-soft p-4 text-sm text-danger">
+                    {chapterError}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setTrackerOpen(true)}
-                      className="text-xs font-semibold text-tint hover:underline cursor-pointer"
-                    >
-                      + Log verses
-                    </button>
-                    <Link href="/insights" className="text-xs font-semibold text-tint hover:underline no-underline">
-                      Insights
-                    </Link>
-                  </div>
-                </div>
-              </div>
+                )}
 
-              {hifzMode && (
-                <div className="rounded-[18px] border border-tint/30 bg-tint-soft p-4 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <p className="font-sans text-sm font-bold text-ink">Hifz Memorization Active</p>
-                    <p className="text-ink-2">Verses are veiled. Recite from memory, then tap to verify.</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button type="button" onClick={revealNextAyah} className="z-pill z-pill-primary h-8 px-3 text-xs">
-                      Reveal Next
-                    </button>
-                    <button type="button" onClick={revealAllVerses} className="z-pill z-pill-ghost h-8 px-3 text-xs">
-                      Reveal All
-                    </button>
-                    <button type="button" onClick={hideAllVerses} className="z-pill z-pill-ghost h-8 px-3 text-xs">
-                      Hide All
-                    </button>
-                    <button type="button" onClick={() => setHifzMode(false)} className="z-pill z-pill-ghost h-8 px-3 text-xs">
-                      Exit
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Single Verse Reader matching Android */}
-              <div className="z-tile p-5 sm:p-7 space-y-6">
-                  {visibleChapter && (
-                    <>
-                      {/* Tiled Zellige Sūrah Banner */}
-                      <div className="rounded-[18px] bg-alt p-4 sm:p-5 text-center">
-                        <div className="mx-auto inline-block px-6 py-2 text-ink">
-                          <h2 className="font-quran text-2xl sm:text-3xl font-normal leading-[1.55] text-ink" dir="rtl" lang="ar">
-                            {visibleChapter.surah?.name ?? ''}
-                          </h2>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-sans text-lg font-bold text-ink">
-                              {visibleChapter.surah?.englishName ?? ''}, {visibleChapter.surah?.englishNameTranslation ?? ''}
-                            </span>
-                            {OFFLINE_QURAN_ENABLED && isCurrentOffline && (
-                              <span
-                                data-testid="active-surah-offline-badge"
-                                className="inline-flex items-center gap-1 rounded-full bg-tint-soft px-2.5 py-0.5 text-[11px] font-semibold text-tint"
-                              >
-                                <span>Saved offline</span>
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-xs text-ink-3">
-                            Sūrah {visibleChapter.surah?.number ?? settings.surah}, {visibleChapter.surah?.revelationType ?? ''}, {visibleChapter.surah?.numberOfAyahs ?? ''} verses
-                          </p>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={playFullSurah}
-                          className="z-pill z-pill-primary h-10 px-5 text-xs shrink-0 self-start sm:self-auto"
-                        >
-                          {continuousSurah && shouldPlay ? (
-                            <>
-                              <Pause className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Playing full sūrah</span>
-                            </>
-                          ) : (
-                            <>
-                              <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                              <span>Play full sūrah</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-
-                      {settings.surah !== 1 && settings.surah !== 9 && !chapterLoading && (
-                        <div className="flex items-center justify-center gap-4 py-1 text-center">
-                          <span className="h-px flex-1 max-w-20 bg-line" aria-hidden="true" />
-                          <p className="font-quran text-2xl sm:text-[28px] text-ink" dir="rtl" lang="ar">
-                            بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
-                          </p>
-                          <span className="h-px flex-1 max-w-20 bg-line" aria-hidden="true" />
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {chapterLoading && (
-                    <div role="status">
-                      <AyahReaderSkeleton count={5} />
-                    </div>
-                  )}
-
-                  {chapterError && (
-                    <div role="status" className="rounded-[16px] border border-danger/35 bg-danger-soft p-4 text-sm text-danger">
-                      {chapterError}
-                    </div>
-                  )}
-
-                  {visibleChapter && !chapterLoading && (
-                    <div className="divide-y divide-line">
-                      {visibleChapter.verses.map((verse) => {
-                        const isBookmarked = bookmarks.some(
-                          (item) => item.surah === settings.surah && item.ayah === verse.number,
-                        );
-                        const isPlaying = activeAyah === verse.number && shouldPlay;
-                        const isActiveAyah =
-                          activeSurah === (verse.surahNumber ?? settings.surah) &&
-                          activeAyah === verse.number &&
-                          Boolean(activeAudio);
-                        const arabicWords = tokenizeArabicWords(verse.arabic);
-                        const isVeiled = hifzMode && !isVerseRevealed(settings.surah, verse.number);
-
-                        if (isVeiled) {
-                          return (
-                            <article
-                              id={`quran-ayah-${verse.number}`}
-                              data-ayah={verse.number}
-                              data-surah={settings.surah}
-                              data-ayah-key={`${settings.surah}:${verse.number}`}
-                              key={verse.number}
-                              className="py-5 space-y-3"
-                            >
-                              <div className="flex items-center justify-between gap-3">
-                                <NumberMark>{verse.number}</NumberMark>
-                                <span className="text-[13px] font-semibold text-tint">
-                                  Hidden for memorising
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => toggleRevealVerse(settings.surah, verse.number)}
-                                className="w-full rounded-[16px] border border-dashed border-tint/40 bg-bg p-6 text-center hover:bg-tint-soft transition-colors cursor-pointer"
-                              >
-                                <span className="inline-flex items-center gap-2 z-pill z-pill-primary h-9 px-4 text-xs">
-                                  <Eye className="h-3.5 w-3.5 shrink-0" />
-                                  <span>Ayah {verse.number} Hidden, Tap to Reveal</span>
-                                </span>
-                              </button>
-                            </article>
-                          );
-                        }
-
-                        return (
-                          <article
-                            id={`quran-ayah-${verse.number}`}
-                            data-ayah={verse.number}
-                            data-surah={settings.surah}
-                            data-ayah-key={`${settings.surah}:${verse.number}`}
-                            key={verse.number}
-                            aria-current={isActiveAyah ? 'true' : undefined}
-                            className={`py-6 first:pt-2 last:pb-2 rounded-[14px] transition-colors ${
-                              isActiveAyah ? 'bg-tint-soft px-4 -mx-4' : ''
-                            }`}
-                          >
-                            <div className="mb-4 flex items-center justify-between gap-3">
-                              {verse.audio ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (!isPlaying) playVerse(verse);
-                                  }}
-                                  aria-label={`Play from verse ${verse.number}`}
-                                  title="Play from this verse"
-                                  className="cursor-pointer rounded-[10px]"
-                                >
-                                  <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
-                                    {verse.number}
-                                  </NumberMark>
-                                </button>
-                              ) : (
-                                <NumberMark active={isActiveAyah} label={isBookmarked ? `Verse ${verse.number}, bookmarked` : undefined}>
-                                  {verse.number}
-                                </NumberMark>
-                              )}
-
-                              <div className="flex items-center gap-2">
-                                {hifzMode && (
-                                  <button
-                                    type="button"
-                                    onClick={() => toggleRevealVerse(settings.surah, verse.number)}
-                                    className="z-pill z-pill-ghost h-8 px-3 text-xs"
-                                    title="Hide verse again"
-                                  >
-                                    <EyeOff className="h-3.5 w-3.5 shrink-0" />
-                                    <span>Hide</span>
-                                  </button>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => saveBookmark(verse.number)}
-                                  aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark verse'}
-                                  title={isBookmarked ? 'Remove bookmark' : 'Bookmark verse'}
-                                  className={`grid h-8 w-8 place-items-center rounded-full border cursor-pointer transition-colors ${
-                                    isBookmarked
-                                      ? 'border-tint bg-tint text-on-tint'
-                                      : 'border-line bg-bg text-ink-2 hover:text-tint'
-                                  }`}
-                                >
-                                  <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
-                                </button>
-                              </div>
-                            </div>
-
-                            <p
-                              className="scroll-mt-6 [overflow-wrap:anywhere] font-quran text-right leading-[2.25] text-ink"
-                              dir="rtl"
-                              lang="ar"
-                              style={{ fontSize: `${settings.arabicFontSize}px` }}
-                            >
-                              {arabicWords.map((word, index) => (
-                                <span
-                                  key={`${verse.number}-${index}`}
-                                  data-word-key={`${settings.surah}:${verse.number}:${index}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    void handleWordClick(settings.surah, verse.number, index, arabicWords, word);
-                                  }}
-                                  title="Tap for root meaning & pronunciation"
-                                  className={`cursor-pointer rounded-[6px] px-1 hover:bg-tint-soft ${
-                                    isActiveAyah && activeWordIndex === index && activeAudio
-                                      ? 'bg-tint text-on-tint'
-                                      : ''
-                                  }`}
-                                >
-                                  {word}
-                                  {index < arabicWords.length - 1 ? ' ' : ''}
-                                </span>
-                              ))}{' '}
-                              <span className="font-sans text-sm text-tint">
-                                ﴿{verse.number}﴾
-                              </span>
-                            </p>
-
-                            {(settings.showTransliteration ?? true) && verse.transliteration && (
-                              <p
-                                data-testid={`reader-translit-${settings.surah}-${verse.number}`}
-                                className="mt-3 italic leading-relaxed text-tint"
-                                style={{ fontSize: `${translitFontSize}px` }}
-                              >
-                                {verse.transliteration}
-                              </p>
-                            )}
-
-                            {settings.showTranslation && (
-                              <div className="mt-4 space-y-2.5">
-                                <p
-                                  data-testid={`reader-translation-en-${settings.surah}-${verse.number}`}
-                                  className="leading-relaxed text-ink-2"
-                                  style={{ fontSize: `${translationFontSize}px` }}
-                                >
-                                  <span className="font-semibold text-ink mr-1.5 tabular-nums">{verse.number}.</span>
-                                  {verse.translation || 'No translation is available for this verse.'}
-                                </p>
-                                {(settings.showDualTranslation ?? true) && verse.translationUrdu && (
-                                  <p
-                                    data-testid={`reader-translation-ur-${settings.surah}-${verse.number}`}
-                                    className="font-quran text-right leading-[1.95] text-ink-2 border-t border-line/70 pt-2"
-                                    dir="rtl"
-                                    lang="ur"
-                                    style={{ fontSize: `${urduFontSize}px` }}
-                                  >
-                                    {verse.translationUrdu}
-                                  </p>
-                                )}
-                              </div>
-                            )}
-                          </article>
-                        );
-                      })}
-                    </div>
-                  )}
+                {visibleChapter && !chapterLoading && (
+                  <VerseList
+                    verses={visibleChapter.verses}
+                    surah={settings.surah}
+                    words={chapterWords[settings.surah]}
+                    showGloss={settings.showWordByWord !== false}
+                    showTranslation={settings.showTranslation}
+                    showTransliteration={settings.showTransliteration ?? true}
+                    showUrdu={settings.showDualTranslation ?? true}
+                    arabicSize={settings.arabicFontSize}
+                    translationSize={translationFontSize}
+                    transliterationSize={translitFontSize}
+                    activeKey={activeAyah !== null && activeAudio ? `${activeSurah}:${activeAyah}` : undefined}
+                    activeWordIndex={settings.highlightWords !== false && shouldPlay ? activeWordIndex : null}
+                    isBookmarked={isAyahBookmarked}
+                    onToggleBookmark={bookmarkAyah}
+                    onPlayFrom={playFromVerse}
+                    onWord={openWord}
+                    hifzMode={hifzMode}
+                    isRevealed={isAyahRevealed}
+                    onReveal={revealAyah}
+                  />
+                )}
               </div>
                 </>
               )}
@@ -2250,459 +2040,61 @@ export default function QuranPage() {
                 initialSurahNumber={settings.surah}
               />
 
-              {settingsOpen && (
-                <div
-                  className="fixed inset-0 z-[60] flex items-end bg-[var(--scrim)] min-[900px]:items-stretch min-[900px]:justify-end"
-                  onClick={(event) => {
-                    if (event.target === event.currentTarget) setSettingsOpen(false);
-                  }}
-                >
-                  <aside
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="quran-settings-title"
-                    className="max-h-[90dvh] w-full overflow-y-auto rounded-t-[28px] border border-line bg-alt text-ink p-5 shadow-dialog min-[900px]:h-full min-[900px]:max-h-none min-[900px]:w-[26rem] min-[900px]:rounded-none min-[900px]:rounded-l-[22px]"
-                  >
-                    <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-5 flex items-center justify-between border-b border-line bg-alt px-5 py-4">
-                      <div>
-                        <h2 id="quran-settings-title" className="font-sans text-base font-bold text-ink">
-                          Reader settings
-                        </h2>
-                        <p className="mt-0.5 text-xs text-ink-2">Personalize reading and recitation</p>
-                      </div>
-                      <button
-                        type="button"
-                        ref={settingsCloseButtonRef}
-                        aria-label="Close Quran settings"
-                        onClick={() => setSettingsOpen(false)}
-                        className="grid h-9 w-9 place-items-center rounded-full border border-line bg-bg text-ink-2 hover:text-ink cursor-pointer"
-                      >
-                        ×
-                      </button>
-                    </div>
-
-                    <section className="mb-5 rounded-[16px] border border-line bg-bg p-4">
-                      <label className="block text-xs font-semibold text-ink">
-                        Daily verse goal
-                        <span className="mt-1 block text-[11px] font-normal text-ink-2">
-                          Choose how many verses you want to read each day.
-                        </span>
-                        <input
-                          type="number"
-                          min={1}
-                          max={500}
-                          value={dailyGoal}
-                          aria-label="Daily verse goal"
-                          onChange={(event) => {
-                            const value = Number(event.target.value);
-                            if (Number.isInteger(value) && value >= 1 && value <= 500) {
-                              setDailyGoal(value);
-                            }
-                          }}
-                          className={`${selectClass} mt-2`}
-                        />
-                      </label>
-                    </section>
-
-                    <section aria-label="Saved Quran bookmarks" className="mb-5">
-                      <div className="flex items-center justify-between">
-                        <h2 className="font-sans text-sm font-bold text-ink">Bookmarks</h2>
-                        <span className="text-xs text-ink-3 tabular-nums">{bookmarks.length}</span>
-                      </div>
-                      {bookmarks.length === 0 ? (
-                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-2">
-                          <Bookmark className="h-3.5 w-3.5" aria-hidden="true" /> Save a verse to find it here.
-                        </p>
-                      ) : (
-                        <ul className="mt-3 max-h-48 space-y-2 overflow-y-auto">
-                          {bookmarks.map((item) => {
-                            const sItem = surahs.find((entry) => entry.number === item.surah);
-                            return (
-                              <li
-                                key={`${item.surah}:${item.ayah}`}
-                                className="flex items-center gap-2 rounded-[12px] border border-line bg-bg p-2"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    openLocation(item);
-                                    setSettingsOpen(false);
-                                  }}
-                                  className="min-h-8 min-w-0 flex-1 text-left text-xs font-semibold text-ink cursor-pointer"
-                                >
-                                  {sItem?.englishName ?? `Surah ${item.surah}`}, Verse {item.ayah}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleBookmark(item)}
-                                  aria-label={`Remove bookmark for ${sItem?.englishName ?? `Surah ${item.surah}`} verse ${item.ayah}`}
-                                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-3 hover:text-danger cursor-pointer"
-                                >
-                                  ×
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </section>
-
-                    <div className="my-4 border-t border-line" />
-
-                    <section className="quran-settings space-y-4" aria-labelledby="quran-preferences-title">
-                      <div>
-                        <h2 id="quran-preferences-title" className="font-sans text-sm font-bold text-ink">
-                          Reading preferences
-                        </h2>
-                        <p className="mt-1 text-xs text-ink-2">
-                          Set up your translation, recitation, and display.
-                        </p>
-                      </div>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Translation language
-                        <select
-                          className={`${selectClass} mt-1.5`}
-                          value={settings.language}
-                          onChange={(event) => {
-                            updateSetting('language', event.target.value);
-                            stopPlayback();
-                          }}
-                          disabled={catalogLoading || languageOptions.length === 0}
-                        >
-                          {languageOptions.map((language) => (
-                            <option className="bg-alt text-ink" key={language} value={language}>
-                              {languageName(language)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Translation
-                        <select
-                          className={`${selectClass} mt-1.5`}
-                          value={settings.translation}
-                          onChange={(event) => {
-                            updateSetting('translation', event.target.value);
-                            stopPlayback();
-                          }}
-                          disabled={translationsLanguage !== settings.language || translations.length === 0}
-                        >
-                          {translations.map((edition) => (
-                            <option className="bg-alt text-ink" key={edition.identifier} value={edition.identifier}>
-                              {labelForEdition(edition)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Reciter
-                        <select
-                          className={`${selectClass} mt-1.5`}
-                          value={settings.reciter}
-                          onChange={(event) => {
-                            updateSetting('reciter', event.target.value);
-                            stopPlayback();
-                          }}
-                        >
-                          {reciters.map((edition) => (
-                            <option className="bg-alt text-ink" key={edition.identifier} value={edition.identifier}>
-                              {labelForEdition(edition)}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Recitation mode
-                        <select
-                          className={`${selectClass} mt-1.5`}
-                          value={settings.playbackMode}
-                          onChange={(event) =>
-                            updateSetting(
-                              'playbackMode',
-                              event.target.value === 'surah' ? 'surah' : 'verse',
-                            )
-                          }
-                        >
-                          <option className="bg-alt text-ink" value="verse">Single verse</option>
-                          <option className="bg-alt text-ink" value="surah">Continuous full surah</option>
-                        </select>
-                      </label>
-
-                      <label className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 text-sm text-ink">
-                        Repeat current verse
-                        <input
-                          type="checkbox"
-                          checked={settings.repeatVerse}
-                          onChange={(event) => updateSetting('repeatVerse', event.target.checked)}
-                          className="h-4 w-4 accent-tint"
-                        />
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Arabic text size
-                        <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
-                          <input
-                            data-testid="arabic-font-size-slider"
-                            type="range"
-                            min={24}
-                            max={48}
-                            step={2}
-                            value={settings.arabicFontSize}
-                            onChange={(event) => updateSetting('arabicFontSize', Number(event.target.value))}
-                            className="w-full accent-tint"
-                          />
-                          {settings.arabicFontSize}px
-                        </span>
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Transliteration text size
-                        <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
-                          <input
-                            data-testid="transliteration-font-size-slider"
-                            type="range"
-                            min={11}
-                            max={22}
-                            step={1}
-                            value={translitFontSize}
-                            onChange={(event) => updateSetting('transliterationFontSize', Number(event.target.value))}
-                            className="w-full accent-tint"
-                          />
-                          {translitFontSize}px
-                        </span>
-                      </label>
-
-                      <label className="block text-xs font-semibold text-ink">
-                        Translation text size (English &amp; Urdu)
-                        <span className="mt-1 flex items-center gap-3 text-xs text-ink-2">
-                          <input
-                            data-testid="translation-font-size-slider"
-                            type="range"
-                            min={12}
-                            max={26}
-                            step={1}
-                            value={translationFontSize}
-                            onChange={(event) => updateSetting('translationFontSize', Number(event.target.value))}
-                            className="w-full accent-tint"
-                          />
-                          {translationFontSize}px
-                        </span>
-                      </label>
-
-                      <label className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 text-sm text-ink">
-                        Show translation
-                        <input
-                          type="checkbox"
-                          checked={settings.showTranslation}
-                          onChange={(event) => updateSetting('showTranslation', event.target.checked)}
-                          className="h-4 w-4 accent-tint"
-                        />
-                      </label>
-                      <label className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 text-sm text-ink">
-                        Show English &amp; Urdu together
-                        <input
-                          type="checkbox"
-                          checked={settings.showDualTranslation ?? true}
-                          onChange={(event) => updateSetting('showDualTranslation', event.target.checked)}
-                          className="h-4 w-4 accent-tint"
-                        />
-                      </label>
-                      <label className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 text-sm text-ink">
-                        Show transliteration
-                        <input
-                          type="checkbox"
-                          checked={settings.showTransliteration ?? true}
-                          onChange={(event) => updateSetting('showTransliteration', event.target.checked)}
-                          className="h-4 w-4 accent-tint"
-                        />
-                      </label>
-                      <label className="flex min-h-11 items-center justify-between gap-3 border-t border-line pt-3 text-sm text-ink">
-                        Play next verse
-                        <input
-                          type="checkbox"
-                          checked={settings.autoPlayNext}
-                          onChange={(event) => updateSetting('autoPlayNext', event.target.checked)}
-                          className="h-4 w-4 accent-tint"
-                        />
-                      </label>
-
-                      {OFFLINE_QURAN_ENABLED && (
-                        <div className="border-t border-line pt-3 space-y-2">
-                          <div className="flex items-center justify-between gap-3">
-                            <div>
-                              <div className="text-sm font-semibold text-ink">Offline Storage</div>
-                              <div className="text-[11px] text-ink-2">
-                                Download Surahs, Juz &amp; Qāri audio for offline travel.
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSettingsOpen(false);
-                                setOfflineModalOpen(true);
-                              }}
-                              className="z-pill z-pill-primary h-9 px-3.5 text-xs shrink-0"
-                            >
-                              <Download className="h-3.5 w-3.5 shrink-0" />
-                              <span>Manage</span>
-                            </button>
-                          </div>
-                          <Link
-                            href="/settings?tab=offline-quran"
-                            className="inline-block text-xs font-semibold text-tint hover:underline"
-                          >
-                            Open Full Storage Inspector in Settings
-                          </Link>
-                        </div>
-                      )}
-                    </section>
-
-                    {catalogLoading && <p className="mt-4 text-xs text-ink-2">Loading reciters and translations…</p>}
-                    {!catalogError && !catalogLoading && translationsLanguage === settings.language && translations.length === 0 && (
-                      <p role="status" className="mt-4 text-xs text-tint">
-                        No text translations were found for this language.
-                      </p>
-                    )}
-                    <p className="mt-5 border-t border-line pt-4 text-xs leading-5 text-ink-3">
-                      Quran text, translations, and verse recitations provided by{' '}
-                      <a
-                        className="underline underline-offset-2 text-tint"
-                        href="https://alquran.cloud/"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        AlQuran Cloud
-                      </a>
-                      .
-                    </p>
-                  </aside>
-                </div>
-              )}
+              <ReaderSettings
+                open={settingsOpen}
+                onClose={() => setSettingsOpen(false)}
+                closeRef={settingsCloseButtonRef}
+                settings={settings}
+                update={updateSetting}
+                languages={languageOptions}
+                languageName={languageName}
+                translations={translations}
+                translationsReady={translationsLanguage === settings.language}
+                reciters={reciters}
+                labelFor={labelForEdition}
+                onStop={stopPlayback}
+                translationSize={translationFontSize}
+                transliterationSize={translitFontSize}
+                dailyGoal={dailyGoal}
+                onDailyGoal={setDailyGoal}
+                hifzMode={hifzMode}
+                onHifzMode={setHifzMode}
+                onRepeatRange={() => {
+                  setSettingsOpen(false);
+                  setRepeatModalOpen(true);
+                }}
+                onOffline={
+                  OFFLINE_QURAN_ENABLED
+                    ? () => {
+                        setSettingsOpen(false);
+                        setOfflineModalOpen(true);
+                      }
+                    : undefined
+                }
+                loading={catalogLoading}
+              />
             </section>
           </div>
         </main>
-        {activeAudio && activeAyah !== null && (
-          <>
-          <section
-            className="fixed inset-x-3 bottom-[calc(5.2rem+env(safe-area-inset-bottom))] z-[50] grid grid-cols-2 items-center gap-x-3 gap-y-2 rounded-[22px] bg-tint text-on-tint p-3.5 shadow-dialog min-[900px]:bottom-5 min-[900px]:left-1/2 min-[900px]:right-auto min-[900px]:w-[min(calc(100vw-4rem),58rem)] min-[900px]:-translate-x-1/2 lg:left-[264px] lg:right-6 lg:mx-auto lg:w-auto lg:max-w-[900px] lg:translate-x-0 min-[900px]:grid-cols-[minmax(0,1fr)_auto_auto_minmax(12rem,0.9fr)] min-[900px]:gap-4"
-            aria-label="Quran audio player"
-          >
-            <audio
-              className="hidden"
-              ref={audioRef}
-              preload="metadata"
-              src={activeAudio}
-              onEnded={handleAudioEnded}
-              onTimeUpdate={updatePlaybackPosition}
-              onLoadedMetadata={updatePlaybackPosition}
-              onDurationChange={updatePlaybackPosition}
-              onPlay={() => setShouldPlay(true)}
-              onError={() => {
-                if (typeof navigator !== 'undefined' && !navigator.onLine && !isCurrentOffline) {
-                  setAudioError('You are offline and this Surah is not downloaded yet. Open Offline Packages to download.');
-                } else {
-                  setAudioError('This recitation could not be loaded. Try another reciter or check your connection.');
-                }
-              }}
-            />
-            <div className="col-span-1 grid min-w-0 gap-0.5 min-[900px]:col-span-1">
-              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-xs sm:text-sm font-semibold text-on-tint">
-                {surahs.find((item) => item.number === activeSurah)?.englishName ?? 'The Noble Qur’ān'}
-              </span>
-              <span className="overflow-hidden text-ellipsis whitespace-nowrap text-[11px] text-on-tint/75">
-                Verse {activeAyah}, {reciters.find((item) => item.identifier === settings.reciter)?.englishName ?? 'Selected reciter'}
-              </span>
-            </div>
-            <label className="col-span-1 flex items-center justify-self-end gap-1.5 whitespace-nowrap text-[11px] text-on-tint/75 min-[900px]:col-span-1 min-[900px]:justify-self-start">
-              <span className="hidden sm:inline">Speed</span>
-              <select
-                className="min-h-8 rounded-[10px] border border-on-tint/20 bg-tint px-2 text-xs text-on-tint"
-                aria-label="Playback speed"
-                value={settings.playbackRate}
-                onChange={(event) => updateSetting('playbackRate', Number(event.target.value))}
-              >
-                {PLAYBACK_RATES.map((rate) => (
-                  <option className="bg-tint text-on-tint" key={rate} value={rate}>{rate}×</option>
-                ))}
-              </select>
-            </label>
-            <div className="col-span-2 flex items-center justify-center gap-2 min-[900px]:col-span-1 min-[900px]:justify-start">
-              <button
-                type="button"
-                className={`s-opt flex h-9 items-center gap-1 rounded-full px-2 text-xs font-semibold ${settings.repeatVerse || repeatCountTarget > 1 || repeatCountTarget === -1 || rangeLoopActive ? 'is-on' : ''}`}
-                aria-label="Loop & Repeat options"
-                title="Loop & Repeat options"
-                onClick={() => setRepeatModalOpen(true)}
-              >
-                <Repeat2 className="h-4 w-4" aria-hidden="true" />
-                {rangeLoopActive ? (
-                  <span className="text-[10px] tabular-nums font-mono">
-                    {rangeStartAyah}–{rangeEndAyah}
-                  </span>
-                ) : repeatCountTarget > 1 ? (
-                  <span className="text-[10px] tabular-nums font-mono">{repeatCountTarget}×</span>
-                ) : repeatCountTarget === -1 || settings.repeatVerse ? (
-                  <span className="text-[10px] tabular-nums">∞</span>
-                ) : null}
-              </button>
-              <button
-                type="button"
-                className="grid h-9 w-9 place-items-center rounded-full text-on-tint disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                aria-label="Previous verse"
-                onClick={() => playAdjacentVerse(-1)}
-                disabled={playbackVerseIndex <= 0}
-              >
-                <SkipBack className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="grid h-10 w-10 place-items-center rounded-full bg-tint text-on-tint cursor-pointer"
-                aria-label={shouldPlay ? 'Pause recitation' : 'Play recitation'}
-                onClick={() => {
-                  if (shouldPlay) {
-                    audioRef.current?.pause();
-                    setShouldPlay(false);
-                  } else {
-                    setAudioError('');
-                    setShouldPlay(true);
-                  }
-                }}
-              >
-                {shouldPlay ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-              </button>
-              <button
-                type="button"
-                className="grid h-9 w-9 place-items-center rounded-full text-on-tint disabled:cursor-not-allowed disabled:opacity-35 cursor-pointer"
-                aria-label="Next verse"
-                onClick={() => playAdjacentVerse(1)}
-                disabled={playbackVerseIndex < 0 || playbackVerseIndex >= playbackVerses.length - 1}
-              >
-                <SkipForward className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="col-span-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-[11px] tabular-nums text-on-tint/75 min-[900px]:col-span-1">
-              <span>{formatTime(playbackTime)}</span>
-              <input
-                className="w-full cursor-pointer accent-tint disabled:cursor-wait"
-                type="range"
-                min={0}
-                max={playbackDuration || 0}
-                step={0.1}
-                value={Math.min(playbackTime, playbackDuration || 0)}
-                aria-label="Seek recitation"
-                disabled={!playbackDuration}
-                onChange={(event) => seekPlayback(Number(event.target.value))}
-              />
-              <span>{formatTime(playbackDuration)}</span>
-            </div>
-            {audioError && <p role="alert" className="col-span-2 m-0 text-xs text-tint">{audioError}</p>}
-          </section>
-          <div aria-hidden="true" className="h-40 min-[900px]:h-24" />
-          </>
+        {activeAudio && (
+          <audio
+            className="hidden"
+            ref={audioRef}
+            preload="metadata"
+            src={activeAudio}
+            onEnded={handleAudioEnded}
+            onTimeUpdate={updatePlaybackPosition}
+            onLoadedMetadata={updatePlaybackPosition}
+            onDurationChange={updatePlaybackPosition}
+            onPlay={() => setShouldPlay(true)}
+            onError={() => {
+              if (typeof navigator !== 'undefined' && !navigator.onLine && !isCurrentOffline) {
+                setAudioError('You are offline and this Surah is not downloaded yet. Open Offline Packages to download.');
+              } else {
+                setAudioError('This recitation could not be loaded. Try another reciter or check your connection.');
+              }
+            }}
+          />
         )}
 
         <QuranWordModal

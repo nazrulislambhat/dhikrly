@@ -15,6 +15,8 @@ import '../services/safe_start.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'quran_reader_page.dart';
+import 'reader_settings_sheet.dart';
+import 'reader_toolbar.dart';
 import 'widgets.dart';
 
 /// One verse on a muṣḥaf page.
@@ -47,6 +49,9 @@ class _MushafPageState extends State<MushafPage> {
   late String _reciter = chosenReciter(widget.storage);
   PageController? _controller;
   int _page = 1;
+  final _timings = <int, Map<int, List<WordTiming>>>{};
+  int? _liveWord;
+  StreamSubscription<Duration>? _posSub;
   Timer? _saveSoon;
 
   @override
@@ -59,6 +64,20 @@ class _MushafPageState extends State<MushafPage> {
       setState(() => _pb = p);
       if (moved && p.playing && p.surah != null) _follow(p.surah!, p.verse!);
     });
+    // The word being recited, marked on the page.
+    _posSub = _player.position.listen((d) {
+      if (!mounted) return;
+      final s = _pb.surah, v = _pb.verse;
+      final words = s == null || v == null ? null : (cachedChapterWords(s)?[v]);
+      if (words == null || !QuranPrefs.current.value.highlightWords) {
+        if (_liveWord != null) setState(() => _liveWord = null);
+        return;
+      }
+      final total = _player.duration?.inMilliseconds ?? 0;
+      final ratio = total > 0 ? (d.inMilliseconds + 150) / total : 0.0;
+      final at = wordAt(ratio, [for (final w in words) w.text], _timings[s]?[v]);
+      if (at != _liveWord) setState(() => _liveWord = at);
+    });
   }
 
   @override
@@ -68,6 +87,7 @@ class _MushafPageState extends State<MushafPage> {
       _remember(_page);
     }
     unawaited(_pbSub?.cancel());
+    unawaited(_posSub?.cancel());
     _controller?.dispose();
     super.dispose();
   }
@@ -147,6 +167,31 @@ class _MushafPageState extends State<MushafPage> {
       if (a != null) audio[x.number] = a;
     }
     unawaited(_player.play(meta: surahByNumber(surah)!, audio: audio, reciter: reciterName(_reciter), from: ayah));
+    unawaited(loadChapterWords(widget.storage, surah));
+    unawaited(loadWordTimings(widget.storage, surah, _reciter).then((t) => _timings[surah] = t));
+  }
+
+  /// Recites from the first verse on the page you're on, and on through the surah.
+  Future<void> _playPage() async {
+    final first = _firstOn(_page);
+    try {
+      await _chapter(first.surah);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Couldn’t load the recitation. Check your connection and try again.')),
+        );
+      }
+      return;
+    }
+    if (mounted) _play(first.surah, first.ayah);
+  }
+
+  /// The page of the verse being recited, once its surah is loaded.
+  int? get _activePage {
+    final s = _pb.surah, v = _pb.verse;
+    if (s == null || v == null) return null;
+    return _chapters[s]?.where((x) => x.number == v).firstOrNull?.page;
   }
 
   void _toVerses() {
@@ -277,12 +322,9 @@ class _MushafPageState extends State<MushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final first = _firstOn(_page);
     final meta = surahByNumber(first.surah)!;
-    final playing = _pb.surah != null ? surahByNumber(_pb.surah!) : null;
     return Scaffold(
-      bottomNavigationBar: playing != null ? QuranMiniPlayer(meta: playing, playback: _pb, player: _player) : null,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,39 +343,28 @@ class _MushafPageState extends State<MushafPage> {
                   OptionChip(label: 'Pages', selected: true, onTap: () {}),
                   const Spacer(),
                   QuietButton(
-                    label: 'Reciter',
-                    onPressed: () async {
-                      final picked = await showModalBottomSheet<String>(
-                        context: context,
-                        showDragHandle: true,
-                        backgroundColor: c.bg,
-                        builder: (sheet) => SafeArea(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final r in quranReciters)
-                                RowTile(
-                                  title: r.name,
-                                  leading: StateTile(
-                                    state: r.id == _reciter ? TileState.done : TileState.later,
-                                    size: 22,
-                                  ),
-                                  onTap: () => Navigator.of(sheet).pop(r.id),
-                                ),
-                              const SizedBox(height: 12),
-                            ],
-                          ),
-                        ),
-                      );
-                      if (picked == null || picked == _reciter || !mounted) return;
-                      chooseReciter(widget.storage, picked);
-                      setState(() {
-                        _reciter = picked;
+                    label: 'Settings',
+                    onPressed: () => showReaderSettings(
+                      context,
+                      widget.storage,
+                      onReciter: () => setState(() {
+                        _reciter = chosenReciter(widget.storage);
                         _chapters.clear();
-                      });
-                    },
+                      }),
+                    ),
                   ),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+              child: ReaderToolbar(
+                playback: _pb,
+                active: _pb.surah != null,
+                label: _pb.surah != null && _pb.verse != null
+                    ? '${_pb.surah}:${_pb.verse}${_activePage != null ? ', page $_activePage' : ''}'
+                    : 'From page $_page',
+                onStart: () => unawaited(_playPage()),
               ),
             ),
             Expanded(
@@ -355,6 +386,7 @@ class _MushafPageState extends State<MushafPage> {
                         page: i + 1,
                         load: () => _versesOn(i + 1),
                         active: _pb.surah == null || _pb.verse == null ? null : '${_pb.surah}:${_pb.verse}',
+                        liveWord: _liveWord,
                         onTapVerse: _showVerse,
                       ),
                     ),
@@ -367,12 +399,22 @@ class _MushafPageState extends State<MushafPage> {
 }
 
 class _PageCard extends StatefulWidget {
-  const _PageCard({super.key, required this.page, required this.load, required this.onTapVerse, this.active});
+  const _PageCard({
+    super.key,
+    required this.page,
+    required this.load,
+    required this.onTapVerse,
+    this.active,
+    this.liveWord,
+  });
 
   final int page;
   final Future<List<PageVerse>> Function() load;
   final void Function(PageVerse) onTapVerse;
   final String? active;
+
+  /// Index of the word being recited in the [active] verse.
+  final int? liveWord;
 
   @override
   State<_PageCard> createState() => _PageCardState();
@@ -434,6 +476,31 @@ class _PageCardState extends State<_PageCard> {
         ),
       ),
     );
+  }
+
+  /// A verse's text, tappable, with the word being recited marked when its words are known.
+  List<InlineSpan> _verseSpans(PageVerse pv, DhikrlyPalette c) {
+    final key = '${pv.surah}:${pv.verse.number}';
+    final tap = _tap(() => widget.onTapVerse(pv));
+    final active = widget.active == key;
+    final words = active && widget.liveWord != null ? (cachedChapterWords(pv.surah)?[pv.verse.number]) : null;
+    if (words == null) {
+      return [
+        TextSpan(
+          text: '${withoutBasmala(pv.surah, pv.verse.number, pv.verse.arabic)} ',
+          recognizer: tap,
+          style: active ? TextStyle(backgroundColor: c.tintSoft) : null,
+        ),
+      ];
+    }
+    return [
+      for (final (i, w) in words.indexed)
+        TextSpan(
+          text: '${w.text} ',
+          recognizer: tap,
+          style: i == widget.liveWord ? TextStyle(color: c.tint, backgroundColor: c.tintSoft) : null,
+        ),
+    ];
   }
 
   Widget _body(BuildContext context, List<PageVerse> verses) {
@@ -534,13 +601,7 @@ class _PageCardState extends State<_PageCard> {
                       TextSpan(
                         children: [
                           for (final pv in g) ...[
-                            TextSpan(
-                              text: '${withoutBasmala(pv.surah, pv.verse.number, pv.verse.arabic)} ',
-                              recognizer: _tap(() => widget.onTapVerse(pv)),
-                              style: widget.active == '${pv.surah}:${pv.verse.number}'
-                                  ? TextStyle(backgroundColor: c.tintSoft)
-                                  : null,
-                            ),
+                            ..._verseSpans(pv, c),
                             marker(pv.verse.number),
                             const TextSpan(text: ' '),
                           ],

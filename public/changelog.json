@@ -1,6 +1,23 @@
 {
-  "current": "2.16.0",
+  "current": "2.17.0",
   "releases": [
+    {
+      "version": "2.17.0",
+      "date": "2027-01-01",
+      "title": "A new Qur’an reader",
+      "added": [
+        "Word-by-word meanings — every word has its meaning under it, from Quran.com",
+        "Word highlighting — the word the reciter is saying is marked, in Verses and in Pages"
+      ],
+      "improved": [
+        "Recitation controls — Play, Back, Next and the speed sit in a toolbar at the top, under Verses and Pages. Tap a verse number to start there",
+        "Following — the reader keeps the verse being recited on screen. Scroll yourself to stop, then tap Go to verse",
+        "Reading settings — Display and Recitation in one panel, with switches for meanings, highlighting and following"
+      ],
+      "removed": [
+        "The floating player at the bottom of the Qur’an page, now the toolbar at the top"
+      ]
+    },
     {
       "version": "2.16.0",
       "date": "2027-01-01",

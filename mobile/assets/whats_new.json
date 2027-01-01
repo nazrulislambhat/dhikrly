@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.16.0",
+    "added": [
+      "Word-by-word meanings under every word of the Qur'an, and the word being recited marked as you listen"
+    ],
+    "improved": [
+      "A new reader: Play, Back, Next and the speed sit in a toolbar at the top, and tapping a verse number starts the recitation there",
+      "The reader follows the recitation and keeps the verse on screen. Scroll yourself to stop following, then tap Go to verse",
+      "Reading settings in one place, with Display and Recitation: meanings, translation, highlighting, following, reciter and speed"
+    ]
+  },
+  {
     "version": "1.15.1",
     "improved": [
       "Muṣḥaf pages use type sized to your screen, so a whole page fits on smaller phones"

@@ -11,6 +11,7 @@ import 'seasons_test.dart' as seasons;
 import 'salah_log_test.dart' as salah;
 import 'juz_test.dart' as juz;
 import 'mushaf_test.dart' as mushaf;
+import 'words_test.dart' as words;
 import 'more_test.dart' as more;
 import 'practice_test.dart' as practice;
 import 'support.dart';
@@ -35,5 +36,6 @@ Future<void> main() async {
   morefeat.run();
   juz.run();
   mushaf.run();
+  words.run();
   report();
 }

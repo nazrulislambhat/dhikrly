@@ -51,6 +51,12 @@ export interface QuranSettings {
   showTranslation: boolean;
   showDualTranslation?: boolean;
   showTransliteration?: boolean;
+  /** Each word's meaning under it. */
+  showWordByWord?: boolean;
+  /** The word being recited is marked. */
+  highlightWords?: boolean;
+  /** The reader scrolls to the verse being recited. */
+  followRecitation?: boolean;
   autoPlayNext: boolean;
   playbackMode: 'verse' | 'surah';
   playbackRate: number;
@@ -95,6 +101,9 @@ export const DEFAULT_QURAN_SETTINGS: QuranSettings = {
   showTranslation: true,
   showDualTranslation: true,
   showTransliteration: true,
+  showWordByWord: true,
+  highlightWords: true,
+  followRecitation: true,
   autoPlayNext: true,
   playbackMode: 'surah',
   playbackRate: 1,
