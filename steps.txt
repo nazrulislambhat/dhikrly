@@ -1,0 +1,28 @@
+restarting adbd as root
+Fri Feb 19 10:00:00 IST 2027
+phone date: Fri Feb 19 10:00:02 IST 2027
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+--- widgets registered
+tapped 'Ramadan' at 232 345: alive
+tapped 'Ramadan reminders' at 160 552: alive
+toggled Iftar reminder at 402
+no 'Allow' on screen: alive
+toggled Odd nights reminder at 402
+no 'Allow' on screen: alive
+iftar at 1818
+--- widget taps
+    <string name="tasbih">{&quot;count&quot;:5,&quot;target&quot;:33,&quot;name&quot;:&quot;Subḥān Allāh&quot;,&quot;presetId&quot;:&quot;subhanallah&quot;,&quot;sequence&quot;:false,&quot;sequenceStep&quot;:0,&quot;sequenceNames&quot;:[&quot;Subḥān Allāh&quot;,&quot;Al-ḥamdu lillāh&quot;,&quot;Allāhu akbar&quot;]}</string>
+    <int name="tasbih_pending" value="5" />
+Fri Feb 19 18:17:30 IST 2027
+phone date: Fri Feb 19 18:17:30 IST 2027
+--- notifications
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.text=String (Tap to select language and layout)
+no 'Tasbīḥ' on screen: alive
+end: alive
