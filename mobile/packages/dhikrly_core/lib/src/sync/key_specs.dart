@@ -471,8 +471,7 @@ const List<KeySpec> keySpecs = [
 
 /// Changes whenever the list does (SPECS_VERSION in lib/sync/ops.ts). A
 /// device that joined under another list joins again.
-const String specsVersion =
-    'adhkar,custom-duas,streak,istighfar,quran,salah,qada,tasbih,tasbih-lifetime,tasbih-material,names-memorized,names-favorites,sunnah,ramadan,khatmah,books,library-marks,masjid-favorites,appearance,accent,reminders,sunnah-reminders,salah-settings,jumuah,quran-progress,quran-bookmarks,quran-goal,quran-settings,profile,daily-list,tawaf,sai,zakat,prayer-alerts,extra-reminders';
+const String specsVersion = 'adhkar,custom-duas,streak,istighfar,quran,salah,qada,tasbih,tasbih-lifetime,tasbih-material,names-memorized,names-favorites,sunnah,ramadan,khatmah,books,library-marks,masjid-favorites,appearance,accent,reminders,sunnah-reminders,salah-settings,jumuah,quran-progress,quran-bookmarks,quran-goal,quran-settings,profile,daily-list,tawaf,sai,zakat,prayer-alerts,extra-reminders';
 
 /// The spec for a stored key, or null if the key doesn't sync.
 KeySpec? specFor(String key) {

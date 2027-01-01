@@ -255,8 +255,7 @@ List<SyncOp> coalesce(List<SyncOp> queue) {
         if (by == 0) out.removeAt(lastIdx);
         continue;
       }
-      if ((last.type == OpType.set || last.type == OpType.unset) &&
-          (op.type == OpType.set || op.type == OpType.unset)) {
+      if ((last.type == OpType.set || last.type == OpType.unset) && (op.type == OpType.set || op.type == OpType.unset)) {
         out[lastIdx] = op;
         continue;
       }
@@ -319,7 +318,8 @@ Map<String, Object?> applyBatch(
 
   final sorted = [...batch];
   // A stable sort, as Array.prototype.sort is.
-  final indexed = [for (var i = 0; i < sorted.length; i++) (i, sorted[i])]..sort((x, y) {
+  final indexed = [for (var i = 0; i < sorted.length; i++) (i, sorted[i])]
+    ..sort((x, y) {
       final c = (x.$2.id ?? 0).compareTo(y.$2.id ?? 0);
       return c != 0 ? c : x.$1.compareTo(y.$1);
     });
