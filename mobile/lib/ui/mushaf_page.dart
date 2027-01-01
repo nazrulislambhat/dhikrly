@@ -103,7 +103,7 @@ class _MushafPageState extends State<MushafPage> {
         _chapters[surah] = v;
         return v;
       } finally {
-        _loading.remove(surah);
+        _loading.removeWhere((k, _) => k == surah);
       }
     }();
   }
