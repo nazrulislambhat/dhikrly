@@ -111,49 +111,53 @@ class _RamadanPageState extends State<RamadanPage> {
 
   @override
   Widget build(BuildContext context) {
-    return WatchKeys(
-      keys: const {ramadanTrackerKey, ramadanKhatmahKey, qadaKey},
-      applied: widget.applied,
-      builder: (context) {
-        final w = ramadanWhen(_civilToday);
-        if (w == null) {
-          return const SubPage(title: 'Ramadan', children: [_Note('Ramadan dates aren’t available for this year.')]);
-        }
-        final s = widget.model.storage;
-        final tracker = s.read(ramadanTrackerKey);
-        final plan = khatmahPlan(s.read(ramadanKhatmahKey), year: w.year, today: w.day ?? 1, length: w.length);
-        final start = w.start;
-        final daysUntil = DateTime.utc(
-          start.year,
-          start.month,
-          start.day,
-        ).difference(DateTime.utc(_civilToday.year, _civilToday.month, _civilToday.day)).inDays;
-        final startLabel =
-            '${_weekdays[DateTime.utc(start.year, start.month, start.day).weekday - 1]} ${start.day} ${_months[start.month - 1]}';
-        final subtitle = w.day != null
-            ? 'Day ${w.day} of ${w.length}'
-            : daysUntil == 1
-            ? 'Ramaḍān ${w.year} begins tomorrow, $startLabel'
-            : 'Ramaḍān ${w.year} begins $startLabel, in $daysUntil days';
+    // The model ticks every 15 seconds, so the countdown and the day move on.
+    return ListenableBuilder(
+      listenable: widget.model,
+      builder: (context, _) => WatchKeys(
+        keys: const {ramadanTrackerKey, ramadanKhatmahKey, qadaKey},
+        applied: widget.applied,
+        builder: (context) {
+          final w = ramadanWhen(_civilToday);
+          if (w == null) {
+            return const SubPage(title: 'Ramadan', children: [_Note('Ramadan dates aren’t available for this year.')]);
+          }
+          final s = widget.model.storage;
+          final tracker = s.read(ramadanTrackerKey);
+          final plan = khatmahPlan(s.read(ramadanKhatmahKey), year: w.year, today: w.day ?? 1, length: w.length);
+          final start = w.start;
+          final daysUntil = DateTime.utc(
+            start.year,
+            start.month,
+            start.day,
+          ).difference(DateTime.utc(_civilToday.year, _civilToday.month, _civilToday.day)).inDays;
+          final startLabel =
+              '${_weekdays[DateTime.utc(start.year, start.month, start.day).weekday - 1]} ${start.day} ${_months[start.month - 1]}';
+          final subtitle = w.day != null
+              ? 'Day ${w.day} of ${w.length}'
+              : daysUntil == 1
+              ? 'Ramaḍān ${w.year} begins tomorrow, $startLabel'
+              : 'Ramaḍān ${w.year} begins $startLabel, in $daysUntil days';
 
-        return Scaffold(
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 48),
-              children: [
-                TopBar(title: 'Ramadan', subtitle: subtitle, onBack: () => Navigator.of(context).maybePop()),
-                _Tabs(value: _tab, onChanged: (t) => setState(() => _tab = t)),
-                ...switch (_tab) {
-                  _Tab.today => _today(context, w, tracker, plan),
-                  _Tab.month => _month(context, w, tracker),
-                  _Tab.khatmah => _khatmah(context, w, plan),
-                  _Tab.dua => [for (final dua in ramadanDuas) _DuaBlock(dua: dua)],
-                },
-              ],
+          return Scaffold(
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 48),
+                children: [
+                  TopBar(title: 'Ramadan', subtitle: subtitle, onBack: () => Navigator.of(context).maybePop()),
+                  _Tabs(value: _tab, onChanged: (t) => setState(() => _tab = t)),
+                  ...switch (_tab) {
+                    _Tab.today => _today(context, w, tracker, plan),
+                    _Tab.month => _month(context, w, tracker),
+                    _Tab.khatmah => _khatmah(context, w, plan),
+                    _Tab.dua => [for (final dua in ramadanDuas) _DuaBlock(dua: dua)],
+                  },
+                ],
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
