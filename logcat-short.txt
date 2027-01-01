@@ -1,0 +1,107 @@
+01-01 20:31:25.444   945   945 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 20:31:32.712   521   812 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<bc866d8 android.intent.action.LOCKED_BOOT_COMPLETED/u0,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+02-19 10:00:05.652  2451  4059 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@4fe2ade [CONTEXT enable_persistent_logger=true ]
+02-19 10:00:06.575  4100  4100 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:06.588  4100  4100 I AndroidRuntime: Using default boot image
+02-19 10:00:06.588  4100  4100 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:06.815  4100  4100 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+02-19 10:00:07.191  4100  4100 I AndroidRuntime: VM exiting with result code 0.
+02-19 10:00:08.198  4210  4306 D FlutterJNI: Beginning load of flutter...
+02-19 10:00:08.207  4210  4306 D FlutterJNI: flutter (null) was loaded normally!
+02-19 10:00:08.657   521  1152 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10129; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+02-19 10:00:08.716   521  1842 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+02-19 10:00:08.949   521  3981 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<dcbd5c4 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+02-19 10:00:09.129  4210  4307 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+02-19 10:00:09.130  4210  4307 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+02-19 10:00:09.360  4210  4307 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+02-19 10:00:09.731  4210  4360 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+02-19 10:00:09.837  4210  4376 I flutter : The Dart VM service is listening on http://127.0.0.1:35565/0chFKOD9rX0=/
+02-19 10:00:10.055  4210  4210 D FlutterGeolocator: Attaching Geolocator to activity
+02-19 10:00:10.088  4210  4210 D FlutterRenderer: Width is zero. 0,0
+02-19 10:00:10.497  4210  4210 D FlutterRenderer: Width is zero. 0,0
+02-19 10:00:10.522  4210  4210 D FlutterJNI: Sending viewport metrics to the engine.
+02-19 10:00:10.805  4210  4210 D FlutterGeolocator: Creating service.
+02-19 10:00:10.806  4210  4210 D FlutterGeolocator: Binding to location service.
+02-19 10:00:10.894  4210  4210 I System.out: flutterEngine warmed up
+02-19 10:00:10.898  4210  4210 D FlutterGeolocator: Geolocator foreground service connected
+02-19 10:00:10.898  4210  4210 D FlutterGeolocator: Initializing Geolocator services
+02-19 10:00:10.898  4210  4210 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+02-19 10:00:10.909  4210  4210 D FlutterJNI: Sending viewport metrics to the engine.
+02-19 10:00:11.320  4210  4210 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+02-19 10:00:13.193  4210  4210 D FlutterJNI: Sending viewport metrics to the engine.
+02-19 10:00:13.591  4210  4210 D FlutterJNI: Sending viewport metrics to the engine.
+02-19 10:00:16.953  1565  2307 I AiAiCaptions: Enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService
+02-19 10:00:22.459  4869  4869 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:22.473  4869  4869 I AndroidRuntime: Using default boot image
+02-19 10:00:22.473  4869  4869 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:22.705  4869  4869 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:00:24.060  4869  4869 D AndroidRuntime: Shutting down VM
+02-19 10:00:28.845  5102  5102 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:28.852  5102  5102 I AndroidRuntime: Using default boot image
+02-19 10:00:28.852  5102  5102 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:29.045  5102  5102 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:00:30.168  5102  5102 D AndroidRuntime: Shutting down VM
+02-19 10:00:34.407  5340  5340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:34.418  5340  5340 I AndroidRuntime: Using default boot image
+02-19 10:00:34.418  5340  5340 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:34.592  5340  5340 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:00:35.669  5340  5340 D AndroidRuntime: Shutting down VM
+02-19 10:00:39.696  5433  5433 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:39.700  5433  5433 I AndroidRuntime: Using default boot image
+02-19 10:00:39.700  5433  5433 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:39.837  5433  5433 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:00:40.906  5433  5433 D AndroidRuntime: Shutting down VM
+02-19 10:00:48.154  5787  5787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:00:48.162  5787  5787 I AndroidRuntime: Using default boot image
+02-19 10:00:48.162  5787  5787 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:00:48.337  5787  5787 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:00:49.477  5787  5787 D AndroidRuntime: Shutting down VM
+02-19 10:01:00.719  5968  5968 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:00.722  5968  5968 I AndroidRuntime: Using default boot image
+02-19 10:01:00.722  5968  5968 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:00.805  5968  5968 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:01.863  5968  5968 D AndroidRuntime: Shutting down VM
+02-19 10:01:04.185  5998  5998 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:04.188  5998  5998 I AndroidRuntime: Using default boot image
+02-19 10:01:04.188  5998  5998 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:04.241  5998  5998 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:05.304  5998  5998 D AndroidRuntime: Shutting down VM
+02-19 10:01:06.206  6041  6041 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:06.212  6041  6041 I AndroidRuntime: Using default boot image
+02-19 10:01:06.212  6041  6041 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:06.364  6041  6041 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:07.445  6041  6041 D AndroidRuntime: Shutting down VM
+02-19 10:01:12.922  2451  4059 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@8b29970 [CONTEXT enable_persistent_logger=true ]
+02-19 10:01:21.428  6119  6119 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:21.430  6119  6119 I AndroidRuntime: Using default boot image
+02-19 10:01:21.430  6119  6119 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:21.488  6119  6119 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:22.544  6119  6119 D AndroidRuntime: Shutting down VM
+02-19 10:01:43.883  6264  6264 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:43.886  6264  6264 I AndroidRuntime: Using default boot image
+02-19 10:01:43.886  6264  6264 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:43.939  6264  6264 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:44.967  6264  6264 D AndroidRuntime: Shutting down VM
+02-19 10:01:52.014  6302  6302 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:01:52.016  6302  6302 I AndroidRuntime: Using default boot image
+02-19 10:01:52.016  6302  6302 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:01:52.070  6302  6302 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:01:53.105  6302  6302 D AndroidRuntime: Shutting down VM
+02-19 10:02:05.541  6393  6393 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 10:02:05.543  6393  6393 I AndroidRuntime: Using default boot image
+02-19 10:02:05.543  6393  6393 I AndroidRuntime: Leaving lock profiling enabled
+02-19 10:02:05.602  6393  6393 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 10:02:06.725  6393  6393 D AndroidRuntime: Shutting down VM
+02-19 18:17:30.093   521  1798 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<91a9a86 android.intent.action.TIME_SET/u-1,reasonCode:TIME_CHANGED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+02-19 18:17:38.262  2451  4059 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@8ddc1c4 [CONTEXT enable_persistent_logger=true ]
+02-19 18:18:43.302  2451  4059 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@1c9d6a2 [CONTEXT enable_persistent_logger=true ]
+02-19 18:18:54.807  6664  6664 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 18:18:54.810  6664  6664 I AndroidRuntime: Using default boot image
+02-19 18:18:54.810  6664  6664 I AndroidRuntime: Leaving lock profiling enabled
+02-19 18:18:54.881  6664  6664 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+02-19 18:18:54.919  6664  6664 I AndroidRuntime: VM exiting with result code 0.
+02-19 18:19:17.999  6700  6700 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+02-19 18:19:18.001  6700  6700 I AndroidRuntime: Using default boot image
+02-19 18:19:18.001  6700  6700 I AndroidRuntime: Leaving lock profiling enabled
+02-19 18:19:18.055  6700  6700 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+02-19 18:19:19.105  6700  6700 D AndroidRuntime: Shutting down VM
