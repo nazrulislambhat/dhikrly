@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:dhikrly_core/dhikrly_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleListener, WidgetsBinding, AppLifecycleState;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +19,11 @@ enum UpdateStep { idle, downloading, ready, failed }
 /// Finds newer builds on GitHub and hands them to Android to install, as
 /// TickPocket does. Only in copies installed from GitHub: the Play Store
 /// updates its own.
+///
+/// The download keeps going with the app in the background, under the same
+/// notification as Qur'an downloads, and carries on from where it stopped if
+/// it was cut off. Android won't open its installer over another app, so a
+/// download that finishes in the background opens it when Dhikrly is back.
 class Updater extends ChangeNotifier {
   Updater(this._prefs, {int? build, Future<String> Function()? feed})
     : _build = build ?? Config.build,
@@ -36,6 +42,8 @@ class Updater extends ChangeNotifier {
   bool justUpdated = false;
   bool _hidden = false;
   bool _gone = false;
+  bool _installOnReturn = false;
+  AppLifecycleListener? _life;
   DateTime? _checked;
 
   /// Whether the banner should show.
@@ -50,6 +58,7 @@ class Updater extends ChangeNotifier {
       notifyListeners();
     }
     unawaited(_tidy());
+    _life ??= AppLifecycleListener(onResume: _back);
     // The phone may still be getting online.
     for (final wait in const [0, 5, 30, 120]) {
       await Future<void>.delayed(Duration(seconds: wait));
@@ -60,6 +69,7 @@ class Updater extends ChangeNotifier {
   @override
   void dispose() {
     _gone = true;
+    _life?.dispose();
     super.dispose();
   }
 
@@ -67,6 +77,7 @@ class Updater extends ChangeNotifier {
   /// when there was no answer.
   Future<bool> check({bool now = false}) async {
     if (_build == 0 || step == UpdateStep.downloading) return true;
+    if (now) _installOnReturn = false;
     final last = _checked;
     if (!now && last != null && DateTime.now().difference(last) < const Duration(hours: 6)) return true;
     try {
@@ -100,24 +111,51 @@ class Updater extends ChangeNotifier {
     if (available case final u?) await _prefs.setInt('dhikrly_update_later', u.build);
   }
 
-  /// Downloads if needed, then opens Android's installer.
+  /// Downloads if needed, then opens Android's installer, at once or when
+  /// Dhikrly is back on screen.
   Future<void> install() async {
     final update = available;
     if (update == null || step == UpdateStep.downloading) return;
     _hidden = false;
+    _installOnReturn = false;
     try {
       var file = await _finished(update);
       if (file == null) {
         step = UpdateStep.downloading;
         progress = 0;
         notifyListeners();
-        file = await _fetch(update);
+        try {
+          file = await _fetch(update);
+        } catch (_) {
+          unawaited(Phone.downloadDone(by: 'update'));
+          rethrow;
+        }
+        unawaited(Phone.downloadDone(by: 'update', finished: _onScreen ? null : 'Dhikrly ${update.version} is ready'));
       }
-      step = await Phone.install(file.path) ? UpdateStep.ready : UpdateStep.failed;
+      if (_onScreen) {
+        step = await Phone.install(file.path) ? UpdateStep.ready : UpdateStep.failed;
+      } else {
+        step = UpdateStep.ready;
+        _installOnReturn = true;
+      }
     } catch (e) {
       debugPrint('Could not download the update: $e');
       step = UpdateStep.failed;
     }
+    notifyListeners();
+  }
+
+  static bool get _onScreen => WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  /// Back on screen: open the installer for an update that finished meanwhile.
+  Future<void> _back() async {
+    if (!_installOnReturn) return;
+    _installOnReturn = false;
+    unawaited(Phone.downloadNoteClear());
+    final update = available;
+    final file = update == null ? null : await _finished(update);
+    if (file == null || _gone) return;
+    if (!await Phone.install(file.path)) step = UpdateStep.failed;
     notifyListeners();
   }
 
@@ -139,34 +177,61 @@ class Updater extends ChangeNotifier {
     }
   }
 
+  /// Downloads into a .part file, carrying on from what is already there.
   Future<File> _fetch(AppUpdate u) async {
     final place = await _place(u);
     final part = File('${place.path}.part');
+    var got = part.existsSync() ? part.lengthSync() : 0;
+    if (got > u.size) {
+      part.deleteSync();
+      got = 0;
+    }
     final client = HttpClient()..connectionTimeout = _patience;
-    final out = part.openWrite();
+    IOSink? out;
     try {
-      final response = await (await client.getUrl(u.url)).close();
-      if (response.statusCode != 200) throw HttpException('Status ${response.statusCode}', uri: u.url);
-      var got = 0;
-      var shown = 0;
+      final request = await client.getUrl(u.url);
+      if (got > 0) request.headers.set(HttpHeaders.rangeHeader, 'bytes=$got-');
+      final response = await request.close();
+      if (got > 0 && response.statusCode == 200) {
+        got = 0; // The server sent the whole file again.
+      } else if (response.statusCode != 200 && response.statusCode != 206) {
+        throw HttpException('Status ${response.statusCode}', uri: u.url);
+      }
+      out = part.openWrite(mode: got > 0 ? FileMode.append : FileMode.write);
+      var shown = -1;
+      void show() {
+        final percent = got * 100 ~/ u.size;
+        if (percent == shown) return;
+        shown = percent;
+        progress = (got / u.size).clamp(0, 1);
+        notifyListeners();
+        unawaited(
+          Phone.downloadProgress(
+            'Downloading Dhikrly ${u.version}',
+            got ~/ 1024,
+            u.size ~/ 1024,
+            text: '$percent%, ${_mb(got)} of ${u.megabytes}',
+            by: 'update',
+          ),
+        );
+      }
+
+      show();
       await for (final chunk in response.timeout(_patience)) {
         out.add(chunk);
         got += chunk.length;
-        final percent = got * 100 ~/ u.size;
-        if (percent != shown) {
-          shown = percent;
-          progress = (got / u.size).clamp(0, 1);
-          notifyListeners();
-        }
+        show();
       }
       await out.close();
       if (got != u.size) throw HttpException('Only $got bytes', uri: u.url);
       return await part.rename(place.path);
     } finally {
-      await out.close();
+      await out?.close();
       client.close(force: true);
     }
   }
+
+  static String _mb(int bytes) => '${(bytes / 1e6).round()} MB';
 
   static const _patience = Duration(seconds: 30);
 
@@ -187,8 +252,9 @@ class Updater extends ChangeNotifier {
   Future<void> _tidy() async {
     try {
       for (final f in (await _folder()).listSync().whereType<File>()) {
+        // A .part of a newer build is kept, so its download carries on.
         final n = RegExp(r'dhikrly-(\d+)\.apk').firstMatch(f.path)?[1];
-        if (n == null || int.parse(n) <= _build || f.path.endsWith('.part')) await f.delete();
+        if (n == null || int.parse(n) <= _build) await f.delete();
       }
     } catch (e) {
       debugPrint('Could not tidy old updates: $e');
