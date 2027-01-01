@@ -1,6 +1,18 @@
 {
-  "current": "2.15.0",
+  "current": "2.16.0",
   "releases": [
+    {
+      "version": "2.16.0",
+      "date": "2027-01-01",
+      "title": "The Qur’an page by page",
+      "added": [
+        "Pages — read the Qur’an one printed page at a time, as in the 604-page Madīnah muṣḥaf. On a computer two pages sit side by side; on a phone, one at a time. Tap a verse to play, save, copy or share it"
+      ],
+      "improved": [
+        "Recitation controls — each verse no longer has its own Listen and Pause button. Tap a verse number to start from there, and use the player at the bottom to pause, skip or repeat"
+      ],
+      "removed": []
+    },
     {
       "version": "2.15.0",
       "date": "2027-01-01",

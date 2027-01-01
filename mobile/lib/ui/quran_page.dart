@@ -6,7 +6,9 @@ import '../data/watch_keys.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../services/quran_offline.dart';
+import '../services/quran_text.dart';
 import 'downloads_page.dart';
+import 'mushaf_page.dart';
 import 'quran_reader_page.dart';
 import 'quran_settings_page.dart';
 import 'widgets.dart';
@@ -64,7 +66,9 @@ class _QuranPageState extends State<QuranPage> {
   Future<void> _open(int surah, {int startAyah = 1}) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => QuranReaderPage(storage: widget.storage, surah: surah, startAyah: startAyah),
+        builder: (_) => QuranPrefs.load(widget.storage).pages
+            ? MushafPage(storage: widget.storage, surah: surah, ayah: startAyah)
+            : QuranReaderPage(storage: widget.storage, surah: surah, startAyah: startAyah),
       ),
     );
     if (mounted) setState(() {}); // Where you were has moved on.

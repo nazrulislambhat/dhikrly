@@ -10,6 +10,7 @@ import 'halal_test.dart' as halal;
 import 'seasons_test.dart' as seasons;
 import 'salah_log_test.dart' as salah;
 import 'juz_test.dart' as juz;
+import 'mushaf_test.dart' as mushaf;
 import 'more_test.dart' as more;
 import 'practice_test.dart' as practice;
 import 'support.dart';
@@ -33,5 +34,6 @@ Future<void> main() async {
   mydua.run();
   morefeat.run();
   juz.run();
+  mushaf.run();
   report();
 }
