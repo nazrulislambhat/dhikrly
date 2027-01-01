@@ -17,62 +17,63 @@ interface Priority {
 /** What we build, in order. Each step starts when the one before it is done. */
 const PRIORITIES: Priority[] = [
   {
-    title: 'Our own backend on Railway',
+    title: 'The Qur’an as a muṣḥaf, and Ramadan',
     when: 'Now',
-    why: 'Everything after this, the reminders and both native apps, talks to one API. Moving now, with no users to migrate, costs almost nothing.',
+    why: 'Many people read by the page, the way they learned from a printed muṣḥaf, and Ramadan begins in February.',
     parts: [
-      'Postgres on Railway in place of Supabase',
-      'Sign-in with Better Auth: Google, and email with password',
-      'A versioned API, /api/v1, described in an OpenAPI file',
-      'Adhkār, duʿāʾ, the 99 Names and Sunnah lists as shared JSON',
+      'Page by page, the 604-page Madīnah muṣḥaf, on the website and in the Android app',
+      'Two pages side by side on a computer, one at a time on a phone',
+      'Works offline from the Qur’an already saved on the phone',
+      'Ramadan mode, ready before the month begins',
     ],
-    done: 'The website runs entirely on Railway and Supabase is switched off.',
+    done: 'You can read the whole muṣḥaf page by page, and Ramadan mode is on before the month starts.',
   },
   {
-    title: 'Reminders that arrive with the app closed',
+    title: 'Dhikrly on Google Play',
     when: 'Next',
-    why: 'Reminders are the reason people open Dhikrly every day, and today they only fire while a tab is open.',
+    why: 'Most of the people we build for use Android, and many won’t install an app from outside the Play Store.',
     parts: [
-      'A small worker on Railway that wakes every minute',
-      'Prayer and adhkār reminders through Web Push',
-      'Android, computers, and iPhones that added Dhikrly to the Home Screen',
+      'Crash reports from the Android app',
+      'A public page for deleting your account',
+      'The store listing, screenshots and Play’s forms',
+      'Moving people who installed from GitHub over to Play',
     ],
-    done: 'Reminders arrive with Dhikrly closed on all three.',
+    done: 'The app is on Google Play, built from the same code as today.',
   },
   {
-    title: 'Native Android app',
+    title: 'Reminders and widgets that do more',
     when: 'Then',
-    why: 'Most of the people we build for use Android, and Google Play costs a one-time fee.',
+    why: 'Reminders and the home screen are how Dhikrly fits into the day without opening it.',
     parts: [
-      'Kotlin and Jetpack Compose, in the same repository',
-      'Prayer reminders and the adhān scheduled on the phone, even offline',
-      'First version: Today, prayer times, adhkār, tasbīḥ, Qibla and the Qur’an',
+      'Morning and evening adhkār, Friday al-Kahf and ṣalawāt reminders',
+      'Quiet hours, and one screen for every reminder',
+      'More home screen widgets',
     ],
-    done: 'The app is on Google Play.',
+    done: 'Every reminder is in one place and fires with the app closed.',
   },
   {
-    title: 'Native iPhone app',
+    title: 'iPhone app',
     when: 'When Android has users',
-    why: 'Same API and content as Android, so most of the thinking is already done.',
+    why: 'The same prayers, adhkār and Qur’an, with your account synced across both.',
     parts: [
-      'Swift and SwiftUI',
-      'Sign in with Apple, and in-app purchase for Dhikrly Pro',
-      'Reminders scheduled on the phone, like Android',
+      'Sign in with Apple',
+      'Lock Screen and Home Screen widgets',
+      'Dhikrly Pro in the app',
     ],
     done: 'The app is on the App Store.',
   },
 ];
 
 const SHIPPED = [
+  'Adhān at prayer time, with freely licensed recordings',
+  'Android app, with the Qur’an saved for offline use',
+  'Masjid map, and adding a missing masjid',
+  'Light or dark that follows your phone',
+  'A sky colour for each prayer on Today',
   'Halal scanner with ingredient check',
-  'Nearest masjids, closest first',
-  'Swiss redesign and Horizon icon',
-  'Accent colours',
-  'Offline Qur’an pack',
-  '10,000 Istighfār tracker',
 ];
 
-const PARKED = ['Encrypted sync', 'Apple Watch and Wear OS', 'Family groups', 'Recitation feedback'];
+const PARKED = ['Our own backend on Railway', 'Family and friends: shared goals', 'Arabic for the prayer', 'Insights for the year'];
 
 export default function PipelinePage() {
   const [dark, toggleDark] = useTheme();
