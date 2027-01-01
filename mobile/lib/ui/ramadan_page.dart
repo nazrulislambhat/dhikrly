@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import 'mushaf_page.dart';
 import 'qada_page.dart';
+import 'reminders_page.dart';
 import 'widgets.dart';
 
 /// Ramadan, as app/ramadan (design B): Today, Month, Khatmah and Duʿāʾ tabs.
@@ -183,7 +184,11 @@ class _RamadanPageState extends State<RamadanPage> {
                             now.isAfter(maghrib) ? 'Ifṭār was at' : 'Ifṭār',
                             style: DhikrlyType.small.copyWith(color: c.ink2),
                           ),
-                          BigNumber(formatClock(maghrib), size: 40, tint: false),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: BigNumber(formatClock(maghrib), size: 40, tint: false),
+                          ),
                         ],
                       ),
                     ),
@@ -246,6 +251,14 @@ class _RamadanPageState extends State<RamadanPage> {
               : 'The last ten nights begin on night 21. The odd nights, 21, 23, 25, 27 and 29, are marked in Month.',
         ),
       ],
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: RowTile(
+          title: 'Ramadan reminders',
+          sub: 'Suḥūr, ifṭār and the odd nights',
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RemindersPage(model: m))),
+        ),
+      ),
       if (owed > 0)
         Padding(
           padding: const EdgeInsets.only(top: 16),
@@ -290,15 +303,17 @@ class _RamadanPageState extends State<RamadanPage> {
           children: [
             Row(
               children: [
+                Text(
+                  'Ramaḍān ${w.year}',
+                  style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w700, fontSize: 17),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Ramaḍān ${w.year}',
-                    style: DhikrlyType.body.copyWith(color: c.ink, fontWeight: FontWeight.w700, fontSize: 17),
+                    '$fasted fasted${missed > 0 ? ', $missed missed' : ''}',
+                    textAlign: TextAlign.right,
+                    style: DhikrlyType.small.copyWith(color: c.ink2),
                   ),
-                ),
-                Text(
-                  '$fasted fasted${missed > 0 ? ', $missed missed' : ''}',
-                  style: DhikrlyType.small.copyWith(color: c.ink2),
                 ),
               ],
             ),
@@ -427,40 +442,43 @@ class _Tabs extends StatelessWidget {
     final c = context.colors;
     const labels = {_Tab.today: 'Today', _Tab.month: 'Month', _Tab.khatmah: 'Khatmah', _Tab.dua: 'Duʿāʾ'};
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: c.line)),
       ),
-      child: Row(
-        children: [
-          for (final t in _Tab.values)
-            Padding(
-              padding: const EdgeInsets.only(right: 22),
-              child: Semantics(
-                selected: t == value,
-                button: true,
-                child: InkWell(
-                  onTap: withTap(() => onChanged(t)),
-                  enableFeedback: false,
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border(bottom: BorderSide(color: t == value ? c.tint : Colors.transparent, width: 2.5)),
-                    ),
-                    child: Text(
-                      labels[t]!,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: t == value ? FontWeight.w600 : FontWeight.w500,
-                        color: t == value ? c.ink : c.ink2,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: DhikrlyTokens.gutter),
+        child: Row(
+          children: [
+            for (final t in _Tab.values)
+              Padding(
+                padding: const EdgeInsets.only(right: 22),
+                child: Semantics(
+                  selected: t == value,
+                  button: true,
+                  child: InkWell(
+                    onTap: withTap(() => onChanged(t)),
+                    enableFeedback: false,
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        border: Border(bottom: BorderSide(color: t == value ? c.tint : Colors.transparent, width: 2.5)),
+                      ),
+                      child: Text(
+                        labels[t]!,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: t == value ? FontWeight.w600 : FontWeight.w500,
+                          color: t == value ? c.ink : c.ink2,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
