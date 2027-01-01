@@ -194,7 +194,7 @@ class _RamadanPageState extends State<RamadanPage> {
                     ),
                     if (!now.isAfter(maghrib))
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.only(bottom: 8, left: 12),
                         child: Text(
                           _inHours(maghrib.difference(now)),
                           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.tint),
