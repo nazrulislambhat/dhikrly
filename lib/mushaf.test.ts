@@ -41,3 +41,16 @@ describe('muṣḥaf pages', () => {
     expect(page.verses[1].audio).toMatch(/\.mp3$/);
   });
 });
+
+describe('muṣḥaf page transliteration', () => {
+  it('reads the transliteration edition when the API sends one', () => {
+    const body = structuredClone(page2) as { editions: { edition: { identifier: string }; ayahs: { text: string }[] }[] };
+    body.editions.push({
+      edition: { identifier: 'en.transliteration' },
+      ayahs: body.editions[0].ayahs.map((a, i) => ({ ...a, text: `line ${i + 1}` })),
+    });
+    const page = parsePageResponse(2, body);
+    expect(page.verses.map((v) => v.transliteration)).toEqual(['line 1', 'line 2', 'line 3', 'line 4', 'line 5']);
+    expect(page.verses[0].translation).not.toBe('line 1');
+  });
+});

@@ -37,6 +37,7 @@ export interface MushafVerse {
   ayah: number;
   arabic: string;
   translation: string;
+  transliteration?: string;
   audio?: string;
 }
 
@@ -105,6 +106,7 @@ export function parsePageResponse(page: number, body: unknown): MushafPage {
   );
   const indopak = new Map((root.indopak ?? []).map((v) => [v.verse_key, v.text_indopak]));
   const trans = ayahsOf(translation);
+  const translit = ayahsOf(byId((id) => id === 'en.transliteration'));
   const aud = ayahsOf(audio);
   const verses = ayahsOf(arabic).map((a, i) => {
     const surah = a.surah?.number ?? 1;
@@ -115,6 +117,7 @@ export function parsePageResponse(page: number, body: unknown): MushafPage {
       ayah: a.numberInSurah,
       arabic: withoutBasmala(surah, a.numberInSurah, text),
       translation: (trans[i]?.text ?? '').trim(),
+      transliteration: translit[i]?.text?.trim() || undefined,
       audio: aud[i]?.audio,
     };
   });
@@ -146,6 +149,7 @@ export async function loadMushafPage(
           ayah: v.number,
           arabic: withoutBasmala(surah, v.number, v.arabic),
           translation: v.translation ?? '',
+          transliteration: v.transliteration || undefined,
           audio: v.audio,
         };
       }),
@@ -164,6 +168,7 @@ export async function loadMushafPage(
       number: String(p),
       translation: opts.translation,
       reciter: opts.reciter,
+      includeTransliteration: 'true',
     });
     const res = await fetch(`/api/quran?${qs}`, { signal: opts.signal });
     if (!res.ok) throw new Error('Could not load this page.');

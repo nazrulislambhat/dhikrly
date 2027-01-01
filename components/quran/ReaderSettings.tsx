@@ -119,6 +119,7 @@ export default function ReaderSettings({ closeRef, ...p }: ReaderSettingsProps) 
                 ع
               </span>
             </label>
+            <p className="mt-4 text-[13px] font-semibold text-ink-2">Verses</p>
             <Switch label="Word-by-word meanings" checked={s.showWordByWord !== false} onChange={(v) => p.update('showWordByWord', v)} />
             <Switch label="Translation" checked={s.showTranslation} onChange={(v) => p.update('showTranslation', v)} />
             {s.showTranslation && (
@@ -191,6 +192,31 @@ export default function ReaderSettings({ closeRef, ...p }: ReaderSettingsProps) 
               checked={s.followRecitation !== false}
               onChange={(v) => p.update('followRecitation', v)}
             />
+            <p className="mt-5 text-[13px] font-semibold text-ink-2">Pages</p>
+            <Switch
+              label="Translation on the page"
+              sub="Under each verse. Off keeps the page Arabic only"
+              checked={s.mushafTranslation === true}
+              onChange={(v) => p.update('mushafTranslation', v)}
+            />
+            <Switch
+              label="Transliteration on the page"
+              checked={s.mushafTransliteration === true}
+              onChange={(v) => p.update('mushafTransliteration', v)}
+            />
+            {(s.mushafTranslation || s.mushafTransliteration) && (
+              <Field label={`Size of that text, ${s.mushafNoteSize ?? 14}px`}>
+                <input
+                  type="range"
+                  min={12}
+                  max={18}
+                  value={s.mushafNoteSize ?? 14}
+                  onChange={(e) => p.update('mushafNoteSize', Number(e.target.value))}
+                  className="w-full accent-[var(--tint)]"
+                />
+              </Field>
+            )}
+            <p className="mt-5 text-[13px] font-semibold text-ink-2">More</p>
             <Switch label="Memorise" sub="Hides each verse until you tap it" checked={p.hifzMode} onChange={p.onHifzMode} />
             <Field label="Daily verse goal">
               <input
