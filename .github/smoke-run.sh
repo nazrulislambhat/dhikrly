@@ -17,8 +17,8 @@ find_tap() { for i in $(seq 1 14); do if find_text "$1"; then y=$(ypos "$1"); if
 adb install -r -g dhikrly.apk; launch; onboard
 tab 160; sleep 2
 find_tap "Al-Baqarah"; sleep 15; shot reader
-tap_text "Play"; sleep 8; shot playing
-sleep 40; shot following
+adb shell input tap 48 234; sleep 10; shot playing
+sleep 45; shot following
 adb shell input swipe 160 250 160 500 300; sleep 3; shot scrolled-away
 tap_text "Go to verse"; sleep 4; shot go-to-verse
 tap_text "Settings"; sleep 3; shot settings
