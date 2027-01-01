@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.18.0",
+    "added": [
+      "Ramadan has Today, Month and Khatmah tabs: mark each fast as fasted or missed, and a missed fast goes into qaḍāʾ. The khatmah gives each day's pages and catches up after a missed day. Ifṭār reminders carry the duʿāʾ and an I fasted today button, suḥūr can ring like an alarm, and the odd nights of the last ten can remind you"
+    ]
+  },
+  {
     "version": "1.17.2",
     "improved": [
       "Updates keep downloading when you leave Dhikrly, pick up where they stopped if cut off, and ask to install when you come back"

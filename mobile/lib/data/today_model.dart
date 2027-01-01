@@ -178,6 +178,28 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(_schedule());
   }
 
+  /// "I fasted today" on the ifṭār notification: "fasted:<year>:<day>".
+  void markFastedFrom(String payload) {
+    final parts = payload.split(':');
+    if (parts.length != 3 || parts[0] != 'fasted') return;
+    final year = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || day == null || day < 1 || day > 30) return;
+    final r = markFast(
+      tracker: storage.read(ramadanTrackerKey),
+      qada: storage.read(qadaKey),
+      day: day,
+      year: year,
+      mark: FastMark.fasted,
+    );
+    storage.write(ramadanTrackerKey, r.tracker);
+    if (qadaFasts(r.qada) != qada.fasts) {
+      changeQada(QadaState.fromStored(r.qada, now: _clock()));
+    } else {
+      notifyListeners();
+    }
+  }
+
   void changeQada(QadaState next) {
     storage.write(qadaKey, next.toStored(_clock()));
     qada = QadaState.fromStored(storage.read(qadaKey), now: _clock());
@@ -247,6 +269,7 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
       _scheduleDone = null;
       try {
         reminders.phoneSound = extra.phoneSound;
+        reminders.suhoorAlarm = extra.suhoorAlarm;
         reminders.adhan = adhan;
         await reminders.reschedule(
           planReminders(
