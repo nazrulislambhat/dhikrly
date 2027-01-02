@@ -1,0 +1,190 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+Performing Streamed Install
+Success
+installed new
+alive after update: alive
+--- crash
+01-02 07:46:13.628   520  1574 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+01-02 07:46:14.101  1668  1668 E A       : onError
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+01-02 07:46:14.101  1668  1668 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+01-02 07:46:14.101  1668  1668 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+01-02 07:46:14.101  1668  1668 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: Exception in upload method
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+01-02 07:46:14.110  1668  2479 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+--- second launch
+alive: alive
+01-02 07:46:37.910  6041  6041 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 07:46:37.914  6041  6041 I AndroidRuntime: Using default boot image
+01-02 07:46:37.914  6041  6041 I AndroidRuntime: Leaving lock profiling enabled
+01-02 07:46:37.916  6041  6041 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 07:46:37.916  6041  6041 I app_process: Using CollectorTypeCC GC.
+01-02 07:46:37.949  6041  6041 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 07:46:37.955  5276  5980 I GmscoreIpa: Starting mediastore instant index [CONTEXT service_id=255 ]
+01-02 07:46:37.957  6041  6041 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 07:46:37.957  6041  6041 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+--------- beginning of system
+01-02 07:46:37.960   520   901 D CompatibilityChangeReporter: Compat change id reported: 182734110; UID 10131; state: ENABLED
+01-02 07:46:37.960   520   901 D CompatibilityChangeReporter: Compat change id reported: 149924527; UID 10131; state: ENABLED
+01-02 07:46:37.960   520   901 D CompatibilityChangeReporter: Compat change id reported: 132649864; UID 10131; state: DISABLED
+01-02 07:46:37.965  6041  6041 W app_process: Unexpected CPU variant for x86: x86_64.
+01-02 07:46:37.965  6041  6041 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 07:46:37.976  6041  6041 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 07:46:37.976  6041  6041 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 07:46:37.976  6041  6041 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 07:46:37.977  6041  6041 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 07:46:37.978  6041  6041 W Monkey  : args: [-p, com.stacknothing.dhikrly, -c, android.intent.category.LAUNCHER, 1]
+01-02 07:46:37.978  6041  6041 W Monkey  :  arg: "-p"
+01-02 07:46:37.978  6041  6041 W Monkey  :  arg: "com.stacknothing.dhikrly"
+01-02 07:46:37.978  6041  6041 W Monkey  :  arg: "-c"
+01-02 07:46:37.978  6041  6041 W Monkey  :  arg: "android.intent.category.LAUNCHER"
+01-02 07:46:37.978  6041  6041 W Monkey  :  arg: "1"
+01-02 07:46:37.978  6041  6041 W Monkey  : data="com.stacknothing.dhikrly"
+01-02 07:46:37.978  6041  6041 W Monkey  : data="android.intent.category.LAUNCHER"
+01-02 07:46:37.974  6041  6041 W main    : type=1400 audit(0.0:71): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:46:37.974  6041  6041 W main    : type=1400 audit(0.0:72): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:46:37.974  6041  6041 W main    : type=1400 audit(0.0:73): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:46:37.990   520   901 W ActivityManager: registerReceiverWithFeature: no app for null
+01-02 07:46:37.991  6041  6041 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:46:37.991  6041  6041 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:46:37.991  6041  6041 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:46:37.992   520   901 W ActivityTaskManager: callingPackage for (uid=2000, pid=6041) has no WPC
+01-02 07:46:37.995   520   901 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.stacknothing.dhikrly/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+01-02 07:46:37.996   826   862 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity}
+01-02 07:46:37.996   826  1370 D KeyguardService: setOccluded(false)
+01-02 07:46:37.996   826  1370 D KeyguardViewMediator: setOccluded(false)
+01-02 07:46:37.998   826   826 D KeyguardViewMediator: handleSetOccluded(false)
+01-02 07:46:37.999   520   953 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10192; state: ENABLED
+01-02 07:46:37.999   520   953 D CompatibilityChangeReporter: Compat change id reported: 226439802; UID 10192; state: ENABLED
+01-02 07:46:37.999   520   953 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10192; state: ENABLED
+01-02 07:46:37.999  6041  6041 I Monkey  : Events injected: 1
+--
+01-02 07:46:38.010  6041  6041 I AndroidRuntime: VM exiting with result code 0.
+01-02 07:46:38.015  5826  5867 D EGL_emulation: app_time_stats: avg=7874.70ms min=7874.70ms max=7874.70ms count=1
+01-02 07:46:38.278   520   605 D ActivityManager: freezing 2288 com.google.android.apps.wallpaper
+01-02 07:46:39.224   520   546 D OomAdjuster: Not killing cached processes
+01-02 07:46:40.691   826   826 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+--- fresh install
+Performing Streamed Install
+Success
+alive fresh: alive
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+alive after onboarding: alive
+com.stacknothing.dhikrly/androidx.work.impl.background.systemjob.SystemJobService
+com.stacknothing.dhikrly/androidx.work.impl.background.systemjob.SystemJobService#0
+com.stacknothing.dhikrly/androidx.work.impl.background.systemjob.SystemJobService#1
+Running job [FORCED]
+01-02 07:47:02.689  6253  6275 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=5c6ff721-20f2-48ed-83f9-4d59b32df0fc, tags={ com.stacknothing.dhikrly.RefreshWorker } ]
+01-02 07:47:02.359  6239  6239 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 07:47:02.361  6239  6239 I AndroidRuntime: Using default boot image
+01-02 07:47:02.361  6239  6239 I AndroidRuntime: Leaving lock profiling enabled
+01-02 07:47:02.364   520   529 I system_server: Background concurrent copying GC freed 429439(18MB) AllocSpace objects, 43(1120KB) LOS objects, 45% free, 28MB/52MB, paused 31us,38us total 104.681ms
+01-02 07:47:02.366  1566  1928 I AiAiEcho: EchoSearch: WidgetFetcherImpl is initialized with [33] widgets [reason=package added for userId: 0]
+01-02 07:47:02.371  1040  1293 D ImsResolver: maybeAddedImsService, packageName: com.stacknothing.dhikrly
+01-02 07:47:02.372   827  6122 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+01-02 07:47:02.372  6239  6239 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 07:47:02.373  6239  6239 I app_process: Using CollectorTypeCC GC.
+01-02 07:47:02.373   520   539 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+01-02 07:47:02.375  1566  1566 I AiAiEcho: AppFetcherImpl onPackageChanged com.stacknothing.dhikrly.
+01-02 07:47:02.379   827  6122 I Role    : com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+01-02 07:47:02.379   827  6122 E RoleControllerServiceImpl: Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+01-02 07:47:02.380   827  6122 W Role    : Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+01-02 07:47:02.383  1566  2836 I AiAiEcho: AppIndexer Package:[com.stacknothing.dhikrly] UserProfile:[0] Enabled:[true].
+01-02 07:47:02.383  1566  2836 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.stacknothing.dhikrly], userId:[0], reason:[package is updated.].
+01-02 07:47:02.410  6239  6239 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 07:47:02.415  6239  6239 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 07:47:02.415  6239  6239 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+01-02 07:47:02.420  6239  6239 W app_process: Unexpected CPU variant for x86: x86_64.
+01-02 07:47:02.420  6239  6239 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 07:47:02.426  6239  6239 W main    : type=1400 audit(0.0:83): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:47:02.430  6239  6239 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 07:47:02.430  6239  6239 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 07:47:02.431  6239  6239 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 07:47:02.431  6239  6239 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 07:47:02.431  6239  6239 W Monkey  : args: [-p, com.stacknothing.dhikrly, -c, android.intent.category.LAUNCHER, 1]
+01-02 07:47:02.431  6239  6239 W Monkey  :  arg: "-p"
+01-02 07:47:02.431  6239  6239 W Monkey  :  arg: "com.stacknothing.dhikrly"
+01-02 07:47:02.431  6239  6239 W Monkey  :  arg: "-c"
+01-02 07:47:02.431  6239  6239 W Monkey  :  arg: "android.intent.category.LAUNCHER"
+01-02 07:47:02.431  6239  6239 W Monkey  :  arg: "1"
+01-02 07:47:02.431  6239  6239 W Monkey  : data="com.stacknothing.dhikrly"
+01-02 07:47:02.431  6239  6239 W Monkey  : data="android.intent.category.LAUNCHER"
+01-02 07:47:02.430  6239  6239 W main    : type=1400 audit(0.0:84): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:47:02.436   520   533 W ActivityManager: registerReceiverWithFeature: no app for null
+01-02 07:47:02.430  6239  6239 W main    : type=1400 audit(0.0:85): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:47:02.437  6239  6239 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:47:02.437  6239  6239 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:47:02.437  6239  6239 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 W ActivityTaskManager: callingPackage for (uid=2000, pid=6239) has no WPC
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10193; state: DISABLED
+01-02 07:47:02.438   520   533 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10193; state: DISABLED
+end
