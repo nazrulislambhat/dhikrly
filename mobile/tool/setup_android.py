@@ -230,8 +230,9 @@ g = insert(
 )
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
 if dep not in g:
-    # androidx.core gives MainActivity the FileProvider for updates.
-    g += f'\ndependencies {{\n    {dep}\n    implementation("androidx.core:core:1.13.1")\n}}\n'
+    # androidx.core gives MainActivity the FileProvider for updates; WorkManager
+    # runs the twice-daily refresh (BackgroundRefresh.kt).
+    g += f'\ndependencies {{\n    {dep}\n    implementation("androidx.core:core:1.13.1")\n    implementation("androidx.work:work-runtime-ktx:2.9.1")\n}}\n'
 path.write_text(g)
 
 # --- Kotlin and resources ------------------------------------------------

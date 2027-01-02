@@ -251,8 +251,83 @@ class RemindersPage extends StatelessWidget {
                 ),
               ],
             ),
+            SettingsGroup(
+              label: 'Quiet hours',
+              note: 'Nothing else sounds in these hours. Reminders after them come as planned.',
+              children: [
+                SettingsRow(
+                  title: 'Quiet hours',
+                  sub: 'From ${_clock(e.quietFrom)} to ${_clock(e.quietTo)}',
+                  semanticLabel: 'Quiet hours, ${e.quiet ? 'on' : 'off'}',
+                  trailing: Toggle(
+                    value: e.quiet,
+                    onChanged: (v) => model.setExtraReminders(e.copyWith(quiet: v)),
+                  ),
+                ),
+                if (e.quiet) ...[
+                  _TimeRow(
+                    title: 'Start',
+                    time: e.quietFrom,
+                    onTime: (t) => model.setExtraReminders(e.copyWith(quietFrom: t)),
+                  ),
+                  _TimeRow(
+                    title: 'End',
+                    time: e.quietTo,
+                    onTime: (t) => model.setExtraReminders(e.copyWith(quietTo: t)),
+                  ),
+                  SettingsRow(
+                    title: 'Let prayer reminders through',
+                    semanticLabel: 'Let prayer reminders through quiet hours, ${e.quietLetPrayers ? 'on' : 'off'}',
+                    trailing: Toggle(
+                      value: e.quietLetPrayers,
+                      onChanged: (v) => model.setExtraReminders(e.copyWith(quietLetPrayers: v)),
+                    ),
+                  ),
+                  SettingsRow(
+                    title: 'Let suḥūr through',
+                    semanticLabel: 'Let suhoor through quiet hours, ${e.quietLetSuhoor ? 'on' : 'off'}',
+                    trailing: Toggle(
+                      value: e.quietLetSuhoor,
+                      onChanged: (v) => model.setExtraReminders(e.copyWith(quietLetSuhoor: v)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         );
+      },
+    );
+  }
+}
+
+String _clock(String hhmm) {
+  final p = hhmm.split(':');
+  return formatClock(DateTime(2000, 1, 1, int.parse(p[0]), int.parse(p[1])));
+}
+
+/// A time of day, tap to change.
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({required this.title, required this.time, required this.onTime});
+
+  final String title;
+  final String time;
+  final ValueChanged<String> onTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = time.split(':');
+    return SettingsRow(
+      title: title,
+      sub: '${_clock(time)}, tap to change',
+      semanticLabel: '$title at ${_clock(time)}, tap to change',
+      onTap: () async {
+        final picked = await showTimePicker(
+          context: context,
+          initialTime: TimeOfDay(hour: int.parse(p[0]), minute: int.parse(p[1])),
+        );
+        if (picked == null) return;
+        onTime('${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}');
       },
     );
   }
