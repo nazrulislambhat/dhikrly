@@ -1,0 +1,117 @@
+01-02 06:01:41.798   336   336 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+01-02 06:01:41.805   336   336 I AndroidRuntime: Using default boot image
+01-02 06:01:41.805   336   336 I AndroidRuntime: Leaving lock profiling enabled
+01-02 06:02:01.932   966   966 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 10:00:04.988   523  2813 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<6b736eb android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-02 10:00:08.659   523  2508 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: BTOP; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<6b736eb android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-02 10:00:08.695  3570  3570 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:08.714  3570  3570 I AndroidRuntime: Using default boot image
+01-02 10:00:08.714  3570  3570 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:09.103  3570  3570 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 10:00:09.676  3570  3570 I AndroidRuntime: VM exiting with result code 0.
+01-02 10:00:11.113  3638  3815 D FlutterJNI: Beginning load of flutter...
+01-02 10:00:11.157  3638  3815 D FlutterJNI: flutter (null) was loaded normally!
+01-02 10:00:12.371  3638  3816 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/kernel_blob.bin
+01-02 10:00:12.372  3638  3816 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/vm_snapshot_data
+01-02 10:00:12.642  3638  3816 I ResourceExtractor: Extracted baseline resource assets/flutter_assets/isolate_snapshot_data
+01-02 10:00:12.881  3638  3918 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+01-02 10:00:13.112  3638  3946 I flutter : The Dart VM service is listening on http://127.0.0.1:40909/z8_W4WzmKXU=/
+01-02 10:00:14.453  3638  3638 D FlutterGeolocator: Attaching Geolocator to activity
+01-02 10:00:15.003  3638  3638 D FlutterRenderer: Width is zero. 0,0
+01-02 10:00:15.866  3638  3638 D FlutterRenderer: Width is zero. 0,0
+01-02 10:00:15.903  3638  3638 D FlutterJNI: Sending viewport metrics to the engine.
+01-02 10:00:16.337  3638  3638 D FlutterGeolocator: Creating service.
+01-02 10:00:16.340  3638  3638 D FlutterGeolocator: Binding to location service.
+01-02 10:00:16.869  3638  3638 I System.out: flutterEngine warmed up
+01-02 10:00:16.940  3638  3638 D FlutterGeolocator: Geolocator foreground service connected
+01-02 10:00:16.940  3638  3638 D FlutterGeolocator: Initializing Geolocator services
+01-02 10:00:16.940  3638  3638 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+01-02 10:00:16.964  3638  3638 D FlutterJNI: Sending viewport metrics to the engine.
+01-02 10:00:17.260  3638  4169 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+01-02 10:00:17.885   523  2892 W system_server: Long monitor contention with owner binder:523_B (1000) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5416) waiters=2 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int, boolean, int, java.lang.String, java.lang.String) for 161ms
+01-02 10:00:17.886   523  1823 W system_server: Long monitor contention with owner binder:523_B (1000) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5416) waiters=4 in boolean com.android.server.am.ActivityManagerService.stopServiceToken(android.content.ComponentName, android.os.IBinder, int) for 161ms
+01-02 10:00:18.719  3638  3638 D FlutterGeolocator: Geolocator foreground service connected
+01-02 10:00:18.719  3638  3638 D FlutterGeolocator: Initializing Geolocator services
+01-02 10:00:18.719  3638  3638 D FlutterGeolocator: Flutter engine connected. Connected engine count 2
+01-02 10:00:18.931  3638  3638 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+01-02 10:00:19.022  3638  3638 D FlutterGeolocator: Flutter engine disconnected. Connected engine count 1
+01-02 10:00:19.024  3638  3638 D FlutterGeolocator: Disposing Geolocator services
+01-02 10:00:19.024  3638  3638 E FlutterGeolocator: Geolocator position updates stopped
+01-02 10:00:19.024  3638  3638 E FlutterGeolocator: There is still another flutter engine connected, not stopping location service
+01-02 10:00:21.731   523  2832 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10129; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-02 10:00:21.754   523  2832 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+01-02 10:00:22.142  3638  3638 D FlutterJNI: Sending viewport metrics to the engine.
+01-02 10:00:25.308  4474  4474 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:25.351  4474  4474 I AndroidRuntime: Using default boot image
+01-02 10:00:25.351  4474  4474 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:25.889  4474  4474 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:00:27.424  4474  4474 D AndroidRuntime: Shutting down VM
+01-02 10:00:31.893  4622  4622 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:31.910  4622  4622 I AndroidRuntime: Using default boot image
+01-02 10:00:31.910  4622  4622 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:32.172  4622  4622 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:00:33.260  4622  4622 D AndroidRuntime: Shutting down VM
+01-02 10:00:33.498  1638  2398 I AiAiCaptions: Enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService
+01-02 10:00:37.396  4815  4815 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:37.403  4815  4815 I AndroidRuntime: Using default boot image
+01-02 10:00:37.403  4815  4815 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:37.581  4815  4815 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:00:38.658  4815  4815 D AndroidRuntime: Shutting down VM
+01-02 10:00:42.703  4920  4920 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:42.707  4920  4920 I AndroidRuntime: Using default boot image
+01-02 10:00:42.707  4920  4920 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:42.788  4920  4920 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:00:43.842  4920  4920 D AndroidRuntime: Shutting down VM
+01-02 10:00:45.908  3638  3638 D FlutterJNI: Sending viewport metrics to the engine.
+01-02 10:00:51.115  5101  5101 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:00:51.131  5101  5101 I AndroidRuntime: Using default boot image
+01-02 10:00:51.132  5101  5101 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:00:51.440  5101  5101 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:00:52.594  5101  5101 D AndroidRuntime: Shutting down VM
+01-02 10:01:09.792  5628  5628 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:01:09.802  5628  5628 I AndroidRuntime: Using default boot image
+01-02 10:01:09.802  5628  5628 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:01:09.968  5628  5628 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:01:11.057  5628  5628 D AndroidRuntime: Shutting down VM
+01-02 10:01:13.475  5652  5652 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:01:13.478  5652  5652 I AndroidRuntime: Using default boot image
+01-02 10:01:13.478  5652  5652 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:01:13.572  5652  5652 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:01:14.640  5652  5652 D AndroidRuntime: Shutting down VM
+01-02 10:01:15.695  5741  5741 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:01:15.700  5741  5741 I AndroidRuntime: Using default boot image
+01-02 10:01:15.700  5741  5741 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:01:15.790  5741  5741 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:01:16.925  5741  5741 D AndroidRuntime: Shutting down VM
+01-02 10:01:29.961  5981  5981 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 10:01:29.968  5981  5981 I AndroidRuntime: Using default boot image
+01-02 10:01:29.968  5981  5981 I AndroidRuntime: Leaving lock profiling enabled
+01-02 10:01:30.198  5981  5981 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 10:01:31.299  5981  5981 D AndroidRuntime: Shutting down VM
+01-11 10:00:00.062   523  2371 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10119; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<a7c3b64 android.intent.action.TIME_SET/u-1,reasonCode:TIME_CHANGED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+01-11 10:00:01.521  6227  6278 D FlutterJNI: Beginning load of flutter...
+01-11 10:00:01.541  6227  6278 D FlutterJNI: flutter (null) was loaded normally!
+01-11 10:00:01.682  6227  6281 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+01-11 10:00:01.962  6227  6288 I flutter : The Dart VM service is listening on http://127.0.0.1:35625/X4UOm3YkzsU=/
+01-11 10:00:03.148  6227  6227 D FlutterGeolocator: Creating service.
+01-11 10:00:03.148  6227  6227 D FlutterGeolocator: Binding to location service.
+01-11 10:00:03.204  6227  6327 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+01-11 10:00:03.518  6227  6227 I System.out: flutterEngine warmed up
+01-11 10:00:03.782  6227  6227 D FlutterGeolocator: Geolocator foreground service connected
+01-11 10:00:03.782  6227  6227 D FlutterGeolocator: Initializing Geolocator services
+01-11 10:00:03.782  6227  6227 D FlutterGeolocator: Flutter engine connected. Connected engine count 1
+01-11 10:00:03.786  6227  6227 D FlutterGeolocator: Geolocator foreground service connected
+01-11 10:00:03.786  6227  6227 D FlutterGeolocator: Initializing Geolocator services
+01-11 10:00:03.786  6227  6227 D FlutterGeolocator: Flutter engine connected. Connected engine count 2
+01-11 10:00:03.872  6227  6227 I flutter : filesDir failed: MissingPluginException(No implementation found for method filesDir on channel dhikrly/phone)
+01-11 10:00:03.930  6227  6227 I flutter : supabase.supabase_flutter: INFO: ***** Supabase init completed ***** 
+01-11 10:00:04.006  6227  6227 I flutter : filesDir failed: MissingPluginException(No implementation found for method filesDir on channel dhikrly/phone)
+01-11 10:00:04.009  6227  6227 I flutter : timeZone failed: MissingPluginException(No implementation found for method timeZone on channel dhikrly/phone)
+01-11 10:00:05.170  6227  6227 I flutter : takeTasbihTaps failed: MissingPluginException(No implementation found for method takeTasbihTaps on channel dhikrly/phone)
+01-11 10:00:05.450  6227  6227 I flutter : updateTasbihWidget failed: MissingPluginException(No implementation found for method updateTasbihWidget on channel dhikrly/phone)
+01-11 10:00:13.605  6227  6227 I flutter : adhanSchedule failed: MissingPluginException(No implementation found for method adhanSchedule on channel dhikrly/phone)
+01-11 10:00:13.814  6227  6227 I flutter : updateWidget failed: MissingPluginException(No implementation found for method updateWidget on channel dhikrly/phone)
+01-11 10:00:13.947  6227  6227 D FlutterGeolocator: Flutter engine disconnected. Connected engine count 1
+01-11 10:00:13.948  6227  6227 D FlutterGeolocator: Disposing Geolocator services
+01-11 10:00:13.948  6227  6227 E FlutterGeolocator: Geolocator position updates stopped
+01-11 10:00:13.948  6227  6227 E FlutterGeolocator: There is still another flutter engine connected, not stopping location service

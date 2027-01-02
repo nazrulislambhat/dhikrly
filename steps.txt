@@ -1,0 +1,32 @@
+restarting adbd as root
+Sat Jan  2 10:00:00 UTC 2027
+phone date: Sat Jan  2 10:00:02 UTC 2027
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+--- after opening on 2 January
+app alarms: 38 latest 2027-01-09 16:14 UTC
+tapped 'Ramadan' at 232 380: alive
+tapped 'Ramadan reminders' at 160 552: alive
+Mon Jan 11 10:00:00 UTC 2027
+phone date: Mon Jan 11 10:00:02 UTC 2027
+--- nine days later, app not opened
+app alarms: 38 latest 2027-01-09 16:14 UTC
+--- background refresh
+run job 1
+Running job [FORCED]
+--- after the refresh
+app alarms: 38 latest 2027-01-18 16:19 UTC
+01-11 10:00:01.213  6227  6227 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+01-11 10:00:01.213  6227  6227 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+01-11 10:00:12.094  1638  1903 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=eaf488c4-1873-4dec-a57f-4196041c5665, tags={ com.google.android.libraries.speech.modeldownload.languagepacks.backgroundtask.workmanager.LanguagePackAutoUpdateWorker } ]
+01-11 10:00:12.141  1638  1903 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=2cba3b2a-206b-4f05-9eca-35a5c34c1609, tags={ com.google.android.apps.miphone.aiai.chronicle.data.storage.datacache.workmanager.UpdateDataCacheStorageWorker, UpdateDataCacheStorageWorker } ]
+01-11 10:00:12.443  1638  1903 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=76137e27-295c-4614-b7f5-359a687cafcf, tags={ com.google.android.apps.miphone.aiai.chronicle.data.storage.simplestorage.impl.SimpleStorageMaintenanceWorker } ]
+01-11 10:00:12.766  1638  1985 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=d5daebd7-1677-4915-9012-d18f91f84c0e, tags={ com.google.android.apps.miphone.aiai.chronicle.integration.BlobStoreMaintenanceWorker, BlobStoreMaintenanceWorker } ]
+01-11 10:00:12.899  1638  1903 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=fcb76d4c-1713-4e42-acef-9b3ed8ae31e8, tags={ com.google.android.apps.miphone.aiai.chronicle.impl.packagemonitor.PackageMonitoringWorker, PackageMonitoringWorker } ]
+01-11 10:00:13.950  6227  6272 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=0f93df87-fdea-4795-8368-6a3c20540dd2, tags={ com.stacknothing.dhikrly.RefreshWorker } ]
+end: alive
