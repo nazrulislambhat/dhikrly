@@ -1,0 +1,179 @@
+Performing Streamed Install
+Success
+tapped 'Get started' at 160 368: alive
+tapped 'Start without an account' at 160 414: alive
+tapped 'Not now, use' at 160 464: alive
+tapped 'Turn on prayer chimes' at 160 394: alive
+no 'Allow' on screen: alive
+Performing Streamed Install
+Success
+installed new
+alive after update: alive
+--- crash
+01-02 07:21:35.365   520  1619 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+01-02 07:21:35.382   520   542 W WindowManager: android.os.DeadObjectException
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowState.notifyInsetsControlChanged(WindowState.java:3802)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.InsetsStateController.lambda$notifyPendingInsetsControlChanged$3(InsetsStateController.java:343)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.InsetsStateController.$r8$lambda$8yykPRG1GyNq_J17QvL9d5xANMc(InsetsStateController.java:0)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.InsetsStateController$$ExternalSyntheticLambda2.run(R8$$SyntheticClass:0)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowAnimator.executeAfterPrepareSurfacesRunnables(WindowAnimator.java:294)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacementNoTrace(RootWindowContainer.java:811)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.RootWindowContainer.performSurfacePlacement(RootWindowContainer.java:756)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacementLoop(WindowSurfacePlacer.java:177)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:126)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer.performSurfacePlacement(WindowSurfacePlacer.java:115)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.wm.WindowSurfacePlacer$Traverser.run(WindowSurfacePlacer.java:57)
+01-02 07:21:35.382   520   542 W WindowManager: 	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+01-02 07:21:35.601   520   801 W WindowManager: Exception thrown during dispatchAppVisibility Window{185866d u0 com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity EXITING}
+01-02 07:21:35.601   520   801 W WindowManager: android.os.DeadObjectException
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+01-02 07:21:35.601   520   801 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+01-02 07:21:36.311  5851  5851 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 07:21:36.314  5851  5851 I AndroidRuntime: Using default boot image
+01-02 07:21:36.314  5851  5851 I AndroidRuntime: Leaving lock profiling enabled
+01-02 07:21:36.358  5854  5854 D AndroidRuntime: Shutting down VM
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: FATAL EXCEPTION: main
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: Process: com.stacknothing.dhikrly, PID: 5854
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: java.lang.RuntimeException: Unable to get provider androidx.startup.InitializationProvider: j6: java.lang.RuntimeException: Failed to create an instance of class androidx.work.impl.WorkDatabase.canonicalName
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7770)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.installContentProviders(ActivityThread.java:7276)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6983)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2236)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: Caused by: j6: java.lang.RuntimeException: Failed to create an instance of class androidx.work.impl.WorkDatabase.canonicalName
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at f7.s(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:104)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at f7.p(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:86)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at androidx.startup.InitializationProvider.onCreate(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:57)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2619)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.content.ContentProvider.attachInfo(ContentProvider.java:2589)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at android.app.ActivityThread.installProvider(ActivityThread.java:7765)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	... 11 more
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: Caused by: java.lang.RuntimeException: Failed to create an instance of class androidx.work.impl.WorkDatabase.canonicalName
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at kr3.a(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:1154)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at androidx.work.WorkManagerInitializer.b(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:56)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	at f7.s(r8-map-id-1c2d61804dae99300d788f6a5052047bcc143c33a966d854749e56fe69776f80:90)
+01-02 07:21:36.358  5854  5854 E AndroidRuntime: 	... 16 more
+01-02 07:21:36.397  5851  5851 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 07:21:36.455  5851  5851 I AndroidRuntime: VM exiting with result code 0.
+--- second launch
+alive: alive
+01-02 07:22:00.029  6017  6017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 07:22:00.038  6017  6017 I AndroidRuntime: Using default boot image
+01-02 07:22:00.038  6017  6017 I AndroidRuntime: Leaving lock profiling enabled
+01-02 07:22:00.042  6017  6017 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 07:22:00.044   826   870 D EGL_emulation: app_time_stats: avg=8440.98ms min=8440.98ms max=8440.98ms count=1
+01-02 07:22:00.045  6017  6017 I app_process: Using CollectorTypeCC GC.
+01-02 07:22:00.046  1561  1727 I AiAiEcho: Predicting[0]: 
+01-02 07:22:00.046  1561  1727 I AiAiEcho: EchoTargets: 
+01-02 07:22:00.046  1561  1727 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 07:22:00.046  1561  1727 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 07:22:00.047  1561  1727 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-02 07:22:00.048  1561  1727 I AiAiEcho: Predicting[0]: 
+01-02 07:22:00.048  1561  1727 I AiAiEcho: EchoTargets: 
+01-02 07:22:00.048  1561  1727 I AiAiEcho: Filtered by AiAi flag check: 
+01-02 07:22:00.049  1561  1727 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+01-02 07:22:00.049  1561  1727 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+01-02 07:22:00.051   826   826 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-02 07:22:00.051   826   826 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+01-02 07:22:00.052   520   534 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+01-02 07:22:00.072   520   534 D ActivityManager: sync unfroze 3556 com.google.android.rkpdapp for 6
+01-02 07:22:00.074   520   520 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+01-02 07:22:00.077   520   534 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+01-02 07:22:00.078   520  2241 I RemoteProvisionSysSvc: Fetching key 10131 for client 207016044
+01-02 07:22:00.078   520  2241 I RegistrationProxy: getKeyAsync operation started with callback 67098165
+--------- beginning of kernel
+01-02 07:22:00.252     0     0 I servicemanager: Found android.hardware.security.keymint.IRemotelyProvisionedComponent/default in device VINTF manifest.
+01-02 07:22:00.079  3556  3662 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10131, callback: 264136832
+01-02 07:22:00.080  3556  3662 I RkpdRegistrationBinder: Key successfully assigned to client
+--
+01-02 07:22:00.192  6017  6017 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 07:22:00.192  6017  6017 W Monkey  : args: [-p, com.stacknothing.dhikrly, -c, android.intent.category.LAUNCHER, 1]
+01-02 07:22:00.193  6017  6017 W Monkey  :  arg: "-p"
+01-02 07:22:00.193  6017  6017 W Monkey  :  arg: "com.stacknothing.dhikrly"
+01-02 07:22:00.193  6017  6017 W Monkey  :  arg: "-c"
+01-02 07:22:00.193  6017  6017 W Monkey  :  arg: "android.intent.category.LAUNCHER"
+01-02 07:22:00.193  6017  6017 W Monkey  :  arg: "1"
+01-02 07:22:00.193  6017  6017 W Monkey  : data="com.stacknothing.dhikrly"
+01-02 07:22:00.193  6017  6017 W Monkey  : data="android.intent.category.LAUNCHER"
+01-02 07:22:00.186  6017  6017 W main    : type=1400 audit(0.0:72): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:00.208   520   534 W ActivityManager: registerReceiverWithFeature: no app for null
+01-02 07:22:00.186  6017  6017 W main    : type=1400 audit(0.0:73): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:00.210  6017  6017 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:00.210  6017  6017 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:00.210  6017  6017 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:00.186  6017  6017 W main    : type=1400 audit(0.0:74): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:00.219   520   535 W ActivityTaskManager: callingPackage for (uid=2000, pid=6017) has no WPC
+01-02 07:22:00.220   520   535 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+01-02 07:22:00.220   520   535 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+01-02 07:22:00.220   520   535 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+01-02 07:22:00.220   520   535 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+--- fresh install
+Performing Streamed Install
+Success
+alive fresh: DEAD
+01-02 07:22:24.516  6209  6209 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 07:22:24.518  6209  6209 I AndroidRuntime: Using default boot image
+01-02 07:22:24.518  6209  6209 I AndroidRuntime: Leaving lock profiling enabled
+01-02 07:22:24.521  6209  6209 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 07:22:24.521  6209  6209 I app_process: Using CollectorTypeCC GC.
+01-02 07:22:24.527   520   548 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+01-02 07:22:24.539  1070  1855 D EGL_emulation: app_time_stats: avg=147.42ms min=2.24ms max=503.37ms count=7
+01-02 07:22:24.547  1561  1561 I AiAiEcho: AppFetcherImpl onPackageChanged com.stacknothing.dhikrly.
+01-02 07:22:24.550  1561  2566 I AiAiEcho: AppIndexer Package:[com.stacknothing.dhikrly] UserProfile:[0] Enabled:[true].
+01-02 07:22:24.551  1561  2566 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.stacknothing.dhikrly], userId:[0], reason:[package is updated.].
+01-02 07:22:24.558   520   530 I system_server: Background concurrent copying GC freed 369896(16MB) AllocSpace objects, 24(460KB) LOS objects, 48% free, 25MB/49MB, paused 28us,37us total 137.028ms
+01-02 07:22:24.577  6209  6209 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 07:22:24.583  6209  6209 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 07:22:24.583  6209  6209 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+01-02 07:22:24.587  6209  6209 W app_process: Unexpected CPU variant for x86: x86_64.
+01-02 07:22:24.587  6209  6209 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+01-02 07:22:24.602  6209  6209 W libc    : Access denied finding property "ro.product.name_for_attestation"
+01-02 07:22:24.602  6209  6209 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+01-02 07:22:24.602  6209  6209 W libc    : Access denied finding property "ro.product.model_for_attestation"
+01-02 07:22:24.603  6209  6209 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 07:22:24.598  6209  6209 W main    : type=1400 audit(0.0:84): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:24.603  6209  6209 W Monkey  : args: [-p, com.stacknothing.dhikrly, -c, android.intent.category.LAUNCHER, 1]
+01-02 07:22:24.603  6209  6209 W Monkey  :  arg: "-p"
+01-02 07:22:24.603  6209  6209 W Monkey  :  arg: "com.stacknothing.dhikrly"
+01-02 07:22:24.603  6209  6209 W Monkey  :  arg: "-c"
+01-02 07:22:24.603  6209  6209 W Monkey  :  arg: "android.intent.category.LAUNCHER"
+01-02 07:22:24.603  6209  6209 W Monkey  :  arg: "1"
+01-02 07:22:24.603  6209  6209 W Monkey  : data="com.stacknothing.dhikrly"
+01-02 07:22:24.603  6209  6209 W Monkey  : data="android.intent.category.LAUNCHER"
+01-02 07:22:24.598  6209  6209 W main    : type=1400 audit(0.0:85): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:24.598  6209  6209 W main    : type=1400 audit(0.0:86): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+01-02 07:22:24.614   520  2851 W ActivityManager: registerReceiverWithFeature: no app for null
+01-02 07:22:24.615  6209  6209 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:24.615  6209  6209 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:24.615  6209  6209 W System  : No Compatibility callbacks set! Querying change 263076149
+01-02 07:22:24.617   520  2851 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10193; state: DISABLED
+01-02 07:22:24.617   520  2851 W ActivityTaskManager: callingPackage for (uid=2000, pid=6209) has no WPC
+01-02 07:22:24.617   520  2851 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10193; state: DISABLED
+01-02 07:22:24.617   520  2851 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10193; state: DISABLED
+01-02 07:22:24.617   520  2851 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10193; state: DISABLED
+01-02 07:22:24.617   520  2851 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10193; state: DISABLED
+01-02 07:22:24.618   520  2851 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10193; state: DISABLED
+01-02 07:22:24.618   520  2851 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10193; state: DISABLED
+01-02 07:22:24.618   520  2851 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10193; state: DISABLED
+01-02 07:22:24.618   520  2851 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10193; state: DISABLED
+--
+01-02 07:22:24.640  6209  6209 I AndroidRuntime: VM exiting with result code 0.
+01-02 07:22:24.641   520   550 I ActivityManager: Start proc 6223:com.stacknothing.dhikrly/u0a193 for next-top-activity {com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity}
+01-02 07:22:24.642   520  2232 D CoreBackPreview: Window{ddfd47e u0 Splash Screen com.stacknothing.dhikrly}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e076371, mPriority=0, mIsAnimationCallback=false}
+01-02 07:22:24.650   520   538 V WindowManager: Sent Transition #12 createdAt=01-02 07:22:24.619 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.stacknothing.dhikrly/.MainActivity } baseActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} topActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} origActivity=null realActivity=ComponentInfo{com.stacknothing.dhikrly/com.stacknothing.dhikrly.MainActivity} numActivities=1 lastActiveTime=141029 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{33e0fa9 Task{5addccd #11 type=standard I=com.stacknothing.dhikrly/.MainActivity}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{aea565c com.stacknothing.dhikrly.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+end
