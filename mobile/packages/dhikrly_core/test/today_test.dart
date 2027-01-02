@@ -315,6 +315,41 @@ void run() {
       expect(r.last.body.startsWith('Day '), true);
       expect(r.first.body.contains('Ṣaḥīḥ al-Bukhārī 1923'), true);
     });
+    test('quiet hours: the window, past midnight too', () {
+      expect(inQuietHours(DateTime(2027, 1, 1, 23, 0), '22:00', '06:00'), true);
+      expect(inQuietHours(DateTime(2027, 1, 1, 5, 59), '22:00', '06:00'), true);
+      expect(inQuietHours(DateTime(2027, 1, 1, 6, 0), '22:00', '06:00'), false);
+      expect(inQuietHours(DateTime(2027, 1, 1, 13, 30), '13:00', '14:00'), true);
+      expect(inQuietHours(DateTime(2027, 1, 1, 14, 0), '13:00', '14:00'), false);
+      expect(inQuietHours(DateTime(2027, 1, 1, 9, 0), '09:00', '09:00'), false);
+      expect(ExtraReminders.fromStored({'quietFrom': 'nonsense', 'quietTo': '7:05'}).quietFrom, '22:00');
+      expect(ExtraReminders.fromStored({'quietFrom': 'nonsense', 'quietTo': '7:05'}).quietTo, '07:05');
+    });
+    test('quiet hours hold back reminders, letting prayers and suḥūr through when chosen', () {
+      final start = fromHijri(1448, 9, 1)!;
+      final now = DateTime(start.year, start.month, start.day + 19, 0, 1);
+      List<PlannedReminder> plan(ExtraReminders e) => planReminders(
+            now: now,
+            timesFor: accra,
+            alerts: PrayerAlerts.fromStored(null),
+            adhkar: AdhkarReminders.fromStored({'morningEnabled': true, 'morningTime': '05:00'}),
+            extra: e,
+            days: 0,
+          );
+      const base = ExtraReminders(suhoor: true, qadrNights: true, tahajjud: true);
+      final all = plan(base);
+      // The whole day as quiet hours.
+      final quiet = plan(base.copyWith(quiet: true, quietFrom: '00:00', quietTo: '23:59'));
+      expect(all.any((r) => r.kind == ReminderKind.morning), true);
+      expect(quiet.any((r) => r.kind == ReminderKind.morning), false);
+      expect(quiet.any((r) => r.kind == ReminderKind.qadr), false);
+      expect(quiet.any((r) => r.kind == ReminderKind.suhoor), true);
+      expect(quiet.where((r) => r.kind == ReminderKind.prayer).length,
+          all.where((r) => r.kind == ReminderKind.prayer).length);
+      final strict = plan(base.copyWith(
+          quiet: true, quietFrom: '00:00', quietTo: '23:59', quietLetPrayers: false, quietLetSuhoor: false));
+      expect(strict.where((r) => r.kind == ReminderKind.prayer || r.kind == ReminderKind.suhoor).length, 0);
+    });
     test('odd nights of the last ten, after ʿIshāʾ', () {
       List<PlannedReminder> on(DateTime now) => planReminders(
             now: now,

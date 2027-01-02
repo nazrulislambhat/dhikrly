@@ -22,6 +22,8 @@ class UpdateFiles : FileProvider()
 class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Reminders and widgets planned again twice a day, app closed or not.
+        runCatching { RefreshWorker.enqueue(applicationContext) }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dhikrly/phone")
             .setMethodCallHandler { call, result ->
                 try {

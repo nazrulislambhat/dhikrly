@@ -17,6 +17,7 @@ import 'services/problems.dart';
 import 'services/safe_start.dart';
 import 'services/quran_offline.dart';
 import 'services/adhan.dart';
+import 'services/phone.dart';
 import 'services/reminders.dart';
 import 'services/updater.dart';
 import 'theme/app_theme.dart';
@@ -101,6 +102,28 @@ Future<void> _start() async {
       },
     ),
   );
+}
+
+/// Run by Android twice a day with the app closed (BackgroundRefresh.kt):
+/// plans the reminders and widgets again, so they never run out.
+@pragma('vm:entry-point')
+Future<void> backgroundRefresh() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    // Nothing to plan until the first-run steps are done.
+    if (prefs.getBool(onboardedKey) == true) {
+      final storage = AppStorage(prefs);
+      final reminders = Reminders();
+      await reminders.init();
+      await AdhanFiles.instance.init();
+      await TodayModel(storage: storage, reminders: reminders).refreshInBackground();
+    }
+  } catch (e) {
+    debugPrint('Background refresh failed: $e');
+  } finally {
+    await Phone.refreshDone();
+  }
 }
 
 class DhikrlyApp extends StatelessWidget {
