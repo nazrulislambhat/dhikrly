@@ -265,12 +265,12 @@ class RemindersPage extends StatelessWidget {
                   ),
                 ),
                 if (e.quiet) ...[
-                  _TimeRow(
+                  _ClockRow(
                     title: 'Start',
                     time: e.quietFrom,
                     onTime: (t) => model.setExtraReminders(e.copyWith(quietFrom: t)),
                   ),
-                  _TimeRow(
+                  _ClockRow(
                     title: 'End',
                     time: e.quietTo,
                     onTime: (t) => model.setExtraReminders(e.copyWith(quietTo: t)),
@@ -307,8 +307,8 @@ String _clock(String hhmm) {
 }
 
 /// A time of day, tap to change.
-class _TimeRow extends StatelessWidget {
-  const _TimeRow({required this.title, required this.time, required this.onTime});
+class _ClockRow extends StatelessWidget {
+  const _ClockRow({required this.title, required this.time, required this.onTime});
 
   final String title;
   final String time;
