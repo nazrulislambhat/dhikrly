@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.20.1",
+    "improved": [
+      "Fixes Dhikrly closing as soon as it opened in 1.20.0"
+    ]
+  },
+  {
     "version": "1.20.0",
     "added": [
       "Quiet hours: choose times when reminders stay silent, letting prayer reminders and suḥūr through if you like. Reminders and widgets now keep themselves up to date even if you don't open Dhikrly for weeks"

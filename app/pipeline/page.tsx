@@ -17,20 +17,31 @@ interface Priority {
 /** What we build, in order. Each step starts when the one before it is done. */
 const PRIORITIES: Priority[] = [
   {
-    title: 'The Qur’an as a muṣḥaf, and Ramadan',
+    title: 'A reason to come back each day',
     when: 'Now',
-    why: 'Many people read by the page, the way they learned from a printed muṣḥaf, and Ramadan begins in February.',
+    why: 'Dhikrly helps most when it’s part of every day, and a missed day shouldn’t feel like starting over.',
     parts: [
-      'Page by page, the 604-page Madīnah muṣḥaf, on the website and in the Android app',
-      'Two pages side by side on a computer, one at a time on a phone',
-      'Works offline from the Qur’an already saved on the phone',
-      'Ramadan mode, ready before the month begins',
+      'A ḥadīth a day, each with its named source, in the app and on the home screen widget',
+      'A weekly summary, and streaks that forgive a missed day',
+      'A gentle first week for people new to the app',
     ],
-    done: 'You can read the whole muṣḥaf page by page, and Ramadan mode is on before the month starts.',
+    done: 'Each day brings something new to read, and a missed day doesn’t break your progress.',
+  },
+  {
+    title: 'Small things people ask for',
+    when: 'Next',
+    why: 'Each is small, and together they make the everyday parts of the app fit more people.',
+    parts: [
+      '10,000 istighfār over days',
+      'Your own adhkār sets',
+      'A reading screen for the 99 Names and the Sunnah',
+      'A Qur’an picture on the home page',
+    ],
+    done: 'Each one is in the website and the Android app.',
   },
   {
     title: 'Dhikrly on Google Play',
-    when: 'Next',
+    when: 'Then',
     why: 'Most of the people we build for use Android, and many won’t install an app from outside the Play Store.',
     parts: [
       'Crash reports from the Android app',
@@ -39,17 +50,6 @@ const PRIORITIES: Priority[] = [
       'Moving people who installed from GitHub over to Play',
     ],
     done: 'The app is on Google Play, built from the same code as today.',
-  },
-  {
-    title: 'Reminders and widgets that do more',
-    when: 'Then',
-    why: 'Reminders and the home screen are how Dhikrly fits into the day without opening it.',
-    parts: [
-      'Morning and evening adhkār, Friday al-Kahf and ṣalawāt reminders',
-      'Quiet hours, and one screen for every reminder',
-      'More home screen widgets',
-    ],
-    done: 'Every reminder is in one place and fires with the app closed.',
   },
   {
     title: 'iPhone app',
@@ -65,6 +65,11 @@ const PRIORITIES: Priority[] = [
 ];
 
 const SHIPPED = [
+  'Ramadan mode: fasts and qaḍāʾ, a khatmah plan by pages, ifṭār and suḥūr reminders',
+  'The Qur’an page by page, with translation under each verse if you like',
+  'Word by word reading that follows the recitation',
+  'Home screen widgets: next prayer, tasbīḥ, Ramadan and a duʿāʾ a day',
+  'Quiet hours, and reminders that keep going with the app closed',
   'Adhān at prayer time, with freely licensed recordings',
   'Android app, with the Qur’an saved for offline use',
   'Masjid map, and adding a missing masjid',
