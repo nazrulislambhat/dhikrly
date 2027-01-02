@@ -226,6 +226,12 @@ g = insert(
 -keep class com.ryanheise.just_audio.** { *; }
 -keep class androidx.media.** { *; }
 -keep class android.support.v4.media.** { *; }
+# WorkManager's Room database is found by name at start-up: shrunk, the app
+# crashed on every launch (1.20.0).
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep class androidx.room.** { *; }
+-keep class com.stacknothing.dhikrly.RefreshWorker { *; }
 """
 )
 dep = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
