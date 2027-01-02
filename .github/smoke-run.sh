@@ -27,7 +27,10 @@ adb logcat -c; launch; sleep 8; echo "alive: $(alive)"
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A25 | head -50
 echo "--- fresh install"
 adb uninstall com.stacknothing.dhikrly >/dev/null; adb logcat -c
-adb install -r -g dhikrly.apk; launch; sleep 8; echo "alive fresh: $(alive)"
+adb install -r -g dhikrly.apk; launch; sleep 8; echo "alive fresh: $(alive)"; onboard; sleep 3; shot fresh-onboarded; echo "alive after onboarding: $(alive)"
+adb shell dumpsys jobscheduler | grep -oE "com.stacknothing.dhikrly/androidx.work[^ ]*" | sort -u | head -3
+for id in $(adb shell dumpsys jobscheduler | grep -oE "JOB #u0a[0-9]+/[0-9]+: [0-9a-f]+ com.stacknothing.dhikrly/androidx.work" | sed -E "s#JOB \#u0a[0-9]+/([0-9]+).*#\1#" | sort -u); do adb shell cmd jobscheduler run -f com.stacknothing.dhikrly $id; done
+sleep 30; adb logcat -d | grep -E "RefreshWorker|FATAL" | tail -4
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A25 | head -50
 echo "end"
 } 2>&1 | tee steps.txt
