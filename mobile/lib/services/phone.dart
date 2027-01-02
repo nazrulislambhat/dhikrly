@@ -25,6 +25,9 @@ abstract final class Phone {
   /// The tasbīḥ widget's count and dhikr (dhikrly_core tasbihWidgetState).
   static Future<void> updateTasbihWidget(String json) => _ask<void>('updateTasbihWidget', json);
 
+  /// The background refresh is done, so its engine can close.
+  static Future<void> refreshDone() => _ask<void>('refreshDone');
+
   /// Taps on the tasbīḥ widget since last asked, now taken.
   static Future<int> takeTasbihTaps() async => await _ask<int>('takeTasbihTaps') ?? 0;
 

@@ -1,5 +1,11 @@
 [
   {
+    "version": "1.20.0",
+    "added": [
+      "Quiet hours: choose times when reminders stay silent, letting prayer reminders and suḥūr through if you like. Reminders and widgets now keep themselves up to date even if you don't open Dhikrly for weeks"
+    ]
+  },
+  {
     "version": "1.19.0",
     "added": [
       "Four new home screen widgets: the next prayer with a countdown, a tasbīḥ you tap without opening the app, ifṭār and suḥūr in Ramadan, and a duʿāʾ a day with its source"

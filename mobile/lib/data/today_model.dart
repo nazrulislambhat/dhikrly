@@ -55,6 +55,15 @@ class TodayModel extends ChangeNotifier with WidgetsBindingObserver {
     unawaited(takeWidgetTaps());
   }
 
+  /// With the app closed (lib/main.dart backgroundRefresh): works the times
+  /// out and plans the reminders and widgets again, then stops.
+  Future<void> refreshInBackground() async {
+    _zone = await Phone.timeZone();
+    _load();
+    await _schedule();
+    await showTasbihOnWidget();
+  }
+
   // ── The tasbīḥ widget ────────────────────────────────────────────────────
 
   static const tasbihCounterKey = 'tasbih_counter_v1';

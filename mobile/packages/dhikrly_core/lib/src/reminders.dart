@@ -93,6 +93,11 @@ class ExtraReminders {
     this.phoneSound = false,
     this.suhoorAlarm = true,
     this.qadrNights = false,
+    this.quiet = false,
+    this.quietFrom = '22:00',
+    this.quietTo = '06:00',
+    this.quietLetPrayers = true,
+    this.quietLetSuhoor = true,
   });
 
   final bool kahf;
@@ -109,6 +114,15 @@ class ExtraReminders {
 
   /// After ʿIshāʾ on the odd nights of the last ten.
   final bool qadrNights;
+
+  /// Quiet hours: no reminders from [quietFrom] to [quietTo] ("HH:MM", local,
+  /// and the window may run past midnight), except prayers and suḥūr when let
+  /// through.
+  final bool quiet;
+  final String quietFrom;
+  final String quietTo;
+  final bool quietLetPrayers;
+  final bool quietLetSuhoor;
 
   /// Minutes before each chosen prayer begins.
   final int chimeBefore;
@@ -133,6 +147,11 @@ class ExtraReminders {
       phoneSound: m['phoneSound'] == true,
       suhoorAlarm: m['suhoorAlarm'] != false,
       qadrNights: m['qadrNights'] == true,
+      quiet: m['quiet'] == true,
+      quietFrom: _hhmm(m['quietFrom'], '22:00'),
+      quietTo: _hhmm(m['quietTo'], '06:00'),
+      quietLetPrayers: m['quietLetPrayers'] != false,
+      quietLetSuhoor: m['quietLetSuhoor'] != false,
     );
   }
 
@@ -147,6 +166,11 @@ class ExtraReminders {
         'phoneSound': phoneSound,
         'suhoorAlarm': suhoorAlarm,
         'qadrNights': qadrNights,
+        'quiet': quiet,
+        'quietFrom': quietFrom,
+        'quietTo': quietTo,
+        'quietLetPrayers': quietLetPrayers,
+        'quietLetSuhoor': quietLetSuhoor,
       };
 
   ExtraReminders copyWith({
@@ -160,6 +184,11 @@ class ExtraReminders {
     bool? phoneSound,
     bool? suhoorAlarm,
     bool? qadrNights,
+    bool? quiet,
+    String? quietFrom,
+    String? quietTo,
+    bool? quietLetPrayers,
+    bool? quietLetSuhoor,
   }) =>
       ExtraReminders(
         kahf: kahf ?? this.kahf,
@@ -172,7 +201,37 @@ class ExtraReminders {
         phoneSound: phoneSound ?? this.phoneSound,
         suhoorAlarm: suhoorAlarm ?? this.suhoorAlarm,
         qadrNights: qadrNights ?? this.qadrNights,
+        quiet: quiet ?? this.quiet,
+        quietFrom: quietFrom ?? this.quietFrom,
+        quietTo: quietTo ?? this.quietTo,
+        quietLetPrayers: quietLetPrayers ?? this.quietLetPrayers,
+        quietLetSuhoor: quietLetSuhoor ?? this.quietLetSuhoor,
       );
+}
+
+String _hhmm(Object? v, String fallback) {
+  if (v is! String) return fallback;
+  final m = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(v);
+  if (m == null) return fallback;
+  final h = int.parse(m[1]!);
+  final min = int.parse(m[2]!);
+  return h < 24 && min < 60 ? '${h.toString().padLeft(2, '0')}:${m[2]}' : fallback;
+}
+
+/// Whether a local time falls in quiet hours from [from] to [to] ("HH:MM").
+/// A window whose end is before its start runs past midnight; equal ends
+/// make no window.
+bool inQuietHours(DateTime local, String from, String to) {
+  int mins(String t) {
+    final p = t.split(':');
+    return int.parse(p[0]) * 60 + int.parse(p[1]);
+  }
+
+  final m = local.hour * 60 + local.minute;
+  final f = mins(from);
+  final t = mins(to);
+  if (f == t) return false;
+  return f < t ? (m >= f && m < t) : (m >= f || m < t);
 }
 
 /// The duʿāʾ at ifṭār, as the Ramadan page shows it.
@@ -389,6 +448,13 @@ List<PlannedReminder> planReminders({
     }
   }
   out.removeWhere((r) => !r.at.isAfter(now));
+  if (extra.quiet) {
+    out.removeWhere((r) {
+      if (r.kind == ReminderKind.prayer && extra.quietLetPrayers) return false;
+      if (r.kind == ReminderKind.suhoor && extra.quietLetSuhoor) return false;
+      return inQuietHours(r.at.toLocal(), extra.quietFrom, extra.quietTo);
+    });
+  }
   out.sort((a, b) => a.at.compareTo(b.at));
   return out;
 }
