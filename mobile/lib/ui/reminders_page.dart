@@ -253,7 +253,7 @@ class RemindersPage extends StatelessWidget {
             ),
             SettingsGroup(
               label: 'Quiet hours',
-              note: 'Nothing else sounds in these hours. Reminders after them come as planned.',
+              note: 'No reminders in these hours, except the ones you let through.',
               children: [
                 SettingsRow(
                   title: 'Quiet hours',
